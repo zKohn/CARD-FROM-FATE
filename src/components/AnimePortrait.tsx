@@ -66,10 +66,12 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
+      const portraitUrl = (subpath: string) => `${import.meta.env.BASE_URL}assets/portraits/${subpath}`;
+
       // 1. Checa se é um Chefe / Monstro canônico com retrato ilustrado único
       const isBossPreset = Boolean(MONSTER_AVATAR_PRESETS[config.id]) || config.race === 'Monstro';
       if (isBossPreset) {
-        const bossImg = await loadPortraitImage(`/assets/portraits/bosses/${config.id}.webp`);
+        const bossImg = await loadPortraitImage(portraitUrl(`bosses/${config.id}.webp`));
         if (cancelled) return;
         if (bossImg) {
           ctx.clearRect(0, 0, W, H);
@@ -81,7 +83,7 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
 
       // 2. Modo Paper-Doll Modular para Jogador (Humano / Elfo)
       const raceKey = config.race === 'Elfo' ? 'elfo' : 'humano';
-      const bodyImg = await loadPortraitImage(`/assets/portraits/base/body_${raceKey}.png`);
+      const bodyImg = await loadPortraitImage(portraitUrl(`base/body_${raceKey}.png`));
       if (cancelled) return;
 
       // Se a base modular ainda não foi colocada na pasta, ativa fallback para PixelAvatar SVG
@@ -101,16 +103,16 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
         hairFront,
         accessoryImg
       ] = await Promise.all([
-        loadPortraitImage(`/assets/portraits/hair/${config.hairStyle}_back.png`),
-        loadPortraitImage(`/assets/portraits/robes/${config.robeStyle}_base.png`),
-        loadPortraitImage(`/assets/portraits/robes/${config.robeStyle}_trim.png`),
-        loadPortraitImage(`/assets/portraits/eyes/sclera.png`),
-        loadPortraitImage(`/assets/portraits/eyes/iris.png`),
-        loadPortraitImage(`/assets/portraits/eyes/sparkle.png`),
-        loadPortraitImage(`/assets/portraits/expressions/${config.expression || 'heroic'}.png`),
-        loadPortraitImage(`/assets/portraits/hair/${config.hairStyle}_front.png`),
+        loadPortraitImage(portraitUrl(`hair/${config.hairStyle}_back.png`)),
+        loadPortraitImage(portraitUrl(`robes/${config.robeStyle}_base.png`)),
+        loadPortraitImage(portraitUrl(`robes/${config.robeStyle}_trim.png`)),
+        loadPortraitImage(portraitUrl('eyes/sclera.png')),
+        loadPortraitImage(portraitUrl('eyes/iris.png')),
+        loadPortraitImage(portraitUrl('eyes/sparkle.png')),
+        loadPortraitImage(portraitUrl(`expressions/${config.expression || 'heroic'}.png`)),
+        loadPortraitImage(portraitUrl(`hair/${config.hairStyle}_front.png`)),
         config.accessory !== 'none'
-          ? loadPortraitImage(`/assets/portraits/accessories/${config.accessory}.png`)
+          ? loadPortraitImage(portraitUrl(`accessories/${config.accessory}.png`))
           : Promise.resolve(null)
       ]);
 
