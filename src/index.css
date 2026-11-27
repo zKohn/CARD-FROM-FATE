@@ -639,3 +639,24 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(99, 102, 241, 0.8);
 }
+
+/* Mobile Landscape & Dynamic Viewport Utilities */
+.h-dvh-app {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.safe-area-pad {
+  padding-left: max(0.25rem, env(safe-area-inset-left));
+  padding-right: max(0.25rem, env(safe-area-inset-right));
+}
+
+.mobile-portrait-guard {
+  display: none;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .mobile-portrait-guard {
+    display: flex;
+  }
+}

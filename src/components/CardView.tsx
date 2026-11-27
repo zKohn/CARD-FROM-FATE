@@ -129,10 +129,14 @@ export const CardView: React.FC<CardViewProps> = ({
       onMouseLeave={handleMouseLeave}
       onMouseEnter={handleMouseEnter}
       style={{
-        transform: isSelected ? 'translateY(-24px) scale(1.06)' : 'none'
+        transform: isSelected
+          ? compact
+            ? 'translateY(-14px) scale(1.04)'
+            : 'translateY(-24px) scale(1.06)'
+          : 'none'
       }}
       className={`relative ${
-        compact ? 'w-[68px] sm:w-[74px] h-[98px] sm:h-[104px] p-1 sm:p-1.5' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
+        compact ? 'w-[58px] sm:w-[66px] h-[84px] sm:h-[94px] p-1' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
       } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex flex-col justify-between border-2 overflow-visible ${
         isSilenced ? 'bg-slate-200 opacity-75 saturate-50' : 'bg-white'
       } ${

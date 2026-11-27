@@ -14,6 +14,7 @@ interface FairiesBarProps {
   fairyPopups?: Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' }>;
   deckTheme?: DeckTheme;
   onReorderFairies?: (newFairies: FairyItem[]) => void;
+  compact?: boolean;
 }
 
 export const getRarityBorder = (rarity?: string) => {
@@ -38,10 +39,21 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   activeScoringFairySlot = null,
   fairyPopups = {},
   deckTheme = 'elfico',
-  onReorderFairies
+  onReorderFairies,
+  compact = false
 }) => {
   const [draggedIndex, setDraggedIndex] = React.useState<number | null>(null);
   const [hoveredSlotIndex, setHoveredSlotIndex] = React.useState<number | null>(null);
+  const [inspectedSlotIndex, setInspectedSlotIndex] = React.useState<number | null>(null);
+
+  const handleMoveFairy = (fromIndex: number, toIndex: number) => {
+    if (!onReorderFairies || toIndex < 0 || toIndex >= fairies.length || fromIndex === toIndex) return;
+    const newFairies = [...fairies];
+    const [moved] = newFairies.splice(fromIndex, 1);
+    newFairies.splice(toIndex, 0, moved);
+    onReorderFairies(newFairies);
+    setInspectedSlotIndex(toIndex);
+  };
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
     if (!onReorderFairies) return;
@@ -69,22 +81,23 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   const slots = Array.from({ length: totalSlots });
 
   return (
-    <div className="flex flex-col items-center select-none">
+    <div className="flex flex-col items-center select-none max-w-full">
       {/* Top Header Label: Fadas (ex: 2/5) */}
-      <div className="flex items-center justify-center w-full px-2 mb-1">
-        <span className="font-pixel text-[11px] text-amber-300 uppercase tracking-widest flex items-center gap-1.5 font-bold">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+      <div className={`flex items-center justify-center w-full px-2 ${compact ? 'mb-0.5' : 'mb-1'}`}>
+        <span className={`font-pixel text-amber-300 uppercase tracking-widest flex items-center gap-1 font-bold ${compact ? 'text-[9px]' : 'text-[11px] gap-1.5'}`}>
+          <Sparkles className={`${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} text-amber-400`} />
           <span>FADAS ({fairies.length}/{maxFairies})</span>
         </span>
       </div>
 
       {/* Horizontal Slots Row com espaço vertical para efeitos e popups */}
-      <div className="flex items-center justify-center gap-2 overflow-visible pt-6 pb-1 max-w-full">
+      <div className={`flex items-center justify-start sm:justify-center overflow-visible max-w-full ${compact ? 'gap-1.5 pt-2 pb-0.5' : 'gap-2 pt-6 pb-1'}`}>
         {slots.map((_, index) => {
           const fairy = fairies[index];
           const isTriggering = fairy && activeScoringFairySlot === index;
           const popup = fairy ? fairyPopups[index] : null;
           const isBeingDragged = draggedIndex === index;
+          const isTooltipOpen = hoveredSlotIndex === index || inspectedSlotIndex === index;
 
           if (fairy) {
             return (
@@ -96,6 +109,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                 onDragEnd={handleDragEnd}
                 onMouseEnter={() => setHoveredSlotIndex(index)}
                 onMouseLeave={() => setHoveredSlotIndex(null)}
+                onClick={() => setInspectedSlotIndex((prev) => (prev === index ? null : index))}
                 className={`relative transition-all duration-300 overflow-visible cursor-grab active:cursor-grabbing ${isBeingDragged ? 'opacity-40 scale-105 z-40' : ''
                   } ${isTriggering ? 'scale-115 -translate-y-3 z-30' : 'hover:-translate-y-1'
                   }`}
@@ -118,7 +132,9 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
 
                 {/* Fairy Slot Card (Arcade Reto Estilo Balatro) */}
                 <div
-                  className={`w-20 sm:w-24 h-24 sm:h-28 rounded-none border-2 p-1.5 flex flex-col items-center justify-between transition-all bg-slate-900/95 shadow-xl relative overflow-hidden cursor-pointer ${isTriggering
+                  className={`${
+                    compact ? 'w-14 h-16 p-1' : 'w-20 sm:w-24 h-24 sm:h-28 p-1.5'
+                  } rounded-none border-2 flex flex-col items-center justify-between transition-all bg-slate-900/95 shadow-xl relative overflow-hidden cursor-pointer ${isTriggering
                     ? 'border-amber-400 ring-4 ring-amber-400/60 bg-gradient-to-b from-indigo-950 to-slate-900 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
                     : getRarityBorder(fairy.rarity)
                     }`}
@@ -172,7 +188,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
 
                   {/* Center: Sprite Icon */}
                   <div className="my-auto z-10 transition-transform group-hover:scale-105">
-                    <ArcaneIcon id={fairy.id} type="fairy" size="md" />
+                    <ArcaneIcon id={fairy.id} type="fairy" size={compact ? 'sm' : 'md'} />
                   </div>
 
                   {/* Bottom: Effect Type Badge or Dynamic Accumulated Counter */}
@@ -195,10 +211,13 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                   </div>
                 </div>
 
-                {/* Hover Tooltip da Fada (Alinhamento Inteligente Anti-Corte) */}
-                {hoveredSlotIndex === index && (
+                {/* Hover / Touch Tooltip da Fada (Alinhamento Inteligente Anti-Corte) */}
+                {isTooltipOpen && (
                   <div
-                    className={`absolute top-full mt-2 z-50 pointer-events-none animate-fade-in flex flex-col w-64 sm:w-72 ${
+                    onClick={(e) => e.stopPropagation()}
+                    className={`absolute top-full mt-2 z-50 animate-fade-in flex flex-col ${
+                      compact ? 'w-56' : 'w-64 sm:w-72'
+                    } ${
                       index <= 1
                         ? 'left-0 sm:-left-2 items-start'
                         : index >= 3
@@ -298,6 +317,28 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                         <span className="text-amber-400">{fairy.trigger === 'on_scored_card' ? 'A CADA CARTA' : 'POR MÃO'}</span>
                       </div>
 
+                      {/* Botões de reordenação Touch-friendly */}
+                      {onReorderFairies && fairies.length > 1 && (
+                        <div className="mt-2 flex items-center justify-between gap-1.5">
+                          <button
+                            type="button"
+                            disabled={index === 0}
+                            onClick={() => handleMoveFairy(index, index - 1)}
+                            className="flex-1 py-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 font-pixel text-[8px] text-slate-200 cursor-pointer"
+                          >
+                            ◀ ESQ
+                          </button>
+                          <button
+                            type="button"
+                            disabled={index >= fairies.length - 1}
+                            onClick={() => handleMoveFairy(index, index + 1)}
+                            className="flex-1 py-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 font-pixel text-[8px] text-slate-200 cursor-pointer"
+                          >
+                            DIR ▶
+                          </button>
+                        </div>
+                      )}
+
                       {fairy.lore && (
                         <p className="text-[9px] font-body text-slate-400 italic mt-1.5 border-t border-slate-900 pt-1">
                           "{fairy.lore}"
@@ -314,7 +355,9 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
           return (
             <div
               key={`empty-${index}`}
-              className="relative group w-20 sm:w-24 h-24 sm:h-28 rounded-none border-2 border-dashed border-slate-800 bg-slate-950/40 flex flex-col items-center justify-center p-2 text-slate-600 select-none cursor-help hover:border-slate-600 transition-colors"
+              className={`relative group ${
+                compact ? 'w-14 h-16 p-1' : 'w-20 sm:w-24 h-24 sm:h-28 p-2'
+              } rounded-none border-2 border-dashed border-slate-800 bg-slate-950/40 flex flex-col items-center justify-center text-slate-600 select-none cursor-help hover:border-slate-600 transition-colors`}
             >
               <span className="text-xl opacity-30">🧚</span>
               <span className="font-pixel text-[8px] uppercase tracking-wider mt-1 text-slate-600">

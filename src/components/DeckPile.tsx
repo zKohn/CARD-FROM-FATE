@@ -8,6 +8,7 @@ interface DeckPileProps {
   deckTheme?: DeckTheme;
   onClick?: () => void;
   disabled?: boolean;
+  compact?: boolean;
 }
 
 export const DeckPile: React.FC<DeckPileProps> = ({
@@ -16,7 +17,8 @@ export const DeckPile: React.FC<DeckPileProps> = ({
   totalDeckSize = 52,
   deckTheme = 'elfico',
   onClick,
-  disabled = false
+  disabled = false,
+  compact = false
 }) => {
   return (
     <div
@@ -27,8 +29,8 @@ export const DeckPile: React.FC<DeckPileProps> = ({
       }`}
       title="Baralho: clique para inspecionar as cartas restantes"
       style={{
-        width: '5.5rem',
-        height: '8rem'
+        width: compact ? '3.9rem' : '5.5rem',
+        height: compact ? '5.7rem' : '8rem'
       }}
     >
       {/* 3D Stack Underlayers: Cartas empilhadas embaixo dando profundidade realista (Balatro style) */}

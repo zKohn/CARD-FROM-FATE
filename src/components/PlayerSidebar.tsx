@@ -64,6 +64,7 @@ interface PlayerSidebarProps {
   shieldBump?: boolean;
   healBump?: boolean;
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean }[];
+  compact?: boolean;
 }
 
 /**
@@ -154,7 +155,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   burstBump: propBurstBump = false,
   shieldBump: propShieldBump = false,
   healBump: propHealBump = false,
-  floatingTexts = []
+  floatingTexts = [],
+  compact = false
 }) => {
   const playerFloatingTexts = floatingTexts.filter((t) => !t.isEnemy);
 
@@ -177,15 +179,19 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const playerHpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
 
   return (
-    <aside className="w-full lg:w-72 xl:w-80 h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md p-3 select-none overflow-y-auto scrollbar-none z-20">
+    <aside
+      className={`${
+        compact ? 'w-48 sm:w-52 shrink-0 p-1.5' : 'w-full lg:w-72 xl:w-80 p-3'
+      } h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto scrollbar-none z-20`}
+    >
       {/* Top Header: Logo & Stage */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-          <div className="flex items-center gap-1.5">
-            <span className="font-pixel text-xs sm:text-sm text-amber-400 tracking-tight drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)]">
+      <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+        <div className={`flex items-center justify-between border-b border-slate-800 ${compact ? 'pb-1' : 'pb-2'}`}>
+          <div className="flex items-center gap-1">
+            <span className={`font-pixel text-amber-400 tracking-tight drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)] ${compact ? 'text-[10px]' : 'text-xs sm:text-sm'}`}>
               CARD FROM
             </span>
-            <span className="font-pixel text-xs sm:text-sm text-rose-500 tracking-tight drop-shadow-[0_2px_8px_rgba(244,63,94,0.5)]">
+            <span className={`font-pixel text-rose-500 tracking-tight drop-shadow-[0_2px_8px_rgba(244,63,94,0.5)] ${compact ? 'text-[10px]' : 'text-xs sm:text-sm'}`}>
               FATE
             </span>
           </div>
@@ -204,7 +210,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </div>
 
         {/* Player Profile Box (Cantos Retos e Apenas Vida Intrínseca) */}
-        <div className="rounded-none border-2 border-slate-800 bg-slate-900/60 p-3 relative overflow-hidden shadow-lg">
+        <div className={`rounded-none border-2 border-slate-800 bg-slate-900/60 relative overflow-hidden shadow-lg ${compact ? 'p-1.5' : 'p-3'}`}>
           {/* Floating Numbers Target for the Player */}
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40">
             {playerFloatingTexts.map((ft) => (
@@ -217,11 +223,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className={`flex items-center ${compact ? 'gap-1.5' : 'gap-3'}`}>
             <div
               id="player-mage-avatar"
               onClick={onOpenEquipment}
-              className="cursor-pointer transition-transform hover:scale-105"
+              className={`cursor-pointer transition-transform hover:scale-105 ${compact ? 'scale-75 -m-1.5' : ''}`}
               title="Personalizar Mago e Inventário"
             >
               <AvatarMage
@@ -352,7 +358,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </div>
 
         {/* MATRIZ 2x2 DE ATRIBUTOS (Retornada à lateral esquerda conforme solicitado) */}
-        <div className="rounded-none border-2 border-slate-800 bg-slate-900/95 p-2.5 sm:p-3 select-none shadow-xl">
+        <div className={`rounded-none border-2 border-slate-800 bg-slate-900/95 select-none shadow-xl ${compact ? 'p-1.5' : 'p-2.5 sm:p-3'}`}>
           {/* Header */}
           <div className="flex items-center justify-between text-[9px] font-pixel text-slate-400 mb-1 uppercase tracking-wider">
             <span className="flex items-center gap-1 font-bold text-slate-300">
@@ -362,7 +368,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
               <span className={`flex items-center gap-1 font-bold px-1.5 py-0.5 border border-slate-800 bg-slate-950 ${SUIT_DEFINITIONS[dominantSuit].color}`}>
                 <span>{SUIT_DEFINITIONS[dominantSuit].symbol}</span>
-                <span>{SUIT_DEFINITIONS[dominantSuit].name.toUpperCase()}</span>
+                {!compact && <span>{SUIT_DEFINITIONS[dominantSuit].name.toUpperCase()}</span>}
               </span>
             )}
             {isScoringSequence && (
@@ -371,9 +377,9 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           {/* Nome da Mão / Feitiço & Subtítulo da Mão de Poker */}
-          <div className="mb-2">
+          <div className={compact ? 'mb-1' : 'mb-2'}>
             <div className="flex items-center justify-between gap-1.5">
-              <h3 className="font-header font-black text-xs sm:text-sm text-amber-300 truncate flex items-center gap-1.5">
+              <h3 className={`font-header font-black text-amber-300 truncate flex items-center gap-1 ${compact ? 'text-[11px]' : 'text-xs sm:text-sm'}`}>
                 {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
                   <span className="text-xs">{SUIT_DEFINITIONS[dominantSuit].symbol}</span>
                 )}
@@ -392,7 +398,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Subtítulo: Mão de Poker (Ex: PAR, DOIS PARES, TRINCA, FULL HOUSE) */}
             {pokerHandName && selectedCardsCount > 0 && (
-              <div className="text-[10px] font-pixel text-slate-300 uppercase tracking-wider flex items-center gap-1.5 mt-0.5">
+              <div className={`font-pixel text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5 ${compact ? 'text-[8px]' : 'text-[10px]'}`}>
                 <span className="text-amber-400 font-bold">MÃO:</span>
                 <span className="text-amber-200 font-bold">{pokerHandName}</span>
               </div>
@@ -400,10 +406,10 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           {/* Matriz 2x2: [Dano | Burst] / [Vida | Escudo] com Efeitos Específicos por Atributo */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className={`grid grid-cols-2 ${compact ? 'gap-1' : 'gap-2'}`}>
             {/* 1. DANO (Top-Left, Azul / Corte e Impacto) */}
             <div
-              className={`relative p-2 rounded-none bg-blue-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
+              className={`relative ${compact ? 'p-1' : 'p-2'} rounded-none bg-blue-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
                 isDamageBumped
                   ? 'scale-[1.03] -translate-y-0.5 border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(59,130,246,0.9)] brightness-115 z-20'
                   : 'scale-100 border-blue-400'

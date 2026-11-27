@@ -13,6 +13,7 @@ interface OpponentCornerProps {
   totalFloors?: number;
   currentStage?: 1 | 2 | 3;
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean }[];
+  compact?: boolean;
 }
 
 export const OpponentCorner: React.FC<OpponentCornerProps> = ({
@@ -22,7 +23,8 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   currentFloor,
   totalFloors,
   currentStage,
-  floatingTexts = []
+  floatingTexts = [],
+  compact = false
 }) => {
   const enemyFloatingTexts = floatingTexts.filter((t) => t.isEnemy);
   const avatarConfig = enemy.avatarConfig || getMonsterAvatarConfig(enemy.id, enemy.name);
@@ -58,7 +60,9 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
       {/* Main Arcade Opponent Tile - Topo Direito (Aumentado para evitar corte) */}
       <div
         id="opponent-target-corner"
-        className={`w-72 sm:w-84 md:w-96 p-3 sm:p-3.5 rounded-none border-2 border-slate-800 bg-slate-950/95 shadow-2xl relative overflow-hidden transition-transform duration-150 ${
+        className={`${
+          compact ? 'w-52 sm:w-56 p-1.5' : 'w-72 sm:w-84 md:w-96 p-3 sm:p-3.5'
+        } rounded-none border-2 border-slate-800 bg-slate-950/95 shadow-2xl relative overflow-hidden transition-transform duration-150 ${
           isRecoiling ? 'scale-95 border-rose-500 bg-rose-950/40 translate-x-1' : ''
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}
       >
@@ -75,30 +79,36 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         </div>
 
         {/* Top Header: Sprite + Name + Role Badge */}
-        <div className="flex items-center gap-2.5">
+        <div className={`flex items-center ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
           {/* Monster Bust Avatar */}
           <div
-            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-none bg-slate-900 border-2 border-slate-700 flex items-center justify-center shrink-0 shadow overflow-hidden relative ${
+            className={`${
+              compact ? 'w-10 h-10' : 'w-14 h-14 sm:w-16 sm:h-16'
+            } rounded-none bg-slate-900 border-2 border-slate-700 flex items-center justify-center shrink-0 shadow overflow-hidden relative ${
               isRecoiling ? 'border-rose-400 ring-2 ring-rose-400/50' : ''
             }`}
           >
             {avatarConfig ? (
-              <AnimePortrait config={avatarConfig} size="md" className="transform scale-100" />
+              <AnimePortrait config={avatarConfig} size={compact ? 'sm' : 'md'} className="transform scale-100" />
             ) : (
-              <span className="text-3xl">{enemy.avatarIcon || '👹'}</span>
+              <span className={compact ? 'text-xl' : 'text-3xl'}>{enemy.avatarIcon || '👹'}</span>
             )}
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-1.5">
+            <div className="flex items-start justify-between gap-1">
               <h3
-                className="font-header font-black text-sm sm:text-base text-slate-100 leading-tight"
+                className={`font-header font-black text-slate-100 leading-tight truncate ${
+                  compact ? 'text-xs' : 'text-sm sm:text-base'
+                }`}
                 title={enemy.name}
               >
                 {enemy.name}
               </h3>
               <span
-                className={`font-pixel text-[8px] sm:text-[9px] px-2 py-0.5 rounded-none border flex items-center gap-1 font-bold shrink-0 ${role.classes}`}
+                className={`font-pixel px-1.5 py-0.5 rounded-none border flex items-center gap-0.5 font-bold shrink-0 ${
+                  compact ? 'text-[7px]' : 'text-[8px] sm:text-[9px] px-2 gap-1'
+                } ${role.classes}`}
               >
                 {role.icon}
                 <span>{role.label}</span>
@@ -106,10 +116,10 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             </div>
 
             {/* Subtitle: Type & Rank & Floor/Stage */}
-            <div className="text-[10px] font-pixel text-slate-400 mt-1 flex items-center justify-between">
-              <span>RANK {enemy.powerLevel || 'F'} • {enemy.beingForm || 'Monstro'}</span>
+            <div className={`font-pixel text-slate-400 flex items-center justify-between ${compact ? 'text-[8px] mt-0.5' : 'text-[10px] mt-1'}`}>
+              <span>RANK {enemy.powerLevel || 'F'}</span>
               {currentFloor && currentStage && (
-                <span className="text-[9px] text-amber-300 font-pixel font-bold">ANDAR {currentFloor} • FASE {currentStage}/3</span>
+                <span className={`${compact ? 'text-[8px]' : 'text-[9px]'} text-amber-300 font-pixel font-bold`}>A{currentFloor} • F{currentStage}/3</span>
               )}
             </div>
           </div>

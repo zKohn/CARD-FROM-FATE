@@ -13,6 +13,7 @@ interface HandViewProps {
   onReorderHand?: (newHand: Card[]) => void;
   deckRef?: React.RefObject<HTMLDivElement>;
   silencedSuit?: Card['suit'];
+  compact?: boolean;
 }
 
 interface LiveDragState {
@@ -32,7 +33,8 @@ export const HandView: React.FC<HandViewProps> = ({
   disabled = false,
   onReorderHand,
   deckRef,
-  silencedSuit
+  silencedSuit,
+  compact = false
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const prevRectsRef = useRef<Map<string, { left: number; top: number }>>(new Map());
@@ -235,7 +237,9 @@ export const HandView: React.FC<HandViewProps> = ({
   return (
     <div
       ref={containerRef}
-      className="flex items-center justify-center flex-wrap sm:flex-nowrap gap-1 sm:gap-2 px-1 max-w-5xl select-none overflow-visible pt-6 pb-2"
+      className={`flex items-center justify-center px-1 max-w-5xl select-none overflow-visible ${
+        compact ? 'flex-nowrap gap-0.5 pt-3 pb-1' : 'flex-wrap sm:flex-nowrap gap-1 sm:gap-2 pt-6 pb-2'
+      }`}
     >
       {hand.map((card, index) => {
         const selectionIndex = selectedCardIds.indexOf(card.id);
@@ -248,8 +252,9 @@ export const HandView: React.FC<HandViewProps> = ({
           : true;
 
         const offset = index - (hand.length - 1) / 2;
-        const rotateDeg = offset * 2.2;
-        const arcTranslateY = Math.abs(offset) * 2.5;
+        const rotateDeg = offset * (compact ? 1.3 : 2.2);
+        const arcTranslateY = Math.abs(offset) * (compact ? 1.4 : 2.5);
+        const compactOverlapClass = compact && hand.length >= 6 && index > 0 ? '-ml-2' : '';
 
         const isThisBeingDragged = liveDrag?.cardId === card.id;
 
@@ -281,7 +286,7 @@ export const HandView: React.FC<HandViewProps> = ({
             data-card-index={index}
             draggable={false}
             onPointerDown={(e) => handleCardPointerDown(e, card.id, index)}
-            className={`relative overflow-visible select-none touch-none will-change-transform ${
+            className={`relative overflow-visible select-none touch-none will-change-transform ${compactOverlapClass} ${
               isThisBeingDragged
                 ? 'z-50 cursor-grabbing'
                 : 'cursor-grab hover:z-20'
@@ -310,6 +315,7 @@ export const HandView: React.FC<HandViewProps> = ({
                 selectionOrder={order}
                 disabled={disabled}
                 disableTooltip={liveDrag !== null}
+                compact={compact}
                 isSilenced={Boolean(silencedSuit && !card.isJokerCard && card.suit === silencedSuit)}
               />
             </div>
