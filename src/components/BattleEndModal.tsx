@@ -1,0 +1,515 @@
+import React, { useEffect } from 'react';
+import confetti from 'canvas-confetti';
+import { sounds } from '../audio/soundSystem';
+import { GrimoireItem, MageRank, DungeonDefinition } from '../types';
+import { MAGE_RANKS } from '../data/mageRanks';
+import { getRarityStyle, getItemFullTypeLabel } from '../utils/equipmentStyle';
+import { ArcaneIcon } from './ArcaneIcon';
+import {
+  Trophy,
+  Skull,
+  ArrowRight,
+  Home,
+  Sparkles,
+  Swords,
+  Award,
+  CheckCircle,
+  Castle,
+  LogOut,
+  Coins,
+  ShoppingBag,
+  Crown,
+  Gift
+} from 'lucide-react';
+
+interface BattleEndModalProps {
+  status: 'victory' | 'defeat' | null;
+  stageNumber?: number;
+  currentStage?: 1 | 2 | 3;
+  isLastStage?: boolean;
+  monsterName: string;
+  onNextStage: () => void;
+  onRetry?: () => void;
+  // Mage Progression & Equipment Loot
+  gainedXp?: number;
+  didRankUp?: boolean;
+  newRank?: MageRank | null;
+  playerRank?: MageRank;
+  playerXp?: number;
+  nextRankXp?: number;
+  droppedItem?: GrimoireItem | null;
+  isItemEquipped?: boolean;
+  onEquipDroppedItem?: (item: GrimoireItem) => void;
+  onOpenEquipment?: () => void;
+  manaGemsGained?: number;
+  coinsBreakdown?: {
+    base: number;
+    handsBonus: number;
+    interest: number;
+    total: number;
+  };
+  // Dungeon specific properties
+  isDungeon?: boolean;
+  dungeonName?: string;
+  currentFloor?: number;
+  totalFloors?: number;
+  isDungeonBoss?: boolean;
+  onAdvanceDungeonFloor?: () => void;
+  onExitDungeon?: () => void;
+  // Unlocked Dungeons & Achievements
+  unlockedDungeons?: DungeonDefinition[];
+  clearedDungeonsCount?: number;
+  totalDungeonsCount?: number;
+  dungeonRewardTitle?: string;
+  guaranteedChestTier?: string;
+}
+
+const getChestTierName = (tier?: string) => {
+  switch (tier) {
+    case 'apprentice':
+      return 'Baú do Aprendiz da Torre';
+    case 'noble':
+      return 'Baú Nobre do Conjurador';
+    case 'ancestral':
+      return 'Baú Ancestral dos Grandes Magos';
+    default:
+      return 'Baú de Espólio Mágico';
+  }
+};
+
+export const BattleEndModal: React.FC<BattleEndModalProps> = ({
+  status,
+  stageNumber = 1,
+  currentStage = 1,
+  isLastStage = false,
+  monsterName,
+  onNextStage,
+  onRetry,
+  gainedXp = 0,
+  didRankUp = false,
+  newRank = null,
+  playerRank = 'APRENDIZ',
+  playerXp = 0,
+  nextRankXp = 100,
+  droppedItem = null,
+  isItemEquipped = false,
+  onEquipDroppedItem,
+  onOpenEquipment,
+  manaGemsGained = 0,
+  coinsBreakdown,
+  isDungeon = true,
+  dungeonName,
+  currentFloor = 1,
+  totalFloors = 1,
+  isDungeonBoss = false,
+  onAdvanceDungeonFloor,
+  onExitDungeon,
+  unlockedDungeons = [],
+  clearedDungeonsCount,
+  totalDungeonsCount,
+  dungeonRewardTitle,
+  guaranteedChestTier
+}) => {
+  useEffect(() => {
+    if (status === 'victory') {
+      sounds.playVictory();
+      if (didRankUp) {
+        setTimeout(() => sounds.playRankUp(), 300);
+      }
+      confetti({
+        particleCount: isDungeonBoss ? 120 : 80,
+        spread: isDungeonBoss ? 90 : 70,
+        origin: { y: 0.6 }
+      });
+      const timer = setTimeout(() => {
+        confetti({
+          particleCount: isDungeonBoss ? 80 : 50,
+          angle: 60,
+          spread: 60,
+          origin: { x: 0 }
+        });
+        confetti({
+          particleCount: isDungeonBoss ? 80 : 50,
+          angle: 120,
+          spread: 60,
+          origin: { x: 1 }
+        });
+      }, 400);
+      return () => clearTimeout(timer);
+    } else if (status === 'defeat') {
+      sounds.playDefeat();
+    }
+  }, [status, didRankUp, isDungeonBoss]);
+
+  if (!status) return null;
+
+  const currentRankInfo = MAGE_RANKS[playerRank];
+  const newRankInfo = newRank ? MAGE_RANKS[newRank] : null;
+
+  // Determine Title and Descriptions based on Balatro Blind progression
+  let modalTitle = '';
+  let modalDesc = '';
+
+  if (status === 'victory') {
+    if (isDungeonBoss) {
+      modalTitle = 'EXPEDIÇÃO CONCLUÍDA! 👑';
+      modalDesc = `Parabéns, nobre Conjurador! Você triunfou perante ${monsterName} e purificou completamente os ${totalFloors} Andares de ${dungeonName || 'Masmorra'}!`;
+    } else if (currentStage === 1) {
+      modalTitle = `ANDAR ${currentFloor} • FASE 1/3 (DESAFIO MENOR) VENCIDA!`;
+      modalDesc = `Você superou o Desafio Menor perante ${monsterName}! O Bazar da Aventura está aberto antes do Desafio Maior.`;
+    } else if (currentStage === 2) {
+      modalTitle = `ANDAR ${currentFloor} • FASE 2/3 (DESAFIO MAIOR) VENCIDA!`;
+      modalDesc = `Desafio Maior purificado! Fortaleça suas fadas na loja antes de encarar o Chefe do Andar ${currentFloor}!`;
+    } else {
+      modalTitle = `CHEFE DO ANDAR ${currentFloor}/${totalFloors} DERROTADO!`;
+      modalDesc = `Você derrotou o Chefe ${monsterName}! O caminho para o Bazar e Andar ${currentFloor + 1} de ${dungeonName || 'Masmorra'} está livre.`;
+    }
+  } else {
+    modalTitle = 'DERROTADO NAS PROFUNDEZAS!';
+    modalDesc = `Sua expedição foi interrompida perante ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3) de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div
+        className={`w-full max-w-lg rounded-3xl border-2 p-5 sm:p-6 flex flex-col items-center text-center shadow-2xl relative overflow-hidden my-auto ${
+          status === 'victory'
+            ? isDungeonBoss
+              ? 'bg-gradient-to-b from-slate-900 via-amber-950/50 to-slate-950 border-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.5)]'
+              : 'bg-gradient-to-b from-slate-900 via-amber-950/30 to-slate-950 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.35)]'
+            : 'bg-gradient-to-b from-slate-900 via-rose-950/40 to-slate-950 border-rose-500 shadow-[0_0_50px_rgba(239,68,68,0.4)]'
+        }`}
+      >
+        {/* Glow ambient top line */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
+
+        {/* Icon */}
+        <div
+          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl mb-3 border-2 shadow-xl ${
+            status === 'victory'
+              ? isDungeonBoss
+                ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 border-yellow-200 text-slate-950 shadow-[0_0_35px_rgba(245,158,11,0.6)] animate-bounce'
+                : 'bg-amber-500/20 border-amber-400 text-amber-400 animate-bounce'
+              : 'bg-rose-500/20 border-rose-500 text-rose-500 animate-pulse'
+          }`}
+        >
+          {status === 'victory' ? (
+            isDungeonBoss ? (
+              <Crown className="w-9 h-9 sm:w-11 sm:h-11 text-slate-950" />
+            ) : isDungeon ? (
+              <Castle className="w-8 h-8 sm:w-10 sm:h-10 text-amber-300" />
+            ) : (
+              <Trophy className="w-8 h-8 sm:w-10 sm:h-10" />
+            )
+          ) : (
+            <Skull className="w-8 h-8 sm:w-10 sm:h-10" />
+          )}
+        </div>
+
+        {/* Title */}
+        <h2
+          className={`text-xl sm:text-2xl font-black font-header tracking-wider uppercase mb-1 ${
+            status === 'victory'
+              ? isDungeonBoss
+                ? 'text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 drop-shadow'
+                : 'text-amber-300'
+              : 'text-rose-400'
+          }`}
+        >
+          {modalTitle}
+        </h2>
+
+        <p className="text-xs sm:text-sm text-slate-300 font-body mb-3 max-w-md font-medium leading-relaxed">
+          {modalDesc}
+        </p>
+
+        {/* Title Achievement Badge (Se for chefe final e tiver título) */}
+        {status === 'victory' && isDungeonBoss && dungeonRewardTitle && (
+          <div className="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center gap-2 text-amber-200 text-xs font-pixel shadow-md animate-pulse">
+            <Award className="w-4 h-4 text-amber-300 shrink-0" />
+            <span className="text-amber-400/90">NOVO TÍTULO ARCANO:</span>
+            <strong className="text-yellow-300 uppercase tracking-wider font-bold">«{dungeonRewardTitle}»</strong>
+          </div>
+        )}
+
+        {/* VICTORY PROGRESSION & REWARDS CARD */}
+        {status === 'victory' && (
+          <div className="w-full bg-slate-950/80 border border-slate-700/80 rounded-2xl p-3 sm:p-4 mb-4 text-left space-y-3">
+            {/* Balatro Economy Coin Reward Breakdown */}
+            {coinsBreakdown && (
+              <div className="bg-amber-950/50 border border-amber-400/70 p-3 rounded-xl flex items-center justify-between gap-2 shadow-md">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
+                    <Coins className="w-5 h-5 animate-bounce" />
+                  </div>
+                  <div>
+                    <span className="font-header font-black text-sm text-amber-300 block">
+                      Rendimento da Expedição
+                    </span>
+                    <span className="text-[10px] font-pixel text-amber-400/80">
+                      Recompensa da Fase
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-right text-[10px] font-pixel text-slate-300 space-y-0.5">
+                  <div>Base da Fase: <strong className="text-amber-300">${coinsBreakdown.base}</strong></div>
+                  <div>Mãos Restantes: <strong className="text-emerald-400">+${coinsBreakdown.handsBonus}</strong></div>
+                  <div>Juros da Run: <strong className="text-cyan-300">+${coinsBreakdown.interest}</strong></div>
+                  <div className="border-t border-amber-500/40 pt-1 text-right mt-1">
+                    <strong className="text-amber-300 font-pixel text-xs sm:text-sm font-bold">
+                      +${coinsBreakdown.total} Ouro
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Gems & XP Rewards */}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              {manaGemsGained > 0 && (
+                <div className="flex items-center gap-1.5 bg-amber-950/60 border border-amber-500/60 px-3 py-1.5 rounded-xl text-amber-300">
+                  <span className="text-base">💎</span>
+                  <span className="font-pixel text-xs font-bold">+{manaGemsGained} Gemas</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-1.5 bg-indigo-950/60 border border-indigo-500/60 px-3 py-1.5 rounded-xl text-indigo-300">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span className="font-pixel text-xs font-bold">+{gainedXp} XP Arcano</span>
+              </div>
+
+              <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl text-slate-300">
+                <span className="text-sm">{currentRankInfo.icon}</span>
+                <span className="font-pixel text-[10px] uppercase font-bold">{currentRankInfo.title}</span>
+              </div>
+            </div>
+
+            {/* Guaranteed Dungeon Completion Chest (Se for Chefe Final) */}
+            {isDungeonBoss && guaranteedChestTier && (
+              <div className="bg-gradient-to-r from-amber-950/70 to-slate-900 border border-amber-500/60 p-2.5 rounded-xl flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-lg shrink-0">
+                    🎁
+                  </div>
+                  <div>
+                    <div className="text-[9px] font-pixel text-amber-400 uppercase tracking-widest font-bold">
+                      BAÚ DE EXPEDIÇÃO CONQUISTADO!
+                    </div>
+                    <div className="text-xs font-header font-bold text-amber-200">
+                      {getChestTierName(guaranteedChestTier)}
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9px] font-pixel font-bold">
+                  GARANTIDO
+                </span>
+              </div>
+            )}
+
+            {/* Rank-up Announcement or XP Progress */}
+            {didRankUp && newRankInfo ? (
+              <div className="bg-gradient-to-r from-amber-950/90 via-orange-950/80 to-purple-950/90 border-2 border-amber-400 p-3 rounded-xl animate-pulse">
+                <div className="flex items-center gap-2 mb-1">
+                  <Award className="w-5 h-5 text-amber-400 shrink-0" />
+                  <span className="font-header font-black text-sm text-amber-300">
+                    AVANÇO DE NÍVEL DE MAGO: {newRankInfo.title}!
+                  </span>
+                </div>
+                <p className="text-xs text-slate-200 font-body">
+                  {newRankInfo.description}
+                </p>
+                <div className="mt-1 font-pixel text-[9px] text-amber-400">
+                  Bônus de Rank: {newRankInfo.rankBonus}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="flex justify-between text-[10px] font-pixel text-slate-400 mb-1">
+                  <span>PROGRESSO DE RANK ({currentRankInfo.title})</span>
+                  <span>{playerXp} / {nextRankXp} XP</span>
+                </div>
+                <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
+                  <div
+                    className="bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 h-full transition-all duration-700"
+                    style={{ width: `${Math.min(100, Math.round((playerXp / nextRankXp) * 100))}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Global Expeditions Purified Progress (Ao vencer Chefe Final) */}
+            {isDungeonBoss && clearedDungeonsCount !== undefined && totalDungeonsCount !== undefined && (
+              <div className="bg-slate-900/90 border border-slate-700/80 p-2.5 rounded-xl">
+                <div className="flex items-center justify-between text-[10px] font-pixel text-slate-300 mb-1">
+                  <span className="flex items-center gap-1.5 text-amber-300 font-bold">
+                    <Castle className="w-3.5 h-3.5 text-amber-400" />
+                    EXPEDIÇÕES PURIFICADAS NO TOTAL
+                  </span>
+                  <span className="text-amber-300 font-bold">
+                    {clearedDungeonsCount} / {totalDungeonsCount} ({Math.round((clearedDungeonsCount / totalDungeonsCount) * 100)}%)
+                  </span>
+                </div>
+                <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
+                  <div
+                    className="bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-300 h-full transition-all duration-700 shadow-[0_0_8px_rgba(245,158,11,0.5)]"
+                    style={{ width: `${Math.min(100, Math.round((clearedDungeonsCount / totalDungeonsCount) * 100))}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Equipment Loot Drop (No Boss) */}
+            {droppedItem && (() => {
+              const rStyle = getRarityStyle(droppedItem.rarity);
+              const fullTypeLabel = getItemFullTypeLabel('grimoire', droppedItem.rarity);
+              return (
+                <div className="border-t border-slate-800 pt-3">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="text-[10px] font-pixel text-amber-400 uppercase tracking-widest flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      <span>ITEM OBTIDO NO BAÚ DE ESPÓLIO!</span>
+                    </div>
+                  </div>
+
+                  <div className={`p-2.5 rounded-xl border-2 flex items-center justify-between gap-3 bg-slate-900/90 ${rStyle.border} ${rStyle.glow}`}>
+                    <div className="flex items-center gap-2.5">
+                      <div className={`w-11 h-11 rounded-lg bg-slate-950 border-2 flex items-center justify-center p-1 shrink-0 ${rStyle.border}`}>
+                        <ArcaneIcon id={droppedItem.id} type="grimoire" size="md" />
+                      </div>
+                      <div className="text-left">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-header font-bold text-xs sm:text-sm text-slate-100">
+                            {droppedItem.name}
+                          </span>
+                          <span className={`font-pixel text-[8px] px-1.5 py-0.5 rounded border font-bold ${rStyle.bg} ${rStyle.border}`}>
+                            {fullTypeLabel}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-amber-300 font-body font-semibold">
+                          {droppedItem.description}
+                        </p>
+                        <p className="text-[9px] text-slate-400 font-body italic truncate max-w-[200px] sm:max-w-[260px]">
+                          "{droppedItem.material}"
+                        </p>
+                      </div>
+                    </div>
+
+                    {isItemEquipped ? (
+                      <div className="flex items-center gap-1 font-pixel text-[9px] text-emerald-400 shrink-0 bg-emerald-950/60 px-2.5 py-1.5 rounded-lg border border-emerald-500">
+                        <CheckCircle className="w-3.5 h-3.5" />
+                        <span>EQUIPADO!</span>
+                      </div>
+                    ) : onEquipDroppedItem ? (
+                      <button
+                        onClick={() => onEquipDroppedItem(droppedItem)}
+                        className="arcade-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black text-xs shrink-0 cursor-pointer shadow-md"
+                      >
+                        EQUIPAR
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Unlocked Expeditions Notification Section */}
+            {isDungeonBoss && unlockedDungeons.length > 0 && (
+              <div className="border-t border-emerald-500/40 pt-3">
+                <div className="flex items-center gap-1.5 text-xs font-pixel text-emerald-400 uppercase tracking-wider mb-2 font-bold">
+                  <Sparkles className="w-4 h-4 text-emerald-300 animate-spin" />
+                  <span>✨ {unlockedDungeons.length} Nova(s) Expedição(ões) Liberada(s)!</span>
+                </div>
+                <div className="grid grid-cols-1 gap-2 max-h-44 overflow-y-auto pr-1">
+                  {unlockedDungeons.map((d) => (
+                    <div
+                      key={d.id}
+                      className="p-2.5 rounded-xl border border-emerald-500/50 bg-gradient-to-r from-emerald-950/60 to-slate-900 flex items-center justify-between gap-2 shadow-sm"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-xl shrink-0 p-1 bg-emerald-900/40 rounded-lg border border-emerald-600/40">
+                          {d.icon || '🌲'}
+                        </span>
+                        <div className="min-w-0 text-left">
+                          <div className="font-header font-bold text-xs text-emerald-200 truncate">
+                            {d.name}
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-pixel flex items-center gap-1.5">
+                            <span className="text-emerald-400 font-semibold">{d.difficultyLabel}</span>
+                            <span>•</span>
+                            <span>{d.totalFloors} Andares</span>
+                          </div>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 font-pixel text-[9px] font-bold shrink-0">
+                        LIBERADA!
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full">
+          {status === 'victory' ? (
+            isDungeonBoss ? (
+              // Ao concluir a masmorra inteira (Chefe Final Conquistado)
+              <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full">
+                <button
+                  onClick={onExitDungeon}
+                  className="arcade-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-header font-black text-sm uppercase tracking-wider border-2 border-yellow-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.5)] transform hover:scale-[1.01] transition-all"
+                >
+                  <Trophy className="w-5 h-5 text-slate-950" />
+                  <span>CONCLUIR EXPEDIÇÃO & RESGATAR RECOMPENSAS</span>
+                  <CheckCircle className="w-5 h-5 text-slate-950" />
+                </button>
+                {onOpenEquipment && (
+                  <button
+                    onClick={onOpenEquipment}
+                    className="arcade-btn w-full sm:w-auto py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-header font-bold text-xs uppercase border border-amber-500/40 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>INVENTÁRIO</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              // Fases intermediárias: avançar para o bazar da aventura
+              <>
+                <button
+                  onClick={onAdvanceDungeonFloor || onNextStage}
+                  className="arcade-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black text-sm uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>IR PARA O BAZAR DA AVENTURA (LOJA)</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                {onExitDungeon && (
+                  <button
+                    onClick={onExitDungeon}
+                    className="arcade-btn w-full sm:w-auto py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-header font-bold text-xs uppercase border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>SAIR</span>
+                  </button>
+                )}
+              </>
+            )
+          ) : (
+            <button
+              onClick={onExitDungeon}
+              className="arcade-btn w-full py-3.5 px-6 rounded-2xl font-header font-black text-sm uppercase tracking-wider border-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700 hover:border-amber-400 flex items-center justify-center gap-2 cursor-pointer shadow-2xl transition-all"
+            >
+              <Home className="w-4 h-4 text-amber-400" />
+              <span>RETORNAR AO MENU INICIAL</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

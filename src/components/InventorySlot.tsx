@@ -1,0 +1,109 @@
+import React from 'react';
+import { GrimoireItem } from '../types';
+import { ArcaneIcon } from './ArcaneIcon';
+import { RARITY_STYLES } from '../utils/equipmentStyle';
+import { SUIT_DEFINITIONS } from '../utils/deck';
+import { Check } from 'lucide-react';
+
+export interface GrimoireSlotProps {
+  grimoire: GrimoireItem;
+  isEquipped: boolean;
+  isSelected?: boolean;
+  onSelect: () => void;
+  onHover?: (grimoire: GrimoireItem | null, rect: DOMRect | null) => void;
+}
+
+export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
+  grimoire,
+  isEquipped,
+  isSelected = false,
+  onSelect,
+  onHover
+}) => {
+  const rarityStyle = RARITY_STYLES[grimoire.rarity] || RARITY_STYLES.common;
+  const suitData = SUIT_DEFINITIONS[grimoire.elementSuit] || {
+    name: 'Água',
+    symbol: '💧',
+    color: 'text-cyan-400'
+  };
+
+  return (
+    <div
+      className="relative select-none"
+      draggable={true}
+      onDragStart={(e) => {
+        onHover?.(null, null);
+        e.dataTransfer.setData('text/plain', grimoire.id);
+        e.dataTransfer.effectAllowed = 'move';
+      }}
+      onDragEnd={() => {
+        onHover?.(null, null);
+      }}
+      onMouseEnter={(e) => onHover?.(grimoire, e.currentTarget.getBoundingClientRect())}
+      onMouseLeave={() => onHover?.(null, null)}
+    >
+      {/* Main Arcade Slot Tile - Dimensões Responsivas e Bordas Retas (Sem Raio) */}
+      <div
+        onClick={onSelect}
+        className={`w-28 h-32 sm:w-32 sm:h-36 rounded-none p-2.5 cursor-grab active:cursor-grabbing transition-all duration-150 flex flex-col items-center justify-between border-2 relative overflow-hidden backdrop-blur-md group ${
+          isEquipped
+            ? 'bg-gradient-to-b from-indigo-950/95 to-slate-950 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.45)] ring-2 ring-amber-400/60'
+            : isSelected
+            ? 'bg-slate-900 border-indigo-400 shadow-xl ring-2 ring-indigo-400/40'
+            : `bg-slate-950/80 hover:bg-slate-900/90 ${rarityStyle.border} hover:border-amber-400/70 hover:shadow-xl`
+        }`}
+      >
+        {/* Subtle Scanlines & Rarity Glow */}
+        <div
+          className={`absolute inset-0 opacity-15 pointer-events-none ${
+            grimoire.rarity === 'unique'
+              ? 'bg-gradient-to-b from-purple-500 to-transparent'
+              : grimoire.rarity === 'legendary'
+              ? 'bg-gradient-to-b from-rose-500 to-transparent'
+              : grimoire.rarity === 'epic'
+              ? 'bg-gradient-to-b from-blue-500 to-transparent'
+              : grimoire.rarity === 'rare'
+              ? 'bg-gradient-to-b from-emerald-500 to-transparent'
+              : 'bg-gradient-to-b from-slate-500 to-transparent'
+          }`}
+        />
+
+        {/* Top Header: Elemental Suit Badge & Rarity Dot / Uso Badge */}
+        <div className="w-full flex items-center justify-between z-10">
+          <div
+            className={`flex items-center gap-1 px-1.5 py-0.5 rounded-none bg-slate-950/90 border border-slate-700/80 text-[9px] font-pixel font-black ${suitData.color}`}
+            title={`Naipe: ${suitData.name} (${grimoire.elementSuit})`}
+          >
+            <span>{suitData.symbol}</span>
+            <span>{grimoire.elementSuit}</span>
+          </div>
+
+          {/* Equipped Crown / Checkmark Badge */}
+          {isEquipped ? (
+            <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-none bg-amber-400 text-slate-950 font-pixel text-[8px] font-black shadow-md animate-pulse">
+              <Check className="w-2.5 h-2.5 stroke-[3]" />
+              <span>USO</span>
+            </span>
+          ) : (
+            <span
+              className={`w-2.5 h-2.5 rounded-none border shadow-sm ${rarityStyle.bg} ${rarityStyle.border}`}
+              title={rarityStyle.name}
+            />
+          )}
+        </div>
+
+        {/* Center: Handcrafted Pixel Art Grimoire Icon */}
+        <div className="my-auto z-10 transition-transform duration-150 group-hover:scale-105 drop-shadow-lg">
+          <ArcaneIcon id={grimoire.id} type="grimoire" size="md" />
+        </div>
+
+        {/* Bottom Label: Full Responsive Name Sem Reticências */}
+        <div className="w-full text-center z-10 px-1 mt-auto">
+          <span className="text-[10px] sm:text-[11px] font-header font-bold text-slate-200 block leading-tight line-clamp-2 group-hover:text-amber-300 transition-colors break-words">
+            {grimoire.name}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};

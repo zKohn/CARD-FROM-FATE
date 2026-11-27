@@ -1,0 +1,511 @@
+import React, { useState, useEffect } from 'react';
+import { FairyItem, ContractItem, DeckTheme } from '../types';
+import { generateShopFairies, generateShopContracts } from '../data/equipment';
+import { ArcaneIcon } from './ArcaneIcon';
+import { formatPositionalDescription } from '../utils/positionalSuits';
+import { getFairyCounterBadge, getMinAllowedCoins } from '../utils/fairiesEngine';
+import {
+  Coins,
+  ArrowRight,
+  RefreshCw,
+  Trash2,
+  CheckCircle2
+} from 'lucide-react';
+
+interface AdventureShopModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  coins: number;
+  currentFairies: FairyItem[];
+  maxFairies: number;
+  currentFloor?: number;
+  totalFloors?: number;
+  currentStage?: 1 | 2 | 3;
+  nextStageTitle?: string;
+  onBuyFairy: (fairy: FairyItem) => void;
+  onSellFairy?: (fairy: FairyItem, slotIndex: number) => void;
+  onBuyContract: (contract: ContractItem) => void;
+  onSpendCoins?: (amount: number) => boolean;
+  onNextFloor: () => void;
+  deckTheme?: DeckTheme;
+  allowDuplicateFairies?: boolean;
+}
+
+export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
+  isOpen,
+  coins,
+  currentFairies,
+  maxFairies,
+  currentFloor = 1,
+  totalFloors = 4,
+  currentStage = 1,
+  nextStageTitle,
+  onBuyFairy,
+  onSellFairy,
+  onBuyContract,
+  onSpendCoins,
+  onNextFloor,
+  deckTheme = 'elfico',
+  allowDuplicateFairies = false
+}) => {
+  // Ofertas de Fadas (3 por rolagem)
+  const [shopFairies, setShopFairies] = useState<FairyItem[]>([]);
+  const [purchasedFairyIds, setPurchasedFairyIds] = useState<string[]>([]);
+  // Ofertas de Contratos (até 2 por visita à loja - FIXOS / SEM ROLAGEM)
+  const [shopContracts, setShopContracts] = useState<ContractItem[]>([]);
+  const [purchasedContractIds, setPurchasedContractIds] = useState<string[]>([]);
+  const [rerollCount, setRerollCount] = useState(0);
+
+  // Sorteia no máximo 3 fadas ponderadas por raridade (exclui possuídas/compradas se duplicatas não forem permitidas)
+  const refreshFairyOffers = (extraExcludedIds: string[] = purchasedFairyIds) => {
+    setShopFairies(generateShopFairies(currentFairies, 3, allowDuplicateFairies, extraExcludedIds));
+  };
+
+  // Sorteia exatamente até 2 contratos fixos ponderados por tipo (85% comum, 15% especiais)
+  const generateFixedContracts = () => {
+    setShopContracts(generateShopContracts(2));
+    setPurchasedContractIds([]);
+  };
+
+  // Quando a loja abre, reseta o custo do reroll e gera as 3 fadas e os 2 contratos fixos
+  useEffect(() => {
+    if (isOpen) {
+      setRerollCount(0);
+      setPurchasedFairyIds([]);
+      refreshFairyOffers([]);
+      generateFixedContracts();
+    }
+  }, [isOpen, currentFloor, currentStage]);
+
+  if (!isOpen) return null;
+
+  const minAllowedCoins = getMinAllowedCoins(currentFairies);
+  const rerollCost = 4 + rerollCount;
+  const canAffordAmount = (cost: number) => coins - cost >= minAllowedCoins;
+
+  // Reroll só afeta as Fadas e deduz moedas da run!
+  const handleReroll = () => {
+    if (!canAffordAmount(rerollCost)) return;
+    if (onSpendCoins && !onSpendCoins(rerollCost)) return;
+    setRerollCount((prev) => prev + 1);
+    refreshFairyOffers(purchasedFairyIds);
+  };
+
+  const handlePurchaseFairy = (fairy: FairyItem) => {
+    const isOwned = !allowDuplicateFairies && (
+      currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
+      purchasedFairyIds.includes(fairy.id)
+    );
+    if (isOwned) return;
+    if (!canAffordAmount(fairy.costCoins)) return;
+    const isHiddenFairy = fairy.specialEffect === 'hidden';
+    if (!isHiddenFairy && currentFairies.length >= maxFairies) return;
+
+    if (!allowDuplicateFairies) {
+      setPurchasedFairyIds((prev) => [...prev, fairy.id]);
+    }
+    onBuyFairy(fairy);
+  };
+
+  const handlePurchaseContract = (contract: ContractItem) => {
+    if (!canAffordAmount(contract.costCoins)) return;
+    setPurchasedContractIds((prev) => [...prev, contract.id]);
+    onBuyContract(contract);
+  };
+
+  const getDestinationLabel = () => {
+    if (nextStageTitle) return nextStageTitle;
+    if (currentStage === 1) return `FASE 2/3: DESAFIO MAIOR`;
+    if (currentStage === 2) return `FASE 3/3: CHEFE DO ANDAR`;
+    if (currentFloor < totalFloors) return `ANDAR ${currentFloor + 1} • FASE 1/3`;
+    return `CONCLUIR EXPEDIÇÃO`;
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/92 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
+      {/* BALATRO-STYLE CASINO FELT / ARCADE CONSOLE FRAME */}
+      <div className="w-full max-w-6xl max-h-[96vh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-4 border-amber-500/90 rounded-3xl p-3 sm:p-5 flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.25)] relative overflow-hidden my-auto">
+        {/* Subtle Ambient Scanline & Glow */}
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
+
+        {/* TOP STATUS BAR: TITLE, CASH, NEXT ROUND (BALATRO HEADER) */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 border-b-2 border-slate-800/80 shrink-0">
+          {/* Shop Title with Balatro Chip aesthetic */}
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-[0_0_15px_rgba(245,158,11,0.5)] shrink-0">
+              ⛺
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-header font-black text-xl sm:text-2xl text-amber-300 tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                  BAZAR DA AVENTURA
+                </h1>
+                <span className="font-pixel text-[9px] bg-amber-950/90 border border-amber-400 text-amber-300 px-2.5 py-0.5 rounded-full font-bold uppercase shadow">
+                  ANDAR {currentFloor} • FASE {currentStage}/3
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 font-body">
+                Compre fadas arcanas para sinergias e contratos espectrais permanentes.
+              </p>
+            </div>
+          </div>
+
+          {/* Money Display & Balatro "Next Round" Button */}
+          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+            {/* Run Cash / Gold Counter */}
+            <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-950/80 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+              <Coins className="w-5 h-5 text-amber-400 animate-pulse" />
+              <div className="flex flex-col leading-none">
+                <span className="text-[9px] font-pixel text-amber-400/80 uppercase">OURO DA RUN</span>
+                <span className="font-header font-black text-2xl text-amber-300 drop-shadow">
+                  ${coins}
+                </span>
+              </div>
+            </div>
+
+            {/* Next Round Button (Balatro Styled: Big, Bold, Green) */}
+            <button
+              onClick={onNextFloor}
+              className="arcade-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:brightness-110 text-slate-950 font-header font-black text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.4)] border-2 border-emerald-200 cursor-pointer transition-transform hover:scale-105 active:scale-95"
+            >
+              <span>{getDestinationLabel()}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* EQUIPPED FAIRIES RACK (BALATRO JOKERS ROW) */}
+        <div className="py-2.5 border-b-2 border-slate-800/80 shrink-0">
+          <div className="flex items-center justify-between pb-1.5 px-1">
+            <span className="font-pixel text-xs text-amber-300 font-bold flex items-center gap-1.5">
+              <span>🧚 FADAS EQUIPADAS ({currentFairies.length} / {maxFairies})</span>
+            </span>
+            <span className="text-[10px] text-slate-400 font-pixel">
+              ✦ Ativam rigorosamente da ESQUERDA para a DIREITA
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:items-stretch gap-2">
+            {Array.from({ length: maxFairies }).map((_, idx) => {
+              const f = currentFairies[idx];
+              return (
+                <div
+                  key={idx}
+                  className={`p-2 rounded-2xl border-2 flex flex-col justify-between h-24 sm:h-28 sm:flex-1 sm:min-w-0 transition-all relative overflow-hidden ${
+                    f
+                      ? 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400 shadow-md'
+                      : 'bg-slate-950/40 border-dashed border-slate-800 text-slate-600 flex items-center justify-center'
+                  }`}
+                >
+                  {f ? (
+                    <>
+                      {/* Top slot badges */}
+                      <div className="flex items-start justify-between z-10">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center shrink-0">
+                          <ArcaneIcon id={f.id} type="fairy" size="sm" />
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="font-pixel text-[8px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold uppercase">
+                            {f.effect?.xBurstMultiplier ? `x${f.effect.xBurstMultiplier} BURST` : f.effect?.burstBonus ? `+${f.effect.burstBonus} BURST` : f.effect?.damageBonus ? `+${f.effect.damageBonus} DANO` : f.rarity}
+                          </span>
+                          {onSellFairy && (
+                            <button
+                              onClick={() => onSellFairy(f, idx)}
+                              title={`Vender por $${Math.max(1, Math.floor(f.costCoins / 2))}`}
+                              className="px-1.5 py-0.5 rounded bg-rose-950/90 hover:bg-rose-900 border border-rose-500 text-rose-300 font-pixel text-[8px] flex items-center gap-0.5 cursor-pointer shadow transition-colors"
+                            >
+                              <Trash2 className="w-2.5 h-2.5" />
+                              <span>+${Math.max(1, Math.floor(f.costCoins / 2))}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Name & ability */}
+                      <div className="z-10 mt-1">
+                        <div className="flex items-center gap-1">
+                          <span className="font-pixel text-[8px] text-amber-400">#{idx + 1}</span>
+                          <span className="font-header font-bold text-xs text-slate-100 truncate">
+                            {f.name}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-300 font-body line-clamp-2 leading-tight">
+                          {formatPositionalDescription(f.description, deckTheme)}
+                        </p>
+                      </div>
+
+                      {/* Dynamic accumulated stats badge */}
+                      {(() => {
+                        const badge = getFairyCounterBadge(f);
+                        if (badge) {
+                          return (
+                            <div className="text-[8px] font-pixel px-1 py-0.5 rounded border text-center font-bold truncate">
+                              <span className={badge.color}>{badge.text}</span>
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
+
+                      {/* Random edition banner if present */}
+                      {f.specialEffect === 'hidden' && (
+                        <div className="text-[8px] font-pixel text-cyan-300 bg-cyan-950/80 px-1 rounded border border-cyan-500 text-center">
+                          🌌 +1 SLOT
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center gap-1 text-[11px] font-pixel text-slate-600">
+                      <span>SLOT #{idx + 1}</span>
+                      <span className="text-[9px] text-slate-700">Vazio</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* MAIN BALATRO STORE SHELVES: FAIRIES (LEFT, 3 CARDS MAX) + CONTRACTS (RIGHT, 2 CARDS FIXED) */}
+        <div className="flex-1 overflow-y-auto py-3 grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* ============================================================== */}
+          {/* SECTION 1: FADAS (CORINGAS DO BALATRO) - MÁXIMO 3 POR ROLAGEM   */}
+          {/* ============================================================== */}
+          <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl bg-slate-950/60 border-2 border-indigo-900/60 p-3 sm:p-4 shadow-inner">
+            {/* Shelf Header with REROLL Button */}
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-indigo-950">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
+                <span className="font-header font-black text-sm text-indigo-300 tracking-wider uppercase">
+                  FADAS À VENDA (MÁX. 3)
+                </span>
+              </div>
+
+              {/* REROLL Button */}
+              <button
+                onClick={handleReroll}
+                disabled={!canAffordAmount(rerollCost)}
+                className={`px-3 py-1.5 rounded-xl font-header font-black text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer ${
+                  canAffordAmount(rerollCost)
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 border border-amber-300 hover:scale-105 active:scale-95'
+                    : 'bg-slate-900 border border-slate-800 text-slate-600 cursor-not-allowed'
+                }`}
+                title="Rerola exclusivamente as 3 Fadas da loja"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>REROLL (${rerollCost})</span>
+              </button>
+            </div>
+
+            {/* 3 STANDING FAIRY CARDS */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto">
+              {shopFairies.map((fairy) => {
+                const isAlreadyOwned = !allowDuplicateFairies && (
+                  currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
+                  purchasedFairyIds.includes(fairy.id)
+                );
+                const isHiddenFairy = fairy.specialEffect === 'hidden';
+                const canAfford = canAffordAmount(fairy.costCoins) && !isAlreadyOwned;
+                const canEquip = (currentFairies.length < maxFairies || isHiddenFairy) && !isAlreadyOwned;
+                let editionBorder = isAlreadyOwned
+                  ? 'border-slate-800'
+                  : 'border-indigo-500/60 hover:border-indigo-400';
+                let editionBg = isAlreadyOwned
+                  ? 'bg-slate-950/70 grayscale opacity-50'
+                  : 'bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-950';
+                let editionBadge = null;
+
+                if (!isAlreadyOwned && fairy.specialEffect === 'hidden') {
+                  editionBorder = 'border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.4)]';
+                  editionBg = 'bg-gradient-to-b from-cyan-950/40 via-slate-900 to-slate-950';
+                  editionBadge = (
+                    <span className="font-pixel text-[8px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-black animate-pulse">
+                      🌌 OCULTA (+1 SLOT)
+                    </span>
+                  );
+                }
+
+                return (
+                  <div
+                    key={fairy.id}
+                    className={`rounded-2xl border-2 p-3 flex flex-col justify-between items-center text-center relative transition-all duration-200 shadow-xl min-h-[260px] sm:min-h-[290px] ${editionBg} ${editionBorder} ${
+                      isAlreadyOwned ? 'cursor-not-allowed' : 'hover:-translate-y-1'
+                    }`}
+                  >
+                    {/* Top: Rarity & Edition Tag */}
+                    <div className="w-full flex flex-col items-center gap-1 mb-2">
+                      <span
+                        className={`font-pixel text-[8px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
+                          isAlreadyOwned
+                            ? 'bg-slate-900 border-slate-700 text-slate-500'
+                            : fairy.rarity === 'legendary'
+                            ? 'bg-amber-950/90 border-amber-400 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.6)] animate-pulse'
+                            : fairy.rarity === 'epic'
+                            ? 'bg-purple-950/80 border-purple-500 text-purple-300 shadow-[0_0_8px_rgba(168,85,247,0.4)]'
+                            : fairy.rarity === 'rare'
+                            ? 'bg-cyan-950/80 border-cyan-500 text-cyan-300'
+                            : 'bg-slate-950 border-slate-700 text-slate-300'
+                        }`}
+                      >
+                        {isAlreadyOwned ? 'COMPRADA' : fairy.rarity}
+                      </span>
+                      {editionBadge}
+                    </div>
+
+                    {/* Center: Arcane Icon in Magical Frame */}
+                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center p-2 mb-2 shadow-inner border-2 ${
+                      isAlreadyOwned ? 'bg-slate-950 border-slate-800' : 'bg-slate-950 border-indigo-500/50'
+                    }`}>
+                      <ArcaneIcon id={fairy.id} type="fairy" size="lg" />
+                    </div>
+
+                    {/* Fairy Name */}
+                    <h3 className={`font-header font-black text-xs sm:text-sm tracking-wide line-clamp-2 mb-1 ${
+                      isAlreadyOwned ? 'text-slate-500' : 'text-slate-100'
+                    }`}>
+                      {fairy.name}
+                    </h3>
+
+                    {/* Rule Description / Ability */}
+                    <p className={`text-[10px] font-body leading-snug px-1 flex-1 mb-3 ${
+                      isAlreadyOwned ? 'text-slate-500' : 'text-slate-300'
+                    }`}>
+                      {formatPositionalDescription(fairy.description, deckTheme)}
+                    </p>
+
+                    {/* Bottom: Price / Buy Button Attached to Card Bottom */}
+                    <div className="w-full">
+                      {isAlreadyOwned ? (
+                        <div className="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 font-header font-bold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
+                          <span>JÁ ADQUIRIDA</span>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => handlePurchaseFairy(fairy)}
+                            disabled={!canAfford || !canEquip}
+                            className={`w-full py-2 px-3 rounded-xl font-header font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer ${
+                              canAfford && canEquip
+                                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-300 hover:scale-105 active:scale-95'
+                                : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                            }`}
+                          >
+                            <Coins className="w-3.5 h-3.5 text-amber-950" />
+                            <span>COMPRAR (${fairy.costCoins})</span>
+                          </button>
+                          {!canEquip && (
+                            <span className="text-[8px] text-rose-400 font-pixel block mt-1">Slots Cheios</span>
+                          )}
+                          {currentFairies.length >= maxFairies && isHiddenFairy && canAfford && (
+                            <span className="text-[8px] text-cyan-400 font-pixel font-bold block mt-1 animate-pulse">
+                              ✦ Cria seu próprio Slot!
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ============================================================== */}
+          {/* SECTION 2: CONTRATOS ARCANOS (VOUCHERS) - ATÉ 2 (SEM ROLAGEM)  */}
+          {/* ============================================================== */}
+          <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl bg-slate-950/60 border-2 border-purple-900/60 p-3 sm:p-4 shadow-inner">
+            {/* Shelf Header */}
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-purple-950">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]" />
+                <span className="font-header font-black text-sm text-purple-300 tracking-wider uppercase">
+                  CONTRATOS ARCANOS (2 FIXOS)
+                </span>
+              </div>
+            </div>
+
+            {/* 2 STANDING BALATRO-STYLE VOUCHER / TAROT CARDS */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+              {shopContracts.map((contract) => {
+                const isPurchased = purchasedContractIds.includes(contract.id);
+                const canAfford = canAffordAmount(contract.costCoins) && !isPurchased;
+                const isSpectral = contract.type === 'special' || contract.type === 'epic';
+
+                return (
+                  <div
+                    key={contract.id}
+                    className={`rounded-2xl border-2 p-3 flex flex-col justify-between items-center text-center relative transition-all duration-200 shadow-xl min-h-[260px] sm:min-h-[290px] ${
+                      isPurchased
+                        ? 'bg-slate-950/40 border-slate-800 opacity-60'
+                        : isSpectral
+                        ? 'bg-gradient-to-b from-purple-950/50 via-slate-900 to-slate-950 border-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:-translate-y-1'
+                        : 'bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-slate-600 hover:border-slate-400 hover:-translate-y-1'
+                    }`}
+                  >
+                    {/* Top: Contract Type Badge */}
+                    <div className="w-full flex items-center justify-center mb-2">
+                      <span
+                        className={`font-pixel text-[8px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
+                          isSpectral
+                            ? 'bg-purple-950 border-purple-400 text-purple-300'
+                            : 'bg-slate-950 border-slate-700 text-slate-400'
+                        }`}
+                      >
+                        {isSpectral ? 'ÉPICO' : 'COMUM'}
+                      </span>
+                    </div>
+
+                    {/* Center: Arcane Icon */}
+                    <div
+                      className={`w-16 h-16 rounded-2xl flex items-center justify-center p-2 mb-2 shadow-inner border-2 ${
+                        isSpectral
+                          ? 'bg-purple-950/80 border-purple-400'
+                          : 'bg-slate-950 border-slate-700'
+                      }`}
+                    >
+                      <ArcaneIcon id={contract.id} type="contract" size="lg" />
+                    </div>
+
+                    {/* Contract Name */}
+                    <h3 className="font-header font-black text-xs sm:text-sm text-slate-100 tracking-wide line-clamp-2 mb-1">
+                      {contract.name}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-[10px] text-slate-300 font-body leading-snug px-1 flex-1 mb-3">
+                      {contract.description}
+                    </p>
+
+                    {/* Bottom: Buy / Signed Button */}
+                    <div className="w-full">
+                      {isPurchased ? (
+                        <div className="w-full py-2 px-3 rounded-xl bg-purple-950/50 border border-purple-500/50 text-purple-300 font-header font-bold text-xs flex items-center justify-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
+                          <span>ASSINADO</span>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handlePurchaseContract(contract)}
+                          disabled={!canAfford}
+                          className={`w-full py-2 px-3 rounded-xl font-header font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer ${
+                            canAfford
+                              ? 'bg-purple-500 hover:bg-purple-400 text-slate-950 border border-purple-300 hover:scale-105 active:scale-95'
+                              : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                          }`}
+                        >
+                          <Coins className="w-3.5 h-3.5 text-purple-950" />
+                          <span>ASSINAR (${contract.costCoins})</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

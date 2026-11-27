@@ -1,0 +1,1113 @@
+// Web Audio API Procedural Synthesizer & Anime Combat SFX
+
+class SoundManager {
+  private ctx: AudioContext | null = null;
+  public enabled: boolean = true;
+  public volume: number = 0.5;
+
+  private initCtx() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  // Card hover tick (subtle wood/card sliding flick)
+  playCardHover() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const now = this.ctx.currentTime;
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(600 + Math.random() * 80, now);
+    osc.frequency.exponentialRampToValueAtTime(150, now + 0.04);
+
+    gain.gain.setValueAtTime(0.08 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  // Card select / deselect
+  playCardSelect(index: number = 0, isSelecting: boolean = true) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const pitches = [261.63, 329.63, 392.00, 523.25];
+    const baseFreq = pitches[Math.min(index, pitches.length - 1)] || 300;
+    const freq = isSelecting ? baseFreq : baseFreq * 0.8;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * (isSelecting ? 1.25 : 0.75), now + 0.08);
+
+    gain.gain.setValueAtTime(0.25 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  // Combo match detected (sparkle chime)
+  playComboChime(isTransformation: boolean = false) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const chord = isTransformation ? [440, 554.37, 659.25, 880] : [392, 493.88, 587.33];
+
+    chord.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.setValueAtTime(0.18 * this.volume, now + idx * 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.35);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.04);
+      osc.stop(now + idx * 0.04 + 0.35);
+    });
+  }
+
+  // Anime Cut-In Slash (High-speed razor slash + riser)
+  playAnimeCutIn() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // High frequency white noise sword slash
+    const bufferSize = this.ctx.sampleRate * 0.22;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+    }
+
+    const whiteNoise = this.ctx.createBufferSource();
+    whiteNoise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(3500, now);
+    filter.frequency.exponentialRampToValueAtTime(600, now + 0.2);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.35 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+    whiteNoise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    whiteNoise.start(now);
+    whiteNoise.stop(now + 0.22);
+  }
+
+  // Shonen Burst Activate (Ki charge power-up!)
+  playBurstActivate() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(80, now);
+    osc.frequency.exponentialRampToValueAtTime(650, now + 0.45);
+
+    gain.gain.setValueAtTime(0.05 * this.volume, now);
+    gain.gain.linearRampToValueAtTime(0.4 * this.volume, now + 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.55);
+  }
+
+  // Dodge Swoosh (Instant-transmission / teleport)
+  playDodge() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, now);
+    osc.frequency.exponentialRampToValueAtTime(200, now + 0.12);
+
+    gain.gain.setValueAtTime(0.3 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  // Shield Block / Barrier Absorb
+  playShieldBlock() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.linearRampToValueAtTime(880, now + 0.08);
+
+    gain.gain.setValueAtTime(0.35 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.25);
+  }
+
+  // 1. Dano Adicionado (Som de impacto cortante arcade)
+  playDamageAdd(pitchMultiplier: number = 1) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const baseFreq = 523.25 * Math.max(0.5, Math.min(2.5, pitchMultiplier)); // C5
+
+    const osc1 = this.ctx.createOscillator();
+    const gain1 = this.ctx.createGain();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(baseFreq, now);
+    osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.12);
+
+    gain1.gain.setValueAtTime(0.35 * this.volume, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+    osc1.connect(gain1);
+    gain1.connect(this.ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.2);
+
+    const osc2 = this.ctx.createOscillator();
+    const gain2 = this.ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(baseFreq * 2, now + 0.02);
+    osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.5, now + 0.15);
+
+    gain2.gain.setValueAtTime(0.2 * this.volume, now + 0.02);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+    osc2.connect(gain2);
+    gain2.connect(this.ctx.destination);
+    osc2.start(now + 0.02);
+    osc2.stop(now + 0.18);
+  }
+
+  // 2. Burst Adicionado (Som de plasma, fogo e aceleração)
+  playBurstAdd(pitchMultiplier: number = 1) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const baseFreq = 220 * Math.max(0.5, Math.min(2.5, pitchMultiplier));
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 4, now + 0.22);
+
+    gain.gain.setValueAtTime(0.08 * this.volume, now);
+    gain.gain.linearRampToValueAtTime(0.35 * this.volume, now + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
+
+    const zap = this.ctx.createOscillator();
+    const zapGain = this.ctx.createGain();
+    zap.type = 'sine';
+    zap.frequency.setValueAtTime(1200 * pitchMultiplier, now + 0.05);
+    zap.frequency.exponentialRampToValueAtTime(2400 * pitchMultiplier, now + 0.2);
+
+    zapGain.gain.setValueAtTime(0.2 * this.volume, now + 0.05);
+    zapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+    zap.connect(zapGain);
+    zapGain.connect(this.ctx.destination);
+    zap.start(now + 0.05);
+    zap.stop(now + 0.2);
+  }
+
+  // 3. Escudo / Barreira Arcana Adicionado (Som metálico e cristalino de égide)
+  playShieldAdd() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(659.25, now); // E5
+    osc.frequency.linearRampToValueAtTime(1318.5, now + 0.06); // E6
+
+    gain.gain.setValueAtTime(0.4 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.35);
+
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(329.63, now); // E4
+    subGain.gain.setValueAtTime(0.3 * this.volume, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+    sub.connect(subGain);
+    subGain.connect(this.ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.28);
+  }
+
+  // 4. Vida / Cura Espiritual Adicionado (Arpeggio celestial angelical)
+  playLifeAdd() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+
+      gain.gain.setValueAtTime(0.25 * this.volume, now + idx * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.05);
+      osc.stop(now + idx * 0.05 + 0.22);
+    });
+  }
+
+  // Shop Purchase (Coin jingle)
+  playCoinPurchase() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    [987.77, 1318.51].forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+
+      gain.gain.setValueAtTime(0.2 * this.volume, now + idx * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.18);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.06);
+      osc.stop(now + idx * 0.06 + 0.18);
+    });
+  }
+
+  // Attack impact slam (heavy punch + synthesized white noise)
+  playAttackImpact(element: 'neutral' | 'shadow' | 'light' | 'void' | 'wild') {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // Sub-bass thud
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    const startFreq = element === 'wild' ? 240 : element === 'void' ? 80 : 150;
+    osc.type = element === 'wild' ? 'sawtooth' : 'sine';
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(30, now + 0.28);
+
+    gain.gain.setValueAtTime(0.45 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.3);
+
+    // Noise burst
+    const bufferSize = this.ctx.sampleRate * 0.15;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = Math.random() * 2 - 1;
+    }
+
+    const whiteNoise = this.ctx.createBufferSource();
+    whiteNoise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = element === 'light' ? 'highpass' : 'lowpass';
+    filter.frequency.setValueAtTime(element === 'light' ? 2000 : 800, now);
+
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.2 * this.volume, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+    whiteNoise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(this.ctx.destination);
+
+    whiteNoise.start(now);
+    whiteNoise.stop(now + 0.18);
+  }
+
+  // 1. Anime Spell Charge (Concentração Mística de Energia / Ki Gathering)
+  playAnimeSpellCharge(element: string = 'neutral') {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // Rising resonant energy hum
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.52);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(300, now);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + 0.52);
+    filter.Q.setValueAtTime(6, now);
+
+    gain.gain.setValueAtTime(0.02 * this.volume, now);
+    gain.gain.linearRampToValueAtTime(0.32 * this.volume, now + 0.45);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.58);
+
+    // High shimmer harmonics
+    [880, 1320, 1760].forEach((freq, idx) => {
+      const chimeOsc = this.ctx!.createOscillator();
+      const chimeGain = this.ctx!.createGain();
+      chimeOsc.type = 'sine';
+      chimeOsc.frequency.setValueAtTime(freq, now + 0.15 + idx * 0.08);
+
+      chimeGain.gain.setValueAtTime(0, now);
+      chimeGain.gain.setValueAtTime(0.12 * this.volume, now + 0.15 + idx * 0.08);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45 + idx * 0.08);
+
+      chimeOsc.connect(chimeGain);
+      chimeGain.connect(this.ctx!.destination);
+
+      chimeOsc.start(now + 0.15 + idx * 0.08);
+      chimeOsc.stop(now + 0.45 + idx * 0.08);
+    });
+  }
+
+  // 2. Anime Powerful Spell Blast (Disparo Poderoso / Ki Beam Firing Discharge)
+  playAnimeSpellBlast(element: string = 'neutral', isOverkill: boolean = false) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // A. Punchy Recoil Kick (Impacto de Recuo nos Pés do Conjurador)
+    const kick = this.ctx.createOscillator();
+    const kickGain = this.ctx.createGain();
+    kick.type = 'sine';
+    kick.frequency.setValueAtTime(isOverkill ? 220 : 180, now);
+    kick.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+
+    kickGain.gain.setValueAtTime(0.6 * this.volume, now);
+    kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+    kick.connect(kickGain);
+    kickGain.connect(this.ctx.destination);
+    kick.start(now);
+    kick.stop(now + 0.22);
+
+    // B. Iconic Anime Laser/Plasma Chirp (FM Frequency Sweep "PZOOOOOM")
+    const carrier = this.ctx.createOscillator();
+    const carrierGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+
+    carrier.type = 'sawtooth';
+    carrier.frequency.setValueAtTime(isOverkill ? 2200 : 1600, now);
+    carrier.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(320, now + 0.25);
+    filter.Q.setValueAtTime(4.5, now);
+
+    carrierGain.gain.setValueAtTime(0.45 * this.volume, now);
+    carrierGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+    carrier.connect(filter);
+    filter.connect(carrierGain);
+    carrierGain.connect(this.ctx.destination);
+
+    carrier.start(now);
+    carrier.stop(now + 0.28);
+
+    // C. Supersonic Air-Tear Whoosh (Rasgando o Ar a Mach 5)
+    const bufferSize = Math.floor(this.ctx.sampleRate * 0.25);
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const noiseFilter = this.ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(3800, now);
+    noiseFilter.frequency.exponentialRampToValueAtTime(420, now + 0.24);
+
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.4 * this.volume, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(this.ctx.destination);
+
+    noise.start(now);
+    noise.stop(now + 0.25);
+  }
+
+  // 3. Anime Barrage Hit (Impacto Contínuo de Plasma durante a Barragem)
+  playAnimeBarrageHit(sparkIndex: number = 0, element: string = 'neutral') {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const pitches = [240, 310, 390, 270, 350, 420];
+    const baseFreq = pitches[sparkIndex % pitches.length] || 300;
+
+    // Punch transient
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.08);
+
+    gain.gain.setValueAtTime(0.22 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+
+    // Mini noise crackle
+    const bufSize = Math.floor(this.ctx.sampleRate * 0.04);
+    const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const out = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      out[i] = Math.random() * 2 - 1;
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+    const nGain = this.ctx.createGain();
+    nGain.gain.setValueAtTime(0.12 * this.volume, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    noise.connect(nGain);
+    nGain.connect(this.ctx.destination);
+    noise.start(now);
+    noise.stop(now + 0.04);
+  }
+
+  // 4. Anime Shockwave & Blast Impact (Impacto com Ondas de Choque Arcanas)
+  playAnimeShockwaveImpact(element: string = 'neutral', isOverkill: boolean = false) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    if (isOverkill) {
+      this.playOverkillCalamityImpact(element);
+      return;
+    }
+
+    const now = this.ctx.currentTime;
+
+    // A. Sub-bass Ground Pound (Tremor Sísmico Subterrâneo)
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(140, now);
+    sub.frequency.exponentialRampToValueAtTime(28, now + 0.5);
+
+    subGain.gain.setValueAtTime(0.65 * this.volume, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+    sub.connect(subGain);
+    subGain.connect(this.ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.55);
+
+    // B. Sonic Whip Crack / Shattering Transient
+    const whip = this.ctx.createOscillator();
+    const whipGain = this.ctx.createGain();
+    whip.type = 'sawtooth';
+    whip.frequency.setValueAtTime(950, now);
+    whip.frequency.exponentialRampToValueAtTime(120, now + 0.12);
+
+    whipGain.gain.setValueAtTime(0.4 * this.volume, now);
+    whipGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    whip.connect(whipGain);
+    whipGain.connect(this.ctx.destination);
+    whip.start(now);
+    whip.stop(now + 0.14);
+
+    // C. Resonant Shockwave Sweep ("VWOOOOSH")
+    const bufferSize = Math.floor(this.ctx.sampleRate * 0.45);
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1600, now);
+    filter.frequency.exponentialRampToValueAtTime(140, now + 0.45);
+
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.42 * this.volume, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(this.ctx.destination);
+
+    noise.start(now);
+    noise.stop(now + 0.45);
+  }
+
+  // Overkill Spell Casting Power Surge (Onda de Poder em Ascensão)
+  playOverkillCharge() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sawtooth';
+    sub.frequency.setValueAtTime(45, now);
+    sub.frequency.exponentialRampToValueAtTime(160, now + 0.55);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(120, now);
+    filter.frequency.exponentialRampToValueAtTime(800, now + 0.55);
+
+    subGain.gain.setValueAtTime(0.01, now);
+    subGain.gain.linearRampToValueAtTime(0.35 * this.volume, now + 0.5);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+    sub.connect(filter);
+    filter.connect(subGain);
+    subGain.connect(this.ctx.destination);
+
+    sub.start(now);
+    sub.stop(now + 0.6);
+  }
+
+  // Overkill Shockwave Pulse (Onda de Choque Intermediária)
+  playShockwavePulse() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+
+    gain.gain.setValueAtTime(0.4 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.35);
+  }
+
+  // Overkill Cataclysmic Impact: Tremor, Clarão Sonoro, Trovão Arcano e Onda de Choque Devastadora
+  playOverkillCalamityImpact(element: string = 'neutral') {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // 1. Massive Seismic Sub-bass Slam (Terremoto Subaquático / Tremor Sísmico)
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(170, now);
+    sub.frequency.exponentialRampToValueAtTime(20, now + 1.0);
+
+    subGain.gain.setValueAtTime(0.85 * this.volume, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+
+    sub.connect(subGain);
+    subGain.connect(this.ctx.destination);
+    sub.start(now);
+    sub.stop(now + 1.3);
+
+    // 2. High-Frequency Flashbang Ear Ring (Zumbido Agudo de Clarão Ensurdecedor de Anime)
+    const ring = this.ctx.createOscillator();
+    const ringGain = this.ctx.createGain();
+    ring.type = 'sine';
+    ring.frequency.setValueAtTime(3200, now);
+    ring.frequency.exponentialRampToValueAtTime(2600, now + 1.4);
+
+    ringGain.gain.setValueAtTime(0.22 * this.volume, now + 0.05);
+    ringGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+
+    ring.connect(ringGain);
+    ringGain.connect(this.ctx.destination);
+    ring.start(now + 0.05);
+    ring.stop(now + 1.4);
+
+    // 3. Devastating Distorted White-Noise Thunder Blast (Trovão Explosivo)
+    const bufferSize = this.ctx.sampleRate * 0.85;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2400, now);
+    filter.frequency.exponentialRampToValueAtTime(160, now + 0.85);
+
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.55 * this.volume, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(this.ctx.destination);
+
+    noise.start(now);
+    noise.stop(now + 0.85);
+
+    // 4. Harmonic Power Waves (Ondas de Choque Arcanas Ressonantes)
+    [320, 480, 640].forEach((freq, idx) => {
+      const waveOsc = this.ctx!.createOscillator();
+      const waveGain = this.ctx!.createGain();
+      waveOsc.type = 'sawtooth';
+      waveOsc.frequency.setValueAtTime(freq, now + idx * 0.06);
+      waveOsc.frequency.exponentialRampToValueAtTime(45, now + idx * 0.06 + 0.5);
+
+      waveGain.gain.setValueAtTime(0, now);
+      waveGain.gain.setValueAtTime(0.18 * this.volume, now + idx * 0.06);
+      waveGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.55);
+
+      waveOsc.connect(waveGain);
+      waveGain.connect(this.ctx!.destination);
+
+      waveOsc.start(now + idx * 0.06);
+      waveOsc.stop(now + idx * 0.06 + 0.55);
+    });
+  }
+
+  // Transformation Fanfare
+  playTransformation() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.6);
+
+    gain.gain.setValueAtTime(0.05 * this.volume, now);
+    gain.gain.linearRampToValueAtTime(0.35 * this.volume, now + 0.5);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.7);
+
+    [440, 554.37, 659.25, 1108.73].forEach((f) => {
+      const cOsc = this.ctx!.createOscillator();
+      const cGain = this.ctx!.createGain();
+      cOsc.type = 'triangle';
+      cOsc.frequency.setValueAtTime(f, now + 0.55);
+
+      cGain.gain.setValueAtTime(0.2 * this.volume, now + 0.55);
+      cGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+
+      cOsc.connect(cGain);
+      cGain.connect(this.ctx!.destination);
+
+      cOsc.start(now + 0.55);
+      cOsc.stop(now + 1.4);
+    });
+  }
+
+  // Discard shhh
+  playDiscard() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(400, now);
+    osc.frequency.exponentialRampToValueAtTime(100, now + 0.15);
+
+    gain.gain.setValueAtTime(0.2 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  // Victory fanfare
+  playVictory() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+      gain.gain.setValueAtTime(0.22 * this.volume, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.4);
+    });
+  }
+
+  // Defeat groan
+  playDefeat() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [300, 260, 220, 160, 110];
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+
+      gain.gain.setValueAtTime(0.25 * this.volume, now + idx * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.35);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.18);
+      osc.stop(now + idx * 0.18 + 0.35);
+    });
+  }
+
+  // Generic UI click
+  playClick() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, now);
+    osc.frequency.exponentialRampToValueAtTime(400, now + 0.04);
+
+    gain.gain.setValueAtTime(0.12 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  // Equipment equipped sound (metallic / magical chime)
+  playEquip() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+
+      gain.gain.setValueAtTime(0.22 * this.volume, now + idx * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.2);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.05);
+      osc.stop(now + idx * 0.05 + 0.2);
+    });
+  }
+
+  // Equipment unequipped sound (soft swoosh)
+  playUnequip() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(450, now);
+    osc.frequency.exponentialRampToValueAtTime(250, now + 0.08);
+
+    gain.gain.setValueAtTime(0.15 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  // Mage Rank Up fanfare
+  playRankUp() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [440, 554.37, 659.25, 880, 1108.73];
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+      gain.gain.setValueAtTime(0.3 * this.volume, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.4);
+    });
+  }
+
+  // Chest Opening Rumble & Tension Riser
+  playChestRumble(durationSeconds: number = 2.5) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(65, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + durationSeconds);
+
+    gain.gain.setValueAtTime(0.05 * this.volume, now);
+    gain.gain.linearRampToValueAtTime(0.35 * this.volume, now + durationSeconds * 0.85);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSeconds);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + durationSeconds);
+  }
+
+  // Chest Lock Snap / Click
+  playChestUnlock() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1200, now);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.06);
+
+    gain.gain.setValueAtTime(0.3 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
+  // Chest Burst & Item Reveal Chimes
+  playChestReveal(rarity: 'common' | 'rare' | 'epic' | 'legendary' | 'unique' = 'common') {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    // Rarity chord progression
+    let notes: number[];
+    if (rarity === 'unique') {
+      notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+    } else if (rarity === 'legendary') {
+      notes = [440.00, 554.37, 659.25, 880.00, 1108.73];
+    } else if (rarity === 'rare') {
+      notes = [392.00, 493.88, 587.33, 783.99];
+    } else {
+      notes = [329.63, 440.00, 523.25];
+    }
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+
+      osc.type = rarity === 'unique' ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.setValueAtTime((rarity === 'unique' ? 0.35 : 0.25) * this.volume, now + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.5);
+
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+
+      osc.start(now + idx * 0.07);
+      osc.stop(now + idx * 0.07 + 0.5);
+    });
+  }
+}
+
+export const sounds = new SoundManager();

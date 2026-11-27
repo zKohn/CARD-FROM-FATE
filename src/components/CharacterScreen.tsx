@@ -1,0 +1,499 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { CharacterState, GrimoireItem } from '../types';
+import { AvatarConfig } from '../data/avatars';
+import { MAGE_RANKS } from '../data/mageRanks';
+import { AvatarMage } from './AvatarMage';
+import { AvatarCustomizerModal } from './AvatarCustomizerModal';
+import { GRIMOIRES } from '../data/equipment';
+import { sounds } from '../audio/soundSystem';
+import { ArcaneIcon } from './ArcaneIcon';
+import { GrimoireSlot } from './InventorySlot';
+import { RARITY_STYLES } from '../utils/equipmentStyle';
+import { SUIT_DEFINITIONS } from '../utils/deck';
+import {
+  ArrowLeft,
+  BookOpen,
+  Palette,
+  Check,
+  RotateCcw
+} from 'lucide-react';
+
+interface CharacterScreenProps {
+  player: CharacterState;
+  onEquipGrimoire: (grimoire: GrimoireItem) => void;
+  onBack: () => void;
+  onUpdateCharacter?: (name: string, config: AvatarConfig) => void;
+  onResetProgress?: () => void;
+}
+
+export const CharacterScreen: React.FC<CharacterScreenProps> = ({
+  player,
+  onEquipGrimoire,
+  onBack,
+  onUpdateCharacter,
+  onResetProgress
+}) => {
+  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const equipped = player.equippedGrimoire || GRIMOIRES[0];
+  const [selectedGrimoire, setSelectedGrimoire] = useState<GrimoireItem>(equipped);
+  const [isDragOverEquip, setIsDragOverEquip] = useState(false);
+
+  // Estado do Tooltip Flutuante Responsivo (nunca é cortado por containers overflow)
+  const [hoveredGrimoire, setHoveredGrimoire] = useState<{
+    item: GrimoireItem;
+    rect: DOMRect;
+  } | null>(null);
+
+  const rankInfo = MAGE_RANKS[player.mageRank];
+  const activeInspectorGrimoire = hoveredGrimoire?.item || selectedGrimoire || equipped;
+  const inspectorRarityStyle = RARITY_STYLES[activeInspectorGrimoire.rarity] || RARITY_STYLES.common;
+  const inspectorSuitData = SUIT_DEFINITIONS[activeInspectorGrimoire.elementSuit] || {
+    name: 'Água',
+    symbol: '💧',
+    color: 'text-cyan-400'
+  };
+
+  // Drag and Drop para Equipar (Eliminação Total de Glitch e Fricção de Cursor)
+  const dragCounter = useRef(0);
+
+  useEffect(() => {
+    const handleGlobalDragEnd = () => {
+      dragCounter.current = 0;
+      setIsDragOverEquip(false);
+    };
+    window.addEventListener('dragend', handleGlobalDragEnd);
+    return () => {
+      window.removeEventListener('dragend', handleGlobalDragEnd);
+    };
+  }, []);
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    dragCounter.current += 1;
+    if (!isDragOverEquip) {
+      setIsDragOverEquip(true);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (!isDragOverEquip) {
+      setIsDragOverEquip(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    // Se o cursor estiver ainda dentro dos limites do container, ignora eventos internos
+    if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget as Node)) {
+      return;
+    }
+    dragCounter.current -= 1;
+    if (dragCounter.current <= 0) {
+      dragCounter.current = 0;
+      setIsDragOverEquip(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    dragCounter.current = 0;
+    setIsDragOverEquip(false);
+    const grimoireId = e.dataTransfer.getData('text/plain');
+    if (!grimoireId) return;
+
+    const allGrimoires = player.grimoireInventory?.length ? player.grimoireInventory : GRIMOIRES;
+    const targetGrimoire = allGrimoires.find((g) => g.id === grimoireId);
+    if (targetGrimoire) {
+      sounds.playEquip();
+      onEquipGrimoire(targetGrimoire);
+      setSelectedGrimoire(targetGrimoire);
+    }
+  };
+
+  // Salvar Grimório Selecionado ao Fechar Inventário
+  const handleCloseAndSave = () => {
+    if (selectedGrimoire && selectedGrimoire.id !== player.equippedGrimoire?.id) {
+      sounds.playEquip();
+      onEquipGrimoire(selectedGrimoire);
+    }
+    onBack();
+  };
+
+  // Cálculo Dinâmico de Posição Responsiva do Tooltip (Proteção Total Contra Cortes)
+  const calculateTooltipPosition = (rect: DOMRect): React.CSSProperties => {
+    const tooltipWidth = Math.min(320, typeof window !== 'undefined' ? window.innerWidth - 32 : 320);
+    const tooltipHeight = 240;
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+
+    const centerX = rect.left + rect.width / 2;
+    const left = Math.max(16, Math.min(viewportWidth - tooltipWidth - 16, centerX - tooltipWidth / 2));
+
+    // Se houver espaço abaixo do card, posiciona abaixo; senão, posiciona acima
+    let top = rect.bottom + 8;
+    if (top + tooltipHeight > viewportHeight - 16) {
+      top = Math.max(16, rect.top - tooltipHeight - 8);
+    }
+
+    return {
+      left: `${left}px`,
+      top: `${top}px`
+    };
+  };
+
+  return (
+    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-6 bg-slate-950 text-slate-100 select-none overflow-hidden relative z-10 animate-fade-in">
+      {/* Top Header Bar */}
+      <div className="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+        <button
+          onClick={handleCloseAndSave}
+          className="arcade-btn px-4 py-2 rounded-none bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-white font-pixel text-xs flex items-center gap-2 cursor-pointer transition-colors shadow active:translate-y-1"
+        >
+          <ArrowLeft className="w-4 h-4 text-amber-400" />
+          <span>FECHAR INVENTÁRIO</span>
+        </button>
+
+        <div className="flex items-center gap-3">
+          <span className="font-header font-black text-lg sm:text-xl text-amber-300 drop-shadow-[0_2px_8px_rgba(251,191,36,0.3)]">
+            PERFIL DO MAGO & INVENTÁRIO
+          </span>
+          <span className="text-xs font-pixel px-2.5 py-1 rounded-none bg-indigo-950 border-2 border-indigo-400 text-indigo-300 font-bold shadow">
+            {rankInfo.title}
+          </span>
+        </div>
+      </div>
+
+      {/* Main Layout: Left Mage Spotlight | Right Modern Inventory Grid */}
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 py-3 overflow-hidden">
+        {/* LEFT COLUMN: MAGE AVATAR & CURRENTLY EQUIPPED GRIMOIRE SPOTLIGHT (ZONA DE DROP) */}
+        <div
+          onDragEnter={handleDragEnter}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`md:col-span-5 flex flex-col justify-between gap-3 bg-slate-900/60 border-2 rounded-none p-4 shadow-2xl overflow-y-auto scrollbar-none transition-colors duration-150 ${
+            isDragOverEquip
+              ? 'border-amber-400 bg-amber-500/10 ring-4 ring-amber-400/40'
+              : 'border-slate-800'
+          }`}
+        >
+          {/* Mage Identity Header */}
+          <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="font-header font-black text-lg sm:text-xl text-white">
+                  {player.name}
+                </h2>
+                <button
+                  onClick={() => setIsCustomizerOpen(true)}
+                  className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 hover:border-amber-400 transition-colors cursor-pointer"
+                  title="Editar Nome e Aparência"
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <p className="text-xs text-slate-400 font-body">
+                Raça: <strong className="text-slate-200">{player.race}</strong> • Forma: <strong className="text-amber-400">{player.form}</strong>
+              </p>
+            </div>
+            <span className="text-3xl filter drop-shadow">{rankInfo.icon}</span>
+          </div>
+
+          {/* Avatar Graphic with Pulsing Aura + Customize Button */}
+          <div className="flex flex-col items-center justify-center py-1 gap-2.5">
+            <div
+              onClick={() => setIsCustomizerOpen(true)}
+              className="cursor-pointer transition-transform hover:scale-105"
+            >
+              <AvatarMage
+                form={player.form}
+                hasTransformed={player.hasTransformed}
+                isBurstActive={player.isBurstActive}
+                size="large"
+                config={player.avatarConfig}
+                grimoireRarity={equipped?.rarity}
+              />
+            </div>
+
+            <button
+              onClick={() => setIsCustomizerOpen(true)}
+              className="arcade-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 font-pixel text-[10px] border border-amber-500/60 hover:border-amber-300 flex items-center gap-1.5 transition-all cursor-pointer shadow"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              <span>PERSONALIZAR MAGO</span>
+            </button>
+          </div>
+
+          {/* ACTIVE / INSPECTED GRIMOIRE SPOTLIGHT CARD (ALVO DE ARRASTE E PAINEL DE INSPEÇÃO RESPONSIVO) */}
+          <div
+            className={`bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-950 border-2 rounded-none p-3.5 shadow-2xl relative overflow-hidden transition-colors duration-150 ${
+              isDragOverEquip
+                ? 'border-amber-300 ring-4 ring-amber-400/60 bg-amber-500/20'
+                : activeInspectorGrimoire.id === equipped.id
+                ? 'border-amber-400/90'
+                : 'border-indigo-400/80 ring-1 ring-indigo-400/40'
+            }`}
+          >
+            {isDragOverEquip && (
+              <div className="absolute inset-0 bg-amber-500/25 backdrop-blur-[2px] flex items-center justify-center z-20 pointer-events-none select-none">
+                <span className="font-pixel text-xs font-black text-amber-300 bg-slate-950/95 border-2 border-amber-400 px-3.5 py-2 rounded-none shadow-2xl animate-pulse pointer-events-none select-none">
+                  SOLTE AQUI PARA EQUIPAR
+                </span>
+              </div>
+            )}
+
+            <div className={`transition-opacity duration-150 ${isDragOverEquip ? 'pointer-events-none opacity-30 select-none' : ''}`}>
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-none bg-slate-950 border-2 border-amber-400/60 shadow-[0_0_15px_rgba(251,191,36,0.3)] shrink-0">
+                  <ArcaneIcon id={activeInspectorGrimoire.id} type="grimoire" size="xl" />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`font-pixel text-[8px] px-1.5 py-0.5 rounded-none font-black ${
+                        activeInspectorGrimoire.id === equipped.id
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-indigo-500 text-white'
+                      }`}
+                    >
+                      {activeInspectorGrimoire.id === equipped.id ? 'GRIMÓRIO ATIVO' : 'INSPECIONANDO'}
+                    </span>
+                    <span
+                      className={`font-pixel text-[8px] px-1.5 py-0.5 rounded-none border ${inspectorRarityStyle.bg} ${inspectorRarityStyle.border}`}
+                    >
+                      {inspectorRarityStyle.name.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <h3 className="font-header font-black text-base text-amber-300 mt-1 leading-snug break-words">
+                    {activeInspectorGrimoire.name}
+                  </h3>
+
+                  <div className="flex items-center gap-2 text-[10px] font-pixel text-slate-300 mt-0.5">
+                    <span className={`font-bold ${inspectorSuitData.color}`}>
+                      {inspectorSuitData.symbol} {inspectorSuitData.name} ({activeInspectorGrimoire.elementSuit})
+                    </span>
+                    <span>•</span>
+                    <span className="text-amber-400 font-bold">Mão Máx: {activeInspectorGrimoire.maxHandAllowed}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Descrição Completa e Responsiva do Grimório (Sem cortes nem reticências) */}
+              <div className="mt-2.5 p-2 rounded-none bg-slate-950/70 border border-slate-800 text-xs text-slate-200 font-body leading-relaxed max-h-24 overflow-y-auto scrollbar-thin">
+                {activeInspectorGrimoire.description}
+              </div>
+
+              {/* Quick Stat Highlights */}
+              <div className="grid grid-cols-3 gap-1.5 mt-2.5 pt-2 border-t border-slate-800 text-[10px] font-pixel">
+                <div className="bg-slate-950/80 p-1.5 rounded-none text-center border border-slate-800">
+                  <span className="text-slate-400 block text-[8px]">MÃOS/ROD</span>
+                  <span className="text-amber-300 font-bold">{activeInspectorGrimoire.maxSpells}</span>
+                </div>
+                <div className="bg-slate-950/80 p-1.5 rounded-none text-center border border-slate-800">
+                  <span className="text-slate-400 block text-[8px]">DESCARTES</span>
+                  <span className="text-cyan-300 font-bold">{activeInspectorGrimoire.discards}</span>
+                </div>
+                <div className="bg-slate-950/80 p-1.5 rounded-none text-center border border-slate-800">
+                  <span className="text-slate-400 block text-[8px]">JOKERS</span>
+                  <span className="text-purple-300 font-bold">+{activeInspectorGrimoire.jokersAdded}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Vitalidade Intrínseca do Mago (Apenas Sua Própria Vida) */}
+          <div className="p-3 rounded-none bg-slate-950/80 border-2 border-emerald-500/70 shadow flex items-center justify-between">
+            <span className="text-slate-300 font-pixel text-xs flex items-center gap-2">
+              <span className="text-emerald-400">❤️</span> VITALIDADE DO MAGO:
+            </span>
+            <span className="text-emerald-400 font-black font-pixel text-sm sm:text-base">{player.maxHp} HP</span>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: MODERN INVENTORY GRID (ICON TILES + DRAG TO EQUIP) */}
+        <div className="md:col-span-7 flex flex-col justify-between bg-slate-900/60 border-2 border-slate-800 rounded-none p-4 shadow-2xl overflow-hidden">
+          {/* Inventory Header */}
+          <div className="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="px-4 py-2 rounded-none font-pixel text-xs font-bold bg-amber-400 text-slate-950 border-2 border-amber-300 shadow-md flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>BIBLIOTECA DE GRIMÓRIOS ({player.grimoireInventory?.length || GRIMOIRES.length})</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Grid Area: Clean Icon Tiles */}
+          <div className="flex-1 overflow-y-auto py-4 px-1 scrollbar-thin">
+            <div className="flex flex-wrap gap-4 items-start content-start">
+              {(player.grimoireInventory?.length ? player.grimoireInventory : GRIMOIRES).map((g) => {
+                const isEquipped = equipped.id === g.id;
+                const isSelected = selectedGrimoire.id === g.id;
+
+                return (
+                  <GrimoireSlot
+                    key={g.id}
+                    grimoire={g}
+                    isEquipped={isEquipped}
+                    isSelected={isSelected}
+                    onSelect={() => setSelectedGrimoire(g)}
+                    onHover={(item, rect) => {
+                      if (item && rect) {
+                        setHoveredGrimoire({ item, rect });
+                      } else {
+                        setHoveredGrimoire(null);
+                      }
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Bar: Clean Controls, Reset & Close/Save Button */}
+          <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-pixel text-slate-400">
+                Total: {(player.grimoireInventory?.length || GRIMOIRES.length)} grimórios
+              </span>
+              {onResetProgress && (
+                confirmReset ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => {
+                        onResetProgress();
+                        setConfirmReset(false);
+                      }}
+                      className="px-2 py-1 rounded-none bg-rose-600 hover:bg-rose-500 text-white font-pixel text-[9px] font-bold cursor-pointer"
+                    >
+                      CONFIRMAR RESET
+                    </button>
+                    <button
+                      onClick={() => setConfirmReset(false)}
+                      className="px-2 py-1 rounded-none bg-slate-800 hover:bg-slate-700 text-slate-300 font-pixel text-[9px] cursor-pointer"
+                    >
+                      CANCELAR
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmReset(true)}
+                    className="px-2.5 py-1 rounded-none bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-400 hover:text-rose-300 font-pixel text-[9px] flex items-center gap-1 cursor-pointer transition-colors"
+                    title="Apagar progresso salvo (XP, gemas, grimórios e masmorras)"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>RESETAR CONTA</span>
+                  </button>
+                )
+              )}
+            </div>
+
+            <button
+              onClick={handleCloseAndSave}
+              className="arcade-btn px-5 py-2.5 rounded-none bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-pixel text-xs font-bold border-2 border-amber-300 flex items-center gap-2 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer transition-all active:translate-y-0.5"
+            >
+              <Check className="w-3.5 h-3.5 stroke-[3]" />
+              <span>FECHAR E SALVAR ({selectedGrimoire.name})</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* FLOATING RESPONSIVE TOOLTIP PARA GRIMÓRIOS (RENDERIZADO NO ROOT - NUNCA CORTA) */}
+      {hoveredGrimoire && (
+        <div
+          style={calculateTooltipPosition(hoveredGrimoire.rect)}
+          className="fixed z-[100] w-72 sm:w-80 max-w-[calc(100vw-32px)] p-3.5 rounded-none bg-slate-950/98 border-2 border-amber-500/80 shadow-[0_10px_40px_rgba(0,0,0,0.95)] backdrop-blur-xl pointer-events-none animate-scale-in"
+        >
+          <div className="flex items-start justify-between border-b border-slate-800 pb-2 mb-2">
+            <div className="flex items-center gap-2">
+              <ArcaneIcon id={hoveredGrimoire.item.id} type="grimoire" size="sm" />
+              <div>
+                <h4 className="font-header font-black text-sm text-amber-300 leading-tight">
+                  {hoveredGrimoire.item.name}
+                </h4>
+                <div className="flex items-center gap-1.5 text-[9px] font-pixel mt-0.5">
+                  <span
+                    className={`px-1.5 py-0.2 rounded-none border font-bold ${
+                      (RARITY_STYLES[hoveredGrimoire.item.rarity] || RARITY_STYLES.common).bg
+                    } ${(RARITY_STYLES[hoveredGrimoire.item.rarity] || RARITY_STYLES.common).border}`}
+                  >
+                    {(RARITY_STYLES[hoveredGrimoire.item.rarity] || RARITY_STYLES.common).name.toUpperCase()}
+                  </span>
+                  <span className="text-slate-400">•</span>
+                  <span
+                    className={`font-bold ${
+                      (SUIT_DEFINITIONS[hoveredGrimoire.item.elementSuit] || { color: 'text-cyan-400' }).color
+                    }`}
+                  >
+                    Naipe {(SUIT_DEFINITIONS[hoveredGrimoire.item.elementSuit] || { name: 'Água' }).name} ({hoveredGrimoire.item.elementSuit})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {equipped.id === hoveredGrimoire.item.id && (
+              <span className="font-pixel text-[8px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-none font-black shrink-0">
+                EQUIPADO
+              </span>
+            )}
+          </div>
+
+          <div className="space-y-1 mb-2.5">
+            <p className="text-[10px] font-body text-slate-400 italic">
+              Material: {hoveredGrimoire.item.material}
+            </p>
+            <div className="p-2 rounded-none bg-slate-900/90 border border-slate-800 text-xs font-body text-slate-100 leading-snug">
+              {hoveredGrimoire.item.description}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5 mb-2.5 text-[10px] font-pixel">
+            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <span className="text-slate-400 text-[8px]">MÃO MÁX:</span>
+              <span className="text-amber-300 font-bold">{hoveredGrimoire.item.maxHandAllowed}</span>
+            </div>
+            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <span className="text-slate-400 text-[8px]">JOKERS:</span>
+              <span className="text-purple-300 font-bold">+{hoveredGrimoire.item.jokersAdded}</span>
+            </div>
+            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <span className="text-slate-400 text-[8px]">MÃOS/ROD:</span>
+              <span className="text-cyan-300 font-bold">{hoveredGrimoire.item.maxSpells} mãos</span>
+            </div>
+            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <span className="text-slate-400 text-[8px]">DESCARTES:</span>
+              <span className="text-teal-300 font-bold">{hoveredGrimoire.item.discards} desc</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px] font-pixel">
+            <span className="text-emerald-400 font-bold">
+              BARALHO: {hoveredGrimoire.item.deckTheme.toUpperCase()}
+            </span>
+            <span className="text-slate-400 text-[9px]">
+              {hoveredGrimoire.item.jokersAdded > 0 ? `+${hoveredGrimoire.item.jokersAdded} Jokers` : 'Sem Jokers'}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Avatar & Name Customizer Studio Modal */}
+      <AvatarCustomizerModal
+        isOpen={isCustomizerOpen}
+        onClose={() => setIsCustomizerOpen(false)}
+        currentName={player.name}
+        currentConfig={player.avatarConfig}
+        onSave={(newName, newConfig) => {
+          if (onUpdateCharacter) {
+            onUpdateCharacter(newName, newConfig);
+          }
+        }}
+      />
+    </div>
+  );
+};

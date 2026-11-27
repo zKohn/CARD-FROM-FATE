@@ -1,0 +1,1155 @@
+import React, { useState, useRef } from 'react';
+import {
+  ActiveDungeonState,
+  AnimeCutInInfo,
+  Card,
+  CardSuit,
+  CharacterState,
+  DungeonDefinition,
+  DungeonMonster,
+  Enemy,
+  FormType,
+  GrimoireItem,
+  MageRank,
+  PokerHandCategory,
+  Spell
+} from '../types';
+import { DUNGEONS, getDungeonById, generateDungeonIntent, isDungeonUnlocked } from '../data/dungeons';
+import { MAGE_RANKS, getNextRank } from '../data/mageRanks';
+import { rollDungeonCompletionLoot } from '../data/equipment';
+import { AttackFXState } from '../components/AttackProjectileFX';
+import {
+  applyCampfireBossReset,
+  applyScalingFairiesOnHandPlayed,
+  evaluateFairyPipeline,
+  getFairyBehaviorKey,
+  resolveEffectiveFairy
+} from '../utils/fairiesEngine';
+import { applyPermanentCardMutations, getFormPassives, getRankStats } from '../utils/combatHelpers';
+import { evaluateBossHandConstraint, isCardSilencedByModifier } from '../utils/combatModifiers';
+import { clearActiveRun } from '../utils/storage';
+import { sounds } from '../audio/soundSystem';
+
+export interface CardPopupBadge {
+  text: string;
+  type: 'damage' | 'burst' | 'xburst' | 'muted';
+}
+
+interface UseBattleFlowOptions {
+  player: CharacterState;
+  playerRef: React.MutableRefObject<CharacterState>;
+  playerHpRef: React.MutableRefObject<number>;
+  playerSpellsLeftRef: React.MutableRefObject<number>;
+  setPlayer: React.Dispatch<React.SetStateAction<CharacterState>>;
+  enemy: Enemy;
+  enemyHpRef: React.MutableRefObject<number>;
+  setEnemy: React.Dispatch<React.SetStateAction<Enemy>>;
+  activeDungeon: ActiveDungeonState | null;
+  clearedDungeonIds: string[];
+  setClearedDungeonIds: React.Dispatch<React.SetStateAction<string[]>>;
+  deck: Card[];
+  hand: Card[];
+  selectedCards: Card[];
+  selectedCardIds: string[];
+  activeSpell: Spell | null;
+  dominantSuit: CardSuit | null;
+  handCategory: PokerHandCategory | null;
+  scoringCards: Card[];
+  isAllowedByGrimoire: boolean;
+  notAllowedReason?: string | null;
+  isJokerTransformation: boolean;
+  targetTransformationForm?: string | null;
+  combatSpeed: 1 | 2;
+  setFullDeck: React.Dispatch<React.SetStateAction<Card[]>>;
+  setDeck: React.Dispatch<React.SetStateAction<Card[]>>;
+  setHand: React.Dispatch<React.SetStateAction<Card[]>>;
+  setDiscardPile: React.Dispatch<React.SetStateAction<Card[]>>;
+  discardAndRedraw: (cardsToDiscard: Card[]) => void;
+  setLastBattleLoot: React.Dispatch<React.SetStateAction<GrimoireItem | null>>;
+  setIsBattleLootEquipped: React.Dispatch<React.SetStateAction<boolean>>;
+  setGainedXp: React.Dispatch<React.SetStateAction<number>>;
+  setLastGemsGained: React.Dispatch<React.SetStateAction<number>>;
+  setDidRankUp: React.Dispatch<React.SetStateAction<boolean>>;
+  setNewRankUnlocked: React.Dispatch<React.SetStateAction<MageRank | null>>;
+  setNewlyUnlockedDungeons: React.Dispatch<React.SetStateAction<DungeonDefinition[]>>;
+  setChestModalState: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      tier: 'apprentice' | 'noble' | 'ancestral' | 'battle_loot';
+      chestName?: string;
+      item: GrimoireItem | null;
+      isBattleReward?: boolean;
+    }>
+  >;
+}
+
+/**
+ * Orquestra o fluxo assíncrono de combate em turnos, sequência de pontuação estilo arcade,
+ * intenções variadas de inimigos, modificadores de chefe e recompensas.
+ */
+export function useBattleFlow(opts: UseBattleFlowOptions) {
+  const {
+    player,
+    playerRef,
+    playerHpRef,
+    playerSpellsLeftRef,
+    setPlayer,
+    enemy,
+    enemyHpRef,
+    setEnemy,
+    activeDungeon,
+    clearedDungeonIds,
+    setClearedDungeonIds,
+    deck,
+    hand,
+    selectedCards,
+    selectedCardIds,
+    activeSpell,
+    dominantSuit,
+    handCategory,
+    scoringCards,
+    isAllowedByGrimoire,
+    notAllowedReason,
+    isJokerTransformation,
+    targetTransformationForm,
+    combatSpeed,
+    setFullDeck,
+    setDeck,
+    setHand,
+    setDiscardPile,
+    discardAndRedraw,
+    setLastBattleLoot,
+    setIsBattleLootEquipped,
+    setGainedXp,
+    setLastGemsGained,
+    setDidRankUp,
+    setNewRankUnlocked,
+    setNewlyUnlockedDungeons,
+    setChestModalState
+  } = opts;
+
+  const [turnCount, setTurnCount] = useState(1);
+  const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+  const [isCombatBusy, setIsCombatBusy] = useState(false);
+  const [battleEndStatus, setBattleEndStatus] = useState<'victory' | 'defeat' | null>(null);
+
+  const [isScoringSequence, setIsScoringSequence] = useState(false);
+  const [scoringDisplayDamage, setScoringDisplayDamage] = useState(0);
+  const [scoringDisplayBurst, setScoringDisplayBurst] = useState(1);
+  const [scoringDisplayHeal, setScoringDisplayHeal] = useState(0);
+  const [scoringDisplayShield, setScoringDisplayShield] = useState(0);
+  const [activeScoringCardId, setActiveScoringCardId] = useState<string | null>(null);
+  const [activeScoringFairySlot, setActiveScoringFairySlot] = useState<number | null>(null);
+  const [fairyPopups, setFairyPopups] = useState<Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' }>>({});
+  const [cardPopups, setCardPopups] = useState<Record<string, CardPopupBadge>>({});
+  const [playedScoringCards, setPlayedScoringCards] = useState<Card[]>([]);
+  const [activeHealAnimation, setActiveHealAnimation] = useState(false);
+  const [activeShieldAnimation, setActiveShieldAnimation] = useState(false);
+  const [lastCoinsBreakdown, setLastCoinsBreakdown] = useState<{
+    base: number;
+    handsBonus: number;
+    interest: number;
+    total: number;
+  } | null>(null);
+
+  const [activeCutIn, setActiveCutIn] = useState<AnimeCutInInfo | null>(null);
+  const [attackFX, setAttackFX] = useState<AttackFXState | null>(null);
+  const [isEnemyRecoiling, setIsEnemyRecoiling] = useState(false);
+  const [isPlayerRecoiling, setIsPlayerRecoiling] = useState(false);
+  const [screenShakeType, setScreenShakeType] = useState<'none' | 'epic' | 'cataclysm'>('none');
+  const [floatingTexts, setFloatingTexts] = useState<
+    { id: string; text: string; color: string; isEnemy: boolean }[]
+  >([]);
+
+  const speedRef = useRef<1 | 2>(combatSpeed);
+  speedRef.current = combatSpeed;
+
+  const waitCombat = (ms: number) =>
+    new Promise<void>((resolve) =>
+      setTimeout(resolve, Math.round(ms * (speedRef.current === 2 ? 0.42 : 1)))
+    );
+
+  const addFloatingText = (text: string, color: string, isEnemy: boolean) => {
+    const id = `ft-${Date.now()}-${Math.random()}`;
+    setFloatingTexts((prev) => [...prev, { id, text, color, isEnemy }]);
+    setTimeout(() => {
+      setFloatingTexts((prev) => prev.filter((item) => item.id !== id));
+    }, 1300);
+  };
+
+  const triggerScreenShake = (isOverkill: boolean = false) => {
+    setScreenShakeType(isOverkill ? 'cataclysm' : 'epic');
+    setTimeout(() => setScreenShakeType('none'), isOverkill ? 700 : 380);
+  };
+
+  const resetCombatUiState = (initialTurn: number = 1) => {
+    setIsPlayerTurn(true);
+    setTurnCount(initialTurn);
+    setIsCombatBusy(false);
+    setIsScoringSequence(false);
+    setPlayedScoringCards([]);
+    setFairyPopups({});
+    setCardPopups({});
+    setBattleEndStatus(null);
+    setAttackFX(null);
+    setIsEnemyRecoiling(false);
+    setIsPlayerRecoiling(false);
+  };
+
+  const handleActivateBurst = () => {
+    if (player.burstCharge < 100 || player.isBurstActive || isCombatBusy || !isPlayerTurn) return;
+
+    sounds.playBurstActivate();
+    triggerScreenShake();
+
+    setActiveCutIn({
+      title: 'DESPERTAR DE MANA!',
+      subtitle: 'PODER SHONEN: DANO x1.5 POR 2 TURNOS!',
+      kanji: '限界突破・極限覚醒',
+      theme: 'burst',
+      durationMs: 1600
+    });
+
+    setPlayer((prev) => ({
+      ...prev,
+      isBurstActive: true,
+      burstTurnsLeft: 2,
+      burstCharge: 0
+    }));
+
+    addFloatingText('⚡ MODO DESPERTAR ATIVADO! (x1.5 DANO)', 'text-cyan-300', false);
+  };
+
+  const handleVictoryRewards = () => {
+    const isDungeonActive = activeDungeon?.isDungeonActive;
+    let earnedGems = 0;
+    let earnedXp = 0;
+    let earnedCoins = 0;
+    let loot: GrimoireItem | null = null;
+    let chestTier: 'apprentice' | 'noble' | 'ancestral' | 'battle_loot' = 'battle_loot';
+    let chestName = `Baú de Espólio: ${enemy.name}`;
+
+    const currentStage = (activeDungeon?.currentStage || 1) as 1 | 2 | 3;
+    const currentFloor = activeDungeon?.currentFloor || 1;
+    const totalFloors = activeDungeon?.totalFloors || 4;
+    const isFloorBoss = currentStage === 3;
+    const isDungeonFinalBoss = isFloorBoss && currentFloor >= totalFloors;
+
+    const baseCoins = currentStage === 1 ? 3 : currentStage === 2 ? 4 : 5;
+    const handsBonus = Math.max(0, player.spellsLeft);
+    const interest = Math.min(3, Math.floor(player.adventureState.coins / 5));
+    earnedCoins = baseCoins + handsBonus + interest;
+
+    setLastCoinsBreakdown({
+      base: baseCoins,
+      handsBonus,
+      interest,
+      total: earnedCoins
+    });
+
+    const hasConvertShieldToMaxHp = player.adventureState.fairies.some(
+      (f, idx, arr) => resolveEffectiveFairy(f, idx, arr).effect?.convertShieldToMaxHpOnRoundEnd
+    );
+    const shieldToConvert = hasConvertShieldToMaxHp && player.shield > 0 ? player.shield : 0;
+    if (shieldToConvert > 0) {
+      addFloatingText(`🏰 BALUARTE ANCESTRAL: +${shieldToConvert} VIDA MÁXIMA PERMANENTE!`, 'text-emerald-300 font-black', false);
+    }
+
+    const cavendishDestroyed = player.adventureState.fairies.some(
+      (f, idx, arr) => getFairyBehaviorKey(resolveEffectiveFairy(f, idx, arr)) === 'cavendish' && Math.random() < 0.001
+    );
+    if (cavendishDestroyed) {
+      addFloatingText('🍌💀 NÉCTAR DOURADO PERECEU AO FIM DO ANDAR!', 'text-rose-400 font-black', false);
+    }
+
+    if (isDungeonActive) {
+      const dungeon = getDungeonById(activeDungeon.dungeonId);
+      const floor = dungeon?.floors.find((f) => f.floorNumber === currentFloor);
+
+      if (isFloorBoss) {
+        earnedGems = floor ? floor.floorRewardGems : 60;
+        earnedXp = floor ? floor.floorRewardXp : 90;
+
+        if (isDungeonFinalBoss && dungeon) {
+          earnedGems += dungeon.completionReward.gems;
+          earnedXp += dungeon.completionReward.xp;
+          chestTier = dungeon.completionReward.guaranteedChestTier;
+          chestName = `Tesouro Conquistado: ${dungeon.name}`;
+          clearActiveRun();
+
+          const previouslyUnlockedIds = new Set(
+            DUNGEONS.filter((d) => isDungeonUnlocked(d, clearedDungeonIds, player.mageRank).unlocked).map((d) => d.id)
+          );
+          const updatedClearedIds = clearedDungeonIds.includes(dungeon.id)
+            ? clearedDungeonIds
+            : [...clearedDungeonIds, dungeon.id];
+
+          let nextTotalXp = player.mageXp + earnedXp;
+          let potentialRank = player.mageRank;
+          let potentialThreshold = player.nextRankXp;
+          while (nextTotalXp >= potentialThreshold) {
+            const nextR = getNextRank(potentialRank);
+            if (!nextR) break;
+            potentialRank = nextR;
+            potentialThreshold = MAGE_RANKS[potentialRank].xpNeeded;
+          }
+
+          const newlyUnlocked = DUNGEONS.filter(
+            (d) => !previouslyUnlockedIds.has(d.id) && isDungeonUnlocked(d, updatedClearedIds, potentialRank).unlocked
+          );
+          setNewlyUnlockedDungeons(newlyUnlocked);
+          setClearedDungeonIds(updatedClearedIds);
+          loot = rollDungeonCompletionLoot(dungeon.difficulty);
+        } else {
+          setNewlyUnlockedDungeons([]);
+        }
+      } else {
+        earnedGems = Math.round((floor ? floor.floorRewardGems : 40) * 0.25);
+        earnedXp = Math.round((floor ? floor.floorRewardXp : 60) * 0.3);
+        setNewlyUnlockedDungeons([]);
+      }
+    }
+
+    setLastGemsGained(earnedGems);
+    setGainedXp(earnedXp);
+    setLastBattleLoot(loot);
+    setIsBattleLootEquipped(false);
+
+    const nextXp = player.mageXp + earnedXp;
+    let currentRank = player.mageRank;
+    let nextRankThreshold = player.nextRankXp;
+    let rankedUp = false;
+    let unlockedRank: MageRank | null = null;
+
+    while (nextXp >= nextRankThreshold) {
+      const potentialNextRank = getNextRank(currentRank);
+      if (!potentialNextRank) break;
+      currentRank = potentialNextRank;
+      nextRankThreshold = MAGE_RANKS[potentialNextRank].xpNeeded;
+      rankedUp = true;
+      unlockedRank = potentialNextRank;
+    }
+
+    setDidRankUp(rankedUp);
+    setNewRankUnlocked(unlockedRank);
+
+    setPlayer((prev) => {
+      let nextFairies = prev.adventureState.fairies;
+      if (isFloorBoss) {
+        nextFairies = applyCampfireBossReset(nextFairies);
+      }
+      if (cavendishDestroyed) {
+        let removedOne = false;
+        nextFairies = nextFairies.filter((f) => {
+          if (!removedOne && getFairyBehaviorKey(f) === 'cavendish') {
+            removedOne = true;
+            return false;
+          }
+          return true;
+        });
+      }
+
+      const nextMaxHp = prev.maxHp + shieldToConvert;
+      const nextHp = prev.hp + shieldToConvert;
+      playerHpRef.current = nextHp;
+
+      return {
+        ...prev,
+        maxHp: nextMaxHp,
+        hp: nextHp,
+        shield: shieldToConvert > 0 ? 0 : prev.shield,
+        manaGems: prev.manaGems + earnedGems,
+        mageXp: nextXp,
+        mageRank: currentRank,
+        nextRankXp: nextRankThreshold,
+        adventureState: {
+          ...prev.adventureState,
+          fairies: nextFairies,
+          coins: prev.adventureState.coins + earnedCoins
+        }
+      };
+    });
+
+    if (loot) {
+      setTimeout(() => {
+        setChestModalState({
+          isOpen: true,
+          tier: chestTier,
+          chestName,
+          item: loot,
+          isBattleReward: true
+        });
+      }, 450);
+    } else {
+      setTimeout(() => {
+        setBattleEndStatus('victory');
+      }, 450);
+    }
+  };
+
+  const bossConstraint = evaluateBossHandConstraint(
+    enemy.modifier,
+    selectedCards,
+    handCategory,
+    player.adventureState.handsPlayedInCurrentCombat || []
+  );
+
+  const handlePlayHandBalatro = async () => {
+    if (!activeSpell || isCombatBusy || !isPlayerTurn || selectedCards.length === 0 || player.spellsLeft <= 0 || playerSpellsLeftRef.current <= 0) return;
+
+    if (!isAllowedByGrimoire) {
+      sounds.playUnequip();
+      addFloatingText(notAllowedReason || 'Feitiço bloqueado pelo Grimório!', 'text-rose-400 font-bold', false);
+      return;
+    }
+
+    if (bossConstraint.blockedReason) {
+      sounds.playUnequip();
+      addFloatingText(bossConstraint.blockedReason, 'text-purple-300 font-bold', false);
+      return;
+    }
+
+    setIsCombatBusy(true);
+    setIsScoringSequence(true);
+    setFairyPopups({});
+    setCardPopups({});
+
+    let activeFormForCast = player.form;
+    if (isJokerTransformation && targetTransformationForm) {
+      activeFormForCast = targetTransformationForm as FormType;
+      const newFormPassives = getFormPassives(activeFormForCast);
+      sounds.playTransformation();
+      setActiveCutIn({
+        title: `ASCENSÃO DO JOKER!`,
+        subtitle: `TRANSFORMAÇÃO: ${targetTransformationForm}`,
+        kanji: '超越・道化昇華',
+        theme: targetTransformationForm === 'SHADOW JOKER' ? 'shadow' : targetTransformationForm === 'LIGHT JOKER' ? 'light' : targetTransformationForm === 'VOID JOKER' ? 'void' : 'wild',
+        durationMs: 1800
+      });
+
+      setPlayer((prev) => ({
+        ...prev,
+        form: activeFormForCast,
+        hasTransformed: true,
+        agility: 100 + newFormPassives.bonusAgility
+      }));
+
+      addFloatingText(`🃏 ASCENSÃO: ${targetTransformationForm}!`, 'text-purple-300 font-black', false);
+      await new Promise((r) => setTimeout(r, 1800));
+    }
+
+    const castFormPassives = getFormPassives(activeFormForCast);
+
+    const rawCardsToScorePlay = scoringCards && scoringCards.length > 0 ? scoringCards : selectedCards;
+    const currentCategory = handCategory || 'Carta Alta';
+    const prevHandsByCategory = player.adventureState.handsPlayedByCategory || {};
+    const prevHandsInCurrentCombat = player.adventureState.handsPlayedInCurrentCombat || [];
+    const combatRepeatCheck = evaluateBossHandConstraint(
+      enemy.modifier,
+      selectedCards,
+      currentCategory,
+      prevHandsInCurrentCombat
+    );
+
+    const hasPareidolia = player.adventureState.fairies.some(
+      (f, idx, arr) => getFairyBehaviorKey(resolveEffectiveFairy(f, idx, arr)) === 'pareidolia'
+    );
+    const { updatedFairies, logs: scalingLogs, drainedCardIds, etchedCardIds } = applyScalingFairiesOnHandPlayed(
+      player.adventureState.fairies,
+      currentCategory,
+      selectedCards,
+      rawCardsToScorePlay,
+      hasPareidolia,
+      prevHandsByCategory
+    );
+
+    const drainedSet = new Set(drainedCardIds);
+    const etchedSet = new Set(etchedCardIds);
+    const cardsToScorePlay = applyPermanentCardMutations(rawCardsToScorePlay, drainedSet, etchedSet);
+    const mutatedSelectedCards = applyPermanentCardMutations(selectedCards, drainedSet, etchedSet);
+
+    if (drainedSet.size > 0 || etchedSet.size > 0) {
+      setFullDeck((prev) => applyPermanentCardMutations(prev, drainedSet, etchedSet));
+      setDeck((prev) => applyPermanentCardMutations(prev, drainedSet, etchedSet));
+      setHand((prev) => applyPermanentCardMutations(prev, drainedSet, etchedSet));
+      setDiscardPile((prev) => applyPermanentCardMutations(prev, drainedSet, etchedSet));
+    }
+
+    setPlayedScoringCards([...cardsToScorePlay]);
+
+    const nextHandsPlayed = {
+      ...prevHandsByCategory,
+      [currentCategory]: (prevHandsByCategory[currentCategory] || 0) + 1
+    };
+    const nextHandsInCurrentCombat = prevHandsInCurrentCombat.includes(currentCategory)
+      ? prevHandsInCurrentCombat
+      : [...prevHandsInCurrentCombat, currentCategory];
+
+    const permDmgGain = activeSpell.damageImprove || 0;
+    const existingPermDmg = player.adventureState.permanentRunDmg || 0;
+
+    setPlayer((prev) => ({
+      ...prev,
+      adventureState: {
+        ...prev.adventureState,
+        fairies: updatedFairies,
+        handsPlayedByCategory: nextHandsPlayed,
+        handsPlayedInCurrentCombat: nextHandsInCurrentCombat,
+        permanentRunDmg: (prev.adventureState.permanentRunDmg || 0) + permDmgGain
+      }
+    }));
+
+    for (const log of scalingLogs) {
+      addFloatingText(log, 'text-cyan-300 font-bold', false);
+    }
+    if (permDmgGain > 0) {
+      addFloatingText(`🌀 +${permDmgGain} DANO PERMANENTE DO VAZIO!`, 'text-indigo-300 font-bold', false);
+    }
+
+    const fairyEval = evaluateFairyPipeline({
+      cards: mutatedSelectedCards,
+      scoringCards: cardsToScorePlay,
+      handCategory: currentCategory,
+      dominantSuit,
+      deckTheme: player.equippedGrimoire?.deckTheme || 'elfico',
+      playerFairies: updatedFairies,
+      maxFairies: player.adventureState.maxFairies,
+      discardsLeft: player.discardsLeft,
+      handsLeft: player.spellsLeft,
+      playerCoins: player.adventureState.coins,
+      heldCards: hand.filter((c) => !selectedCardIds.includes(c.id)),
+      deckCards: deck,
+      handsPlayedInCombat: player.maxSpells - player.spellsLeft,
+      handsPlayedInCurrentCombat: prevHandsInCurrentCombat,
+      handsPlayedByCategory: nextHandsPlayed,
+      previewOnHand: false,
+      silencedSuit: enemy.modifier?.silencedSuit
+    });
+
+    let currentDamage = activeSpell.damage + existingPermDmg + permDmgGain;
+    let currentBurst = activeSpell.burst;
+    setScoringDisplayDamage(currentDamage);
+    setScoringDisplayBurst(currentBurst);
+    setScoringDisplayHeal(Math.max(0, activeSpell.lifeImprove || 0));
+    setScoringDisplayShield(Math.max(0, activeSpell.shield || 0));
+    sounds.playComboChime(false);
+
+    await waitCombat(520);
+
+    const isFirstHandOfCombat = player.spellsLeft === player.maxSpells;
+    if (isFirstHandOfCombat && player.adventureState.firstHandDmgBonus) {
+      currentDamage += player.adventureState.firstHandDmgBonus;
+      setScoringDisplayDamage(currentDamage);
+      sounds.playDamageAdd(1.2);
+      addFloatingText(`🗡️ +${player.adventureState.firstHandDmgBonus} DANO (PRIMEIRO GOLPE)!`, 'text-amber-300 font-black', false);
+      await waitCombat(420);
+    }
+
+    // 3. Pontuação Sequencial das Cartas (com popups na própria carta + respeito a Eclipse/Silenciamento)
+    let scoringCardIdx = 0;
+    for (const card of cardsToScorePlay) {
+      setActiveScoringCardId(card.id);
+
+      if (isCardSilencedByModifier(card, enemy.modifier)) {
+        setCardPopups((prev) => ({
+          ...prev,
+          [card.id]: { text: 'SILENCIADA', type: 'muted' }
+        }));
+        sounds.playUnequip();
+        await waitCombat(400);
+        scoringCardIdx++;
+        continue;
+      }
+
+      let added = card.value + (card.bonusDamage || 0);
+      if (card.edition === 'foil') added += 50;
+      currentDamage += added;
+      setScoringDisplayDamage(currentDamage);
+      setCardPopups((prev) => ({
+        ...prev,
+        [card.id]: { text: `+${added}`, type: 'damage' }
+      }));
+      sounds.playDamageAdd(1 + scoringCardIdx * 0.08);
+
+      if (card.edition === 'holo') {
+        currentBurst += 10;
+        setScoringDisplayBurst(currentBurst);
+        setCardPopups((prev) => ({
+          ...prev,
+          [card.id]: { text: `+10 BURST`, type: 'burst' }
+        }));
+        sounds.playBurstAdd(1.1);
+      }
+      if (card.edition === 'poly') {
+        currentBurst = Math.round(currentBurst * 1.5 * 10) / 10;
+        setScoringDisplayBurst(currentBurst);
+        setCardPopups((prev) => ({
+          ...prev,
+          [card.id]: { text: `x1.5 BURST`, type: 'xburst' }
+        }));
+        sounds.playBurstAdd(1.3);
+      }
+
+      await waitCombat(420);
+
+      const cardFairySteps = fairyEval.steps.filter((s) => s.cardId === card.id);
+      for (const st of cardFairySteps) {
+        if (st.fairySlotIndex !== undefined) {
+          const slotIdx = st.fairySlotIndex;
+          setActiveScoringFairySlot(slotIdx);
+          sounds.playComboChime(false);
+
+          if (st.addedDamage && st.addedDamage > 0) {
+            currentDamage += st.addedDamage;
+            setScoringDisplayDamage(currentDamage);
+            sounds.playDamageAdd(1.4);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedDamage} DANO`, type: 'damage' }
+            }));
+          }
+          if (st.addedBurst && st.addedBurst > 0) {
+            currentBurst += st.addedBurst;
+            setScoringDisplayBurst(currentBurst);
+            sounds.playBurstAdd(1.3);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedBurst} BURST`, type: 'burst' }
+            }));
+          }
+          if (st.multipliedBy && st.multipliedBy > 1) {
+            currentBurst = Math.round(currentBurst * st.multipliedBy * 10) / 10;
+            setScoringDisplayBurst(currentBurst);
+            sounds.playBurstAdd(1.5);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
+            }));
+          }
+          await waitCombat(500);
+          setActiveScoringFairySlot(null);
+          await waitCombat(140);
+        }
+      }
+
+      scoringCardIdx++;
+      await waitCombat(180);
+    }
+    setActiveScoringCardId(null);
+    await waitCombat(360);
+
+    // 4. Fadas de Mão Completa e xBurst
+    for (let slotIdx = 0; slotIdx < updatedFairies.length; slotIdx++) {
+      const fSteps = fairyEval.steps.filter((s) => s.fairySlotIndex === slotIdx && !s.cardId);
+      if (fSteps.length > 0) {
+        setActiveScoringFairySlot(slotIdx);
+        sounds.playComboChime(false);
+
+        for (const st of fSteps) {
+          if (st.addedDamage && st.addedDamage > 0) {
+            currentDamage += st.addedDamage;
+            setScoringDisplayDamage(currentDamage);
+            sounds.playDamageAdd(1.4);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedDamage} DANO`, type: 'damage' }
+            }));
+          }
+          if (st.addedBurst && st.addedBurst > 0) {
+            currentBurst += st.addedBurst;
+            setScoringDisplayBurst(currentBurst);
+            sounds.playBurstAdd(1.3);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedBurst} BURST`, type: 'burst' }
+            }));
+          }
+          if (st.multipliedBy && st.multipliedBy > 1) {
+            currentBurst = Math.round(currentBurst * st.multipliedBy * 10) / 10;
+            setScoringDisplayBurst(currentBurst);
+            sounds.playBurstAdd(1.5);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
+            }));
+          }
+          await waitCombat(540);
+        }
+        setActiveScoringFairySlot(null);
+        await waitCombat(160);
+      } else {
+        await waitCombat(120);
+      }
+    }
+    setActiveScoringFairySlot(null);
+    await waitCombat(380);
+
+    if (fairyEval.coinsBonus > 0) {
+      setPlayer((prev) => ({
+        ...prev,
+        adventureState: {
+          ...prev.adventureState,
+          coins: prev.adventureState.coins + fairyEval.coinsBonus
+        }
+      }));
+      addFloatingText(`🪙 +${fairyEval.coinsBonus} OURO (FADA)!`, 'text-amber-300 font-bold', false);
+    }
+
+    // 5. Vida, Escudo e Conversões
+    const rawLifeDelta = (activeSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
+    let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
+    const effectiveShield = (activeSpell.shield || 0) + fairyEval.shieldBonus;
+    const burstGain = selectedCards.length * 8;
+
+    const hasLifeToDamageFairy = updatedFairies.some(
+      (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertLifeGainToDamage
+    );
+    if (hasLifeToDamageFairy && effectiveLifeDelta > 0) {
+      currentDamage += effectiveLifeDelta;
+      setScoringDisplayDamage(currentDamage);
+      setScoringDisplayHeal(0);
+      sounds.playDamageAdd(1.5);
+      addFloatingText(`🩸⚔️ VAMPIRISMO ARCANO: +${effectiveLifeDelta} DANO CONVERTIDO DE VIDA!`, 'text-rose-400 font-black', false);
+      effectiveLifeDelta = 0;
+      await waitCombat(360);
+    }
+
+    await waitCombat(320);
+
+    const hasOverhealFairyCast = updatedFairies.some(
+      (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.allowOverheal
+    );
+    if (effectiveLifeDelta > 0) {
+      setScoringDisplayHeal(effectiveLifeDelta);
+      sounds.playLifeAdd();
+      setActiveHealAnimation(true);
+      addFloatingText(`💚 +${effectiveLifeDelta} VIDA!`, 'text-emerald-400 font-black text-sm sm:text-base', false);
+      setPlayer((prev) => {
+        const nextHp = hasOverhealFairyCast ? prev.hp + effectiveLifeDelta : Math.min(prev.maxHp, prev.hp + effectiveLifeDelta);
+        playerHpRef.current = nextHp;
+        return { ...prev, hp: nextHp };
+      });
+      await waitCombat(700);
+      setActiveHealAnimation(false);
+    } else if (effectiveLifeDelta < 0) {
+      setScoringDisplayHeal(0);
+      setPlayer((prev) => {
+        const nextHp = Math.max(1, prev.hp + effectiveLifeDelta);
+        playerHpRef.current = nextHp;
+        return { ...prev, hp: nextHp };
+      });
+      await waitCombat(360);
+    }
+
+    if (effectiveShield > 0) {
+      setScoringDisplayShield(effectiveShield);
+      sounds.playShieldAdd();
+      setActiveShieldAnimation(true);
+      addFloatingText(`🛡️ +${effectiveShield} ESCUDO!`, 'text-cyan-400 font-black text-sm sm:text-base', false);
+      setPlayer((prev) => ({ ...prev, shield: prev.shield + effectiveShield }));
+      await waitCombat(700);
+      setActiveShieldAnimation(false);
+    }
+
+    const hasShieldToBurstFairy = updatedFairies.some(
+      (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertShieldToBurstSingleCard
+    );
+    if (hasShieldToBurstFairy && selectedCards.length === 1) {
+      const currentTotalShield = playerRef.current.shield;
+      if (currentTotalShield > 0) {
+        setPlayer((prev) => ({ ...prev, shield: 0 }));
+        setScoringDisplayShield(0);
+        currentBurst += currentTotalShield;
+        setScoringDisplayBurst(currentBurst);
+        sounds.playBurstAdd(1.6);
+        addFloatingText(`💎💥 SINGULARIDADE DE QUARTZO: +${currentTotalShield} BURST (ESCUDO CONVERTIDO)!`, 'text-cyan-300 font-black', false);
+        await waitCombat(520);
+      }
+    }
+
+    // Regra de Chefe: Espinhos da Retaliação (atacar sem Escudo)
+    if (enemy.modifier?.id === 'thorns_unshielded' && playerRef.current.shield <= 0) {
+      const thornsDmg = 12;
+      setPlayer((prev) => {
+        const nextHp = Math.max(1, prev.hp - thornsDmg);
+        playerHpRef.current = nextHp;
+        return { ...prev, hp: nextHp };
+      });
+      addFloatingText(`🌵 ESPINHOS DA RETALIAÇÃO: -${thornsDmg} HP!`, 'text-rose-400 font-black', false);
+      await waitCombat(350);
+    }
+
+    // Cálculo final do dano (Despertar x1.5 + Forma + Boss Memória Rúnica)
+    const isBurstAwakened = playerRef.current.isBurstActive;
+    const awakeningFactor = isBurstAwakened ? 1.5 : 1;
+    const finalDamage = Math.max(
+      1,
+      Math.round(
+        currentDamage *
+          currentBurst *
+          awakeningFactor *
+          castFormPassives.outgoingDamageMultiplier *
+          combatRepeatCheck.outgoingMultiplier
+      )
+    );
+
+    if (combatRepeatCheck.outgoingMultiplier < 1) {
+      addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false);
+    }
+    if (isBurstAwakened) {
+      addFloatingText(`⚡ DESPERTAR DE MANA: x1.5 DANO!`, 'text-cyan-300 font-black', false);
+    }
+
+    setPlayer((prev) => {
+      const nextBurst = Math.min(100, prev.burstCharge + burstGain);
+
+      let turnsLeft = prev.burstTurnsLeft;
+      let burstActive = prev.isBurstActive;
+      if (burstActive) {
+        turnsLeft -= 1;
+        burstActive = turnsLeft > 0;
+      }
+
+      const nextSpellsLeft = Math.max(0, prev.spellsLeft - 1);
+      playerSpellsLeftRef.current = nextSpellsLeft;
+      return {
+        ...prev,
+        burstCharge: nextBurst,
+        burstTurnsLeft: turnsLeft,
+        isBurstActive: burstActive,
+        spellsLeft: nextSpellsLeft
+      };
+    });
+
+    await waitCombat(650);
+
+    setIsScoringSequence(false);
+    setPlayedScoringCards([]);
+    setFairyPopups({});
+    setCardPopups({});
+
+    const spellElement = dominantSuit || 'F';
+    setAttackFX({
+      isActive: true,
+      type: 'player_to_enemy',
+      element: spellElement,
+      comboName: activeSpell.name,
+      damage: finalDamage,
+      targetMaxHp: enemy.maxHp,
+      targetCurrentHp: enemy.hp
+    });
+  };
+
+  const applyEnemySingleHit = (rawEnemyDmg: number, hitLabel?: string) => {
+    const defPassives = getFormPassives(playerRef.current.form);
+    const enemyDmg = Math.max(1, Math.round(rawEnemyDmg * defPassives.incomingDamageMultiplier));
+    let absorbedByShield = 0;
+
+    if (hitLabel && enemyDmg > 0) {
+      addFloatingText(`👹 ${hitLabel}: -${enemyDmg}`, 'text-rose-400 font-bold', false);
+    }
+
+    const prevShieldSnapshot = playerRef.current.shield;
+    if (prevShieldSnapshot > 0) {
+      sounds.playShieldBlock();
+      if (prevShieldSnapshot >= enemyDmg) {
+        absorbedByShield = enemyDmg;
+        addFloatingText('🛡️ ESCUDO ABSORVEU TUDO!', 'text-cyan-300 font-bold', false);
+      } else {
+        absorbedByShield = prevShieldSnapshot;
+        addFloatingText(`🛡️ ESCUDO QUEBROU! (-${enemyDmg - prevShieldSnapshot} NA VIDA)`, 'text-cyan-400 font-bold', false);
+      }
+    }
+
+    setPlayer((prev) => {
+      let dmgLeft = enemyDmg;
+      let newShield = prev.shield;
+      if (newShield > 0) {
+        if (newShield >= dmgLeft) {
+          newShield -= dmgLeft;
+          dmgLeft = 0;
+        } else {
+          dmgLeft -= newShield;
+          newShield = 0;
+        }
+      }
+      const remainingHp = Math.max(0, prev.hp - dmgLeft);
+      playerHpRef.current = remainingHp;
+      return { ...prev, hp: remainingHp, shield: newShield };
+    });
+
+    if (defPassives.shieldReflectRatio > 0 && absorbedByShield > 0) {
+      const reflectedDamage = Math.round(absorbedByShield * defPassives.shieldReflectRatio);
+      if (reflectedDamage > 0) {
+        setEnemy((prev) => {
+          const nextHp = Math.max(0, prev.hp - reflectedDamage);
+          enemyHpRef.current = nextHp;
+          return { ...prev, hp: nextHp };
+        });
+        setTimeout(() => {
+          sounds.playShieldBlock();
+          addFloatingText(`☀️ ESPINHO SAGRADO: ${reflectedDamage} DANO REFLETIDO!`, 'text-amber-300 font-black', true);
+        }, 200);
+      }
+    }
+
+    addFloatingText(`-${enemyDmg} DANO RECEBIDO!`, 'text-rose-400 font-bold', false);
+  };
+
+  const handleAttackImpact = () => {
+    if (!attackFX) return;
+
+    if (attackFX.type === 'player_to_enemy') {
+      const soundElement =
+        attackFX.element === 'S' ? 'shadow' :
+          attackFX.element === 'L' ? 'light' :
+            attackFX.element === 'V' ? 'void' :
+              attackFX.element === 'C' ? 'wild' : 'neutral';
+      const isOverkill = (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100);
+      sounds.playAnimeShockwaveImpact(soundElement, isOverkill);
+      triggerScreenShake(isOverkill);
+      setIsEnemyRecoiling(true);
+      setTimeout(() => setIsEnemyRecoiling(false), 550);
+
+      if (attackFX.damage) {
+        const totalIncoming = attackFX.damage;
+        const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
+        let blockedByEnemyShield = 0;
+
+        setEnemy((prev) => {
+          const currShield = prev.shield || 0;
+          blockedByEnemyShield = Math.min(currShield, totalIncoming);
+          const nextShield = Math.max(0, currShield - totalIncoming);
+          const hpDamage = Math.max(0, totalIncoming - blockedByEnemyShield);
+          const targetHp = Math.max(0, startHp - hpDamage);
+          enemyHpRef.current = targetHp;
+          return {
+            ...prev,
+            shield: nextShield,
+            hp: targetHp
+          };
+        });
+
+        if (attackFX.comboName) {
+          addFloatingText(`💥 ${attackFX.comboName.toUpperCase()}: -${totalIncoming}`, 'text-red-400 font-black text-sm sm:text-base', true);
+        }
+        if (blockedByEnemyShield > 0) {
+          addFloatingText(`🛡️ INIMIGO BLOQUEOU ${blockedByEnemyShield}`, 'text-cyan-300 font-bold', true);
+        }
+      }
+    } else if (attackFX.type === 'enemy_to_player') {
+      sounds.playAnimeShockwaveImpact('neutral', false);
+      triggerScreenShake(false);
+      setIsPlayerRecoiling(true);
+      setTimeout(() => setIsPlayerRecoiling(false), 600);
+
+      const intent = enemy.currentIntent;
+      const hits = intent.type === 'multi_attack' ? (intent.hits || 2) : 1;
+      const perHitRaw = intent.type === 'multi_attack' ? intent.value : (attackFX.damage || 0);
+
+      for (let i = 0; i < hits; i++) {
+        if (i === 0) {
+          applyEnemySingleHit(
+            perHitRaw,
+            hits > 1 ? `${intent.name.toUpperCase()} (1/${hits})` : attackFX.comboName?.toUpperCase()
+          );
+        } else {
+          setTimeout(() => {
+            if (playerHpRef.current <= 0) return;
+            sounds.playAnimeShockwaveImpact('neutral', false);
+            applyEnemySingleHit(perHitRaw, `${intent.name.toUpperCase()} (${i + 1}/${hits})`);
+          }, i * 240);
+        }
+      }
+    }
+  };
+
+  const advanceToNextPlayerTurn = () => {
+    const nextTurn = turnCount + 1;
+    setTurnCount(nextTurn);
+    setEnemy((prev) => ({
+      ...prev,
+      currentIntent: generateDungeonIntent(prev as DungeonMonster, nextTurn)
+    }));
+
+    if (playerHpRef.current <= 0 || (playerSpellsLeftRef.current <= 0 && enemyHpRef.current > 0)) {
+      clearActiveRun();
+      setTimeout(() => {
+        setIsCombatBusy(false);
+        setBattleEndStatus('defeat');
+      }, 400);
+      return;
+    }
+
+    setIsPlayerTurn(true);
+    setIsCombatBusy(false);
+  };
+
+  const executeEnemyTurn = () => {
+    if (enemyHpRef.current <= 0) {
+      setIsCombatBusy(false);
+      return;
+    }
+
+    setIsCombatBusy(true);
+    const intent = enemy.currentIntent;
+
+    // Intenção de Cura
+    if (intent.type === 'heal') {
+      const healAmt = intent.healValue || Math.max(25, Math.round(enemy.maxHp * 0.05));
+      sounds.playLifeAdd();
+      setEnemy((prev) => {
+        const nextHp = Math.min(prev.maxHp, prev.hp + healAmt);
+        enemyHpRef.current = nextHp;
+        return { ...prev, hp: nextHp };
+      });
+      addFloatingText(`💚 ${enemy.name.split(',')[0].toUpperCase()} CUROU +${healAmt}!`, 'text-emerald-300 font-black', true);
+      setTimeout(() => {
+        advanceToNextPlayerTurn();
+      }, speedRef.current === 2 ? 320 : 650);
+      return;
+    }
+
+    // Intenção de Defesa (Escudo puro ou Escudo + Ataque)
+    if (intent.type === 'defend') {
+      const shieldGain = intent.shieldValue || 25;
+      sounds.playShieldAdd();
+      setEnemy((prev) => ({
+        ...prev,
+        shield: (prev.shield || 0) + shieldGain
+      }));
+      addFloatingText(`🛡️ +${shieldGain} ESCUDO NO INIMIGO!`, 'text-cyan-300 font-black', true);
+
+      if (intent.value <= 0) {
+        setTimeout(() => {
+          advanceToNextPlayerTurn();
+        }, speedRef.current === 2 ? 320 : 650);
+        return;
+      }
+    }
+
+    // Ataques (attack, heavy_attack, multi_attack, defend+strike)
+    const rankStats = getRankStats(player.mageRank);
+    const dodgeChance = rankStats.bonusEvasion + getFormPassives(player.form).dodgeBonus;
+    const isDodged = Math.random() < dodgeChance;
+
+    if (isDodged) {
+      sounds.playDodge();
+      addFloatingText('💨 ESQUIVOU! (PASSO FANTASMA)', 'text-purple-300 font-bold', false);
+
+      if (player.form === 'SHADOW JOKER') {
+        setPlayer((prev) => ({
+          ...prev,
+          burstCharge: Math.min(100, prev.burstCharge + 20)
+        }));
+        setTimeout(() => {
+          addFloatingText('⚡ CONTRA-ATAQUE ESPECTRAL (+20% BURST)!', 'text-purple-300 font-black', false);
+        }, 200);
+      }
+
+      setTimeout(() => {
+        advanceToNextPlayerTurn();
+      }, 300);
+      return;
+    }
+
+    setAttackFX({
+      isActive: true,
+      type: 'enemy_to_player',
+      element: 'wild',
+      comboName: intent.name,
+      damage: intent.type === 'multi_attack' ? intent.value * (intent.hits || 2) : intent.value,
+      targetMaxHp: player.maxHp,
+      targetCurrentHp: player.hp
+    });
+  };
+
+  const handleAttackComplete = () => {
+    const completedFX = attackFX;
+    setAttackFX(null);
+
+    if (!completedFX) return;
+
+    if (completedFX.type === 'player_to_enemy') {
+      discardAndRedraw(selectedCards);
+
+      const willMonsterDie = enemyHpRef.current <= 0;
+      if (willMonsterDie) {
+        setTimeout(() => {
+          setIsCombatBusy(false);
+          handleVictoryRewards();
+        }, speedRef.current === 2 ? 260 : 500);
+        return;
+      }
+
+      // Modificador de Chefe: Carapaça Arcana (+20 Escudo após cada ataque seu)
+      if (enemy.modifier?.id === 'shield_per_cast') {
+        sounds.playShieldAdd();
+        setEnemy((prev) => ({
+          ...prev,
+          shield: (prev.shield || 0) + 20
+        }));
+        addFloatingText('🛡️ CARAPAÇA ARCANA: +20 ESCUDO!', 'text-purple-300 font-bold', true);
+      }
+
+      setIsPlayerTurn(false);
+      setIsCombatBusy(true);
+      setTimeout(() => {
+        executeEnemyTurn();
+      }, speedRef.current === 2 ? 420 : 850);
+    } else if (completedFX.type === 'enemy_to_player') {
+      const hits = enemy.currentIntent.type === 'multi_attack' ? (enemy.currentIntent.hits || 2) : 1;
+      const waitMultiMs = hits > 1 ? hits * 240 : 0;
+
+      setTimeout(() => {
+        if (enemyHpRef.current <= 0) {
+          setTimeout(() => {
+            setIsCombatBusy(false);
+            handleVictoryRewards();
+          }, 350);
+          return;
+        }
+        advanceToNextPlayerTurn();
+      }, waitMultiMs);
+    }
+  };
+
+  return {
+    turnCount,
+    setTurnCount,
+    isPlayerTurn,
+    setIsPlayerTurn,
+    isCombatBusy,
+    setIsCombatBusy,
+    battleEndStatus,
+    setBattleEndStatus,
+    isScoringSequence,
+    scoringDisplayDamage,
+    scoringDisplayBurst,
+    scoringDisplayHeal,
+    scoringDisplayShield,
+    activeScoringCardId,
+    activeScoringFairySlot,
+    fairyPopups,
+    cardPopups,
+    playedScoringCards,
+    activeHealAnimation,
+    activeShieldAnimation,
+    lastCoinsBreakdown,
+    activeCutIn,
+    setActiveCutIn,
+    attackFX,
+    isEnemyRecoiling,
+    isPlayerRecoiling,
+    screenShakeType,
+    floatingTexts,
+    bossConstraint,
+    addFloatingText,
+    triggerScreenShake,
+    resetCombatUiState,
+    handleActivateBurst,
+    handlePlayHandBalatro,
+    handleAttackImpact,
+    handleAttackComplete
+  };
+}

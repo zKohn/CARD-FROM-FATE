@@ -1,0 +1,1978 @@
+import React from 'react';
+import { AvatarConfig } from '../data/avatars';
+import { FormType, EquipmentRarity } from '../types';
+
+export interface PixelAvatarProps {
+  config?: AvatarConfig;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  className?: string;
+  isBurstActive?: boolean;
+  formOverlay?: FormType;
+  isRecoiling?: boolean;
+  grimoireRarity?: EquipmentRarity;
+  showEnergyAura?: boolean;
+}
+
+// Utilitário de iluminação matemática para sombreamento de alta fidelidade
+function adjustColor(hex: string, percent: number): string {
+  if (!hex || typeof hex !== 'string') return '#888888';
+  let c = hex.replace('#', '');
+  if (c.length === 3) {
+    c = c.split('').map((x) => x + x).join('');
+  }
+  const num = parseInt(c, 16);
+  if (isNaN(num)) return hex;
+  let r = (num >> 16) + Math.round(255 * (percent / 100));
+  let g = ((num >> 8) & 0x00ff) + Math.round(255 * (percent / 100));
+  let b = (num & 0x0000ff) + Math.round(255 * (percent / 100));
+  r = Math.min(255, Math.max(0, r));
+  g = Math.min(255, Math.max(0, g));
+  b = Math.min(255, Math.max(0, b));
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
+export const PixelAvatar: React.FC<PixelAvatarProps> = ({
+  config,
+  size = 'md',
+  className = '',
+  isBurstActive = false,
+  formOverlay,
+  isRecoiling = false,
+  grimoireRarity,
+  showEnergyAura
+}) => {
+  // Config padrão com fallback completo
+  const cfg: AvatarConfig = config || {
+    id: 'default-mage',
+    name: 'Mago de Fogo e Éter',
+    race: 'Elfo',
+    skinColor: '#fed7aa',
+    skinShadow: '#ea580c',
+    hairStyle: 'spiky',
+    hairColor: '#ef4444',
+    hairHighlight: '#fca5a5',
+    eyeColor: '#f59e0b',
+    eyeSparkle: true,
+    expression: 'heroic',
+    robeStyle: 'archmage',
+    robeColor: '#b91c1c',
+    robeTrimColor: '#fde047',
+    accessory: 'elf_ears',
+    elementAura: 'fire'
+  };
+
+  const expression = cfg.expression || 'heroic';
+
+  // REGRA DE ENERGIA KI: Só aparece se o grimório equipado for Épico, Lendário ou Superior
+  const isEpicOrHigher =
+    grimoireRarity === 'epic' ||
+    grimoireRarity === 'legendary' ||
+    grimoireRarity === 'unique';
+  const hasEnergy = showEnergyAura !== undefined ? showEnergyAura : isEpicOrHigher;
+
+  // Ajustes de tamanho de exibição CSS (mantém proporção e escala nítida)
+  const sizeClasses = {
+    xs: 'w-6 h-6',
+    sm: 'w-8 h-8',
+    md: 'w-12 h-12 sm:w-14 sm:h-14',
+    lg: 'w-16 h-16 sm:w-20 sm:h-20',
+    xl: 'w-24 h-24 sm:w-28 sm:h-28',
+    '2xl': 'w-32 h-32 sm:w-40 sm:h-40'
+  }[size];
+
+  // =========================================================================
+  // SISTEMA DE PALETA COESA E CEL-SHADING ANIME (2 A 3 TONS POR MATERIAL)
+  // Grid 128x128 de Alta Fidelidade: mechas fluidas curvas, zero caixotes
+  // =========================================================================
+
+  // 1. PELE
+  const skinBase = cfg.skinColor;
+  const skinShadow = cfg.skinShadow || adjustColor(skinBase, -24);
+  const skinDeepShadow = adjustColor(skinShadow, -18);
+  const skinOutline = adjustColor(skinShadow, -36);
+  const skinBlush = adjustColor(skinBase, 14);
+
+  // 2. CABELO
+  const hairBase = cfg.hairColor;
+  const hairHighlight = cfg.hairHighlight || adjustColor(hairBase, 28);
+  const hairSheen = adjustColor(hairHighlight, 24);
+  const hairShadow = adjustColor(hairBase, -28);
+  const hairDeepShadow = adjustColor(hairBase, -42);
+  const hairOutline = adjustColor(hairBase, -50);
+
+  // 3. VESTES / MANTO
+  const robeBase = cfg.robeColor;
+  const robeHighlight = adjustColor(robeBase, 22);
+  const robeShadow = adjustColor(robeBase, -28);
+  const robeOutline = adjustColor(robeBase, -50);
+  const robeTrim = cfg.robeTrimColor;
+  const trimLight = adjustColor(robeTrim, 25);
+  const trimShadow = adjustColor(robeTrim, -30);
+
+  // 4. OLHOS
+  const eyeBase = cfg.eyeColor;
+  const eyeHighlight = adjustColor(eyeBase, 32);
+  const eyeShadow = adjustColor(eyeBase, -34);
+  const eyeLash = '#090d16'; // Delineador superior anime escuro
+  const eyePupil = '#020408';
+
+  // 5. ACESSÓRIOS
+  const accBase = cfg.accessoryColor || robeTrim;
+  const accLight = adjustColor(accBase, 25);
+  const accShadow = adjustColor(accBase, -30);
+  const accOutline = adjustColor(accBase, -50);
+
+  // =========================================================================
+  // ENERGIA EXTRAVAGANTE ESTILO DRAGON BALL (KI AO REDOR DO CORPO)
+  // =========================================================================
+  const getEnergyKiPalette = () => {
+    if (formOverlay === 'SHADOW JOKER') {
+      return {
+        core: '#f3e8ff',
+        inner: '#c084fc',
+        flame: '#9333ea',
+        outer: '#581c87',
+        sparks: '#f3e8ff',
+        gradient: 'from-purple-600 via-fuchsia-500 to-indigo-600'
+      };
+    }
+    if (formOverlay === 'LIGHT JOKER') {
+      return {
+        core: '#ffffff',
+        inner: '#fef08a',
+        flame: '#f59e0b',
+        outer: '#b45309',
+        sparks: '#fde047',
+        gradient: 'from-amber-400 via-yellow-300 to-amber-600'
+      };
+    }
+    if (formOverlay === 'VOID JOKER') {
+      return {
+        core: '#a5f3fc',
+        inner: '#818cf8',
+        flame: '#4f46e5',
+        outer: '#1e1b4b',
+        sparks: '#67e8f9',
+        gradient: 'from-indigo-600 via-blue-500 to-cyan-400'
+      };
+    }
+    if (formOverlay === 'WILD JOKER') {
+      return {
+        core: '#ffe4e6',
+        inner: '#fb7185',
+        flame: '#e11d48',
+        outer: '#881337',
+        sparks: '#fda4af',
+        gradient: 'from-rose-600 via-pink-500 to-red-600'
+      };
+    }
+    switch (cfg.elementAura) {
+      case 'fire':
+        return {
+          core: '#fef08a',
+          inner: '#f97316',
+          flame: '#dc2626',
+          outer: '#7f1d1d',
+          sparks: '#fde047',
+          gradient: 'from-red-600 via-orange-500 to-amber-400'
+        };
+      case 'water':
+        return {
+          core: '#f0f9ff',
+          inner: '#38bdf8',
+          flame: '#0284c7',
+          outer: '#0c4a6e',
+          sparks: '#7dd3fc',
+          gradient: 'from-cyan-500 via-sky-400 to-blue-600'
+        };
+      case 'earth':
+        return {
+          core: '#f0fdf4',
+          inner: '#86efac',
+          flame: '#16a34a',
+          outer: '#14532d',
+          sparks: '#4ade80',
+          gradient: 'from-emerald-500 via-green-400 to-teal-600'
+        };
+      case 'air':
+        return {
+          core: '#f0fdfa',
+          inner: '#5eead4',
+          flame: '#0d9488',
+          outer: '#134e4a',
+          sparks: '#2dd4bf',
+          gradient: 'from-teal-500 via-emerald-400 to-cyan-500'
+        };
+      case 'light':
+        return {
+          core: '#ffffff',
+          inner: '#fef08a',
+          flame: '#eab308',
+          outer: '#854d0e',
+          sparks: '#facc15',
+          gradient: 'from-amber-400 via-yellow-300 to-amber-500'
+        };
+      case 'shadow':
+        return {
+          core: '#faf5ff',
+          inner: '#c084fc',
+          flame: '#7c3aed',
+          outer: '#3b0764',
+          sparks: '#a855f7',
+          gradient: 'from-purple-600 via-violet-500 to-fuchsia-600'
+        };
+      case 'void':
+        return {
+          core: '#e0e7ff',
+          inner: '#818cf8',
+          flame: '#4338ca',
+          outer: '#1e1b4b',
+          sparks: '#6366f1',
+          gradient: 'from-indigo-600 via-blue-500 to-cyan-400'
+        };
+      case 'chaos':
+        return {
+          core: '#fff1f2',
+          inner: '#fb7185',
+          flame: '#e11d48',
+          outer: '#4c0519',
+          sparks: '#f43f5e',
+          gradient: 'from-rose-600 via-pink-500 to-amber-500'
+        };
+      case 'none':
+      default:
+        return null;
+    }
+  };
+
+  const kiPalette = getEnergyKiPalette();
+  const showKi = hasEnergy && kiPalette !== null;
+
+  return (
+    <div
+      className={`relative inline-block select-none ${sizeClasses} ${className} ${
+        isRecoiling ? 'animate-recoil ring-2 ring-rose-500' : ''
+      }`}
+    >
+      {/* Halo de Ki Extravagante Dragon Ball ao redor da caixa (apenas Épico+) */}
+      {showKi && (
+        <div
+          className={`absolute -inset-2.5 rounded-2xl bg-gradient-to-t ${kiPalette.gradient} animate-pulse opacity-80 blur-xs pointer-events-none`}
+        />
+      )}
+
+      {/* Burst Energy Overdrive */}
+      {isBurstActive && (
+        <div className="absolute -inset-3 rounded-3xl bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400 animate-spin opacity-90 blur-sm pointer-events-none" />
+      )}
+
+      {/* SVG Modular de Alta Fidelidade (Grid 128x128, Fundo 100% Transparente, Sem Bordas de UI) */}
+      <svg
+        viewBox="0 0 128 128"
+        className="w-full h-full relative z-10"
+        shapeRendering="geometricPrecision"
+      >
+        <defs>
+          {/* Sombra dramática profunda que cobre testa e olhos no capuz obscuro */}
+          <linearGradient id="hoodDeepFaceShadow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#020409" stopOpacity="0.96" />
+            <stop offset="35%" stopColor="#050814" stopOpacity="0.88" />
+            <stop offset="65%" stopColor="#090d1a" stopOpacity="0.68" />
+            <stop offset="85%" stopColor="#0f172a" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#0f172a" stopOpacity="0.08" />
+          </linearGradient>
+        </defs>
+
+        {/* ============================================================== */}
+        {/* CAMADA 0: ENERGIA KI PULSANTE ESTILO DRAGON BALL (PLASMA TONGUES) */}
+        {/* ============================================================== */}
+        {showKi && (
+          <g id="layer-aura-ki" className="animate-pulse">
+            {/* Labaredas de Plasma Esquerda */}
+            <path
+              d="M 12,112 C 4,96 6,76 14,60 C 18,50 24,42 28,32 C 22,46 16,66 22,86 C 24,96 18,104 12,112 Z"
+              fill={kiPalette.outer}
+              opacity={0.5}
+            />
+            <path
+              d="M 18,106 C 12,88 16,70 24,54 C 28,46 32,36 34,26 C 30,40 26,58 30,76 C 32,86 26,96 18,106 Z"
+              fill={kiPalette.flame}
+              opacity={0.65}
+            />
+            <path
+              d="M 24,98 C 20,82 24,66 32,52 C 34,44 38,36 40,28 C 36,40 34,54 36,70 C 38,80 32,90 24,98 Z"
+              fill={kiPalette.inner}
+              opacity={0.8}
+            />
+
+            {/* Labaredas de Plasma Direita */}
+            <path
+              d="M 116,112 C 124,96 122,76 114,60 C 110,50 104,42 100,32 C 106,46 112,66 106,86 C 104,96 110,104 116,112 Z"
+              fill={kiPalette.outer}
+              opacity={0.5}
+            />
+            <path
+              d="M 110,106 C 116,88 112,70 104,54 C 100,46 96,36 94,26 C 98,40 102,58 98,76 C 96,86 102,96 110,106 Z"
+              fill={kiPalette.flame}
+              opacity={0.65}
+            />
+            <path
+              d="M 104,98 C 108,82 104,66 96,52 C 94,44 90,36 88,28 C 92,40 94,54 92,70 C 90,80 96,90 104,98 Z"
+              fill={kiPalette.inner}
+              opacity={0.8}
+            />
+
+            {/* Chamas no Topo / Coroa */}
+            <path
+              d="M 50,18 C 54,8 60,4 64,2 C 68,4 74,8 78,18 C 72,12 68,8 64,6 C 60,8 56,12 50,18 Z"
+              fill={kiPalette.core}
+              opacity={0.9}
+            />
+
+            {/* Faíscas de Ki Flutuantes */}
+            <circle cx="28" cy="22" r="1.5" fill={kiPalette.sparks} />
+            <circle cx="100" cy="22" r="1.5" fill={kiPalette.sparks} />
+            <circle cx="16" cy="74" r="1.8" fill={kiPalette.sparks} />
+            <circle cx="112" cy="74" r="1.8" fill={kiPalette.sparks} />
+            <circle cx="48" cy="8" r="1.2" fill={kiPalette.sparks} />
+            <circle cx="80" cy="8" r="1.2" fill={kiPalette.sparks} />
+          </g>
+        )}
+
+        {/* ============================================================== */}
+        {/* CAMADA 1: CABELO TRASEIRO (Back Hair / Desce Atrás dos Ombros) */}
+        {/* ============================================================== */}
+        <g id="layer-back-hair">
+          {/* Cabelo Espetado Traseiro Shonen (Profundidade atrás do pescoço e têmporas) */}
+          {cfg.hairStyle === 'spiky' && (
+            <g id="back-spiky">
+              <path
+                d="M 28,52 C 14,58 4,70 0,84 C 10,82 20,76 26,68 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 100,52 C 114,58 124,70 128,84 C 118,82 108,76 102,68 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 44,82 C 40,96 44,108 50,116 C 54,106 54,94 52,84 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 84,82 C 88,96 84,108 78,116 C 74,106 74,94 76,84 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+
+          {/* Cabelo Élfico Longo Cascata Fluida */}
+          {cfg.hairStyle === 'flowing_elf' && (
+            <>
+              {/* Mechas traseiras esquerdas */}
+              <path
+                d="M 32,46 C 14,64 12,92 18,124 C 28,124 32,96 38,70 Z"
+                fill={hairShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 22,66 C 18,84 20,104 24,122 C 30,122 34,98 38,78 Z"
+                fill={hairBase}
+              />
+              {/* Mechas traseiras direitas */}
+              <path
+                d="M 96,46 C 114,64 116,92 110,124 C 100,124 96,96 90,70 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 106,66 C 110,84 108,104 104,122 C 98,122 94,98 90,78 Z"
+                fill={hairShadow}
+              />
+            </>
+          )}
+
+          {/* Rabo de Cavalo Superior Traseiro (Curva dinâmica alta) */}
+          {cfg.hairStyle === 'ponytail' && (
+            <g id="back-ponytail">
+              <path
+                d="M 88,22 C 104,10 118,16 116,40 C 114,66 104,88 108,106 C 102,102 100,76 104,50 C 106,34 100,26 88,22 Z"
+                fill={hairShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 94,26 C 106,18 114,24 112,44 C 110,64 104,82 106,98 C 102,86 102,68 104,48 C 106,34 102,28 94,26 Z"
+                fill={hairBase}
+              />
+              <path
+                d="M 98,28 C 106,22 110,30 108,46 C 106,62 104,74 105,86 C 102,76 103,60 104,44 Z"
+                fill={hairHighlight}
+              />
+            </g>
+          )}
+
+          {/* Juba Selvagem Traseira */}
+          {cfg.hairStyle === 'wild_mane' && (
+            <>
+              <path
+                d="M 28,40 C 8,50 4,74 8,106 C 18,102 24,84 32,68 Z"
+                fill={hairShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 100,40 C 120,50 124,74 120,106 C 110,102 104,84 96,68 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+            </>
+          )}
+
+          {/* Maria-Chiquinha Traseira (Twin Tails) */}
+          {cfg.hairStyle === 'twin_tails' && (
+            <>
+              {/* Cauda Esquerda */}
+              <path
+                d="M 28,32 C 10,36 4,54 8,82 C 12,98 18,110 24,116 C 22,106 18,92 18,74 C 18,56 22,44 32,38 Z"
+                fill={hairShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 26,38 C 14,44 10,58 12,80 C 14,94 18,104 22,110 C 20,98 18,84 18,68 C 18,52 22,44 26,38 Z"
+                fill={hairBase}
+              />
+              {/* Cauda Direita */}
+              <path
+                d="M 100,32 C 118,36 124,54 120,82 C 116,98 110,110 104,116 C 106,106 110,92 110,74 C 110,56 106,44 96,38 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 102,38 C 114,44 118,58 116,80 C 114,94 110,104 106,110 C 108,98 110,84 110,68 C 110,52 106,44 102,38 Z"
+                fill={hairShadow}
+              />
+            </>
+          )}
+
+          {/* Longo Ondulado Traseiro */}
+          {cfg.hairStyle === 'long_wavy' && (
+            <>
+              <path
+                d="M 32,48 C 16,68 18,94 14,120 C 24,118 28,96 36,72 Z"
+                fill={hairShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 96,48 C 112,68 110,94 114,120 C 104,118 100,96 92,72 Z"
+                fill={hairDeepShadow}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+              />
+            </>
+          )}
+
+          {/* Cachos Completos Definidos Traseiros (Cascata de Molas e Caracóis) */}
+          {cfg.hairStyle === 'messy_curls' && (
+            <g id="back-messy-curls">
+              {/* Lado Esquerdo - Cascata de Cachos Espiralados Traseiros */}
+              <g id="back-curls-left">
+                {/* Cacho 1 Superior Esquerdo */}
+                <path
+                  d="M 32,44 C 18,48 10,60 12,74 C 14,84 24,86 28,78 C 30,70 28,58 34,48 Z"
+                  fill={hairDeepShadow}
+                  stroke={hairOutline}
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M 16,60 C 14,70 18,78 24,76" stroke={hairOutline} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+
+                {/* Cacho 2 Médio Esquerdo */}
+                <path
+                  d="M 24,72 C 10,76 6,90 8,102 C 10,112 20,114 26,106 C 30,98 28,86 34,76 Z"
+                  fill={hairShadow}
+                  stroke={hairOutline}
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M 12,88 C 10,98 16,106 22,102" stroke={hairOutline} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+
+                {/* Cacho 3 Inferior Esquerdo (Tombando sobre o ombro em mola) */}
+                <path
+                  d="M 22,100 C 12,106 10,118 14,126 C 20,130 28,126 30,118 C 32,110 28,102 26,100 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+                <path d="M 16,112 C 16,120 22,124 26,120" stroke={hairOutline} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+              </g>
+
+              {/* Lado Direito - Cascata de Cachos Espiralados Traseiros */}
+              <g id="back-curls-right">
+                {/* Cacho 1 Superior Direito */}
+                <path
+                  d="M 96,44 C 110,48 118,60 116,74 C 114,84 104,86 100,78 C 98,70 100,58 94,48 Z"
+                  fill={hairDeepShadow}
+                  stroke={hairOutline}
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M 112,60 C 114,70 110,78 104,76" stroke={hairOutline} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+
+                {/* Cacho 2 Médio Direito */}
+                <path
+                  d="M 104,72 C 118,76 122,90 120,102 C 118,112 108,114 102,106 C 98,98 100,86 94,76 Z"
+                  fill={hairShadow}
+                  stroke={hairOutline}
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M 116,88 C 118,98 112,106 106,102" stroke={hairOutline} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+
+                {/* Cacho 3 Inferior Direito (Tombando sobre o ombro em mola) */}
+                <path
+                  d="M 106,100 C 116,106 118,118 114,126 C 108,130 100,126 98,118 C 96,110 100,102 102,100 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+                <path d="M 112,112 C 112,120 106,124 102,120" stroke={hairOutline} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+              </g>
+            </g>
+          )}
+
+          {/* Capuz Obscuro (Camada Traseira: Cúpula e Capa atrás dos ombros) */}
+          {(cfg.hairStyle === 'hooded_shadow' || cfg.accessory === 'hood') && (
+            <g id="back-cowl-hood">
+              {/* Cúpula Traseira e Capa Descendo por Trás do Corpo */}
+              <path
+                d="M 64,2 C 40,2 24,14 14,32 C 6,48 4,76 2,128 L 126,128 C 124,76 122,48 114,32 C 104,14 88,2 64,2 Z"
+                fill="#080c16"
+                stroke="#1e293b"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              {/* Dobras Verticais da Capa Caída Atrás dos Ombros */}
+              <path d="M 18,52 C 12,74 8,102 6,128" stroke="#1e293b" strokeWidth="1.4" fill="none" />
+              <path d="M 30,70 C 24,90 20,110 18,128" stroke="#1e293b" strokeWidth="1.2" fill="none" />
+              <path d="M 110,52 C 116,74 120,102 122,128" stroke="#1e293b" strokeWidth="1.4" fill="none" />
+              <path d="M 98,70 C 104,90 108,110 110,128" stroke="#1e293b" strokeWidth="1.2" fill="none" />
+              {/* Sombra de Profundidade no Manto Traseiro */}
+              <path
+                d="M 64,2 C 84,2 100,12 112,30 C 120,46 124,74 126,128 L 94,128 C 96,90 92,54 84,34 L 64,2 Z"
+                fill="#04060b"
+                opacity={0.45}
+              />
+            </g>
+          )}
+        </g>
+
+        {/* ============================================================== */}
+        {/* CAMADA 2: BASE ANATÔMICA ANIME (Pescoço, Mandíbula, Crânio)    */}
+        {/* Proporções clássicas anime: queixo afilado, bochechas suaves  */}
+        {/* ============================================================== */}
+        <g id="layer-base-body">
+          {/* --- PESCOÇO (X: 52..76, Y: 84..106) --- */}
+          <path
+            d="M 52,86 L 50,106 L 78,106 L 76,86 Z"
+            fill={skinBase}
+            stroke={skinOutline}
+            strokeWidth="1.5"
+          />
+          {/* Sombra de cel-shading projetada sob o queixo no pescoço */}
+          <path
+            d="M 52,86 C 58,96 70,96 76,86 L 74,94 C 68,99 60,99 54,94 Z"
+            fill={skinShadow}
+          />
+
+          {/* --- CRÂNIO & ROSTO ANIME COMPLETO --- */}
+          {/* Silhueta contínua anatômica: topo do crânio, têmporas, bochechas e queixo afunilado */}
+          <path
+            d="M 64,22 C 44,22 36,36 36,56 C 36,70 42,78 52,88 L 64,96 L 76,88 C 86,78 92,70 92,56 C 92,36 84,22 64,22 Z"
+            fill={skinBase}
+            stroke={skinOutline}
+            strokeWidth="1.5"
+          />
+
+          {/* Sombra suave de cel-shading nas têmporas e linha da mandíbula direita */}
+          <path
+            d="M 64,22 C 78,22 88,32 90,48 C 84,36 74,28 64,28 Z"
+            fill={skinShadow}
+            opacity={0.4}
+          />
+          <path
+            d="M 76,88 L 64,96 L 68,96 L 78,88 Z"
+            fill={skinShadow}
+          />
+
+          {/* --- ORELHAS (HUMANO VS ELFO COM LINEART COESO) --- */}
+          {cfg.race === 'Elfo' || cfg.accessory === 'elf_ears' ? (
+            <g id="ears-elf">
+              {/* Orelha Esquerda Longa e Elegante (Aponta para cima e fora) */}
+              <path
+                d="M 37,58 C 24,54 14,46 10,40 C 14,48 24,60 37,70 Z"
+                fill={skinBase}
+                stroke={skinOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 35,60 C 26,56 18,50 14,44 C 18,50 26,58 35,66 Z"
+                fill={skinShadow}
+              />
+
+              {/* Orelha Direita Longa e Elegante */}
+              <path
+                d="M 91,58 C 104,54 114,46 118,40 C 114,48 104,60 91,70 Z"
+                fill={skinBase}
+                stroke={skinOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 93,60 C 102,56 110,50 114,44 C 110,50 102,58 93,66 Z"
+                fill={skinShadow}
+              />
+            </g>
+          ) : (
+            <g id="ears-human">
+              {/* Orelha Humana Esquerda: Compacta, Arredondada (Y: 58..74, X: 30..37) */}
+              <path
+                d="M 37,58 C 30,58 29,66 31,74 C 34,75 37,73 37,71 Z"
+                fill={skinBase}
+                stroke={skinOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 35,62 C 32,62 31,66 33,70 Z"
+                fill={skinShadow}
+              />
+
+              {/* Orelha Humana Direita: Compacta, Arredondada (Y: 58..74, X: 91..98) */}
+              <path
+                d="M 91,58 C 98,58 99,66 97,74 C 94,75 91,73 91,71 Z"
+                fill={skinBase}
+                stroke={skinOutline}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 93,62 C 96,62 97,66 95,70 Z"
+                fill={skinShadow}
+              />
+            </g>
+          )}
+
+          {/* Blush anime suave nas maçãs do rosto */}
+          <ellipse cx="44" cy="72" rx="5" ry="2.5" fill={skinBlush} opacity={0.65} />
+          <ellipse cx="84" cy="72" rx="5" ry="2.5" fill={skinBlush} opacity={0.65} />
+        </g>
+
+        {/* ============================================================== */}
+        {/* CAMADA 3: OLHOS EXPRESSIVOS E DETALHES FACIAIS ANIME          */}
+        {/* ============================================================== */}
+        <g id="layer-facial-features">
+          {/* SOBRANCELHAS EXPRESSIVAS */}
+          {expression === 'heroic' && (
+            <>
+              {/* Sobrancelha Esquerda (heroica, arqueada confiante) */}
+              <path
+                d="M 40,54 C 44,51 50,51 54,53"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Sobrancelha Direita */}
+              <path
+                d="M 74,53 C 78,51 84,51 88,54"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {expression === 'focused' && (
+            <>
+              <path
+                d="M 40,54 L 54,56"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 74,56 L 88,54"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {expression === 'smiling' && (
+            <>
+              <path
+                d="M 40,53 C 44,50 50,50 54,53"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 74,53 C 78,50 84,50 88,53"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {expression === 'fierce' && (
+            <>
+              <path
+                d="M 39,52 L 54,57"
+                stroke={hairOutline}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 74,57 L 89,52"
+                stroke={hairOutline}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {expression === 'mysterious' && (
+            <>
+              <path
+                d="M 40,53 C 44,51 50,52 54,54"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 74,53 C 78,50 84,51 88,54"
+                stroke={hairOutline}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {expression === 'calm' && (
+            <>
+              <path
+                d="M 40,53 C 44,52 50,52 54,54"
+                stroke={hairOutline}
+                strokeWidth="2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 74,54 C 78,52 84,52 88,53"
+                stroke={hairOutline}
+                strokeWidth="2"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {/* OLHOS ANIME EXPRESSIVOS (Com esclera branca pura, íris cel-shading e duplo brilho especular) */}
+          {expression !== 'calm' ? (
+            <>
+              {/* --- OLHO ESQUERDO (X: 40..54, Y: 58..70) --- */}
+              {/* Esclera Branca Limpa */}
+              <ellipse cx="47" cy="64" rx="7" ry="5" fill="#ffffff" />
+              {/* Sombra sutil da pálpebra superior */}
+              <path d="M 40,61 C 44,63 50,63 54,61 L 54,63 C 50,65 44,65 40,63 Z" fill="#cbd5e1" />
+
+              {/* Íris Colorida Vibrante com Cel-Shading */}
+              <ellipse cx="47" cy="64" rx="4.5" ry="4.5" fill={eyeBase} />
+              <path d="M 43,62 C 45,60 49,60 51,62 L 51,64 C 49,63 45,63 43,64 Z" fill={eyeShadow} />
+              <ellipse cx="47" cy="65.5" rx="3" ry="1.5" fill={eyeHighlight} />
+
+              {/* Pupila Central Escura */}
+              <circle cx="47" cy="64" r="2.2" fill={eyePupil} />
+
+              {/* Delineador / Cílios Superiores Elegantes Estilo Anime */}
+              <path
+                d="M 39,63 C 41,59 47,58 55,60"
+                stroke={eyeLash}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Linha Inferior Delicada */}
+              <path
+                d="M 43,69 C 46,70 50,70 53,69"
+                stroke={eyeLash}
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+
+              {/* BRILHOS ESPECULARES ANIME (Duplo destaque branco vivo) */}
+              <circle cx="45" cy="62" r="1.5" fill="#ffffff" />
+              {cfg.eyeSparkle && <circle cx="49" cy="66" r="0.8" fill="#ffffff" />}
+
+              {/* --- OLHO DIREITO (X: 74..88, Y: 58..70) --- */}
+              {/* Esclera Branca Limpa */}
+              <ellipse cx="81" cy="64" rx="7" ry="5" fill="#ffffff" />
+              <path d="M 74,61 C 78,63 84,63 88,61 L 88,63 C 84,65 78,65 74,63 Z" fill="#cbd5e1" />
+
+              {/* Íris Colorida */}
+              <ellipse cx="81" cy="64" rx="4.5" ry="4.5" fill={eyeBase} />
+              <path d="M 77,62 C 79,60 83,60 85,62 L 85,64 C 83,63 79,63 77,64 Z" fill={eyeShadow} />
+              <ellipse cx="81" cy="65.5" rx="3" ry="1.5" fill={eyeHighlight} />
+
+              {/* Pupila */}
+              <circle cx="81" cy="64" r="2.2" fill={eyePupil} />
+
+              {/* Delineador Superior Direito */}
+              <path
+                d="M 73,60 C 81,58 87,59 89,63"
+                stroke={eyeLash}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Linha Inferior */}
+              <path
+                d="M 75,69 C 78,70 82,70 85,69"
+                stroke={eyeLash}
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+
+              {/* Brilhos Especulares */}
+              <circle cx="79" cy="62" r="1.5" fill="#ffffff" />
+              {cfg.eyeSparkle && <circle cx="83" cy="66" r="0.8" fill="#ffffff" />}
+            </>
+          ) : (
+            <>
+              {/* Olhos Fechados Serenos / Sorriso Zen Anime (^ ^) */}
+              <path
+                d="M 40,65 C 44,61 50,61 54,65"
+                stroke={eyeLash}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 74,65 C 78,61 84,61 88,65"
+                stroke={eyeLash}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+
+          {/* NARIZ ANIME SUTIL (Ponto delicado em cel-shading, sem ruído) */}
+          <path d="M 63,75 L 65,77 L 63,78" stroke={skinOutline} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+
+          {/* BOCA ANIME LIMPA E EXPRESSIVA */}
+          {expression === 'heroic' && (
+            <path
+              d="M 58,84 C 62,86 66,86 70,84"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'focused' && (
+            <path
+              d="M 59,84 L 69,84"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'smiling' && (
+            <path
+              d="M 57,83 C 62,87 66,87 71,83"
+              stroke={skinOutline}
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'fierce' && (
+            <path
+              d="M 56,83 C 60,86 68,86 72,83 L 70,86 C 66,88 62,88 58,86 Z"
+              fill="#ffffff"
+              stroke={skinOutline}
+              strokeWidth="1.5"
+            />
+          )}
+
+          {expression === 'mysterious' && (
+            <path
+              d="M 58,84 C 62,84 66,84 69,82"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'calm' && (
+            <path
+              d="M 60,84 C 62,85 66,85 68,84"
+              stroke={skinOutline}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+        </g>
+
+        {/* ============================================================== */}
+        {/* CAMADA 4: VESTIMENTAS E PEITORAL (ROUPAS DETALHADAS & ÚNICAS)  */}
+        {/* ============================================================== */}
+        <g id="layer-garments">
+          {/* 1. MANTO DE ARQUIMAGO (Estola bordada, medalhão e manto principal) */}
+          {cfg.robeStyle === 'archmage' && (
+            <g id="garment-archmage">
+              {/* Ombros e Manto Principal */}
+              <path
+                d="M 8,128 C 12,110 24,102 46,100 L 54,104 L 74,104 L 82,100 C 104,102 116,110 120,128 Z"
+                fill={robeBase}
+                stroke={robeOutline}
+                strokeWidth="1.8"
+              />
+              {/* Sombra lateral do manto */}
+              <path
+                d="M 74,104 L 82,100 C 104,102 116,110 120,128 L 92,128 C 88,118 80,108 74,104 Z"
+                fill={robeShadow}
+              />
+
+              {/* Estola Sagrada Bordada em Ouro Descendo pelo Peito */}
+              <path
+                d="M 50,102 L 48,128 L 58,128 L 56,104 Z"
+                fill={robeTrim}
+                stroke={trimShadow}
+                strokeWidth="1"
+              />
+              <path
+                d="M 70,104 L 72,128 L 80,128 L 78,102 Z"
+                fill={robeTrim}
+                stroke={trimShadow}
+                strokeWidth="1"
+              />
+              {/* Bordados Rúnicos na Estola */}
+              <circle cx="53" cy="112" r="1.5" fill="#ffffff" />
+              <circle cx="53" cy="120" r="1.5" fill="#ffffff" />
+              <circle cx="75" cy="112" r="1.5" fill="#ffffff" />
+              <circle cx="75" cy="120" r="1.5" fill="#ffffff" />
+
+              {/* Medalhão / Broche de Grande Mestre com Cristal e Corrente */}
+              <path d="M 54,104 C 58,110 70,110 74,104" stroke="#fbbf24" strokeWidth="1.5" fill="none" />
+              <polygon points="64,108 70,114 64,120 58,114" fill="#fbbf24" stroke="#b45309" strokeWidth="1.2" />
+              <circle cx="64" cy="114" r="3" fill={eyeBase} />
+              <circle cx="63" cy="113" r="1" fill="#ffffff" />
+            </g>
+          )}
+
+          {/* 2. TÚNICA DE APRENDIZ (Aventureiro com cadarços cruzados em X e cinto) */}
+          {cfg.robeStyle === 'apprentice' && (
+            <g id="garment-apprentice">
+              {/* Ombros e Tecido da Túnica */}
+              <path
+                d="M 8,128 C 12,112 24,104 46,102 L 54,106 L 74,106 L 82,102 C 104,104 116,112 120,128 Z"
+                fill={robeBase}
+                stroke={robeOutline}
+                strokeWidth="1.8"
+              />
+              {/* Sombra dos ombros */}
+              <path
+                d="M 74,106 L 82,102 C 104,104 116,112 120,128 L 86,128 C 82,118 78,110 74,106 Z"
+                fill={robeShadow}
+              />
+
+              {/* Gola Dobrada de Algodão / Linho */}
+              <path
+                d="M 48,102 L 56,112 L 64,106 L 56,102 Z"
+                fill={robeTrim}
+                stroke={trimShadow}
+                strokeWidth="1.2"
+              />
+              <path
+                d="M 80,102 L 72,112 L 64,106 L 72,102 Z"
+                fill={robeTrim}
+                stroke={trimShadow}
+                strokeWidth="1.2"
+              />
+
+              {/* Cadarços Cruzados em X no Peito */}
+              <line x1="58" y1="110" x2="70" y2="118" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="70" y1="110" x2="58" y2="118" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="60" y1="120" x2="68" y2="126" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="68" y1="120" x2="60" y2="126" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+
+              {/* Cinta Transversal de Couro com Fivela de Cobre */}
+              <path d="M 28,128 L 86,102" stroke="#78350f" strokeWidth="4" />
+              <path d="M 28,128 L 86,102" stroke="#b45309" strokeWidth="1.5" />
+              <rect x="54" y="112" width="6" height="6" rx="1" fill="#f59e0b" stroke="#78350f" strokeWidth="1" />
+            </g>
+          )}
+
+          {/* 3. PEITORAL DE BATALHA (Armadura de Aço Segmentada / Paladino) */}
+          {cfg.robeStyle === 'armored' && (
+            <g id="garment-armored">
+              {/* Gorjal de Aço Protegendo o Pescoço */}
+              <path
+                d="M 46,98 C 54,104 74,104 82,98 L 86,106 L 42,106 Z"
+                fill="#94a3b8"
+                stroke="#334155"
+                strokeWidth="1.5"
+              />
+              <path d="M 48,102 L 80,102" stroke="#f1f5f9" strokeWidth="1.2" />
+
+              {/* Peitoral de Aço Polido */}
+              <path
+                d="M 12,128 C 16,112 28,104 46,104 L 64,108 L 82,104 C 100,104 112,112 116,128 Z"
+                fill="#cbd5e1"
+                stroke="#334155"
+                strokeWidth="1.8"
+              />
+              {/* Sombra da Couraça (Lado Direito) */}
+              <path
+                d="M 64,108 L 82,104 C 100,104 112,112 116,128 L 74,128 C 72,120 68,114 64,108 Z"
+                fill="#64748b"
+              />
+              {/* Aresta Central de Reforço do Peito */}
+              <line x1="64" y1="108" x2="64" y2="128" stroke="#f8fafc" strokeWidth="2" />
+              <line x1="65" y1="108" x2="65" y2="128" stroke="#334155" strokeWidth="1" />
+
+              {/* Ombreiras Pesadas Segmentadas de Aço com Rebites de Ouro */}
+              {/* Ombreira Esquerda */}
+              <path
+                d="M 6,128 C 8,112 18,102 36,100 L 38,116 L 12,128 Z"
+                fill="#94a3b8"
+                stroke="#1e293b"
+                strokeWidth="1.6"
+              />
+              <circle cx="20" cy="110" r="1.5" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+              <circle cx="30" cy="106" r="1.5" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+
+              {/* Ombreira Direita */}
+              <path
+                d="M 122,128 C 120,112 110,102 92,100 L 90,116 L 116,128 Z"
+                fill="#475569"
+                stroke="#0f172a"
+                strokeWidth="1.6"
+              />
+              <circle cx="108" cy="110" r="1.5" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+              <circle cx="98" cy="106" r="1.5" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+            </g>
+          )}
+
+          {/* 4. ARMADURA VULCÂNICA / DRACÔNICA (Escamas Pontiagudas e Núcleo Magmático) */}
+          {cfg.robeStyle === 'draconic' && (
+            <g id="garment-draconic">
+              {/* Placas de Escamas Vulcânicas Carmesins */}
+              <path
+                d="M 8,128 C 12,112 24,102 46,100 L 64,106 L 82,100 C 104,102 116,112 120,128 Z"
+                fill="#450a0a"
+                stroke="#1c1917"
+                strokeWidth="1.8"
+              />
+              {/* Fissuras de Magma Incandescente */}
+              <path d="M 46,104 L 54,116 L 64,120 L 74,116 L 82,104" stroke="#f97316" strokeWidth="2.5" fill="none" strokeLinejoin="round" />
+              <path d="M 46,104 L 54,116 L 64,120 L 74,116 L 82,104" stroke="#fef08a" strokeWidth="1" fill="none" strokeLinejoin="round" />
+
+              {/* Núcleo do Olho do Dragão / Coração Magmático no Centro */}
+              <polygon points="64,112 72,120 64,128 56,120" fill="#dc2626" stroke="#f97316" strokeWidth="1.5" />
+              <ellipse cx="64" cy="120" rx="2" ry="5" fill="#fef08a" />
+              <circle cx="64" cy="120" r="1.5" fill="#7f1d1d" />
+
+              {/* Espigões de Chifre de Dragão nas Ombreiras */}
+              <path
+                d="M 6,128 C 8,110 16,98 28,92 C 26,104 32,112 38,116 L 14,128 Z"
+                fill="#7f1d1d"
+                stroke="#450a0a"
+                strokeWidth="1.6"
+              />
+              <path d="M 28,92 C 22,96 16,106 14,120" stroke="#f97316" strokeWidth="1.5" fill="none" />
+
+              <path
+                d="M 122,128 C 120,110 112,98 100,92 C 102,104 96,112 90,116 L 114,128 Z"
+                fill="#450a0a"
+                stroke="#1c1917"
+                strokeWidth="1.6"
+              />
+              <path d="M 100,92 C 106,96 112,106 114,120" stroke="#ea580c" strokeWidth="1.5" fill="none" />
+            </g>
+          )}
+
+          {/* 5. VESTES ETÉREAS (Manto Astral Translúcido com Constelações) */}
+          {cfg.robeStyle === 'ethereal' && (
+            <g id="garment-ethereal">
+              {/* Tecido Astral Fluido Celeste */}
+              <path
+                d="M 8,128 C 12,110 24,102 46,100 L 54,104 L 74,104 L 82,100 C 104,102 116,110 120,128 Z"
+                fill="#0369a1"
+                stroke="#0284c7"
+                strokeWidth="1.8"
+              />
+              {/* Véus Translúcidos com Degradê Etéreo */}
+              <path
+                d="M 12,128 C 18,106 32,98 48,98 L 64,110 L 80,98 C 96,98 110,106 116,128 Z"
+                fill="#38bdf8"
+                opacity={0.35}
+              />
+              {/* Fitas Cósmicas Cruzadas com Brilho Estelar */}
+              <path d="M 36,102 C 48,116 64,124 72,128" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d="M 92,102 C 80,116 64,124 56,128" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" fill="none" />
+
+              {/* Estrelas da Constelação Gravadas */}
+              <circle cx="64" cy="106" r="3" fill="#ffffff" />
+              <circle cx="64" cy="106" r="5" fill="#38bdf8" opacity={0.5} />
+              <circle cx="48" cy="116" r="1.5" fill="#ffffff" />
+              <circle cx="80" cy="116" r="1.5" fill="#ffffff" />
+            </g>
+          )}
+
+          {/* 6. TRAJE DAS SOMBRAS (Cowl de Couro com Correias, Fivelas e Bandoleira) */}
+          {cfg.robeStyle === 'shadow_cowl' && (
+            <g id="garment-shadow-cowl">
+              {/* Colarinho Alto de Couro Negro e Fivelas */}
+              <path
+                d="M 44,94 L 84,94 L 88,106 L 40,106 Z"
+                fill="#18181b"
+                stroke="#3f3f46"
+                strokeWidth="1.5"
+              />
+              {/* Dupla Correia de Couro com Fivelas Metálicas */}
+              <line x1="42" y1="98" x2="86" y2="98" stroke="#71717a" strokeWidth="2" />
+              <rect x="62" y="96" width="4" height="4" fill="#a1a1aa" stroke="#3f3f46" strokeWidth="0.8" />
+              <line x1="42" y1="103" x2="86" y2="103" stroke="#71717a" strokeWidth="2" />
+              <rect x="62" y="101" width="4" height="4" fill="#a1a1aa" stroke="#3f3f46" strokeWidth="0.8" />
+
+              {/* Colete Tático Furtivo das Sombras */}
+              <path
+                d="M 8,128 C 12,112 24,104 46,104 L 64,108 L 82,104 C 104,104 116,112 120,128 Z"
+                fill="#09090b"
+                stroke="#27272a"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M 64,108 L 82,104 C 104,104 116,112 120,128 L 86,128 Z"
+                fill="#18181b"
+              />
+
+              {/* Bandoleira Transversal com Adagas Arcanas */}
+              <path d="M 22,128 L 96,102" stroke="#3f3f46" strokeWidth="4.5" />
+              <path d="M 22,128 L 96,102" stroke="#a855f7" strokeWidth="1" />
+              {/* Empunhaduras de Adagas no Coldre */}
+              <rect x="42" y="114" width="4" height="7" rx="1" fill="#c084fc" stroke="#581c87" strokeWidth="0.8" transform="rotate(-20 42 114)" />
+              <rect x="58" y="108" width="4" height="7" rx="1" fill="#c084fc" stroke="#581c87" strokeWidth="0.8" transform="rotate(-20 58 108)" />
+            </g>
+          )}
+        </g>
+
+        {/* ============================================================== */}
+        {/* CAMADA 5: CABELO FRONTAL ANIME (FRANJAS ELEVADAS - OLHOS 100% VISÍVEIS) */}
+        {/* Silhueta contínua, zero tijela, franjas acima das sobrancelhas/olhos */}
+        {/* ============================================================== */}
+        <g id="layer-front-hair">
+          {/* ESTILO 1: SPIKY (Espetado Shonen Anime com Mechas Orgânicas Fluidas) */}
+          {cfg.hairStyle === 'spiky' && (
+            <g id="hair-spiky">
+              {/* Silhueta Contínua Fluida das Mechas e Espetos */}
+              <path
+                d="M 28,78 C 28,64 32,54 36,44 C 42,46 48,46 52,42 C 54,48 58,48 62,40 C 66,48 72,48 76,42 C 80,46 86,46 92,44 C 96,54 100,64 100,78 C 102,68 104,54 100,44 C 108,48 118,40 122,30 C 114,32 106,32 102,28 C 110,24 118,14 116,4 C 106,12 98,18 92,18 C 96,10 96,2 90,-2 C 84,4 80,10 76,14 C 72,6 68,-4 64,-6 C 60,-4 56,6 52,14 C 48,10 44,4 38,-2 C 32,2 32,10 36,18 C 30,18 22,12 12,4 C 10,14 18,24 26,28 C 22,32 14,32 6,30 C 10,40 20,48 28,44 C 24,54 26,68 28,78 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+
+              {/* Sombra Cel-Shading nos Flancos Direitos das Mechas */}
+              <path
+                d="M 64,-6 C 68,-4 72,6 76,14 C 80,10 84,4 90,-2 C 96,2 96,10 92,18 C 98,18 106,12 116,4 C 118,14 110,24 102,28 C 106,32 114,32 122,30 C 118,40 108,48 100,44 C 104,54 102,68 100,78 C 96,66 94,56 90,46 L 64,-6 Z"
+                fill={hairShadow}
+                opacity={0.35}
+              />
+
+              {/* Linhas Internas Orgânicas de Fluxo Anime */}
+              <path d="M 64,-4 C 62,14 60,28 58,40" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 64,-4 C 66,14 68,28 72,40" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 40,12 C 42,24 46,34 50,42" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 88,12 C 86,24 82,34 78,42" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 32,34 C 34,46 32,60 28,74" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 96,34 C 94,46 96,60 100,74" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+
+              {/* Auréola de Brilho Anime (Angel Ring) */}
+              <path d="M 36,18 C 48,12 80,12 92,18 C 82,14 46,14 36,18 Z" fill={hairSheen} opacity={0.7} />
+            </g>
+          )}
+
+          {/* ESTILO 2: CLASSIC SHORT (Corte Simples Tradicional / Anime Protagonist) */}
+          {cfg.hairStyle === 'classic_short' && (
+            <g id="hair-classic-short">
+              <path
+                d="M 30,74 C 32,64 34,56 38,48 C 42,50 46,50 50,50 C 52,46 56,46 60,48 C 64,46 68,46 72,48 C 76,46 80,48 84,50 C 86,50 90,50 94,48 C 96,56 98,64 100,74 C 102,66 102,50 100,38 C 96,18 82,10 64,10 C 46,10 32,18 28,38 C 26,50 26,66 30,74 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 64,10 C 82,10 96,18 100,38 C 102,50 102,66 100,74 C 98,64 96,56 94,48 L 64,10 Z"
+                fill={hairShadow}
+                opacity={0.3}
+              />
+              <path d="M 44,18 C 46,30 46,42 46,48" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 80,18 C 78,30 78,42 78,48" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 60,12 C 62,26 62,38 62,46" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 40,20 C 52,15 76,15 88,20 C 76,17 52,17 40,20 Z" fill={hairSheen} opacity={0.7} />
+            </g>
+          )}
+
+          {/* ESTILO 3: MOHAWK (Moicano Punk Guerreiro) */}
+          {cfg.hairStyle === 'mohawk' && (
+            <g id="hair-mohawk">
+              {/* Crista Central Alta e Espetada */}
+              <path
+                d="M 48,48 C 50,38 52,26 48,16 C 50,14 54,6 56,2 C 60,6 62,12 64,18 C 66,10 70,2 74,-2 C 76,6 78,14 80,20 C 82,14 86,8 88,6 C 84,18 82,30 80,48 C 76,46 72,48 68,50 C 64,48 60,48 56,50 C 52,48 50,46 48,48 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              {/* Sombra da Crista */}
+              <path
+                d="M 64,18 C 66,10 70,2 74,-2 C 76,6 78,14 80,20 C 82,14 86,8 88,6 C 84,18 82,30 80,48 L 64,18 Z"
+                fill={hairShadow}
+                opacity={0.35}
+              />
+              <path d="M 58,16 L 58,46" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 70,16 L 70,46" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+            </g>
+          )}
+
+          {/* ESTILO 4: UNDERCUT FADE (Undercut Moderno com Topo Texturizado para o Lado) */}
+          {cfg.hairStyle === 'undercut_fade' && (
+            <g id="hair-undercut">
+              {/* Volume Superior do Cabelo Penteado com Estilo */}
+              <path
+                d="M 36,46 C 40,50 44,52 48,50 C 52,46 58,48 64,50 C 70,46 76,48 82,50 C 86,46 90,46 94,48 C 98,44 98,36 96,30 C 92,12 76,6 58,6 C 40,6 30,16 28,30 C 28,38 32,44 36,46 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              {/* Linhas de Fluxo Texturizado */}
+              <path d="M 40,16 C 52,18 68,24 78,38" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 48,10 C 62,14 78,22 88,34" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 38,14 C 50,10 68,12 78,16 C 68,13 48,13 38,14 Z" fill={hairSheen} opacity={0.75} />
+            </g>
+          )}
+
+          {/* ESTILO 5: FLOWING ELF (Longo Élfico com Fitas Fluidas e Partição Central) */}
+          {cfg.hairStyle === 'flowing_elf' && (
+            <g id="hair-flowing-elf">
+              <path
+                d="M 26,114 C 22,86 24,60 26,44 C 30,16 46,8 64,8 C 82,8 98,16 102,44 C 104,60 106,86 102,114 C 96,104 94,80 92,62 C 86,48 76,42 66,38 C 64,34 64,34 64,34 C 64,34 64,34 62,38 C 52,42 42,48 36,62 C 34,80 32,104 26,114 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 64,8 C 82,8 98,16 102,44 C 104,60 106,86 102,114 C 96,104 94,80 92,62 C 86,48 76,42 66,38 L 64,8 Z"
+                fill={hairShadow}
+                opacity={0.3}
+              />
+              {/* Mechas menores da franja central elevadas */}
+              <path
+                d="M 64,34 C 60,42 56,48 56,50 C 58,46 62,42 64,40 C 66,42 70,46 72,50 C 72,48 68,42 64,34 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+              <path d="M 28,48 C 26,72 28,94 28,110" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 100,48 C 102,72 100,94 100,110" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 64,10 L 64,34" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 40,20 C 52,15 76,15 88,20 C 76,17 52,17 40,20 Z" fill={hairSheen} opacity={0.75} />
+            </g>
+          )}
+
+          {/* ESTILO 6: WIZARD BEARD (Cabelo Sábio + Barba Majestosa de Arquimago) */}
+          {cfg.hairStyle === 'wizard_beard' && (
+            <g id="hair-wizard-beard">
+              {/* Cabelo Superior Sábio com Caimento Suave */}
+              <path
+                d="M 30,96 C 26,72 26,50 28,42 C 32,16 46,10 64,10 C 82,10 96,16 100,42 C 102,50 102,72 98,96 C 94,84 92,66 90,56 C 84,46 76,40 66,36 C 64,32 64,32 64,32 C 64,32 64,32 62,36 C 52,40 44,46 38,56 C 36,66 34,84 30,96 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 36,36 C 34,56 34,76 32,92" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 92,36 C 94,56 94,76 96,92" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 64,12 L 64,32" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+
+              {/* Barba Majestosa de Sábio Rúnico (Silhueta Única Integrada - Colada ao Rosto nas Laterais) */}
+              <g id="beard-sage-runic">
+                {/* 1. Silhueta Mestre Unificada (Contorno justo à mandíbula, sem vácuos laterais, boca vazada em fillRule="evenodd") */}
+                <path
+                  d="M 64,79 C 58,79 52,80 47,83 C 48,87 51,92 53,96 C 54,104 57,112 60,118 C 62,120 63,121 64,121 C 65,121 66,120 68,118 C 71,112 74,104 75,96 C 77,92 80,87 81,83 C 76,80 70,79 64,79 Z M 64,81 C 68,81 72,82 75,84 C 76,86 74,88 71,89 C 68,89.5 64,89.5 64,89.5 C 64,89.5 60,89.5 57,89 C 54,88 52,86 53,84 C 56,82 60,81 64,81 Z"
+                  fillRule="evenodd"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+
+                {/* 2. Sombra Cel-Shading de Volume Unificado no Lado Direito */}
+                <path
+                  d="M 64,79 C 70,79 76,80 81,83 C 80,87 77,92 75,96 C 74,104 71,112 68,118 C 66,120 65,121 64,121 L 64,89.5 C 68,89.5 71,89 71,89 C 74,88 76,86 75,84 C 72,82 68,81 64,81 L 64,79 Z"
+                  fill={hairShadow}
+                  opacity={0.35}
+                />
+
+                {/* 3. Linhas Abertas de Fluxo Orgânico das Mechas (Flow Strokes) */}
+                {/* Mechas do Bigode contornando os cantos dos lábios */}
+                <path d="M 62,80 C 57,81 52,83 49,86" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+                <path d="M 66,80 C 71,81 76,83 79,86" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+
+                {/* Mechas da Mandíbula ajustadas rente ao queixo */}
+                <path d="M 50,88 C 52,96 55,106 58,114" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+                <path d="M 78,88 C 76,96 73,106 70,114" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+
+                {/* Mecha Central sob o lábio inferior */}
+                <path d="M 64,90 L 64,114" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+
+                {/* Realce Iluminado nas Mechas Esquerdas */}
+                <path d="M 52,90 C 54,98 56,108 58,114" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" opacity={0.65} />
+
+                {/* 4. Anel / Braçadeira Rúnica Dourada que Prende a Barba */}
+                <rect x="57" y="114" width="14" height="6" rx="2" fill="#fbbf24" stroke="#b45309" strokeWidth="1.2" />
+                <rect x="59" y="115.5" width="10" height="3" rx="1" fill="#d97706" />
+                <circle cx="64" cy="117" r="1.2" fill="#fde047" stroke="#78350f" strokeWidth="0.6" />
+                <circle cx="63.3" cy="116.3" r="0.5" fill="#ffffff" />
+
+                {/* 5. Ponta Tufada da Barba Saindo Abaixo do Anel */}
+                <path
+                  d="M 59,120 C 58,124 61,127 64,128 C 67,127 70,124 69,120 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+                <path d="M 64,120 L 64,127" stroke={hairOutline} strokeWidth="1" strokeLinecap="round" fill="none" />
+                <path d="M 64,128 C 66,127 68,124 67,120 L 64,120 Z" fill={hairShadow} opacity={0.35} />
+              </g>
+            </g>
+          )}
+
+          {/* ESTILO 7: SHORT NEAT (Curto Protagonista Anime com Franja Elevada) */}
+          {cfg.hairStyle === 'short_neat' && (
+            <g id="hair-short-neat">
+              <path
+                d="M 30,76 C 32,66 36,58 38,48 C 40,50 44,52 46,52 C 48,48 50,46 52,44 C 54,48 58,52 60,52 C 62,48 66,46 68,44 C 70,48 74,52 76,52 C 78,48 82,46 84,44 C 86,48 88,52 90,52 C 92,48 94,46 96,48 C 96,58 98,68 100,76 C 102,68 102,52 100,40 C 98,22 84,10 64,10 C 44,10 30,22 28,40 C 26,52 26,68 30,76 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 64,10 C 84,10 98,22 100,40 C 102,52 102,68 100,76 C 98,68 96,60 96,48 L 64,10 Z" fill={hairShadow} opacity={0.3} />
+              <path d="M 60,14 C 60,28 58,40 60,50" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 44,20 C 46,32 46,42 46,50" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 80,20 C 78,32 78,42 76,50" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 40,22 C 52,16 76,16 88,22 C 76,18 52,18 40,22 Z" fill={hairSheen} opacity={0.7} />
+            </g>
+          )}
+
+          {/* ESTILO 8: PONYTAIL (Rabo de Cavalo Alto Anime) */}
+          {cfg.hairStyle === 'ponytail' && (
+            <g id="hair-ponytail-front">
+              <path
+                d="M 30,76 C 32,64 36,54 40,48 C 44,52 48,52 52,50 C 54,46 56,44 60,42 C 64,46 70,52 74,52 C 76,46 80,44 84,42 C 88,46 92,52 94,52 C 96,48 98,46 98,48 C 100,60 100,70 100,76 C 102,66 102,48 100,38 C 96,18 82,12 64,12 C 46,12 32,18 28,38 C 26,48 26,66 30,76 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 34,44 C 48,32 68,26 84,22" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <ellipse cx="88" cy="20" rx="6" ry="4" fill={accBase} stroke={accOutline} strokeWidth="1.2" />
+              <ellipse cx="88" cy="20" rx="3" ry="2" fill={accLight} />
+            </g>
+          )}
+
+          {/* ESTILO 9: WILD MANE (Juba Selvagem - Franja Elevada) */}
+          {cfg.hairStyle === 'wild_mane' && (
+            <g id="hair-wild-mane-front">
+              <path
+                d="M 24,84 C 26,72 30,62 34,50 C 36,54 40,54 44,52 C 46,46 48,44 52,42 C 54,48 58,52 62,52 C 64,48 68,44 72,42 C 74,48 80,52 84,52 C 86,46 88,44 92,48 C 96,60 100,72 104,84 C 110,68 114,52 110,38 C 118,34 124,24 122,14 C 112,18 104,24 98,24 C 102,14 100,4 92,0 C 86,6 80,14 76,18 C 72,8 64,2 58,2 C 54,8 50,14 48,20 C 42,12 34,6 26,2 C 24,12 28,22 32,26 C 24,24 14,24 6,28 C 12,38 20,48 22,54 C 16,62 18,74 24,84 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 60,6 C 60,24 60,40 62,50" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 44,24 C 44,36 42,44 44,50" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 82,24 C 82,36 84,44 84,50" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+            </g>
+          )}
+
+          {/* ESTILO 10: BRAIDS (Tranças Rúnicas) */}
+          {cfg.hairStyle === 'braids' && (
+            <g id="hair-braids">
+              <path
+                d="M 24,120 C 20,96 22,70 24,52 C 28,20 44,10 64,10 C 84,10 100,20 104,52 C 106,70 108,96 104,120 C 98,114 96,92 94,70 C 88,54 80,48 72,44 C 70,48 66,50 64,50 C 62,50 58,48 56,44 C 48,48 40,54 34,70 C 32,92 30,114 24,120 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <rect x="22" y="78" width="10" height="4" rx="2" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+              <rect x="23" y="100" width="9" height="4" rx="2" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+              <rect x="96" y="78" width="10" height="4" rx="2" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+              <rect x="96" y="100" width="9" height="4" rx="2" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+            </g>
+          )}
+
+          {/* ESTILO 11: BALD RUNES (Monge Rúnico da Terra) */}
+          {cfg.hairStyle === 'bald_runes' && (
+            <g id="bald-runes-inscriptions">
+              <path d="M 64,28 L 68,36 L 64,44 L 60,36 Z" fill="#fbbf24" stroke="#f59e0b" strokeWidth="1.2" />
+              <circle cx="64" cy="36" r="1.5" fill="#fef08a" />
+              <path d="M 64,24 L 64,28" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M 58,36 L 54,36" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M 70,36 L 74,36" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M 46,38 C 48,42 50,44 48,48" stroke="#fbbf24" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <circle cx="47" cy="40" r="1.2" fill="#fef08a" />
+              <path d="M 82,38 C 80,42 78,44 80,48" stroke="#fbbf24" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <circle cx="81" cy="40" r="1.2" fill="#fef08a" />
+              <circle cx="64" cy="50" r="2" fill="#fef08a" stroke="#fbbf24" strokeWidth="1" />
+            </g>
+          )}
+
+          {/* ESTILO 12: HORNS CREST (Chifres e Crista) */}
+          {cfg.hairStyle === 'horns_crest' && (
+            <g id="hair-horns-crest">
+              <path d="M 38,36 C 24,18 16,8 8,2 C 16,14 26,26 36,44 Z" fill={accLight} stroke={accOutline} strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="M 90,36 C 104,18 112,8 120,2 C 112,14 102,26 92,44 Z" fill={accBase} stroke={accOutline} strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="M 46,44 C 44,22 52,8 64,6 C 76,8 84,22 82,44 C 76,38 72,42 68,38 C 64,36 60,38 56,38 C 52,42 48,38 46,44 Z" fill={hairBase} stroke={hairOutline} strokeWidth="1.6" strokeLinejoin="round" />
+            </g>
+          )}
+
+          {/* 13. HOODED SHADOW (Capuz Obscuro - Vértice Peaked, Laterais Abertas e Rosto Desobstruído) */}
+          {cfg.hairStyle === 'hooded_shadow' && (
+            <g id="hair-hooded-shadow">
+              {/* 1. Manto e Borda Externa do Capuz com Furo Central Vazado (fillRule="evenodd") */}
+              <path
+                d="M 64,2 C 40,2 24,14 14,34 C 8,50 6,80 4,128 L 124,128 C 122,80 120,50 114,34 C 104,14 88,2 64,2 Z M 64,32 C 52,34 38,38 32,50 C 26,62 26,78 32,92 C 38,106 50,114 64,115 C 78,114 90,106 96,92 C 102,78 102,62 96,50 C 90,38 76,34 64,32 Z"
+                fillRule="evenodd"
+                fill="#080c16"
+                stroke="#1e293b"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+
+              {/* Sombra de Caimento nas Dobras Externas */}
+              <path
+                d="M 64,2 C 88,2 104,14 114,34 C 120,50 122,80 124,128 L 96,128 C 98,90 96,54 88,36 L 64,2 Z"
+                fill="#04060b"
+                opacity={0.4}
+              />
+
+              {/* Dobras de Tecido nos Ombros */}
+              <path d="M 14,56 C 8,76 6,104 4,128" stroke="#1e293b" strokeWidth="1.6" fill="none" />
+              <path d="M 26,72 C 20,92 16,110 14,128" stroke="#1e293b" strokeWidth="1.4" fill="none" />
+              <path d="M 114,56 C 120,76 122,104 124,128" stroke="#1e293b" strokeWidth="1.6" fill="none" />
+              <path d="M 102,72 C 108,92 112,110 114,128" stroke="#1e293b" strokeWidth="1.4" fill="none" />
+
+              {/* 2. Sombra Suave na Testa (Projetada apenas na parte alta da testa, olhos e sobrancelhas 100% livres) */}
+              <path
+                d="M 64,32 L 48,40 C 56,46 64,47 72,46 L 80,40 Z"
+                fill="#020409"
+                opacity={0.35}
+              />
+
+              {/* 3. Borda com Acabamento Refinado de Tecido */}
+              <path
+                d="M 52,112 C 40,104 32,88 32,68 C 32,50 44,40 64,32 C 84,40 96,50 96,68 C 96,88 88,104 76,112"
+                stroke="#1e293b"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+
+              {/* 4. Broche Místico (Gema Ametista no Centro da Gola / Peito) */}
+              <polygon points="64,98 71,106 64,114 57,106" fill="#fbbf24" stroke="#b45309" strokeWidth="1.2" />
+              <polygon points="64,100 69,106 64,112 59,106" fill="#a855f7" stroke="#7e22ce" strokeWidth="0.8" />
+              <circle cx="63" cy="104" r="1.2" fill="#ffffff" />
+            </g>
+          )}
+
+          {/* ESTILO 14: TWIN TAILS (Maria-Chiquinha Mágica Anime) */}
+          {cfg.hairStyle === 'twin_tails' && (
+            <g id="hair-twin-tails-front">
+              <path
+                d="M 30,76 C 32,64 36,54 40,48 C 44,50 48,52 52,50 C 54,46 58,44 64,42 C 70,44 74,46 76,50 C 80,52 84,50 88,48 C 92,54 96,64 98,76 C 100,66 100,48 98,38 C 94,18 82,12 64,12 C 46,12 34,18 30,38 C 28,48 28,66 30,76 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <circle cx="28" cy="30" r="5" fill={accBase} stroke={accOutline} strokeWidth="1.2" />
+              <circle cx="28" cy="30" r="2.5" fill={accLight} />
+              <circle cx="100" cy="30" r="5" fill={accBase} stroke={accOutline} strokeWidth="1.2" />
+              <circle cx="100" cy="30" r="2.5" fill={accLight} />
+              <path d="M 40,22 C 52,16 76,16 88,22 C 76,18 52,18 40,22 Z" fill={hairSheen} opacity={0.7} />
+            </g>
+          )}
+
+          {/* ESTILO 15: BOB BANGS (Chanel Hime Elegante) */}
+          {cfg.hairStyle === 'bob_bangs' && (
+            <g id="hair-bob-bangs">
+              <path
+                d="M 32,84 C 36,78 36,66 38,54 C 44,52 54,50 64,50 C 74,50 84,52 90,54 C 92,66 92,78 96,84 C 100,74 100,56 98,40 C 96,20 82,12 64,12 C 46,12 32,20 30,40 C 28,56 28,74 32,84 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 42,48 L 86,48" stroke={hairSheen} strokeWidth="1.5" strokeLinecap="round" opacity={0.7} />
+              <path d="M 32,46 C 30,64 32,76 34,82" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 96,46 C 98,64 96,76 94,82" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+            </g>
+          )}
+
+          {/* ESTILO 16: LONG WAVY (Longo Ondulado Majestoso) */}
+          {cfg.hairStyle === 'long_wavy' && (
+            <g id="hair-long-wavy">
+              <path
+                d="M 28,116 C 24,96 32,74 28,56 C 32,20 46,10 64,10 C 82,10 96,20 100,56 C 96,74 104,96 100,116 C 94,108 92,86 92,64 C 86,50 78,44 68,40 C 64,36 64,36 64,36 C 64,36 64,36 60,40 C 50,44 42,50 36,64 C 36,86 34,108 28,116 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 28,62 C 34,76 26,92 30,110" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 100,62 C 94,76 102,92 98,110" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 40,22 C 52,16 76,16 88,22 C 76,18 52,18 40,22 Z" fill={hairSheen} opacity={0.7} />
+            </g>
+          )}
+
+          {/* ESTILO 17: SAGE TOPKNOT (Coque Místico de Samurai / Ronin) */}
+          {cfg.hairStyle === 'sage_topknot' && (
+            <g id="hair-sage-topknot">
+              <ellipse cx="64" cy="8" rx="10" ry="7" fill={hairBase} stroke={hairOutline} strokeWidth="1.6" />
+              <ellipse cx="64" cy="6" rx="6" ry="3" fill={hairHighlight} />
+              <path d="M 46,8 L 82,8" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="46" cy="8" r="2.5" fill="#fde047" stroke="#b45309" strokeWidth="0.8" />
+              <path
+                d="M 30,76 C 32,64 36,54 40,48 C 46,50 52,52 56,50 C 58,46 60,44 64,42 C 68,44 70,46 72,50 C 76,52 82,50 88,48 C 92,54 96,64 98,76 C 100,66 100,48 98,36 C 94,18 82,12 64,12 C 46,12 34,18 30,36 C 28,48 28,66 30,76 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path d="M 40,32 C 50,22 60,18 64,14" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 88,32 C 78,22 68,18 64,14" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+            </g>
+          )}
+
+          {/* ESTILO 18: MESSY CURLS (Cachos Completos: Espirais, Caracóis e Molas Definidas) */}
+          {cfg.hairStyle === 'messy_curls' && (
+            <g id="hair-messy-curls">
+              {/* Volume Superior da Cabeça em Gomos de Cachos (Scalloped Curls Silhouette) */}
+              <path
+                d="M 28,76 C 22,64 20,48 24,34 C 20,24 28,14 38,10 C 44,4 56,2 64,4 C 72,2 84,4 90,10 C 100,14 108,24 104,34 C 108,48 106,64 100,76 C 96,62 94,54 88,48 C 84,44 78,44 74,48 C 70,42 64,40 58,44 C 54,42 48,44 44,48 C 38,44 32,54 28,76 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+
+              {/* Sombra de Cel-Shading nos Gomos Superiores */}
+              <path
+                d="M 64,4 C 72,2 84,4 90,10 C 100,14 108,24 104,34 C 108,48 106,64 100,76 C 96,64 92,54 86,46 L 64,4 Z"
+                fill={hairShadow}
+                opacity={0.35}
+              />
+
+              {/* Linhas Circulares de Definição dos Gomos Superiores (Bouncy Loops) */}
+              <path d="M 32,24 C 40,20 46,26 44,34" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 46,16 C 56,12 62,18 60,26" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 68,14 C 78,12 84,18 80,26" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 84,24 C 92,20 98,26 94,34" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+
+              {/* --- FRANJA EM CACHOS ESPIRALADOS COMPLETOS (Molas acima dos olhos Y: 44..48) --- */}
+              {/* Cacho 1 (Têmpora Esquerda - Espiral Completa) */}
+              <path
+                d="M 34,42 C 32,50 36,54 42,50 C 44,48 42,42 38,42 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path d="M 34,42 C 32,50 36,54 42,50 C 46,46 44,38 38,40" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+              <path d="M 36,44 C 38,42 42,44 42,48" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" />
+
+              {/* Cacho 2 (Centro-Esquerda - Mola Tubular Espiral) */}
+              <path
+                d="M 44,36 C 42,46 46,52 52,48 C 54,46 52,40 48,40 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path d="M 44,36 C 42,46 46,52 52,48 C 56,44 54,36 48,38" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+              <path d="M 46,38 C 48,36 52,38 52,44" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" />
+
+              {/* Cacho 3 (Centro - Caracol Espiral Central) */}
+              <path
+                d="M 58,34 C 56,44 60,50 66,46 C 68,44 66,38 62,38 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path d="M 58,34 C 56,44 60,50 66,46 C 70,42 68,36 62,38" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+              <path d="M 60,36 C 62,34 66,36 66,42" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" />
+
+              {/* Cacho 4 (Centro-Direita - Mola Tubular Espiral) */}
+              <path
+                d="M 70,36 C 68,46 72,52 78,48 C 80,46 78,40 74,40 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path d="M 70,36 C 68,46 72,52 78,48 C 82,44 80,36 74,38" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+              <path d="M 72,38 C 74,36 78,38 78,44" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" />
+
+              {/* Cacho 5 (Têmpora Direita - Espiral Completa) */}
+              <path
+                d="M 84,42 C 82,50 86,54 92,50 C 94,48 92,42 88,42 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path d="M 84,42 C 82,50 86,54 92,50 C 96,46 94,38 88,40" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+              <path d="M 86,44 C 88,42 92,44 92,48" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" />
+
+              {/* --- MECHAS LATERAIS EM CARACÓIS ESPIRALADOS DESCENDO PELAS BOCHECHAS --- */}
+              {/* Mecha Lateral Esquerda (Corkscrew Cachos sobre o rosto) */}
+              <g id="front-corkscrew-left">
+                {/* Caracol 1 Superior */}
+                <path
+                  d="M 30,52 C 24,58 24,70 32,72 C 36,72 38,64 34,60 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+                <path d="M 30,52 C 24,58 24,70 32,72 C 38,72 40,64 34,60" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+                <path d="M 28,58 C 26,64 30,70 34,68" stroke={hairHighlight} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+
+                {/* Caracol 2 Inferior */}
+                <path
+                  d="M 32,70 C 26,76 26,88 34,90 C 38,90 40,82 36,78 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+                <path d="M 32,70 C 26,76 26,88 34,90 C 40,90 42,82 36,78" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+                <path d="M 30,76 C 28,82 32,88 36,86" stroke={hairHighlight} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+              </g>
+
+              {/* Mecha Lateral Direita (Corkscrew Cachos sobre o rosto) */}
+              <g id="front-corkscrew-right">
+                {/* Caracol 1 Superior */}
+                <path
+                  d="M 98,52 C 104,58 104,70 96,72 C 92,72 90,64 94,60 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+                <path d="M 98,52 C 104,58 104,70 96,72 C 90,72 88,64 94,60" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+                <path d="M 100,58 C 102,64 98,70 94,68" stroke={hairHighlight} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+
+                {/* Caracol 2 Inferior */}
+                <path
+                  d="M 96,70 C 102,76 102,88 94,90 C 90,90 88,82 92,78 Z"
+                  fill={hairBase}
+                  stroke={hairOutline}
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+                <path d="M 96,70 C 102,76 102,88 94,90 C 88,90 86,82 92,78" stroke={hairOutline} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+                <path d="M 98,76 C 100,82 96,88 92,86" stroke={hairHighlight} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+              </g>
+
+              {/* Auréola de Brilho dos Cachos */}
+              <path d="M 36,22 C 44,18 52,22 56,20" stroke={hairHighlight} strokeWidth="1.4" strokeLinecap="round" fill="none" opacity={0.7} />
+              <path d="M 72,20 C 76,22 84,18 92,22" stroke={hairHighlight} strokeWidth="1.4" strokeLinecap="round" fill="none" opacity={0.7} />
+            </g>
+          )}
+        </g>
+
+        {/* ============================================================== */}
+        {/* CAMADA 6: ACESSÓRIOS E CHAPÉUS (LINEART DEFINIDO, ENCAIXE NO TOPO) */}
+        {/* ============================================================== */}
+        {/* 1. CHAPÉU DE ARQUIMAGO (Alongado, Base Larga e Rebaixado na Cabeça) */}
+        {cfg.accessory === 'pointed_hat' && (
+          <g id="layer-acc-pointed-hat">
+            {/* 1. Copa / Cone Alongado (Base ampla de X: 22 a X: 106 envolvendo o crânio, topo cônico pontiagudo gracioso) */}
+            <path
+              d="M 22,38 C 28,24 42,10 68,2 C 70,2 72,2 74,4 C 82,12 92,24 106,38 C 82,32 46,32 22,38 Z"
+              fill={accBase}
+              stroke={accOutline}
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+
+            {/* Sombra de Curvatura e Profundidade do Cone (Cel-shading no lado direito) */}
+            <path
+              d="M 70,2 C 72,2 74,4 82,12 C 92,24 100,32 106,38 C 90,33 78,33 68,35 L 70,2 Z"
+              fill={accShadow}
+              opacity={0.35}
+            />
+
+            {/* Vinco Suave de Dobra na Copa */}
+            <path d="M 36,22 C 52,17 74,17 92,23" stroke={accOutline} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+            <path d="M 40,23 C 54,18 72,18 88,24" stroke={accLight} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+
+            {/* Realce Iluminado na Crista Esquerda da Copa */}
+            <path d="M 26,34 C 32,22 44,11 66,3" stroke={accLight} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+
+            {/* Amuleto Estrelar Pendente na Ponta do Chapéu */}
+            <line x1="70" y1="2" x2="74" y2="7" stroke="#fbbf24" strokeWidth="1.2" />
+            <circle cx="75" cy="8.5" r="2.2" fill="#fde047" stroke="#b45309" strokeWidth="0.8" />
+            <circle cx="74.2" cy="7.7" r="0.7" fill="#ffffff" />
+
+            {/* 2. Faixa Larga de Veludo na Base Ampla do Cone */}
+            <path
+              d="M 22,38 C 50,33 78,33 106,38 L 104,32 C 78,27 50,27 24,32 Z"
+              fill={robeTrim}
+              stroke={trimShadow}
+              strokeWidth="1.3"
+            />
+            {/* Fivela Dourada Polida Centralizada */}
+            <rect x="56" y="27" width="16" height="9" rx="2.5" fill="#fbbf24" stroke="#b45309" strokeWidth="1.2" />
+            <rect x="59" y="28.5" width="10" height="6" rx="1.5" fill="#090d16" />
+            <line x1="64" y1="27" x2="64" y2="36" stroke="#fef08a" strokeWidth="1.5" />
+
+            {/* 3. Aba Larga Rebaixada e Curvada (Assenta confortavelmente na testa, X: 2 a X: 126) */}
+            <path
+              d="M 2,44 C 32,34 96,34 126,44 C 96,40 32,40 2,44 Z"
+              fill={accBase}
+              stroke={accOutline}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            {/* Sombra de Projeção Sob a Aba na Testa */}
+            <path
+              d="M 4,44 C 32,35 96,35 124,44 C 96,41 32,41 4,44 Z"
+              fill="#020409"
+              opacity={0.4}
+            />
+            {/* Linha de Brilho no Arco Superior da Aba */}
+            <path d="M 8,43 C 34,33 94,33 120,43" stroke={accLight} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* 2. CAPUZ OBSCURO (Acessório - Vértice Peaked, Laterais Abertas e Rosto Desobstruído) */}
+        {cfg.accessory === 'hood' && (
+          <g id="layer-acc-hood">
+            {/* 1. Manto e Borda Externa do Capuz com Furo Central Vazado (fillRule="evenodd") */}
+            <path
+              d="M 64,2 C 40,2 24,14 14,34 C 8,50 6,80 4,128 L 124,128 C 122,80 120,50 114,34 C 104,14 88,2 64,2 Z M 64,32 C 52,34 38,38 32,50 C 26,62 26,78 32,92 C 38,106 50,114 64,115 C 78,114 90,106 96,92 C 102,78 102,62 96,50 C 90,38 76,34 64,32 Z"
+              fillRule="evenodd"
+              fill={accBase}
+              stroke={accOutline}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+
+            {/* Sombra de Caimento nas Dobras Externas */}
+            <path
+              d="M 64,2 C 88,2 104,14 114,34 C 120,50 122,80 124,128 L 96,128 C 98,90 96,54 88,36 L 64,2 Z"
+              fill="#04060b"
+              opacity={0.4}
+            />
+
+            {/* Dobras de Tecido nos Ombros */}
+            <path d="M 14,56 C 8,76 6,104 4,128" stroke={accOutline} strokeWidth="1.6" fill="none" />
+            <path d="M 26,72 C 20,92 16,110 14,128" stroke={accOutline} strokeWidth="1.4" fill="none" />
+            <path d="M 114,56 C 120,76 122,104 124,128" stroke={accOutline} strokeWidth="1.6" fill="none" />
+            <path d="M 102,72 C 108,92 112,110 114,128" stroke={accOutline} strokeWidth="1.4" fill="none" />
+
+            {/* 2. Sombra Suave na Testa (Projetada apenas na parte alta da testa, olhos e sobrancelhas 100% livres) */}
+            <path
+              d="M 64,32 L 48,40 C 56,46 64,47 72,46 L 80,40 Z"
+              fill="#020409"
+              opacity={0.35}
+            />
+
+            {/* 3. Borda com Acabamento Refinado de Tecido */}
+            <path
+              d="M 52,112 C 40,104 32,88 32,68 C 32,50 44,40 64,32 C 84,40 96,50 96,68 C 96,88 88,104 76,112"
+              stroke={accOutline}
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+
+            {/* 4. Broche Místico (Gema no Centro da Gola / Peito) */}
+            <polygon points="64,98 71,106 64,114 57,106" fill="#fbbf24" stroke="#b45309" strokeWidth="1.2" />
+            <polygon points="64,100 69,106 64,112 59,106" fill={robeTrim} stroke={accOutline} strokeWidth="0.8" />
+            <circle cx="63" cy="104" r="1.2" fill="#ffffff" />
+          </g>
+        )}
+
+        {/* 3. TIARA / COROA CIRCULAR ÉLFICA */}
+        {cfg.accessory === 'circlet' && (
+          <g id="layer-acc-circlet">
+            <path
+              d="M 38,44 C 50,40 78,40 90,44 L 88,41 C 76,38 52,38 40,41 Z"
+              fill="#fbbf24"
+              stroke="#b45309"
+              strokeWidth="1.2"
+            />
+            <circle cx="64" cy="40" r="4" fill="#fbbf24" stroke="#b45309" strokeWidth="1" />
+            <circle cx="64" cy="40" r="2.5" fill={eyeBase} />
+            <circle cx="63" cy="39" r="0.8" fill="#ffffff" />
+          </g>
+        )}
+
+        {/* 4. ÓCULOS DE ALQUIMISTA / ENGENHARIA */}
+        {cfg.accessory === 'goggles' && (
+          <g id="layer-acc-goggles">
+            <path d="M 34,48 L 94,48" stroke="#78350f" strokeWidth="3" />
+            <circle cx="48" cy="48" r="8" fill="#06b6d4" stroke="#ca8a04" strokeWidth="2.5" />
+            <path d="M 44,45 L 48,43" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="80" cy="48" r="8" fill="#06b6d4" stroke="#ca8a04" strokeWidth="2.5" />
+            <path d="M 76,45 L 80,43" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M 56,48 L 72,48" stroke="#ca8a04" strokeWidth="2" />
+          </g>
+        )}
+
+        {/* 5. TAPA-OLHO ARCANO (Substitui cristais flutuantes - Estilo Anime Lendário) */}
+        {(cfg.accessory === 'eyepatch' || cfg.accessory === 'crystal_crown') && (
+          <g id="layer-acc-eyepatch">
+            {/* Correia de Couro Diagonal Atravessando o Rosto */}
+            <path d="M 32,46 L 96,76" stroke="#18181b" strokeWidth="2.5" />
+            <path d="M 32,46 L 96,76" stroke="#3f3f46" strokeWidth="1" />
+
+            {/* Concha do Tapa-Olho de Couro sobre o Olho Direito (Y: 54..70, X: 70..88) */}
+            <path
+              d="M 68,54 C 76,50 86,52 90,58 C 92,66 88,74 78,74 C 70,74 66,66 68,54 Z"
+              fill="#09090b"
+              stroke="#27272a"
+              strokeWidth="1.8"
+            />
+            {/* Runa Dourada Arcana Gravada no Couro */}
+            <polygon points="79,58 83,64 79,70 75,64" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+            <circle cx="79" cy="64" r="1.5" fill="#fef08a" />
+          </g>
+        )}
+
+        {/* 6. MÁSCARA DO CORINGA (Meio Rosto com Sorriso Macabro Bem Delimitado) */}
+        {cfg.accessory === 'mask' && (
+          <g id="layer-acc-mask">
+            {/* Casca de Porcelana Branca Cobrindo Exatamente a Metade Direita do Rosto */}
+            <path
+              d="M 64,40 C 76,40 88,46 94,56 C 96,70 94,80 84,88 C 76,92 68,96 64,96 L 64,40 Z"
+              fill="#f8fafc"
+              stroke="#0f172a"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            {/* Sombra de Curvatura na Máscara */}
+            <path d="M 88,54 C 94,64 94,76 84,88 L 80,88 C 88,76 88,64 82,54 Z" fill="#cbd5e1" />
+
+            {/* Abertura do Olho com Delineado Theatral do Coringa */}
+            <path d="M 72,60 C 76,56 84,56 86,60 C 84,64 76,64 72,60 Z" fill="#090d16" />
+            {/* Losango / Lágrima de Arlequim Acima e Abaixo do Olho */}
+            <polygon points="79,50 82,55 79,57 76,55" fill="#dc2626" />
+            <polygon points="79,64 82,66 79,72 76,66" fill="#dc2626" />
+
+            {/* SORRISO DO CORINGA BEM DELIMITADO COM DENTES E CANTOS COSTURADOS */}
+            {/* Lábios Carmesins Arqueados em Sorriso Sinistro */}
+            <path
+              d="M 64,84 C 72,85 82,84 89,76 C 84,82 74,86 64,86 Z"
+              fill="#dc2626"
+              stroke="#991b1b"
+              strokeWidth="1.2"
+            />
+            {/* Dentes de Porcelana e Linhas de Sorriso */}
+            <path d="M 64,82 C 72,83 80,82 86,76" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+            {/* Divisões dos dentes */}
+            <line x1="70" y1="81" x2="70" y2="84" stroke="#0f172a" strokeWidth="1" />
+            <line x1="76" y1="81" x2="76" y2="84" stroke="#0f172a" strokeWidth="1" />
+            <line x1="82" y1="79" x2="82" y2="82" stroke="#0f172a" strokeWidth="1" />
+            {/* Traço de Canto de Boca Esticado (Joker Grin) */}
+            <path d="M 87,77 L 91,73" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
+            <line x1="88" y1="73" x2="90" y2="77" stroke="#7f1d1d" strokeWidth="1" />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+};
