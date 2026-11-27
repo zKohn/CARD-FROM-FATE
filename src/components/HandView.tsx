@@ -238,7 +238,7 @@ export const HandView: React.FC<HandViewProps> = ({
     <div
       ref={containerRef}
       className={`flex items-center justify-center px-1 max-w-5xl select-none overflow-visible ${
-        compact ? 'flex-nowrap gap-0.5 pt-3 pb-1' : 'flex-wrap sm:flex-nowrap gap-1 sm:gap-2 pt-6 pb-2'
+        compact ? 'flex-nowrap gap-0.5 pt-1.5 pb-0.5' : 'flex-wrap sm:flex-nowrap gap-1 sm:gap-2 pt-6 pb-2'
       }`}
     >
       {hand.map((card, index) => {

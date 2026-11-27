@@ -18,6 +18,7 @@ interface AttackProjectileFXProps {
   onComplete: () => void;
   onTickDamage?: (currentDamage: number) => void;
   onScreenShakeContinuous?: (active: boolean, isOverkill?: boolean) => void;
+  compact?: boolean;
 }
 
 interface HitSpark {
@@ -34,7 +35,8 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   onImpact,
   onComplete,
   onTickDamage,
-  onScreenShakeContinuous
+  onScreenShakeContinuous,
+  compact = false
 }) => {
   const [phase, setPhase] = useState<FXPhase>('done');
   const [travelProgress, setTravelProgress] = useState(0);
@@ -144,20 +146,26 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
     const enemyEl = document.getElementById('opponent-target-corner');
 
     const winW = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const winH = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-    let magePos = { x: winW * 0.16, y: 85 };
-    let enemyPos = { x: winW * 0.82, y: 85 };
+    let magePos = { x: winW * 0.16, y: Math.min(winH * 0.35, 110) };
+    let enemyPos = { x: winW * 0.82, y: Math.min(winH * 0.25, 95) };
+
+    const clampPos = (pos: { x: number; y: number }) => ({
+      x: Math.max(24, Math.min(winW - 24, pos.x)),
+      y: Math.max(24, Math.min(winH - 24, pos.y))
+    });
 
     if (mageEl) {
       const r = mageEl.getBoundingClientRect();
-      magePos = { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+      magePos = clampPos({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 });
     }
     if (enemyEl) {
       const r = enemyEl.getBoundingClientRect();
-      enemyPos = {
+      enemyPos = clampPos({
         x: r.left + r.width * 0.5,
         y: r.top + r.height * 0.5
-      };
+      });
     }
 
     const src = isPlayer ? magePos : enemyPos;
@@ -440,7 +448,8 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   const pts1: string[] = [];
   const pts2: string[] = [];
   const waveFreq = 3.5;
-  const amp = tier === 3 ? 34 : tier === 2 ? 24 : 16;
+  const beamScale = compact ? 0.45 : 1;
+  const amp = Math.round((tier === 3 ? 34 : tier === 2 ? 24 : 16) * beamScale);
 
   const len = Math.max(1, Math.hypot(dx, dy));
   const nx = -dy / len;
@@ -478,7 +487,15 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
 
   // Posição segura do balão de dano (DPS e Dano Total)
   const winW = typeof window !== 'undefined' ? window.innerWidth : 1200;
-  const balloonPos = isPlayerAttacking
+  const winH = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const balloonPos = compact
+    ? {
+        x: isPlayerAttacking
+          ? Math.min(winW - 110, Math.max(110, dst.x - 40))
+          : Math.max(150, Math.min(winW - 150, winW * 0.45)),
+        y: Math.max(68, Math.min(winH - 85, dst.y + 42))
+      }
+    : isPlayerAttacking
     ? {
         x: Math.min(winW - 200, Math.max(200, dst.x)),
         y: Math.max(165, dst.y + 75)
@@ -542,7 +559,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               x2={currentDstX}
               y2={currentDstY}
               stroke={theme.strokeColor}
-              strokeWidth={tier === 3 ? "140" : tier === 2 ? "96" : "68"}
+              strokeWidth={Math.round((tier === 3 ? 140 : tier === 2 ? 96 : 68) * beamScale)}
               strokeOpacity="0.22"
               strokeLinecap="round"
               style={{ filter: 'url(#animeBloomWide)' }}
@@ -555,7 +572,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               x2={currentDstX}
               y2={currentDstY}
               stroke={theme.strokeColor}
-              strokeWidth={tier === 3 ? "98" : tier === 2 ? "68" : "48"}
+              strokeWidth={Math.round((tier === 3 ? 98 : tier === 2 ? 68 : 48) * beamScale)}
               strokeOpacity="0.38"
               strokeLinecap="round"
               style={{ filter: 'url(#animeBloomMid)' }}
@@ -568,7 +585,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               x2={currentDstX}
               y2={currentDstY}
               stroke="url(#kamehamehaGrad)"
-              strokeWidth={tier === 3 ? "68" : tier === 2 ? "48" : "32"}
+              strokeWidth={Math.round((tier === 3 ? 68 : tier === 2 ? 48 : 32) * beamScale)}
               strokeOpacity="0.95"
               strokeLinecap="round"
             />
@@ -580,7 +597,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               x2={currentDstX}
               y2={currentDstY}
               stroke="#ffffff"
-              strokeWidth={tier === 3 ? "24" : tier === 2 ? "16" : "10"}
+              strokeWidth={Math.round((tier === 3 ? 24 : tier === 2 ? 16 : 10) * beamScale)}
               strokeOpacity="0.92"
               strokeLinecap="round"
             />
@@ -592,7 +609,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               x2={currentDstX}
               y2={currentDstY}
               stroke="#ffffff"
-              strokeWidth={tier === 3 ? "14" : tier === 2 ? "9" : "6"}
+              strokeWidth={Math.round((tier === 3 ? 14 : tier === 2 ? 9 : 6) * beamScale)}
               strokeLinecap="round"
               strokeOpacity="1"
             />
@@ -663,7 +680,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
       {(phase === 'cast' || phase === 'travel' || phase === 'barrage') && (
         <div
           style={{ left: `${src.x}px`, top: `${src.y}px` }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center overflow-visible"
+          className={`absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center overflow-visible ${compact ? 'scale-50' : ''}`}
         >
           {/* 1. Nebulosa Cósmica Etérea / Aura Mística de Fundo */}
           <div
@@ -904,7 +921,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
           {/* Domo de Colisão e Faíscas EXATAMENTE no Ponto de Impacto (dst.x, dst.y) */}
           <div
             style={{ left: `${dst.x}px`, top: `${dst.y}px` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center ${compact ? 'scale-55' : ''}`}
           >
             {/* Ondas de Choque Pulsantes Contínuas em Overkill durante a Barragem */}
             {isOverkill && (
@@ -939,7 +956,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
           {/* BALÃO DE DANO POR SEGUNDO */}
           <div
             style={{ left: `${balloonPos.x}px`, top: `${balloonPos.y}px` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center gap-1.5 animate-fade-in max-w-[85vw]"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center gap-1.5 animate-fade-in max-w-[85vw] ${compact ? 'scale-75' : ''}`}
           >
             {/* Badge de Intensidade / Tier */}
             <div
@@ -995,7 +1012,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
           {/* Efeitos de Explosão no Ponto de Impacto (dst.x, dst.y) */}
           <div
             style={{ left: `${dst.x}px`, top: `${dst.y}px` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center ${compact ? 'scale-55' : ''}`}
           >
             {/* ONDAS DE CHOQUE EXPANSIVAS GIGANTESCAS EM OVERKILL (>100% HP) */}
             {isOverkill && (
@@ -1040,7 +1057,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               top: `${balloonPos.y}px`,
               animationDuration: `${climaxDuration}ms`
             }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 animate-damage-pop max-w-[90vw]"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 animate-damage-pop max-w-[90vw] ${compact ? 'scale-75' : ''}`}
           >
             {isOverkill && (
               <div className="font-pixel text-[10px] sm:text-xs bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white font-black px-4 py-1.5 border-2 border-yellow-300 animate-bounce shadow-[0_0_35px_rgba(239,68,68,1)] uppercase tracking-widest whitespace-nowrap flex items-center gap-2">

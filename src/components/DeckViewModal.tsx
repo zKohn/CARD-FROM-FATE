@@ -116,7 +116,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in select-none">
-      <div className="bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[96vw] xl:max-w-7xl w-full max-h-[94vh] flex flex-col rounded-none relative overflow-hidden">
+      <div className="bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[96vw] xl:max-w-7xl w-full max-h-[94dvh] flex flex-col rounded-none relative overflow-hidden">
         {/* Borda dourada balatro arcade */}
         <div className="absolute inset-1 border border-amber-500/20 pointer-events-none" />
 

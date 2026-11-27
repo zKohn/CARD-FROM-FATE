@@ -124,7 +124,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/92 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
       {/* BALATRO-STYLE CASINO FELT / ARCADE CONSOLE FRAME */}
-      <div className="w-full max-w-6xl max-h-[96vh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-4 border-amber-500/90 rounded-3xl p-3 sm:p-5 flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.25)] relative overflow-hidden my-auto">
+      <div className="w-full max-w-6xl max-h-[95dvh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-4 border-amber-500/90 rounded-3xl p-3 sm:p-5 flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.25)] relative overflow-y-auto my-auto">
         {/* Subtle Ambient Scanline & Glow */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
 

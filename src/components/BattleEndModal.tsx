@@ -172,7 +172,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in overflow-y-auto">
       <div
-        className={`w-full max-w-lg rounded-3xl border-2 p-5 sm:p-6 flex flex-col items-center text-center shadow-2xl relative overflow-hidden my-auto ${
+        className={`w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-3xl border-2 p-4 sm:p-6 flex flex-col items-center text-center shadow-2xl relative my-auto ${
           status === 'victory'
             ? isDungeonBoss
               ? 'bg-gradient-to-b from-slate-900 via-amber-950/50 to-slate-950 border-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.5)]'

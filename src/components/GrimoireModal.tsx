@@ -101,7 +101,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in select-none">
-      <div className="w-full max-w-5xl h-[92vh] max-h-[850px] bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-indigo-500/70 rounded-none p-4 sm:p-6 flex flex-col shadow-2xl relative overflow-hidden">
+      <div className="w-full max-w-5xl h-[92dvh] max-h-[850px] bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-indigo-500/70 rounded-none p-3 sm:p-6 flex flex-col shadow-2xl relative overflow-hidden">
         {/* Glow Top Bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
 

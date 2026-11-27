@@ -212,11 +212,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         {/* Player Profile Box (Cantos Retos e Apenas Vida Intrínseca) */}
         <div className={`rounded-none border-2 border-slate-800 bg-slate-900/60 relative overflow-hidden shadow-lg ${compact ? 'p-1.5' : 'p-3'}`}>
           {/* Floating Numbers Target for the Player */}
-          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40">
+          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40 px-1 text-center">
             {playerFloatingTexts.map((ft) => (
               <span
                 key={ft.id}
-                className={`font-pixel font-black text-xs sm:text-sm animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] ${ft.color}`}
+                className={`font-pixel font-black animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${compact ? 'text-[9px]' : 'text-xs sm:text-sm'} ${ft.color}`}
               >
                 {ft.text}
               </span>

@@ -116,9 +116,9 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
               >
                 {/* Real-time Dynamic Popup Floating Badge on Trigger */}
                 {popup && (
-                  <div className="absolute -top-9 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap animate-bounce pointer-events-none drop-shadow-2xl">
+                  <div className={`absolute left-1/2 -translate-x-1/2 z-50 whitespace-nowrap animate-bounce pointer-events-none drop-shadow-2xl ${compact ? '-top-5' : '-top-9'}`}>
                     <span
-                      className={`font-pixel text-[11px] font-black px-2.5 py-1 rounded-none border-2 shadow-2xl transition-all ${popup.type === 'damage'
+                      className={`font-pixel font-black rounded-none border-2 shadow-2xl transition-all ${compact ? 'text-[8px] px-1.5 py-0.5' : 'text-[11px] px-2.5 py-1'} ${popup.type === 'damage'
                         ? 'bg-blue-600 text-white border-blue-300 shadow-[0_0_20px_rgba(59,130,246,1)]'
                         : popup.type === 'xburst'
                           ? 'bg-rose-600 text-amber-200 border-amber-300 shadow-[0_0_20px_rgba(244,63,94,1)] ring-2 ring-amber-400/80'

@@ -132,7 +132,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in select-none">
-      <div className="w-full max-w-6xl h-[94vh] max-h-[900px] bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-amber-500/80 rounded-none p-3.5 sm:p-5 flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.9)] relative overflow-hidden">
+      <div className="w-full max-w-6xl h-[94dvh] max-h-[900px] bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-amber-500/80 rounded-none p-3 sm:p-5 flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.9)] relative overflow-hidden">
         {/* Glow ambient top bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500/20 via-amber-400 to-amber-500/20" />
 

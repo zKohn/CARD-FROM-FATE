@@ -880,6 +880,7 @@ export const App: React.FC = () => {
         fxState={attackFX}
         onImpact={handleAttackImpact}
         onComplete={handleAttackComplete}
+        compact={isMobileLandscape}
         onTickDamage={(currentDamage) => {
           if (attackFX?.type === 'player_to_enemy') {
             const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
@@ -1039,19 +1040,19 @@ export const App: React.FC = () => {
             <div className={`flex-1 flex flex-col items-center justify-between relative min-h-0 ${isMobileLandscape ? 'py-0.5' : 'py-2 sm:py-4'}`}>
               {isScoringSequence && playedScoringCards.length > 0 ? (
                 <div className="w-full flex-1 flex flex-col items-center justify-between animate-fade-in z-20">
-                  <div className="mt-1 sm:mt-2">
-                    <div className="text-xs sm:text-sm font-pixel text-amber-300 uppercase tracking-widest font-black animate-pulse bg-slate-950/95 border-2 border-amber-400 px-4 py-1.5 shadow-[0_0_25px_rgba(251,191,36,0.5)] flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      <span className="text-white font-header font-black text-sm sm:text-base">
+                  <div className={isMobileLandscape ? 'mt-0' : 'mt-1 sm:mt-2'}>
+                    <div className={`font-pixel text-amber-300 uppercase tracking-widest font-black animate-pulse bg-slate-950/95 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.5)] flex items-center gap-1.5 ${isMobileLandscape ? 'text-[9px] px-2.5 py-0.5' : 'text-xs sm:text-sm px-4 py-1.5 gap-2'}`}>
+                      <Sparkles className={`${isMobileLandscape ? 'w-3 h-3' : 'w-4 h-4'} text-amber-400`} />
+                      <span className={`text-white font-header font-black ${isMobileLandscape ? 'text-[11px]' : 'text-sm sm:text-base'}`}>
                         {activeSpell?.name.toUpperCase() || handCategory?.toUpperCase() || 'FEITIÇO'}
                       </span>
                       {handCategory && activeSpell && (
-                        <span className="text-amber-400 font-pixel text-xs">({handCategory.toUpperCase()})</span>
+                        <span className={`text-amber-400 font-pixel ${isMobileLandscape ? 'text-[9px]' : 'text-xs'}`}>({handCategory.toUpperCase()})</span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-3 sm:gap-4 scale-105 my-auto overflow-visible">
+                  <div className={`flex items-center justify-center my-auto overflow-visible ${isMobileLandscape ? 'gap-1.5 scale-90' : 'gap-3 sm:gap-4 scale-105'}`}>
                     {playedScoringCards.map((card) => {
                       const isTriggering = activeScoringCardId === card.id;
                       const cPopup = cardPopups[card.id];
@@ -1060,14 +1061,16 @@ export const App: React.FC = () => {
                           key={card.id}
                           className={`relative transition-all duration-200 transform overflow-visible ${
                             isTriggering
-                              ? 'scale-115 -translate-y-6 ring-4 ring-amber-400 shadow-[0_0_35px_rgba(251,191,36,0.9)] z-30'
+                              ? isMobileLandscape
+                                ? 'scale-105 -translate-y-2 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.9)] z-30'
+                                : 'scale-115 -translate-y-6 ring-4 ring-amber-400 shadow-[0_0_35px_rgba(251,191,36,0.9)] z-30'
                               : 'scale-100 opacity-100'
                           }`}
                         >
                           {cPopup && (
-                            <div className="absolute -top-9 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap animate-stat-float pointer-events-none">
+                            <div className={`absolute left-1/2 -translate-x-1/2 z-50 whitespace-nowrap animate-stat-float pointer-events-none ${isMobileLandscape ? '-top-5' : '-top-9'}`}>
                               <span
-                                className={`font-pixel text-[10px] font-black px-2 py-0.5 border-2 shadow-xl ${
+                                className={`font-pixel font-black border-2 shadow-xl ${isMobileLandscape ? 'text-[8px] px-1.5 py-0.5' : 'text-[10px] px-2 py-0.5'} ${
                                   cPopup.type === 'damage'
                                     ? 'bg-blue-600 text-white border-cyan-300'
                                     : cPopup.type === 'xburst'
@@ -1094,11 +1097,11 @@ export const App: React.FC = () => {
                     })}
                   </div>
 
-                  <div className="h-4" />
+                  <div className={isMobileLandscape ? 'h-0.5' : 'h-4'} />
                 </div>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center opacity-15 pointer-events-none select-none">
-                  <span className="text-5xl sm:text-6xl text-slate-500 font-pixel">✦ ✦ ✦</span>
+                  <span className={`${isMobileLandscape ? 'text-3xl' : 'text-5xl sm:text-6xl'} text-slate-500 font-pixel`}>✦ ✦ ✦</span>
                 </div>
               )}
             </div>

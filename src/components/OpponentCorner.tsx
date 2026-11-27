@@ -67,11 +67,11 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}
       >
         {/* Floating Numbers Target for the Opponent */}
-        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40">
+        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40 px-1 text-center">
           {enemyFloatingTexts.map((ft) => (
             <span
               key={ft.id}
-              className={`font-pixel font-black text-sm sm:text-base animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] ${ft.color}`}
+              className={`font-pixel font-black animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${compact ? 'text-[10px]' : 'text-sm sm:text-base'} ${ft.color}`}
             >
               {ft.text}
             </span>
