@@ -61,7 +61,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
       <div
         id="opponent-target-corner"
         className={`${
-          compact ? 'w-44 sm:w-48 p-1' : 'w-72 sm:w-84 md:w-96 p-3 sm:p-3.5'
+          compact ? 'w-[19rem] p-1.5' : 'w-72 sm:w-84 md:w-96 p-3 sm:p-3.5'
         } rounded-none border-2 border-slate-800 bg-slate-950/95 shadow-2xl relative overflow-hidden transition-transform duration-150 ${
           isRecoiling ? 'scale-95 border-rose-500 bg-rose-950/40 translate-x-1' : ''
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}
@@ -126,12 +126,12 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         </div>
 
         {/* Enemy Health Bar & Active Shield */}
-        <div className="mt-2.5 space-y-1">
+        <div className={compact ? 'mt-1.5 space-y-0.5' : 'mt-2.5 space-y-1'}>
           <AnimatedHealthBar
             currentHp={enemy.hp}
             maxHp={enemy.maxHp}
             barColor="from-rose-500 via-red-500 to-rose-600"
-            heightClass="h-3 sm:h-3.5"
+            heightClass={compact ? 'h-2.5' : 'h-3 sm:h-3.5'}
           />
           {(enemy.shield || 0) > 0 && (
             <div className="flex items-center justify-between text-[9px] font-pixel bg-cyan-950/80 border border-cyan-500/70 px-2 py-0.5 text-cyan-200">
@@ -146,20 +146,20 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         {/* Active Boss/Elite Rule Modifier */}
         {enemy.modifier && (
           <div
-            className="mt-2 p-1.5 bg-purple-950/70 border border-purple-400/70 text-[9px] font-body text-purple-100 leading-tight"
+            className={`${compact ? 'mt-1 p-1 text-[0.8rem]' : 'mt-2 p-1.5 text-[9px]'} bg-purple-950/70 border border-purple-400/70 font-body text-purple-100 leading-tight`}
             title={enemy.modifier.description}
           >
-            <div className="font-pixel text-[8px] text-purple-300 font-bold mb-0.5">
+            <div className={`font-pixel text-purple-300 font-bold ${compact ? 'text-[0.75rem] mb-0' : 'text-[8px] mb-0.5'}`}>
               {enemy.modifier.icon} REGRA: {enemy.modifier.name.toUpperCase()}
             </div>
-            <div className="text-[10px] text-slate-200">{enemy.modifier.description}</div>
+            <div className={`${compact ? 'text-[0.85rem] leading-snug' : 'text-[10px]'} text-slate-200`}>{enemy.modifier.description}</div>
           </div>
         )}
 
         {/* Telegraphed Next Intent (Intenção Variada Clara) */}
         {enemy.currentIntent && (
           <div
-            className="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-pixel gap-2"
+            className={`${compact ? 'mt-1 pt-1 text-[0.85rem]' : 'mt-2 pt-1.5 text-[10px]'} border-t border-slate-800/80 flex items-center justify-between font-pixel gap-1.5`}
             title={enemy.currentIntent.description}
           >
             <span className="text-slate-400 flex items-center gap-1 shrink-0">

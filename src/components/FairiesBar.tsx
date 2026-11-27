@@ -146,7 +146,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                 {/* Fairy Slot Card (Arcade Reto Estilo Balatro) */}
                 <div
                   className={`${
-                    compact ? 'w-12 h-14 p-0.5' : 'w-20 sm:w-24 h-24 sm:h-28 p-1.5'
+                    compact ? 'w-[4.6rem] h-[5.4rem] p-0.5' : 'w-20 sm:w-24 h-24 sm:h-28 p-1.5'
                   } rounded-none border-2 flex flex-col items-center justify-between transition-all bg-slate-900/95 shadow-xl relative overflow-hidden cursor-pointer ${isTriggering
                     ? 'border-amber-400 ring-4 ring-amber-400/60 bg-gradient-to-b from-indigo-950 to-slate-900 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
                     : getRarityBorder(fairy.rarity)
@@ -195,13 +195,13 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                   <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
 
                   {/* Top: Name */}
-                  <span className="font-header font-bold text-[10px] sm:text-[11px] text-amber-200 text-center leading-tight truncate w-full z-10">
+                  <span className={`font-header font-bold text-amber-200 text-center truncate w-full z-10 ${compact ? 'text-[0.8rem] leading-none' : 'text-[10px] sm:text-[11px] leading-tight'}`}>
                     {fairy.name}
                   </span>
 
                   {/* Center: Sprite Icon */}
                   <div className="my-auto z-10 transition-transform group-hover:scale-105">
-                    <ArcaneIcon id={fairy.id} type="fairy" size={compact ? 'sm' : 'md'} />
+                    <ArcaneIcon id={fairy.id} type="fairy" size={compact ? 'xs' : 'md'} />
                   </div>
 
                   {/* Bottom: Effect Type Badge or Dynamic Accumulated Counter */}
@@ -210,13 +210,13 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                       const badge = getFairyCounterBadge(fairy);
                       if (badge) {
                         return (
-                          <span className={`font-pixel text-[8px] sm:text-[9px] font-black block truncate px-1 py-0.5 border ${badge.color}`}>
+                          <span className={`font-pixel font-black block truncate border ${compact ? 'text-[0.7rem] px-0.5 py-0' : 'text-[8px] sm:text-[9px] px-1 py-0.5'} ${badge.color}`}>
                             {badge.text}
                           </span>
                         );
                       }
                       return (
-                        <span className="font-pixel text-[8px] text-slate-300 block truncate bg-slate-950/80 px-1 py-0.5 border border-slate-800">
+                        <span className={`font-pixel text-slate-300 block truncate bg-slate-950/80 border border-slate-800 ${compact ? 'text-[0.7rem] px-0.5 py-0' : 'text-[8px] px-1 py-0.5'}`}>
                           {fairy.title || 'Mística'}
                         </span>
                       );

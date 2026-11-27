@@ -39,28 +39,30 @@ export const DeckPile: React.FC<DeckPileProps> = ({
       <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 bg-slate-800 border-2 border-slate-600/80 rounded-none pointer-events-none" />
 
       {/* Top Card Back Face */}
-      <div className="relative w-full h-full bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-400 p-1.5 flex flex-col justify-between items-center rounded-none shadow-[0_0_20px_rgba(0,0,0,0.8)] overflow-hidden group-hover:border-amber-300 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.5)]">
+      <div className={`relative w-full h-full bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-400 ${compact ? 'p-1' : 'p-1.5'} flex flex-col justify-between items-center rounded-none shadow-[0_0_20px_rgba(0,0,0,0.8)] overflow-hidden group-hover:border-amber-300 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.5)]`}>
         {/* Ornate Gold Inner Frame */}
         <div className="absolute inset-1 border border-amber-500/40 pointer-events-none" />
         <div className="absolute inset-2 border border-dashed border-amber-500/20 pointer-events-none" />
 
         {/* Top: Header Label */}
         <div className="z-10 w-full text-center pt-0.5">
-          <span className="font-pixel text-[8px] text-amber-300 font-bold tracking-widest block uppercase drop-shadow">
+          <span className={`font-pixel text-amber-300 font-bold block uppercase drop-shadow ${compact ? 'text-[0.65rem] tracking-tight' : 'text-[8px] tracking-widest'}`}>
             BARALHO
           </span>
         </div>
 
         {/* Center: Arcane Card Back Emblem */}
         <div className="z-10 my-auto flex flex-col items-center justify-center">
-          <div className="w-9 h-9 rounded-none border border-amber-400/80 bg-slate-950/90 flex items-center justify-center shadow-inner relative group-hover:rotate-45 transition-transform duration-500">
-            <span className="text-base text-amber-300 filter drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]">
+          <div className={`${compact ? 'w-6 h-6' : 'w-9 h-9'} rounded-none border border-amber-400/80 bg-slate-950/90 flex items-center justify-center shadow-inner relative group-hover:rotate-45 transition-transform duration-500`}>
+            <span className={`${compact ? 'text-xs' : 'text-base'} text-amber-300 filter drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]`}>
               ✦
             </span>
           </div>
-          <span className="text-[7px] font-pixel text-indigo-300 uppercase tracking-tighter mt-1 opacity-70">
-            {deckTheme}
-          </span>
+          {!compact && (
+            <span className="text-[7px] font-pixel text-indigo-300 uppercase tracking-tighter mt-1 opacity-70">
+              {deckTheme}
+            </span>
+          )}
         </div>
 
         {/* Bottom: Deck Count Badge */}

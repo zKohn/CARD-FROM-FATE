@@ -218,7 +218,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </div>
 
         {/* Player Profile Box (Cantos Retos e Apenas Vida Intrínseca) */}
-        <div className={`rounded-none border-2 border-slate-800 bg-slate-900/60 relative overflow-hidden shadow-lg ${compact ? 'p-1.5' : 'p-3'}`}>
+        <div className={`rounded-none border-2 border-slate-800 bg-slate-900/60 relative overflow-hidden shadow-lg ${compact ? 'p-1' : 'p-3'}`}>
           {/* Floating Numbers Target for the Player */}
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40 px-1 text-center">
             {playerFloatingTexts.map((ft) => (
@@ -231,11 +231,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             ))}
           </div>
 
-          <div className={`flex items-center ${compact ? 'gap-1.5' : 'gap-3'}`}>
+          <div className={`flex items-center ${compact ? 'gap-1 h-8' : 'gap-3'}`}>
             <div
               id="player-mage-avatar"
               onClick={onOpenEquipment}
-              className={`cursor-pointer transition-transform hover:scale-105 ${compact ? 'scale-75 -m-1.5' : ''}`}
+              className={`cursor-pointer transition-transform hover:scale-105 ${compact ? 'scale-50 -m-4 shrink-0' : ''}`}
               title="Personalizar Mago e Inventário"
             >
               <AvatarMage
@@ -248,7 +248,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
-                <h3 className="font-header font-black text-sm text-slate-100 truncate">
+                <h3 className={`font-header font-black text-slate-100 truncate ${compact ? 'text-[1.1rem]' : 'text-sm'}`}>
                   {player.name}
                 </h3>
               </div>
@@ -256,51 +256,51 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           {/* Stats Rows */}
-          <div className="mt-3 space-y-2">
+          <div className={compact ? 'mt-1 space-y-1' : 'mt-3 space-y-2'}>
             {/* Animated Rolling HP Bar (Único Atributo Intrínseco do Mago) */}
             <div>
               <AnimatedHealthBar
                 currentHp={player.hp}
                 maxHp={player.maxHp}
                 barColor="from-emerald-500 to-teal-400"
-                heightClass="h-3.5"
+                heightClass={compact ? 'h-2.5' : 'h-3.5'}
               />
             </div>
 
             {/* Shield if present */}
             {player.shield > 0 && (
-              <div className="flex items-center justify-between text-[10px] font-pixel bg-cyan-950/80 border border-cyan-500/80 rounded-none px-2 py-1 text-cyan-200">
+              <div className={`flex items-center justify-between font-pixel bg-cyan-950/80 border border-cyan-500/80 rounded-none text-cyan-200 whitespace-nowrap ${compact ? 'text-[0.85rem] px-1.5 py-0.5' : 'text-[10px] px-2 py-1'}`}>
                 <span className="flex items-center gap-1">
-                  <Shield className="w-3 h-3 text-cyan-400" /> ESCUDO ÉGIDE:
+                  <Shield className="w-3 h-3 text-cyan-400 shrink-0" /> {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
                 </span>
                 <span className="font-bold text-cyan-300">+{player.shield}</span>
               </div>
             )}
 
             {/* Combat Hand Resources: Mãos & Descartes (Parte do Jogador - Cores Balatro) */}
-            <div className="grid grid-cols-2 gap-1.5 pt-1">
-              <div className="flex flex-col items-center justify-center bg-slate-950/90 border-2 border-blue-500/70 rounded-none px-2 py-1.5 shadow-sm" title="Mãos restantes nesta rodada">
-                <span className="text-[8px] font-pixel text-blue-300 flex items-center gap-1 font-bold">
-                  <BookOpen className="w-2.5 h-2.5 text-blue-400" /> MÃOS
+            <div className={`grid grid-cols-2 ${compact ? 'gap-1 pt-0' : 'gap-1.5 pt-1'}`}>
+              <div className={`flex flex-col items-center justify-center bg-slate-950/90 border-2 border-blue-500/70 rounded-none shadow-sm ${compact ? 'px-1 py-0.5' : 'px-2 py-1.5'}`} title="Mãos restantes nesta rodada">
+                <span className={`font-pixel text-blue-300 flex items-center gap-0.5 font-bold ${compact ? 'text-[0.7rem]' : 'text-[8px] gap-1'}`}>
+                  <BookOpen className="w-2.5 h-2.5 text-blue-400 shrink-0" /> MÃOS
                 </span>
-                <span className="text-xs font-black font-pixel text-blue-400">{player.spellsLeft}/{player.maxSpells}</span>
+                <span className={`font-black font-pixel text-blue-400 ${compact ? 'text-[1rem] leading-tight' : 'text-xs'}`}>{player.spellsLeft}/{player.maxSpells}</span>
               </div>
 
-              <div className="flex flex-col items-center justify-center bg-slate-950/90 border-2 border-rose-500/70 rounded-none px-2 py-1.5 shadow-sm" title="Descartes táticos restantes">
-                <span className="text-[8px] font-pixel text-rose-300 flex items-center gap-1 font-bold">
-                  <RefreshCw className="w-2.5 h-2.5 text-rose-400" /> DESCARTES
+              <div className={`flex flex-col items-center justify-center bg-slate-950/90 border-2 border-rose-500/70 rounded-none shadow-sm ${compact ? 'px-1 py-0.5' : 'px-2 py-1.5'}`} title="Descartes táticos restantes">
+                <span className={`font-pixel text-rose-300 flex items-center gap-0.5 font-bold tracking-tighter ${compact ? 'text-[0.7rem]' : 'text-[8px] gap-1'}`}>
+                  <RefreshCw className="w-2.5 h-2.5 text-rose-400 shrink-0" /> DESCARTES
                 </span>
-                <span className="text-xs font-black font-pixel text-rose-400">{player.discardsLeft}/{player.maxDiscards}</span>
+                <span className={`font-black font-pixel text-rose-400 ${compact ? 'text-[1rem] leading-tight' : 'text-xs'}`}>{player.discardsLeft}/{player.maxDiscards}</span>
               </div>
             </div>
 
             {/* Despertar de Mana (Burst Awakening Bar / Trigger) */}
-            <div className="pt-1">
+            <div className={compact ? 'pt-0' : 'pt-1'}>
               {player.burstCharge >= 100 && !player.isBurstActive && onActivateBurst ? (
                 <button
                   onClick={onActivateBurst}
                   disabled={!isBurstReady}
-                  className={`w-full py-1.5 px-2 rounded-none border-2 font-pixel text-[9px] font-black flex items-center justify-center gap-1.5 transition-all ${
+                  className={`w-full ${compact ? 'py-0.5 px-1.5 text-[0.8rem]' : 'py-1.5 px-2 text-[9px]'} rounded-none border-2 font-pixel font-black flex items-center justify-center gap-1 transition-all ${
                     isBurstReady
                       ? 'bg-gradient-to-r from-cyan-500 via-sky-400 to-cyan-500 text-slate-950 border-white shadow-[0_0_15px_rgba(6,182,212,0.8)] animate-pulse cursor-pointer hover:brightness-110'
                       : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
@@ -311,14 +311,14 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <span>ATIVAR DESPERTAR (x1.5)</span>
                 </button>
               ) : (
-                <div className="bg-slate-950/80 border border-slate-800 px-2 py-1">
-                  <div className="flex items-center justify-between text-[8px] font-pixel text-cyan-300/90 mb-0.5">
+                <div className={`bg-slate-950/80 border border-slate-800 ${compact ? 'px-1.5 py-0.5' : 'px-2 py-1'}`}>
+                  <div className={`flex items-center justify-between font-pixel text-cyan-300/90 mb-0.5 ${compact ? 'text-[0.75rem]' : 'text-[8px]'}`}>
                     <span className="flex items-center gap-1">
                       <Zap className="w-2.5 h-2.5 text-cyan-400" /> DESPERTAR
                     </span>
                     <span>{player.isBurstActive ? `ATIVO (${player.burstTurnsLeft}T)` : `${player.burstCharge}%`}</span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-900 overflow-hidden">
+                  <div className="w-full h-1 bg-slate-900 overflow-hidden">
                     <div
                       className={`h-full transition-all duration-300 ${
                         player.isBurstActive
@@ -366,11 +366,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </div>
 
         {/* MATRIZ 2x2 DE ATRIBUTOS (Retornada à lateral esquerda conforme solicitado) */}
-        <div className={`rounded-none border-2 border-slate-800 bg-slate-900/95 select-none shadow-xl ${compact ? 'p-1.5' : 'p-2.5 sm:p-3'}`}>
+        <div className={`rounded-none border-2 border-slate-800 bg-slate-900/95 select-none shadow-xl ${compact ? 'p-1' : 'p-2.5 sm:p-3'}`}>
           {/* Header */}
-          <div className="flex items-center justify-between text-[9px] font-pixel text-slate-400 mb-1 uppercase tracking-wider">
+          <div className={`flex items-center justify-between font-pixel text-slate-400 uppercase tracking-wider ${compact ? 'text-[0.7rem] mb-0.5' : 'text-[9px] mb-1'}`}>
             <span className="flex items-center gap-1 font-bold text-slate-300">
-              <Sparkles className="w-3 h-3 text-amber-400" />
+              <Sparkles className="w-2.5 h-2.5 text-amber-400" />
               <span>MÃO ATIVA</span>
             </span>
             {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
@@ -417,7 +417,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           <div className={`grid grid-cols-2 ${compact ? 'gap-1' : 'gap-2'}`}>
             {/* 1. DANO (Top-Left, Azul / Corte e Impacto) */}
             <div
-              className={`relative ${compact ? 'p-1' : 'p-2'} rounded-none bg-blue-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
+              className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-blue-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
                 isDamageBumped
                   ? 'scale-[1.03] -translate-y-0.5 border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(59,130,246,0.9)] brightness-115 z-20'
                   : 'scale-100 border-blue-400'
@@ -461,7 +461,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* 2. BURST (Top-Right, Vermelho / Fogo e Chamas) */}
             <div
-              className={`relative p-2 rounded-none bg-rose-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
+              className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-rose-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
                 isBurstBumped
                   ? 'scale-[1.03] -translate-y-0.5 border-amber-200 ring-2 ring-rose-300/80 shadow-[0_0_16px_rgba(244,63,94,0.95)] brightness-115 z-20'
                   : 'scale-100 border-rose-400'
@@ -500,7 +500,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {/* 3. VIDA (Bottom-Left, Verde / Cura e Luz Restauradora) */}
             {(activeHeal && activeHeal > 0) ? (
               <div
-                className={`relative p-2 rounded-none bg-emerald-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none animate-fade-in ${
+                className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-emerald-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none animate-fade-in ${
                   isHealBumped
                     ? 'scale-[1.03] -translate-y-0.5 border-emerald-200 ring-2 ring-emerald-300/80 shadow-[0_0_16px_rgba(16,185,129,0.9)] brightness-115 z-20'
                     : 'scale-100 border-emerald-400'
@@ -529,18 +529,18 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <Heart className="w-3 h-3 text-emerald-200" />
                   <span>VIDA</span>
                 </div>
-                <span className="font-header font-black text-lg sm:text-xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] mt-0.5">
+                <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
                   +{activeHeal}
                 </span>
               </div>
             ) : (
-              <div className="p-2 rounded-none bg-slate-950/40 border-2 border-dashed border-slate-800/80 min-h-[46px] flex items-center justify-center select-none" />
+              <div className={`${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2 min-h-[46px]'} rounded-none bg-slate-950/40 border-2 border-dashed border-slate-800/80 flex items-center justify-center select-none`} />
             )}
 
             {/* 4. ESCUDO (Bottom-Right, Ciano/Azul-Piscina / Barreira Rúnica) */}
             {(activeShield && activeShield > 0) ? (
               <div
-                className={`relative p-2 rounded-none bg-cyan-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none animate-fade-in ${
+                className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-cyan-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none animate-fade-in ${
                   isShieldBumped
                     ? 'scale-[1.03] -translate-y-0.5 border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(6,182,212,0.9)] brightness-115 z-20'
                     : 'scale-100 border-cyan-400'
@@ -567,12 +567,12 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <Shield className="w-3 h-3 text-cyan-200" />
                   <span>ESCUDO</span>
                 </div>
-                <span className="font-header font-black text-lg sm:text-xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] mt-0.5">
+                <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
                   +{activeShield}
                 </span>
               </div>
             ) : (
-              <div className="p-2 rounded-none bg-slate-950/40 border-2 border-dashed border-slate-800/80 min-h-[46px] flex items-center justify-center select-none" />
+              <div className={`${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2 min-h-[46px]'} rounded-none bg-slate-950/40 border-2 border-dashed border-slate-800/80 flex items-center justify-center select-none`} />
             )}
           </div>
         </div>
