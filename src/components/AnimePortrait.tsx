@@ -25,6 +25,12 @@ const SIZE_CLASSES: Record<NonNullable<AnimePortraitProps['size']>, string> = {
   '2xl': 'w-32 h-32 sm:w-40 sm:h-40'
 };
 
+const AVAILABLE_BOSS_PORTRAITS = new Set(['m-goblin-grak', 'm-tritao-thalassor']);
+const AVAILABLE_HAIR_WITH_FRONT = new Set(['classic_short', 'short_neat', 'spiky']);
+const AVAILABLE_HAIR_BASE = new Set(['classic_short', 'short_neat', 'spiky', 'wizard_beard']);
+const AVAILABLE_ROBE_BASES = new Set(['apprentice', 'archmage', 'armored']);
+const AVAILABLE_ACCESSORIES = new Set(['circlet', 'pointed_hat']);
+
 export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
   const {
     config,
@@ -68,9 +74,9 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
 
       const portraitUrl = (subpath: string) => `${import.meta.env.BASE_URL}assets/portraits/${subpath}`;
 
-      // 1. Checa se é um Chefe / Monstro canônico com retrato ilustrado único
+      // 1. Checa se é um Chefe / Monstro canônico com retrato ilustrado disponível
       const isBossPreset = Boolean(MONSTER_AVATAR_PRESETS[config.id]) || config.race === 'Monstro';
-      if (isBossPreset) {
+      if (isBossPreset && AVAILABLE_BOSS_PORTRAITS.has(config.id)) {
         const bossImg = await loadPortraitImage(portraitUrl(`bosses/${config.id}.webp`));
         if (cancelled) return;
         if (bossImg) {
@@ -81,12 +87,11 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
         }
       }
 
-      // 2. Modo Paper-Doll Modular para Jogador (Humano / Elfo)
+      // 2. Modo Paper-Doll Modular para Jogador (apenas para camadas existentes no bundle)
       const raceKey = config.race === 'Elfo' ? 'elfo' : 'humano';
       const bodyImg = await loadPortraitImage(portraitUrl(`base/body_${raceKey}.png`));
       if (cancelled) return;
 
-      // Se a base modular ainda não foi colocada na pasta, ativa fallback para PixelAvatar SVG
       if (!bodyImg) {
         setHasAssets(false);
         return;
@@ -95,26 +100,27 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
       const [
         hairBack,
         robeBase,
-        robeTrim,
-        eyeSclera,
-        eyeIris,
-        eyeSparkle,
-        expressionImg,
         hairFront,
         accessoryImg
       ] = await Promise.all([
-        loadPortraitImage(portraitUrl(`hair/${config.hairStyle}_back.png`)),
-        loadPortraitImage(portraitUrl(`robes/${config.robeStyle}_base.png`)),
-        loadPortraitImage(portraitUrl(`robes/${config.robeStyle}_trim.png`)),
-        loadPortraitImage(portraitUrl('eyes/sclera.png')),
-        loadPortraitImage(portraitUrl('eyes/iris.png')),
-        loadPortraitImage(portraitUrl('eyes/sparkle.png')),
-        loadPortraitImage(portraitUrl(`expressions/${config.expression || 'heroic'}.png`)),
-        loadPortraitImage(portraitUrl(`hair/${config.hairStyle}_front.png`)),
-        config.accessory !== 'none'
+        AVAILABLE_HAIR_BASE.has(config.hairStyle)
+          ? loadPortraitImage(portraitUrl(`hair/${config.hairStyle}.png`))
+          : Promise.resolve(null),
+        AVAILABLE_ROBE_BASES.has(config.robeStyle)
+          ? loadPortraitImage(portraitUrl(`robes/${config.robeStyle}_base.png`))
+          : Promise.resolve(null),
+        AVAILABLE_HAIR_WITH_FRONT.has(config.hairStyle)
+          ? loadPortraitImage(portraitUrl(`hair/${config.hairStyle}_front.png`))
+          : Promise.resolve(null),
+        config.accessory !== 'none' && AVAILABLE_ACCESSORIES.has(config.accessory)
           ? loadPortraitImage(portraitUrl(`accessories/${config.accessory}.png`))
           : Promise.resolve(null)
       ]);
+      const robeTrim = null;
+      const eyeSclera = null;
+      const eyeIris = null;
+      const eyeSparkle = null;
+      const expressionImg = null;
 
       if (cancelled) return;
 
