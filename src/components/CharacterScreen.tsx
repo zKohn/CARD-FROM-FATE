@@ -145,36 +145,36 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   };
 
   return (
-    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-6 bg-slate-950 text-slate-100 select-none overflow-hidden relative z-10 animate-fade-in">
+    <div className="w-full h-full flex flex-col justify-between p-2.5 sm:p-6 bg-slate-950 text-slate-100 select-none overflow-y-auto md:overflow-hidden relative z-10 animate-fade-in">
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-slate-800 shrink-0">
         <button
           onClick={handleCloseAndSave}
-          className="arcade-btn px-4 py-2 rounded-none bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-white font-pixel text-xs flex items-center gap-2 cursor-pointer transition-colors shadow active:translate-y-1"
+          className="arcade-btn px-3 py-1.5 sm:px-4 sm:py-2 rounded-none bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 hover:border-amber-400 text-slate-200 hover:text-white font-pixel text-[10px] sm:text-xs flex items-center gap-1.5 cursor-pointer transition-colors shadow active:translate-y-1"
         >
-          <ArrowLeft className="w-4 h-4 text-amber-400" />
-          <span>FECHAR INVENTÁRIO</span>
+          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+          <span>FECHAR</span>
         </button>
 
-        <div className="flex items-center gap-3">
-          <span className="font-header font-black text-lg sm:text-xl text-amber-300 drop-shadow-[0_2px_8px_rgba(251,191,36,0.3)]">
-            PERFIL DO MAGO & INVENTÁRIO
+        <div className="flex items-center gap-2">
+          <span className="font-header font-black text-sm sm:text-xl text-amber-300 drop-shadow-[0_2px_8px_rgba(251,191,36,0.3)]">
+            PERFIL & GRIMÓRIOS
           </span>
-          <span className="text-xs font-pixel px-2.5 py-1 rounded-none bg-indigo-950 border-2 border-indigo-400 text-indigo-300 font-bold shadow">
+          <span className="text-[10px] sm:text-xs font-pixel px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-none bg-indigo-950 border-2 border-indigo-400 text-indigo-300 font-bold shadow">
             {rankInfo.title}
           </span>
         </div>
       </div>
 
       {/* Main Layout: Left Mage Spotlight | Right Modern Inventory Grid */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 py-3 overflow-hidden">
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 py-2 sm:py-3 md:overflow-hidden">
         {/* LEFT COLUMN: MAGE AVATAR & CURRENTLY EQUIPPED GRIMOIRE SPOTLIGHT (ZONA DE DROP) */}
         <div
           onDragEnter={handleDragEnter}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`md:col-span-5 flex flex-col justify-between gap-3 bg-slate-900/60 border-2 rounded-none p-4 shadow-2xl overflow-y-auto scrollbar-none transition-colors duration-150 ${
+          className={`md:col-span-5 flex flex-col justify-between gap-2.5 bg-slate-900/60 border-2 rounded-none p-3 sm:p-4 shadow-2xl md:overflow-y-auto scrollbar-none transition-colors duration-150 ${
             isDragOverEquip
               ? 'border-amber-400 bg-amber-500/10 ring-4 ring-amber-400/40'
               : 'border-slate-800'
@@ -316,7 +316,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
         </div>
 
         {/* RIGHT COLUMN: MODERN INVENTORY GRID (ICON TILES + DRAG TO EQUIP) */}
-        <div className="md:col-span-7 flex flex-col justify-between bg-slate-900/60 border-2 border-slate-800 rounded-none p-4 shadow-2xl overflow-hidden">
+        <div className="md:col-span-7 flex flex-col justify-between bg-slate-900/60 border-2 border-slate-800 rounded-none p-3 sm:p-4 shadow-2xl md:overflow-hidden">
           {/* Inventory Header */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-2">

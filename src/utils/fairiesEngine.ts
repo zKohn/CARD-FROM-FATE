@@ -480,12 +480,22 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         if (f.effect?.damageBonus) fairyDamage += f.effect.damageBonus;
       }
 
-      if (f.triggerCondition.type === 'even_ranks' && c.order % 2 === 0 && !c.isJokerCard) {
+      if (
+        f.triggerCondition.type === 'even_ranks' &&
+        !c.isJokerCard &&
+        c.order >= 2 &&
+        c.order <= 10 &&
+        c.order % 2 === 0
+      ) {
         didTrigger = true;
         if (f.effect?.burstBonus) fairyCardBurst += f.effect.burstBonus;
       }
 
-      if (f.triggerCondition.type === 'odd_ranks' && c.order % 2 !== 0 && !c.isJokerCard) {
+      if (
+        f.triggerCondition.type === 'odd_ranks' &&
+        !c.isJokerCard &&
+        (c.order === 14 || (c.order >= 3 && c.order <= 9 && c.order % 2 !== 0))
+      ) {
         didTrigger = true;
         if (f.effect?.damageBonus) fairyDamage += f.effect.damageBonus;
       }

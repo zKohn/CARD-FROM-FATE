@@ -46,6 +46,18 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   const [hoveredSlotIndex, setHoveredSlotIndex] = React.useState<number | null>(null);
   const [inspectedSlotIndex, setInspectedSlotIndex] = React.useState<number | null>(null);
 
+  React.useEffect(() => {
+    if (inspectedSlotIndex === null) return;
+    const handleOutsideTap = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('[data-fairy-slot]')) {
+        setInspectedSlotIndex(null);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsideTap);
+    return () => document.removeEventListener('pointerdown', handleOutsideTap);
+  }, [inspectedSlotIndex]);
+
   const handleMoveFairy = (fromIndex: number, toIndex: number) => {
     if (!onReorderFairies || toIndex < 0 || toIndex >= fairies.length || fromIndex === toIndex) return;
     const newFairies = [...fairies];
@@ -103,6 +115,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             return (
               <div
                 key={`${fairy.id}-${index}`}
+                data-fairy-slot={index}
                 draggable={!!onReorderFairies}
                 onDragStart={(e) => handleDragStart(e, index)}
                 onDragOver={(e) => handleDragOver(e, index)}
@@ -133,7 +146,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                 {/* Fairy Slot Card (Arcade Reto Estilo Balatro) */}
                 <div
                   className={`${
-                    compact ? 'w-14 h-16 p-1' : 'w-20 sm:w-24 h-24 sm:h-28 p-1.5'
+                    compact ? 'w-12 h-14 p-0.5' : 'w-20 sm:w-24 h-24 sm:h-28 p-1.5'
                   } rounded-none border-2 flex flex-col items-center justify-between transition-all bg-slate-900/95 shadow-xl relative overflow-hidden cursor-pointer ${isTriggering
                     ? 'border-amber-400 ring-4 ring-amber-400/60 bg-gradient-to-b from-indigo-950 to-slate-900 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
                     : getRarityBorder(fairy.rarity)
@@ -356,7 +369,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             <div
               key={`empty-${index}`}
               className={`relative group ${
-                compact ? 'w-14 h-16 p-1' : 'w-20 sm:w-24 h-24 sm:h-28 p-2'
+                compact ? 'w-12 h-14 p-0.5' : 'w-20 sm:w-24 h-24 sm:h-28 p-2'
               } rounded-none border-2 border-dashed border-slate-800 bg-slate-950/40 flex flex-col items-center justify-center text-slate-600 select-none cursor-help hover:border-slate-600 transition-colors`}
             >
               <span className="text-xl opacity-30">🧚</span>

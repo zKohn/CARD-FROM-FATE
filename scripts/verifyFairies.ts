@@ -109,4 +109,26 @@ if (bossIntent1.type !== 'multi_attack' || bossIntent2.type !== 'defend') {
 }
 console.log(`Chefe: mod="${mod.name}", t1=${bossIntent1.type}(${bossIntent1.hits}x${bossIntent1.value}), t2=${bossIntent2.type}(+${bossIntent2.shieldValue})`);
 
+console.log('=== 8. VERIFICANDO REGRA DE PARES / IMPARES (SEM CONTAR NOBRES Q/J/K/A) ===');
+const evenFairy = FAIRIES_CATALOG.find((f) => f.triggerCondition.type === 'even_ranks')!;
+const queenAndTen: Card[] = [
+  { id: 'q1', suit: 'W', rank: 'Q', value: 10, order: 12 },
+  { id: 't1', suit: 'W', rank: '10', value: 10, order: 10 }
+];
+const evenEval = evaluateFairyPipeline({
+  cards: queenAndTen,
+  scoringCards: queenAndTen,
+  handCategory: 'Carta Alta',
+  dominantSuit: 'W',
+  deckTheme: 'elfico',
+  playerFairies: [evenFairy],
+  discardsLeft: 2,
+  handsLeft: 4,
+  playerCoins: 10
+});
+if (evenEval.fairyBurst !== 4) {
+  throw new Error(`even_ranks deveria ativar apenas para 10 (+4 Burst), nao para Q! Recebeu ${evenEval.fairyBurst}`);
+}
+console.log(`even_ranks validado: Q ignorada, 10 pontuou +${evenEval.fairyBurst} Burst.`);
+
 console.log('TODAS AS VALIDACOES DE FADAS PASSARAM COM 100% DE SUCESSO!');

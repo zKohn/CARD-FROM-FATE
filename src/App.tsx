@@ -859,19 +859,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="h-dvh-app w-screen overflow-hidden flex flex-col lg:flex-row relative bg-slate-950 text-slate-100 select-none">
-      {/* Aviso de Orientação para Celulares em Modo Retrato */}
-      <div className="mobile-portrait-guard fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-md flex-col items-center justify-center p-6 text-center select-none">
-        <div className="w-16 h-16 border-2 border-amber-400 bg-amber-950/40 flex items-center justify-center mb-4 animate-pulse">
-          <RotateCw className="w-8 h-8 text-amber-300" />
-        </div>
-        <h2 className="font-header font-black text-xl text-amber-300 mb-2">
-          GIRE O CELULAR PARA JOGAR
-        </h2>
-        <p className="text-xs font-body text-slate-300 max-w-xs leading-relaxed">
-          Card From Fate foi projetado para o modo <strong className="text-white">paisagem (deitado)</strong> para exibir suas cartas, fadas e feitiços com clareza.
-        </p>
-      </div>
-
       <CrtOverlay enabled={crtEnabled} />
       <BackgroundShader form={player.form} />
       <AnimeCutIn info={activeCutIn} onComplete={() => setActiveCutIn(null)} />
@@ -940,6 +927,18 @@ export const App: React.FC = () => {
               : ''
           }`}
         >
+          {/* Aviso de Orientação apenas durante o Combate */}
+          <div className="mobile-portrait-guard fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-md flex-col items-center justify-center p-6 text-center select-none">
+            <div className="w-14 h-14 border-2 border-amber-400 bg-amber-950/40 flex items-center justify-center mb-3 animate-pulse">
+              <RotateCw className="w-7 h-7 text-amber-300" />
+            </div>
+            <h2 className="font-header font-black text-lg text-amber-300 mb-1.5">
+              GIRE O CELULAR PARA BATALHAR
+            </h2>
+            <p className="text-xs font-body text-slate-300 max-w-xs leading-relaxed">
+              A arena de combate funciona em modo <strong className="text-white">paisagem (deitado)</strong> para exibir suas cartas, fadas e feitiços sem cortes.
+            </p>
+          </div>
           <div
             className={`pointer-events-none fixed inset-0 z-30 transition-colors duration-500 border-2 ${
               activeDungeon?.isDungeonActive
@@ -1158,7 +1157,7 @@ export const App: React.FC = () => {
                   onClick={handlePlayHandBalatro}
                   disabled={!canPlayCurrentHand}
                   title="Jogar Mão (Atalho: Espaço ou Enter)"
-                  className={`arcade-btn ${isMobileLandscape ? 'px-3 py-1.5 text-[11px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1.5 shadow-2xl border-2 transition-all active:translate-y-1 ${
+                  className={`arcade-btn ${isMobileLandscape ? 'px-2.5 py-1 text-[10px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1 shadow-2xl border-2 transition-all active:translate-y-1 ${
                     canPlayCurrentHand
                       ? isJokerTransformation
                         ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 text-white border-amber-300 shadow-[0_0_24px_rgba(192,38,211,0.8)] cursor-pointer hover:scale-[1.03]'
@@ -1238,7 +1237,7 @@ export const App: React.FC = () => {
                   onClick={handleDiscard}
                   disabled={!canDiscardCurrentSelection}
                   title="Descartar cartas selecionadas (Atalho: D)"
-                  className={`arcade-btn ${isMobileLandscape ? 'px-3 py-1.5 text-[11px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1.5 shadow-2xl border-2 transition-all active:translate-y-1 ${
+                  className={`arcade-btn ${isMobileLandscape ? 'px-2.5 py-1 text-[10px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1 shadow-2xl border-2 transition-all active:translate-y-1 ${
                     canDiscardCurrentSelection
                       ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.6)] cursor-pointer hover:scale-[1.02]'
                       : 'opacity-40 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'

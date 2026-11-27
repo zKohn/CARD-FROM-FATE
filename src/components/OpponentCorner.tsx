@@ -61,7 +61,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
       <div
         id="opponent-target-corner"
         className={`${
-          compact ? 'w-52 sm:w-56 p-1.5' : 'w-72 sm:w-84 md:w-96 p-3 sm:p-3.5'
+          compact ? 'w-44 sm:w-48 p-1' : 'w-72 sm:w-84 md:w-96 p-3 sm:p-3.5'
         } rounded-none border-2 border-slate-800 bg-slate-950/95 shadow-2xl relative overflow-hidden transition-transform duration-150 ${
           isRecoiling ? 'scale-95 border-rose-500 bg-rose-950/40 translate-x-1' : ''
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}

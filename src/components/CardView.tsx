@@ -136,7 +136,7 @@ export const CardView: React.FC<CardViewProps> = ({
           : 'none'
       }}
       className={`relative ${
-        compact ? 'w-[52px] sm:w-[56px] h-[74px] sm:h-[80px] p-1' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
+        compact ? 'w-[44px] sm:w-[48px] h-[64px] sm:h-[70px] p-0.5' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
       } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex flex-col justify-between border-2 overflow-visible ${
         isSilenced ? 'bg-slate-200 opacity-75 saturate-50' : 'bg-white'
       } ${
@@ -206,27 +206,37 @@ export const CardView: React.FC<CardViewProps> = ({
 
       {/* Center: Arte central estilizada com emblema do naipe */}
       <div className="flex flex-col items-center justify-center my-auto z-10">
-        <div className={`${compact ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl'} font-black font-pixel drop-shadow-sm leading-tight ${suitTheme.colorClass}`}>
+        <div className={`${compact ? 'text-sm sm:text-base' : 'text-2xl sm:text-3xl'} font-black font-pixel drop-shadow-sm leading-tight ${suitTheme.colorClass}`}>
           {card.rank}
         </div>
-        <div className={`${compact ? 'text-[7px]' : 'text-[9px] sm:text-[10px]'} font-bold uppercase tracking-wider ${suitTheme.colorClass}`}>
-          {suitData.name} ({card.suit})
-        </div>
-        <div className={`${compact ? 'text-[6px] sm:text-[7px]' : 'text-[8px]'} font-pixel font-bold ${suitTheme.colorClass}`}>
-          Val: {card.value + (card.bonusDamage || 0)}{card.bonusDamage ? ` (+${card.bonusDamage})` : ''}
-        </div>
+        {!compact && (
+          <>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${suitTheme.colorClass}">
+              {suitData.name} ({card.suit})
+            </div>
+            <div className="text-[8px] font-pixel font-bold ${suitTheme.colorClass}">
+              Val: {card.value + (card.bonusDamage || 0)}{card.bonusDamage ? ` (+${card.bonusDamage})` : ''}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Bottom Footer: Nobre/Ordem e micro-ícone rúnico */}
-      <div className="flex items-center justify-between z-10 pt-0.5 border-t border-slate-200">
-        <span className={`${compact ? 'text-[7px]' : 'text-[9px]'} font-pixel font-bold ${suitTheme.colorClass}`}>
-          {card.order >= 11 ? 'NOBRE' : `R${card.order}`}
-        </span>
-        <div className="flex items-center gap-0.5">
-          <span className={`${compact ? 'text-[10px]' : 'text-xs'}`}>{suitData.symbol}</span>
-          <span className={`${compact ? 'text-[7px]' : 'text-[9px]'} font-bold ${suitTheme.colorClass}`}>{card.suit}</span>
+      {!compact ? (
+        <div className="flex items-center justify-between z-10 pt-0.5 border-t border-slate-200">
+          <span className={`text-[9px] font-pixel font-bold ${suitTheme.colorClass}`}>
+            {card.order >= 11 ? 'NOBRE' : `R${card.order}`}
+          </span>
+          <div className="flex items-center gap-0.5">
+            <span className="text-xs">{suitData.symbol}</span>
+            <span className={`text-[9px] font-bold ${suitTheme.colorClass}`}>{card.suit}</span>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center justify-end z-10 leading-none">
+          <span className="text-[9px]">{suitData.symbol}</span>
+        </div>
+      )}
     </div>
   );
 };

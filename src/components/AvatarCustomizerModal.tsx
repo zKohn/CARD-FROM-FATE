@@ -192,8 +192,8 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
-      <div className="w-full max-w-4xl bg-slate-900 border-2 border-amber-500/80 rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col max-h-[90vh] overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
+      <div className="w-full max-w-4xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col max-h-[94dvh] overflow-y-auto md:overflow-hidden my-auto">
         {/* Top Header */}
         <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950/80 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -219,7 +219,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-12 md:overflow-hidden">
           {/* LEFT COLUMN: LIVE PREVIEW & NAME EDITOR */}
           <div className="md:col-span-4 p-4 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/50 flex flex-col justify-between items-center text-center gap-3">
             <div className="w-full space-y-3">

@@ -181,7 +181,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   return (
     <aside
       className={`${
-        compact ? 'w-48 sm:w-52 shrink-0 p-1.5' : 'w-full lg:w-72 xl:w-80 p-3'
+        compact ? 'w-40 sm:w-44 shrink-0 p-1' : 'w-full lg:w-72 xl:w-80 p-3'
       } h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto scrollbar-none z-20`}
     >
       {/* Top Header: Logo & Stage */}
@@ -446,7 +446,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <Swords className="w-3 h-3 text-blue-200" />
                 <span>DANO</span>
               </div>
-              <span className="font-header font-black text-xl sm:text-2xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] mt-0.5">
+              <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
                 {activeDamage !== undefined ? activeDamage : 0}
               </span>
             </div>
@@ -482,7 +482,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <Zap className="w-3 h-3 text-rose-200" />
                 <span>BURST</span>
               </div>
-              <span className="font-header font-black text-xl sm:text-2xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] mt-0.5">
+              <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
                 {activeBurst !== undefined
                   ? `x${Number(activeBurst) % 1 === 0 ? Number(activeBurst) : Number(activeBurst).toFixed(1)}`
                   : 'x1'}
