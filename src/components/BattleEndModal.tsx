@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { sounds } from '../audio/soundSystem';
 import { GrimoireItem, MageRank, DungeonDefinition } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { getRarityStyle, getItemFullTypeLabel } from '../utils/equipmentStyle';
 import { ArcaneIcon } from './ArcaneIcon';
 import {
@@ -110,6 +111,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   dungeonRewardTitle,
   guaranteedChestTier
 }) => {
+  const isMobileLandscape = useMobileLandscape();
   useEffect(() => {
     if (status === 'victory') {
       sounds.playVictory();
@@ -170,9 +172,9 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in overflow-y-auto">
       <div
-        className={`w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-3xl border-2 p-4 sm:p-6 flex flex-col items-center text-center shadow-2xl relative my-auto ${
+        className={`w-full ${isMobileLandscape ? 'max-w-3xl p-3 rounded-2xl' : 'max-w-lg p-4 sm:p-6 rounded-3xl'} max-h-[94dvh] overflow-y-auto border-2 flex flex-col items-center text-center shadow-2xl relative my-auto ${
           status === 'victory'
             ? isDungeonBoss
               ? 'bg-gradient-to-b from-slate-900 via-amber-950/50 to-slate-950 border-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.5)]'
@@ -185,7 +187,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
 
         {/* Icon */}
         <div
-          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl mb-3 border-2 shadow-xl ${
+          className={`${isMobileLandscape ? 'w-11 h-11 rounded-2xl text-xl mb-1.5' : 'w-16 h-16 sm:w-20 sm:h-20 rounded-3xl text-3xl sm:text-4xl mb-3'} flex items-center justify-center border-2 shadow-xl ${
             status === 'victory'
               ? isDungeonBoss
                 ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 border-yellow-200 text-slate-950 shadow-[0_0_35px_rgba(245,158,11,0.6)] animate-bounce'
@@ -208,7 +210,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
 
         {/* Title */}
         <h2
-          className={`text-xl sm:text-2xl font-black font-header tracking-wider uppercase mb-1 ${
+          className={`${isMobileLandscape ? 'text-lg' : 'text-xl sm:text-2xl'} font-black font-header tracking-wider uppercase mb-0.5 ${
             status === 'victory'
               ? isDungeonBoss
                 ? 'text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 drop-shadow'
@@ -219,7 +221,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           {modalTitle}
         </h2>
 
-        <p className="text-xs sm:text-sm text-slate-300 font-body mb-3 max-w-md font-medium leading-relaxed">
+        <p className={`${isMobileLandscape ? 'text-[11px] mb-2' : 'text-xs sm:text-sm mb-3'} text-slate-300 font-body max-w-md font-medium leading-relaxed`}>
           {modalDesc}
         </p>
 
@@ -234,7 +236,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
 
         {/* VICTORY PROGRESSION & REWARDS CARD */}
         {status === 'victory' && (
-          <div className="w-full bg-slate-950/80 border border-slate-700/80 rounded-2xl p-3 sm:p-4 mb-4 text-left space-y-3">
+          <div className={`w-full bg-slate-950/80 border border-slate-700/80 rounded-2xl text-left ${isMobileLandscape ? 'p-2 mb-2 space-y-1.5' : 'p-3 sm:p-4 mb-4 space-y-3'}`}>
             {/* Balatro Economy Coin Reward Breakdown */}
             {coinsBreakdown && (
               <div className="bg-amber-950/50 border border-amber-400/70 p-3 rounded-xl flex items-center justify-between gap-2 shadow-md">
@@ -481,7 +483,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               <>
                 <button
                   onClick={onAdvanceDungeonFloor || onNextStage}
-                  className="arcade-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black text-sm uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl"
+                  className={`arcade-btn w-full ${isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'} rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl`}
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>IR PARA O BAZAR DA AVENTURA (LOJA)</span>

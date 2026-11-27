@@ -2,6 +2,7 @@ import React from 'react';
 import { MageRank, ActiveDungeonState } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { DUNGEONS, getDungeonById } from '../data/dungeons';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   Swords,
   Castle,
@@ -40,13 +41,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   crtEnabled,
   onToggleCrt
 }) => {
+  const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
   const activeDungeonDef = activeDungeon ? getDungeonById(activeDungeon.dungeonId) : null;
 
   return (
-    <div className="w-full h-full flex flex-col justify-between p-3 sm:p-6 bg-slate-950/90 text-slate-100 select-none overflow-y-auto relative z-10 animate-fade-in">
+    <div className={`w-full h-full flex flex-col justify-between ${isMobileLandscape ? 'p-2.5' : 'p-3 sm:p-6'} bg-slate-950/90 text-slate-100 select-none overflow-y-auto relative z-10 animate-fade-in`}>
       {/* Top Bar: Player Summary & Quick Controls */}
-      <header className="w-full max-w-5xl mx-auto flex items-center justify-between pb-3 border-b border-slate-800/80 gap-2 shrink-0">
+      <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'pb-1.5' : 'pb-3'} border-b border-slate-800/80 gap-2 shrink-0`}>
         <div className="flex items-center gap-2">
           <span className="font-pixel text-[9px] bg-slate-900 border border-slate-700 px-2 py-1 rounded-none text-slate-400">
             v2.0 • CANÔNICO
@@ -102,22 +104,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </header>
 
       {/* Hero Section */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center my-3 sm:my-5 max-w-4xl mx-auto w-full">
+      <div className={`flex-1 flex flex-col items-center justify-center text-center ${isMobileLandscape ? 'my-1' : 'my-3 sm:my-5'} max-w-4xl mx-auto w-full`}>
 
         {/* Title */}
-        <h1 className="font-pixel text-3xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 tracking-tighter drop-shadow-[0_4px_16px_rgba(245,158,11,0.4)] my-1">
+        <h1 className={`font-pixel text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 tracking-tighter drop-shadow-[0_4px_16px_rgba(245,158,11,0.4)] ${isMobileLandscape ? 'text-2xl my-0.5' : 'text-3xl sm:text-5xl md:text-6xl my-1'}`}>
           CARD FROM FATE
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400 font-body max-w-lg mt-1 mb-5">
-          Convoque os 8 naipes arcanos, forje grimórios sagrados e derrote feras e arquimagos ancestrais através da cadência de velocidade e confusão.
-        </p>
+        {!isMobileLandscape && (
+          <p className="text-xs sm:text-sm text-slate-400 font-body max-w-lg mt-1 mb-5">
+            Convoque os 8 naipes arcanos, forje grimórios sagrados e derrote feras e arquimagos ancestrais através da cadência de velocidade e confusão.
+          </p>
+        )}
 
         {/* Main Hero Action Banner: Active Dungeon OR Start Dungeon */}
-        <div className="w-full mb-4">
+        <div className={`w-full ${isMobileLandscape ? 'my-1.5' : 'mb-4'}`}>
           {activeDungeon && activeDungeonDef ? (
             <button
               onClick={onContinueDungeon || onOpenDungeons}
-              className="arcade-btn w-full p-4 sm:p-5 rounded-none bg-gradient-to-r from-amber-950/80 via-slate-900 to-indigo-950/80 border-2 border-amber-400 hover:border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-between gap-4 cursor-pointer transition-all hover:scale-[1.01]"
+              className={`arcade-btn w-full ${isMobileLandscape ? 'p-2.5' : 'p-4 sm:p-5'} rounded-none bg-gradient-to-r from-amber-950/80 via-slate-900 to-indigo-950/80 border-2 border-amber-400 hover:border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-between gap-4 cursor-pointer transition-all hover:scale-[1.01]`}
             >
               <div className="flex items-center gap-3 text-left">
                 <div className="w-12 h-12 rounded-none bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400 shrink-0">
@@ -145,7 +149,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           ) : (
             <button
               onClick={onOpenDungeons}
-              className="arcade-btn w-full p-4 sm:p-5 rounded-none bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 border-2 border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.35)] flex items-center justify-between gap-4 cursor-pointer transition-all hover:scale-[1.01]"
+              className={`arcade-btn w-full ${isMobileLandscape ? 'p-2.5' : 'p-4 sm:p-5'} rounded-none bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 border-2 border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.35)] flex items-center justify-between gap-4 cursor-pointer transition-all hover:scale-[1.01]`}
             >
               <div className="flex items-center gap-3 text-left">
                 <div className="w-12 h-12 rounded-none bg-slate-950/30 border border-white/40 flex items-center justify-center text-slate-950 shrink-0">
@@ -174,11 +178,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         {/* 3 Clean Visual Navigation Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full max-w-4xl">
+        <div className={`grid ${isMobileLandscape ? 'grid-cols-3 gap-2' : 'grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4'} w-full max-w-4xl`}>
           {/* 1. MASMORRAS ARCANAS */}
           <button
             onClick={onOpenDungeons}
-            className="arcade-btn group p-4 rounded-none bg-gradient-to-br from-slate-900 via-rose-950/30 to-slate-950 border border-rose-500/60 hover:border-rose-400 text-left cursor-pointer transition-all hover:scale-[1.02] shadow-xl relative overflow-hidden flex flex-col justify-between h-32"
+            className={`arcade-btn group ${isMobileLandscape ? 'p-2.5 h-20' : 'p-4 h-32'} rounded-none bg-gradient-to-br from-slate-900 via-rose-950/30 to-slate-950 border border-rose-500/60 hover:border-rose-400 text-left cursor-pointer transition-all hover:scale-[1.02] shadow-xl relative overflow-hidden flex flex-col justify-between`}
           >
             <div className="flex items-start justify-between">
               <div className="w-10 h-10 rounded-none bg-rose-500/20 border border-rose-400 flex items-center justify-center text-rose-400 group-hover:scale-110 transition-transform">
@@ -201,7 +205,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* 2. PERSONAGEM & INVENTÁRIO */}
           <button
             onClick={onOpenCharacter}
-            className="arcade-btn group p-4 rounded-none bg-gradient-to-br from-slate-900 via-indigo-950/30 to-slate-950 border border-indigo-500/60 hover:border-indigo-300 text-left cursor-pointer transition-all hover:scale-[1.02] shadow-xl relative overflow-hidden flex flex-col justify-between h-32"
+            className={`arcade-btn group ${isMobileLandscape ? 'p-2.5 h-20' : 'p-4 h-32'} rounded-none bg-gradient-to-br from-slate-900 via-indigo-950/30 to-slate-950 border border-indigo-500/60 hover:border-indigo-300 text-left cursor-pointer transition-all hover:scale-[1.02] shadow-xl relative overflow-hidden flex flex-col justify-between`}
           >
             <div className="flex items-start justify-between">
               <div className="w-10 h-10 rounded-none bg-indigo-500/20 border border-indigo-400 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
@@ -224,7 +228,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* 3. GRIMÓRIO DE FEITIÇOS */}
           <button
             onClick={onOpenGrimoire}
-            className="arcade-btn group p-4 rounded-none bg-gradient-to-br from-slate-900 via-blue-950/30 to-slate-950 border border-blue-500/60 hover:border-blue-300 text-left cursor-pointer transition-all hover:scale-[1.02] shadow-xl relative overflow-hidden flex flex-col justify-between h-32"
+            className={`arcade-btn group ${isMobileLandscape ? 'p-2.5 h-20' : 'p-4 h-32'} rounded-none bg-gradient-to-br from-slate-900 via-blue-950/30 to-slate-950 border border-blue-500/60 hover:border-blue-300 text-left cursor-pointer transition-all hover:scale-[1.02] shadow-xl relative overflow-hidden flex flex-col justify-between`}
           >
             <div className="flex items-start justify-between">
               <div className="w-10 h-10 rounded-none bg-blue-500/20 border border-blue-400 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
@@ -247,7 +251,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </div>
 
       {/* Footer / Quick Tips */}
-      <footer className="w-full max-w-5xl mx-auto pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-center text-[11px] text-slate-400 font-body gap-2 shrink-0">
+      <footer className={`w-full max-w-5xl mx-auto ${isMobileLandscape ? 'pt-1.5' : 'pt-3'} border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-center text-[11px] text-slate-400 font-body gap-2 shrink-0`}>
         <span className="font-pixel text-[9px] text-slate-500">
           CARD FROM FATE © 2026 — JOGO ROGUELIKE DE CARTAS & AVENTURA
         </span>

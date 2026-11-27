@@ -4,6 +4,7 @@ import { generateShopFairies, generateShopContracts } from '../data/equipment';
 import { ArcaneIcon } from './ArcaneIcon';
 import { formatPositionalDescription } from '../utils/positionalSuits';
 import { getFairyCounterBadge, getMinAllowedCoins } from '../utils/fairiesEngine';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   Coins,
   ArrowRight,
@@ -48,6 +49,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   deckTheme = 'elfico',
   allowDuplicateFairies = false
 }) => {
+  const isMobileLandscape = useMobileLandscape();
+  const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'equipped'>('fairies');
+
   // Ofertas de Fadas (3 por rolagem)
   const [shopFairies, setShopFairies] = useState<FairyItem[]>([]);
   const [purchasedFairyIds, setPurchasedFairyIds] = useState<string[]>([]);
@@ -72,6 +76,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     if (isOpen) {
       setRerollCount(0);
       setPurchasedFairyIds([]);
+      setMobileTab('fairies');
       refreshFairyOffers([]);
       generateFixedContracts();
     }
@@ -120,6 +125,280 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     if (currentFloor < totalFloors) return `ANDAR ${currentFloor + 1} • FASE 1/3`;
     return `CONCLUIR EXPEDIÇÃO`;
   };
+
+  // =========================================================================
+  // LAYOUT DEDICADO PARA CELULAR EM MODO PAISAGEM (ZERO SCROLL / ABAS LIMPAS)
+  // =========================================================================
+  if (isMobileLandscape) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-1.5 bg-slate-950/95 backdrop-blur-md animate-fade-in select-none">
+        <div className="w-full max-w-5xl h-[96dvh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-2 border-amber-500/90 rounded-xl p-2 flex flex-col shadow-[0_0_40px_rgba(245,158,11,0.25)] relative overflow-hidden">
+          {/* Header Único Compacto: Título | 3 Abas | Ouro + Reroll + Avançar */}
+          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-base">⛺</span>
+              <div className="leading-none">
+                <h1 className="font-header font-black text-xs text-amber-300 tracking-wide">
+                  BAZAR
+                </h1>
+                <span className="font-pixel text-[7px] text-amber-400/80">
+                  A{currentFloor} • F{currentStage}/3
+                </span>
+              </div>
+            </div>
+
+            {/* Abas para evitar qualquer rolagem vertical */}
+            <div className="flex items-center gap-1 bg-slate-950/90 border border-slate-800 p-0.5 rounded-lg">
+              <button
+                onClick={() => setMobileTab('fairies')}
+                className={`px-2 py-1 rounded-md font-pixel text-[8px] font-bold cursor-pointer transition-all ${
+                  mobileTab === 'fairies'
+                    ? 'bg-indigo-600 text-white shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                🧚 FADAS ({shopFairies.length})
+              </button>
+              <button
+                onClick={() => setMobileTab('contracts')}
+                className={`px-2 py-1 rounded-md font-pixel text-[8px] font-bold cursor-pointer transition-all ${
+                  mobileTab === 'contracts'
+                    ? 'bg-purple-600 text-white shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                📜 CONTRATOS ({shopContracts.length})
+              </button>
+              <button
+                onClick={() => setMobileTab('equipped')}
+                className={`px-2 py-1 rounded-md font-pixel text-[8px] font-bold cursor-pointer transition-all ${
+                  mobileTab === 'equipped'
+                    ? 'bg-amber-500 text-slate-950 font-black shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                🎒 EQUIPADAS ({currentFairies.length}/{maxFairies})
+              </button>
+            </div>
+
+            {/* Ouro + Reroll + Próxima Fase */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-950/90 border border-amber-400 text-amber-300">
+                <Coins className="w-3.5 h-3.5 text-amber-400" />
+                <span className="font-header font-black text-sm leading-none">${coins}</span>
+              </div>
+
+              {mobileTab === 'fairies' && (
+                <button
+                  onClick={handleReroll}
+                  disabled={!canAffordAmount(rerollCost)}
+                  className={`px-2 py-1 rounded-lg font-header font-black text-[10px] flex items-center gap-1 cursor-pointer ${
+                    canAffordAmount(rerollCost)
+                      ? 'bg-amber-500 text-slate-950 border border-amber-300'
+                      : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                  }`}
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>${rerollCost}</span>
+                </button>
+              )}
+
+              <button
+                onClick={onNextFloor}
+                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-header font-black text-[10px] flex items-center gap-1 border border-emerald-200 cursor-pointer shrink-0"
+              >
+                <span>AVANÇAR</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+
+          {/* Conteúdo Único da Aba Ativa (Altura exata sem scroll) */}
+          <div className="flex-1 min-h-0 pt-2 overflow-hidden">
+            {mobileTab === 'fairies' && (
+              <div className="grid grid-cols-3 gap-2 h-full">
+                {shopFairies.map((fairy) => {
+                  const isAlreadyOwned =
+                    !allowDuplicateFairies &&
+                    (currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
+                      purchasedFairyIds.includes(fairy.id));
+                  const isHiddenFairy = fairy.specialEffect === 'hidden';
+                  const canAfford = canAffordAmount(fairy.costCoins) && !isAlreadyOwned;
+                  const canEquip = (currentFairies.length < maxFairies || isHiddenFairy) && !isAlreadyOwned;
+
+                  return (
+                    <div
+                      key={fairy.id}
+                      className={`rounded-xl border-2 p-2 flex flex-col justify-between items-center text-center h-full ${
+                        isAlreadyOwned
+                          ? 'bg-slate-950/70 border-slate-800 opacity-50'
+                          : isHiddenFairy
+                            ? 'bg-gradient-to-b from-cyan-950/40 via-slate-900 to-slate-950 border-cyan-400'
+                            : 'bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-950 border-indigo-500/70'
+                      }`}
+                    >
+                      <div className="flex items-center justify-center gap-1 w-full">
+                        <span className="font-pixel text-[7px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 uppercase">
+                          {isAlreadyOwned ? 'COMPRADA' : fairy.rarity}
+                        </span>
+                        {isHiddenFairy && !isAlreadyOwned && (
+                          <span className="font-pixel text-[7px] px-1 py-0.5 rounded bg-cyan-950 border border-cyan-400 text-cyan-300">
+                            +1 SLOT
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="w-10 h-10 rounded-lg bg-slate-950 border border-indigo-500/50 flex items-center justify-center shrink-0">
+                        <ArcaneIcon id={fairy.id} type="fairy" size="sm" />
+                      </div>
+
+                      <h3 className="font-header font-black text-xs text-slate-100 leading-tight line-clamp-1 w-full">
+                        {fairy.name}
+                      </h3>
+
+                      <p className="text-[9.5px] font-body text-slate-300 leading-tight line-clamp-3 px-0.5">
+                        {formatPositionalDescription(fairy.description, deckTheme)}
+                      </p>
+
+                      {isAlreadyOwned ? (
+                        <div className="w-full py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-500 font-header font-bold text-[10px]">
+                          JÁ ADQUIRIDA
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handlePurchaseFairy(fairy)}
+                          disabled={!canAfford || !canEquip}
+                          className={`w-full py-1.5 px-2 rounded-lg font-header font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer ${
+                            canAfford && canEquip
+                              ? 'bg-amber-500 text-slate-950 border border-amber-300'
+                              : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                          }`}
+                        >
+                          <Coins className="w-3 h-3" />
+                          <span>{!canEquip ? 'CHEIO' : `COMPRAR ($${fairy.costCoins})`}</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {mobileTab === 'contracts' && (
+              <div className="grid grid-cols-2 gap-3 h-full">
+                {shopContracts.map((contract) => {
+                  const isPurchased = purchasedContractIds.includes(contract.id);
+                  const canAfford = canAffordAmount(contract.costCoins) && !isPurchased;
+                  const isSpectral = contract.type === 'special' || contract.type === 'epic';
+
+                  return (
+                    <div
+                      key={contract.id}
+                      className={`rounded-xl border-2 p-2.5 flex flex-col justify-between items-center text-center h-full ${
+                        isPurchased
+                          ? 'bg-slate-950/40 border-slate-800 opacity-60'
+                          : isSpectral
+                            ? 'bg-gradient-to-b from-purple-950/50 via-slate-900 to-slate-950 border-purple-500'
+                            : 'bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-slate-600'
+                      }`}
+                    >
+                      <span className={`font-pixel text-[8px] px-2 py-0.5 rounded border uppercase ${isSpectral ? 'bg-purple-950 border-purple-400 text-purple-300' : 'bg-slate-950 border-slate-700 text-slate-400'}`}>
+                        {isSpectral ? 'ÉPICO' : 'COMUM'}
+                      </span>
+
+                      <div className="w-11 h-11 rounded-lg bg-slate-950 border border-purple-500/60 flex items-center justify-center shrink-0">
+                        <ArcaneIcon id={contract.id} type="contract" size="md" />
+                      </div>
+
+                      <h3 className="font-header font-black text-xs text-slate-100 leading-tight line-clamp-1">
+                        {contract.name}
+                      </h3>
+
+                      <p className="text-[10px] text-slate-300 font-body leading-snug line-clamp-3 px-1">
+                        {contract.description}
+                      </p>
+
+                      {isPurchased ? (
+                        <div className="w-full py-1.5 rounded-lg bg-purple-950/50 border border-purple-500/50 text-purple-300 font-header font-bold text-[10px]">
+                          ASSINADO
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handlePurchaseContract(contract)}
+                          disabled={!canAfford}
+                          className={`w-full py-1.5 px-3 rounded-lg font-header font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer ${
+                            canAfford
+                              ? 'bg-purple-500 text-slate-950 border border-purple-300'
+                              : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                          }`}
+                        >
+                          <Coins className="w-3 h-3" />
+                          <span>ASSINAR (${contract.costCoins})</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {mobileTab === 'equipped' && (
+              <div className="grid grid-cols-3 gap-1.5 h-full">
+                {Array.from({ length: maxFairies }).map((_, idx) => {
+                  const f = currentFairies[idx];
+                  const badge = f ? getFairyCounterBadge(f) : null;
+                  return (
+                    <div
+                      key={idx}
+                      className={`p-1.5 rounded-xl border-2 flex flex-col justify-between overflow-hidden ${
+                        f
+                          ? 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400'
+                          : 'bg-slate-950/40 border-dashed border-slate-800 items-center justify-center text-slate-600'
+                      }`}
+                    >
+                      {f ? (
+                        <>
+                          <div className="flex items-center justify-between gap-1">
+                            <div className="flex items-center gap-1 min-w-0">
+                              <span className="font-pixel text-[8px] text-amber-400 shrink-0">#{idx + 1}</span>
+                              <ArcaneIcon id={f.id} type="fairy" size="xs" />
+                              <span className="font-header font-bold text-[10px] text-slate-100 truncate">
+                                {f.name}
+                              </span>
+                            </div>
+                            {onSellFairy && (
+                              <button
+                                onClick={() => onSellFairy(f, idx)}
+                                className="px-1.5 py-0.5 rounded bg-rose-950 border border-rose-500 text-rose-300 font-pixel text-[7px] shrink-0 cursor-pointer"
+                              >
+                                +${Math.max(1, Math.floor(f.costCoins / 2))}
+                              </button>
+                            )}
+                          </div>
+
+                          <p className="text-[8.5px] text-slate-300 font-body leading-tight line-clamp-2 my-0.5">
+                            {formatPositionalDescription(f.description, deckTheme)}
+                          </p>
+
+                          {badge && (
+                            <span className={`font-pixel text-[7px] px-1 py-0.5 border text-center truncate ${badge.color}`}>
+                              {badge.text}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="font-pixel text-[8px]">SLOT #{idx + 1} VAZIO</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/92 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
