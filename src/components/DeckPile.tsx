@@ -29,8 +29,8 @@ export const DeckPile: React.FC<DeckPileProps> = ({
       }`}
       title="Baralho: clique para inspecionar as cartas restantes"
       style={{
-        width: compact ? '2.75rem' : '5.5rem',
-        height: compact ? '4rem' : '8rem'
+        width: compact ? '4.8rem' : '5.5rem',
+        height: compact ? '7rem' : '8rem'
       }}
     >
       {/* 3D Stack Underlayers: Cartas empilhadas embaixo dando profundidade realista (Balatro style) */}

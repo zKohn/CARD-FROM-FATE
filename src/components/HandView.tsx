@@ -238,7 +238,7 @@ export const HandView: React.FC<HandViewProps> = ({
     <div
       ref={containerRef}
       className={`flex items-center justify-center px-1 max-w-5xl select-none overflow-visible ${
-        compact ? 'flex-nowrap gap-0.5 pt-1.5 pb-0.5' : 'flex-wrap sm:flex-nowrap gap-1 sm:gap-2 pt-6 pb-2'
+        compact ? 'flex-nowrap gap-1.5 pt-2 pb-1' : 'flex-wrap sm:flex-nowrap gap-1 sm:gap-2 pt-6 pb-2'
       }`}
     >
       {hand.map((card, index) => {
@@ -252,9 +252,9 @@ export const HandView: React.FC<HandViewProps> = ({
           : true;
 
         const offset = index - (hand.length - 1) / 2;
-        const rotateDeg = offset * (compact ? 1.3 : 2.2);
-        const arcTranslateY = Math.abs(offset) * (compact ? 1.4 : 2.5);
-        const compactOverlapClass = compact && hand.length >= 6 && index > 0 ? '-ml-2' : '';
+        const rotateDeg = offset * (compact ? 1.5 : 2.2);
+        const arcTranslateY = Math.abs(offset) * (compact ? 1.6 : 2.5);
+        const compactOverlapClass = '';
 
         const isThisBeingDragged = liveDrag?.cardId === card.id;
 

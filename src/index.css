@@ -660,3 +660,10 @@ body {
     display: flex;
   }
 }
+
+/* Escala global proporcional para celulares em modo paisagem (replica a proporção limpa do Desktop Site) */
+@media (max-height: 540px) and (orientation: landscape) {
+  html {
+    font-size: 10px;
+  }
+}

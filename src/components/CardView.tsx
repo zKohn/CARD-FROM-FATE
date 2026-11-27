@@ -136,7 +136,7 @@ export const CardView: React.FC<CardViewProps> = ({
           : 'none'
       }}
       className={`relative ${
-        compact ? 'w-[44px] sm:w-[48px] h-[64px] sm:h-[70px] p-0.5' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
+        compact ? 'w-[5.2rem] h-[7.4rem] p-1' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
       } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex flex-col justify-between border-2 overflow-visible ${
         isSilenced ? 'bg-slate-200 opacity-75 saturate-50' : 'bg-white'
       } ${

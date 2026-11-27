@@ -181,19 +181,27 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   return (
     <aside
       className={`${
-        compact ? 'w-40 sm:w-44 shrink-0 p-1' : 'w-full lg:w-72 xl:w-80 p-3'
+        compact ? 'w-[18.5rem] shrink-0 p-1.5' : 'w-full lg:w-72 xl:w-80 p-3'
       } h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto scrollbar-none z-20`}
     >
       {/* Top Header: Logo & Stage */}
       <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
         <div className={`flex items-center justify-between border-b border-slate-800 ${compact ? 'pb-1' : 'pb-2'}`}>
           <div className="flex items-center gap-1">
-            <span className={`font-pixel text-amber-400 tracking-tight drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)] ${compact ? 'text-[10px]' : 'text-xs sm:text-sm'}`}>
-              CARD FROM
-            </span>
-            <span className={`font-pixel text-rose-500 tracking-tight drop-shadow-[0_2px_8px_rgba(244,63,94,0.5)] ${compact ? 'text-[10px]' : 'text-xs sm:text-sm'}`}>
-              FATE
-            </span>
+            {compact ? (
+              <span className="font-pixel text-[10px] text-amber-300 font-bold">
+                💰${player.adventureState.coins || 0} • A{currentFloor}/{totalFloors} #{currentRunRound}
+              </span>
+            ) : (
+              <>
+                <span className="font-pixel text-xs sm:text-sm text-amber-400 tracking-tight drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)]">
+                  CARD FROM
+                </span>
+                <span className="font-pixel text-xs sm:text-sm text-rose-500 tracking-tight drop-shadow-[0_2px_8px_rgba(244,63,94,0.5)]">
+                  FATE
+                </span>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -569,31 +577,33 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
         </div>
 
-        {/* BALATRO ROUND RESOURCES: DINHEIRO, ANDAR E RODADA */}
-        <div className="rounded-none border-2 border-slate-800 bg-slate-900/60 p-2.5 space-y-2 select-none shadow-lg">
-          {/* Dinheiro da Run ($X) */}
-          <div className="p-2 rounded-none bg-slate-950 border-2 border-amber-500/70 flex items-center justify-between px-3 shadow-sm">
-            <span className="text-[9px] font-pixel text-amber-300 font-bold uppercase">DINHEIRO</span>
-            <span className="font-header font-black text-base sm:text-lg text-amber-400">
-              ${player.adventureState.coins || 0}
-            </span>
-          </div>
+        {/* BALATRO ROUND RESOURCES: oculto no compacto pois já aparece no header */}
+        {!compact && (
+          <div className="rounded-none border-2 border-slate-800 bg-slate-900/60 p-2.5 space-y-2 select-none shadow-lg">
+            {/* Dinheiro da Run ($X) */}
+            <div className="p-2 rounded-none bg-slate-950 border-2 border-amber-500/70 flex items-center justify-between px-3 shadow-sm">
+              <span className="text-[9px] font-pixel text-amber-300 font-bold uppercase">DINHEIRO</span>
+              <span className="font-header font-black text-base sm:text-lg text-amber-400">
+                ${player.adventureState.coins || 0}
+              </span>
+            </div>
 
-          {/* Andar / Aposta e Rodada */}
-          <div className="grid grid-cols-2 gap-2 text-[9px] font-pixel text-slate-400 pt-1 border-t border-slate-800">
-            <div title={`Andar atual: ${currentFloor} de ${totalFloors}`}>
-              <span>ANDAR: </span>
-              <strong className="text-amber-300">{currentFloor}/{totalFloors}</strong>
-            </div>
-            <div className="text-right" title={`Rodada #${currentRunRound} de ${totalRunRounds} (Fase ${currentStage}/3 do andar atual)`}>
-              <span>RODADA: </span>
-              <strong className="text-amber-400">#{currentRunRound} <span className="text-slate-400 font-normal">({currentStage}/3)</span></strong>
+            {/* Andar / Aposta e Rodada */}
+            <div className="grid grid-cols-2 gap-2 text-[9px] font-pixel text-slate-400 pt-1 border-t border-slate-800">
+              <div title={`Andar atual: ${currentFloor} de ${totalFloors}`}>
+                <span>ANDAR: </span>
+                <strong className="text-amber-300">{currentFloor}/{totalFloors}</strong>
+              </div>
+              <div className="text-right" title={`Rodada #${currentRunRound} de ${totalRunRounds} (Fase ${currentStage}/3 do andar atual)`}>
+                <span>RODADA: </span>
+                <strong className="text-amber-400">#{currentRunRound} <span className="text-slate-400 font-normal">({currentStage}/3)</span></strong>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Relics Section */}
-        {player.relics.length > 0 && (
+        {!compact && player.relics.length > 0 && (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5">
             <span className="font-header font-bold text-xs text-slate-300 block mb-1.5">
               RELÍQUIAS EQUIPADAS ({player.relics.length})
@@ -619,85 +629,124 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         )}
 
         {/* Active Grimoire & Adventure Fairies */}
-        <div
-          onClick={onOpenGrimoire}
-          className="rounded-2xl border border-indigo-500/50 bg-slate-900/60 p-2.5 cursor-pointer hover:border-indigo-400 transition-all group shadow-md"
-          title="Clique para ver os feitiços permitidos pelo Grimório"
-        >
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="font-header font-bold text-xs text-indigo-300 flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5 text-indigo-400" /> GRIMÓRIO ATIVO
-            </span>
-            <span className="text-[8px] font-pixel text-amber-400 bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-500/60">
-              {player.mageRank}
-            </span>
-          </div>
+        {!compact && (
+          <div
+            onClick={onOpenGrimoire}
+            className="rounded-2xl border border-indigo-500/50 bg-slate-900/60 p-2.5 cursor-pointer hover:border-indigo-400 transition-all group shadow-md"
+            title="Clique para ver os feitiços permitidos pelo Grimório"
+          >
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="font-header font-bold text-xs text-indigo-300 flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5 text-indigo-400" /> GRIMÓRIO ATIVO
+              </span>
+              <span className="text-[8px] font-pixel text-amber-400 bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-500/60">
+                {player.mageRank}
+              </span>
+            </div>
 
-          <div className="p-2 rounded-xl bg-slate-950 border border-indigo-500/40 flex items-center gap-2.5">
-            <ArcaneIcon id={player.equippedGrimoire?.id} type="grimoire" size="md" />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-header font-bold text-slate-100 truncate">
-                  {player.equippedGrimoire?.name || 'Grimório Comum Élfico'}
-                </span>
-                <span className="text-[8px] font-pixel text-amber-400">
-                  {player.equippedGrimoire?.maxHandAllowed}
-                </span>
-              </div>
-              {player.equippedGrimoire?.jokersAdded ? (
-                <div className="text-[9px] font-pixel text-purple-300 font-bold mt-0.5">
-                  +{player.equippedGrimoire.jokersAdded} JOKERS
+            <div className="p-2 rounded-xl bg-slate-950 border border-indigo-500/40 flex items-center gap-2.5">
+              <ArcaneIcon id={player.equippedGrimoire?.id} type="grimoire" size="md" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-header font-bold text-slate-100 truncate">
+                    {player.equippedGrimoire?.name || 'Grimório Comum Élfico'}
+                  </span>
+                  <span className="text-[8px] font-pixel text-amber-400">
+                    {player.equippedGrimoire?.maxHandAllowed}
+                  </span>
                 </div>
-              ) : null}
+                {player.equippedGrimoire?.jokersAdded ? (
+                  <div className="text-[9px] font-pixel text-purple-300 font-bold mt-0.5">
+                    +{player.equippedGrimoire.jokersAdded} JOKERS
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Bottom Actions: Masmorras & Toggles */}
-      <div className="space-y-2 pt-2 border-t border-slate-800">
-        {/* Masmorras Button (Full width prominent button) */}
-        <button
-          onClick={onOpenDungeons}
-          className="arcade-btn w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rose-950 via-amber-950 to-rose-950 hover:brightness-125 text-amber-300 font-header font-black text-xs border border-amber-500/80 cursor-pointer shadow-md flex items-center justify-center gap-2 group transition-all"
-          title="Abrir Seleção de Masmorras de Múltiplos Andares"
-        >
-          <Castle className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
-          <span>MASMORRAS ARCANAS 🏰</span>
-          {activeDungeon && (
-            <span className="font-pixel text-[8px] bg-amber-400 text-slate-950 px-1 rounded ml-1 animate-pulse">
-              A{activeDungeon.currentFloor}/{activeDungeon.totalFloors}
-            </span>
-          )}
-        </button>
-
-        {/* Utilities: CRT & Sound Toggle */}
-        <div className="flex items-center justify-between pt-1">
+      {/* Bottom Actions: Compact row on mobile landscape, full stack on desktop */}
+      {compact ? (
+        <div className="grid grid-cols-4 gap-1 pt-1.5 border-t border-slate-800 shrink-0">
+          <button
+            onClick={onOpenGrimoire}
+            className="py-1 rounded border border-indigo-500/60 bg-indigo-950/70 text-indigo-200 flex items-center justify-center cursor-pointer"
+            title="Guia de Feitiços / Grimório"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={onOpenDungeons}
+            className="py-1 rounded border border-amber-500/60 bg-amber-950/70 text-amber-300 flex items-center justify-center cursor-pointer"
+            title="Masmorras"
+          >
+            <Castle className="w-3.5 h-3.5" />
+          </button>
           <button
             onClick={onToggleCrt}
-            className={`flex-1 mr-1 py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1 transition-all ${
-              crtEnabled
-                ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+            className={`py-1 rounded border flex items-center justify-center cursor-pointer ${
+              crtEnabled ? 'bg-emerald-950 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-500'
             }`}
+            title="CRT"
           >
             <Tv className="w-3.5 h-3.5" />
-            <span>CRT {crtEnabled ? 'LIGADO' : 'DESL.'}</span>
           </button>
-
           <button
             onClick={onToggleSound}
-            className={`flex-1 ml-1 py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1 transition-all ${
-              soundEnabled
-                ? 'bg-amber-950 border-amber-500 text-amber-300'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+            className={`py-1 rounded border flex items-center justify-center cursor-pointer ${
+              soundEnabled ? 'bg-amber-950 border-amber-500 text-amber-300' : 'bg-slate-900 border-slate-800 text-slate-500'
             }`}
+            title="Áudio"
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-            <span>ÁUDIO</span>
           </button>
         </div>
-      </div>
+      ) : (
+        <div className="space-y-2 pt-2 border-t border-slate-800">
+          {/* Masmorras Button (Full width prominent button) */}
+          <button
+            onClick={onOpenDungeons}
+            className="arcade-btn w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rose-950 via-amber-950 to-rose-950 hover:brightness-125 text-amber-300 font-header font-black text-xs border border-amber-500/80 cursor-pointer shadow-md flex items-center justify-center gap-2 group transition-all"
+            title="Abrir Seleção de Masmorras de Múltiplos Andares"
+          >
+            <Castle className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+            <span>MASMORRAS ARCANAS 🏰</span>
+            {activeDungeon && (
+              <span className="font-pixel text-[8px] bg-amber-400 text-slate-950 px-1 rounded ml-1 animate-pulse">
+                A{activeDungeon.currentFloor}/{activeDungeon.totalFloors}
+              </span>
+            )}
+          </button>
+
+          {/* Utilities: CRT & Sound Toggle */}
+          <div className="flex items-center justify-between pt-1">
+            <button
+              onClick={onToggleCrt}
+              className={`flex-1 mr-1 py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1 transition-all ${
+                crtEnabled
+                  ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                  : 'bg-slate-900 border-slate-800 text-slate-500'
+              }`}
+            >
+              <Tv className="w-3.5 h-3.5" />
+              <span>CRT {crtEnabled ? 'LIGADO' : 'DESL.'}</span>
+            </button>
+
+            <button
+              onClick={onToggleSound}
+              className={`flex-1 ml-1 py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1 transition-all ${
+                soundEnabled
+                  ? 'bg-amber-950 border-amber-500 text-amber-300'
+                  : 'bg-slate-900 border-slate-800 text-slate-500'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span>ÁUDIO</span>
+            </button>
+          </div>
+        </div>
+      )}
     </aside>
   );
 };
