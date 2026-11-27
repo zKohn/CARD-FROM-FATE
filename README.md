@@ -1,6 +1,6 @@
 # CARD-FROM-FATE
 
-Roguelike Deckbuilder de Poker Arcano e RPG de Masmorras em React, TypeScript e Vite.
+Roguelike Deckbuilder de Poker como você nunca viu. Se torne o mago arcano e salve o mundo humano das ameaças.
 
 ## Executar localmente
 
