@@ -4,6 +4,7 @@ import { CardView } from './CardView';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { sounds } from '../audio/soundSystem';
 import { Layers, X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
+import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
 
 interface DeckViewModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   discardPile,
   deckTheme = 'elfico'
 }) => {
+  const isMobileLandscape = useIsMobileLandscape();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [suitFilter, setSuitFilter] = useState<'all' | CardSuit>('all');
   const [rankOrder, setRankOrder] = useState<RankOrder>('desc');
@@ -115,32 +117,34 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in select-none">
-      <div className="bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[96vw] xl:max-w-7xl w-full max-h-[94dvh] flex flex-col rounded-none relative overflow-hidden">
+    <div className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none`}>
+      <div className={`bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[98vw] xl:max-w-7xl w-full ${isMobileLandscape ? 'max-h-[96dvh] h-[96dvh]' : 'max-h-[94dvh]'} flex flex-col rounded-none relative overflow-hidden`}>
         {/* Borda dourada balatro arcade */}
         <div className="absolute inset-1 border border-amber-500/20 pointer-events-none" />
 
         {/* Modal Header */}
-        <div className="p-3 sm:p-4 border-b-2 border-slate-800 bg-slate-900/95 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 border-2 border-amber-400 bg-slate-950 flex items-center justify-center shadow">
-              <Layers className="w-5 h-5 text-amber-300" />
+        <div className={`${isMobileLandscape ? 'p-2' : 'p-3 sm:p-4'} border-b-2 border-slate-800 bg-slate-900/95 flex items-center justify-between shrink-0`}>
+          <div className="flex items-center gap-2">
+            <div className={`${isMobileLandscape ? 'w-7 h-7' : 'w-10 h-10'} border-2 border-amber-400 bg-slate-950 flex items-center justify-center shadow`}>
+              <Layers className={`${isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} text-amber-300`} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-header font-black text-base sm:text-lg text-slate-100 uppercase tracking-wide">
-                  BARALHO DO JOGO
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h2 className={`font-header font-black text-slate-100 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
+                  {isMobileLandscape ? 'BARALHO' : 'BARALHO DO JOGO'}
                 </h2>
-                <span className="font-pixel text-[8px] sm:text-[9px] px-2 py-0.5 bg-amber-950 border border-amber-400 text-amber-300 font-bold uppercase">
-                  TEMA: {deckTheme}
+                <span className="font-pixel text-[8px] sm:text-[9px] px-1.5 py-0.5 bg-amber-950 border border-amber-400 text-amber-300 font-bold uppercase">
+                  {deckTheme}
                 </span>
-                <span className="font-pixel text-[8px] px-2 py-0.5 bg-slate-800 border border-slate-600 text-slate-300">
-                  {hasJokers ? '5 LINHAS (4 NAIPES + CORINGAS)' : '4 LINHAS (4 NAIPES)'} × 13 COLUNAS
+                <span className="font-pixel text-[8px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-slate-300">
+                  {isMobileLandscape ? (hasJokers ? '5×13' : '4×13') : `${hasJokers ? '5 LINHAS (4 NAIPES + CORINGAS)' : '4 LINHAS (4 NAIPES)'} × 13 COLUNAS`}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-pixel mt-0.5">
-                Organização: Linhas por Naipes e Colunas por Valor (cartas jogadas ficam apagadas)
-              </p>
+              {!isMobileLandscape && (
+                <p className="text-xs text-slate-400 font-pixel mt-0.5">
+                  Organização: Linhas por Naipes e Colunas por Valor (cartas jogadas ficam apagadas)
+                </p>
+              )}
             </div>
           </div>
 
@@ -149,7 +153,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
               sounds.playClick();
               onClose();
             }}
-            className="w-8 h-8 rounded-none border border-slate-700 bg-slate-900 hover:bg-rose-950 hover:border-rose-500 hover:text-rose-300 text-slate-400 flex items-center justify-center transition-all cursor-pointer shadow"
+            className={`${isMobileLandscape ? 'w-7 h-7' : 'w-8 h-8'} rounded-none border border-slate-700 bg-slate-900 hover:bg-rose-950 hover:border-rose-500 hover:text-rose-300 text-slate-400 flex items-center justify-center transition-all cursor-pointer shadow`}
             title="Fechar (Esc)"
           >
             <X className="w-4 h-4" />
@@ -157,38 +161,38 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
         </div>
 
         {/* Dashboard de Estatísticas */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3 bg-slate-900/50 border-b border-slate-800 shrink-0 text-center">
-          <div className="bg-slate-950 border border-slate-800 p-2 shadow-sm">
-            <span className="font-pixel text-[8px] text-slate-400 block uppercase">TOTAL DO BARALHO</span>
-            <span className="font-header font-black text-lg text-slate-100">{totalCount} Cartas</span>
+        <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1 p-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
+          <div className={`bg-slate-950 border border-slate-800 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+            <span className="font-pixel text-[8px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
+            <span className={`font-header font-black text-slate-100 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? totalCount : `${totalCount} Cartas`}</span>
           </div>
 
-          <div className="bg-slate-950 border border-blue-500/60 p-2 shadow-sm">
-            <span className="font-pixel text-[8px] text-blue-400 block uppercase">NO MONTE (COMPRA)</span>
-            <span className="font-header font-black text-lg text-blue-300">{inDeckCount} Cartas</span>
+          <div className={`bg-slate-950 border border-blue-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+            <span className="font-pixel text-[8px] text-blue-400 block uppercase">{isMobileLandscape ? 'MONTE' : 'NO MONTE (COMPRA)'}</span>
+            <span className={`font-header font-black text-blue-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inDeckCount : `${inDeckCount} Cartas`}</span>
           </div>
 
-          <div className="bg-slate-950 border border-emerald-500/60 p-2 shadow-sm">
-            <span className="font-pixel text-[8px] text-emerald-400 block uppercase">NA MÃO ATUAL</span>
-            <span className="font-header font-black text-lg text-emerald-300">{inHandCount} Cartas</span>
+          <div className={`bg-slate-950 border border-emerald-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+            <span className="font-pixel text-[8px] text-emerald-400 block uppercase">{isMobileLandscape ? 'MÃO' : 'NA MÃO ATUAL'}</span>
+            <span className={`font-header font-black text-emerald-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inHandCount : `${inHandCount} Cartas`}</span>
           </div>
 
-          <div className="bg-slate-950 border border-rose-500/60 p-2 shadow-sm">
-            <span className="font-pixel text-[8px] text-rose-400 block uppercase">JÁ JOGADAS / DESCARTE</span>
-            <span className="font-header font-black text-lg text-rose-300">{playedCount} Cartas</span>
+          <div className={`bg-slate-950 border border-rose-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+            <span className="font-pixel text-[8px] text-rose-400 block uppercase">{isMobileLandscape ? 'JOGADAS' : 'JÁ JOGADAS / DESCARTE'}</span>
+            <span className={`font-header font-black text-rose-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? playedCount : `${playedCount} Cartas`}</span>
           </div>
         </div>
 
         {/* Barra de Filtros e Ordenação */}
-        <div className="p-2 sm:p-3 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div className={`${isMobileLandscape ? 'p-1.5 gap-1' : 'p-2 sm:p-3 gap-2.5'} bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between shrink-0`}>
           {/* Filtros de Status */}
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1 flex-wrap">
             <button
               onClick={() => {
                 sounds.playCardHover();
                 setStatusFilter('all');
               }}
-              className={`font-pixel text-[9px] px-3 py-1.5 border transition-all cursor-pointer ${
+              className={`font-pixel ${isMobileLandscape ? 'text-[8px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-[0_0_15px_rgba(251,191,36,0.5)]'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
@@ -202,14 +206,14 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                 sounds.playCardHover();
                 setStatusFilter('available');
               }}
-              className={`font-pixel text-[9px] px-3 py-1.5 border transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`font-pixel ${isMobileLandscape ? 'text-[8px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer flex items-center gap-1 ${
                 statusFilter === 'available'
                   ? 'bg-blue-600 text-white border-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.6)]'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
               }`}
             >
               <Eye className="w-3 h-3" />
-              DISPONÍVEIS ({inDeckCount + inHandCount})
+              {isMobileLandscape ? `DISP. (${inDeckCount + inHandCount})` : `DISPONÍVEIS (${inDeckCount + inHandCount})`}
             </button>
 
             <button
@@ -217,19 +221,19 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                 sounds.playCardHover();
                 setStatusFilter('played');
               }}
-              className={`font-pixel text-[9px] px-3 py-1.5 border transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`font-pixel ${isMobileLandscape ? 'text-[8px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer flex items-center gap-1 ${
                 statusFilter === 'played'
                   ? 'bg-rose-900 text-rose-100 border-rose-500 font-bold shadow-[0_0_15px_rgba(244,63,94,0.6)]'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
               }`}
             >
               <EyeOff className="w-3 h-3" />
-              JÁ JOGADAS ({playedCount})
+              {isMobileLandscape ? `JOG. (${playedCount})` : `JÁ JOGADAS (${playedCount})`}
             </button>
           </div>
 
           {/* Filtro por Naipe e Alternador de Ordem das Colunas */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {/* Filtro de Naipes */}
             <div className="flex items-center gap-1">
               <button
@@ -237,13 +241,13 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                   sounds.playCardHover();
                   setSuitFilter('all');
                 }}
-                className={`font-pixel text-[8px] px-2 py-1 border transition-all cursor-pointer ${
+                className={`font-pixel text-[8px] ${isMobileLandscape ? 'px-1.5 py-1' : 'px-2 py-1'} border transition-all cursor-pointer ${
                   suitFilter === 'all'
                     ? 'bg-slate-200 text-slate-950 border-white font-bold'
                     : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600'
                 }`}
               >
-                TODOS NAIPES
+                {isMobileLandscape ? 'TODOS' : 'TODOS NAIPES'}
               </button>
 
               {suitRows.map((st) => {

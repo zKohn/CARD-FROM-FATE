@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AvatarConfig, MAGE_AVATAR_PRESETS } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
+import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
 import {
   X,
   Sparkles,
@@ -30,6 +31,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   currentConfig,
   onSave
 }) => {
+  const isMobileLandscape = useIsMobileLandscape();
   const [activeTab, setActiveTab] = useState<'presets' | 'builder'>('presets');
   const [name, setName] = useState(currentName || 'Mago de Fogo e Éter');
   const [config, setConfig] = useState<AvatarConfig>(
@@ -192,21 +194,23 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
-      <div className="w-full max-w-4xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col max-h-[94dvh] overflow-y-auto md:overflow-hidden my-auto">
+    <div className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto`}>
+      <div className={`w-full max-w-4xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col ${isMobileLandscape ? 'max-h-[96dvh] h-[96dvh] overflow-hidden' : 'max-h-[94dvh] overflow-y-auto md:overflow-hidden'} my-auto`}>
         {/* Top Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950/80 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400">
-              <Palette className="w-5 h-5" />
+        <div className={`flex items-center justify-between border-b border-slate-800 bg-slate-950/80 shrink-0 ${isMobileLandscape ? 'p-2' : 'p-4'}`}>
+          <div className="flex items-center gap-2">
+            <div className={`${isMobileLandscape ? 'w-7 h-7 rounded-lg' : 'w-9 h-9 rounded-xl'} bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400`}>
+              <Palette className={isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} />
             </div>
             <div>
-              <h2 className="font-header font-black text-base sm:text-lg text-amber-300">
-                ESTÚDIO DE AVATAR & IDENTIDADE DO MAGO
+              <h2 className={`font-header font-black text-amber-300 ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
+                {isMobileLandscape ? 'ESTÚDIO DE AVATAR' : 'ESTÚDIO DE AVATAR & IDENTIDADE DO MAGO'}
               </h2>
-              <p className="text-[11px] text-slate-400 font-body">
-                Personalize seu nome e pixel-art para a jornada dimensional
-              </p>
+              {!isMobileLandscape && (
+                <p className="text-[11px] text-slate-400 font-body">
+                  Personalize seu nome e pixel-art para a jornada dimensional
+                </p>
+              )}
             </div>
           </div>
 
@@ -214,36 +218,36 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
             onClick={onClose}
             className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-12 md:overflow-hidden">
+        <div className={`flex-1 grid min-h-0 ${isMobileLandscape ? 'grid-cols-12 overflow-hidden' : 'grid-cols-1 md:grid-cols-12 md:overflow-hidden'}`}>
           {/* LEFT COLUMN: LIVE PREVIEW & NAME EDITOR */}
-          <div className="md:col-span-4 p-4 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/50 flex flex-col justify-between items-center text-center gap-3">
-            <div className="w-full space-y-3">
+          <div className={`${isMobileLandscape ? 'col-span-5 p-2 gap-1.5 overflow-y-auto scrollbar-none border-r' : 'md:col-span-4 p-4 gap-3 border-b md:border-b-0 md:border-r'} border-slate-800 bg-slate-950/50 flex flex-col justify-between items-center text-center`}>
+            <div className={`w-full ${isMobileLandscape ? 'space-y-1.5' : 'space-y-3'}`}>
               {/* Name Input */}
               <div className="text-left">
-                <label className="font-pixel text-[10px] text-amber-400 uppercase tracking-wider block mb-1">
-                  NOME DO PROTAGONISTA
+                <label className={`font-pixel text-amber-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[8px] mb-0.5' : 'text-[10px] mb-1'}`}>
+                  {isMobileLandscape ? 'NOME' : 'NOME DO PROTAGONISTA'}
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={28}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 font-header font-bold text-sm outline-none transition-colors"
+                  className={`w-full rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 font-header font-bold outline-none transition-colors ${isMobileLandscape ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'}`}
                   placeholder="Nome do seu Mago..."
                 />
               </div>
 
               {/* Race Selector (Apenas Humano e Elfo para o jogador) */}
               <div className="text-left">
-                <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1">
-                  ANCESTRALIDADE / RAÇA
+                <label className={`font-pixel text-slate-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[8px] mb-0.5' : 'text-[10px] mb-1'}`}>
+                  {isMobileLandscape ? 'RAÇA' : 'ANCESTRALIDADE / RAÇA'}
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   {(['Humano', 'Elfo'] as ('Humano' | 'Elfo')[]).map((r) => (
                     <button
                       key={r}
@@ -254,7 +258,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                           race: r
                         }));
                       }}
-                      className={`py-2 px-3 rounded-xl border text-xs font-pixel transition-all cursor-pointer font-bold ${
+                      className={`${isMobileLandscape ? 'py-1 px-2 text-[10px]' : 'py-2 px-3 text-xs'} rounded-xl border font-pixel transition-all cursor-pointer font-bold ${
                         config.race === r
                           ? 'bg-amber-500 text-slate-950 font-black border-amber-300 shadow'
                           : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
@@ -267,62 +271,64 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
               </div>
 
               {/* Big Live Pixel Avatar Display */}
-              <div className="flex flex-col items-center justify-center p-4 rounded-3xl bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl">
-                <div className="p-3 rounded-2xl bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(251,191,36,0.25)]">
-                  <AnimePortrait config={config} size="2xl" showEnergyAura={true} />
+              <div className={`flex ${isMobileLandscape ? 'flex-row items-center gap-2 p-2 rounded-2xl' : 'flex-col items-center justify-center p-4 rounded-3xl'} bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl`}>
+                <div className={`${isMobileLandscape ? 'p-1.5 rounded-xl shrink-0' : 'p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(251,191,36,0.25)]`}>
+                  <AnimePortrait config={config} size={isMobileLandscape ? 'lg' : '2xl'} showEnergyAura={true} />
                 </div>
 
-                <div className="mt-2 text-center">
-                  <span className="font-header font-black text-sm text-slate-100 block truncate max-w-[200px]">
+                <div className={isMobileLandscape ? 'text-left min-w-0 flex-1' : 'mt-2 text-center'}>
+                  <span className={`font-header font-black text-slate-100 block truncate ${isMobileLandscape ? 'text-xs' : 'text-sm max-w-[200px]'}`}>
                     {name || 'Mago Sem Nome'}
                   </span>
-                  <span className="font-pixel text-[9px] text-amber-400 block">
-                    {config.race} • Energia Ki: {config.elementAura.toUpperCase()}
+                  <span className="font-pixel text-[9px] text-amber-400 block truncate">
+                    {config.race} • Ki: {config.elementAura.toUpperCase()}
                   </span>
-                  <span className="text-[8px] font-pixel text-amber-300/80 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-600/50 inline-block mt-1">
-                    ⚡ Ativa em Batalha com Grimório Épico+
-                  </span>
+                  {!isMobileLandscape && (
+                    <span className="text-[8px] font-pixel text-amber-300/80 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-600/50 inline-block mt-1">
+                      ⚡ Ativa em Batalha com Grimório Épico+
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Quick Actions */}
-            <div className="w-full space-y-2">
+            <div className={`w-full ${isMobileLandscape ? 'grid grid-cols-2 gap-1.5 shrink-0' : 'space-y-2'}`}>
               <button
                 onClick={handleRandomize}
-                className="arcade-btn w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-header font-bold text-xs border border-slate-600 flex items-center justify-center gap-2 cursor-pointer shadow"
+                className={`arcade-btn w-full ${isMobileLandscape ? 'py-1.5 px-2 text-[10px]' : 'py-2.5 px-4 text-xs'} rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-header font-bold border border-slate-600 flex items-center justify-center gap-1 cursor-pointer shadow`}
               >
-                <Dices className="w-4 h-4 text-amber-400" />
-                <span>SORTEAR APARÊNCIA</span>
+                <Dices className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>{isMobileLandscape ? 'SORTEAR' : 'SORTEAR APARÊNCIA'}</span>
               </button>
 
               <button
                 onClick={handleSaveAndApply}
-                className="arcade-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black text-xs uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                className={`arcade-btn w-full ${isMobileLandscape ? 'py-1.5 px-2 text-[10px]' : 'py-3 px-4 text-xs'} rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-1 cursor-pointer shadow-lg`}
               >
-                <Check className="w-4 h-4" />
-                <span>SALVAR & APLICAR</span>
+                <Check className="w-3.5 h-3.5 shrink-0" />
+                <span>{isMobileLandscape ? 'SALVAR' : 'SALVAR & APLICAR'}</span>
               </button>
             </div>
           </div>
 
           {/* RIGHT COLUMN: PRESETS OR BUILDER */}
-          <div className="md:col-span-8 flex flex-col overflow-hidden">
+          <div className={`${isMobileLandscape ? 'col-span-7' : 'md:col-span-8'} flex flex-col min-h-0 overflow-hidden`}>
             {/* Tabs */}
-            <div className="flex border-b border-slate-800 bg-slate-950/60 p-2 gap-2 shrink-0">
+            <div className={`flex border-b border-slate-800 bg-slate-950/60 shrink-0 ${isMobileLandscape ? 'p-1 gap-1' : 'p-2 gap-2'}`}>
               <button
                 onClick={() => {
                   sounds.playCardSelect();
                   setActiveTab('presets');
                 }}
-                className={`flex-1 py-2 rounded-xl font-header font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                className={`flex-1 ${isMobileLandscape ? 'py-1 text-[10px]' : 'py-2 text-xs'} rounded-xl font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeTab === 'presets'
                     ? 'bg-amber-500 text-slate-950 shadow'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Crown className="w-4 h-4" />
-                <span>16 MAGOS PRONTOS (GALERIA)</span>
+                <Crown className="w-3.5 h-3.5" />
+                <span>{isMobileLandscape ? 'GALERIA (16)' : '16 MAGOS PRONTOS (GALERIA)'}</span>
               </button>
 
               <button
@@ -330,35 +336,35 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                   sounds.playCardSelect();
                   setActiveTab('builder');
                 }}
-                className={`flex-1 py-2 rounded-xl font-header font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                className={`flex-1 ${isMobileLandscape ? 'py-1 text-[10px]' : 'py-2 text-xs'} rounded-xl font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeTab === 'builder'
                     ? 'bg-amber-500 text-slate-950 shadow'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Palette className="w-4 h-4" />
-                <span>PERSONALIZADOR AVANÇADO</span>
+                <Palette className="w-3.5 h-3.5" />
+                <span>{isMobileLandscape ? 'AVANÇADO' : 'PERSONALIZADOR AVANÇADO'}</span>
               </button>
             </div>
 
             {/* TAB 1: PRESET GALLERY */}
             {activeTab === 'presets' && (
-              <div className="p-4 overflow-y-auto space-y-3 flex-1 scrollbar-none">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className={`${isMobileLandscape ? 'p-2 space-y-2' : 'p-4 space-y-3'} overflow-y-auto flex-1 min-h-0 scrollbar-none`}>
+                <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-3'}`}>
                   {MAGE_AVATAR_PRESETS.map((preset) => {
                     const isSelected = config.id === preset.id;
                     return (
                       <button
                         key={preset.id}
                         onClick={() => handleSelectPreset(preset)}
-                        className={`p-3 rounded-2xl border-2 flex flex-col items-center text-center gap-2 transition-all hover:scale-[1.03] cursor-pointer shadow-md ${
+                        className={`${isMobileLandscape ? 'p-1.5 rounded-xl gap-1' : 'p-3 rounded-2xl gap-2'} border-2 flex flex-col items-center text-center transition-all hover:scale-[1.03] cursor-pointer shadow-md ${
                           isSelected
                             ? 'bg-amber-500/20 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
                             : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
                         }`}
                       >
-                        <div className="p-1.5 rounded-xl bg-slate-900 border border-slate-700 shadow-sm">
-                          <AnimePortrait config={preset} size="lg" showEnergyAura={false} />
+                        <div className="p-1 rounded-xl bg-slate-900 border border-slate-700 shadow-sm">
+                          <AnimePortrait config={preset} size={isMobileLandscape ? 'md' : 'lg'} showEnergyAura={false} />
                         </div>
                         <div className="w-full">
                           <span className="font-header font-bold text-xs text-slate-100 block truncate">
