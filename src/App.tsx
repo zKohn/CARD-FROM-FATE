@@ -368,7 +368,6 @@ export const App: React.FC = () => {
     bossConstraint,
     addFloatingText,
     resetCombatUiState,
-    handleActivateBurst,
     handlePlayHandBalatro,
     handleAttackImpact,
     handleAttackComplete
@@ -961,8 +960,6 @@ export const App: React.FC = () => {
             }}
             onOpenDungeons={() => setIsDungeonModalOpen(true)}
             onGoToHome={() => setCurrentScreen('title')}
-            onActivateBurst={handleActivateBurst}
-            isBurstReady={!isCombatBusy && isPlayerTurn && player.burstCharge >= 100 && !player.isBurstActive}
             activeDungeon={
               activeDungeon?.isDungeonActive
                 ? {

@@ -31,8 +31,6 @@ interface PlayerSidebarProps {
   onOpenEquipment: () => void;
   onOpenDungeons: () => void;
   onGoToHome?: () => void;
-  onActivateBurst?: () => void;
-  isBurstReady?: boolean;
   activeDungeon?: {
     dungeonName: string;
     currentFloor: number;
@@ -129,8 +127,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   onOpenEquipment,
   onOpenDungeons,
   onGoToHome,
-  onActivateBurst,
-  isBurstReady = false,
   activeDungeon,
   soundEnabled,
   onToggleSound,
@@ -294,52 +290,9 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               </div>
             </div>
 
-            {/* Despertar de Mana (Burst Awakening Bar / Trigger) */}
-            <div className={compact ? 'pt-0' : 'pt-1'}>
-              {player.burstCharge >= 100 && !player.isBurstActive && onActivateBurst ? (
-                <button
-                  onClick={onActivateBurst}
-                  disabled={!isBurstReady}
-                  className={`w-full ${compact ? 'py-0.5 px-1.5 text-[0.8rem]' : 'py-1.5 px-2 text-[9px]'} rounded-none border-2 font-pixel font-black flex items-center justify-center gap-1 transition-all ${
-                    isBurstReady
-                      ? 'bg-gradient-to-r from-cyan-500 via-sky-400 to-cyan-500 text-slate-950 border-white shadow-[0_0_15px_rgba(6,182,212,0.8)] animate-pulse cursor-pointer hover:brightness-110'
-                      : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
-                  }`}
-                  title="Ativar Despertar de Mana: x1.5 de Dano por 2 turnos!"
-                >
-                  <Zap className="w-3 h-3 fill-current" />
-                  <span>ATIVAR DESPERTAR (x1.5)</span>
-                </button>
-              ) : (
-                <div className={`bg-slate-950/80 border border-slate-800 ${compact ? 'px-1.5 py-0.5' : 'px-2 py-1'}`}>
-                  <div className={`flex items-center justify-between font-pixel text-cyan-300/90 mb-0.5 ${compact ? 'text-[0.75rem]' : 'text-[8px]'}`}>
-                    <span className="flex items-center gap-1">
-                      <Zap className="w-2.5 h-2.5 text-cyan-400" /> DESPERTAR
-                    </span>
-                    <span>{player.isBurstActive ? `ATIVO (${player.burstTurnsLeft}T)` : `${player.burstCharge}%`}</span>
-                  </div>
-                  <div className="w-full h-1 bg-slate-900 overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-300 ${
-                        player.isBurstActive
-                          ? 'bg-gradient-to-r from-amber-400 via-cyan-300 to-amber-400 animate-pulse'
-                          : 'bg-gradient-to-r from-cyan-600 to-sky-400'
-                      }`}
-                      style={{ width: `${player.isBurstActive ? 100 : Math.min(100, player.burstCharge)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Active Joker Form / Awakening Status Badges */}
-            {(player.isBurstActive || player.form !== 'BASIC') && (
+            {/* Active Joker Form Status Badges */}
+            {player.form !== 'BASIC' && (
               <div className="pt-1 flex flex-wrap gap-1">
-                {player.isBurstActive && (
-                  <span className="font-pixel text-[8px] bg-cyan-950 border border-cyan-400 text-cyan-200 px-1.5 py-0.5 rounded-none animate-pulse">
-                    ⚡ DESPERTAR x1.5 ({player.burstTurnsLeft}T)
-                  </span>
-                )}
                 {player.form === 'SHADOW JOKER' && (
                   <span className="font-pixel text-[8px] bg-purple-950 border border-purple-400 text-purple-300 px-1.5 py-0.5 rounded-none">
                     🌑 ESQUIVA +25% • AGI +35

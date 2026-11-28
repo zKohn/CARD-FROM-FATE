@@ -196,30 +196,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setIsPlayerRecoiling(false);
   };
 
-  const handleActivateBurst = () => {
-    if (player.burstCharge < 100 || player.isBurstActive || isCombatBusy || !isPlayerTurn) return;
-
-    sounds.playBurstActivate();
-    triggerScreenShake();
-
-    setActiveCutIn({
-      title: 'DESPERTAR DE MANA!',
-      subtitle: 'PODER SHONEN: DANO x1.5 POR 2 TURNOS!',
-      kanji: '限界突破・極限覚醒',
-      theme: 'burst',
-      durationMs: 1600
-    });
-
-    setPlayer((prev) => ({
-      ...prev,
-      isBurstActive: true,
-      burstTurnsLeft: 2,
-      burstCharge: 0
-    }));
-
-    addFloatingText('⚡ MODO DESPERTAR ATIVADO! (x1.5 DANO)', 'text-cyan-300', false);
-  };
-
   const handleVictoryRewards = () => {
     const isDungeonActive = activeDungeon?.isDungeonActive;
     let earnedGems = 0;
@@ -699,7 +675,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const rawLifeDelta = (activeSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
     let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
     const effectiveShield = (activeSpell.shield || 0) + fairyEval.shieldBonus;
-    const burstGain = selectedCards.length * 8;
 
     const hasLifeToDamageFairy = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertLifeGainToDamage
@@ -779,15 +754,12 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(350);
     }
 
-    // Cálculo final do dano (Despertar x1.5 + Forma + Boss Memória Rúnica)
-    const isBurstAwakened = playerRef.current.isBurstActive;
-    const awakeningFactor = isBurstAwakened ? 1.5 : 1;
+    // Cálculo final do dano (Forma + Boss Memória Rúnica)
     const finalDamage = Math.max(
       1,
       Math.round(
         currentDamage *
           currentBurst *
-          awakeningFactor *
           castFormPassives.outgoingDamageMultiplier *
           combatRepeatCheck.outgoingMultiplier
       )
@@ -796,27 +768,12 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     if (combatRepeatCheck.outgoingMultiplier < 1) {
       addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false);
     }
-    if (isBurstAwakened) {
-      addFloatingText(`⚡ DESPERTAR DE MANA: x1.5 DANO!`, 'text-cyan-300 font-black', false);
-    }
 
     setPlayer((prev) => {
-      const nextBurst = Math.min(100, prev.burstCharge + burstGain);
-
-      let turnsLeft = prev.burstTurnsLeft;
-      let burstActive = prev.isBurstActive;
-      if (burstActive) {
-        turnsLeft -= 1;
-        burstActive = turnsLeft > 0;
-      }
-
       const nextSpellsLeft = Math.max(0, prev.spellsLeft - 1);
       playerSpellsLeftRef.current = nextSpellsLeft;
       return {
         ...prev,
-        burstCharge: nextBurst,
-        burstTurnsLeft: turnsLeft,
-        isBurstActive: burstActive,
         spellsLeft: nextSpellsLeft
       };
     });
@@ -1037,16 +994,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       sounds.playDodge();
       addFloatingText('💨 ESQUIVOU! (PASSO FANTASMA)', 'text-purple-300 font-bold', false);
 
-      if (player.form === 'SHADOW JOKER') {
-        setPlayer((prev) => ({
-          ...prev,
-          burstCharge: Math.min(100, prev.burstCharge + 20)
-        }));
-        setTimeout(() => {
-          addFloatingText('⚡ CONTRA-ATAQUE ESPECTRAL (+20% BURST)!', 'text-purple-300 font-black', false);
-        }, 200);
-      }
-
       setTimeout(() => {
         advanceToNextPlayerTurn();
       }, 300);
@@ -1147,7 +1094,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     addFloatingText,
     triggerScreenShake,
     resetCombatUiState,
-    handleActivateBurst,
     handlePlayHandBalatro,
     handleAttackImpact,
     handleAttackComplete
