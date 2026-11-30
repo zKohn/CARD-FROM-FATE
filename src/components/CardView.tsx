@@ -96,21 +96,21 @@ export const CardView: React.FC<CardViewProps> = ({
   const getEditionBadge = () => {
     if (card.edition === 'foil') {
       return (
-        <span className="text-[7px] font-pixel font-black px-1 py-0.5 rounded bg-amber-400 text-slate-950 shadow animate-pulse">
+        <span className="text-[10px] font-pixel font-black px-1 py-0.5 rounded bg-amber-400 text-slate-950 shadow animate-pulse">
           DAMAGE +50
         </span>
       );
     }
     if (card.edition === 'holo') {
       return (
-        <span className="text-[7px] font-pixel font-black px-1 py-0.5 rounded bg-cyan-400 text-slate-950 shadow animate-pulse">
+        <span className="text-[10px] font-pixel font-black px-1 py-0.5 rounded bg-cyan-400 text-slate-950 shadow animate-pulse">
           BURST +10
         </span>
       );
     }
     if (card.edition === 'poly') {
       return (
-        <span className="text-[7px] font-pixel font-black px-1 py-0.5 rounded bg-fuchsia-400 text-slate-950 shadow animate-pulse">
+        <span className="text-[10px] font-pixel font-black px-1 py-0.5 rounded bg-fuchsia-400 text-slate-950 shadow animate-pulse">
           POLY x1.5
         </span>
       );
@@ -150,7 +150,7 @@ export const CardView: React.FC<CardViewProps> = ({
       {/* Tarja de carta silenciada pelo chefe */}
       {isSilenced && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-20">
-          <span className="font-pixel text-[7px] font-black bg-rose-900/95 text-rose-100 border border-rose-400 px-1 py-0.5 rotate-[-14deg] shadow">
+          <span className="font-pixel text-[10px] font-black bg-rose-900/95 text-rose-100 border border-rose-400 px-1 py-0.5 rotate-[-14deg] shadow">
             SILENCIADA
           </span>
         </div>
@@ -214,7 +214,7 @@ export const CardView: React.FC<CardViewProps> = ({
             <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${suitTheme.colorClass}">
               {suitData.name} ({card.suit})
             </div>
-            <div className="text-[8px] font-pixel font-bold ${suitTheme.colorClass}">
+            <div className="text-[10px] font-pixel font-bold ${suitTheme.colorClass}">
               Val: {card.value + (card.bonusDamage || 0)}{card.bonusDamage ? ` (+${card.bonusDamage})` : ''}
             </div>
           </>

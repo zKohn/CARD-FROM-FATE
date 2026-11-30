@@ -24,6 +24,7 @@ interface CharacterScreenProps {
   onEquipGrimoire: (grimoire: GrimoireItem) => void;
   onBack: () => void;
   onUpdateCharacter?: (name: string, config: AvatarConfig) => void;
+  onSelectTitle?: (title: string) => void;
   onResetProgress?: () => void;
 }
 
@@ -32,6 +33,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   onEquipGrimoire,
   onBack,
   onUpdateCharacter,
+  onSelectTitle,
   onResetProgress
 }) => {
   const isMobileLandscape = useIsMobileLandscape();
@@ -200,6 +202,29 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               <p className={`${isMobileLandscape ? 'text-[10px]' : 'text-xs'} text-slate-400 font-body`}>
                 {player.race} • <strong className="text-amber-400">{player.form}</strong>
               </p>
+              {player.activeTitle && (
+                <p className={`font-body font-semibold text-amber-300 ${isMobileLandscape ? 'text-[9px]' : 'text-[11px]'} mt-0.5`}>
+                  {player.activeTitle}
+                </p>
+              )}
+              {onSelectTitle && (
+                <select
+                  value={player.activeTitle || ''}
+                  onChange={(e) => {
+                    sounds.playCardSelect();
+                    onSelectTitle(e.target.value);
+                  }}
+                  className={`mt-1 rounded bg-slate-950 border border-slate-700 text-amber-200 font-pixel outline-none cursor-pointer ${isMobileLandscape ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[9px]'}`}
+                  title="Selecionar Título Arcano"
+                >
+                  <option value="">Sem Título</option>
+                  {(player.unlockedTitles || []).map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <span className={`${isMobileLandscape ? 'text-xl' : 'text-3xl'} filter drop-shadow`}>{rankInfo.icon}</span>
           </div>
@@ -256,7 +281,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
                     <span
-                      className={`font-pixel text-[8px] px-1.5 py-0.5 rounded-none font-black ${
+                      className={`font-pixel text-[10px] px-1.5 py-0.5 rounded-none font-black ${
                         activeInspectorGrimoire.id === equipped.id
                           ? 'bg-amber-400 text-slate-950'
                           : 'bg-indigo-500 text-white'
@@ -265,7 +290,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                       {activeInspectorGrimoire.id === equipped.id ? 'ATIVO' : 'INSPECIONANDO'}
                     </span>
                     <span
-                      className={`font-pixel text-[8px] px-1.5 py-0.5 rounded-none border ${inspectorRarityStyle.bg} ${inspectorRarityStyle.border}`}
+                      className={`font-pixel text-[10px] px-1.5 py-0.5 rounded-none border ${inspectorRarityStyle.bg} ${inspectorRarityStyle.border}`}
                     >
                       {inspectorRarityStyle.name.toUpperCase()}
                     </span>
@@ -275,7 +300,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                     {activeInspectorGrimoire.name}
                   </h3>
 
-                  <div className={`flex items-center gap-1.5 font-pixel text-slate-300 mt-0.5 ${isMobileLandscape ? 'text-[8px]' : 'text-[10px] gap-2'}`}>
+                  <div className={`flex items-center gap-1.5 font-pixel text-slate-300 mt-0.5 ${isMobileLandscape ? 'text-[10px]' : 'text-[10px] gap-2'}`}>
                     <span className={`font-bold ${inspectorSuitData.color}`}>
                       {inspectorSuitData.symbol} {inspectorSuitData.name}
                     </span>
@@ -293,15 +318,15 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               {/* Quick Stat Highlights */}
               <div className={`grid grid-cols-3 gap-1 ${isMobileLandscape ? 'mt-1.5 pt-1 text-[9px]' : 'mt-2.5 pt-2 text-[10px] gap-1.5'} border-t border-slate-800 font-pixel`}>
                 <div className={`bg-slate-950/80 ${isMobileLandscape ? 'p-1' : 'p-1.5'} rounded-none text-center border border-slate-800`}>
-                  <span className="text-slate-400 block text-[8px]">MÃOS</span>
+                  <span className="text-slate-400 block text-[10px]">MÃOS</span>
                   <span className="text-amber-300 font-bold">{activeInspectorGrimoire.maxSpells}</span>
                 </div>
                 <div className={`bg-slate-950/80 ${isMobileLandscape ? 'p-1' : 'p-1.5'} rounded-none text-center border border-slate-800`}>
-                  <span className="text-slate-400 block text-[8px]">DESC.</span>
+                  <span className="text-slate-400 block text-[10px]">DESC.</span>
                   <span className="text-cyan-300 font-bold">{activeInspectorGrimoire.discards}</span>
                 </div>
                 <div className={`bg-slate-950/80 ${isMobileLandscape ? 'p-1' : 'p-1.5'} rounded-none text-center border border-slate-800`}>
-                  <span className="text-slate-400 block text-[8px]">JOKERS</span>
+                  <span className="text-slate-400 block text-[10px]">JOKERS</span>
                   <span className="text-purple-300 font-bold">+{activeInspectorGrimoire.jokersAdded}</span>
                 </div>
               </div>
@@ -387,7 +412,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                   <button
                     onClick={() => setConfirmReset(true)}
                     className={`${isMobileLandscape ? 'px-2 py-1 text-[9px]' : 'px-2.5 py-1 text-[9px]'} rounded-none bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-400 hover:text-rose-300 font-pixel flex items-center gap-1 cursor-pointer transition-colors`}
-                    title="Apagar progresso salvo (XP, gemas, grimórios e masmorras)"
+                    title="Apagar progresso salvo (XP, grimórios e masmorras)"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>{isMobileLandscape ? 'RESETAR' : 'RESETAR CONTA'}</span>
@@ -441,7 +466,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
             </div>
 
             {equipped.id === hoveredGrimoire.item.id && (
-              <span className="font-pixel text-[8px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-none font-black shrink-0">
+              <span className="font-pixel text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-none font-black shrink-0">
                 EQUIPADO
               </span>
             )}
@@ -458,19 +483,19 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
           <div className="grid grid-cols-2 gap-1.5 mb-2.5 text-[10px] font-pixel">
             <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 text-[8px]">MÃO MÁX:</span>
+              <span className="text-slate-400 text-[10px]">MÃO MÁX:</span>
               <span className="text-amber-300 font-bold">{hoveredGrimoire.item.maxHandAllowed}</span>
             </div>
             <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 text-[8px]">JOKERS:</span>
+              <span className="text-slate-400 text-[10px]">JOKERS:</span>
               <span className="text-purple-300 font-bold">+{hoveredGrimoire.item.jokersAdded}</span>
             </div>
             <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 text-[8px]">MÃOS/ROD:</span>
+              <span className="text-slate-400 text-[10px]">MÃOS/ROD:</span>
               <span className="text-cyan-300 font-bold">{hoveredGrimoire.item.maxSpells} mãos</span>
             </div>
             <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 text-[8px]">DESCARTES:</span>
+              <span className="text-slate-400 text-[10px]">DESCARTES:</span>
               <span className="text-teal-300 font-bold">{hoveredGrimoire.item.discards} desc</span>
             </div>
           </div>
@@ -492,9 +517,14 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
         onClose={() => setIsCustomizerOpen(false)}
         currentName={player.name}
         currentConfig={player.avatarConfig}
-        onSave={(newName, newConfig) => {
+        unlockedTitles={player.unlockedTitles || []}
+        currentTitle={player.activeTitle || ''}
+        onSave={(newName, newConfig, newTitle) => {
           if (onUpdateCharacter) {
             onUpdateCharacter(newName, newConfig);
+          }
+          if (onSelectTitle && newTitle !== undefined) {
+            onSelectTitle(newTitle);
           }
         }}
       />

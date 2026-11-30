@@ -41,7 +41,8 @@ export type FairyBehaviorKey =
   | 'cavendish'
   | 'cartao_credito'
   | 'planta_baixa'
-  | 'tempestade_ideias';
+  | 'tempestade_ideias'
+  | 'caos_final';
 
 const FAIRY_MATCHERS: [FairyBehaviorKey, string[]][] = [
   ['corredor', ['fairy-31-corredor-maratona', 'corredor-maratona', 'corredor']],
@@ -74,7 +75,8 @@ const FAIRY_MATCHERS: [FairyBehaviorKey, string[]][] = [
   ['cavendish', ['fairy-50-cavendish-abencoada', 'cavendish']],
   ['cartao_credito', ['fairy-54-cartao-de-credito', 'cartao-de-credito']],
   ['planta_baixa', ['fairy-59-planta-baixa', 'fairy-planta-baixa', 'planta-baixa']],
-  ['tempestade_ideias', ['fairy-60-tempestade-de-ideias', 'fairy-tempestade-ideias', 'tempestade-de-ideias']]
+  ['tempestade_ideias', ['fairy-60-tempestade-de-ideias', 'fairy-tempestade-ideias', 'tempestade-de-ideias']],
+  ['caos_final', ['fairy-70-caos-final', 'caos-final', 'caos final']]
 ];
 
 /**
@@ -153,21 +155,26 @@ export function getPlayerMaxHandSize(fairies: FairyItem[] = []): number {
 }
 
 /**
- * Sorteia uma fada aleatória elegível do catálogo para ser copiada pelo Mímico das Sombras.
+ * Sorteia uma fada aleatória elegível dentre as equipadas nos slots para ser copiada pelo Mímico das Sombras.
  * Exclui fadas copiadoras para evitar ciclos ou cópias vazias.
  */
 export function rollMimicFairies(
   fairies: FairyItem[],
-  catalog: FairyItem[]
+  _catalog: FairyItem[]
 ): { updatedFairies: FairyItem[]; logs: string[] } {
   const copyKeys = new Set<FairyBehaviorKey>(['mimico', 'planta_baixa', 'tempestade_ideias']);
-  const eligible = catalog.filter((c) => {
+  const eligible = fairies.filter((c) => {
     const k = getFairyBehaviorKey(c);
     return !k || !copyKeys.has(k);
   });
 
   if (eligible.length === 0) {
-    return { updatedFairies: fairies, logs: [] };
+    return {
+      updatedFairies: fairies.map((f) =>
+        getFairyBehaviorKey(f) === 'mimico' ? { ...f, copiedFairy: undefined } : f
+      ),
+      logs: []
+    };
   }
 
   const logs: string[] = [];
@@ -331,8 +338,6 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
     handsLeft,
     playerCoins,
     heldCards = [],
-    playerSpeed = 100,
-    enemySpeed = 100,
     handsPlayedInCurrentCombat = [],
     handsPlayedByCategory = {},
     isLastHand = handsLeft <= 0,
@@ -347,8 +352,6 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
   let currentDamage = 0;
   let currentBurst = 0;
   let finalBurstMultiplier = 1;
-  let speedBonus = 0;
-  let confusionBonus = 0;
   let shieldBonus = 0;
   let healBonus = 0;
   let coinsBonus = 0;
@@ -512,6 +515,15 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         fairyDamage += 5;
       }
 
+      if (key === 'caos_final' && !previewOnHand) {
+        let retriggers = 0;
+        while (retriggers < 10 && Math.random() < 1 / 3) {
+          retriggers += 1;
+          fairyDamage += c.value;
+          didTrigger = true;
+        }
+      }
+
       if (didTrigger) {
         markTriggered(slotIdx, raw.id);
         if (fairyDamage > 0) {
@@ -662,10 +674,6 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         didTrigger = true;
         addedBurst += 3 * playerFairies.length;
       }
-      if (cond.type === 'speed_advantage' && playerSpeed > enemySpeed && f.effect?.burstBonus) {
-        didTrigger = true;
-        addedBurst += f.effect.burstBonus;
-      }
       if (key === 'atirar_lua') {
         const queensInHand = heldCards.filter((card) => card.order === 12).length;
         if (queensInHand > 0) {
@@ -723,8 +731,6 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
           addedBurst
         });
       }
-      if (f.bonusSpeed) speedBonus += f.bonusSpeed;
-      if (f.bonusConfusion) confusionBonus += f.bonusConfusion;
       if (f.bonusShield) shieldBonus += f.bonusShield;
       if (f.bonusGold) coinsBonus += f.bonusGold;
     }
@@ -859,8 +865,6 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
     fairyXBurst: finalBurstMultiplier,
     totalFinalBurst,
     totalScore,
-    speedBonus,
-    confusionBonus,
     shieldBonus,
     healBonus,
     coinsBonus,
@@ -890,16 +894,8 @@ export function applyScalingFairiesOnHandPlayed(
   const etchedCardIds: string[] = [];
 
   const effectiveFairies = fairies.map((f, idx) => resolveEffectiveFairy(f, idx, fairies));
-  const hasVampire = effectiveFairies.some((f) => getFairyBehaviorKey(f) === 'vampiro');
   const hasMochileiro = effectiveFairies.some((f) => getFairyBehaviorKey(f) === 'mochileiro');
 
-  if (hasVampire) {
-    for (const c of scoringCards) {
-      if (c.edition && c.edition !== 'standard') {
-        drainedCardIds.push(c.id);
-      }
-    }
-  }
   if (hasMochileiro) {
     for (const c of scoringCards) {
       etchedCardIds.push(c.id);
@@ -921,9 +917,9 @@ export function applyScalingFairiesOnHandPlayed(
       f.accumulatedDamage = nextDmg;
       logs.push(`🏃 CORREDOR INCANSÁVEL: +15 DANO PERMANENTE! (Total: +${nextDmg})`);
     } else if (key === 'cubo' && cardsPlayed.length === 4) {
-      const nextDmg = (f.accumulatedDamage || 0) + 4;
+      const nextDmg = (f.accumulatedDamage || 0) + 12;
       f.accumulatedDamage = nextDmg;
-      logs.push(`🧊 CUBO RÚNICO: +4 DANO PERMANENTE! (Total: +${nextDmg})`);
+      logs.push(`🧊 CUBO RÚNICO: +12 DANO PERMANENTE! (Total: +${nextDmg})`);
     } else if (key === 'pequenino') {
       const twosCount = scoringCards.filter((c) => c.order === 2).length;
       if (twosCount > 0) {
@@ -964,10 +960,6 @@ export function applyScalingFairiesOnHandPlayed(
         f.accumulatedXBurst = nextX;
         logs.push(`🗿 OBELISCO DO DESTINO: +X0.2 BURST! (Total: X${nextX.toFixed(2)})`);
       }
-    } else if (key === 'vampiro' && drainedCardIds.length > 0) {
-      const nextX = Number(((f.accumulatedXBurst || 1) + drainedCardIds.length * 0.1).toFixed(2));
-      f.accumulatedXBurst = nextX;
-      logs.push(`🧛 FADA VAMPÍRICA: Drenou ${drainedCardIds.length} edição(ões)! (Total: X${nextX.toFixed(2)})`);
     }
 
     return f;
@@ -1029,6 +1021,38 @@ export function applyScalingFairiesOnDiscard(
   });
 
   return { updatedFairies, logs };
+}
+
+/**
+ * Incrementa Holograma Místico (+X0.15 Burst) ao vencer um combate.
+ */
+export function applyHologramOnCombatWin(fairies: FairyItem[]): FairyItem[] {
+  const applyHolo = (target: FairyItem): FairyItem => {
+    if (getFairyBehaviorKey(target) !== 'holograma') return target;
+    const nextX = Number(((target.accumulatedXBurst || 1) + 0.15).toFixed(2));
+    return { ...target, accumulatedXBurst: nextX };
+  };
+  return fairies.map((f) =>
+    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
+      ? { ...f, copiedFairy: applyHolo(f.copiedFairy) }
+      : applyHolo(f)
+  );
+}
+
+/**
+ * Incrementa Fada Vampírica (+X0.1 Burst) ao recuperar Vida em combate.
+ */
+export function applyVampireOnHeal(fairies: FairyItem[]): FairyItem[] {
+  const applyVamp = (target: FairyItem): FairyItem => {
+    if (getFairyBehaviorKey(target) !== 'vampiro') return target;
+    const nextX = Number(((target.accumulatedXBurst || 1) + 0.1).toFixed(2));
+    return { ...target, accumulatedXBurst: nextX };
+  };
+  return fairies.map((f) =>
+    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
+      ? { ...f, copiedFairy: applyVamp(f.copiedFairy) }
+      : applyVamp(f)
+  );
 }
 
 /**

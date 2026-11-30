@@ -80,7 +80,7 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({ info, onComplete }) => {
           irisColor: '#fb7185',
           sclera: '#4c0519',
           ribbonColor: 'bg-rose-500/40',
-          jokerTitle: 'WILD JOKER - OLHAR DO CAOS'
+          jokerTitle: 'CHAOTIC JOKER - OLHAR DO CAOS'
         };
       case 'burst':
         return {

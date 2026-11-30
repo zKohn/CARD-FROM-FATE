@@ -15,7 +15,6 @@ export default defineConfig({
           vendor: ['react', 'react-dom', 'lucide-react', 'canvas-confetti'],
           gameData: [
             './src/data/dungeons.ts',
-            './src/data/newDungeons.ts',
             './src/data/combos.ts',
             './src/data/fairies.ts',
             './src/data/equipment.ts'

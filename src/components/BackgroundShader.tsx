@@ -31,7 +31,7 @@ const THEME_PALETTES: Record<FormType, ShaderTheme> = {
     speed: 0.48,
     cssGradient: 'radial-gradient(circle at center, #312e81 0%, #050a23 75%)'
   },
-  'WILD JOKER': {
+  'CHAOTIC JOKER': {
     base: [35 / 255, 5 / 255, 15 / 255],
     c1: [244 / 255, 63 / 255, 94 / 255],
     speed: 0.72,

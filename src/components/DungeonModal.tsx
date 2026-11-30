@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { DUNGEONS, getDungeonById, isDungeonUnlocked, sortDungeonsWithSequencedVariants } from '../data/dungeons';
+import { DUNGEONS } from '../data/dungeons';
+import { getDungeonById, isDungeonUnlocked, sortDungeonsWithSequencedVariants } from '../utils/dungeonEngine';
 import { DungeonDefinition, ActiveDungeonState, MageRank, DungeonFloor } from '../types';
 import {
   Castle,
@@ -249,15 +250,15 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                         </span>
 
                         {isCleared ? (
-                          <span className="font-pixel text-[8px] text-amber-400 flex items-center gap-0.5 whitespace-nowrap">
+                          <span className="font-pixel text-[10px] text-amber-400 flex items-center gap-0.5 whitespace-nowrap">
                             <Crown className="w-2.5 h-2.5 fill-current" /> CONQUISTADA
                           </span>
                         ) : !unlock.unlocked ? (
-                          <span className="font-pixel text-[8px] text-rose-400/90 flex items-center gap-0.5 whitespace-nowrap">
+                          <span className="font-pixel text-[10px] text-rose-400/90 flex items-center gap-0.5 whitespace-nowrap">
                             <Lock className="w-2.5 h-2.5" /> BLOQUEADA
                           </span>
                         ) : (
-                          <span className="font-pixel text-[8px] text-slate-400 whitespace-nowrap">
+                          <span className="font-pixel text-[10px] text-slate-400 whitespace-nowrap">
                             Boss: {dungeon.bossRankDifficulty}
                           </span>
                         )}
@@ -274,7 +275,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                           ANDAR ATUAL {activeDungeon.currentFloor}/{activeDungeon.totalFloors}
                         </span>
                       ) : !unlock.unlocked ? (
-                        <span className="text-rose-400/90 text-[8px] truncate max-w-[160px]">
+                        <span className="text-rose-400/90 text-[10px] truncate max-w-[160px]">
                           {unlock.reason}
                         </span>
                       ) : (
@@ -434,10 +435,6 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
             {/* Bottom Actions: Rewards & Start / Continue Button */}
             <div className="pt-3 border-t border-slate-800 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2 font-pixel text-xs">
-                <div className="px-3 py-1.5 rounded-none bg-slate-950 border border-amber-500/60 text-amber-300 flex items-center gap-1.5 font-bold shadow-sm">
-                  <Coins className="w-3.5 h-3.5 text-amber-400" />
-                  <span>+{selectedDungeon.completionReward.gems} Gemas</span>
-                </div>
                 <div className="px-3 py-1.5 rounded-none bg-slate-950 border border-cyan-500/60 text-cyan-300 flex items-center gap-1.5 font-bold shadow-sm">
                   <Award className="w-3.5 h-3.5 text-cyan-400" />
                   <span>+{selectedDungeon.completionReward.xp} XP</span>

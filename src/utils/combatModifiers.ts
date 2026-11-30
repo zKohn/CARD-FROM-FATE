@@ -3,21 +3,24 @@ import { getDeckPositionalSuits } from './positionalSuits';
 import { SUIT_NAME_MAP } from './deck';
 
 /**
- * Sorteia um modificador tático para Chefes de andar (sempre) ou Elites (a partir do 2º andar).
+ * Sorteia um modificador tático exclusivamente para Chefes de andar (Fase 3).
  */
 export function rollBossModifier(
   floorRole: 'initial' | 'strong' | 'boss' | undefined,
   deckTheme: DeckTheme = 'elfico',
-  floorNumber: number = 1
+  _floorNumber: number = 1
 ): BossModifier | undefined {
-  if (floorRole !== 'boss' && !(floorRole === 'strong' && floorNumber >= 2)) {
+  if (floorRole !== 'boss') {
     return undefined;
   }
 
-  const pool: BossModifierType[] =
-    floorRole === 'boss'
-      ? ['silenced_suit', 'must_play_five', 'half_repeat_hands', 'shield_per_cast', 'thorns_unshielded']
-      : ['half_repeat_hands', 'shield_per_cast', 'thorns_unshielded'];
+  const pool: BossModifierType[] = [
+    'silenced_suit',
+    'must_play_five',
+    'half_repeat_hands',
+    'shield_per_cast',
+    'thorns_unshielded'
+  ];
 
   const picked = pool[Math.floor(Math.random() * pool.length)];
 

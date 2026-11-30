@@ -991,7 +991,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                 ☠️ PODER CATACLÍSMICO: +{Math.round(damageRatio * 100)}% DA VIDA!
               </span>
             ) : tier === 3 ? (
-              <span className="font-pixel text-[8px] bg-red-600 text-white font-black px-2 py-0.5 animate-bounce shadow-md whitespace-nowrap">
+              <span className="font-pixel text-[10px] bg-red-600 text-white font-black px-2 py-0.5 animate-bounce shadow-md whitespace-nowrap">
                 ⚡ FEITIÇO CATASTRÓFICO! TREMOR MÁXIMO!
               </span>
             ) : null}

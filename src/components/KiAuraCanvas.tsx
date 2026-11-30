@@ -28,7 +28,7 @@ function getKiPalette(
   if (formOverlay === 'VOID JOKER') {
     return { core: '#a5f3fc', mid: '#6366f1', outer: '#1e1b4b', hasLightning: true };
   }
-  if (formOverlay === 'WILD JOKER') {
+  if (formOverlay === 'CHAOTIC JOKER') {
     return { core: '#ffe4e6', mid: '#f43f5e', outer: '#881337', hasLightning: true };
   }
 

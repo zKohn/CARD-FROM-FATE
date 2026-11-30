@@ -1,4 +1,5 @@
 import React from 'react';
+import { FairyPortrait } from './FairyPortrait';
 
 export type ArcaneIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
@@ -425,28 +426,10 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
     }
   };
 
-  // Render bespoke Pixel Art SVG for Fairies (Jokers)
-  const renderFairySVG = () => {
-    return (
-      <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
-        {/* Glow Aura */}
-        <circle cx="32" cy="32" r="18" fill="#fef08a" opacity="0.25" />
-        {/* Fairy Wings (Left & Right) */}
-        <path d="M32 30 C20 16 10 22 14 34 C16 40 26 36 32 34 Z" fill="#38bdf8" opacity="0.8" stroke="#bae6fd" strokeWidth="1" />
-        <path d="M32 30 C44 16 54 22 50 34 C48 40 38 36 32 34 Z" fill="#38bdf8" opacity="0.8" stroke="#bae6fd" strokeWidth="1" />
-        <path d="M32 34 C22 36 16 44 22 48 C26 50 30 42 32 36 Z" fill="#818cf8" opacity="0.75" />
-        <path d="M32 34 C42 36 48 44 42 48 C38 50 34 42 32 36 Z" fill="#818cf8" opacity="0.75" />
-        {/* Fairy Body & Head */}
-        <ellipse cx="32" cy="36" rx="3.5" ry="7" fill="#ffffff" />
-        <circle cx="32" cy="27" r="4.5" fill="#fef08a" stroke="#f59e0b" strokeWidth="1" />
-        {/* Halo / Crown */}
-        <ellipse cx="32" cy="21" rx="5" ry="1.5" stroke="#facc15" strokeWidth="1.5" fill="none" />
-        {/* Wand / Star Sparks */}
-        <line x1="32" y1="34" x2="42" y2="28" stroke="#facc15" strokeWidth="1.5" />
-        <circle cx="43" cy="27" r="2.5" fill="#ffffff" />
-      </svg>
-    );
-  };
+  // Render modular FairyPortrait (static background + layered/procedural fairy art)
+  if (type === 'fairy') {
+    return <FairyPortrait fairyId={id} rarity={rarity} size={size} className={className} />;
+  }
 
   // Render bespoke Pixel Art SVG for Contracts (Scrolls)
   const renderContractSVG = () => {
@@ -470,9 +453,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
 
   if (type === 'relic') {
     return renderRelicSVG();
-  }
-  if (type === 'fairy') {
-    return renderFairySVG();
   }
   if (type === 'contract') {
     return renderContractSVG();

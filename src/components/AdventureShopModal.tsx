@@ -141,7 +141,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                 <h1 className="font-header font-black text-xs text-amber-300 tracking-wide">
                   BAZAR
                 </h1>
-                <span className="font-pixel text-[7px] text-amber-400/80">
+                <span className="font-pixel text-[10px] text-amber-400/80">
                   A{currentFloor} • F{currentStage}/3
                 </span>
               </div>
@@ -151,7 +151,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             <div className="flex items-center gap-1 bg-slate-950/90 border border-slate-800 p-0.5 rounded-lg">
               <button
                 onClick={() => setMobileTab('fairies')}
-                className={`px-2 py-1 rounded-md font-pixel text-[8px] font-bold cursor-pointer transition-all ${
+                className={`px-2 py-1 rounded-md font-pixel text-[10px] font-bold cursor-pointer transition-all ${
                   mobileTab === 'fairies'
                     ? 'bg-indigo-600 text-white shadow'
                     : 'text-slate-400 hover:text-white'
@@ -161,7 +161,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               </button>
               <button
                 onClick={() => setMobileTab('contracts')}
-                className={`px-2 py-1 rounded-md font-pixel text-[8px] font-bold cursor-pointer transition-all ${
+                className={`px-2 py-1 rounded-md font-pixel text-[10px] font-bold cursor-pointer transition-all ${
                   mobileTab === 'contracts'
                     ? 'bg-purple-600 text-white shadow'
                     : 'text-slate-400 hover:text-white'
@@ -171,7 +171,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               </button>
               <button
                 onClick={() => setMobileTab('equipped')}
-                className={`px-2 py-1 rounded-md font-pixel text-[8px] font-bold cursor-pointer transition-all ${
+                className={`px-2 py-1 rounded-md font-pixel text-[10px] font-bold cursor-pointer transition-all ${
                   mobileTab === 'equipped'
                     ? 'bg-amber-500 text-slate-950 font-black shadow'
                     : 'text-slate-400 hover:text-white'
@@ -238,25 +238,25 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1 w-full">
-                        <span className="font-pixel text-[7px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 uppercase">
+                        <span className="font-pixel text-[10px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 uppercase">
                           {isAlreadyOwned ? 'COMPRADA' : fairy.rarity}
                         </span>
                         {isHiddenFairy && !isAlreadyOwned && (
-                          <span className="font-pixel text-[7px] px-1 py-0.5 rounded bg-cyan-950 border border-cyan-400 text-cyan-300">
+                          <span className="font-pixel text-[10px] px-1 py-0.5 rounded bg-cyan-950 border border-cyan-400 text-cyan-300">
                             +1 SLOT
                           </span>
                         )}
                       </div>
 
-                      <div className="w-10 h-10 rounded-lg bg-slate-950 border border-indigo-500/50 flex items-center justify-center shrink-0">
-                        <ArcaneIcon id={fairy.id} type="fairy" size="sm" />
+                      <div className="w-12 h-12 rounded-xl bg-slate-950 border border-indigo-500/50 overflow-hidden flex items-center justify-center shrink-0">
+                        <ArcaneIcon id={fairy.id} type="fairy" size="lg" className="w-full h-full" />
                       </div>
 
-                      <h3 className="font-header font-black text-xs text-slate-100 leading-tight line-clamp-1 w-full">
+                      <h3 className="font-header font-black text-[1.05rem] text-slate-100 leading-tight w-full">
                         {fairy.name}
                       </h3>
 
-                      <p className="text-[9.5px] font-body text-slate-300 leading-tight line-clamp-3 px-0.5">
+                      <p className="text-[0.95rem] font-body text-slate-300 leading-snug px-0.5 flex-1 overflow-y-auto scrollbar-none">
                         {formatPositionalDescription(fairy.description, deckTheme)}
                       </p>
 
@@ -302,7 +302,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                             : 'bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-slate-600'
                       }`}
                     >
-                      <span className={`font-pixel text-[8px] px-2 py-0.5 rounded border uppercase ${isSpectral ? 'bg-purple-950 border-purple-400 text-purple-300' : 'bg-slate-950 border-slate-700 text-slate-400'}`}>
+                      <span className={`font-pixel text-[10px] px-2 py-0.5 rounded border uppercase ${isSpectral ? 'bg-purple-950 border-purple-400 text-purple-300' : 'bg-slate-950 border-slate-700 text-slate-400'}`}>
                         {isSpectral ? 'ÉPICO' : 'COMUM'}
                       </span>
 
@@ -310,11 +310,11 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                         <ArcaneIcon id={contract.id} type="contract" size="md" />
                       </div>
 
-                      <h3 className="font-header font-black text-xs text-slate-100 leading-tight line-clamp-1">
+                      <h3 className="font-header font-black text-[1.05rem] text-slate-100 leading-tight w-full">
                         {contract.name}
                       </h3>
 
-                      <p className="text-[10px] text-slate-300 font-body leading-snug line-clamp-3 px-1">
+                      <p className="text-[0.95rem] text-slate-300 font-body leading-snug px-1 flex-1 overflow-y-auto scrollbar-none">
                         {contract.description}
                       </p>
 
@@ -360,34 +360,34 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                         <>
                           <div className="flex items-center justify-between gap-1">
                             <div className="flex items-center gap-1 min-w-0">
-                              <span className="font-pixel text-[8px] text-amber-400 shrink-0">#{idx + 1}</span>
-                              <ArcaneIcon id={f.id} type="fairy" size="xs" />
-                              <span className="font-header font-bold text-[10px] text-slate-100 truncate">
+                              <span className="font-pixel text-[10px] text-amber-400 shrink-0">#{idx + 1}</span>
+                              <ArcaneIcon id={f.id} type="fairy" size="sm" />
+                              <span className="font-header font-bold text-[1rem] text-slate-100 truncate">
                                 {f.name}
                               </span>
                             </div>
                             {onSellFairy && (
                               <button
                                 onClick={() => onSellFairy(f, idx)}
-                                className="px-1.5 py-0.5 rounded bg-rose-950 border border-rose-500 text-rose-300 font-pixel text-[7px] shrink-0 cursor-pointer"
+                                className="px-1.5 py-0.5 rounded bg-rose-950 border border-rose-500 text-rose-300 font-pixel text-[10px] shrink-0 cursor-pointer"
                               >
                                 +${Math.max(1, Math.floor(f.costCoins / 2))}
                               </button>
                             )}
                           </div>
 
-                          <p className="text-[8.5px] text-slate-300 font-body leading-tight line-clamp-2 my-0.5">
+                          <p className="text-[0.9rem] text-slate-200 font-body leading-snug flex-1 overflow-y-auto scrollbar-none my-0.5">
                             {formatPositionalDescription(f.description, deckTheme)}
                           </p>
 
                           {badge && (
-                            <span className={`font-pixel text-[7px] px-1 py-0.5 border text-center truncate ${badge.color}`}>
+                            <span className={`font-pixel text-[10px] px-1 py-0.5 border text-center truncate ${badge.color}`}>
                               {badge.text}
                             </span>
                           )}
                         </>
                       ) : (
-                        <span className="font-pixel text-[8px]">SLOT #{idx + 1} VAZIO</span>
+                        <span className="font-pixel text-[10px]">SLOT #{idx + 1} VAZIO</span>
                       )}
                     </div>
                   );
@@ -470,7 +470,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`p-2 rounded-2xl border-2 flex flex-col justify-between h-24 sm:h-28 sm:flex-1 sm:min-w-0 transition-all relative overflow-hidden ${
+                  className={`p-2 rounded-2xl border-2 flex flex-col justify-between h-28 sm:h-36 sm:flex-1 sm:min-w-0 transition-all relative overflow-hidden ${
                     f
                       ? 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400 shadow-md'
                       : 'bg-slate-950/40 border-dashed border-slate-800 text-slate-600 flex items-center justify-center'
@@ -480,18 +480,18 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     <>
                       {/* Top slot badges */}
                       <div className="flex items-start justify-between z-10">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-950 border border-indigo-400 flex items-center justify-center shrink-0">
-                          <ArcaneIcon id={f.id} type="fairy" size="sm" />
+                        <div className="w-9 h-9 rounded-lg bg-indigo-950 border border-indigo-400 overflow-hidden flex items-center justify-center shrink-0">
+                          <ArcaneIcon id={f.id} type="fairy" size="md" className="w-full h-full" />
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="font-pixel text-[8px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold uppercase">
+                          <span className="font-pixel text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold uppercase">
                             {f.effect?.xBurstMultiplier ? `x${f.effect.xBurstMultiplier} BURST` : f.effect?.burstBonus ? `+${f.effect.burstBonus} BURST` : f.effect?.damageBonus ? `+${f.effect.damageBonus} DANO` : f.rarity}
                           </span>
                           {onSellFairy && (
                             <button
                               onClick={() => onSellFairy(f, idx)}
                               title={`Vender por $${Math.max(1, Math.floor(f.costCoins / 2))}`}
-                              className="px-1.5 py-0.5 rounded bg-rose-950/90 hover:bg-rose-900 border border-rose-500 text-rose-300 font-pixel text-[8px] flex items-center gap-0.5 cursor-pointer shadow transition-colors"
+                              className="px-1.5 py-0.5 rounded bg-rose-950/90 hover:bg-rose-900 border border-rose-500 text-rose-300 font-pixel text-[10px] flex items-center gap-0.5 cursor-pointer shadow transition-colors"
                             >
                               <Trash2 className="w-2.5 h-2.5" />
                               <span>+${Math.max(1, Math.floor(f.costCoins / 2))}</span>
@@ -501,14 +501,14 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       </div>
 
                       {/* Name & ability */}
-                      <div className="z-10 mt-1">
-                        <div className="flex items-center gap-1">
-                          <span className="font-pixel text-[8px] text-amber-400">#{idx + 1}</span>
-                          <span className="font-header font-bold text-xs text-slate-100 truncate">
+                      <div className="z-10 mt-1 flex-1 min-h-0 flex flex-col">
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="font-pixel text-[9px] text-amber-400">#{idx + 1}</span>
+                          <span className="font-header font-bold text-xs sm:text-sm text-slate-100 truncate">
                             {f.name}
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-300 font-body line-clamp-2 leading-tight">
+                        <p className="text-[10px] sm:text-xs text-slate-200 font-body leading-snug overflow-y-auto scrollbar-none mt-0.5">
                           {formatPositionalDescription(f.description, deckTheme)}
                         </p>
                       </div>
@@ -518,7 +518,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                         const badge = getFairyCounterBadge(f);
                         if (badge) {
                           return (
-                            <div className="text-[8px] font-pixel px-1 py-0.5 rounded border text-center font-bold truncate">
+                            <div className="text-[10px] font-pixel px-1 py-0.5 rounded border text-center font-bold truncate">
                               <span className={badge.color}>{badge.text}</span>
                             </div>
                           );
@@ -528,7 +528,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
                       {/* Random edition banner if present */}
                       {f.specialEffect === 'hidden' && (
-                        <div className="text-[8px] font-pixel text-cyan-300 bg-cyan-950/80 px-1 rounded border border-cyan-500 text-center">
+                        <div className="text-[10px] font-pixel text-cyan-300 bg-cyan-950/80 px-1 rounded border border-cyan-500 text-center">
                           🌌 +1 SLOT
                         </div>
                       )}
@@ -598,7 +598,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                   editionBorder = 'border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.4)]';
                   editionBg = 'bg-gradient-to-b from-cyan-950/40 via-slate-900 to-slate-950';
                   editionBadge = (
-                    <span className="font-pixel text-[8px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-black animate-pulse">
+                    <span className="font-pixel text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-black animate-pulse">
                       🌌 OCULTA (+1 SLOT)
                     </span>
                   );
@@ -614,7 +614,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     {/* Top: Rarity & Edition Tag */}
                     <div className="w-full flex flex-col items-center gap-1 mb-2">
                       <span
-                        className={`font-pixel text-[8px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
+                        className={`font-pixel text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
                           isAlreadyOwned
                             ? 'bg-slate-900 border-slate-700 text-slate-500'
                             : fairy.rarity === 'legendary'
@@ -632,22 +632,22 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     </div>
 
                     {/* Center: Arcane Icon in Magical Frame */}
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center p-2 mb-2 shadow-inner border-2 ${
-                      isAlreadyOwned ? 'bg-slate-950 border-slate-800' : 'bg-slate-950 border-indigo-500/50'
+                    <div className={`w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center mb-2 shadow-inner border-2 ${
+                      isAlreadyOwned ? 'bg-slate-950 border-slate-800' : 'bg-slate-950 border-indigo-500/60'
                     }`}>
-                      <ArcaneIcon id={fairy.id} type="fairy" size="lg" />
+                      <ArcaneIcon id={fairy.id} type="fairy" size="xl" className="w-full h-full" />
                     </div>
 
                     {/* Fairy Name */}
-                    <h3 className={`font-header font-black text-xs sm:text-sm tracking-wide line-clamp-2 mb-1 ${
+                    <h3 className={`font-header font-black text-xs sm:text-base tracking-wide mb-1.5 ${
                       isAlreadyOwned ? 'text-slate-500' : 'text-slate-100'
                     }`}>
                       {fairy.name}
                     </h3>
 
                     {/* Rule Description / Ability */}
-                    <p className={`text-[10px] font-body leading-snug px-1 flex-1 mb-3 ${
-                      isAlreadyOwned ? 'text-slate-500' : 'text-slate-300'
+                    <p className={`text-[10px] sm:text-xs font-body leading-snug sm:leading-relaxed px-1 flex-1 mb-3 ${
+                      isAlreadyOwned ? 'text-slate-500' : 'text-slate-200'
                     }`}>
                       {formatPositionalDescription(fairy.description, deckTheme)}
                     </p>
@@ -674,10 +674,10 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                             <span>COMPRAR (${fairy.costCoins})</span>
                           </button>
                           {!canEquip && (
-                            <span className="text-[8px] text-rose-400 font-pixel block mt-1">Slots Cheios</span>
+                            <span className="text-[10px] text-rose-400 font-pixel block mt-1">Slots Cheios</span>
                           )}
                           {currentFairies.length >= maxFairies && isHiddenFairy && canAfford && (
-                            <span className="text-[8px] text-cyan-400 font-pixel font-bold block mt-1 animate-pulse">
+                            <span className="text-[10px] text-cyan-400 font-pixel font-bold block mt-1 animate-pulse">
                               ✦ Cria seu próprio Slot!
                             </span>
                           )}
@@ -725,7 +725,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     {/* Top: Contract Type Badge */}
                     <div className="w-full flex items-center justify-center mb-2">
                       <span
-                        className={`font-pixel text-[8px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
+                        className={`font-pixel text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
                           isSpectral
                             ? 'bg-purple-950 border-purple-400 text-purple-300'
                             : 'bg-slate-950 border-slate-700 text-slate-400'
@@ -747,12 +747,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     </div>
 
                     {/* Contract Name */}
-                    <h3 className="font-header font-black text-xs sm:text-sm text-slate-100 tracking-wide line-clamp-2 mb-1">
+                    <h3 className="font-header font-black text-xs sm:text-base text-slate-100 tracking-wide mb-1.5">
                       {contract.name}
                     </h3>
 
                     {/* Description */}
-                    <p className="text-[10px] text-slate-300 font-body leading-snug px-1 flex-1 mb-3">
+                    <p className="text-[10px] sm:text-xs text-slate-200 font-body leading-snug sm:leading-relaxed px-1 flex-1 mb-3">
                       {contract.description}
                     </p>
 

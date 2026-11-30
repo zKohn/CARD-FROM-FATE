@@ -26,16 +26,46 @@ export interface AvatarConfig {
     | 'undercut_fade'
     | 'messy_curls'
     | 'mohawk'
-    | 'classic_short';
+    | 'classic_short'
+    | 'side_swept'
+    | 'afro_cloud'
+    | 'dual_bun'
+    | 'short_beard'
+    | 'goatee_mage'
+    | 'imperial_mustache'
+    | 'viking_braids'
+    | 'handlebar_bald';
   hairColor: string;
   hairHighlight: string;
   // Expressão facial
-  expression?: 'heroic' | 'focused' | 'smiling' | 'fierce' | 'mysterious' | 'calm';
+  expression?:
+    | 'heroic'
+    | 'focused'
+    | 'smiling'
+    | 'fierce'
+    | 'mysterious'
+    | 'calm'
+    | 'glance_left'
+    | 'glance_right'
+    | 'wink_smirk'
+    | 'cheeky_tongue'
+    | 'surprised'
+    | 'kawaii_cute';
   // Olhos
   eyeColor: string;
   eyeSparkle?: boolean;
   // Traje / Manto
-  robeStyle: 'apprentice' | 'armored' | 'ethereal' | 'draconic' | 'shadow_cowl' | 'archmage';
+  robeStyle:
+    | 'apprentice'
+    | 'armored'
+    | 'ethereal'
+    | 'draconic'
+    | 'shadow_cowl'
+    | 'archmage'
+    | 'royal_cloak'
+    | 'celestial_wings'
+    | 'scholar_coat'
+    | 'nomad_vest';
   robeColor: string;
   robeTrimColor: string;
   // Acessórios
@@ -49,61 +79,41 @@ export interface AvatarConfig {
     | 'eyepatch'
     | 'crystal_crown'
     | 'mask'
+    | 'arcane_visor'
+    | 'round_glasses'
+    | 'halo'
+    | 'arcane_monocle'
     | 'none';
   accessoryColor?: string;
   // Aura elemental (partículas de pixel art flutuantes)
   elementAura: 'none' | 'fire' | 'water' | 'earth' | 'air' | 'light' | 'shadow' | 'void' | 'chaos';
 }
 
-// =========================================================================
-// 16 PRESETS COMPLETOS DE MAGOS EM PIXEL-ART
-// =========================================================================
+export const DEFAULT_MAGE_AVATAR: AvatarConfig = {
+  id: 'mage-fire-elf',
+  name: 'Mago de Fogo e Éter',
+  title: 'Elfo das Chamas Primordiais',
+  race: 'Elfo',
+  gender: 'masculino',
+  skinColor: '#fed7aa',
+  skinShadow: '#ea580c',
+  hairStyle: 'spiky',
+  hairColor: '#ef4444',
+  hairHighlight: '#fca5a5',
+  eyeColor: '#f59e0b',
+  eyeSparkle: true,
+  robeStyle: 'archmage',
+  robeColor: '#b91c1c',
+  robeTrimColor: '#fde047',
+  accessory: 'elf_ears',
+  accessoryColor: '#fed7aa',
+  elementAura: 'fire'
+};
 
-export const MAGE_AVATAR_PRESETS: AvatarConfig[] = [
-  {
-    id: 'mage-fire-elf',
-    name: 'Mago de Fogo e Éter',
-    title: 'Elfo das Chamas Primordiais',
-    race: 'Elfo',
-    gender: 'masculino',
-    skinColor: '#fed7aa',
-    skinShadow: '#ea580c',
-    hairStyle: 'spiky',
-    hairColor: '#ef4444',
-    hairHighlight: '#fca5a5',
-    eyeColor: '#f59e0b',
-    eyeSparkle: true,
-    robeStyle: 'archmage',
-    robeColor: '#b91c1c',
-    robeTrimColor: '#fde047',
-    accessory: 'elf_ears',
-    accessoryColor: '#fed7aa',
-    elementAura: 'fire'
-  },
-  {
-    id: 'mage-celestial-human',
-    name: 'Arquimaga da Luz Solar',
-    title: 'Alta Maga de Aethelgard',
-    race: 'Humano',
-    gender: 'feminino',
-    skinColor: '#fef08a',
-    skinShadow: '#ca8a04',
-    hairStyle: 'flowing_elf',
-    hairColor: '#eab308',
-    hairHighlight: '#fef9c3',
-    eyeColor: '#38bdf8',
-    eyeSparkle: true,
-    robeStyle: 'ethereal',
-    robeColor: '#f8fafc',
-    robeTrimColor: '#facc15',
-    accessory: 'circlet',
-    accessoryColor: '#fbbf24',
-    elementAura: 'light'
-  },
-  {
-    id: 'mage-void-seeker',
-    name: 'Conjurador do Vazio',
-    title: 'Mago do Abismo Sem Fim',
+export const ANCIENT_MAGE_AVATARS: Record<string, AvatarConfig> = {
+  'kohn-zencard': {
+    id: 'kohn-zencard',
+    name: 'Kohn Zencard',
     race: 'Humano',
     gender: 'masculino',
     skinColor: '#e2e8f0',
@@ -120,108 +130,28 @@ export const MAGE_AVATAR_PRESETS: AvatarConfig[] = [
     accessoryColor: '#0f172a',
     elementAura: 'void'
   },
-  {
-    id: 'mage-draconian-pyro',
-    name: 'Conjurador das Forjas',
-    title: 'Mestre das Chamas Vulcânicas',
+  'alice-voltia': {
+    id: 'alice-voltia',
+    name: 'Alice Voltia',
     race: 'Humano',
-    gender: 'masculino',
-    skinColor: '#fed7aa',
-    skinShadow: '#c2410c',
-    hairStyle: 'spiky',
-    hairColor: '#ea580c',
-    hairHighlight: '#fde047',
-    eyeColor: '#fbbf24',
-    eyeSparkle: true,
-    robeStyle: 'armored',
-    robeColor: '#451a03',
-    robeTrimColor: '#f97316',
-    accessory: 'none',
-    elementAura: 'fire'
-  },
-  {
-    id: 'mage-frost-witch',
-    name: 'Bruxa da Geada Eterna',
-    title: 'Soberana dos Picos Gelados',
-    race: 'Elfo',
     gender: 'feminino',
-    skinColor: '#f8fafc',
-    skinShadow: '#cbd5e1',
-    hairStyle: 'ponytail',
-    hairColor: '#e2e8f0',
-    hairHighlight: '#cbd5e1',
-    eyeColor: '#06b6d4',
-    eyeSparkle: true,
-    robeStyle: 'apprentice',
-    robeColor: '#1e3a8a',
-    robeTrimColor: '#93c5fd',
-    accessory: 'crystal_crown',
-    accessoryColor: '#38bdf8',
-    elementAura: 'water'
-  },
-  {
-    id: 'mage-shadow-assassin',
-    name: 'Feiticeiro das Sombras',
-    title: 'Inquisidor da Meia-Noite',
-    race: 'Elfo',
-    gender: 'masculino',
-    skinColor: '#475569',
-    skinShadow: '#1e293b',
-    hairStyle: 'short_neat',
-    hairColor: '#0f172a',
-    hairHighlight: '#64748b',
-    eyeColor: '#10b981',
-    eyeSparkle: true,
-    robeStyle: 'shadow_cowl',
-    robeColor: '#09090b',
-    robeTrimColor: '#a855f7',
-    accessory: 'elf_ears',
-    accessoryColor: '#475569',
-    elementAura: 'shadow'
-  },
-  {
-    id: 'mage-nature-druid',
-    name: 'Druida das Raízes Antigas',
-    title: 'Protetor da Flora Sagrada',
-    race: 'Elfo',
-    gender: 'masculino',
-    skinColor: '#d97706',
-    skinShadow: '#92400e',
-    hairStyle: 'wild_mane',
-    hairColor: '#78350f',
-    hairHighlight: '#a16207',
-    eyeColor: '#22c55e',
-    eyeSparkle: true,
-    robeStyle: 'apprentice',
-    robeColor: '#14532d',
-    robeTrimColor: '#86efac',
-    accessory: 'circlet',
-    accessoryColor: '#15803d',
-    elementAura: 'earth'
-  },
-  {
-    id: 'mage-storm-caller',
-    name: 'Mago das Tempestades',
-    title: 'Canalizador dos Trovões',
-    race: 'Humano',
-    gender: 'masculino',
-    skinColor: '#fed7aa',
-    skinShadow: '#f59e0b',
-    hairStyle: 'spiky',
-    hairColor: '#f1f5f9',
-    hairHighlight: '#38bdf8',
+    skinColor: '#fef08a',
+    skinShadow: '#ca8a04',
+    hairStyle: 'flowing_elf',
+    hairColor: '#eab308',
+    hairHighlight: '#fef9c3',
     eyeColor: '#38bdf8',
     eyeSparkle: true,
-    robeStyle: 'armored',
-    robeColor: '#0f766e',
-    robeTrimColor: '#67e8f9',
-    accessory: 'none',
-    elementAura: 'air'
+    robeStyle: 'ethereal',
+    robeColor: '#f8fafc',
+    robeTrimColor: '#facc15',
+    accessory: 'circlet',
+    accessoryColor: '#fbbf24',
+    elementAura: 'light'
   },
-  {
-    id: 'mage-classic-grandpa',
-    name: 'Ancião dos Sete Segredos',
-    title: 'Mestre da Magia Primordial',
+  'will-sensen': {
+    id: 'will-sensen',
+    name: 'Will Sensen',
     race: 'Humano',
     gender: 'masculino',
     skinColor: '#fde68a',
@@ -238,50 +168,9 @@ export const MAGE_AVATAR_PRESETS: AvatarConfig[] = [
     accessoryColor: '#1e3a8a',
     elementAura: 'light'
   },
-  {
-    id: 'mage-alchemist-goggles',
-    name: 'Artífice de Transmutação',
-    title: 'Mestre dos Metais Arcanos',
-    race: 'Humano',
-    gender: 'masculino',
-    skinColor: '#fed7aa',
-    skinShadow: '#ea580c',
-    hairStyle: 'short_neat',
-    hairColor: '#c2410c',
-    hairHighlight: '#fb923c',
-    eyeColor: '#f59e0b',
-    eyeSparkle: true,
-    robeStyle: 'armored',
-    robeColor: '#713f12',
-    robeTrimColor: '#facc15',
-    accessory: 'goggles',
-    accessoryColor: '#d97706',
-    elementAura: 'earth'
-  },
-  {
-    id: 'mage-abyssal-siren',
-    name: 'Sábia das Profundezas',
-    title: 'Comandante das Marés Mágicas',
-    race: 'Elfo',
-    gender: 'feminino',
-    skinColor: '#0284c7',
-    skinShadow: '#0369a1',
-    hairStyle: 'flowing_elf',
-    hairColor: '#0d9488',
-    hairHighlight: '#5eead4',
-    eyeColor: '#e0f2fe',
-    eyeSparkle: true,
-    robeStyle: 'ethereal',
-    robeColor: '#0e7490',
-    robeTrimColor: '#67e8f9',
-    accessory: 'circlet',
-    accessoryColor: '#38bdf8',
-    elementAura: 'water'
-  },
-  {
-    id: 'mage-chaos-joker',
-    name: 'Bufão do Caos Primordial',
-    title: 'Arauto do Destino Imprevisível',
+  'john-quartz': {
+    id: 'john-quartz',
+    name: 'Joker (John Quartz)',
     race: 'Humano',
     gender: 'neutro',
     skinColor: '#fef2f2',
@@ -297,87 +186,8 @@ export const MAGE_AVATAR_PRESETS: AvatarConfig[] = [
     accessory: 'mask',
     accessoryColor: '#be123c',
     elementAura: 'chaos'
-  },
-  {
-    id: 'mage-runic-monk',
-    name: 'Monge Rúnico da Terra',
-    title: 'Guardião dos Templos de Pedra',
-    race: 'Humano',
-    gender: 'masculino',
-    skinColor: '#78350f',
-    skinShadow: '#451a03',
-    hairStyle: 'bald_runes',
-    hairColor: '#451a03',
-    hairHighlight: '#fbbf24',
-    eyeColor: '#fbbf24',
-    eyeSparkle: true,
-    robeStyle: 'apprentice',
-    robeColor: '#c2410c',
-    robeTrimColor: '#fef08a',
-    accessory: 'none',
-    elementAura: 'earth'
-  },
-  {
-    id: 'mage-spectral-specter',
-    name: 'Guardião Espectral da Alma',
-    title: 'Elfo do Véu Espiritual',
-    race: 'Elfo',
-    gender: 'neutro',
-    skinColor: '#e0f2fe',
-    skinShadow: '#0284c7',
-    hairStyle: 'flowing_elf',
-    hairColor: '#7dd3fc',
-    hairHighlight: '#bae6fd',
-    eyeColor: '#38bdf8',
-    eyeSparkle: true,
-    robeStyle: 'ethereal',
-    robeColor: '#0369a1',
-    robeTrimColor: '#bae6fd',
-    accessory: 'elf_ears',
-    accessoryColor: '#e0f2fe',
-    elementAura: 'air'
-  },
-  {
-    id: 'mage-draconian-emperor',
-    name: 'Patriarca da Forja Real',
-    title: 'Soberano das Chamas Arcanas',
-    race: 'Humano',
-    gender: 'masculino',
-    skinColor: '#d97706',
-    skinShadow: '#78350f',
-    hairStyle: 'wizard_beard',
-    hairColor: '#451a03',
-    hairHighlight: '#b45309',
-    eyeColor: '#ef4444',
-    eyeSparkle: true,
-    robeStyle: 'archmage',
-    robeColor: '#78350f',
-    robeTrimColor: '#f59e0b',
-    accessory: 'pointed_hat',
-    accessoryColor: '#451a03',
-    elementAura: 'fire'
-  },
-  {
-    id: 'mage-wind-wanderer',
-    name: 'Espadachim dos Ventos',
-    title: 'Viajante das Brisas Sagradas',
-    race: 'Elfo',
-    gender: 'masculino',
-    skinColor: '#fde68a',
-    skinShadow: '#f59e0b',
-    hairStyle: 'braids',
-    hairColor: '#047857',
-    hairHighlight: '#6ee7b7',
-    eyeColor: '#10b981',
-    eyeSparkle: true,
-    robeStyle: 'apprentice',
-    robeColor: '#065f46',
-    robeTrimColor: '#a7f3d0',
-    accessory: 'elf_ears',
-    accessoryColor: '#fde68a',
-    elementAura: 'air'
   }
-];
+};
 
 // =========================================================================
 // MONSTER PRESETS (Para chefes e oponentes canônicos em pixel-art)
@@ -495,7 +305,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 7. Silas, o Patrulheiro Traidor
   'm-boss-silas-espinhos': {
     id: 'm-boss-silas-espinhos',
-    name: 'Silas, o Patrulheiro Traidor',
+    name: 'Silas, o Traidor',
     race: 'Humano',
     skinColor: '#e0a96d',
     skinShadow: '#b07d46',
@@ -513,7 +323,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 8. Bóris Punho de Ferro
   'm-boss-boris-ladroes': {
     id: 'm-boss-boris-ladroes',
-    name: 'Bóris Punho de Ferro',
+    name: 'Bóris, Punho de Ferro',
     race: 'Humano',
     skinColor: '#c2410c',
     skinShadow: '#7c2d12',
@@ -531,7 +341,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 9. Náiade das Águas Amargas
   'm-boss-naiade-corrompida': {
     id: 'm-boss-naiade-corrompida',
-    name: 'Náiade das Águas Amargas',
+    name: 'Náiade',
     race: 'Espiritual',
     skinColor: '#06b6d4',
     skinShadow: '#0e7490',
@@ -549,7 +359,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 10. Gor’thak, o Patriarca Tectônico
   'm-boss-gorthak-patriarca': {
     id: 'm-boss-gorthak-patriarca',
-    name: 'Gor’thak, o Patriarca Tectônico',
+    name: 'Gor’thak, o Patriarca',
     race: 'Monstro',
     skinColor: '#78716c',
     skinShadow: '#44403c',
@@ -567,7 +377,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 11. Comandante Thalassor da Costa
   'm-boss-thalassor-comandante': {
     id: 'm-boss-thalassor-comandante',
-    name: 'Comandante Thalassor da Costa',
+    name: 'Thalassor, o Comandante',
     race: 'Monstro',
     skinColor: '#0284c7',
     skinShadow: '#0369a1',
@@ -585,7 +395,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 12. Alta Sacerdotisa Elenari dos Murmúrios
   'm-boss-elenari-sacerdotisa': {
     id: 'm-boss-elenari-sacerdotisa',
-    name: 'Alta Sacerdotisa Elenari dos Murmúrios',
+    name: 'Elenari, Alta Sacerdotisa',
     race: 'Elfo',
     skinColor: '#fef3c7',
     skinShadow: '#fde68a',
@@ -603,7 +413,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 13. O Arauto do Purgatório Espiritual
   'm-boss-arauto-purgatorio': {
     id: 'm-boss-arauto-purgatorio',
-    name: 'O Arauto do Purgatório Espiritual',
+    name: 'Arauto do Purgatório',
     race: 'Espiritual',
     skinColor: '#312e81',
     skinShadow: '#1e1b4b',
@@ -621,7 +431,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 14. Kairo Sensen, o Grão-Mestre das Mutações
   'm-boss-kairo-sensen-master': {
     id: 'm-boss-kairo-sensen-master',
-    name: 'Kairo Sensen, o Grão-Mestre das Mutações',
+    name: 'Kairo Sensen',
     race: 'Humano',
     skinColor: '#e2e8f0',
     skinShadow: '#94a3b8',
@@ -639,7 +449,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   // 15. O Devorador de Dimensões
   'm-boss-devorador-dimensoes': {
     id: 'm-boss-devorador-dimensoes',
-    name: 'O Devorador de Dimensões',
+    name: 'Devorador de Dimensões',
     race: 'Monstro',
     skinColor: '#020617',
     skinShadow: '#000000',
@@ -654,23 +464,199 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     accessoryColor: '#881337',
     elementAura: 'void'
   },
-  // 16. Serafim Supremo, o Olho do Julgamento Eterno
+  // 16. Serafim, o Supremo
   'm-boss-serafim-supremo': {
     id: 'm-boss-serafim-supremo',
-    name: 'Serafim Supremo, o Olho do Julgamento Eterno',
+    name: 'Serafim, o Supremo',
     race: 'Espiritual',
     skinColor: '#fffbeb',
     skinShadow: '#fef3c7',
     hairStyle: 'flowing_elf',
-    hairColor: '#fbbf24',
-    hairHighlight: '#fef08a',
+    hairColor: '#fef08a',
+    hairHighlight: '#ffffff',
     eyeColor: '#38bdf8',
-    robeStyle: 'archmage',
-    robeColor: '#e2e8f0',
-    robeTrimColor: '#f59e0b',
-    accessory: 'crystal_crown',
-    accessoryColor: '#f59e0b',
+    robeStyle: 'celestial_wings',
+    robeColor: '#ffffff',
+    robeTrimColor: '#fbbf24',
+    accessory: 'halo',
+    accessoryColor: '#fbbf24',
     elementAura: 'light'
+  },
+  // 17. Kerubim, o Ministro (Divindade)
+  'm-kerubim-ministro': {
+    id: 'm-kerubim-ministro',
+    name: 'Kerubim, o Ministro',
+    race: 'Espiritual',
+    skinColor: '#fffbeb',
+    skinShadow: '#fef3c7',
+    hairStyle: 'classic_short',
+    hairColor: '#f8fafc',
+    hairHighlight: '#ffffff',
+    eyeColor: '#f59e0b',
+    robeStyle: 'royal_cloak',
+    robeColor: '#f1f5f9',
+    robeTrimColor: '#38bdf8',
+    accessory: 'circlet',
+    accessoryColor: '#fbbf24',
+    elementAura: 'light'
+  },
+  // 18. Arthur, o Juiz (Divindade)
+  'm-arthur-juiz': {
+    id: 'm-arthur-juiz',
+    name: 'Arthur, o Juiz',
+    race: 'Espiritual',
+    skinColor: '#fffbeb',
+    skinShadow: '#fef3c7',
+    hairStyle: 'wizard_beard',
+    hairColor: '#f8fafc',
+    hairHighlight: '#ffffff',
+    eyeColor: '#60a5fa',
+    robeStyle: 'celestial_wings',
+    robeColor: '#fefce8',
+    robeTrimColor: '#f59e0b',
+    accessory: 'halo',
+    accessoryColor: '#fde047',
+    elementAura: 'light'
+  },
+  // 19. Albatraz Sensen (Laboratório de Kairo A4)
+  'm-albatraz-sensen': {
+    id: 'm-albatraz-sensen',
+    name: 'Albatraz Sensen',
+    race: 'Humano',
+    skinColor: '#f1c27d',
+    skinShadow: '#c68642',
+    hairStyle: 'spiky',
+    hairColor: '#7f1d1d',
+    hairHighlight: '#ef4444',
+    eyeColor: '#a855f7',
+    robeStyle: 'armored',
+    robeColor: '#1e1b4b',
+    robeTrimColor: '#ef4444',
+    accessory: 'goggles',
+    accessoryColor: '#f59e0b',
+    elementAura: 'chaos'
+  },
+  // 26. Bia Noir (A Imperatriz da Noite Eterna / Caçadora)
+  'm-bia-noir-cacadora': {
+    id: 'm-bia-noir-cacadora',
+    name: 'Bia Noir',
+    race: 'Humano',
+    gender: 'feminino',
+    skinColor: '#b45309',
+    skinShadow: '#78350f',
+    hairStyle: 'flowing_elf',
+    hairColor: '#dc2626',
+    hairHighlight: '#f87171',
+    expression: 'fierce',
+    eyeColor: '#a855f7',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#09090b',
+    robeTrimColor: '#a855f7',
+    accessory: 'none',
+    elementAura: 'shadow'
+  },
+  // 20-25. Organização das Sombras & Ro (todos encapuzados, cores/formas distintas, mesma expressão de vilão)
+  'm-sombra-rive': {
+    id: 'm-sombra-rive',
+    name: 'Rive, Sombra 5',
+    race: 'Humano',
+    skinColor: '#cbd5e1',
+    skinShadow: '#64748b',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#312e81',
+    hairHighlight: '#818cf8',
+    eyeColor: '#c084fc',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#1e1b4b',
+    robeTrimColor: '#818cf8',
+    accessory: 'hood',
+    accessoryColor: '#1e1b4b',
+    elementAura: 'shadow'
+  },
+  'm-sombra-rifour': {
+    id: 'm-sombra-rifour',
+    name: 'Rifour, Sombra 4',
+    race: 'Elfo',
+    skinColor: '#94a3b8',
+    skinShadow: '#475569',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#7f1d1d',
+    hairHighlight: '#f87171',
+    eyeColor: '#ef4444',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#270909',
+    robeTrimColor: '#dc2626',
+    accessory: 'hood',
+    accessoryColor: '#450a0a',
+    elementAura: 'fire'
+  },
+  'm-sombra-rothree': {
+    id: 'm-sombra-rothree',
+    name: 'Rothree, Sombra 3',
+    race: 'Humano',
+    skinColor: '#64748b',
+    skinShadow: '#334155',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#064e3b',
+    hairHighlight: '#34d399',
+    eyeColor: '#10b981',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#052e16',
+    robeTrimColor: '#10b981',
+    accessory: 'hood',
+    accessoryColor: '#064e3b',
+    elementAura: 'earth'
+  },
+  'm-sombra-rutwo': {
+    id: 'm-sombra-rutwo',
+    name: 'Rutwo, Sombra 2',
+    race: 'Elfo',
+    skinColor: '#475569',
+    skinShadow: '#1e293b',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#0c4a6e',
+    hairHighlight: '#38bdf8',
+    eyeColor: '#38bdf8',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#082f49',
+    robeTrimColor: '#0284c7',
+    accessory: 'hood',
+    accessoryColor: '#0c4a6e',
+    elementAura: 'water'
+  },
+  'm-sombra-ryone': {
+    id: 'm-sombra-ryone',
+    name: 'Ryone, Sombra 1',
+    race: 'Humano',
+    skinColor: '#d1d5db',
+    skinShadow: '#4b5563',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#78350f',
+    hairHighlight: '#fbbf24',
+    eyeColor: '#f59e0b',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#18181b',
+    robeTrimColor: '#f59e0b',
+    accessory: 'hood',
+    accessoryColor: '#27272a',
+    elementAura: 'shadow'
+  },
+  'm-boss-ro-splus': {
+    id: 'm-boss-ro-splus',
+    name: 'Ro, o Olho do Apocalipse',
+    race: 'Monstro',
+    skinColor: '#3b0764',
+    skinShadow: '#1e0536',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#09090b',
+    hairHighlight: '#e879f9',
+    eyeColor: '#f43f5e',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#09090b',
+    robeTrimColor: '#d946ef',
+    accessory: 'hood',
+    accessoryColor: '#1e0536',
+    elementAura: 'void'
   }
 };
 
@@ -683,6 +669,25 @@ export function getMonsterAvatarConfig(id: string, name: string): AvatarConfig {
   }
   // Fallbacks inteligentes por nome/espécie
   const lower = name.toLowerCase();
+  if (lower.includes('anjo') || lower.includes('besta guardiã') || lower.includes('serafim') || lower.includes('kerubim') || lower.includes('arthur')) {
+    return {
+      id,
+      name,
+      race: 'Espiritual',
+      skinColor: '#fffbeb',
+      skinShadow: '#fef3c7',
+      hairStyle: 'flowing_elf',
+      hairColor: '#fef9c3',
+      hairHighlight: '#ffffff',
+      eyeColor: '#38bdf8',
+      robeStyle: 'celestial_wings',
+      robeColor: '#ffffff',
+      robeTrimColor: '#fbbf24',
+      accessory: 'halo',
+      accessoryColor: '#fbbf24',
+      elementAura: 'light'
+    };
+  }
   if (lower.includes('grak') || lower.includes('goblin')) {
     return {
       id,

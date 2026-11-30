@@ -321,7 +321,7 @@ export function evaluatePokerHand(
   cardsString: string;
   scoringCards: Card[];
   isJokerTransformation?: boolean;
-  targetTransformationForm?: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'WILD JOKER';
+  targetTransformationForm?: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER';
 } | null {
   if (cards.length === 0 || cards.length > 5) return null;
 
@@ -331,11 +331,11 @@ export function evaluatePokerHand(
 
   if (cards.length === 5 && jokerCards.length === 4 && regularCards.length === 1) {
     const elementalCard = regularCards[0];
-    let form: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'WILD JOKER' | null = null;
+    let form: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER' | null = null;
     if (elementalCard.suit === 'S') form = 'SHADOW JOKER';
     if (elementalCard.suit === 'L') form = 'LIGHT JOKER';
     if (elementalCard.suit === 'V') form = 'VOID JOKER';
-    if (elementalCard.suit === 'C') form = 'WILD JOKER';
+    if (elementalCard.suit === 'C') form = 'CHAOTIC JOKER';
 
     if (form) {
       return {
@@ -662,7 +662,7 @@ export function findSpellForCards(
   isAllowed: boolean;
   notAllowedReason?: string;
   isJokerTransformation?: boolean;
-  targetTransformationForm?: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'WILD JOKER';
+  targetTransformationForm?: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER';
 } {
   if (cards.length === 0 || cards.length > 5) {
     return {
@@ -705,8 +705,6 @@ export function findSpellForCards(
         damage: 100,
         lifeImprove: 100,
         damageImprove: 10,
-        speed: 50,
-        confusion: 50,
         shield: 50,
         burst: 5
       },

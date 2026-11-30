@@ -134,11 +134,12 @@ Cards/
 
 * **`avatars.ts`**: 16 presets de magos, paletas e gerador procedural `getMonsterAvatarConfig()`.
 * **`combos.ts`**: 80 feitiços canônicos (8 naipes × 10 mãos de poker).
-* **`dungeons.ts` & `newDungeons.ts`**: Catálogo completo das masmorras (`DUNGEONS`), `POWER_LEVEL_STATS`, geração de intenções e escalonamento por 3 fases (`getMonsterForFloorAndStage`).
-* **`fairies.ts`**: Catálogo canônico com 69 Fadas (`FAIRIES_CATALOG`).
+* **`dungeons.ts`**: Catálogo unificado das masmorras (`DUNGEONS`), andares e chefes.
+* **`fairies.ts`**: Catálogo canônico com 70 Fadas (`FAIRIES_CATALOG`).
 * **`equipment.ts`**: 25 Grimórios (`GRIMOIRES`), catálogo de Contratos (`CONTRACTS`), geradores de loja e tabela `DUNGEON_LOOT_RULES`.
-* **`mageRanks.ts`**: 6 patentes (`APRENDIZ` a `SUPERIOR`), requisitos de XP e raridades permitidas.
-* **`shop.ts`**: Catálogo legado de relíquias (`RELIC_ITEMS`) mantido para referência de tipagem.
+* **`mageRanks.ts`**: 6 patentes (`APRENDIZ` a `SUPERIOR`), requisitos de XP, vida base e raridades permitidas.
+* **`storyCharacters.ts`**: Catálogo de Lendas Históricas e Bosses Únicos exibidos no Guia (`STORY_CHARACTERS`).
+* **`worldRaces.ts`**: Definições canônicas dos 3 Mundos (`WORLD_DIMENSIONS`) e das 18 Raças do multiverso (`WORLD_RACES`).
 
 ---
 

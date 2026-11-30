@@ -6,9 +6,11 @@ import {
   GrimoireItem,
   MageRank,
   ActiveDungeonState,
+  AdventureRunState,
   DungeonDefinition
 } from './types';
-import { DUNGEONS, getDungeonById, generateDungeonIntent, getMonsterForFloorAndStage } from './data/dungeons';
+import { DUNGEONS } from './data/dungeons';
+import { getDungeonById, generateDungeonIntent, getMonsterForFloorAndStage } from './utils/dungeonEngine';
 import { GRIMOIRES } from './data/equipment';
 import { FAIRIES_CATALOG } from './data/fairies';
 import { AvatarConfig } from './data/avatars';
@@ -59,6 +61,7 @@ import { CardView } from './components/CardView';
 import { HandView } from './components/HandView';
 import { DeckPile } from './components/DeckPile';
 import { GrimoireModal } from './components/GrimoireModal';
+import { GameGuideModal } from './components/GameGuideModal';
 import { BattleEndModal } from './components/BattleEndModal';
 import { DungeonModal } from './components/DungeonModal';
 import { AdventureShopModal } from './components/AdventureShopModal';
@@ -109,6 +112,7 @@ export const App: React.FC = () => {
   );
   const [clearedDungeonIds, setClearedDungeonIds] = useState<string[]>(() => loadClearedDungeonIds());
   const [isGrimoireOpen, setIsGrimoireOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isDeckModalOpen, setIsDeckModalOpen] = useState(false);
 
   // Post-Battle Progression & Drop State
@@ -498,7 +502,8 @@ export const App: React.FC = () => {
     const rankStats = getRankStats(currentPlayer.mageRank);
     const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
 
-    const floorMonster = getMonsterForFloorAndStage(floor, stageNumber);
+    const runSeed = `${dungeonId}:${currentPlayer.clearedDungeonIds?.length || 0}`;
+    const floorMonster = getMonsterForFloorAndStage(floor, stageNumber, dungeon.theme, runSeed);
     const rolledModifier = rollBossModifier(floorMonster.floorRole, activeTheme, floorNumber);
 
     setActiveDungeon({
@@ -520,19 +525,53 @@ export const App: React.FC = () => {
       currentIntent: generateDungeonIntent(floorMonster, 1)
     });
 
-    const startMaxHp = 200 + rankStats.bonusMaxHp;
+    const grimoire = currentPlayer.equippedGrimoire;
+    const isLegendaryOrUniqueGrimoire = grimoire?.rarity === 'legendary' || grimoire?.rarity === 'unique';
+    const startMaxHpBase = 200 + rankStats.bonusMaxHp;
+    let startMaxHp = startMaxHpBase;
+
     const { updatedFairies: rolledRoundFairies, logs: mimicRoundLogs } = isNewAdventure
       ? { updatedFairies: [], logs: [] as string[] }
       : rollMimicFairies(prevAdv.fairies || [], FAIRIES_CATALOG);
 
     const nextAdventureState = isNewAdventure
-      ? {
-          ...createEmptyAdventureState(),
-          isActive: true,
-          dungeonId,
-          floorNumber: 1,
-          currentStage: 1 as const
-        }
+      ? (() => {
+          const baseAdv: AdventureRunState = {
+            ...createEmptyAdventureState(),
+            isActive: true,
+            dungeonId,
+            floorNumber: 1,
+            currentStage: 1 as const
+          };
+          if (isLegendaryOrUniqueGrimoire && grimoire) {
+            if (grimoire.deckTheme === 'elfico') {
+              baseAdv.contractsSigned.push('contract-natureza');
+              baseAdv.extraHandsBonus = 3;
+              baseAdv.bonusDiscards = 2;
+              baseAdv.initialShieldBonus = 600;
+            } else if (grimoire.deckTheme === 'sombrio') {
+              baseAdv.contractsSigned.push('contract-sombra');
+              baseAdv.allPurchasedFairiesHidden = true;
+              baseAdv.extraHandsBonus = 1;
+            } else if (grimoire.deckTheme === 'iluminado') {
+              baseAdv.contractsSigned.push('contract-salvacao');
+              startMaxHp += 300;
+              baseAdv.extraHandsBonus = 3;
+            } else if (grimoire.deckTheme === 'vazio') {
+              baseAdv.contractsSigned.push('contract-vazio');
+              baseAdv.initialShieldBonus = 100;
+              baseAdv.bonusDiscards = 3;
+            } else if (grimoire.deckTheme === 'caotico') {
+              baseAdv.contractsSigned.push('contract-caotico');
+              const chaosFairy = FAIRIES_CATALOG.find((f) => f.id === 'fairy-70-caos-final');
+              if (chaosFairy) {
+                baseAdv.fairies = [{ ...chaosFairy, specialEffect: 'hidden' }];
+                baseAdv.maxFairies = 6;
+              }
+            }
+          }
+          return baseAdv;
+        })()
       : {
           ...prevAdv,
           fairies: rolledRoundFairies,
@@ -541,21 +580,22 @@ export const App: React.FC = () => {
           handsPlayedInCurrentCombat: []
         };
 
-    const activeFairies = isNewAdventure ? [] : rolledRoundFairies;
+    const activeFairies = isNewAdventure ? nextAdventureState.fairies : rolledRoundFairies;
     const startDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdventureState.bonusDiscards || 0);
-    const currentMaxHp = isNewAdventure ? startMaxHp : (currentPlayer.maxHp || startMaxHp);
+    const baseMaxHp = isNewAdventure ? startMaxHp : (currentPlayer.maxHp || startMaxHp);
     const hasOverhealFairy = activeFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, activeFairies).effect?.allowOverheal
     );
     const currentHp =
       isNewAdventure || currentPlayer.hp <= 0
-        ? currentMaxHp
-        : Math.max(1, hasOverhealFairy ? currentPlayer.hp : Math.min(currentPlayer.hp, currentMaxHp));
+        ? baseMaxHp
+        : Math.max(1, hasOverhealFairy ? currentPlayer.hp : Math.min(currentPlayer.hp, baseMaxHp));
+    const currentMaxHp = hasOverhealFairy ? Math.max(baseMaxHp, currentHp) : baseMaxHp;
     const currentShield =
       isNewAdventure || currentPlayer.hp <= 0
         ? (nextAdventureState.initialShieldBonus || 0)
-        : currentPlayer.shield;
-    const totalMaxSpells = gStats.maxSpells + (nextAdventureState.extraHandsBonus || 0);
+        : (currentPlayer.shield || 0) + (nextAdventureState.initialShieldBonus || 0);
+    const totalMaxSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdventureState.extraHandsBonus || 0);
 
     playerHpRef.current = currentHp;
     playerSpellsLeftRef.current = totalMaxSpells;
@@ -890,13 +930,13 @@ export const App: React.FC = () => {
             setCurrentScreen('character');
           }}
           onOpenGrimoire={() => setIsGrimoireOpen(true)}
+          onOpenGuide={() => setIsGuideOpen(true)}
           onContinueDungeon={() => {
             if (activeDungeon) setCurrentScreen('battle');
             else setIsDungeonModalOpen(true);
           }}
           activeDungeon={activeDungeon}
           playerRank={player.mageRank}
-          manaGems={player.manaGems}
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled(!soundEnabled)}
           crtEnabled={crtEnabled}
@@ -910,6 +950,7 @@ export const App: React.FC = () => {
           onEquipGrimoire={handleEquipGrimoire}
           onBack={() => setCurrentScreen(previousScreen)}
           onUpdateCharacter={handleUpdateCharacter}
+          onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}
           onResetProgress={handleResetProgress}
         />
       )}
@@ -1365,6 +1406,11 @@ export const App: React.FC = () => {
         onClose={handleCloseChestModal}
         onEquipItem={handleEquipGrimoire}
         onClaimItem={handleClaimGrimoire}
+      />
+
+      <GameGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
       />
     </div>
   );

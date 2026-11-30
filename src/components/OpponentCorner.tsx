@@ -107,7 +107,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
               </h3>
               <span
                 className={`font-pixel px-1.5 py-0.5 rounded-none border flex items-center gap-0.5 font-bold shrink-0 ${
-                  compact ? 'text-[7px]' : 'text-[8px] sm:text-[9px] px-2 gap-1'
+                  compact ? 'text-[10px]' : 'text-[10px] sm:text-[9px] px-2 gap-1'
                 } ${role.classes}`}
               >
                 {role.icon}
@@ -116,10 +116,10 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             </div>
 
             {/* Subtitle: Type & Rank & Floor/Stage */}
-            <div className={`font-pixel text-slate-400 flex items-center justify-between ${compact ? 'text-[8px] mt-0.5' : 'text-[10px] mt-1'}`}>
+            <div className={`font-pixel text-slate-400 flex items-center justify-between ${compact ? 'text-[10px] mt-0.5' : 'text-[10px] mt-1'}`}>
               <span>RANK {enemy.powerLevel || 'F'}</span>
               {currentFloor && currentStage && (
-                <span className={`${compact ? 'text-[8px]' : 'text-[9px]'} text-amber-300 font-pixel font-bold`}>A{currentFloor} • F{currentStage}/3</span>
+                <span className={`${compact ? 'text-[10px]' : 'text-[9px]'} text-amber-300 font-pixel font-bold`}>A{currentFloor} • F{currentStage}/3</span>
               )}
             </div>
           </div>
@@ -146,13 +146,13 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         {/* Active Boss/Elite Rule Modifier */}
         {enemy.modifier && (
           <div
-            className={`${compact ? 'mt-1 p-1 text-[0.8rem]' : 'mt-2 p-1.5 text-[9px]'} bg-purple-950/70 border border-purple-400/70 font-body text-purple-100 leading-tight`}
+            className={`${compact ? 'mt-0.5 p-0.5 text-[0.7rem]' : 'mt-2 p-1.5 text-[9px]'} bg-purple-950/70 border border-purple-400/70 font-body text-purple-100 leading-tight`}
             title={enemy.modifier.description}
           >
-            <div className={`font-pixel text-purple-300 font-bold ${compact ? 'text-[0.75rem] mb-0' : 'text-[8px] mb-0.5'}`}>
+            <div className={`font-pixel text-purple-300 font-bold ${compact ? 'text-[0.65rem] mb-0' : 'text-[10px] mb-0.5'}`}>
               {enemy.modifier.icon} REGRA: {enemy.modifier.name.toUpperCase()}
             </div>
-            <div className={`${compact ? 'text-[0.85rem] leading-snug' : 'text-[10px]'} text-slate-200`}>{enemy.modifier.description}</div>
+            <div className={`${compact ? 'text-[0.75rem] leading-tight' : 'text-[10px]'} text-slate-200`}>{enemy.modifier.description}</div>
           </div>
         )}
 

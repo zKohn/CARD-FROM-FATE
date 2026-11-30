@@ -82,13 +82,13 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
           badgeText: 'VAZIO',
           badgeBg: 'bg-indigo-950 text-cyan-300 border-indigo-800'
         };
-      case 'WILD JOKER':
+      case 'CHAOTIC JOKER':
         return {
-          name: 'Coringa do Caos',
+          name: 'Chaotic Joker',
           border: 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.8)] animate-pulse',
           bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
           aura: 'ring-2 ring-rose-500',
-          badgeText: 'CAOS SELVAGEM',
+          badgeText: 'CAOS',
           badgeBg: 'bg-rose-950 text-rose-300 border-rose-800'
         };
       case 'BASIC':
@@ -152,7 +152,7 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
 
         {/* Form Mini Badge at Bottom */}
         <div className={`w-full ${current.badgeBg} py-0.5 text-center rounded border-t shrink-0 shadow-sm`}>
-          <span className="text-[8px] font-pixel font-bold block truncate px-1">
+          <span className="text-[10px] font-pixel font-bold block truncate px-1">
             {current.badgeText}
           </span>
         </div>

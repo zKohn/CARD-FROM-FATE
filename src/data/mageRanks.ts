@@ -38,7 +38,7 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     id: 'kairo-sensen',
     name: 'Kairo Sensen',
     title: 'O Conjurador Corrompido',
-    element: 'Luz & Ilusão Mental',
+    element: 'Luz & Caos',
     family: 'Família Sensen',
     era: 'Há 340 anos',
     story:
@@ -46,11 +46,11 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     icon: '👁️'
   },
   {
-    id: 'bia-saphira',
-    name: 'Bia Saphira',
+    id: 'bia-noir',
+    name: 'Bia Noir',
     title: 'A Imperatriz da Noite Eterna',
     element: 'Trevas & Sombras',
-    family: 'Clã Saphira',
+    family: 'Clã Noir',
     era: 'Há 310 anos',
     story:
       'Conjuradora de poder destrutivo inigualável, senhora de toda manifestação de energia sombria. Lutou ombro a ombro com Kohn Zencard nas batalhas mais sanguinolentas contra os generais élficos corrompidos e feras abissais, catalogando os feitiços proibidos das sombras.',
@@ -75,7 +75,7 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     family: 'Linhagem Quartz',
     era: 'Há 200 anos',
     story:
-      'O mago que refinou o próprio grimório até que sua alma transcendesse a carne, repartindo sua consciência em 4 avatares perfeitos (Shadow, Light, Void, Wild) para exterminar os Reis-Feras da Antiguidade. Hoje, apenas Grandes Mestres conseguem canalizar a essência de John Quartz para se transformarem em um Joker.',
+      'O mago que refinou o próprio grimório até que sua alma transcendesse o corpo, repartindo sua consciência em 4 avatares perfeitos (Shadow, Light, Void, Chaotic) para exterminar os Reis-Feras da Antiguidade. Hoje, apenas Grandes Mestres conseguem canalizar a essência de John Quartz para se transformarem em um Joker.',
     icon: '🃏'
   }
 ];
@@ -118,7 +118,7 @@ export const MAGE_RANKS: Record<MageRank, MageRankInfo> = {
     xpNeeded: 2200,
     allowedRarities: ['common', 'rare'],
     description: 'Dominou o fluxo de mana estável. Pode empunhar itens Raros forjados em ouro, platina, prata e cristal.',
-    rankBonus: '+30 Vida Máxima',
+    rankBonus: '+100 Vida Máxima',
     icon: '🔷'
   },
   ESPECIALISTA: {
@@ -131,46 +131,46 @@ export const MAGE_RANKS: Record<MageRank, MageRankInfo> = {
     xpNeeded: 5500,
     allowedRarities: ['common', 'rare', 'epic'],
     description: 'Mente blindada contra a corrupção mágica. Capaz de controlar grimórios Épicos e invocar até Straight Flush.',
-    rankBonus: '+60 Vida Máxima, +1 Descarte',
+    rankBonus: '+220 Vida Máxima, +1 Descarte',
     icon: '🔮'
   },
   MESTRE: {
     rank: 'MESTRE',
     level: 4,
-    title: 'Mestre Conjurador',
+    title: 'Mago Mestre',
     badgeColor: 'bg-amber-950',
     borderColor: 'border-amber-400',
     textColor: 'text-amber-300',
     xpNeeded: 12000,
     allowedRarities: ['common', 'rare', 'epic', 'legendary'],
     description: 'Capaz de canalizar a consciência e sabedoria dos 6 Grandes Magos do Passado e empunhar grimórios Lendários.',
-    rankBonus: '+100 Vida Máxima',
+    rankBonus: '+420 Vida Máxima, +1 Descarte',
     icon: '👑'
   },
   GRANDE_MESTRE: {
     rank: 'GRANDE_MESTRE',
     level: 5,
-    title: 'Grande Mestre Arcano',
+    title: 'Mago Grande Mestre',
     badgeColor: 'bg-rose-950',
     borderColor: 'border-rose-500',
     textColor: 'text-rose-300',
     xpNeeded: 25000,
     allowedRarities: ['common', 'rare', 'epic', 'legendary', 'unique'],
     description: 'Alcançou a sintonia com a alma de John Quartz, dominando com perfeição as transformações em Joker e grimórios Únicos.',
-    rankBonus: '+150 Vida Máxima',
+    rankBonus: '+750 Vida Máxima, +1 Descarte',
     icon: '🌟'
   },
   SUPERIOR: {
     rank: 'SUPERIOR',
     level: 6,
-    title: 'Mago Superior Supremo',
+    title: 'Mago Superior',
     badgeColor: 'bg-cyan-950',
     borderColor: 'border-cyan-300',
     textColor: 'text-cyan-200',
     xpNeeded: 50000,
     allowedRarities: ['common', 'rare', 'epic', 'legendary', 'unique'],
     description: 'Um dos seres mais formidáveis da história da humanidade. Poder supremo irrestrito.',
-    rankBonus: '+250 Vida Máxima, +2 Descartes',
+    rankBonus: '+1300 Vida Máxima, +2 Descartes, +1 Mão',
     icon: '⚡'
   }
 };

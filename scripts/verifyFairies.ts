@@ -2,7 +2,8 @@ import { FAIRIES_CATALOG } from '../src/data/fairies';
 import { getDeckPositionalSuits, resolvePositionalSuit } from '../src/utils/positionalSuits';
 import { evaluateFairyPipeline, rollMimicFairies, getFairyBehaviorKey } from '../src/utils/fairiesEngine';
 import { rollBossModifier, evaluateBossHandConstraint, isCardSilencedByModifier } from '../src/utils/combatModifiers';
-import { DUNGEONS, generateDungeonIntent, getMonsterForFloorAndStage } from '../src/data/dungeons';
+import { DUNGEONS } from '../src/data/dungeons';
+import { generateDungeonIntent, getMonsterForFloorAndStage } from '../src/utils/dungeonEngine';
 import { Card, DeckTheme } from '../src/types';
 
 console.log('=== 1. VERIFICANDO CONTAGEM DE FADAS ===');
@@ -81,7 +82,7 @@ console.log(`Passos calculados no pipeline: ${result.steps.length}`);
 
 console.log('=== 6. VERIFICANDO MIMICO DAS SOMBRAS (COPIA ALEATORIA POR RODADA) ===');
 const mimicFairy = FAIRIES_CATALOG.find((f) => f.id === 'fairy-53-mimico-das-sombras')!;
-const { updatedFairies: rolledMimicList, logs: mimicLogs } = rollMimicFairies([mimicFairy], FAIRIES_CATALOG);
+const { updatedFairies: rolledMimicList, logs: mimicLogs } = rollMimicFairies([mimicFairy, FAIRIES_CATALOG[0]], FAIRIES_CATALOG);
 const copiedKey = rolledMimicList[0]?.copiedFairy ? getFairyBehaviorKey(rolledMimicList[0].copiedFairy) : null;
 if (!rolledMimicList[0]?.copiedFairy || copiedKey === 'mimico' || copiedKey === 'planta_baixa' || copiedKey === 'tempestade_ideias') {
   throw new Error('Falha ao sortear habilidade valida para Mimico das Sombras.');

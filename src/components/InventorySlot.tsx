@@ -80,7 +80,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
 
           {/* Equipped Crown / Checkmark Badge */}
           {isEquipped ? (
-            <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-none bg-amber-400 text-slate-950 font-pixel text-[8px] font-black shadow-md animate-pulse">
+            <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-none bg-amber-400 text-slate-950 font-pixel text-[10px] font-black shadow-md animate-pulse">
               <Check className="w-2.5 h-2.5 stroke-[3]" />
               <span>USO</span>
             </span>

@@ -692,11 +692,11 @@ export const CONTRACTS: ContractItem[] = [
   // 2. CONTRATOS ÉPICOS (Pactos Ancestrais de Alto Poder — Mínimo de 7 moedas a mais que os comuns)
   {
     id: 'contract-forja-laminada',
-    name: 'Transmutação do Aço Laminado',
+    name: 'Transmutação do Ferro',
     type: 'epic',
     icon: '✨',
-    description: 'Converte 1 carta aleatória do seu baralho em Edição DAMAGE (+50 Dano fixo ao pontuar)!',
-    lore: 'Encanta a lâmina de uma única carta do seu baralho com prata arcana refinada.',
+    description: 'Converte 5 cartas aleatórias do seu baralho em Edição DAMAGE (+50 Dano fixo ao pontuar)!',
+    lore: 'Encanta as lâminas de cinco cartas do seu baralho com ferro arcano refinado.',
     costCoins: 15,
     action: {
       type: 'convert_cards_foil'
@@ -704,11 +704,11 @@ export const CONTRACTS: ContractItem[] = [
   },
   {
     id: 'contract-aura-holografica',
-    name: 'Transmutação Holográfica',
+    name: 'Transmutação Platina',
     type: 'epic',
     icon: '🔮',
-    description: 'Converte 1 carta aleatória do seu baralho em Edição BURST (+10 Burst fixo ao pontuar)!',
-    lore: 'Grava um prisma espectral concentrado na superfície de uma carta do seu baralho.',
+    description: 'Converte 5 cartas aleatórias do seu baralho em Edição BURST (+10 Burst fixo ao pontuar)!',
+    lore: 'Grava um prisma de platina concentrado na superfície de cinco cartas do seu baralho.',
     costCoins: 16,
     action: {
       type: 'convert_cards_holo'
@@ -716,11 +716,11 @@ export const CONTRACTS: ContractItem[] = [
   },
   {
     id: 'contract-chama-policromatica',
-    name: 'Transmutação Policromática',
+    name: 'Transmutação Adamantium',
     type: 'epic',
     icon: '🌈',
-    description: 'Converte 1 carta aleatória do seu baralho em Edição POLICROMÁTICA (x1.5 Burst ao pontuar)!',
-    lore: 'Mergulha uma carta física do baralho em mercúrio celestial, tornando seus fluxos multiplicativos.',
+    description: 'Converte 5 cartas aleatórias do seu baralho em Edição POWERFUL (x1.5 Burst ao pontuar)!',
+    lore: 'Mergulha cinco cartas físicas do baralho em adamantium celestial, tornando seus fluxos multiplicativos.',
     costCoins: 18,
     action: {
       type: 'convert_cards_poly'
@@ -782,7 +782,7 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Fragilidade Extrema',
     type: 'epic',
     icon: '💎',
-    description: 'Reduz a Vida Máxima para 1 e triplica o seu Escudo protetor atual!',
+    description: 'Reduz a Vida Máxima para 1, mas concede +60 de Escudo inicial permanente no início de todo combate!',
     lore: 'Troca toda a resistência de carne e osso por um envoltório de cristal puro e inquebrável.',
     costCoins: 16,
     action: {
@@ -811,6 +811,66 @@ export const CONTRACTS: ContractItem[] = [
     costCoins: 17,
     action: {
       type: 'hands_for_half_hp'
+    }
+  },
+  {
+    id: 'contract-natureza',
+    name: 'Contrato da Natureza',
+    type: 'epic',
+    icon: '🌿',
+    description: 'Adiciona +3 mãos, +2 descartes e 600 de escudo.',
+    lore: 'A força primordial das florestas élficas ergue uma muralha viva ao redor do mago.',
+    costCoins: 25,
+    action: {
+      type: 'nature_pact'
+    }
+  },
+  {
+    id: 'contract-sombra',
+    name: 'Contrato da Sombra',
+    type: 'epic',
+    icon: '🌑',
+    description: 'Transforma todas as fadas que comprar em Hidden e ganha +1 mão.',
+    lore: 'As sombras ocultam cada espírito aliado, abrindo espaço infinito na equipe.',
+    costCoins: 25,
+    action: {
+      type: 'shadow_pact'
+    }
+  },
+  {
+    id: 'contract-salvacao',
+    name: 'Contrato da Salvação',
+    type: 'epic',
+    icon: '☀️',
+    description: 'Recebe 300 de vida máxima extra e +3 mãos.',
+    lore: 'A luz divina abençoa o corpo e multiplica o fôlego arcano em batalha.',
+    costCoins: 25,
+    action: {
+      type: 'salvation_pact'
+    }
+  },
+  {
+    id: 'contract-vazio',
+    name: 'Contrato do Vazio',
+    type: 'epic',
+    icon: '🌌',
+    description: 'Recebe 100 de escudo a cada rodada e +3 descartes.',
+    lore: 'O vácuo absorve os golpes inimigos e renova continuamente as cartas na mão.',
+    costCoins: 25,
+    action: {
+      type: 'void_pact'
+    }
+  },
+  {
+    id: 'contract-caotico',
+    name: 'Contrato do Caótico',
+    type: 'epic',
+    icon: '🌀',
+    description: 'Cria a Fada do Caos Final em edição Hidden.',
+    lore: 'Invoca a entidade suprema da entropia sem ocupar espaço na equipe.',
+    costCoins: 25,
+    action: {
+      type: 'chaos_pact'
     }
   }
 ];

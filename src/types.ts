@@ -1,6 +1,6 @@
 import { AvatarConfig } from './data/avatars';
 
-export type FormType = 'BASIC' | 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'WILD JOKER';
+export type FormType = 'BASIC' | 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER';
 
 // 8 Naipes Primordiais
 export type CardSuit = 'W' | 'E' | 'F' | 'A' | 'L' | 'S' | 'V' | 'C' | 'JOKER';
@@ -47,8 +47,6 @@ export interface Spell {
   damage: number;
   lifeImprove: number;
   damageImprove: number;
-  speed: number;
-  confusion: number;
   shield: number;
   burst: number;
 }
@@ -132,8 +130,6 @@ export interface FairyEffect {
   xBurstMultiplier?: number;
   retriggerCardCount?: number;
   retriggerHeldCards?: boolean;
-  speedBonus?: number;
-  confusionBonus?: number;
   shieldBonus?: number;
   coinsBonus?: number;
   handSizeBonus?: number;
@@ -210,8 +206,6 @@ export interface FairyEvaluationResult {
 
   totalScore: number; // Math.max(1, Math.round(totalDamage * totalFinalBurst))
 
-  speedBonus: number;
-  confusionBonus: number;
   shieldBonus: number;
   healBonus: number;
   coinsBonus: number;
@@ -261,9 +255,6 @@ export interface FairyItem {
       | 'low_card_count' // 3 ou menos cartas na mão
       | 'first_spell' // primeira mão da rodada
       | 'last_spell' // última mão da rodada
-      | 'speed_advantage' // quando o jogador é mais veloz que o inimigo
-      | 'speed_scaling' // escala com a velocidade do jogador
-      | 'confusion_trigger' // quando causa confusão
       | 'card_rank' // cartas específicas (ex: Ases, Reis, 10, 4)
       | 'face_card' // figuras (Valete, Dama, Rei)
       | 'even_ranks' // valores pares (2, 4, 6, 8, 10)
@@ -323,15 +314,17 @@ export interface ContractItem {
       | 'add_jokers' // adiciona 1 carta Joker ao baralho
       | 'allow_duplicate_fairies' // permite comprar e sortear fadas duplicadas
       | 'speed_surge' // +1 Descarte e +10 Escudo inicial, perde 15 HP
-      | 'confusion_curse' // +50 Confusão em todos os feitiços, inimigo ganha +10% de ataque
       | 'fragility_pact' // Reduz vida máxima para 1 e triplica escudo atual
       | 'empty_slots_gold_thin_suit' // Ganha 20 moedas por slot vago e apaga naipe aleatório
-      | 'hands_for_half_hp'; // +2 Mãos adicionais, reduz vida máxima pela metade
+      | 'hands_for_half_hp' // +2 Mãos adicionais, reduz vida máxima pela metade
+      | 'nature_pact' // +3 mãos, +2 descartes e +600 de escudo
+      | 'shadow_pact' // Fadas compradas viram Hidden e +1 mão
+      | 'salvation_pact' // +300 de vida máxima extra e +3 mãos
+      | 'void_pact' // +100 de escudo a cada rodada e +3 descartes
+      | 'chaos_pact'; // Cria a Fada do Caos Final em edição hidden
     statBonus?: {
       damage?: number;
       maxHp?: number;
-      speed?: number;
-      confusion?: number;
       shield?: number;
       discards?: number;
       maxSpells?: number;
@@ -364,6 +357,7 @@ export interface AdventureRunState {
   initialShieldBonus?: number; // Escudo concedido no início de cada combate
   extraHandsBonus?: number; // Mãos adicionais por combate concedidas por contratos ou fadas
   allowDuplicateFairies?: boolean; // Permite sortear e comprar fadas duplicadas na aventura
+  allPurchasedFairiesHidden?: boolean; // Fadas compradas viram Hidden automaticamente
   specialCards?: Card[]; // Cartas especiais (Foil, Holo, Poly) obtidas exclusivamente por Contratos
   handsPlayedByCategory?: Record<string, number>; // Contagem de mãos por categoria na aventura
   handsPlayedInCurrentCombat?: string[]; // Categorias jogadas no combate atual
@@ -402,6 +396,8 @@ export interface CharacterState {
   manaGems: number; // Gemas persistentes de conta
   relics: string[];
   clearedDungeonIds?: string[];
+  unlockedTitles?: string[];
+  activeTitle?: string;
 }
 
 export type BossModifierType =

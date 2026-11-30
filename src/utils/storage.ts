@@ -7,7 +7,7 @@ import {
   GrimoireItem,
   MageRank
 } from '../types';
-import { AvatarConfig, MAGE_AVATAR_PRESETS } from '../data/avatars';
+import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import { GRIMOIRES, getGrimoireById } from '../data/equipment';
 import { MAGE_RANKS } from '../data/mageRanks';
 
@@ -90,7 +90,7 @@ export function loadMageProfile(): SavedMageProfile {
   const avatarConfig =
     parsed?.avatarConfig && typeof parsed.avatarConfig.id === 'string'
       ? parsed.avatarConfig
-      : MAGE_AVATAR_PRESETS[0];
+      : DEFAULT_MAGE_AVATAR;
   return { name, avatarConfig };
 }
 

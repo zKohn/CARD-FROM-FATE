@@ -1,7 +1,8 @@
 import React from 'react';
 import { MageRank, ActiveDungeonState } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
-import { DUNGEONS, getDungeonById } from '../data/dungeons';
+import { DUNGEONS } from '../data/dungeons';
+import { getDungeonById } from '../utils/dungeonEngine';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   Swords,
@@ -18,10 +19,10 @@ interface TitleScreenProps {
   onOpenDungeons: () => void;
   onOpenCharacter: () => void;
   onOpenGrimoire: () => void;
+  onOpenGuide: () => void;
   onContinueDungeon?: () => void;
   activeDungeon: ActiveDungeonState | null;
   playerRank: MageRank;
-  manaGems: number;
   soundEnabled: boolean;
   onToggleSound: () => void;
   crtEnabled: boolean;
@@ -32,10 +33,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenDungeons,
   onOpenCharacter,
   onOpenGrimoire,
+  onOpenGuide,
   onContinueDungeon,
   activeDungeon,
   playerRank,
-  manaGems,
   soundEnabled,
   onToggleSound,
   crtEnabled,
@@ -51,29 +52,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'pb-1.5' : 'pb-3'} border-b border-slate-800/80 gap-2 shrink-0`}>
         <div className="flex items-center gap-2">
           <span className="font-pixel text-[9px] bg-slate-900 border border-slate-700 px-2 py-1 rounded-none text-slate-400">
-            v2.0 • CANÔNICO
+            v1.0.0.0
           </span>
-          <div className="flex items-center gap-1.5 text-xs text-slate-400">
-            <span title="Água" className="text-blue-400">💧</span>
-            <span title="Terra" className="text-amber-600">⛰️</span>
-            <span title="Fogo" className="text-orange-500">🔥</span>
-            <span title="Ar" className="text-teal-300">💨</span>
-          </div>
         </div>
 
         {/* Right Info Badges */}
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          {/* Mana Gems */}
-          <div className="flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/60 px-2.5 py-1 rounded-none text-amber-300 font-pixel text-xs">
-            <span>💎</span>
-            <span>{manaGems}</span>
-          </div>
-
           {/* Mage Rank Pill */}
           <div className="flex items-center gap-1.5 bg-slate-900/90 border border-indigo-500/60 px-2.5 py-1 rounded-none text-indigo-300 font-pixel text-[10px]">
             <span>{rankInfo.icon}</span>
             <span className="truncate max-w-[120px]">{rankInfo.title}</span>
           </div>
+
+          {/* Guide Button */}
+          <button
+            onClick={onOpenGuide}
+            className="px-2.5 py-1 rounded-none border border-amber-500/80 bg-amber-950/90 hover:bg-amber-900/90 text-amber-300 font-pixel text-[10px] flex items-center gap-1.5 transition-all cursor-pointer"
+            title="Guia do Jogo"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>GUIA</span>
+          </button>
 
           {/* CRT Toggle */}
           <button
@@ -112,7 +111,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </h1>
         {!isMobileLandscape && (
           <p className="text-xs sm:text-sm text-slate-400 font-body max-w-lg mt-1 mb-5">
-            Convoque os 8 naipes arcanos, forje grimórios sagrados e derrote feras e arquimagos ancestrais através da cadência de velocidade e confusão.
+            Crie feitiços através de 8 naipes arcanos e derrote feras, magos e seres ancestrais para salvar o mundo humano da destruição
           </p>
         )}
 

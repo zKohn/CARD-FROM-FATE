@@ -4,17 +4,16 @@ export interface RankCombatStats {
   bonusDamage: number;
   bonusMaxHp: number;
   bonusDiscards: number;
-  bonusEvasion: number;
-  bonusBurstGain: number;
+  bonusHands: number;
 }
 
 const RANK_STATS_MAP: Record<MageRank, RankCombatStats> = {
-  APRENDIZ: { bonusDamage: 0, bonusMaxHp: 0, bonusDiscards: 0, bonusEvasion: 0, bonusBurstGain: 0 },
-  COMPLETO: { bonusDamage: 0, bonusMaxHp: 30, bonusDiscards: 0, bonusEvasion: 0, bonusBurstGain: 0 },
-  ESPECIALISTA: { bonusDamage: 0, bonusMaxHp: 60, bonusDiscards: 1, bonusEvasion: 0, bonusBurstGain: 0 },
-  MESTRE: { bonusDamage: 0, bonusMaxHp: 100, bonusDiscards: 1, bonusEvasion: 0, bonusBurstGain: 10 },
-  GRANDE_MESTRE: { bonusDamage: 0, bonusMaxHp: 150, bonusDiscards: 1, bonusEvasion: 0, bonusBurstGain: 15 },
-  SUPERIOR: { bonusDamage: 0, bonusMaxHp: 250, bonusDiscards: 2, bonusEvasion: 0.25, bonusBurstGain: 25 }
+  APRENDIZ: { bonusDamage: 0, bonusMaxHp: 0, bonusDiscards: 0, bonusHands: 0 },
+  COMPLETO: { bonusDamage: 0, bonusMaxHp: 100, bonusDiscards: 0, bonusHands: 0 },
+  ESPECIALISTA: { bonusDamage: 0, bonusMaxHp: 220, bonusDiscards: 1, bonusHands: 0 },
+  MESTRE: { bonusDamage: 0, bonusMaxHp: 420, bonusDiscards: 1, bonusHands: 0 },
+  GRANDE_MESTRE: { bonusDamage: 0, bonusMaxHp: 750, bonusDiscards: 1, bonusHands: 0 },
+  SUPERIOR: { bonusDamage: 0, bonusMaxHp: 1300, bonusDiscards: 2, bonusHands: 1 }
 };
 
 export function getRankStats(rank: MageRank): RankCombatStats {
@@ -29,8 +28,9 @@ export function getGrimoireStats(grimoire: GrimoireItem): { discards: number; ma
 }
 
 export interface FormPassiveEffects {
-  bonusAgility: number;
-  dodgeBonus: number;
+  bonusBurstOnCast: number;
+  shieldOnCast: number;
+  lifestealRatio: number;
   shieldReflectRatio: number;
   healMultiplier: number;
   incomingDamageMultiplier: number;
@@ -39,44 +39,49 @@ export interface FormPassiveEffects {
 
 const FORM_PASSIVES: Record<FormType, FormPassiveEffects> = {
   BASIC: {
-    bonusAgility: 0,
-    dodgeBonus: 0,
+    bonusBurstOnCast: 0,
+    shieldOnCast: 0,
+    lifestealRatio: 0,
     shieldReflectRatio: 0,
     healMultiplier: 1,
     incomingDamageMultiplier: 1,
     outgoingDamageMultiplier: 1
   },
   'SHADOW JOKER': {
-    bonusAgility: 35,
-    dodgeBonus: 0.25,
+    bonusBurstOnCast: 20,
+    shieldOnCast: 0,
+    lifestealRatio: 0.1,
     shieldReflectRatio: 0,
     healMultiplier: 1,
     incomingDamageMultiplier: 1,
     outgoingDamageMultiplier: 1
   },
   'LIGHT JOKER': {
-    bonusAgility: 0,
-    dodgeBonus: 0,
+    bonusBurstOnCast: 0,
+    shieldOnCast: 0,
+    lifestealRatio: 0,
     shieldReflectRatio: 0.4,
-    healMultiplier: 1.15,
+    healMultiplier: 1.25,
     incomingDamageMultiplier: 1,
     outgoingDamageMultiplier: 1
   },
   'VOID JOKER': {
-    bonusAgility: 10,
-    dodgeBonus: 0,
+    bonusBurstOnCast: 0,
+    shieldOnCast: 25,
+    lifestealRatio: 0,
     shieldReflectRatio: 0,
     healMultiplier: 1,
-    incomingDamageMultiplier: 0.85,
+    incomingDamageMultiplier: 0.75,
     outgoingDamageMultiplier: 1
   },
-  'WILD JOKER': {
-    bonusAgility: 20,
-    dodgeBonus: 0,
+  'CHAOTIC JOKER': {
+    bonusBurstOnCast: 15,
+    shieldOnCast: 0,
+    lifestealRatio: 0,
     shieldReflectRatio: 0,
     healMultiplier: 1,
     incomingDamageMultiplier: 1,
-    outgoingDamageMultiplier: 1.15
+    outgoingDamageMultiplier: 1.35
   }
 };
 

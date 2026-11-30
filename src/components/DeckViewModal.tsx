@@ -133,10 +133,10 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                 <h2 className={`font-header font-black text-slate-100 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
                   {isMobileLandscape ? 'BARALHO' : 'BARALHO DO JOGO'}
                 </h2>
-                <span className="font-pixel text-[8px] sm:text-[9px] px-1.5 py-0.5 bg-amber-950 border border-amber-400 text-amber-300 font-bold uppercase">
+                <span className="font-pixel text-[10px] sm:text-[9px] px-1.5 py-0.5 bg-amber-950 border border-amber-400 text-amber-300 font-bold uppercase">
                   {deckTheme}
                 </span>
-                <span className="font-pixel text-[8px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-slate-300">
+                <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-slate-300">
                   {isMobileLandscape ? (hasJokers ? '5×13' : '4×13') : `${hasJokers ? '5 LINHAS (4 NAIPES + CORINGAS)' : '4 LINHAS (4 NAIPES)'} × 13 COLUNAS`}
                 </span>
               </div>
@@ -163,22 +163,22 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
         {/* Dashboard de Estatísticas */}
         <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1 p-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
           <div className={`bg-slate-950 border border-slate-800 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[8px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
+            <span className="font-pixel text-[10px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
             <span className={`font-header font-black text-slate-100 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? totalCount : `${totalCount} Cartas`}</span>
           </div>
 
           <div className={`bg-slate-950 border border-blue-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[8px] text-blue-400 block uppercase">{isMobileLandscape ? 'MONTE' : 'NO MONTE (COMPRA)'}</span>
+            <span className="font-pixel text-[10px] text-blue-400 block uppercase">{isMobileLandscape ? 'MONTE' : 'NO MONTE (COMPRA)'}</span>
             <span className={`font-header font-black text-blue-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inDeckCount : `${inDeckCount} Cartas`}</span>
           </div>
 
           <div className={`bg-slate-950 border border-emerald-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[8px] text-emerald-400 block uppercase">{isMobileLandscape ? 'MÃO' : 'NA MÃO ATUAL'}</span>
+            <span className="font-pixel text-[10px] text-emerald-400 block uppercase">{isMobileLandscape ? 'MÃO' : 'NA MÃO ATUAL'}</span>
             <span className={`font-header font-black text-emerald-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inHandCount : `${inHandCount} Cartas`}</span>
           </div>
 
           <div className={`bg-slate-950 border border-rose-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[8px] text-rose-400 block uppercase">{isMobileLandscape ? 'JOGADAS' : 'JÁ JOGADAS / DESCARTE'}</span>
+            <span className="font-pixel text-[10px] text-rose-400 block uppercase">{isMobileLandscape ? 'JOGADAS' : 'JÁ JOGADAS / DESCARTE'}</span>
             <span className={`font-header font-black text-rose-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? playedCount : `${playedCount} Cartas`}</span>
           </div>
         </div>
@@ -192,7 +192,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                 sounds.playCardHover();
                 setStatusFilter('all');
               }}
-              className={`font-pixel ${isMobileLandscape ? 'text-[8px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer ${
+              className={`font-pixel ${isMobileLandscape ? 'text-[10px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-[0_0_15px_rgba(251,191,36,0.5)]'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
@@ -206,7 +206,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                 sounds.playCardHover();
                 setStatusFilter('available');
               }}
-              className={`font-pixel ${isMobileLandscape ? 'text-[8px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer flex items-center gap-1 ${
+              className={`font-pixel ${isMobileLandscape ? 'text-[10px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer flex items-center gap-1 ${
                 statusFilter === 'available'
                   ? 'bg-blue-600 text-white border-blue-400 font-bold shadow-[0_0_15px_rgba(59,130,246,0.6)]'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
@@ -221,7 +221,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                 sounds.playCardHover();
                 setStatusFilter('played');
               }}
-              className={`font-pixel ${isMobileLandscape ? 'text-[8px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer flex items-center gap-1 ${
+              className={`font-pixel ${isMobileLandscape ? 'text-[10px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer flex items-center gap-1 ${
                 statusFilter === 'played'
                   ? 'bg-rose-900 text-rose-100 border-rose-500 font-bold shadow-[0_0_15px_rgba(244,63,94,0.6)]'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
@@ -241,7 +241,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                   sounds.playCardHover();
                   setSuitFilter('all');
                 }}
-                className={`font-pixel text-[8px] ${isMobileLandscape ? 'px-1.5 py-1' : 'px-2 py-1'} border transition-all cursor-pointer ${
+                className={`font-pixel text-[10px] ${isMobileLandscape ? 'px-1.5 py-1' : 'px-2 py-1'} border transition-all cursor-pointer ${
                   suitFilter === 'all'
                     ? 'bg-slate-200 text-slate-950 border-white font-bold'
                     : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600'
@@ -260,7 +260,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                       sounds.playCardHover();
                       setSuitFilter(active ? 'all' : st);
                     }}
-                    className={`font-pixel text-[8px] px-2 py-1 border transition-all cursor-pointer flex items-center gap-1 ${
+                    className={`font-pixel text-[10px] px-2 py-1 border transition-all cursor-pointer flex items-center gap-1 ${
                       active
                         ? 'bg-slate-900 border-amber-400 text-amber-300 shadow'
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
@@ -280,7 +280,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                   sounds.playCardHover();
                   setRankOrder('desc');
                 }}
-                className={`font-pixel text-[8px] px-2.5 py-1 cursor-pointer flex items-center gap-1 ${
+                className={`font-pixel text-[10px] px-2.5 py-1 cursor-pointer flex items-center gap-1 ${
                   rankOrder === 'desc'
                     ? 'bg-amber-400 text-slate-950 font-bold'
                     : 'text-slate-400 hover:text-slate-200'
@@ -294,7 +294,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                   sounds.playCardHover();
                   setRankOrder('asc');
                 }}
-                className={`font-pixel text-[8px] px-2.5 py-1 cursor-pointer flex items-center gap-1 ${
+                className={`font-pixel text-[10px] px-2.5 py-1 cursor-pointer flex items-center gap-1 ${
                   rankOrder === 'asc'
                     ? 'bg-amber-400 text-slate-950 font-bold'
                     : 'text-slate-400 hover:text-slate-200'
@@ -337,7 +337,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                       <span className="font-pixel text-xs sm:text-sm font-black block leading-none">
                         {rank}
                       </span>
-                      <span className="font-pixel text-[7px] block opacity-75 mt-0.5">
+                      <span className="font-pixel text-[10px] block opacity-75 mt-0.5">
                         {rank === 'A' ? 'VAL: 11' : rank === 'K' || rank === 'Q' || rank === 'J' || rank === '10' ? 'VAL: 10' : `VAL: ${rank}`}
                       </span>
                     </div>
@@ -419,7 +419,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                           {/* Faixa de Carta Já Jogada */}
                           {isPlayed && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 pointer-events-none p-1 text-center">
-                              <span className="font-pixel text-[7px] bg-rose-950/95 text-rose-300 border border-rose-500 px-1 py-0.5 uppercase font-bold tracking-tight shadow">
+                              <span className="font-pixel text-[10px] bg-rose-950/95 text-rose-300 border border-rose-500 px-1 py-0.5 uppercase font-bold tracking-tight shadow">
                                 JÁ JOGADA
                               </span>
                             </div>
@@ -437,7 +437,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                           {/* Se houver mais de uma cópia da mesma carta */}
                           {cards.length > 1 && (
                             <div className="absolute -bottom-1 -left-1 pointer-events-none z-20">
-                              <span className="font-pixel text-[7px] bg-amber-400 text-slate-950 px-1 py-0.2 font-bold shadow">
+                              <span className="font-pixel text-[10px] bg-amber-400 text-slate-950 px-1 py-0.2 font-bold shadow">
                                 x{cards.length}
                               </span>
                             </div>
@@ -498,7 +498,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
 
                         {isPlayed && (
                           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 pointer-events-none p-1 text-center">
-                            <span className="font-pixel text-[7px] bg-rose-950/95 text-rose-300 border border-rose-500 px-1 py-0.5 uppercase font-bold tracking-tight shadow">
+                            <span className="font-pixel text-[10px] bg-rose-950/95 text-rose-300 border border-rose-500 px-1 py-0.5 uppercase font-bold tracking-tight shadow">
                               JÁ JOGADA
                             </span>
                           </div>

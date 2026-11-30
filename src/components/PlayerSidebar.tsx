@@ -1,8 +1,7 @@
 import React from 'react';
-import { CharacterState, FormType, CardSuit } from '../types';
+import { CharacterState, CardSuit } from '../types';
 import { AvatarMage } from './AvatarMage';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
-import { RELIC_ITEMS } from '../data/shop';
 import { ArcaneIcon } from './ArcaneIcon';
 import { SUIT_DEFINITIONS } from '../utils/deck';
 import { sounds } from '../audio/soundSystem';
@@ -11,16 +10,13 @@ import {
   Shield,
   Zap,
   Swords,
-  ShoppingBag,
   BookOpen,
-  Map,
   Volume2,
   VolumeX,
   Tv,
   Sparkles,
   Castle,
   Home,
-  Gauge,
   RefreshCw
 } from 'lucide-react';
 
@@ -172,8 +168,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const currentRunRound = (currentFloor - 1) * 3 + currentStage;
   const totalRunRounds = totalFloors * 3;
 
-  const playerHpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
-
   return (
     <aside
       className={`${
@@ -248,6 +242,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   {player.name}
                 </h3>
               </div>
+              {player.activeTitle && (
+                <p className={`font-body font-semibold text-amber-300/90 leading-tight break-words ${compact ? 'text-[0.85rem]' : 'text-xs mt-0.5'}`}>
+                  {player.activeTitle}
+                </p>
+              )}
             </div>
           </div>
 
@@ -276,14 +275,14 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {/* Combat Hand Resources: Mãos & Descartes (Parte do Jogador - Cores Balatro) */}
             <div className={`grid grid-cols-2 ${compact ? 'gap-1 pt-0' : 'gap-1.5 pt-1'}`}>
               <div className={`flex flex-col items-center justify-center bg-slate-950/90 border-2 border-blue-500/70 rounded-none shadow-sm ${compact ? 'px-1 py-0.5' : 'px-2 py-1.5'}`} title="Mãos restantes nesta rodada">
-                <span className={`font-pixel text-blue-300 flex items-center gap-0.5 font-bold ${compact ? 'text-[0.7rem]' : 'text-[8px] gap-1'}`}>
+                <span className={`font-pixel text-blue-300 flex items-center gap-0.5 font-bold ${compact ? 'text-[0.7rem]' : 'text-[10px] gap-1'}`}>
                   <BookOpen className="w-2.5 h-2.5 text-blue-400 shrink-0" /> MÃOS
                 </span>
                 <span className={`font-black font-pixel text-blue-400 ${compact ? 'text-[1rem] leading-tight' : 'text-xs'}`}>{player.spellsLeft}/{player.maxSpells}</span>
               </div>
 
               <div className={`flex flex-col items-center justify-center bg-slate-950/90 border-2 border-rose-500/70 rounded-none shadow-sm ${compact ? 'px-1 py-0.5' : 'px-2 py-1.5'}`} title="Descartes táticos restantes">
-                <span className={`font-pixel text-rose-300 flex items-center gap-0.5 font-bold tracking-tighter ${compact ? 'text-[0.7rem]' : 'text-[8px] gap-1'}`}>
+                <span className={`font-pixel text-rose-300 flex items-center gap-0.5 font-bold tracking-tighter ${compact ? 'text-[0.7rem]' : 'text-[10px] gap-1'}`}>
                   <RefreshCw className="w-2.5 h-2.5 text-rose-400 shrink-0" /> DESCARTES
                 </span>
                 <span className={`font-black font-pixel text-rose-400 ${compact ? 'text-[1rem] leading-tight' : 'text-xs'}`}>{player.discardsLeft}/{player.maxDiscards}</span>
@@ -294,23 +293,23 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {player.form !== 'BASIC' && (
               <div className="pt-1 flex flex-wrap gap-1">
                 {player.form === 'SHADOW JOKER' && (
-                  <span className="font-pixel text-[8px] bg-purple-950 border border-purple-400 text-purple-300 px-1.5 py-0.5 rounded-none">
-                    🌑 ESQUIVA +25% • AGI +35
+                  <span className="font-pixel text-[10px] bg-purple-950 border border-purple-400 text-purple-300 px-1.5 py-0.5 rounded-none">
+                    🌑 +20 BURST • VAMPIRISMO 10%
                   </span>
                 )}
                 {player.form === 'LIGHT JOKER' && (
-                  <span className="font-pixel text-[8px] bg-amber-950 border border-amber-400 text-amber-300 px-1.5 py-0.5 rounded-none">
-                    ☀️ REFLEXO 40% • CURA +15%
+                  <span className="font-pixel text-[10px] bg-amber-950 border border-amber-400 text-amber-300 px-1.5 py-0.5 rounded-none">
+                    ☀️ REFLEXO 40% • CURA +25%
                   </span>
                 )}
                 {player.form === 'VOID JOKER' && (
-                  <span className="font-pixel text-[8px] bg-indigo-950 border border-indigo-400 text-indigo-300 px-1.5 py-0.5 rounded-none">
-                    🌀 DANO RECEBIDO -15% • AGI +10
+                  <span className="font-pixel text-[10px] bg-indigo-950 border border-indigo-400 text-indigo-300 px-1.5 py-0.5 rounded-none">
+                    🌀 DANO REC. -25% • +25 ESCUDO/MÃO
                   </span>
                 )}
-                {player.form === 'WILD JOKER' && (
-                  <span className="font-pixel text-[8px] bg-rose-950 border border-rose-400 text-rose-300 px-1.5 py-0.5 rounded-none">
-                    🃏 DANO CAUSADO +15% • AGI +20
+                {player.form === 'CHAOTIC JOKER' && (
+                  <span className="font-pixel text-[10px] bg-rose-950 border border-rose-400 text-rose-300 px-1.5 py-0.5 rounded-none">
+                    🃏 DANO +35% • +15 BURST/MÃO
                   </span>
                 )}
               </div>
@@ -359,7 +358,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Subtítulo: Mão de Poker (Ex: PAR, DOIS PARES, TRINCA, FULL HOUSE) */}
             {pokerHandName && selectedCardsCount > 0 && (
-              <div className={`font-pixel text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5 ${compact ? 'text-[8px]' : 'text-[10px]'}`}>
+              <div className={`font-pixel text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5 ${compact ? 'text-[10px]' : 'text-[10px]'}`}>
                 <span className="text-amber-400 font-bold">MÃO:</span>
                 <span className="text-amber-200 font-bold">{pokerHandName}</span>
               </div>
@@ -403,7 +402,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-1 text-[8px] font-pixel text-blue-100 uppercase tracking-widest font-black">
+              <div className="flex items-center gap-1 text-[10px] font-pixel text-blue-100 uppercase tracking-widest font-black">
                 <Swords className="w-3 h-3 text-blue-200" />
                 <span>DANO</span>
               </div>
@@ -439,7 +438,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-1 text-[8px] font-pixel text-rose-100 uppercase tracking-widest font-black">
+              <div className="flex items-center gap-1 text-[10px] font-pixel text-rose-100 uppercase tracking-widest font-black">
                 <Zap className="w-3 h-3 text-rose-200" />
                 <span>BURST</span>
               </div>
@@ -478,7 +477,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center gap-1 text-[8px] font-pixel text-emerald-100 uppercase tracking-widest font-black">
+                <div className="flex items-center gap-1 text-[10px] font-pixel text-emerald-100 uppercase tracking-widest font-black">
                   <Heart className="w-3 h-3 text-emerald-200" />
                   <span>VIDA</span>
                 </div>
@@ -516,7 +515,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center gap-1 text-[8px] font-pixel text-cyan-100 uppercase tracking-widest font-black">
+                <div className="flex items-center gap-1 text-[10px] font-pixel text-cyan-100 uppercase tracking-widest font-black">
                   <Shield className="w-3 h-3 text-cyan-200" />
                   <span>ESCUDO</span>
                 </div>
@@ -555,32 +554,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
         )}
 
-        {/* Relics Section */}
-        {!compact && player.relics.length > 0 && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-2.5">
-            <span className="font-header font-bold text-xs text-slate-300 block mb-1.5">
-              RELÍQUIAS EQUIPADAS ({player.relics.length})
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {player.relics.map((rId) => {
-                const relic = RELIC_ITEMS.find((r) => r.id === rId);
-                return (
-                  <div
-                    key={rId}
-                    className="flex items-center gap-1.5 bg-slate-950 border border-slate-700 px-2 py-1 rounded-lg text-xs"
-                    title={`${relic?.name}: ${relic?.description}`}
-                  >
-                    <ArcaneIcon id={relic?.id} type="relic" size="xs" />
-                    <span className="text-[10px] font-header font-bold text-slate-300">
-                      {relic?.name}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {/* Active Grimoire & Adventure Fairies */}
         {!compact && (
           <div
@@ -592,7 +565,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               <span className="font-header font-bold text-xs text-indigo-300 flex items-center gap-1">
                 <BookOpen className="w-3.5 h-3.5 text-indigo-400" /> GRIMÓRIO ATIVO
               </span>
-              <span className="text-[8px] font-pixel text-amber-400 bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-500/60">
+              <span className="text-[10px] font-pixel text-amber-400 bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-500/60">
                 {player.mageRank}
               </span>
             </div>
@@ -604,7 +577,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <span className="text-xs font-header font-bold text-slate-100 truncate">
                     {player.equippedGrimoire?.name || 'Grimório Comum Élfico'}
                   </span>
-                  <span className="text-[8px] font-pixel text-amber-400">
+                  <span className="text-[10px] font-pixel text-amber-400">
                     {player.equippedGrimoire?.maxHandAllowed}
                   </span>
                 </div>
@@ -666,7 +639,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             <Castle className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
             <span>MASMORRAS ARCANAS 🏰</span>
             {activeDungeon && (
-              <span className="font-pixel text-[8px] bg-amber-400 text-slate-950 px-1 rounded ml-1 animate-pulse">
+              <span className="font-pixel text-[10px] bg-amber-400 text-slate-950 px-1 rounded ml-1 animate-pulse">
                 A{activeDungeon.currentFloor}/{activeDungeon.totalFloors}
               </span>
             )}

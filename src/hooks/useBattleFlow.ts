@@ -14,18 +14,21 @@ import {
   PokerHandCategory,
   Spell
 } from '../types';
-import { DUNGEONS, getDungeonById, generateDungeonIntent, isDungeonUnlocked } from '../data/dungeons';
+import { DUNGEONS } from '../data/dungeons';
+import { getDungeonById, generateDungeonIntent, isDungeonUnlocked } from '../utils/dungeonEngine';
 import { MAGE_RANKS, getNextRank } from '../data/mageRanks';
 import { rollDungeonCompletionLoot } from '../data/equipment';
 import { AttackFXState } from '../components/AttackProjectileFX';
 import {
   applyCampfireBossReset,
+  applyHologramOnCombatWin,
   applyScalingFairiesOnHandPlayed,
+  applyVampireOnHeal,
   evaluateFairyPipeline,
   getFairyBehaviorKey,
   resolveEffectiveFairy
 } from '../utils/fairiesEngine';
-import { applyPermanentCardMutations, getFormPassives, getRankStats } from '../utils/combatHelpers';
+import { applyPermanentCardMutations, getFormPassives } from '../utils/combatHelpers';
 import { evaluateBossHandConstraint, isCardSilencedByModifier } from '../utils/combatModifiers';
 import { clearActiveRun } from '../utils/storage';
 import { sounds } from '../audio/soundSystem';
@@ -201,6 +204,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let earnedGems = 0;
     let earnedXp = 0;
     let earnedCoins = 0;
+    let unlockedTitle: string | null = null;
     let loot: GrimoireItem | null = null;
     let chestTier: 'apprentice' | 'noble' | 'ancestral' | 'battle_loot' = 'battle_loot';
     let chestName = `Baú de Espólio: ${enemy.name}`;
@@ -249,6 +253,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         if (isDungeonFinalBoss && dungeon) {
           earnedGems += dungeon.completionReward.gems;
           earnedXp += dungeon.completionReward.xp;
+          unlockedTitle = dungeon.completionReward.title || null;
           chestTier = dungeon.completionReward.guaranteedChestTier;
           chestName = `Tesouro Conquistado: ${dungeon.name}`;
           clearActiveRun();
@@ -310,7 +315,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setNewRankUnlocked(unlockedRank);
 
     setPlayer((prev) => {
-      let nextFairies = prev.adventureState.fairies;
+      let nextFairies = applyHologramOnCombatWin(prev.adventureState.fairies);
       if (isFloorBoss) {
         nextFairies = applyCampfireBossReset(nextFairies);
       }
@@ -329,15 +334,21 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const nextHp = prev.hp + shieldToConvert;
       playerHpRef.current = nextHp;
 
+      const nextUnlockedTitles = unlockedTitle
+        ? Array.from(new Set([...(prev.unlockedTitles || []), unlockedTitle]))
+        : prev.unlockedTitles || [];
+
       return {
         ...prev,
         maxHp: nextMaxHp,
         hp: nextHp,
         shield: shieldToConvert > 0 ? 0 : prev.shield,
-        manaGems: prev.manaGems + earnedGems,
+        manaGems: prev.manaGems,
         mageXp: nextXp,
         mageRank: currentRank,
         nextRankXp: nextRankThreshold,
+        unlockedTitles: nextUnlockedTitles,
+        activeTitle: prev.activeTitle || unlockedTitle || '',
         adventureState: {
           ...prev.adventureState,
           fairies: nextFairies,
@@ -393,7 +404,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let activeFormForCast = player.form;
     if (isJokerTransformation && targetTransformationForm) {
       activeFormForCast = targetTransformationForm as FormType;
-      const newFormPassives = getFormPassives(activeFormForCast);
       sounds.playTransformation();
       setActiveCutIn({
         title: `ASCENSÃO DO JOKER!`,
@@ -407,7 +417,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         ...prev,
         form: activeFormForCast,
         hasTransformed: true,
-        agility: 100 + newFormPassives.bonusAgility
+        agility: 100
       }));
 
       addFloatingText(`🃏 ASCENSÃO: ${targetTransformationForm}!`, 'text-purple-300 font-black', false);
@@ -671,10 +681,16 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(`🪙 +${fairyEval.coinsBonus} OURO (FADA)!`, 'text-amber-300 font-bold', false);
     }
 
-    // 5. Vida, Escudo e Conversões
+    // 5. Vida, Escudo e Conversões (incluindo bônus da Forma Joker)
+    if (castFormPassives.bonusBurstOnCast > 0) {
+      currentBurst += castFormPassives.bonusBurstOnCast;
+      setScoringDisplayBurst(currentBurst);
+      addFloatingText(`🃏 +${castFormPassives.bonusBurstOnCast} BURST (${activeFormForCast})!`, 'text-purple-300 font-bold', false);
+    }
+
     const rawLifeDelta = (activeSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
     let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
-    const effectiveShield = (activeSpell.shield || 0) + fairyEval.shieldBonus;
+    const effectiveShield = (activeSpell.shield || 0) + fairyEval.shieldBonus + castFormPassives.shieldOnCast;
 
     const hasLifeToDamageFairy = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertLifeGainToDamage
@@ -701,8 +717,17 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(`💚 +${effectiveLifeDelta} VIDA!`, 'text-emerald-400 font-black text-sm sm:text-base', false);
       setPlayer((prev) => {
         const nextHp = hasOverhealFairyCast ? prev.hp + effectiveLifeDelta : Math.min(prev.maxHp, prev.hp + effectiveLifeDelta);
+        const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
         playerHpRef.current = nextHp;
-        return { ...prev, hp: nextHp };
+        return {
+          ...prev,
+          hp: nextHp,
+          maxHp: nextMaxHp,
+          adventureState: {
+            ...prev.adventureState,
+            fairies: applyVampireOnHeal(prev.adventureState.fairies)
+          }
+        };
       });
       await waitCombat(700);
       setActiveHealAnimation(false);
@@ -767,6 +792,17 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     if (combatRepeatCheck.outgoingMultiplier < 1) {
       addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false);
+    }
+
+    if (castFormPassives.lifestealRatio > 0) {
+      const vampHeal = Math.max(1, Math.round(finalDamage * castFormPassives.lifestealRatio));
+      setPlayer((prev) => {
+        const nextHp = hasOverhealFairyCast ? prev.hp + vampHeal : Math.min(prev.maxHp, prev.hp + vampHeal);
+        const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
+        playerHpRef.current = nextHp;
+        return { ...prev, hp: nextHp, maxHp: nextMaxHp };
+      });
+      addFloatingText(`🌑 VAMPIRISMO SOMBRIO: +${vampHeal} VIDA!`, 'text-purple-300 font-bold', false);
     }
 
     setPlayer((prev) => {
@@ -862,7 +898,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           attackFX.element === 'L' ? 'light' :
             attackFX.element === 'V' ? 'void' :
               attackFX.element === 'C' ? 'wild' : 'neutral';
-      const isOverkill = (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100);
+      const isOverkill = (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100) * 0.75;
       sounds.playAnimeShockwaveImpact(soundElement, isOverkill);
       triggerScreenShake(isOverkill);
       setIsEnemyRecoiling(true);
@@ -986,20 +1022,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     // Ataques (attack, heavy_attack, multi_attack, defend+strike)
-    const rankStats = getRankStats(player.mageRank);
-    const dodgeChance = rankStats.bonusEvasion + getFormPassives(player.form).dodgeBonus;
-    const isDodged = Math.random() < dodgeChance;
-
-    if (isDodged) {
-      sounds.playDodge();
-      addFloatingText('💨 ESQUIVOU! (PASSO FANTASMA)', 'text-purple-300 font-bold', false);
-
-      setTimeout(() => {
-        advanceToNextPlayerTurn();
-      }, 300);
-      return;
-    }
-
     setAttackFX({
       isActive: true,
       type: 'enemy_to_player',
@@ -1025,7 +1047,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         setTimeout(() => {
           setIsCombatBusy(false);
           handleVictoryRewards();
-        }, speedRef.current === 2 ? 260 : 500);
+        }, speedRef.current === 2 ? 1050 : 1400);
         return;
       }
 

@@ -46,7 +46,7 @@ export const DeckPile: React.FC<DeckPileProps> = ({
 
         {/* Top: Header Label */}
         <div className="z-10 w-full text-center pt-0.5">
-          <span className={`font-pixel text-amber-300 font-bold block uppercase drop-shadow ${compact ? 'text-[0.65rem] tracking-tight' : 'text-[8px] tracking-widest'}`}>
+          <span className={`font-pixel text-amber-300 font-bold block uppercase drop-shadow ${compact ? 'text-[0.65rem] tracking-tight' : 'text-[10px] tracking-widest'}`}>
             BARALHO
           </span>
         </div>
@@ -59,7 +59,7 @@ export const DeckPile: React.FC<DeckPileProps> = ({
             </span>
           </div>
           {!compact && (
-            <span className="text-[7px] font-pixel text-indigo-300 uppercase tracking-tighter mt-1 opacity-70">
+            <span className="text-[10px] font-pixel text-indigo-300 uppercase tracking-tighter mt-1 opacity-70">
               {deckTheme}
             </span>
           )}

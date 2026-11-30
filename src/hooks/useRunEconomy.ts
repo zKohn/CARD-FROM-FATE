@@ -1,14 +1,13 @@
 import React from 'react';
-import { Card, CharacterState, ContractItem, FairyItem, GrimoireItem } from '../types';
+import { Card, CharacterState, ContractItem, FairyItem } from '../types';
 import { FAIRIES } from '../data/equipment';
 import { SUIT_NAME_MAP, generateCardId, shuffleDeck } from '../utils/deck';
 import {
-  applyHologramOnCardAdded,
   getFairyBehaviorKey,
   getMinAllowedCoins,
-  getPlayerMaxHandSize
+  getPlayerMaxHandSize,
+  resolveEffectiveFairy
 } from '../utils/fairiesEngine';
-import { getFormPassives } from '../utils/combatHelpers';
 import { sounds } from '../audio/soundSystem';
 
 interface UseRunEconomyOptions {
@@ -78,13 +77,16 @@ export function useRunEconomy({
     }
     const minCoins = getMinAllowedCoins(adv.fairies);
     if (adv.coins - fairy.costCoins < minCoins) return;
-    const isHiddenFairy = fairy.specialEffect === 'hidden';
+    const effectiveFairy: FairyItem = adv.allPurchasedFairiesHidden
+      ? { ...fairy, specialEffect: 'hidden' }
+      : fairy;
+    const isHiddenFairy = effectiveFairy.specialEffect === 'hidden';
     if (!isHiddenFairy && adv.fairies.length >= adv.maxFairies) {
       addFloatingText('⚠️ SLOTS DE FADA CHEIOS!', 'text-rose-400 font-bold', false);
       return;
     }
 
-    const nextFairies = [...adv.fairies, fairy];
+    const nextFairies = [...adv.fairies, effectiveFairy];
     const newMaxHand = getPlayerMaxHandSize(nextFairies);
     if (hand.length > newMaxHand) {
       const trimmed = hand.slice(0, newMaxHand);
@@ -159,28 +161,42 @@ export function useRunEconomy({
     const minCoins = getMinAllowedCoins(player.adventureState.fairies);
     if (player.adventureState.coins - contract.costCoins < minCoins) return;
 
-    sounds.playCoinPurchase();
-
     const actionType = contract.action.type;
-    let upgradedCard: Card | null = null;
+    if (actionType === 'destroy_fairy_for_power' && player.adventureState.fairies.length === 0) {
+      addFloatingText('⚠️ Você precisa ter ao menos 1 Fada equipada para este contrato!', 'text-rose-400 font-bold', false);
+      return;
+    }
+    const currentVacantSlots = Math.max(0, (player.adventureState.maxFairies || 5) - player.adventureState.fairies.length);
+    if (actionType === 'empty_slots_gold_thin_suit' && currentVacantSlots === 0) {
+      addFloatingText('⚠️ Requer ao menos 1 slot de Fada vago!', 'text-rose-400 font-bold', false);
+      return;
+    }
+
+    sounds.playCoinPurchase();
+    let upgradedCards: Card[] = [];
     let addedJokerCard: Card | null = null;
     let removedSuit: Card['suit'] | null = null;
 
     if (actionType === 'convert_cards_poly' || actionType === 'convert_cards_foil' || actionType === 'convert_cards_holo') {
       const editionType = actionType === 'convert_cards_poly' ? 'poly' : actionType === 'convert_cards_foil' ? 'foil' : 'holo';
       const availableCards = fullDeck.filter((c) => (!c.edition || c.edition === 'standard') && !c.isJokerCard);
-      const pool = availableCards.length > 0 ? availableCards : fullDeck.filter((c) => !c.isJokerCard);
+      const pool = [...(availableCards.length > 0 ? availableCards : fullDeck.filter((c) => !c.isJokerCard))];
       if (pool.length > 0) {
-        const targetCard = pool[Math.floor(Math.random() * pool.length)];
-        upgradedCard = { ...targetCard, edition: editionType };
-        setFullDeck((d) => d.map((c) => (c.id === targetCard.id ? upgradedCard! : c)));
-        setDeck((d) => d.map((c) => (c.id === targetCard.id ? upgradedCard! : c)));
-        setHand((h) => h.map((c) => (c.id === targetCard.id ? upgradedCard! : c)));
-        setDiscardPile((dp) => dp.map((c) => (c.id === targetCard.id ? upgradedCard! : c)));
+        const picked: Card[] = [];
+        while (picked.length < 5 && pool.length > 0) {
+          const idx = Math.floor(Math.random() * pool.length);
+          const [chosen] = pool.splice(idx, 1);
+          picked.push({ ...chosen, edition: editionType });
+        }
+        upgradedCards = picked;
+        const upgradedMap = new Map(picked.map((c) => [c.id, c]));
+        setFullDeck((d) => d.map((c) => upgradedMap.get(c.id) || c));
+        setDeck((d) => d.map((c) => upgradedMap.get(c.id) || c));
+        setHand((h) => h.map((c) => upgradedMap.get(c.id) || c));
+        setDiscardPile((dp) => dp.map((c) => upgradedMap.get(c.id) || c));
 
-        const editionLabel = editionType === 'poly' ? 'POLICROMÁTICA (x1.5 Burst)' : editionType === 'foil' ? 'DAMAGE (+50 Dano)' : 'BURST (+10 Burst)';
-        const suitName = SUIT_NAME_MAP[targetCard.suit] || targetCard.suit;
-        addFloatingText(`✨ [${targetCard.rank} de ${suitName}] TRANSMUTADA EM ${editionLabel}!`, 'text-cyan-300 font-bold', false);
+        const editionLabel = editionType === 'poly' ? 'POWERFUL (x1.5 Burst)' : editionType === 'foil' ? 'DAMAGE (+50 Dano)' : 'BURST (+10 Burst)';
+        addFloatingText(`✨ ${picked.length} CARTAS TRANSMUTADAS EM ${editionLabel}!`, 'text-cyan-300 font-bold', false);
       }
     } else if (actionType === 'add_jokers') {
       addedJokerCard = {
@@ -253,7 +269,14 @@ export function useRunEconomy({
         nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + bonus;
         nextShield += bonus;
       } else if (actionType === 'heal') {
-        nextHp = Math.min(nextMaxHp, nextHp + (contract.action.statBonus?.hp || 20));
+        const healAmt = contract.action.statBonus?.hp || 20;
+        const hasOverheal = nextAdv.fairies.some(
+          (f, idx) => resolveEffectiveFairy(f, idx, nextAdv.fairies).effect?.allowOverheal
+        );
+        nextHp = hasOverheal ? nextHp + healAmt : Math.min(nextMaxHp, nextHp + healAmt);
+        if (hasOverheal) {
+          nextMaxHp = Math.max(nextMaxHp, nextHp);
+        }
       } else if (actionType === 'coins') {
         nextAdv.coins += contract.action.statBonus?.coins || 4;
       } else if (actionType === 'buff_stats' && contract.action.statBonus) {
@@ -278,16 +301,14 @@ export function useRunEconomy({
           nextHp += 20;
           nextAdv.coins += 12;
         }
-      } else if (upgradedCard) {
+      } else if (upgradedCards.length > 0) {
+        const upgradedIds = new Set(upgradedCards.map((u) => u.id));
         nextAdv.specialCards = [
-          ...(nextAdv.specialCards || []).filter(
-            (sc) => sc.id !== upgradedCard!.id && !(sc.suit === upgradedCard!.suit && sc.rank === upgradedCard!.rank)
-          ),
-          upgradedCard
+          ...(nextAdv.specialCards || []).filter((sc) => !upgradedIds.has(sc.id)),
+          ...upgradedCards
         ];
       } else if (addedJokerCard) {
         nextAdv.specialCards = [...(nextAdv.specialCards || []), addedJokerCard];
-        nextAdv.fairies = applyHologramOnCardAdded(nextAdv.fairies, 1);
       } else if (actionType === 'allow_duplicate_fairies') {
         nextAdv.allowDuplicateFairies = true;
       } else if (actionType === 'speed_surge') {
@@ -300,7 +321,8 @@ export function useRunEconomy({
       } else if (actionType === 'fragility_pact') {
         nextMaxHp = 1;
         nextHp = 1;
-        nextShield = nextShield * 3;
+        nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + 60;
+        nextShield += 60;
       } else if (actionType === 'empty_slots_gold_thin_suit') {
         const vacantSlots = Math.max(0, (nextAdv.maxFairies || 5) - nextAdv.fairies.length);
         nextAdv.coins += vacantSlots * 20;
@@ -311,6 +333,40 @@ export function useRunEconomy({
         nextMaxSpells += 2;
         nextSpellsLeft += 2;
         playerSpellsLeftRef.current = nextSpellsLeft;
+      } else if (actionType === 'nature_pact') {
+        nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 3;
+        nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 2;
+        nextMaxSpells += 3;
+        nextSpellsLeft += 3;
+        nextMaxDiscards += 2;
+        nextDiscardsLeft += 2;
+        nextShield += 600;
+        playerSpellsLeftRef.current = nextSpellsLeft;
+      } else if (actionType === 'shadow_pact') {
+        nextAdv.allPurchasedFairiesHidden = true;
+        nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 1;
+        nextMaxSpells += 1;
+        nextSpellsLeft += 1;
+        playerSpellsLeftRef.current = nextSpellsLeft;
+      } else if (actionType === 'salvation_pact') {
+        nextMaxHp += 300;
+        nextHp += 300;
+        nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 3;
+        nextMaxSpells += 3;
+        nextSpellsLeft += 3;
+        playerSpellsLeftRef.current = nextSpellsLeft;
+      } else if (actionType === 'void_pact') {
+        nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + 100;
+        nextShield += 100;
+        nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 3;
+        nextMaxDiscards += 3;
+        nextDiscardsLeft += 3;
+      } else if (actionType === 'chaos_pact') {
+        const chaosFairy = FAIRIES.find((f) => f.id === 'fairy-70-caos-final');
+        if (chaosFairy) {
+          nextAdv.fairies = [...nextAdv.fairies, { ...chaosFairy, specialEffect: 'hidden' }];
+          nextAdv.maxFairies = (nextAdv.maxFairies || 5) + 1;
+        }
       }
 
       playerHpRef.current = nextHp;
@@ -325,7 +381,7 @@ export function useRunEconomy({
         spellsLeft: nextSpellsLeft,
         shield: nextShield,
         baseDamage: 0,
-        agility: 100 + getFormPassives(prev.form).bonusAgility,
+        agility: 100,
         adventureState: nextAdv
       };
     });

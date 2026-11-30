@@ -1,19 +1,13 @@
 import React, { useState } from 'react';
-import { AvatarConfig, MAGE_AVATAR_PRESETS } from '../data/avatars';
+import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
 import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
 import {
   X,
-  Sparkles,
   Check,
   Dices,
-  User,
-  Palette,
-  Shield,
-  Flame,
-  Crown,
-  Undo2
+  Palette
 } from 'lucide-react';
 
 interface AvatarCustomizerModalProps {
@@ -21,7 +15,9 @@ interface AvatarCustomizerModalProps {
   onClose: () => void;
   currentName: string;
   currentConfig?: AvatarConfig;
-  onSave: (name: string, config: AvatarConfig) => void;
+  unlockedTitles?: string[];
+  currentTitle?: string;
+  onSave: (name: string, config: AvatarConfig, title?: string) => void;
 }
 
 export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
@@ -29,13 +25,15 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   onClose,
   currentName,
   currentConfig,
+  unlockedTitles = [],
+  currentTitle = '',
   onSave
 }) => {
   const isMobileLandscape = useIsMobileLandscape();
-  const [activeTab, setActiveTab] = useState<'presets' | 'builder'>('presets');
   const [name, setName] = useState(currentName || 'Mago de Fogo e Éter');
+  const [selectedTitle, setSelectedTitle] = useState(currentTitle || '');
   const [config, setConfig] = useState<AvatarConfig>(
-    currentConfig || MAGE_AVATAR_PRESETS[0]
+    currentConfig || DEFAULT_MAGE_AVATAR
   );
 
   if (!isOpen) return null;
@@ -63,21 +61,35 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'ponytail', label: 'Rabo de Cavalo Alto' },
     { id: 'wild_mane', label: 'Juba Selvagem' },
     { id: 'braids', label: 'Tranças Rúnicas' },
-    { id: 'bald_runes', label: 'Monge (Runas na Testa)' },
+    { id: 'bald_runes', label: 'Monge' },
     { id: 'twin_tails', label: 'Maria-Chiquinha Mágica' },
     { id: 'bob_bangs', label: 'Chanel com Franja Reta' },
     { id: 'long_wavy', label: 'Ondulado Longo Majestoso' },
     { id: 'sage_topknot', label: 'Coque Místico' },
-    { id: 'messy_curls', label: 'Cachos Completos (Caracóis)' }
+    { id: 'messy_curls', label: 'Cachos Completos' },
+    { id: 'side_swept', label: 'Franja Lateral Assimétrica' },
+    { id: 'afro_cloud', label: 'Black Power' },
+    { id: 'dual_bun', label: 'Coques Duplos' },
+    { id: 'short_beard', label: 'Curto + Barba Cerrada' },
+    { id: 'goatee_mage', label: 'Despojado + Cavanhaque Arcano' },
+    { id: 'imperial_mustache', label: 'Clássico + Bigode Imperial' },
+    { id: 'viking_braids', label: 'Guerreiro + Barba Trançada' },
+    { id: 'handlebar_bald', label: 'Careca + Bigode Robusto' }
   ];
 
-  const expressionOptions: { id: NonNullable<AvatarConfig['expression']>; label: string; icon: string }[] = [
-    { id: 'heroic', label: 'Heróico / Confiante', icon: '⚔️' },
-    { id: 'focused', label: 'Focado / Conjurador', icon: '🎯' },
-    { id: 'smiling', label: 'Sorridente / Amigável', icon: '✨' },
-    { id: 'fierce', label: 'Feroz / Combate', icon: '🔥' },
-    { id: 'mysterious', label: 'Misterioso / Oculto', icon: '🔮' },
-    { id: 'calm', label: 'Sereno / Sábio Zen', icon: '🍃' }
+  const expressionOptions: { id: NonNullable<AvatarConfig['expression']>; label: string }[] = [
+    { id: 'heroic', label: 'Heróico / Confiante' },
+    { id: 'focused', label: 'Focado / Conjurador' },
+    { id: 'smiling', label: 'Sorridente / Amigável' },
+    { id: 'fierce', label: 'Feroz / Combate' },
+    { id: 'mysterious', label: 'Misterioso / Oculto' },
+    { id: 'calm', label: 'Sereno / Sábio Zen' },
+    { id: 'glance_left', label: 'Olhar à Esquerda' },
+    { id: 'glance_right', label: 'Olhar à Direita' },
+    { id: 'wink_smirk', label: 'Piscadela Confiante' },
+    { id: 'cheeky_tongue', label: 'Moleque' },
+    { id: 'surprised', label: 'Surpreso' },
+    { id: 'kawaii_cute', label: 'Fofo' }
   ];
 
   const hairColorOptions = [
@@ -111,7 +123,11 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'ethereal', label: 'Vestes Etéreas' },
     { id: 'armored', label: 'Peitoral de Batalha' },
     { id: 'draconic', label: 'Armadura Vulcânica' },
-    { id: 'shadow_cowl', label: 'Traje das Sombras' }
+    { id: 'shadow_cowl', label: 'Traje das Sombras' },
+    { id: 'royal_cloak', label: 'Manto Real Imperial' },
+    { id: 'celestial_wings', label: 'Vestes Celestiais Aladas' },
+    { id: 'scholar_coat', label: 'Sobretudo da Academia' },
+    { id: 'nomad_vest', label: 'Colete de Andarilho' }
   ];
 
   const robeColorOptions = [
@@ -132,26 +148,24 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'goggles', label: 'Óculos de Alquimista' },
     { id: 'eyepatch', label: 'Tapa-Olho Arcano' },
     { id: 'hood', label: 'Capuz Obscuro' },
-    { id: 'mask', label: 'Máscara do Coringa' }
+    { id: 'mask', label: 'Máscara do Coringa' },
+    { id: 'arcane_visor', label: 'Óculos Sombreado' },
+    { id: 'round_glasses', label: 'Óculos Redondo' },
+    { id: 'halo', label: 'Auréola Celestial' },
+    { id: 'arcane_monocle', label: 'Monóculo Rúnico' }
   ];
 
-  const energyOptions: { id: AvatarConfig['elementAura']; label: string; icon: string; kiDesc: string }[] = [
-    { id: 'none', label: 'Sem Energia', icon: '⚪', kiDesc: 'Aura inativa' },
-    { id: 'fire', label: 'Ki das Chamas', icon: '🔥', kiDesc: 'Chamas Vivas Incandescentes' },
-    { id: 'water', label: 'Ki das Marés', icon: '💧', kiDesc: 'Plasma Celeste Fluido' },
-    { id: 'earth', label: 'Ki Ancestral', icon: '⛰️', kiDesc: 'Aura Esmeralda Sísmica' },
-    { id: 'air', label: 'Ki dos Ventos', icon: '💨', kiDesc: 'Vórtice Espiral dos Ventos' },
-    { id: 'light', label: 'Ki Divino Solar', icon: '✨', kiDesc: 'Fulgor Dourado Resplandecente' },
-    { id: 'shadow', label: 'Ki das Sombras', icon: '🌑', kiDesc: 'Emanação Noturna Crepuscular' },
-    { id: 'void', label: 'Ki do Vazio', icon: '🌌', kiDesc: 'Vácuo Cósmico Primordial' },
-    { id: 'chaos', label: 'Ki do Caos', icon: '🃏', kiDesc: 'Energia Eruptiva do Caos' }
+  const energyOptions: { id: AvatarConfig['elementAura']; label: string; kiDesc: string }[] = [
+    { id: 'none', label: 'Sem Energia', kiDesc: 'Aura inativa' },
+    { id: 'fire', label: 'Ki das Chamas', kiDesc: 'Chamas Vivas Incandescentes' },
+    { id: 'water', label: 'Ki das Marés', kiDesc: 'Plasma Celeste Fluido' },
+    { id: 'earth', label: 'Ki Ancestral', kiDesc: 'Aura Esmeralda Sísmica' },
+    { id: 'air', label: 'Ki dos Ventos', kiDesc: 'Vórtice Espiral dos Ventos' },
+    { id: 'light', label: 'Ki Divino Solar', kiDesc: 'Fulgor Dourado Resplandecente' },
+    { id: 'shadow', label: 'Ki das Sombras', kiDesc: 'Emanação Noturna Crepuscular' },
+    { id: 'void', label: 'Ki do Vazio', kiDesc: 'Vácuo Cósmico Primordial' },
+    { id: 'chaos', label: 'Ki do Caos', kiDesc: 'Energia Eruptiva do Caos' }
   ];
-
-  const handleSelectPreset = (preset: AvatarConfig) => {
-    sounds.playCardSelect();
-    setConfig(preset);
-    setName(preset.name);
-  };
 
   const handleRandomize = () => {
     sounds.playCardSelect();
@@ -189,7 +203,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
   const handleSaveAndApply = () => {
     sounds.playVictory();
-    onSave(name.trim() || 'Mago de Fogo e Éter', config);
+    onSave(name.trim() || 'Mago de Fogo e Éter', config, selectedTitle);
     onClose();
   };
 
@@ -229,7 +243,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
             <div className={`w-full ${isMobileLandscape ? 'space-y-1.5' : 'space-y-3'}`}>
               {/* Name Input */}
               <div className="text-left">
-                <label className={`font-pixel text-amber-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[8px] mb-0.5' : 'text-[10px] mb-1'}`}>
+                <label className={`font-pixel text-amber-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[10px] mb-0.5' : 'text-[10px] mb-1'}`}>
                   {isMobileLandscape ? 'NOME' : 'NOME DO PROTAGONISTA'}
                 </label>
                 <input
@@ -244,7 +258,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
               {/* Race Selector (Apenas Humano e Elfo para o jogador) */}
               <div className="text-left">
-                <label className={`font-pixel text-slate-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[8px] mb-0.5' : 'text-[10px] mb-1'}`}>
+                <label className={`font-pixel text-slate-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[10px] mb-0.5' : 'text-[10px] mb-1'}`}>
                   {isMobileLandscape ? 'RAÇA' : 'ANCESTRALIDADE / RAÇA'}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -270,6 +284,28 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                 </div>
               </div>
 
+              {/* Title Selector */}
+              <div className="text-left">
+                <label className={`font-pixel text-amber-300 uppercase tracking-wider block ${isMobileLandscape ? 'text-[10px] mb-0.5' : 'text-[10px] mb-1'}`}>
+                  TÍTULO ARCANO
+                </label>
+                <select
+                  value={selectedTitle}
+                  onChange={(e) => {
+                    sounds.playCardSelect();
+                    setSelectedTitle(e.target.value);
+                  }}
+                  className={`w-full rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 font-pixel outline-none transition-colors cursor-pointer ${isMobileLandscape ? 'px-2 py-1 text-[9px]' : 'px-3 py-1.5 text-[10px]'}`}
+                >
+                  <option value="">Sem Título</option>
+                  {unlockedTitles.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {/* Big Live Pixel Avatar Display */}
               <div className={`flex ${isMobileLandscape ? 'flex-row items-center gap-2 p-2 rounded-2xl' : 'flex-col items-center justify-center p-4 rounded-3xl'} bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl`}>
                 <div className={`${isMobileLandscape ? 'p-1.5 rounded-xl shrink-0' : 'p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(251,191,36,0.25)]`}>
@@ -280,11 +316,16 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                   <span className={`font-header font-black text-slate-100 block truncate ${isMobileLandscape ? 'text-xs' : 'text-sm max-w-[200px]'}`}>
                     {name || 'Mago Sem Nome'}
                   </span>
+                  {selectedTitle && (
+                    <span className="font-body font-semibold text-[10px] text-amber-300 block truncate">
+                      {selectedTitle}
+                    </span>
+                  )}
                   <span className="font-pixel text-[9px] text-amber-400 block truncate">
                     {config.race} • Ki: {config.elementAura.toUpperCase()}
                   </span>
                   {!isMobileLandscape && (
-                    <span className="text-[8px] font-pixel text-amber-300/80 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-600/50 inline-block mt-1">
+                    <span className="text-[10px] font-pixel text-amber-300/80 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-600/50 inline-block mt-1">
                       ⚡ Ativa em Batalha com Grimório Épico+
                     </span>
                   )}
@@ -312,78 +353,9 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
             </div>
           </div>
 
-          {/* RIGHT COLUMN: PRESETS OR BUILDER */}
+          {/* RIGHT COLUMN: CUSTOMIZER BUILDER */}
           <div className={`${isMobileLandscape ? 'col-span-7' : 'md:col-span-8'} flex flex-col min-h-0 overflow-hidden`}>
-            {/* Tabs */}
-            <div className={`flex border-b border-slate-800 bg-slate-950/60 shrink-0 ${isMobileLandscape ? 'p-1 gap-1' : 'p-2 gap-2'}`}>
-              <button
-                onClick={() => {
-                  sounds.playCardSelect();
-                  setActiveTab('presets');
-                }}
-                className={`flex-1 ${isMobileLandscape ? 'py-1 text-[10px]' : 'py-2 text-xs'} rounded-xl font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeTab === 'presets'
-                    ? 'bg-amber-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Crown className="w-3.5 h-3.5" />
-                <span>{isMobileLandscape ? 'GALERIA (16)' : '16 MAGOS PRONTOS (GALERIA)'}</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  sounds.playCardSelect();
-                  setActiveTab('builder');
-                }}
-                className={`flex-1 ${isMobileLandscape ? 'py-1 text-[10px]' : 'py-2 text-xs'} rounded-xl font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeTab === 'builder'
-                    ? 'bg-amber-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Palette className="w-3.5 h-3.5" />
-                <span>{isMobileLandscape ? 'AVANÇADO' : 'PERSONALIZADOR AVANÇADO'}</span>
-              </button>
-            </div>
-
-            {/* TAB 1: PRESET GALLERY */}
-            {activeTab === 'presets' && (
-              <div className={`${isMobileLandscape ? 'p-2 space-y-2' : 'p-4 space-y-3'} overflow-y-auto flex-1 min-h-0 scrollbar-none`}>
-                <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-3'}`}>
-                  {MAGE_AVATAR_PRESETS.map((preset) => {
-                    const isSelected = config.id === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        onClick={() => handleSelectPreset(preset)}
-                        className={`${isMobileLandscape ? 'p-1.5 rounded-xl gap-1' : 'p-3 rounded-2xl gap-2'} border-2 flex flex-col items-center text-center transition-all hover:scale-[1.03] cursor-pointer shadow-md ${
-                          isSelected
-                            ? 'bg-amber-500/20 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
-                            : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className="p-1 rounded-xl bg-slate-900 border border-slate-700 shadow-sm">
-                          <AnimePortrait config={preset} size={isMobileLandscape ? 'md' : 'lg'} showEnergyAura={false} />
-                        </div>
-                        <div className="w-full">
-                          <span className="font-header font-bold text-xs text-slate-100 block truncate">
-                            {preset.name}
-                          </span>
-                          <span className="font-pixel text-[8px] text-amber-400 block truncate">
-                            {preset.title || preset.race}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* TAB 2: ADVANCED BUILDER */}
-            {activeTab === 'builder' && (
-              <div className="p-4 overflow-y-auto space-y-4 flex-1 scrollbar-none text-left">
+            <div className="p-4 overflow-y-auto space-y-4 flex-1 scrollbar-none text-left">
                 {/* 1. Tom de Pele */}
                 <div>
                   <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
@@ -494,7 +466,6 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                             : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                         }`}
                       >
-                        <span className="text-base">{ex.icon}</span>
                         <span className="truncate">{ex.label}</span>
                       </button>
                     ))}
@@ -619,7 +590,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                     <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block">
                       8. KI
                     </label>
-                    <span className="font-pixel text-[8px] text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-600/50">
+                    <span className="font-pixel text-[10px] text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-600/50">
                       ⚡ REQUER GRIMÓRIO ÉPICO+
                     </span>
                   </div>
@@ -638,7 +609,6 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                         }`}
                       >
                         <div className="flex items-center gap-1.5 font-bold">
-                          <span>{energy.icon}</span>
                           <span className="truncate">{energy.label}</span>
                         </div>
                         <span className="text-[9px] text-slate-400 font-body truncate">
@@ -649,7 +619,6 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                   </div>
                 </div>
               </div>
-            )}
           </div>
         </div>
       </div>

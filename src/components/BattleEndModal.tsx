@@ -267,15 +267,8 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               </div>
             )}
 
-            {/* Gems & XP Rewards */}
+            {/* XP Rewards */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              {manaGemsGained > 0 && (
-                <div className="flex items-center gap-1.5 bg-amber-950/60 border border-amber-500/60 px-3 py-1.5 rounded-xl text-amber-300">
-                  <span className="text-base">💎</span>
-                  <span className="font-pixel text-xs font-bold">+{manaGemsGained} Gemas</span>
-                </div>
-              )}
-
               <div className="flex items-center gap-1.5 bg-indigo-950/60 border border-indigo-500/60 px-3 py-1.5 rounded-xl text-indigo-300">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span className="font-pixel text-xs font-bold">+{gainedXp} XP Arcano</span>
@@ -384,7 +377,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                           <span className="font-header font-bold text-xs sm:text-sm text-slate-100">
                             {droppedItem.name}
                           </span>
-                          <span className={`font-pixel text-[8px] px-1.5 py-0.5 rounded border font-bold ${rStyle.bg} ${rStyle.border}`}>
+                          <span className={`font-pixel text-[10px] px-1.5 py-0.5 rounded border font-bold ${rStyle.bg} ${rStyle.border}`}>
                             {fullTypeLabel}
                           </span>
                         </div>

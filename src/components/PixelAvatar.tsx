@@ -62,6 +62,9 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   };
 
   const expression = cfg.expression || 'heroic';
+  const eyeShiftX =
+    expression === 'glance_left' ? -2.4 : expression === 'glance_right' ? 2.4 : expression === 'wink_smirk' ? 1.6 : 0;
+  const eyeShiftY = expression === 'glance_left' || expression === 'glance_right' ? -0.6 : 0;
 
   // REGRA DE ENERGIA KI: Só aparece se o grimório equipado for Épico, Lendário ou Superior
   const isEpicOrHigher =
@@ -88,7 +91,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   // 1. PELE
   const skinBase = cfg.skinColor;
   const skinShadow = cfg.skinShadow || adjustColor(skinBase, -24);
-  const skinDeepShadow = adjustColor(skinShadow, -18);
   const skinOutline = adjustColor(skinShadow, -36);
   const skinBlush = adjustColor(skinBase, 14);
 
@@ -156,7 +158,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         gradient: 'from-indigo-600 via-blue-500 to-cyan-400'
       };
     }
-    if (formOverlay === 'WILD JOKER') {
+    if (formOverlay === 'CHAOTIC JOKER') {
       return {
         core: '#ffe4e6',
         inner: '#fb7185',
@@ -560,6 +562,21 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           )}
 
+          {/* Black Power Traseiro (Volume Cacheado Coeso) */}
+          {cfg.hairStyle === 'afro_cloud' && (
+            <g id="back-afro-cloud">
+              <circle cx="27" cy="45" r="8.5" fill={hairBase} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="101" cy="45" r="8.5" fill={hairShadow} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="25" cy="32" r="9.5" fill={hairBase} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="103" cy="32" r="9.5" fill={hairShadow} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="33" cy="19" r="10" fill={hairBase} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="95" cy="19" r="10" fill={hairShadow} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="48" cy="12" r="10" fill={hairBase} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="80" cy="12" r="10" fill={hairShadow} stroke={hairOutline} strokeWidth="1.5" />
+              <circle cx="64" cy="10" r="11" fill={hairBase} stroke={hairOutline} strokeWidth="1.5" />
+            </g>
+          )}
+
           {/* Capuz Obscuro (Camada Traseira: Cúpula e Capa atrás dos ombros) */}
           {(cfg.hairStyle === 'hooded_shadow' || cfg.accessory === 'hood') && (
             <g id="back-cowl-hood">
@@ -805,60 +822,168 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </>
           )}
 
+          {expression === 'glance_left' && (
+            <>
+              <path d="M 39,51 C 43,48 49,49 54,52" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+              <path d="M 74,53 C 79,51 84,51 89,53" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            </>
+          )}
+
+          {expression === 'glance_right' && (
+            <>
+              <path d="M 39,53 C 44,51 49,51 54,53" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+              <path d="M 74,52 C 79,49 85,48 89,51" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            </>
+          )}
+
+          {expression === 'wink_smirk' && (
+            <>
+              <path d="M 39,53 C 44,49 50,50 54,53" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+              <path d="M 74,52 C 79,49 85,49 89,52" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            </>
+          )}
+
+          {expression === 'cheeky_tongue' && (
+            <>
+              <path d="M 39,52 C 44,49 50,50 54,54" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+              <path d="M 74,52 C 79,48 85,49 89,53" stroke={hairOutline} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            </>
+          )}
+
+          {expression === 'surprised' && (
+            <>
+              <path d="M 39,46 C 43,41 50,41 54,46" stroke={hairOutline} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+              <path d="M 74,46 C 78,41 85,41 89,46" stroke={hairOutline} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            </>
+          )}
+
+          {expression === 'kawaii_cute' && (
+            <>
+              <path d="M 40,51 C 44,49 50,49 54,52" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <path d="M 74,52 C 78,49 84,49 88,51" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              {/* Bochechas Kawaii Rosadas */}
+              <ellipse cx="40" cy="73" rx="4.5" ry="2.4" fill="#fb7185" opacity={0.45} />
+              <ellipse cx="88" cy="73" rx="4.5" ry="2.4" fill="#fb7185" opacity={0.45} />
+            </>
+          )}
+
           {/* OLHOS ANIME EXPRESSIVOS (Com esclera branca pura, íris cel-shading e duplo brilho especular) */}
           {expression !== 'calm' ? (
             <>
               {/* --- OLHO ESQUERDO (X: 40..54, Y: 58..70) --- */}
-              {/* Esclera Branca Limpa */}
-              <ellipse cx="47" cy="64" rx="7" ry="5" fill="#ffffff" />
-              {/* Sombra sutil da pálpebra superior */}
-              <path d="M 40,61 C 44,63 50,63 54,61 L 54,63 C 50,65 44,65 40,63 Z" fill="#cbd5e1" />
+              {expression === 'wink_smirk' || expression === 'cheeky_tongue' ? (
+                <path
+                  d={expression === 'cheeky_tongue' ? 'M 40,61 L 52,64 L 40,67' : 'M 40,65 C 44,60 50,60 54,65'}
+                  stroke={eyeLash}
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              ) : (
+                <>
+                  {/* Esclera Branca Limpa */}
+                  <ellipse
+                    cx="47"
+                    cy="64"
+                    rx={expression === 'surprised' ? 7.8 : expression === 'kawaii_cute' ? 7.6 : 7}
+                    ry={expression === 'surprised' ? 7.2 : expression === 'kawaii_cute' ? 6.4 : 5}
+                    fill="#ffffff"
+                  />
+                  {/* Sombra sutil da pálpebra superior */}
+                  {expression !== 'surprised' && (
+                    <path d="M 40,61 C 44,63 50,63 54,61 L 54,63 C 50,65 44,65 40,63 Z" fill="#cbd5e1" />
+                  )}
 
-              {/* Íris Colorida Vibrante com Cel-Shading */}
-              <ellipse cx="47" cy="64" rx="4.5" ry="4.5" fill={eyeBase} />
-              <path d="M 43,62 C 45,60 49,60 51,62 L 51,64 C 49,63 45,63 43,64 Z" fill={eyeShadow} />
-              <ellipse cx="47" cy="65.5" rx="3" ry="1.5" fill={eyeHighlight} />
+                  {/* Íris Colorida Vibrante com Cel-Shading */}
+                  <g transform={`translate(${eyeShiftX}, ${eyeShiftY})`}>
+                    <ellipse
+                      cx="47"
+                      cy="64"
+                      rx={expression === 'surprised' ? 2.8 : expression === 'kawaii_cute' ? 5.2 : 4.2}
+                      ry={expression === 'surprised' ? 2.8 : expression === 'kawaii_cute' ? 5.4 : 4.2}
+                      fill={eyeBase}
+                    />
+                    <path d="M 43,62 C 45,60 49,60 51,62 L 51,64 C 49,63 45,63 43,64 Z" fill={eyeShadow} />
+                    <ellipse cx="47" cy="65.5" rx="2.8" ry="1.4" fill={eyeHighlight} />
 
-              {/* Pupila Central Escura */}
-              <circle cx="47" cy="64" r="2.2" fill={eyePupil} />
+                    {/* Pupila Central Escura */}
+                    <circle
+                      cx="47"
+                      cy="64"
+                      r={expression === 'surprised' ? 1.3 : expression === 'kawaii_cute' ? 2.5 : 2.1}
+                      fill={eyePupil}
+                    />
 
-              {/* Delineador / Cílios Superiores Elegantes Estilo Anime */}
-              <path
-                d="M 39,63 C 41,59 47,58 55,60"
-                stroke={eyeLash}
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                fill="none"
-              />
-              {/* Linha Inferior Delicada */}
-              <path
-                d="M 43,69 C 46,70 50,70 53,69"
-                stroke={eyeLash}
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                fill="none"
-              />
+                    {/* BRILHOS ESPECULARES ANIME (Duplo destaque branco vivo) */}
+                    <circle cx="44.8" cy="61.5" r={expression === 'kawaii_cute' ? 2 : 1.4} fill="#ffffff" />
+                    {(cfg.eyeSparkle || expression === 'kawaii_cute') && (
+                      <circle cx="49.5" cy="66.2" r={expression === 'kawaii_cute' ? 1.2 : 0.8} fill="#ffffff" />
+                    )}
+                  </g>
 
-              {/* BRILHOS ESPECULARES ANIME (Duplo destaque branco vivo) */}
-              <circle cx="45" cy="62" r="1.5" fill="#ffffff" />
-              {cfg.eyeSparkle && <circle cx="49" cy="66" r="0.8" fill="#ffffff" />}
+                  {/* Delineador / Cílios Superiores Elegantes Estilo Anime */}
+                  <path
+                    d={expression === 'surprised' ? 'M 39,62 C 41,54 47,53 55,58' : 'M 39,63 C 41,59 47,58 55,60'}
+                    stroke={eyeLash}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  {/* Linha Inferior Delicada */}
+                  <path
+                    d="M 43,69 C 46,70 50,70 53,69"
+                    stroke={eyeLash}
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </>
+              )}
 
               {/* --- OLHO DIREITO (X: 74..88, Y: 58..70) --- */}
               {/* Esclera Branca Limpa */}
-              <ellipse cx="81" cy="64" rx="7" ry="5" fill="#ffffff" />
-              <path d="M 74,61 C 78,63 84,63 88,61 L 88,63 C 84,65 78,65 74,63 Z" fill="#cbd5e1" />
+              <ellipse
+                cx="81"
+                cy="64"
+                rx={expression === 'surprised' ? 7.8 : expression === 'kawaii_cute' ? 7.6 : 7}
+                ry={expression === 'surprised' ? 7.2 : expression === 'kawaii_cute' ? 6.4 : 5}
+                fill="#ffffff"
+              />
+              {expression !== 'surprised' && (
+                <path d="M 74,61 C 78,63 84,63 88,61 L 88,63 C 84,65 78,65 74,63 Z" fill="#cbd5e1" />
+              )}
 
               {/* Íris Colorida */}
-              <ellipse cx="81" cy="64" rx="4.5" ry="4.5" fill={eyeBase} />
-              <path d="M 77,62 C 79,60 83,60 85,62 L 85,64 C 83,63 79,63 77,64 Z" fill={eyeShadow} />
-              <ellipse cx="81" cy="65.5" rx="3" ry="1.5" fill={eyeHighlight} />
+              <g transform={`translate(${eyeShiftX}, ${eyeShiftY})`}>
+                <ellipse
+                  cx="81"
+                  cy="64"
+                  rx={expression === 'surprised' ? 2.8 : expression === 'kawaii_cute' ? 5.2 : 4.2}
+                  ry={expression === 'surprised' ? 2.8 : expression === 'kawaii_cute' ? 5.4 : 4.2}
+                  fill={eyeBase}
+                />
+                <path d="M 77,62 C 79,60 83,60 85,62 L 85,64 C 83,63 79,63 77,64 Z" fill={eyeShadow} />
+                <ellipse cx="81" cy="65.5" rx="2.8" ry="1.4" fill={eyeHighlight} />
 
-              {/* Pupila */}
-              <circle cx="81" cy="64" r="2.2" fill={eyePupil} />
+                {/* Pupila */}
+                <circle
+                  cx="81"
+                  cy="64"
+                  r={expression === 'surprised' ? 1.3 : expression === 'kawaii_cute' ? 2.5 : 2.1}
+                  fill={eyePupil}
+                />
+                {expression === 'kawaii_cute' && (
+                  <>
+                    <circle cx="78.8" cy="61.5" r="2" fill="#ffffff" />
+                    <circle cx="83.5" cy="66.2" r="1.2" fill="#ffffff" />
+                  </>
+                )}
+              </g>
 
               {/* Delineador Superior Direito */}
               <path
-                d="M 73,60 C 81,58 87,59 89,63"
+                d={expression === 'surprised' ? 'M 73,58 C 81,53 87,54 89,62' : 'M 73,60 C 81,58 87,59 89,63'}
                 stroke={eyeLash}
                 strokeWidth="2.4"
                 strokeLinecap="round"
@@ -956,6 +1081,59 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
               stroke={skinOutline}
               strokeWidth="1.6"
               strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'glance_left' && (
+            <path
+              d="M 57,84 C 61,85 66,84 70,82"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'glance_right' && (
+            <path
+              d="M 58,82 C 62,84 67,85 71,84"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'wink_smirk' && (
+            <path
+              d="M 57,82 C 62,86 68,86 72,81"
+              stroke={skinOutline}
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'cheeky_tongue' && (
+            <g id="mouth-cheeky-tongue">
+              <path d="M 56,82 C 61,85 67,85 72,81" stroke={skinOutline} strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d="M 62,83 C 62,90 69,91 69,83 Z" fill="#fb7185" stroke="#be123c" strokeWidth="1.2" strokeLinejoin="round" />
+              <line x1="65.5" y1="84" x2="65.5" y2="88" stroke="#be123c" strokeWidth="0.9" strokeLinecap="round" />
+            </g>
+          )}
+
+          {expression === 'surprised' && (
+            <ellipse cx="64" cy="85" rx="2.5" ry="3" fill="#450a0a" stroke={skinOutline} strokeWidth="1.5" />
+          )}
+
+          {expression === 'kawaii_cute' && (
+            <path
+              d="M 57,83 C 59,86 62,86 64,83 C 66,86 69,86 71,83"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               fill="none"
             />
           )}
@@ -1204,6 +1382,69 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
               <rect x="58" y="108" width="4" height="7" rx="1" fill="#c084fc" stroke="#581c87" strokeWidth="0.8" transform="rotate(-20 58 108)" />
             </g>
           )}
+
+          {/* 7. MANTO REAL IMPERIAL */}
+          {cfg.robeStyle === 'royal_cloak' && (
+            <g id="garment-royal-cloak">
+              {/* Gola Real Alta */}
+              <path d="M 38,94 L 54,104 L 74,104 L 90,94 L 86,108 L 42,108 Z" fill={robeTrim} stroke={trimShadow} strokeWidth="1.4" />
+              {/* Manto Principal */}
+              <path d="M 8,128 C 12,108 26,102 48,102 L 64,112 L 80,102 C 102,102 116,108 120,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.8" />
+              <path d="M 46,106 L 64,128 L 82,106 L 72,128 L 56,128 Z" fill={robeHighlight} opacity={0.45} />
+              {/* Ombreiras Reais com Franjas */}
+              <ellipse cx="32" cy="110" rx="10" ry="5" fill={robeTrim} stroke={trimShadow} strokeWidth="1.2" />
+              <ellipse cx="96" cy="110" rx="10" ry="5" fill={robeTrim} stroke={trimShadow} strokeWidth="1.2" />
+              {/* Broche Imperial Central */}
+              <polygon points="64,106 70,113 64,120 58,113" fill={trimLight} stroke={trimShadow} strokeWidth="1.2" />
+              <circle cx="64" cy="113" r="2.2" fill="#ffffff" />
+            </g>
+          )}
+
+          {/* 8. VESTES CELESTIAIS ALADAS */}
+          {cfg.robeStyle === 'celestial_wings' && (
+            <g id="garment-celestial-wings">
+              {/* Asas Estilizadas nos Ombros */}
+              <path d="M 6,122 C 10,98 28,94 44,106 L 34,124 Z" fill="#f8fafc" stroke={robeTrim} strokeWidth="1.5" />
+              <path d="M 122,122 C 118,98 100,94 84,106 L 94,124 Z" fill="#f8fafc" stroke={robeTrim} strokeWidth="1.5" />
+              <path d="M 12,116 C 18,104 30,102 40,108" stroke={trimLight} strokeWidth="1.2" fill="none" />
+              <path d="M 116,116 C 110,104 98,102 88,108" stroke={trimLight} strokeWidth="1.2" fill="none" />
+              {/* Túnica Celestial Clara */}
+              <path d="M 16,128 C 20,108 32,102 50,102 L 64,110 L 78,102 C 96,102 108,108 112,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              {/* Estola Dourada Cruzada */}
+              <path d="M 48,102 L 64,118 L 80,102" stroke={robeTrim} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+              <circle cx="64" cy="118" r="4" fill={trimLight} stroke={trimShadow} strokeWidth="1" />
+            </g>
+          )}
+
+          {/* 9. SOBRETUDO DA ACADEMIA */}
+          {cfg.robeStyle === 'scholar_coat' && (
+            <g id="garment-scholar-coat">
+              {/* Camisa Interna + Lenço */}
+              <path d="M 48,100 L 80,100 L 74,128 L 54,128 Z" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.2" />
+              <polygon points="64,104 70,114 64,124 58,114" fill={robeTrim} stroke={trimShadow} strokeWidth="1" />
+              {/* Sobretudo Longo com Lapelas */}
+              <path d="M 10,128 C 14,108 28,102 48,100 L 56,128 L 10,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 118,128 C 114,108 100,102 80,100 L 72,128 L 118,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 48,100 L 42,114 L 54,122" fill={robeHighlight} stroke={robeOutline} strokeWidth="1" />
+              <path d="M 80,100 L 86,114 L 74,122" fill={robeHighlight} stroke={robeOutline} strokeWidth="1" />
+              {/* Botões Rúnicos */}
+              <circle cx="46" cy="120" r="1.8" fill={robeTrim} />
+              <circle cx="82" cy="120" r="1.8" fill={robeTrim} />
+            </g>
+          )}
+
+          {/* 10. COLETE DE ANDARILHO */}
+          {cfg.robeStyle === 'nomad_vest' && (
+            <g id="garment-nomad-vest">
+              {/* Mangas Leves */}
+              <path d="M 10,128 C 14,110 26,104 44,104 L 84,104 C 102,104 114,110 118,128 Z" fill={robeHighlight} stroke={robeOutline} strokeWidth="1.5" />
+              {/* Colete Central */}
+              <path d="M 32,128 L 38,102 L 56,108 L 72,108 L 90,102 L 96,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              {/* Cinto Transversal com Fivela */}
+              <path d="M 34,124 L 88,104" stroke={robeTrim} strokeWidth="3.2" />
+              <rect x="58" y="111" width="6" height="6" rx="1" fill={trimLight} stroke={trimShadow} strokeWidth="1" />
+            </g>
+          )}
         </g>
 
         {/* ============================================================== */}
@@ -1290,22 +1531,32 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           )}
 
-          {/* ESTILO 4: UNDERCUT FADE (Undercut Moderno com Topo Texturizado para o Lado) */}
+          {/* ESTILO 4: UNDERCUT FADE (Undercut Moderno com Laterais Degradê e Topo Penteado) */}
           {cfg.hairStyle === 'undercut_fade' && (
             <g id="hair-undercut">
-              {/* Volume Superior do Cabelo Penteado com Estilo */}
+              {/* Laterais Raspadas / Degradê (Fade) Rente às Têmporas */}
+              <path d="M 32,52 L 34,36 L 38,36 L 36,52 Z" fill={hairShadow} opacity={0.65} />
+              <path d="M 96,52 L 94,36 L 90,36 L 92,52 Z" fill={hairShadow} opacity={0.65} />
+              {/* Volume Superior Esculpido Ajustado à Cabeça (Deixa Sobrancelhas Visíveis) */}
               <path
-                d="M 36,46 C 40,50 44,52 48,50 C 52,46 58,48 64,50 C 70,46 76,48 82,50 C 86,46 90,46 94,48 C 98,44 98,36 96,30 C 92,12 76,6 58,6 C 40,6 30,16 28,30 C 28,38 32,44 36,46 Z"
+                d="M 35,42 C 33,30 36,14 58,12 C 78,10 94,18 93,34 C 93,39 90,42 86,41 C 80,38 72,38 64,40 C 56,37 46,38 35,42 Z"
                 fill={hairBase}
                 stroke={hairOutline}
                 strokeWidth="1.6"
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
-              {/* Linhas de Fluxo Texturizado */}
-              <path d="M 40,16 C 52,18 68,24 78,38" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
-              <path d="M 48,10 C 62,14 78,22 88,34" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
-              <path d="M 38,14 C 50,10 68,12 78,16 C 68,13 48,13 38,14 Z" fill={hairSheen} opacity={0.75} />
+              {/* Sombra Lateral Direita */}
+              <path
+                d="M 64,12 C 80,12 94,20 93,34 C 93,39 90,42 86,41 C 80,38 72,38 64,40 Z"
+                fill={hairShadow}
+                opacity={0.28}
+              />
+              {/* Linhas de Fluxo Texturizado e Divisão Lateral */}
+              <path d="M 38,28 C 52,20 72,22 86,32" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 44,20 C 58,15 76,18 89,28" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 36,36 C 48,30 62,31 74,36" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" fill="none" />
+              <path d="M 42,18 C 56,14 70,15 80,20" stroke={hairSheen} strokeWidth="1.6" strokeLinecap="round" fill="none" opacity={0.75} />
             </g>
           )}
 
@@ -1768,6 +2019,189 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
               <path d="M 72,20 C 76,22 84,18 92,22" stroke={hairHighlight} strokeWidth="1.4" strokeLinecap="round" fill="none" opacity={0.7} />
             </g>
           )}
+
+          {/* ESTILO 19: SIDE SWEPT (Franja Lateral Assimétrica) */}
+          {cfg.hairStyle === 'side_swept' && (
+            <g id="hair-side-swept">
+              <path
+                d="M 28,74 C 28,44 36,16 64,14 C 92,16 100,44 100,74 C 96,58 90,46 82,42 C 66,44 48,54 34,64 C 30,68 28,72 28,74 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path d="M 42,24 C 58,20 76,24 88,36" stroke={hairHighlight} strokeWidth="1.8" strokeLinecap="round" fill="none" opacity={0.75} />
+              <path d="M 34,56 C 48,46 66,40 82,42" stroke={hairOutline} strokeWidth="1.2" fill="none" />
+            </g>
+          )}
+
+          {/* ESTILO 20: AFRO CLOUD (Black Power Cacheado Texturizado) */}
+          {cfg.hairStyle === 'afro_cloud' && (
+            <g id="hair-afro-cloud">
+              {/* Massa Principal Cacheada com Linha da Testa Arredondada em Gomos */}
+              <path
+                d="M 28,48 C 22,42 21,32 26,24 C 26,15 35,8 46,8 C 52,3 60,3 64,5 C 68,3 76,3 82,8 C 93,8 102,15 102,24 C 107,32 106,42 100,48 C 96,49 92,46 89,43 C 85,46 79,46 76,42 C 72,46 66,46 64,42 C 62,46 56,46 52,42 C 49,46 43,46 39,43 C 36,46 32,49 28,48 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              {/* Sombra Suave no Lado Direito */}
+              <path
+                d="M 64,5 C 68,3 76,3 82,8 C 93,8 102,15 102,24 C 107,32 106,42 100,48 C 96,49 92,46 89,43 C 85,46 79,46 76,42 C 72,46 66,46 64,42 Z"
+                fill={hairShadow}
+                opacity={0.28}
+              />
+              {/* Espirais e Cachos Internos Definidos */}
+              <path d="M 32,26 C 36,20 44,22 44,28 C 44,32 38,34 35,30" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 48,16 C 52,10 60,12 60,18 C 60,22 54,24 51,20" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 66,14 C 70,8 78,10 78,16 C 78,20 72,22 69,18" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 82,22 C 86,16 94,18 94,24 C 94,28 88,30 85,26" stroke={hairOutline} strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M 38,36 C 42,31 49,32 49,37" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 55,31 C 59,26 66,27 66,32" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 73,31 C 77,26 84,27 84,32" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 27,36 C 31,32 36,35 35,40" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 92,35 C 96,31 101,35 99,40" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              {/* Brilhos Cacheados */}
+              <path d="M 38,16 C 43,12 48,14 48,18" stroke={hairHighlight} strokeWidth="1.3" strokeLinecap="round" fill="none" opacity={0.75} />
+              <path d="M 58,10 C 63,7 68,9 68,13" stroke={hairHighlight} strokeWidth="1.3" strokeLinecap="round" fill="none" opacity={0.75} />
+              <path d="M 76,14 C 81,11 86,13 86,17" stroke={hairHighlight} strokeWidth="1.3" strokeLinecap="round" fill="none" opacity={0.75} />
+            </g>
+          )}
+
+          {/* ESTILO 21: DUAL BUN (Coques Duplos) */}
+          {cfg.hairStyle === 'dual_bun' && (
+            <g id="hair-dual-bun">
+              <circle cx="32" cy="18" r="11" fill={hairBase} stroke={hairOutline} strokeWidth="1.6" />
+              <circle cx="96" cy="18" r="11" fill={hairBase} stroke={hairOutline} strokeWidth="1.6" />
+              <path d="M 27,13 C 31,10 36,12 37,16" stroke={hairHighlight} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+              <path d="M 91,13 C 95,10 100,12 101,16" stroke={hairHighlight} strokeWidth="1.6" strokeLinecap="round" fill="none" />
+              <path
+                d="M 30,72 C 30,44 38,16 64,16 C 90,16 98,44 98,72 C 94,54 88,46 80,44 C 72,42 68,46 64,48 C 60,46 56,42 48,44 C 40,46 34,54 30,72 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+
+          {/* ESTILO 22: SHORT BEARD (Curto + Barba Cerrada) */}
+          {cfg.hairStyle === 'short_beard' && (
+            <g id="hair-short-beard">
+              <path
+                d="M 30,52 C 30,24 44,10 64,10 C 84,10 98,24 98,52 C 92,40 82,36 74,40 C 68,36 60,36 54,40 C 46,36 36,40 30,52 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path d="M 42,20 C 56,14 72,14 86,20" stroke={hairHighlight} strokeWidth="1.4" strokeLinecap="round" fill="none" opacity={0.7} />
+              {/* Barba Cerrada + Bigode */}
+              <path
+                d="M 42,74 C 42,88 52,98 64,98 C 76,98 86,88 86,74 C 84,80 79,83 75,82 C 70,79 64,79 64,79 C 64,79 58,79 53,82 C 49,83 44,80 42,74 Z M 55,84 C 58,83 61,83 64,83 C 67,83 70,83 73,84 C 72,88 68,89 64,89 C 60,89 56,88 55,84 Z"
+                fillRule="evenodd"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+
+          {/* ESTILO 23: GOATEE MAGE (Despojado + Cavanhaque Arcano) */}
+          {cfg.hairStyle === 'goatee_mage' && (
+            <g id="hair-goatee-mage">
+              <path
+                d="M 30,56 C 28,32 40,12 64,10 C 88,12 100,32 98,56 C 92,42 84,38 78,44 C 72,38 66,36 64,42 C 60,36 54,38 48,44 C 42,38 36,42 30,56 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              {/* Bigode fino + Cavanhaque pontudo */}
+              <path d="M 52,82 C 58,78 64,80 64,80 C 64,80 70,78 76,82 C 72,83 67,82 64,82 C 61,82 56,83 52,82 Z" fill={hairBase} stroke={hairOutline} strokeWidth="1.1" />
+              <path d="M 57,89 L 71,89 L 64,106 Z" fill={hairBase} stroke={hairOutline} strokeWidth="1.4" strokeLinejoin="round" />
+            </g>
+          )}
+
+          {/* ESTILO 24: IMPERIAL MUSTACHE (Clássico + Bigode Imperial Curvado) */}
+          {cfg.hairStyle === 'imperial_mustache' && (
+            <g id="hair-imperial-mustache">
+              <path
+                d="M 32,52 C 32,24 44,12 64,12 C 84,12 96,24 96,52 C 90,40 80,34 64,34 C 48,34 38,40 32,52 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path d="M 44,22 C 56,16 74,16 84,22" stroke={hairHighlight} strokeWidth="1.5" strokeLinecap="round" fill="none" opacity={0.7} />
+              {/* Bigode Imperial com Pontas Enroladas */}
+              <path
+                d="M 64,80 C 56,77 48,80 42,84 C 38,85 35,82 36,78 C 37,81 40,82 43,80 C 48,76 56,75 64,78 C 72,75 80,76 85,80 C 88,82 91,81 92,78 C 93,82 90,85 86,84 C 80,80 72,77 64,80 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+
+          {/* ESTILO 25: VIKING BRAIDS (Guerreiro + Barba Trançada Dupla) */}
+          {cfg.hairStyle === 'viking_braids' && (
+            <g id="hair-viking-braids">
+              {/* Base do Cabelo Ajustada ao Crânio com Franja Guerreira Curta */}
+              <path
+                d="M 33,50 C 31,32 40,12 64,12 C 88,12 97,32 95,50 C 90,42 84,38 78,41 C 73,37 68,36 64,41 C 60,36 55,37 50,41 C 44,38 38,42 33,50 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              {/* Sombra Lateral Direita */}
+              <path
+                d="M 64,12 C 88,12 97,32 95,50 C 90,42 84,38 78,41 C 73,37 68,36 64,41 Z"
+                fill={hairShadow}
+                opacity={0.28}
+              />
+              {/* Trança Central e Mechas Penteadas para Trás */}
+              <path d="M 59,13 L 64,18 L 69,13 M 59,20 L 64,25 L 69,20 M 59,27 L 64,32 L 69,27" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 44,18 C 46,26 48,34 50,40" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 84,18 C 82,26 80,34 78,40" stroke={hairOutline} strokeWidth="1.2" strokeLinecap="round" fill="none" />
+              <path d="M 46,18 C 52,15 56,16 58,20" stroke={hairHighlight} strokeWidth="1.3" strokeLinecap="round" fill="none" opacity={0.75} />
+              {/* Barba Dupla Trançada com Anéis */}
+              <path
+                d="M 46,80 C 48,94 52,108 56,118 L 62,102 L 64,94 L 66,102 L 72,118 C 76,108 80,94 82,80 C 76,78 70,79 64,79 C 58,79 52,78 46,80 Z M 55,83 C 58,82 61,82 64,82 C 67,82 70,82 73,83 C 71,87 67,88 64,88 C 61,88 57,87 55,83 Z"
+                fillRule="evenodd"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path d="M 51,92 L 58,96 M 58,92 L 52,98 M 53,100 L 58,104" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" />
+              <path d="M 77,92 L 70,96 M 70,92 L 76,98 M 75,100 L 70,104" stroke={hairOutline} strokeWidth="1.1" strokeLinecap="round" />
+              <path d="M 49,88 C 51,96 53,102 55,106" stroke={hairHighlight} strokeWidth="1" strokeLinecap="round" fill="none" opacity={0.6} />
+              <rect x="52" y="106" width="7" height="3.5" rx="1" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+              <rect x="69" y="106" width="7" height="3.5" rx="1" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
+            </g>
+          )}
+
+          {/* ESTILO 26: HANDLEBAR BALD (Careca + Bigode Robusto e Cavanhaque) */}
+          {cfg.hairStyle === 'handlebar_bald' && (
+            <g id="hair-handlebar-bald">
+              <path d="M 46,20 C 54,14 66,14 74,18" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" fill="none" opacity={0.45} />
+              {/* Bigode Espesso */}
+              <path
+                d="M 64,79 C 55,77 46,81 43,88 C 42,90 45,91 48,88 C 52,84 58,82 64,82 C 70,82 76,84 80,88 C 83,91 86,90 85,88 C 82,81 73,77 64,79 Z"
+                fill={hairBase}
+                stroke={hairOutline}
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              {/* Cavanhaque Curto */}
+              <path d="M 59,90 L 69,90 L 66,97 L 62,97 Z" fill={hairBase} stroke={hairOutline} strokeWidth="1.2" strokeLinejoin="round" />
+            </g>
+          )}
         </g>
 
         {/* ============================================================== */}
@@ -1970,6 +2404,48 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             {/* Traço de Canto de Boca Esticado (Joker Grin) */}
             <path d="M 87,77 L 91,73" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
             <line x1="88" y1="73" x2="90" y2="77" stroke="#7f1d1d" strokeWidth="1" />
+          </g>
+        )}
+
+        {/* 7. ÓCULOS SOMBREADO (Mais baixo, mostrando sobrancelhas e topo dos olhos) */}
+        {cfg.accessory === 'arcane_visor' && (
+          <g id="layer-acc-arcane-visor">
+            <line x1="31" y1="64" x2="38" y2="64" stroke="#0f172a" strokeWidth="2" />
+            <line x1="90" y1="64" x2="97" y2="64" stroke="#0f172a" strokeWidth="2" />
+            <rect x="37" y="59" width="22" height="10" rx="2.5" fill="#09090b" fillOpacity="0.82" stroke={accBase} strokeWidth="1.8" />
+            <rect x="69" y="59" width="22" height="10" rx="2.5" fill="#09090b" fillOpacity="0.82" stroke={accBase} strokeWidth="1.8" />
+            <line x1="59" y1="63" x2="69" y2="63" stroke={accBase} strokeWidth="2" />
+            <line x1="40" y1="62" x2="48" y2="62" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity={0.65} />
+            <line x1="72" y1="62" x2="80" y2="62" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity={0.65} />
+          </g>
+        )}
+
+        {/* 8. AURÉOLA CELESTIAL */}
+        {cfg.accessory === 'halo' && (
+          <g id="layer-acc-halo">
+            <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke={accBase} strokeWidth="4.5" opacity={0.35} />
+            <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke="#fef08a" strokeWidth="2.2" />
+          </g>
+        )}
+
+        {/* 9. MONÓCULO RÚNICO */}
+        {cfg.accessory === 'arcane_monocle' && (
+          <g id="layer-acc-arcane-monocle">
+            <circle cx="80" cy="61" r="9.5" fill="#38bdf8" fillOpacity="0.22" stroke={accBase} strokeWidth="2.2" />
+            <path d="M 75,56 L 80,54" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M 89,65 C 94,74 92,84 86,92" stroke={accBase} strokeWidth="1.2" strokeDasharray="2 2" fill="none" />
+          </g>
+        )}
+        {/* 10. ÓCULOS REDONDO TRANSPARENTE */}
+        {cfg.accessory === 'round_glasses' && (
+          <g id="layer-acc-round-glasses">
+            <line x1="32" y1="63" x2="37.2" y2="63" stroke={accBase} strokeWidth="1.4" />
+            <line x1="90.8" y1="63" x2="96" y2="63" stroke={accBase} strokeWidth="1.4" />
+            <circle cx="47" cy="64" r="9.8" fill="#e0f2fe" fillOpacity="0.16" stroke={accBase} strokeWidth="1.5" />
+            <circle cx="81" cy="64" r="9.8" fill="#e0f2fe" fillOpacity="0.16" stroke={accBase} strokeWidth="1.5" />
+            <path d="M 56.8,63 C 61,61 67,61 71.2,63" stroke={accBase} strokeWidth="1.5" fill="none" />
+            <path d="M 41.5,59.5 L 45.5,57.5" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity={0.7} />
+            <path d="M 75.5,59.5 L 79.5,57.5" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity={0.7} />
           </g>
         )}
       </svg>

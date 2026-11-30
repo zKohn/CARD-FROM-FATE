@@ -1,210 +1,1836 @@
-import {
-  DungeonDefinition,
-  DungeonFloor,
-  DungeonMonster,
-  EnemyIntent,
-  DungeonDifficulty,
-  PowerLevel
-} from '../types';
-import { NEW_DUNGEONS, isDungeonUnlocked } from './newDungeons';
+import { DungeonDefinition } from '../types';
 
-export { isDungeonUnlocked };
-
-// Multiplicador e status base escalonados progressivamente por patamares arcanos (F até S+)
-export const POWER_LEVEL_STATS: Record<
-  PowerLevel,
-  { hpBase: number; dmgBase: number; agilityBase: number; label: string; badgeColor: string }
-> = {
-  F: { hpBase: 900, dmgBase: 30, agilityBase: 80, label: 'Nível F (Comum)', badgeColor: 'bg-zinc-800 text-zinc-300' },
-  E: { hpBase: 1800, dmgBase: 45, agilityBase: 85, label: 'Nível E (Ardiloso)', badgeColor: 'bg-stone-800 text-stone-300' },
-  D: { hpBase: 3800, dmgBase: 65, agilityBase: 90, label: 'Nível D (Forte)', badgeColor: 'bg-emerald-950 text-emerald-300' },
-  C: { hpBase: 8500, dmgBase: 95, agilityBase: 95, label: 'Nível C (Profissional/Épico)', badgeColor: 'bg-blue-950 text-blue-300' },
-  B: { hpBase: 18000, dmgBase: 140, agilityBase: 100, label: 'Nível B (Especialista/Bestial)', badgeColor: 'bg-purple-950 text-purple-300' },
-  A: { hpBase: 42000, dmgBase: 200, agilityBase: 105, label: 'Nível A (Mestre/Épico)', badgeColor: 'bg-amber-950 text-amber-300' },
-  'A+': { hpBase: 90000, dmgBase: 290, agilityBase: 110, label: 'Nível A+ (Grande Mestre/Lendário)', badgeColor: 'bg-orange-950 text-orange-300' },
-  S: { hpBase: 200000, dmgBase: 420, agilityBase: 115, label: 'Nível S (Superior/Ascendido)', badgeColor: 'bg-rose-950 text-rose-300' },
-  'S+': { hpBase: 450000, dmgBase: 650, agilityBase: 125, label: 'Nível S+ (Único/Divino/Cataclísmico)', badgeColor: 'bg-violet-950 text-fuchsia-300 border border-fuchsia-500' }
-};
-
-export function generateDungeonIntent(monster: DungeonMonster, turnCount: number): EnemyIntent {
-  const baseDmg = monster.baseDamage;
-  const cycle = turnCount % 4;
-  const hpRatio = monster.maxHp > 0 ? monster.hp / monster.maxHp : 1;
-
-  if (monster.floorRole === 'boss') {
-    if (cycle === 0) {
-      return {
-        type: 'heavy_attack',
-        value: Math.round(baseDmg * 1.45),
-        name: `Golpe Supremo de ${monster.name.split(',')[0]}`,
-        description: `PREPARANDO GOLPE DEVASTADOR: Causará ${Math.round(baseDmg * 1.45)} de dano massivo!`
-      };
-    }
-    if (cycle === 1) {
-      const hitVal = Math.max(8, Math.round(baseDmg * 0.55));
-      return {
-        type: 'multi_attack',
-        value: hitVal,
-        hits: 2,
-        name: 'Combo Duplo Sombrio',
-        description: `Desferirá 2 golpes consecutivos de ${hitVal} de dano (${hitVal * 2} total)!`
-      };
-    }
-    if (cycle === 2) {
-      const shieldVal = Math.max(30, Math.round(monster.maxHp * 0.07));
-      return {
-        type: 'defend',
-        value: Math.round(baseDmg * 0.6),
-        shieldValue: shieldVal,
-        name: 'Postura de Bastião',
-        description: `Ganha +${shieldVal} de Escudo e contra-ataca com ${Math.round(baseDmg * 0.6)} de dano.`
-      };
-    }
-    if (hpRatio < 0.75) {
-      const healVal = Math.max(40, Math.round(monster.maxHp * 0.06));
-      return {
-        type: 'heal',
-        value: 0,
-        healValue: healVal,
-        name: 'Regeneração Arcana',
-        description: `Canaliza mana vital e recupera ${healVal} de HP!`
-      };
-    }
-    return {
-      type: 'attack',
-      value: baseDmg,
-      name: 'Rajada Elemental',
-      description: `Atacará concentrando ${baseDmg} de dano.`
-    };
-  }
-
-  if (monster.floorRole === 'strong') {
-    if (cycle === 0) {
-      return {
-        type: 'heavy_attack',
-        value: Math.round(baseDmg * 1.25),
-        name: 'Impacto Brutal',
-        description: `Atacará com força de elite causando ${Math.round(baseDmg * 1.25)} de dano pesado!`
-      };
-    }
-    if (cycle === 2) {
-      const hitVal = Math.max(8, Math.round(baseDmg * 0.55));
-      return {
-        type: 'multi_attack',
-        value: hitVal,
-        hits: 2,
-        name: 'Estocadas Rápidas',
-        description: `Desferirá 2 golpes de ${hitVal} de dano (${hitVal * 2} total)!`
-      };
-    }
-    if (cycle === 3 && hpRatio < 0.75) {
-      const healVal = Math.max(25, Math.round(monster.maxHp * 0.05));
-      return {
-        type: 'heal',
-        value: 0,
-        healValue: healVal,
-        name: 'Fôlego de Elite',
-        description: `Recupera ${healVal} de HP.`
-      };
-    }
-    return {
-      type: 'attack',
-      value: baseDmg,
-      name: 'Golpe Ameaçador',
-      description: `Atacará causando ${baseDmg} de dano.`
-    };
-  }
-
-  if (turnCount % 3 === 0) {
-    const shieldVal = Math.max(20, Math.round(monster.maxHp * 0.06));
-    return {
-      type: 'defend',
-      value: 0,
-      shieldValue: shieldVal,
-      name: 'Guarda Fechada',
-      description: `Ergue +${shieldVal} de Escudo protetor neste turno.`
-    };
-  }
-
-  return {
-    type: 'attack',
-    value: baseDmg,
-    name: 'Golpe Direto',
-    description: `Atacará desferindo ${baseDmg} de dano.`
-  };
-}
-
-/**
- * Retorna o Monstro para cada uma das 3 Fases do Andar (Estilo Blinds do Balatro):
- * - Fase 1: Desafio Menor (Small Blind) - ~50% do poder do chefe
- * - Fase 2: Desafio Maior (Big Blind) - ~75% do poder do chefe
- * - Fase 3: Chefe do Andar (Boss Blind) - 100% poder, diálogo e status de Boss
- */
-export function getMonsterForFloorAndStage(
-  floor: DungeonFloor,
-  stageNumber: 1 | 2 | 3
-): DungeonMonster {
-  const boss = floor.monster;
-  if (stageNumber === 3) {
-    return {
-      ...boss,
-      stage: 3,
-      floorRole: 'boss',
-      roleLabel: 'Chefe do Andar'
-    };
-  }
-
-  if (stageNumber === 1) {
-    const hp = Math.max(500, Math.round(boss.maxHp * 0.60));
-    const dmg = Math.max(22, Math.round(boss.baseDamage * 0.65));
-    const agi = Math.max(75, Math.round(boss.agility * 0.9));
-    return {
-      ...boss,
-      id: `${boss.id}-fase1`,
-      name: `Sentinela de ${boss.name.split(',')[0]}`,
-      title: 'Desafio Menor (Fase 1/3)',
-      stage: 1,
-      maxHp: hp,
-      hp: hp,
-      baseDamage: dmg,
-      agility: agi,
-      floorRole: 'initial',
-      roleLabel: 'Desafio Menor',
-      dialogue: 'Você não perturbará as câmaras do nosso líder!',
-      currentIntent: {
-        type: 'attack',
-        value: dmg,
-        name: 'Investida de Sentinela',
-        description: `Atacará causando ${dmg} de dano.`
+const NEW_DUNGEONS: DungeonDefinition[] = [
+  // 1. O Bosque dos Espinhos Silenciosos (Iniciante: F a E)
+  {
+    id: 'dungeon-bosque-espinhos',
+    name: 'O Bosque dos Espinhos Silenciosos',
+    subtitle: 'Arredores de Eldoria — Nível Iniciante (3 Andares)',
+    theme: 'Flora Selvagem & Salteadores',
+    location: 'Bosque de Eldoria, Dimensão Humana',
+    difficulty: 'iniciante',
+    difficultyLabel: 'Iniciante (3 Andares)',
+    bossRankDifficulty: 'E',
+    recommendedRank: 'APRENDIZ',
+    icon: '🌲',
+    description: 'Um bosque outrora pacífico foi tomado por plantas venenosas e desertores de Aethelgard. Os moradores de Eldoria clamam por um mago para salvá-los — derrote as feras e expulse Silas, o Traidor!',
+    totalFloors: 3,
+    completionReward: {
+      gems: 80,
+      xp: 120,
+      guaranteedChestTier: 'apprentice',
+      title: 'Guardião dos Espinhos'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'A Clareira Envenenada',
+        description: 'Plantas carnívoras e rastejadores de espinhos infestam a entrada do bosque.',
+        floorRewardGems: 15,
+        floorRewardXp: 30,
+        floorRewardCoins: 20,
+        chestChance: 0.25,
+        monster: {
+          id: 'm-espinhos-rastejador',
+          name: 'Planta Mágica',
+          title: 'Lacaio da Floresta (Comum, F)',
+          stage: 1,
+          powerLevel: 'F',
+          beingForm: 'Monstro',
+          beingPower: 'Manipulador',
+          dimension: 'humana',
+          group: 'Monstros da Floresta',
+          maxHp: 850,
+          hp: 850,
+          baseDamage: 30,
+          agility: 82,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Monstro rastejante da flora mortal de Eldoria que ataca em bando cuspindo espinhos afiados.',
+          element: 'crystal',
+          dialogue: 'Hssss! A seiva da terra não pertence aos humanos!',
+          avatarIcon: '🌿',
+          currentIntent: {
+            type: 'attack',
+            value: 30,
+            name: 'Picada de Espinho',
+            description: 'Dispara farpas vegetais causando 12 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Trilha da Fera Corrompida',
+        description: 'Um javali de cerdas de ferro escavou tocas nas raízes da floresta.',
+        floorRewardGems: 25,
+        floorRewardXp: 40,
+        floorRewardCoins: 30,
+        chestChance: 0.35,
+        monster: {
+          id: 'm-espinhos-javali',
+          name: 'Javali',
+          title: 'Besta Enfurecida (Ardiloso, E)',
+          stage: 2,
+          powerLevel: 'E',
+          beingForm: 'Fera',
+          beingPower: 'Não-usuário',
+          dimension: 'humana',
+          group: 'Monstros da Floresta',
+          maxHp: 1600,
+          hp: 1600,
+          baseDamage: 44,
+          agility: 86,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Uma fera agressiva cuja couraça foi endurecida por minérios de basalto ingeridos nas encostas.',
+          element: 'crystal',
+          dialogue: 'GROOOU! *O javali arranha a terra com as patas dianteiras pronto para a investida!*',
+          avatarIcon: '🐗',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 58,
+            name: 'Investida Destruidora',
+            description: 'Corre em linha reta desferindo 26 de dano de impacto.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Acampamento do Desertor',
+        description: 'Silas, o Patrulheiro Traidor, comanda emboscadas a caravanas de suprimentos.',
+        floorRewardGems: 40,
+        floorRewardXp: 50,
+        floorRewardCoins: 45,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-silas-espinhos',
+          name: 'Silas, o Traidor',
+          title: 'Ex-Guardião de Aethelgard (Ardiloso, E)',
+          stage: 3,
+          powerLevel: 'E',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Desertores de Aethelgard',
+          maxHp: 2800,
+          hp: 2800,
+          baseDamage: 58,
+          agility: 88,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Desertou dos Guardiões após a quebra dos tratados de mana. Utiliza bestas envenenadas e truques ardilosos.',
+          element: 'void',
+          dialogue: 'Aethelgard não se importa com a fronteira. Seus nobres vão pagar por cada gota de mana roubada!',
+          avatarIcon: '🏹',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 85,
+            name: 'Tiro de Besta Perfurante',
+            description: 'Dispara um dardo encantado com veneno vegetal causando 36 de dano.'
+          }
+        }
       }
-    };
-  }
+    ]
+  },
 
-  // Fase 2: Desafio Maior
-  const hp = Math.max(720, Math.round(boss.maxHp * 0.80));
-  const dmg = Math.max(28, Math.round(boss.baseDamage * 0.85));
-  const agi = Math.max(80, Math.round(boss.agility * 0.95));
-  return {
-    ...boss,
-    id: `${boss.id}-fase2`,
-    name: `Guardião de Elite de ${boss.name.split(',')[0]}`,
-    title: 'Desafio Maior (Fase 2/3)',
-    stage: 2,
-    maxHp: hp,
-    hp: hp,
-    baseDamage: dmg,
-    agility: agi,
-    floorRole: 'strong',
-    roleLabel: 'Desafio Maior',
-    dialogue: 'Apenas os magos mais destemidos alcançam o chefe!',
-    currentIntent: {
-      type: 'heavy_attack',
-      value: Math.round(dmg * 1.25),
-      name: 'Impacto Implacável',
-      description: `Atacará com fúria causando ${Math.round(dmg * 1.25)} de dano pesado!`
-    }
-  };
-}
+  // 2. O Acampamento dos Ladrões da Fenda (Iniciante / Fácil: E a D)
+  {
+    id: 'dungeon-acampamento-ladroes',
+    name: 'O Acampamento dos Ladrões da Fenda',
+    subtitle: 'Colinas da Fenda Oriental — Nível Iniciante (3 Andares)',
+    theme: 'Salteadores & Contrabando de Mana',
+    location: 'Colinas da Fenda, Dimensão Humana',
+    difficulty: 'iniciante',
+    difficultyLabel: 'Iniciante (3 Andares)',
+    bossRankDifficulty: 'D',
+    recommendedRank: 'APRENDIZ',
+    icon: '⛺',
+    description: 'Contrabandistas de cristais de mana estabeleceram um posto avançado para assaltar comboios da Academia. A guilda convocou magos para retomar as rotas e derrotar Bóris, Punho de Ferro.',
+    totalFloors: 3,
+    completionReward: {
+      gems: 110,
+      xp: 160,
+      guaranteedChestTier: 'apprentice',
+      title: 'Pacificador das Colinas'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'O Ponto de Vigia',
+        description: 'Batedores ladinos escondem-se nas escarpas rochosas.',
+        floorRewardGems: 20,
+        floorRewardXp: 35,
+        floorRewardCoins: 25,
+        chestChance: 0.25,
+        monster: {
+          id: 'm-ladroes-batedor',
+          name: 'Humano',
+          title: 'Batedor Furtivo (Comum, F)',
+          stage: 1,
+          powerLevel: 'F',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Ladrões da Fenda',
+          maxHp: 980,
+          hp: 980,
+          baseDamage: 34,
+          agility: 85,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Vigia contratado com adagas curvas embebidas em óleo inflamável.',
+          element: 'fire',
+          dialogue: 'Alto lá, forasteiro! Suas gemas de mana pertencem à nossa guilda!',
+          avatarIcon: '🗡️',
+          currentIntent: {
+            type: 'attack',
+            value: 34,
+            name: 'Golpe Sorrateiro',
+            description: 'Apunhala com adaga curva desferindo 14 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Tenda de Transmutação',
+        description: 'Um alquimista clandestino refina pós explosivos proibidos.',
+        floorRewardGems: 30,
+        floorRewardXp: 50,
+        floorRewardCoins: 35,
+        chestChance: 0.4,
+        monster: {
+          id: 'm-ladroes-alquimista',
+          name: 'Homem-Fera',
+          title: 'Manipulador de Pólvora (Ardiloso, E)',
+          stage: 2,
+          powerLevel: 'E',
+          beingForm: 'Humanoide',
+          beingPower: 'Assassino',
+          dimension: 'humana',
+          group: 'Ladrões da Fenda',
+          maxHp: 1850,
+          hp: 1850,
+          baseDamage: 48,
+          agility: 88,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Expulso da Academia por experiências perigosas com enxofre e éter instável.',
+          element: 'fire',
+          dialogue: 'Veja o que acontece quando a ciência não se submete à censura dos mestres!',
+          avatarIcon: '🧪',
+          currentIntent: {
+            type: 'attack',
+            value: 62,
+            name: 'Frasco de Fogo Grego',
+            description: 'Arremessa um frasco explosivo causando 22 de dano em chamas.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Pavilhão Central',
+        description: 'Bóris Punho de Ferro, o líder dos contrabandistas, guarda os cofres saqueados.',
+        floorRewardGems: 60,
+        floorRewardXp: 75,
+        floorRewardCoins: 60,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-boris-ladroes',
+          name: 'Bóris, Punho de Ferro',
+          title: 'Líder dos Contrabandistas (Forte, D)',
+          stage: 3,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Lutador',
+          dimension: 'humana',
+          group: 'Ladrões da Fenda',
+          maxHp: 3200,
+          hp: 3200,
+          baseDamage: 64,
+          agility: 90,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Veterano mercenário com manoplas de ferro forjadas com runas de aceleração de impacto.',
+          element: 'crystal',
+          dialogue: 'Você cruzou o território errado, mago. Minhas manoplas quebram barreiras mágicas como vidro!',
+          avatarIcon: '🥊',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 95,
+            name: 'Impacto Sísmico de Ferro',
+            description: 'Desfere um murro colossal no chão causando 50 de dano contundente.'
+          }
+        }
+      }
+    ]
+  },
+
+  // 3. A Cripta do Rio Subterrâneo (Fácil: E a D+)
+  {
+    id: 'dungeon-cripta-subterranea',
+    name: 'A Cripta do Rio Subterrâneo',
+    subtitle: 'Aquedutos Subterrâneos de Eldoria — Nível Fácil (3 Andares)',
+    theme: 'Água Profunda & Espectros Marinhos',
+    location: 'Aquedutos de Eldoria, Dimensão Humana',
+    difficulty: 'facil',
+    difficultyLabel: 'Fácil (3 Andares)',
+    bossRankDifficulty: 'D',
+    recommendedRank: 'APRENDIZ',
+    icon: '🌊',
+    description: 'Os túneis inundados sob a Capital sofreram contaminação mágica e ameaçam envenenar os aquedutos. Desça às profundezas, purifique as águas e derrote a Sereia que domina a cripta.',
+    totalFloors: 3,
+    unlockRequirement: {
+      minClearedDungeons: 1,
+      description: 'Vença pelo menos 1 aventura anterior para obter a chave das catacumbas.'
+    },
+    completionReward: {
+      gems: 140,
+      xp: 220,
+      guaranteedChestTier: 'apprentice',
+      title: 'Purificador das Águas'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'As Galerias Alagadas',
+        description: 'Serpentes de água doce contaminadas por miasma tóxico nadam nas correntes.',
+        floorRewardGems: 30,
+        floorRewardXp: 50,
+        floorRewardCoins: 30,
+        chestChance: 0.3,
+        monster: {
+          id: 'm-cripta-serpente',
+          name: 'Serpente',
+          title: 'Réptil Aquático (Ardiloso, E)',
+          stage: 1,
+          powerLevel: 'E',
+          beingForm: 'Fera',
+          beingPower: 'Não-usuário',
+          dimension: 'humana',
+          group: 'Fauna dos Aquedutos',
+          maxHp: 1800,
+          hp: 1800,
+          baseDamage: 40,
+          agility: 88,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Predador anfíbio que se oculta sob as águas escuras das canalizações ancestrais.',
+          element: 'dark',
+          dialogue: 'Sssss... Intrusos em nosso ninho aquático!',
+          avatarIcon: '🐍',
+          currentIntent: {
+            type: 'attack',
+            value: 40,
+            name: 'Bote Venenoso',
+            description: 'Salta da água desferindo 20 de dano com dentes venenosos.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Eclusa Antiga',
+        description: 'Enguias carregadas de centelhas elétricas rondam as comportas de ferro.',
+        floorRewardGems: 40,
+        floorRewardXp: 70,
+        floorRewardCoins: 40,
+        chestChance: 0.4,
+        monster: {
+          id: 'm-cripta-enguia',
+          name: 'Enguia',
+          title: 'Monstro Bioelétrico (Ardiloso, E)',
+          stage: 2,
+          powerLevel: 'E',
+          beingForm: 'Fera',
+          beingPower: 'Não-usuário',
+          dimension: 'humana',
+          group: 'Fauna dos Aquedutos',
+          maxHp: 3200,
+          hp: 3200,
+          baseDamage: 55,
+          agility: 92,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Acumula mana aquática nos órgãos eletrogênicos, disparando relâmpagos de alta voltagem.',
+          element: 'crystal',
+          dialogue: '*Zzzzt! Centelhas azuis crepitam na água à sua volta!*',
+          avatarIcon: '⚡',
+          currentIntent: {
+            type: 'attack',
+            value: 72,
+            name: 'Descarga Voltaica',
+            description: 'Libera pulso elétrico na água causando 24 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'A Câmara do Espelho D’Água',
+        description: 'A Náiade Corrompida guarda o núcleo de canalização dos aquedutos.',
+        floorRewardGems: 70,
+        floorRewardXp: 100,
+        floorRewardCoins: 70,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-naiade-corrompida',
+          name: 'Sereia',
+          title: 'Rainha das Águas Subterrâneas (Forte, D)',
+          stage: 3,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Espíritos da Água',
+          maxHp: 5600,
+          hp: 5600,
+          baseDamage: 75,
+          agility: 92,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Espírito elemental protetor da fonte de Eldoria que enlouqueceu após séculos de rejeitos alquímicos.',
+          element: 'dark',
+          dialogue: 'Afoguem-se nas lágrimas do rio que sua cidade envenenou!',
+          avatarIcon: '🧜‍♀️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 110,
+            name: 'Vórtice Afogador',
+            description: 'Invoca um turbilhão esmagador causando 55 de dano de água gélida.'
+          }
+        }
+      }
+    ]
+  },
+
+  // 4. A Ravina dos Ogros da Rocha (Médio: D a C)
+  {
+    id: 'dungeon-ravina-ogros',
+    name: 'A Ravina dos Ogros da Rocha',
+    subtitle: 'Desfiladeiro de Basalto — Nível Médio (4 Andares)',
+    theme: 'Terra, Rochas & Força Bruta',
+    location: 'Desfiladeiro de Basalto, Dimensão Humana',
+    difficulty: 'medio',
+    difficultyLabel: 'Médio (4 Andares)',
+    bossRankDifficulty: 'C',
+    recommendedRank: 'COMPLETO',
+    icon: '🗿',
+    description: 'Um clã de ogros de basalto bloqueou a passagem para as cidades do leste. Os mercadores pedem socorro: abra caminho pela ravina e derrote Gor’thak, o Patriarca.',
+    totalFloors: 4,
+    unlockRequirement: {
+      minClearedDungeons: 2,
+      description: 'Vença pelo menos 2 aventuras para obter resistência contra impactos sísmicos.'
+    },
+    completionReward: {
+      gems: 200,
+      xp: 350,
+      guaranteedChestTier: 'noble',
+      title: 'Quebrador de Basalto'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'A Fenda de Guarda',
+        description: 'Batedores ogros patrulham as bordas da ravina arremessando calhaus.',
+        floorRewardGems: 35,
+        floorRewardXp: 60,
+        floorRewardCoins: 35,
+        chestChance: 0.3,
+        monster: {
+          id: 'm-ogro-batedor',
+          name: 'Ogro',
+          title: 'Guerreiro de Rocha (Ardiloso, E)',
+          stage: 1,
+          powerLevel: 'E',
+          beingForm: 'Humanoide',
+          beingPower: 'Bárbaro',
+          dimension: 'humana',
+          group: 'Clã da Rocha',
+          maxHp: 3200,
+          hp: 3200,
+          baseDamage: 52,
+          agility: 85,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Ogro jovem cuja pele já exibe placas de rocha ígnea enrijecida.',
+          element: 'crystal',
+          dialogue: 'Humanos frágeis não passam da rocha sagrada!',
+          avatarIcon: '🧌',
+          currentIntent: {
+            type: 'attack',
+            value: 52,
+            name: 'Pancada com Bastão de Pedra',
+            description: 'Golpeia com tronco petrificado causando 24 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'O Terraço das Pedras Voadoras',
+        description: 'Artilharia bruta com pedregulhos gigantes arremessados do alto dos penhascos.',
+        floorRewardGems: 45,
+        floorRewardXp: 80,
+        floorRewardCoins: 45,
+        chestChance: 0.4,
+        monster: {
+          id: 'm-ogro-arremessador',
+          name: 'Ogro',
+          title: 'Artilheiro do Clã (Forte, D)',
+          stage: 2,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Bárbaro',
+          dimension: 'humana',
+          group: 'Clã da Rocha',
+          maxHp: 5600,
+          hp: 5600,
+          baseDamage: 70,
+          agility: 88,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Ergue monólitos de meia tonelada usando manipulação de peso terrestre.',
+          element: 'crystal',
+          dialogue: 'GRRR! Cai pedra em cima de mago petulante!',
+          avatarIcon: '🪨',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 90,
+            name: 'Arremesso de Monólito',
+            description: 'Lança rocha descomunal desferindo 52 de dano esmagador.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'A Forja dos Martelos',
+        description: 'Grak, o Destruidor de Muralhas, comanda a linha de elite com seu martelo titânico.',
+        floorRewardGems: 55,
+        floorRewardXp: 100,
+        floorRewardCoins: 55,
+        chestChance: 0.5,
+        monster: {
+          id: 'm-grak-destruidor',
+          name: 'Grak, o Destruidor',
+          title: 'Campeão dos Ogros (Forte, D)',
+          stage: 3,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Criador',
+          dimension: 'humana',
+          group: 'Clã da Rocha',
+          maxHp: 8800,
+          hp: 8800,
+          baseDamage: 90,
+          agility: 90,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Campeão de Elite',
+          loreDescription: 'Veterano temido que demoliu fortificações imperiais com marreta de obsidiana maciça.',
+          element: 'crystal',
+          dialogue: 'Eu derrubei a muralha de Aethelgard. Você não vai durar dois golpes!',
+          avatarIcon: '🔨',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 120,
+            name: 'Marretada Sísmica',
+            description: 'Causa 62 de dano estilhaçando armaduras com choque tectônico.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'O Trono de Magma Petrificado',
+        description: 'Gor’thak, o Patriarca Tectônico, repousa no trono esculpido no coração do basalto.',
+        floorRewardGems: 85,
+        floorRewardXp: 150,
+        floorRewardCoins: 85,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-gorthak-patriarca',
+          name: 'Gor’thak, o Patriarca',
+          title: 'Monarca da Rocha Ancestral (Profissional, C)',
+          stage: 4,
+          powerLevel: 'C',
+          beingForm: 'Humanoide',
+          beingPower: 'Manipulador',
+          dimension: 'humana',
+          group: 'Clã da Rocha',
+          maxHp: 15000,
+          hp: 15000,
+          baseDamage: 120,
+          agility: 94,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Patriarca milenar que fundiu seu coração a um núcleo de terra viva. Seus passos provocam tremores de terra.',
+          element: 'crystal',
+          dialogue: 'As montanhas estiveram aqui antes dos homens. As montanhas estarão aqui quando vocês virarem pó!',
+          avatarIcon: '👑',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 170,
+            name: 'Fissura Cataclísmica',
+            description: 'Abre fenda no solo rochoso desferindo 90 de dano devastador.'
+          }
+        }
+      }
+    ]
+  },
+
+  // 5. O Refúgio da Aliança da Costa (Médio: C a B)
+  {
+    id: 'dungeon-refugio-costa',
+    name: 'O Refúgio da Aliança da Costa',
+    subtitle: 'Forte de Safira, Baía de Thalassor — Nível Médio (4 Andares)',
+    theme: 'Tritões, Mar Profundo & Guardiões Marinhos',
+    location: 'Forte de Safira, Dimensão Humana / Mar Profundo',
+    difficulty: 'medio',
+    difficultyLabel: 'Médio (4 Andares)',
+    bossRankDifficulty: 'B',
+    recommendedRank: 'COMPLETO',
+    icon: '🔱',
+    description: 'Piratas marinhos e tritões hostis cercaram o porto de Porto de Safira. Atenda ao chamado da marinha local, rompa o cerco costeiro e derrote Thalassor, o Comandante.',
+    totalFloors: 4,
+    unlockRequirement: {
+      minClearedDungeons: 3,
+      description: 'Vença pelo menos 3 aventuras para receber salvo-conduto marítimo.'
+    },
+    completionReward: {
+      gems: 280,
+      xp: 500,
+      guaranteedChestTier: 'noble',
+      title: 'Campeão de Safira'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'As Muralhas de Coral',
+        description: 'Soldados tritões empunhando tridentes de prata vigiam a entrada da fortaleza.',
+        floorRewardGems: 45,
+        floorRewardXp: 80,
+        floorRewardCoins: 40,
+        chestChance: 0.35,
+        monster: {
+          id: 'm-costa-soldado-tritao',
+          name: 'Tritão',
+          title: 'Guarda da Costa (Forte, D)',
+          stage: 1,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Manipulador',
+          dimension: 'humana',
+          group: 'Aliança da Costa',
+          maxHp: 3600,
+          hp: 3600,
+          baseDamage: 56,
+          agility: 92,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Guerreiro anfíbio treinado no manejo de armas com pontas de safira canalizadoras de correnteza.',
+          element: 'crystal',
+          dialogue: 'O Forte de Safira não aceita invasores terrestres sem salvo-conduto!',
+          avatarIcon: '🧜‍♂️',
+          currentIntent: {
+            type: 'attack',
+            value: 56,
+            name: 'Estocada de Tridente de Prata',
+            description: 'Perfura com tridente de prata causando 36 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'O Pátio das Marés',
+        description: 'Feiticeiras de água canalizam correntes frias para afastar intrusos.',
+        floorRewardGems: 60,
+        floorRewardXp: 110,
+        floorRewardCoins: 55,
+        chestChance: 0.45,
+        monster: {
+          id: 'm-costa-feiticeira-mares',
+          name: 'Tritão',
+          title: 'Maga Aquática (Forte, D)',
+          stage: 2,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Aliança da Costa',
+          maxHp: 6200,
+          hp: 6200,
+          baseDamage: 74,
+          agility: 95,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Erudita das marés que conjura jatos de água pressurizada capazes de cortar carapaças de aço.',
+          element: 'crystal',
+          dialogue: 'A água é maleável, mas sob pressão corta até o mais forte escudo!',
+          avatarIcon: '💧',
+          currentIntent: {
+            type: 'attack',
+            value: 96,
+            name: 'Lâmina de Água Pressurizada',
+            description: 'Dispara jato cortante causando 40 de dano hidrostático.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Fosso do Sentinela Abissal',
+        description: 'Uma tartaruga quelônia gigante com couraça de safira guarda a antecâmara do comando.',
+        floorRewardGems: 75,
+        floorRewardXp: 140,
+        floorRewardCoins: 70,
+        chestChance: 0.55,
+        monster: {
+          id: 'm-costa-quelonio-safira',
+          name: 'Tubarão',
+          title: 'Quimera dos Oceanos (Profissional, C)',
+          stage: 3,
+          powerLevel: 'C',
+          beingForm: 'Fera',
+          beingPower: 'Não-usuário',
+          dimension: 'humana',
+          group: 'Aliança da Costa',
+          maxHp: 9800,
+          hp: 9800,
+          baseDamage: 95,
+          agility: 90,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Defensor de Elite',
+          loreDescription: 'Besta quimérica treinada pela guarnição de Thalassor com casca incrustada de cristais de gelo perene.',
+          element: 'crystal',
+          dialogue: '*UUUUUMPH! A enorme carapaça reflete a luz das tochas com brilho azul cobalto!*',
+          avatarIcon: '🐢',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 125,
+            name: 'Impacto de Casco Titânico',
+            description: 'Gira seu casco esmagador causando 75 de dano massivo.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'O Salão do Tridente Maior',
+        description: 'O Comandante Thalassor da Costa testa pessoalmente o poder de quem ousa desafiar a Aliança.',
+        floorRewardGems: 100,
+        floorRewardXp: 200,
+        floorRewardCoins: 100,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-thalassor-comandante',
+          name: 'Thalassor, o Comandante',
+          title: 'General das Forças Marítimas (Especialista, B)',
+          stage: 4,
+          powerLevel: 'B',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Aliança da Costa',
+          maxHp: 17000,
+          hp: 17000,
+          baseDamage: 130,
+          agility: 102,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Nobre tritão líder da Aliança da Costa e mestre lendário em combinar lanças de gelo com esferas tempestuosas.',
+          element: 'crystal',
+          dialogue: 'Mostre seu valor, mago do continente! As marés de Safira não recuam perante meros aprendizes!',
+          avatarIcon: '🔱',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 185,
+            name: 'Tsunami de Safira Primordial',
+            description: 'Conjura muralha de ondas congelantes causando 135 de dano de gelo.'
+          }
+        }
+      }
+    ]
+  },
+
+  // 6. O Bosque Proibido dos Elfos Ancestrais (Médio / Avançado: C+ a B+)
+  {
+    id: 'dungeon-bosque-elfico',
+    name: 'O Bosque Proibido dos Elfos Ancestrais',
+    subtitle: 'Floresta dos Murmúrios — Nível Médio-Avançado (4 Andares)',
+    theme: 'Magia Élfica, Ar & Ilusões',
+    location: 'Floresta dos Murmúrios, Dimensão Humana / Fronteira Espiritual',
+    difficulty: 'medio',
+    difficultyLabel: 'Médio-Avançado (4 Andares)',
+    bossRankDifficulty: 'B',
+    recommendedRank: 'COMPLETO',
+    icon: '🧝',
+    description: 'O Bosque Proibido dos Elfos Ancestrais fechou suas barreiras e ilusões após o avanço das trevas. Prove seu valor mágico aos guardiões élficos e conquiste o respeito de Elenari.',
+    totalFloors: 4,
+    unlockRequirement: {
+      minClearedDungeons: 4,
+      description: 'Vença pelo menos 4 aventuras para demonstrar respeito às tradições élficas.'
+    },
+    completionReward: {
+      gems: 350,
+      xp: 650,
+      guaranteedChestTier: 'noble',
+      title: 'Aliado dos Elfos'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'O Véu das Folhas Suspensas',
+        description: 'Sentinelas com mantos camuflados vigiam os galhos mais altos.',
+        floorRewardGems: 60,
+        floorRewardXp: 100,
+        floorRewardCoins: 50,
+        chestChance: 0.35,
+        monster: {
+          id: 'm-elfos-sentinela-ar',
+          name: 'Elfo',
+          title: 'Vigia Silvestre (Forte, D)',
+          stage: 1,
+          powerLevel: 'D',
+          beingForm: 'Humanoide',
+          beingPower: 'Manipulador',
+          dimension: 'humana',
+          group: 'Elfos Ancestrais',
+          maxHp: 4200,
+          hp: 4200,
+          baseDamage: 62,
+          agility: 96,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Elfo ágil capaz de saltar de copa em copa sem emitir um único ruído no solo.',
+          element: 'crystal',
+          dialogue: 'O vento nos avisa quando estranhos pisam nas folhas sagradas.',
+          avatarIcon: '🍃',
+          currentIntent: {
+            type: 'attack',
+            value: 62,
+            name: 'Flecha Sibilante de Vento',
+            description: 'Dispara flecha impulsionada por rajada causando 38 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Clareira dos Espelhos Esmeralda',
+        description: 'Feiticeiros élficos projetam miragens para desorientar o senso de direção do invasor.',
+        floorRewardGems: 75,
+        floorRewardXp: 130,
+        floorRewardCoins: 65,
+        chestChance: 0.45,
+        monster: {
+          id: 'm-elfos-ilusionista',
+          name: 'Elfo',
+          title: 'Tecedor de Miragens (Profissional, C)',
+          stage: 2,
+          powerLevel: 'C',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Elfos Ancestrais',
+          maxHp: 7500,
+          hp: 7500,
+          baseDamage: 82,
+          agility: 98,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Mestre na arte de dobrar raios de sol e bruma criando cópias ilusórias de combate.',
+          element: 'crystal',
+          dialogue: 'Seus olhos só veem o que o bosque permite enxergar.',
+          avatarIcon: '🪞',
+          currentIntent: {
+            type: 'attack',
+            value: 110,
+            name: 'Rajada de Fótons Esmeralda',
+            description: 'Lança feixe de luz mágica concentrada causando 55 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Círculo dos Menires Élficos',
+        description: 'O Arquidruida da Árvore Primordial invoca raízes de retenção cósmica.',
+        floorRewardGems: 95,
+        floorRewardXp: 170,
+        floorRewardCoins: 85,
+        chestChance: 0.55,
+        monster: {
+          id: 'm-elfos-arquidruida',
+          name: 'Elfo',
+          title: 'Guardião do Teixo Ancestral (Profissional, C)',
+          stage: 3,
+          powerLevel: 'C',
+          beingForm: 'Humanoide',
+          beingPower: 'Criador',
+          dimension: 'humana',
+          group: 'Elfos Ancestrais',
+          maxHp: 12000,
+          hp: 12000,
+          baseDamage: 105,
+          agility: 96,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Guardião dos Menires',
+          loreDescription: 'Canalizador telúrico de quatro séculos de idade ligado simbioticamente às raízes do Teixo Maior.',
+          element: 'crystal',
+          dialogue: 'O teixo absorveu magias de mil batalhas. Sua energia não me tocará!',
+          avatarIcon: '🌿',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 140,
+            name: 'Espinhos da Árvore Mãe',
+            description: 'Erompe raízes espinhosas do chão causando 85 de dano contínuo.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'O Pavilhão da Alta Sacerdotisa',
+        description: 'A Alta Sacerdotisa Elenari dos Murmúrios avalia a pureza de espírito do desafiante.',
+        floorRewardGems: 120,
+        floorRewardXp: 250,
+        floorRewardCoins: 120,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-elenari-sacerdotisa',
+          name: 'Elenari, Alta Sacerdotisa',
+          title: 'Senhora do Bosque Eterno (Especialista, B)',
+          stage: 4,
+          powerLevel: 'B',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Elfos Ancestrais',
+          maxHp: 21000,
+          hp: 21000,
+          baseDamage: 140,
+          agility: 104,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Matriarca dos elfos que domina o sopro do ar puro e as bênçãos estelares da Dimensão Espiritual.',
+          element: 'crystal',
+          dialogue: 'Se você busca o poder primordial, primeiro prove que sua mente não se curvará ao caos!',
+          avatarIcon: '👑',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 200,
+            name: 'Tempestade de Pétalas Astrais',
+            description: 'Conjura ciclone de lâminas astrais causando 140 de dano mágico penetrante.'
+          }
+        }
+      }
+    ]
+  },
+
+  // 7. A Fenda dos Espectros Vingativos (Difícil: B a A)
+  {
+    id: 'dungeon-fenda-espectros',
+    name: 'A Fenda dos Espectros Vingativos',
+    subtitle: 'Deserto de Cinzas Etéreas — Nível Difícil (5 Andares)',
+    theme: 'Almas Errantes, Fogo Fátuo & Julgamento',
+    location: 'Deserto de Cinzas, Dimensão Espiritual',
+    difficulty: 'dificil',
+    difficultyLabel: 'Difícil (5 Andares)',
+    bossRankDifficulty: 'A',
+    recommendedRank: 'ESPECIALISTA',
+    icon: '👻',
+    description: 'Uma fenda espiritual se abriu no deserto atraindo almas vingativas e caçadores perdidos. Uma missão urgente convocou magos experientes para selar a brecha e vencer o Anjo juiz.',
+    totalFloors: 5,
+    unlockRequirement: {
+      minClearedDungeons: 5,
+      requiredRank: 'ESPECIALISTA',
+      description: 'Requer 5 aventuras vencidas e patente de Especialista para suportar a pressão ectoplásmica.'
+    },
+    completionReward: {
+      gems: 500,
+      xp: 1000,
+      guaranteedChestTier: 'ancestral',
+      title: 'Domador dos Espectros'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'O Desfiladeiro de Ectoplasma',
+        description: 'Vultos errantes de antigos soldados condenados vagueiam pelas cinzas.',
+        floorRewardGems: 60,
+        floorRewardXp: 120,
+        floorRewardCoins: 50,
+        chestChance: 0.3,
+        monster: {
+          id: 'm-espectro-errante',
+          name: 'Espectro da Alma',
+          title: 'Alma Condenada (Profissional, C)',
+          stage: 1,
+          powerLevel: 'C',
+          beingForm: 'Monstro',
+          beingPower: 'Manipulador',
+          dimension: 'espiritual',
+          group: 'Espectros Vingativos',
+          maxHp: 8000,
+          hp: 8000,
+          baseDamage: 88,
+          agility: 96,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Fantasma de guerreiro cujo corpo foi calcinado nas guerras do Crepúsculo.',
+          element: 'dark',
+          dialogue: 'O frio da morte arde mais que qualquer brasa...',
+          avatarIcon: '👤',
+          currentIntent: {
+            type: 'attack',
+            value: 88,
+            name: 'Toque Espectral Gélido',
+            description: 'Drena calor vital causando 55 de dano de sombra.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Fogueira das Almas',
+        description: 'Chamas azuis alimentadas por memórias perdidas crepitam sem cessar.',
+        floorRewardGems: 80,
+        floorRewardXp: 150,
+        floorRewardCoins: 65,
+        chestChance: 0.4,
+        monster: {
+          id: 'm-espectro-chamas-azuis',
+          name: 'Espectro da Alma',
+          title: 'Entidade de Chamas Etéreas (Profissional, C)',
+          stage: 2,
+          powerLevel: 'C',
+          beingForm: 'Monstro',
+          beingPower: 'Manipulador',
+          dimension: 'espiritual',
+          group: 'Espectros Vingativos',
+          maxHp: 13500,
+          hp: 13500,
+          baseDamage: 110,
+          agility: 98,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Labareda viva formada pela fusão de centenas de espíritos incinerados.',
+          element: 'fire',
+          dialogue: 'Queime conosco na eternidade cinzenta!',
+          avatarIcon: '🔥',
+          currentIntent: {
+            type: 'attack',
+            value: 145,
+            name: 'Labareda Ectoplásmica',
+            description: 'Causa 60 de dano com labareda que ignora armaduras físicas.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Campo de Batalha Espectral',
+        description: 'Bia Noir, a Caçadora de Fantasmas, confronta quem perturbar o sono dos mortos.',
+        floorRewardGems: 100,
+        floorRewardXp: 200,
+        floorRewardCoins: 85,
+        chestChance: 0.5,
+        monster: {
+          id: 'm-bia-noir-cacadora',
+          name: 'Bia Noir, a Caçadora',
+          title: 'Exorcista da Ordem do Crepúsculo (Especialista, B)',
+          stage: 3,
+          powerLevel: 'B',
+          beingForm: 'Humanoide',
+          beingPower: 'Manipulador',
+          dimension: 'humana',
+          group: 'Ordem do Crepúsculo',
+          maxHp: 22000,
+          hp: 22000,
+          baseDamage: 135,
+          agility: 102,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Exorcista de Elite',
+          loreDescription: 'Famosa exorcista armada com correntes espectrais que aprisionam demônios e magos rebeldes.',
+          element: 'dark',
+          dialogue: 'Você não tem noção do que está acordando nestas cinzas. Eu vou selar sua alma antes que o pior aconteça!',
+          avatarIcon: '⛓️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 180,
+            name: 'Correntes de Aprisionamento Etéreo',
+            description: 'Arremessa correntes arcanas causando 125 de dano e retardando ações.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'O Túmulo do Ceifador Negro',
+        description: 'O Ceifador das Almas Perdidas ergue sua foice de necrose.',
+        floorRewardGems: 120,
+        floorRewardXp: 240,
+        floorRewardCoins: 100,
+        chestChance: 0.6,
+        monster: {
+          id: 'm-ceifador-almas',
+          name: 'Besta Guardiã',
+          title: 'Executor Espiritual (Especialista, B)',
+          stage: 4,
+          powerLevel: 'B',
+          beingForm: 'Fera',
+          beingPower: 'Criador',
+          dimension: 'espiritual',
+          group: 'Espectros Vingativos',
+          maxHp: 35000,
+          hp: 35000,
+          baseDamage: 170,
+          agility: 104,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Guardião do Sepulcro',
+          loreDescription: 'Monstro espectral gerado pelo ressentimento coletivo das almas não sepultadas.',
+          element: 'dark',
+          dialogue: 'A colheita nunca acaba... Sua alma alimentará a foice!',
+          avatarIcon: '☠️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 230,
+            name: 'Golpe de Foice Necrótica',
+            description: 'Causa 138 de dano decepando fluxos vitais do adversário.'
+          }
+        }
+      },
+      {
+        floorNumber: 5,
+        name: 'O Purgatório das Sombras Sagradas',
+        description: 'O Arauto do Purgatório Espiritual julga o direito do desafiante de existir em ambas as dimensões.',
+        floorRewardGems: 140,
+        floorRewardXp: 290,
+        floorRewardCoins: 140,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-arauto-purgatorio',
+          name: 'Anjo',
+          title: 'Juiz dos Desalmados (Mestre, A)',
+          stage: 5,
+          powerLevel: 'A',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'espiritual',
+          group: 'Espectros Vingativos',
+          maxHp: 58000,
+          hp: 58000,
+          baseDamage: 225,
+          agility: 108,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Espírito superior que recebeu poderes de tribunal para expurgar invasores com chamas de sombra e luz.',
+          element: 'dark',
+          dialogue: 'Pesarão na balança sua carne e sua mana. Apenas quem transcender sairá vivo daqui!',
+          avatarIcon: '⚖️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 320,
+            name: 'Sentença da Fogueira Sombria',
+            description: 'Desaba julgamento espectral causando 200 de dano massivo de sombra pura.'
+          }
+        }
+      }
+    ]
+  },
+
+  // 8. Corrupção do Grande Mestre Kairo Sensen (Difícil / Expert: A a A+)
+  {
+    id: 'dungeon-laboratorio-kairo',
+    name: 'Corrupção do Grande Mestre Kairo Sensen',
+    subtitle: 'Subsolos Ocultos da Academia Oeste — Nível Difícil/Expert (5 Andares)',
+    theme: 'Transmutação, Quimeras & Ciência Arcana Proibida',
+    location: 'Subsolos da Academia de Magia do Oeste, Dimensão Humana / Vazio',
+    difficulty: 'dificil',
+    difficultyLabel: 'Difícil/Expert (5 Andares)',
+    bossRankDifficulty: 'S',
+    recommendedRank: 'MESTRE',
+    icon: '⚗️',
+    description: 'A humanidade perdeu seu mago mais brilhante da última década para a corrupção do Caos. Os magos mais poderosos do mundo foram convocados para conter a ameaça iminente. O planeta clama por você — torne-se o salvador e derrote Kairo Sensen!',
+    totalFloors: 5,
+    unlockRequirement: {
+      minClearedDungeons: 6,
+      requiredRank: 'MESTRE',
+      description: 'Requer 6 aventuras vencidas e patente de Mestre para romper as runas de isolamento alquímico.'
+    },
+    completionReward: {
+      gems: 800,
+      xp: 1800,
+      guaranteedChestTier: 'ancestral',
+      title: 'Flagelo da Alquimia'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'O Tanque de Quimeras Primitivas',
+        description: 'Tubos de vidro quebrados vazam líquido amniótico de homúnculos mutantes.',
+        floorRewardGems: 100,
+        floorRewardXp: 250,
+        floorRewardCoins: 70,
+        chestChance: 0.35,
+        monster: {
+          id: 'm-kairo-homunculo',
+          name: 'Humano',
+          title: 'Discípulo Mutado de Kairo (Especialista, B)',
+          stage: 1,
+          powerLevel: 'B',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Experimentos de Kairo',
+          maxHp: 9500,
+          hp: 9500,
+          baseDamage: 98,
+          agility: 100,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Criatura sintética combinando órgãos de répteis com núcleos de mana cristalina.',
+          element: 'void',
+          dialogue: 'Glub... Pai... Dor... Eliminar intrusos!',
+          avatarIcon: '🧬',
+          currentIntent: {
+            type: 'attack',
+            value: 98,
+            name: 'Garras Ácidas Sintéticas',
+            description: 'Rasga com garras embebidas em ácido transmutante causando 85 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Oficina de Autômatos de Éter',
+        description: 'Construtos metálicos movidos por baterias de mana negra marcham em defesa do setor.',
+        floorRewardGems: 130,
+        floorRewardXp: 320,
+        floorRewardCoins: 90,
+        chestChance: 0.45,
+        monster: {
+          id: 'm-kairo-automato',
+          name: 'Homem-Fera',
+          title: 'Cobaia Caçadora de Kairo (Especialista, B)',
+          stage: 2,
+          powerLevel: 'B',
+          beingForm: 'Humanoide',
+          beingPower: 'Assassino',
+          dimension: 'humana',
+          group: 'Experimentos de Kairo',
+          maxHp: 16000,
+          hp: 16000,
+          baseDamage: 125,
+          agility: 102,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Forjado em ligas metálicas resistentes a magias de calor e impulsionado por pistões arcanos.',
+          element: 'crystal',
+          dialogue: '*BIP-CLANG! Protocolo de segurança ativado. Intruso detectado para extermínio.*',
+          avatarIcon: '🤖',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 165,
+            name: 'Broca de Perfuração Arcana',
+            description: 'Dispara broca de alta rotação causando 135 de dano de perfuração.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Viveiro da Besta Trimorfa',
+        description: 'Uma quimera alada gigante que combina partes de leão, serpente e gárgula de basalto.',
+        floorRewardGems: 160,
+        floorRewardXp: 400,
+        floorRewardCoins: 110,
+        chestChance: 0.55,
+        monster: {
+          id: 'm-kairo-quimera-trimorfa',
+          name: 'Rastejante Abissal',
+          title: 'Aberração do Vazio de Kairo (Mestre, A)',
+          stage: 3,
+          powerLevel: 'A',
+          beingForm: 'Monstro',
+          beingPower: 'Manipulador',
+          dimension: 'vazio',
+          group: 'Experimentos de Kairo',
+          maxHp: 26000,
+          hp: 26000,
+          baseDamage: 155,
+          agility: 106,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Predador Apex',
+          loreDescription: 'O ápice da engenharia biológica de Kairo: asas de morcego cósmico e três cabeças independentes.',
+          element: 'chaos',
+          dialogue: 'ROOOAAAR! *As três cabeças rugem simultaneamente cuspindo chamas e névoa gravitacional!*',
+          avatarIcon: '🐉',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 210,
+            name: 'Tríplice Sopro Elemental',
+            description: 'Expele fogo, gelo e vazio causando 195 de dano catastrófico.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'A Arena de Testes de Combate',
+        description: 'Albatraz Sensen bloqueia o acesso à câmara principal de Kairo.',
+        floorRewardGems: 200,
+        floorRewardXp: 500,
+        floorRewardCoins: 140,
+        chestChance: 0.7,
+        monster: {
+          id: 'm-albatraz-sensen',
+          name: 'Albatraz Sensen',
+          title: 'Guardião do Círculo de Kairo (Mestre, A)',
+          stage: 4,
+          powerLevel: 'A',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Círculo Íntimo de Kairo',
+          maxHp: 40000,
+          hp: 40000,
+          baseDamage: 190,
+          agility: 112,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Guardião de Elite',
+          loreDescription: 'Mago combatente da linhagem Sensen leal aos experimentos de Kairo, capaz de canalizar lâminas de mana sintonizada.',
+          element: 'void',
+          dialogue: 'Você chegou longe, mas ninguém atravessará esta arena para interromper os planos de Kairo Sensen!',
+          avatarIcon: '⚔️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 260,
+            name: 'Dança das Mil Lâminas Etéreas',
+            description: 'Executa investida em altíssima velocidade causando 215 de dano lacerante.'
+          }
+        }
+      },
+      {
+        floorNumber: 5,
+        name: 'O Sanctum da Singularidade Biológica',
+        description: 'Kairo Sensen aguarda diante do núcleo de transmutação universal.',
+        floorRewardGems: 250,
+        floorRewardXp: 650,
+        floorRewardCoins: 200,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-kairo-sensen-master',
+          name: 'Kairo Sensen',
+          title: 'O Conjurador Corrompido (Superior, S)',
+          stage: 5,
+          powerLevel: 'S',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'humana',
+          group: 'Líderes Arcanos',
+          maxHp: 68000,
+          hp: 68000,
+          baseDamage: 260,
+          agility: 114,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Gênio precoce sem precedentes. Salvou incontáveis metrópoles de infestações colossais de monstros e feras míticas. Contudo, ao mergulhar nos segredos arcanos de controle mental dos monges antigos da família Sensen, sua mente foi corrompida pelo delírio de onipotência antes de ser contido por Kohn Zencard.',
+          element: 'void',
+          dialogue: 'Os Guardiões chamam minha ciência de heresia. Eu chamo de evolução inescapável. Venha contemplar o futuro!',
+          avatarIcon: '🧙‍♂️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 370,
+            name: 'Transmutação da Matéria Primordial',
+            description: 'Reescreve a estrutura molecular do alvo causando 315 de dano devastador!'
+          }
+        }
+      }
+    ]
+  },
+
+  // 9. O Vórtice do Vazio Abissal (Expert: A+ a S)
+  {
+    id: 'dungeon-vortice-vazio',
+    name: 'O Vórtice do Vazio Abissal',
+    subtitle: 'Olho do Abismo Cósmico — Nível Expert (5 Andares)',
+    theme: 'Gravidade, Singularidade & Matéria Escura',
+    location: 'Olho do Abismo, Dimensão Vazio',
+    difficulty: 'expert',
+    difficultyLabel: 'Expert (5 Andares)',
+    bossRankDifficulty: 'S',
+    recommendedRank: 'GRANDE_MESTRE',
+    icon: '🕳️',
+    description: 'Uma singularidade do Vazio ameaça engolir a fronteira dimensional. Apenas os Grandes Mestres mais poderosos foram convocados para atravessar a fenda e abater o Rastejante Abissal supremo.',
+    totalFloors: 5,
+    unlockRequirement: {
+      minClearedDungeons: 8,
+      requiredRank: 'GRANDE_MESTRE',
+      description: 'Requer 8 aventuras vencidas e patente de Grande Mestre para não ser desintegrado pela gravidade cósmica.'
+    },
+    completionReward: {
+      gems: 1500,
+      xp: 3500,
+      guaranteedChestTier: 'ancestral',
+      title: 'Flagelo do Vazio'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'O Horizonte de Eventos',
+        description: 'Tentáculos de matéria escura emergem de fendas na realidade.',
+        floorRewardGems: 180,
+        floorRewardXp: 450,
+        floorRewardCoins: 120,
+        chestChance: 0.35,
+        monster: {
+          id: 'm-vazio-tentaculo',
+          name: 'Rastejante Abissal',
+          title: 'Extensão Cósmica (Mestre, A)',
+          stage: 1,
+          powerLevel: 'A',
+          beingForm: 'Monstro',
+          beingPower: 'Manipulador',
+          dimension: 'vazio',
+          group: 'Filhos do Vazio',
+          maxHp: 24000,
+          hp: 24000,
+          baseDamage: 145,
+          agility: 106,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Membro titânico de uma entidade adormecida nas profundezas do vácuo absoluto.',
+          element: 'void',
+          dialogue: '*O espaço se distorce num ruído ensurdecedor de vácuo!*',
+          avatarIcon: '🐙',
+          currentIntent: {
+            type: 'attack',
+            value: 145,
+            name: 'Constrição Gravitacional',
+            description: 'Esmaga o alvo em pressão gravitacional causando 130 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'O Eclipse das Estrelas Mortas',
+        description: 'Arautos encapuzados flutuam sobre plataformas de antimatéria.',
+        floorRewardGems: 220,
+        floorRewardXp: 550,
+        floorRewardCoins: 150,
+        chestChance: 0.45,
+        monster: {
+          id: 'm-vazio-arauto-eclipse',
+          name: 'Ceifador do Vazio',
+          title: 'Cultista do Vácuo (Mestre, A)',
+          stage: 2,
+          powerLevel: 'A',
+          beingForm: 'Humanoide',
+          beingPower: 'Assassino',
+          dimension: 'vazio',
+          group: 'Filhos do Vazio',
+          maxHp: 42000,
+          hp: 42000,
+          baseDamage: 190,
+          agility: 108,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Sacerdote que trocou sua carne mortal por pura energia de antimatéria.',
+          element: 'void',
+          dialogue: 'A luz de suas estrelas já se apagou. Você apenas se recusa a aceitar.',
+          avatarIcon: '🌘',
+          currentIntent: {
+            type: 'attack',
+            value: 250,
+            name: 'Raio de Antimatéria',
+            description: 'Dispara raio de antimatéria causando 140 de dano corrosivo dimensional.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'A Sala das Singularidades Ópticas',
+        description: 'Um Observador Cósmico vigia o tecido do tempo com múltiplos olhos sem pálpebras.',
+        floorRewardGems: 280,
+        floorRewardXp: 700,
+        floorRewardCoins: 190,
+        chestChance: 0.55,
+        monster: {
+          id: 'm-vazio-observador-singularidade',
+          name: 'Observador',
+          title: 'Olho Ancestral do Caos (Grande Mestre, A+)',
+          stage: 3,
+          powerLevel: 'A+',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'vazio',
+          group: 'Filhos do Vazio',
+          maxHp: 72000,
+          hp: 72000,
+          baseDamage: 250,
+          agility: 112,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Entidade de Elite',
+          loreDescription: 'Ser colossal semelhante aos olhos cósmicos da Sombra que distorce a gravidade ao redor.',
+          element: 'void',
+          dialogue: 'Eu assisto aos futuros em que você perde. Em todos eles você sucumbe.',
+          avatarIcon: '👁️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 330,
+            name: 'Olhar de Singularidade Temporal',
+            description: 'Desacelera a percepção e desfere 310 de dano mental absoluto.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'A Vanguarda do Nada',
+        description: 'O Comandante da Legião do Vazio avança com armadura forjada em buracos negros.',
+        floorRewardGems: 340,
+        floorRewardXp: 850,
+        floorRewardCoins: 230,
+        chestChance: 0.7,
+        monster: {
+          id: 'm-vazio-comandante-legiao',
+          name: 'Ceifador do Vazio',
+          title: 'General das Sombras Exteriores (Grande Mestre, A+)',
+          stage: 4,
+          powerLevel: 'A+',
+          beingForm: 'Humanoide',
+          beingPower: 'Assassino',
+          dimension: 'vazio',
+          group: 'Filhos do Vazio',
+          maxHp: 115000,
+          hp: 115000,
+          baseDamage: 310,
+          agility: 115,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'General do Vazio',
+          loreDescription: 'Veterano das guerras interdimensionais que absorveu a essência de cem mundos aniquilados.',
+          element: 'void',
+          dialogue: 'Mundos inteiros imploraram por misericórdia. O Vazio não tem ouvidos para preces!',
+          avatarIcon: '🛡️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 415,
+            name: 'Golpe do Buraco Negro Estelar',
+            description: 'Colapsa campo gravitacional desferindo 330 de dano inescapável.'
+          }
+        }
+      },
+      {
+        floorNumber: 5,
+        name: 'O Centro da Não-Existência',
+        description: 'O Devorador de Dimensões se ergue como uma colossal tempestade negra.',
+        floorRewardGems: 500,
+        floorRewardXp: 1200,
+        floorRewardCoins: 350,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-devorador-dimensoes',
+          name: 'Rastejante Abissal',
+          title: 'Devorador de Dimensões (Superior, S)',
+          stage: 5,
+          powerLevel: 'S',
+          beingForm: 'Monstro',
+          beingPower: 'Manipulador',
+          dimension: 'vazio',
+          group: 'Filhos do Vazio',
+          maxHp: 195000,
+          hp: 195000,
+          baseDamage: 410,
+          agility: 118,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'Colosso arcano com poder para consumir dimensões inteiras caso não seja contido por magias primordiais combinadas.',
+          element: 'void',
+          dialogue: 'VOCÊ É APENAS POEIRA NO MEU VÁCUO. DESAPAREÇA NA NÃO-EXISTÊNCIA!',
+          avatarIcon: '🌌',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 560,
+            name: 'Aniquilação Cósmica da Realidade',
+            description: 'Libera onda de choque universal causando 500 de dano titânico!'
+          }
+        }
+      }
+    ]
+  },
+
+  // 10. A Cúpula Celestial do Tribunal Divino (Supremo / Lendário: S a S+)
+  {
+    id: 'dungeon-cupula-celestial',
+    name: 'A Assembleia Divina',
+    subtitle: 'Sede das Divindades — Nível Supremo (6 Andares)',
+    theme: 'Luz Sagrada, Justiça Cósmica & Divindades',
+    location: 'Assembleia Divina, Dimensão Espiritual',
+    difficulty: 'supremo',
+    difficultyLabel: 'Supremo (6 Andares)',
+    bossRankDifficulty: 'S+',
+    recommendedRank: 'SUPERIOR',
+    icon: '☀️',
+    description: 'As principais divindades do mundo espiritual se reuniram na Assembleia Divina para avaliar o estado da mana e decidiram destruir o mundo humano. Sua missão é infiltrar-se na dimensão espiritual pelo portal de Kohn Zencard, enfrentar os guardiões divinos e convencer os deuses — e Serafim, o Supremo — a poupar a dimensão humana antes que seja tarde demais.',
+    totalFloors: 6,
+    unlockRequirement: {
+      minClearedDungeons: 10,
+      requiredRank: 'SUPERIOR',
+      description: 'Requer 10 aventuras vencidas e patente de Superior para obter direito de audiência perante o Tribunal.'
+    },
+    completionReward: {
+      gems: 3000,
+      xp: 8000,
+      guaranteedChestTier: 'ancestral',
+      title: 'Soberano Celestial'
+    },
+    floors: [
+      {
+        floorNumber: 1,
+        name: 'O Portão dos Querubins de Quartzo',
+        description: 'Sentinelas esculpidos em cristal puro filtram a entrada com feixes de luz julgadora.',
+        floorRewardGems: 250,
+        floorRewardXp: 600,
+        floorRewardCoins: 160,
+        chestChance: 0.35,
+        monster: {
+          id: 'm-celestial-sentinela-quartzo',
+          name: 'Anjo',
+          title: 'Guardião dos Portões Sagrados (Grande Mestre, A+)',
+          stage: 1,
+          powerLevel: 'A+',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'espiritual',
+          group: 'Tribunal Celestial',
+          maxHp: 48000,
+          hp: 48000,
+          baseDamage: 230,
+          agility: 114,
+          actionGauge: 0,
+          floorRole: 'initial',
+          roleLabel: 'Inimigo Inicial',
+          loreDescription: 'Guerreiro de luz pura com asas translúcidas de quartzo arcano capaz de refletir ataques impuros.',
+          element: 'light',
+          dialogue: 'Apenas os puros de coração e invictos em batalha podem cruzar este portal!',
+          avatarIcon: '🪽',
+          currentIntent: {
+            type: 'attack',
+            value: 230,
+            name: 'Gládio de Luz Cristalina',
+            description: 'Desfere corte com lâmina de fótons causando 210 de dano sagrado.'
+          }
+        }
+      },
+      {
+        floorNumber: 2,
+        name: 'A Balança do Éter Puro',
+        description: 'O Arcanjo da Balança Cósmica afere os pecados mágicos do desafiante.',
+        floorRewardGems: 300,
+        floorRewardXp: 750,
+        floorRewardCoins: 190,
+        chestChance: 0.45,
+        monster: {
+          id: 'm-celestial-arcanjo-balanca',
+          name: 'Besta Guardiã',
+          title: 'Pesador das Almas (Grande Mestre, A+)',
+          stage: 2,
+          powerLevel: 'A+',
+          beingForm: 'Fera',
+          beingPower: 'Criador',
+          dimension: 'espiritual',
+          group: 'Tribunal Celestial',
+          maxHp: 88000,
+          hp: 88000,
+          baseDamage: 295,
+          agility: 116,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Inimigo Forte',
+          loreDescription: 'Entidade de julgamento que calcula o impacto de cada feitiço desferido na ordem dimensional.',
+          element: 'light',
+          dialogue: 'O peso dos seus atos ecoa nas dimensões. Mostre se você tem poder para sustentar seu destino!',
+          avatarIcon: '⚖️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 385,
+            name: 'Pena do Julgamento Cósmico',
+            description: 'Equilibra a balança lançando raio solar concentrado de 340 de dano.'
+          }
+        }
+      },
+      {
+        floorNumber: 3,
+        name: 'O Santuário dos Tronos Flamejantes',
+        description: 'Querubins de seis asas com rodas de olhos de fogo patrulham a nave principal.',
+        floorRewardGems: 380,
+        floorRewardXp: 950,
+        floorRewardCoins: 240,
+        chestChance: 0.55,
+        monster: {
+          id: 'm-celestial-querubim-tronos',
+          name: 'Anjo',
+          title: 'Chama Viva da Criação (Superior, S)',
+          stage: 3,
+          powerLevel: 'S',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'espiritual',
+          group: 'Tribunal Celestial',
+          maxHp: 155000,
+          hp: 155000,
+          baseDamage: 380,
+          agility: 118,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Guardião do Trono',
+          loreDescription: 'Ser sagrado rodeado por rodas cintilantes de fogo celestial que purifica com calor absoluto.',
+          element: 'fire',
+          dialogue: 'SANTO, SANTO, SANTO! Nenhum mortal suportará a visão da glória celestial!',
+          avatarIcon: '☀️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 500,
+            name: 'Inferno Branco Solar',
+            description: 'Incendeia a arena com chamas brancas divinas causando 490 de dano purificador.'
+          }
+        }
+      },
+      {
+        floorNumber: 4,
+        name: 'O Tribunal dos Sete Inquisidores',
+        description: 'O Inquisidor Supremo do Tribunal Celestial decreta a anulação de toda heresia.',
+        floorRewardGems: 450,
+        floorRewardXp: 1200,
+        floorRewardCoins: 300,
+        chestChance: 0.65,
+        monster: {
+          id: 'm-kerubim-ministro',
+          name: 'Kerubim, o Ministro',
+          title: 'Divindade da Lei Espiritual (Superior, S)',
+          stage: 4,
+          powerLevel: 'S',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'espiritual',
+          group: 'Assembleia Divina',
+          maxHp: 260000,
+          hp: 260000,
+          baseDamage: 480,
+          agility: 120,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Ministro Divino',
+          loreDescription: 'Divindade responsável pelos decretos da Assembleia Divina que anula feitiços profanos e sela fluxos mágicos.',
+          element: 'light',
+          dialogue: 'Seu recurso ao Vazio é o ápice da apostasia! Eu revogo o direito da humanidade à magia!',
+          avatarIcon: '📜',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 640,
+            name: 'Decreto de Excomunhão Mágica',
+            description: 'Dispara selo dourado de 520 de dano que estilhaça defesas arcanas.'
+          }
+        }
+      },
+      {
+        floorNumber: 5,
+        name: 'A Antecâmara do Julgamento',
+        description: 'Arthur, o Juiz, impõe a balança implacável da Assembleia Divina.',
+        floorRewardGems: 550,
+        floorRewardXp: 1500,
+        floorRewardCoins: 380,
+        chestChance: 0.8,
+        monster: {
+          id: 'm-arthur-juiz',
+          name: 'Arthur, o Juiz',
+          title: 'Divindade da Balança Cósmica (Superior, S)',
+          stage: 5,
+          powerLevel: 'S',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'espiritual',
+          group: 'Assembleia Divina',
+          maxHp: 400000,
+          hp: 400000,
+          baseDamage: 610,
+          agility: 122,
+          actionGauge: 0,
+          floorRole: 'strong',
+          roleLabel: 'Juiz Divino',
+          loreDescription: 'Divindade soberana dos veredictos celestiais que sustenta a ordem imutável do cosmos.',
+          element: 'light',
+          dialogue: 'A balança já pendeu contra a dimensão humana. Prove por que merece existir!',
+          avatarIcon: '⚖️',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 810,
+            name: 'Pilar da Criação Primordial',
+            description: 'Invoca monólito de luz sagrada causando 555 de dano colossal!'
+          }
+        }
+      },
+      {
+        floorNumber: 6,
+        name: 'O Trono Supremo da Assembleia Divina',
+        description: 'Serafim, o Supremo, preside o veredicto final sobre o destino do mundo humano.',
+        floorRewardGems: 1000,
+        floorRewardXp: 3000,
+        floorRewardCoins: 500,
+        chestChance: 1.0,
+        monster: {
+          id: 'm-boss-serafim-supremo',
+          name: 'Serafim, o Supremo',
+          title: 'Divindade Suprema Celestial (S+)',
+          stage: 6,
+          powerLevel: 'S+',
+          beingForm: 'Humanoide',
+          beingPower: 'Mago',
+          dimension: 'espiritual',
+          group: 'Tribunal Celestial',
+          maxHp: 700000,
+          hp: 700000,
+          baseDamage: 820,
+          agility: 128,
+          actionGauge: 0,
+          floorRole: 'boss',
+          roleLabel: 'Chefe de Masmorra',
+          loreDescription: 'O ser mais formidável de toda a criação. Comanda as legiões espirituais e canaliza feitiços cósmicos incomparáveis.',
+          element: 'light',
+          dialogue: 'Mortal... Você cruzou as três dimensões e superou o Vazio. Agora testemunhe a majestade do início e do fim dos tempos!',
+          avatarIcon: '👑',
+          currentIntent: {
+            type: 'heavy_attack',
+            value: 1100,
+            name: 'Gênese do Julgamento Celestial Supremo',
+            description: 'Colapsa a luz primordial da criação desferindo 780 de dano apocalíptico absoluto!'
+          }
+        }
+      }
+    ]
+  }
+];
 
 // 1. Caverna das Raízes Corrompidas
 function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinition {
@@ -234,7 +1860,7 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.35,
           monster: {
             id: 'm-goblin-guarda-f',
-            name: 'Goblin Guarda',
+            name: 'Goblin',
             title: 'Vigia Traiçoeiro',
             stage: 1,
             powerLevel: 'F',
@@ -265,12 +1891,12 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.45,
           monster: {
             id: 'm-planta-magica-e',
-            name: 'Planta Mágica Espinhosa',
+            name: 'Planta Mágica',
             title: 'Flora Desenfreada',
             stage: 2,
             powerLevel: 'E',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Monstro',
+            beingPower: 'Manipulador',
             dimension: 'humana',
             maxHp: 1650,
             hp: 1650,
@@ -345,7 +1971,7 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.35,
           monster: {
             id: 'm-goblin-ardiloso-e',
-            name: 'Goblin Ardiloso',
+            name: 'Goblin',
             title: 'Emboscador da Fenda',
             stage: 1,
             powerLevel: 'E',
@@ -376,12 +2002,12 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.45,
           monster: {
             id: 'm-planta-magica-d',
-            name: 'Planta Carnívora Anciã',
+            name: 'Planta Mágica',
             title: 'Tronco Vivo das Trevas',
             stage: 2,
             powerLevel: 'D',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Monstro',
+            beingPower: 'Manipulador',
             dimension: 'humana',
             maxHp: 5200,
             hp: 5200,
@@ -407,7 +2033,7 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.5,
           monster: {
             id: 'm-bando-goblins-d',
-            name: 'Bando de Goblins Guerreiros',
+            name: 'Goblin',
             title: 'Matilha Faminta',
             stage: 3,
             powerLevel: 'D',
@@ -487,7 +2113,7 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.35,
           monster: {
             id: 'm-goblin-forte-d',
-            name: 'Goblin Guerreiro Brutal',
+            name: 'Goblin',
             title: 'Vanguarda Sangrenta',
             stage: 1,
             powerLevel: 'D',
@@ -518,12 +2144,12 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.45,
           monster: {
             id: 'm-planta-epica-c',
-            name: 'Dríade de Raízes Negras',
+            name: 'Planta Mágica',
             title: 'Pesadelo Botânico',
             stage: 2,
             powerLevel: 'C',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Monstro',
+            beingPower: 'Manipulador',
             dimension: 'humana',
             maxHp: 13000,
             hp: 13000,
@@ -549,7 +2175,7 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.5,
           monster: {
             id: 'm-homem-fera-c',
-            name: 'Homem-Fera Caçador',
+            name: 'Homem-Fera',
             title: 'Assassino dos Vales Ocultos',
             stage: 3,
             powerLevel: 'C',
@@ -580,12 +2206,12 @@ function buildCavernaRaizes(diff: 'facil' | 'medio' | 'dificil'): DungeonDefinit
           chestChance: 0.6,
           monster: {
             id: 'm-planta-bestial-b',
-            name: 'Plantas Mágicas Corrompidas',
+            name: 'Planta Mágica',
             title: 'Flora Bestial do Bosque',
             stage: 4,
             powerLevel: 'B',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Monstro',
+            beingPower: 'Manipulador',
             dimension: 'humana',
             maxHp: 34000,
             hp: 34000,
@@ -665,12 +2291,12 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.35,
           monster: {
             id: 'm-tubarao-gigante-e',
-            name: 'Tubarão Gigante das Fendas',
+            name: 'Tubarão',
             title: 'Predador dos Naufrágios',
             stage: 1,
             powerLevel: 'E',
             beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingPower: 'Não-usuário',
             dimension: 'humana',
             maxHp: 1600,
             hp: 1600,
@@ -696,7 +2322,7 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.45,
           monster: {
             id: 'm-tritao-aprendiz-d',
-            name: 'Tritão Conjurador Menor',
+            name: 'Tritão',
             title: 'Guardião dos Corais',
             stage: 2,
             powerLevel: 'D',
@@ -727,7 +2353,7 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 1.0,
           monster: {
             id: 'm-boss-tritao-cmd-b',
-            name: 'Tritão Comandante',
+            name: 'Tritão',
             title: 'Lança das Profundezas',
             stage: 3,
             powerLevel: 'B',
@@ -776,12 +2402,12 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.35,
           monster: {
             id: 'm-tubarao-forte-d',
-            name: 'Tubarão Brutal das Trincheiras',
+            name: 'Tubarão',
             title: 'Devorador da Costa',
             stage: 1,
             powerLevel: 'D',
             beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingPower: 'Não-usuário',
             dimension: 'humana',
             maxHp: 3500,
             hp: 3500,
@@ -807,7 +2433,7 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.45,
           monster: {
             id: 'm-tritao-prof-c',
-            name: 'Tritão Conjurador Profissional',
+            name: 'Tritão',
             title: 'Invocador de Torrentes',
             stage: 2,
             powerLevel: 'C',
@@ -838,7 +2464,7 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.5,
           monster: {
             id: 'm-tritao-esp-b',
-            name: 'Tritão Sacerdote dos Mares',
+            name: 'Tritão',
             title: 'Canalizador do Abismo',
             stage: 3,
             powerLevel: 'B',
@@ -918,12 +2544,12 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.35,
           monster: {
             id: 'm-tubarao-epico-c',
-            name: 'Megalodonte do Véu Noturno',
+            name: 'Tubarão',
             title: 'Fera Épica dos Mares',
             stage: 1,
             powerLevel: 'C',
             beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingPower: 'Não-usuário',
             dimension: 'humana',
             maxHp: 8000,
             hp: 8000,
@@ -949,7 +2575,7 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.45,
           monster: {
             id: 'm-tritao-esp-2-b',
-            name: 'Tritão Guarda de Honra',
+            name: 'Tritão',
             title: 'Defensor da Crista',
             stage: 2,
             powerLevel: 'B',
@@ -980,12 +2606,12 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.5,
           monster: {
             id: 'm-espectro-marinheiro-b',
-            name: 'Espectro do Almirante Afogado',
+            name: 'Espectro da Alma',
             title: 'Alma das Profundezas',
             stage: 3,
             powerLevel: 'B',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Monstro',
+            beingPower: 'Manipulador',
             dimension: 'espiritual',
             maxHp: 23000,
             hp: 23000,
@@ -1011,7 +2637,7 @@ function buildRuinasInundadas(diff: 'facil' | 'medio' | 'dificil'): DungeonDefin
           chestChance: 0.6,
           monster: {
             id: 'm-guarda-elite-tritao-a',
-            name: 'Guarda de Elite dos Mares',
+            name: 'Tritão',
             title: 'Mestre Paladino Abissal',
             stage: 4,
             powerLevel: 'A',
@@ -1082,70 +2708,71 @@ function buildPinaculoCinzento(diff: 'medio' | 'dificil' | 'expert'): DungeonDef
       bossRankDifficulty: 'A+',
       recommendedRank: 'ESPECIALISTA',
       icon: '🌋',
-      description: 'Humanos invadiram o território do conselho Vulcano. Enfrente o teste contra Magmus.',
+      description: 'O território dos draconianos foi invadido pelas expansões humanas, e os draconianos, liderados pelos membros do Conselho Vulcano, declararam guerra aos magos. Impeça os draconianos e negocie novos tratados de paz entre as raças.',
       totalFloors: 3,
       completionReward: { gems: 300, xp: 450, guaranteedChestTier: 'noble', title: 'Reconhecido por Vulcano' },
       floors: [
         {
           floorNumber: 1,
           name: 'As Encostas de Lava',
-          description: 'Gigantes moldados em pedra vulcânica.',
+          description: 'Dragões guardam as encostas vulcânicas.',
           floorRewardGems: 60,
           floorRewardXp: 90,
           floorRewardCoins: 15,
           chestChance: 0.35,
           monster: {
-            id: 'm-gigante-magma-c',
-            name: 'Gigante de Magma',
-            title: 'Montanha Ambulante',
+            id: 'm-dragao-encostas-c',
+            name: 'Dragão',
+            title: 'Besta Alada Incandescente',
             stage: 1,
             powerLevel: 'C',
-            beingForm: 'Humanoide',
-            beingPower: 'Lutador',
+            beingForm: 'Fera',
+            beingPower: 'Mago',
             dimension: 'humana',
             maxHp: 4000,
             hp: 4000,
             baseDamage: 60,
-            agility: 90,
+            agility: 92,
             actionGauge: 0,
             floorRole: 'initial',
             roleLabel: 'Lacaio Inicial',
-            loreDescription: 'Gigante de magma (C).',
+            loreDescription: 'Dragão jovem das montanhas vulcânicas.',
             element: 'fire',
-            dialogue: '*O chão treme sob seus passos*',
-            avatarIcon: '🪨',
-            currentIntent: { type: 'attack', value: 60, name: 'Pisada Tectônica', description: 'Tremores na arena.' }
+            dialogue: '*Rugido ensurdecedor ecoa pelas encostas*',
+            avatarIcon: '🐉',
+            currentIntent: { type: 'attack', value: 60, name: 'Sopro Incinerador', description: 'Jato de fogo puro.' }
           }
         },
         {
           floorNumber: 2,
           name: 'O Ninho de Cinzas',
-          description: 'Dragões ancestrais.',
+          description: 'Volcano, o Fogo do Vulcão, bloqueia a passagem.',
           floorRewardGems: 80,
           floorRewardXp: 120,
           floorRewardCoins: 20,
           chestChance: 0.45,
           monster: {
-            id: 'm-dragao-forte-b',
-            name: 'Dragão de Fogo Carmesim',
-            title: 'Besta Alada Incandescente',
+            id: 'm-volcano-draconiano-b',
+            name: 'Volcano, o Fogo do Vulcão',
+            title: 'Draconiano Guardião da Cratera',
             stage: 2,
             powerLevel: 'B',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Humanoide',
+            beingPower: 'Lutador',
             dimension: 'humana',
+            group: 'Vulcano',
             maxHp: 8000,
             hp: 8000,
             baseDamage: 88,
             agility: 102,
             actionGauge: 0,
             floorRole: 'strong',
-            roleLabel: 'Elite / Dragão',
-            loreDescription: 'Dragão forte (B).',
+            roleLabel: 'Elite / Draconiano',
+            loreDescription: 'Draconiano guerreiro do Conselho Vulcano.',
             element: 'fire',
-            dialogue: '*Rugido ensurdecedor*',
-            avatarIcon: '🐉',
-            currentIntent: { type: 'heavy_attack', value: 115, name: 'Sopro Incinerador', description: 'Jato de fogo puro.' }
+            dialogue: 'Os humanos invadiram nossa terra. Não passarão!',
+            avatarIcon: '🐲',
+            currentIntent: { type: 'heavy_attack', value: 115, name: 'Soco do Dragão Solar', description: 'Calor maciço!' }
           }
         },
         {
@@ -1194,84 +2821,85 @@ function buildPinaculoCinzento(diff: 'medio' | 'dificil' | 'expert'): DungeonDef
       bossRankDifficulty: 'S',
       recommendedRank: 'MESTRE',
       icon: '🌋',
-      description: 'Enfrente Pyra na Fornalha Central.',
+      description: 'O território dos draconianos foi invadido pelas expansões humanas, e os draconianos, liderados pelos membros do Conselho Vulcano, declararam guerra aos magos. Impeça os draconianos e negocie novos tratados de paz entre as raças.',
       totalFloors: 4,
       completionReward: { gems: 450, xp: 650, guaranteedChestTier: 'ancestral', title: 'Sobrevivente da Fornalha Dracônica' },
       floors: [
         {
           floorNumber: 1,
           name: 'As Encostas de Lava',
-          description: 'Gigantes bestiais.',
+          description: 'Dragões ancestrais patrulham as encostas.',
           floorRewardGems: 70,
           floorRewardXp: 100,
           floorRewardCoins: 18,
           chestChance: 0.35,
           monster: {
-            id: 'm-gigante-bestial-b',
-            name: 'Gigantes de Magma',
-            title: 'Guardião Bestial de Lava',
+            id: 'm-dragao-dificil-b',
+            name: 'Dragão',
+            title: 'Dragão das Chamas Profundas',
             stage: 1,
             powerLevel: 'B',
-            beingForm: 'Humanoide',
-            beingPower: 'Lutador',
+            beingForm: 'Fera',
+            beingPower: 'Mago',
             dimension: 'humana',
             maxHp: 8500,
             hp: 8500,
             baseDamage: 92,
-            agility: 96,
+            agility: 98,
             actionGauge: 0,
             floorRole: 'initial',
             roleLabel: 'Lacaio Inicial',
-            loreDescription: 'Gigante bestial (B).',
+            loreDescription: 'Dragão veterano das montanhas vulcânicas.',
             element: 'fire',
-            dialogue: '*Pedras estalam*',
-            avatarIcon: '🪨',
-            currentIntent: { type: 'attack', value: 92, name: 'Golpe de Basalto', description: 'Impacto de rocha.' }
+            dialogue: '*Chamas rasgam o céu cinzento*',
+            avatarIcon: '🐉',
+            currentIntent: { type: 'attack', value: 92, name: 'Sopro Incinerador', description: 'Jato de fogo puro.' }
           }
         },
         {
           floorNumber: 2,
           name: 'O Ninho de Cinzas',
-          description: 'Dragões épicos.',
+          description: 'Volcano, o Fogo do Vulcão, lidera a vanguarda.',
           floorRewardGems: 90,
-          floorRewardXp: 130,
+          floorRewardXp: 140,
           floorRewardCoins: 24,
           chestChance: 0.45,
           monster: {
-            id: 'm-dragao-epico-a',
-            name: 'Dragão Titânico do Fogo Estelar',
-            title: 'Fera Épica Dracônica',
+            id: 'm-volcano-dificil-a',
+            name: 'Volcano, o Fogo do Vulcão',
+            title: 'Draconiano Guardião da Cratera',
             stage: 2,
             powerLevel: 'A',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
+            beingForm: 'Humanoide',
+            beingPower: 'Lutador',
             dimension: 'humana',
+            group: 'Vulcano',
             maxHp: 16000,
             hp: 16000,
-            baseDamage: 125,
+            baseDamage: 128,
             agility: 106,
             actionGauge: 0,
             floorRole: 'strong',
-            roleLabel: 'Elite / Dragão Épico',
-            loreDescription: 'Dragão épico (A).',
+            roleLabel: 'Elite / Draconiano',
+            loreDescription: 'Draconiano guerreiro do Conselho Vulcano.',
             element: 'fire',
-            dialogue: '*Chamas douradas rugem*',
-            avatarIcon: '🐉',
-            currentIntent: { type: 'heavy_attack', value: 165, name: 'Inferno Incandescente', description: 'Queima em área.' }
+            dialogue: 'Vocês não ditarão as regras nas montanhas dracônicas!',
+            avatarIcon: '🐲',
+            currentIntent: { type: 'heavy_attack', value: 165, name: 'Soco do Dragão Solar', description: 'Calor maciço!' }
           }
         },
         {
           floorNumber: 3,
           name: 'Os Portões Gênesis',
-          description: 'Magmus testa a resistência do herói.',
-          floorRewardGems: 110,
-          floorRewardXp: 160,
-          floorRewardCoins: 30,
-          chestChance: 0.5,
+          description: 'Magmus defende a entrada da fornalha.',
+          floorRewardGems: 115,
+          floorRewardXp: 175,
+          floorRewardCoins: 32,
+          chestChance: 0.55,
           monster: {
             id: 'm-magmus-interm-aplus',
             name: 'Magmus, o Punho de Magma',
-            title: 'Guardião de Vulcano',
+            title: 'Comandante da Vanguarda Dracônica',
             stage: 3,
             powerLevel: 'A+',
             beingForm: 'Humanoide',
@@ -1280,30 +2908,30 @@ function buildPinaculoCinzento(diff: 'medio' | 'dificil' | 'expert'): DungeonDef
             group: 'Vulcano',
             maxHp: 28000,
             hp: 28000,
-            baseDamage: 160,
-            agility: 112,
+            baseDamage: 175,
+            agility: 114,
             actionGauge: 0,
             floorRole: 'strong',
             roleLabel: 'Elite / Draconiano',
             loreDescription: 'Draconiano comum (A+).',
             element: 'fire',
-            dialogue: 'Não passará por nós!',
+            dialogue: 'Minha lealdade ao Conselho é inabalável!',
             avatarIcon: '🐲',
-            currentIntent: { type: 'heavy_attack', value: 220, name: 'Impacto Sísmico de Magma', description: 'Esmaga o solo.' }
+            currentIntent: { type: 'heavy_attack', value: 230, name: 'Impacto da Falha Sísmica', description: 'Impacto violento.' }
           }
         },
         {
           floorNumber: 4,
           name: 'A Fornalha Central',
-          description: 'Pyra na fornalha incandescente.',
-          floorRewardGems: 160,
-          floorRewardXp: 240,
-          floorRewardCoins: 50,
+          description: 'Pyra, a Forja Viva, comanda a guerra contra os magos.',
+          floorRewardGems: 170,
+          floorRewardXp: 260,
+          floorRewardCoins: 55,
           chestChance: 1.0,
           monster: {
             id: 'm-boss-pyra-s',
             name: 'Pyra, a Forja Viva',
-            title: 'Guerreira Ancestral de Vulcano',
+            title: 'Conselheira de Vulcano (S)',
             stage: 4,
             powerLevel: 'S',
             beingForm: 'Humanoide',
@@ -1312,14 +2940,14 @@ function buildPinaculoCinzento(diff: 'medio' | 'dificil' | 'expert'): DungeonDef
             group: 'Vulcano',
             maxHp: 58000,
             hp: 58000,
-            baseDamage: 225,
-            agility: 118,
+            baseDamage: 245,
+            agility: 120,
             actionGauge: 0,
             floorRole: 'boss',
             roleLabel: 'Chefe de Masmorra',
             loreDescription: 'Draconiana especial (S).',
             element: 'fire',
-            dialogue: 'O ar que você respira agora pertence às minhas chamas!',
+            dialogue: 'Enfrentará a fúria da Forja Viva!',
             avatarIcon: '🔥',
             currentIntent: { type: 'heavy_attack', value: 310, name: 'Dança da Forja Incandescente', description: 'Queima total!' }
           }
@@ -1338,39 +2966,39 @@ function buildPinaculoCinzento(diff: 'medio' | 'dificil' | 'expert'): DungeonDef
       bossRankDifficulty: 'S+',
       recommendedRank: 'GRANDE_MESTRE',
       icon: '🌋',
-      description: 'O confronto supremo contra Igneous, o ser mais poderoso dos draconianos.',
+      description: 'O território dos draconianos foi invadido pelas expansões humanas, e os draconianos, liderados pelos membros do Conselho Vulcano, declararam guerra aos magos. Impeça os draconianos e negocie novos tratados de paz entre as raças.',
       totalFloors: 5,
       completionReward: { gems: 600, xp: 900, guaranteedChestTier: 'ancestral', title: 'Tratado de Paz Dracônico' },
       floors: [
         {
           floorNumber: 1,
           name: 'As Encostas de Lava',
-          description: 'Gigantes bestiais.',
+          description: 'Dragões antigos protegem o acesso ao vulcão.',
           floorRewardGems: 75,
           floorRewardXp: 110,
           floorRewardCoins: 20,
           chestChance: 0.35,
           monster: {
-            id: 'm-gigante-bestial-exp-b',
-            name: 'Gigantes de Magma',
-            title: 'Guardião Primordial de Lava',
+            id: 'm-dragao-exp-b',
+            name: 'Dragão',
+            title: 'Dragão Ancião da Cratera',
             stage: 1,
             powerLevel: 'B',
-            beingForm: 'Humanoide',
-            beingPower: 'Lutador',
+            beingForm: 'Fera',
+            beingPower: 'Mago',
             dimension: 'humana',
             maxHp: 20000,
             hp: 20000,
             baseDamage: 135,
-            agility: 96,
+            agility: 98,
             actionGauge: 0,
             floorRole: 'initial',
             roleLabel: 'Lacaio Inicial',
-            loreDescription: 'Gigante bestial (B).',
+            loreDescription: 'Dragão milenar das montanhas vulcânicas.',
             element: 'fire',
-            dialogue: '*Pedras estalam*',
-            avatarIcon: '🪨',
-            currentIntent: { type: 'attack', value: 135, name: 'Esmagamento Vulcânico', description: 'Soco de pedra fundida.' }
+            dialogue: '*Chamas primordiais rugem das alturas*',
+            avatarIcon: '🐉',
+            currentIntent: { type: 'attack', value: 135, name: 'Sopro Incinerador', description: 'Jato de fogo puro.' }
           }
         },
         {
@@ -1508,179 +3136,177 @@ function buildPinaculoCinzento(diff: 'medio' | 'dificil' | 'expert'): DungeonDef
 
 // 4. O Sepulcro das Sombras
 function buildSepulcroSombras(diff: 'dificil' | 'expert'): DungeonDefinition {
-  if (diff === 'dificil') {
+  const isExpert = diff === 'expert';
+
+  if (!isExpert) {
     return {
       id: 'dungeon-sepulcro-dificil',
       name: 'O Sepulcro das Sombras',
-      subtitle: 'Antiga Academia do Oeste — Modo Difícil (5 Andares)',
-      theme: 'Grupo Sombra & Necromancia Primordial',
-      location: 'Ruínas da Antiga Academia de Magia do Oeste',
+      subtitle: 'Cerco à Capital — Modo Difícil (5 Andares)',
+      theme: 'Organização das Sombras & Revolta na Capital',
+      location: 'Capital do Reino, Dimensão Humana',
       difficulty: 'dificil',
       difficultyLabel: 'Difícil (5 Andares)',
       bossRankDifficulty: 'A+',
       recommendedRank: 'MESTRE',
       icon: '🏛️',
-      description: 'O grupo Sombra realiza rituais para reviver divindades caídas.',
+      description: 'Magos bárbaros, humanos e elfos, insatisfeitos com a derrota dos grupos bárbaros na batalha de 300 anos atrás, reuniram-se nas ruínas da antiga Academia de Magia do Oeste e marcharam sobre a Capital. Confronte a organização das Sombras e impeça a quebra da ordem!',
       totalFloors: 5,
-      completionReward: { gems: 500, xp: 750, guaranteedChestTier: 'ancestral', title: 'Inquisidor do Véu Negro' },
+      completionReward: { gems: 500, xp: 750, guaranteedChestTier: 'ancestral', title: 'Defensor da Capital' },
       floors: [
         {
           floorNumber: 1,
-          name: 'Os Corredores Esquecidos',
-          description: 'Espectros corrompidos de antigos magos.',
+          name: 'Bem-vindo à Capital',
+          description: 'Os portões da Capital foram tomados por batedores e por Rive, Sombra 5.',
           floorRewardGems: 70,
           floorRewardXp: 110,
           floorRewardCoins: 18,
           chestChance: 0.35,
           monster: {
-            id: 'm-espectro-corrompido-c',
-            name: 'Espectros da Alma Corrompidos',
-            title: 'Almas Vagantes das Ruínas',
+            id: 'm-sombra-rive',
+            name: 'Rive, Sombra 5',
+            title: 'Vanguarda das Sombras (Mestre, A)',
             stage: 1,
-            powerLevel: 'C',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
-            dimension: 'espiritual',
-            maxHp: 8500,
-            hp: 8500,
-            baseDamage: 90,
-            agility: 98,
+            powerLevel: 'A',
+            beingForm: 'Humanoide',
+            beingPower: 'Mago',
+            dimension: 'humana',
+            maxHp: 18000,
+            hp: 18000,
+            baseDamage: 145,
+            agility: 102,
             actionGauge: 0,
-            floorRole: 'initial',
-            roleLabel: 'Lacaio Inicial',
-            loreDescription: 'Espectro da alma épico (C).',
+            floorRole: 'boss',
+            roleLabel: 'Sombra 5',
+            loreDescription: 'Quinto posto da organização das Sombras, especialista em selos ilusórios que fecham os portões da Capital.',
             element: 'dark',
-            dialogue: '*Uivos fantasmagóricos*',
-            avatarIcon: '👻',
-            currentIntent: { type: 'attack', value: 90, name: 'Garras Espectrais', description: 'Corta o fluxo de mana.' }
+            dialogue: 'A Capital pertence às Sombras agora. Nenhum mago da ordem passará pelos portões!',
+            avatarIcon: '🌑',
+            currentIntent: { type: 'attack', value: 145, name: 'Lâmina do Véu Índigo', description: 'Corta a guarda com magia sombria.' }
           }
         },
         {
           floorNumber: 2,
-          name: 'A Biblioteca Obscura',
-          description: 'Risix e Rive atacam com feitiços de controle mental.',
-          floorRewardGems: 90,
-          floorRewardXp: 140,
+          name: 'Salão de Guildas',
+          description: 'Rifour, Sombra 4, lidera a ocupação do Salão de Guildas.',
+          floorRewardGems: 100,
+          floorRewardXp: 160,
           floorRewardCoins: 24,
           chestChance: 0.45,
           monster: {
-            id: 'm-sombra-5-6-a',
-            name: 'Risix & Rive (Sombra 6 & 5)',
-            title: 'Mestres das Sombras Duplas',
+            id: 'm-sombra-rifour',
+            name: 'Rifour, Sombra 4',
+            title: 'Inquisidor das Guildas (Mestre, A)',
             stage: 2,
             powerLevel: 'A',
             beingForm: 'Humanoide',
             beingPower: 'Mago',
             dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 16000,
-            hp: 16000,
-            baseDamage: 125,
-            agility: 106,
+            maxHp: 28000,
+            hp: 28000,
+            baseDamage: 185,
+            agility: 105,
             actionGauge: 0,
-            floorRole: 'strong',
-            roleLabel: 'Elite / Dupla Sombra',
-            loreDescription: 'Mestres das sombras (A).',
-            element: 'dark',
-            dialogue: 'O ritual não será perturbado!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 165, name: 'Fenda de Controle Sombrio', description: 'Ataque sincronizado.' }
+            floorRole: 'boss',
+            roleLabel: 'Sombra 4',
+            loreDescription: 'Quarto posto das Sombras, um elfo renegado que incendeia os registros das guildas.',
+            element: 'fire',
+            dialogue: 'Trezentas eras de humilhação acabam hoje entre as cinzas deste salão!',
+            avatarIcon: '🔥',
+            currentIntent: { type: 'heavy_attack', value: 230, name: 'Chama Rubra do Exílio', description: 'Dispara fogo sombrio devastador.' }
           }
         },
         {
           floorNumber: 3,
-          name: 'O Laboratório de Sangue',
-          description: 'Rifour e Rothree manipulam alquimia necromântica.',
-          floorRewardGems: 110,
-          floorRewardXp: 170,
+          name: 'Ministério da Magia',
+          description: 'Rothree, Sombra 3, bloqueia os arquivos do Ministério da Magia.',
+          floorRewardGems: 130,
+          floorRewardXp: 210,
           floorRewardCoins: 30,
           chestChance: 0.5,
           monster: {
-            id: 'm-sombra-3-4-a',
-            name: 'Rifour & Rothree (Sombra 4 & 3)',
-            title: 'Senhores da Fortificação Sombria',
+            id: 'm-sombra-rothree',
+            name: 'Rothree, Sombra 3',
+            title: 'Estrategista das Sombras (Mestre, A)',
             stage: 3,
             powerLevel: 'A',
             beingForm: 'Humanoide',
             beingPower: 'Mago',
             dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 26000,
-            hp: 26000,
-            baseDamage: 155,
+            maxHp: 38000,
+            hp: 38000,
+            baseDamage: 220,
             agility: 107,
             actionGauge: 0,
-            floorRole: 'strong',
-            roleLabel: 'Elite / Dupla Sombra',
-            loreDescription: 'Especialistas em resiliência (A).',
-            element: 'dark',
-            dialogue: 'Seu sangue fortalecerá as divindades!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 210, name: 'Lança de Sangue Abissal', description: 'Perfura armaduras mágicas.' }
+            floorRole: 'boss',
+            roleLabel: 'Sombra 3',
+            loreDescription: 'Terceiro posto das Sombras, mestre em fortificações rúnicas e negação de mana.',
+            element: 'earth',
+            dialogue: 'O Ministério caiu. Sua magia não encontrará brecha na minha muralha!',
+            avatarIcon: '🛡️',
+            currentIntent: { type: 'defend', value: 140, shieldValue: 900, name: 'Bastião Esmeralda', description: 'Ergue escudo maciço e contra-ataca.' }
           }
         },
         {
           floorNumber: 4,
-          name: 'O Salão dos Caídos',
-          description: 'Rotwo e Rone.',
-          floorRewardGems: 140,
-          floorRewardXp: 210,
-          floorRewardCoins: 40,
+          name: 'Hall do Rei Mago',
+          description: 'Rutwo, Sombra 2, aguarda no Hall do Rei Mago.',
+          floorRewardGems: 160,
+          floorRewardXp: 260,
+          floorRewardCoins: 36,
           chestChance: 0.6,
           monster: {
-            id: 'm-sombra-1-2-dificil-aplus',
-            name: 'Rotwo & Rone (Sombra 2 & 1)',
-            title: 'Grandes Mestres do Círculo Negro',
+            id: 'm-sombra-rutwo',
+            name: 'Rutwo, Sombra 2',
+            title: 'Braço Direito da Revolta (Grande Mestre, A+)',
             stage: 4,
             powerLevel: 'A+',
             beingForm: 'Humanoide',
             beingPower: 'Mago',
             dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 40000,
-            hp: 40000,
-            baseDamage: 195,
-            agility: 114,
+            maxHp: 52000,
+            hp: 52000,
+            baseDamage: 270,
+            agility: 110,
             actionGauge: 0,
             floorRole: 'boss',
-            roleLabel: 'Chefe de Masmorra',
-            loreDescription: 'Grandes mestres das trevas (A+).',
-            element: 'dark',
-            dialogue: 'Chegamos ao limiar do novo mundo!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 265, name: 'Eclipse Primordial da Morte', description: 'Dano de matéria sombria pura!' }
+            roleLabel: 'Sombra 2',
+            loreDescription: 'Segundo posto das Sombras, capaz de condensar mares abissais em lanças implacáveis.',
+            element: 'water',
+            dialogue: 'Apenas os mais fortes pisam no Hall do Rei Mago. Mostre seu valor!',
+            avatarIcon: '🌊',
+            currentIntent: { type: 'heavy_attack', value: 330, name: 'Maré Abissal', description: 'Afoga o campo em pressão esmagadora.' }
           }
         },
         {
           floorNumber: 5,
-          name: 'O Altar do Império das Trevas',
-          description: 'Altar ritualístico onde as almas antigas ressoam.',
-          floorRewardGems: 180,
-          floorRewardXp: 270,
-          floorRewardCoins: 55,
+          name: 'Sala do Rei Mago',
+          description: 'Ryone, Sombra 1, comanda a tomada da Sala do Rei Mago.',
+          floorRewardGems: 220,
+          floorRewardXp: 360,
+          floorRewardCoins: 50,
           chestChance: 1.0,
           monster: {
-            id: 'm-boss-sombra-1-2-final-aplus',
-            name: 'Rotwo & Rone — Altar Desperto',
-            title: 'Comandantes Supremos do Ritual',
+            id: 'm-sombra-ryone',
+            name: 'Ryone, Sombra 1',
+            title: 'Comandante Supremo das Sombras (Grande Mestre, A+)',
             stage: 5,
             powerLevel: 'A+',
             beingForm: 'Humanoide',
             beingPower: 'Mago',
             dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 62000,
-            hp: 62000,
-            baseDamage: 245,
-            agility: 116,
+            maxHp: 76000,
+            hp: 76000,
+            baseDamage: 325,
+            agility: 113,
             actionGauge: 0,
             floorRole: 'boss',
             roleLabel: 'Chefe de Masmorra',
-            loreDescription: 'Canalizando o foco total do ritual.',
+            loreDescription: 'Primeiro posto visível das Sombras, um arquimago renegado que lidera a invasão à Sala do Rei Mago.',
             element: 'dark',
-            dialogue: 'Nem a memória dos antigos heróis te salvará!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 335, name: 'Aniquilação da Alma Humana', description: 'Dano supremo!' }
+            dialogue: 'O trono do Rei Mago cairá hoje e uma nova era se erguerá sobre a Capital!',
+            avatarIcon: '👑',
+            currentIntent: { type: 'heavy_attack', value: 410, name: 'Juízo do Eclipse Dourado', description: 'Desfere golpe supremo sombrio.' }
           }
         }
       ]
@@ -1689,206 +3315,171 @@ function buildSepulcroSombras(diff: 'dificil' | 'expert'): DungeonDefinition {
     return {
       id: 'dungeon-sepulcro-expert',
       name: 'O Sepulcro das Sombras',
-      subtitle: 'Antiga Academia do Oeste — Modo Expert (6 Andares)',
-      theme: 'Ro, o Olho do Caos & O Vazio Primordial',
-      location: 'Ruínas da Antiga Academia de Magia do Oeste',
+      subtitle: 'Cerco à Capital — Modo Expert (5 Andares)',
+      theme: 'Organização das Sombras & Observador do Vazio',
+      location: 'Capital do Reino, Dimensão Humana',
       difficulty: 'expert',
-      difficultyLabel: 'Expert (6 Andares)',
+      difficultyLabel: 'Expert (5 Andares)',
       bossRankDifficulty: 'S+',
       recommendedRank: 'GRANDE_MESTRE',
       icon: '🏛️',
-      description: 'Confronte toda a organização Sombra até atingir Ro, o Observador do Vazio (S+).',
-      totalFloors: 6,
-      completionReward: { gems: 800, xp: 1200, guaranteedChestTier: 'ancestral', title: 'Salvador do Multiverso Mágico' },
+      description: 'Magos bárbaros, humanos e elfos, insatisfeitos com a derrota dos grupos bárbaros na batalha de 300 anos atrás, reuniram-se nas ruínas da antiga Academia de Magia do Oeste e marcharam sobre a Capital. Para a surpresa dos guardas, o líder da revolta é o poderoso Observador que fugiu do Vazio: Ro, o Olho do Apocalipse. Confronte a organização das Sombras e impeça a quebra da ordem!',
+      totalFloors: 5,
+      completionReward: { gems: 800, xp: 1200, guaranteedChestTier: 'ancestral', title: 'Salvador da Capital' },
       floors: [
         {
           floorNumber: 1,
-          name: 'Os Corredores Esquecidos',
-          description: 'Tempestades espirituais.',
-          floorRewardGems: 80,
-          floorRewardXp: 120,
-          floorRewardCoins: 20,
+          name: 'Bem-vindo à Capital',
+          description: 'Rifour, Sombra 4, defende a entrada da Capital em chamas.',
+          floorRewardGems: 90,
+          floorRewardXp: 150,
+          floorRewardCoins: 24,
           chestChance: 0.35,
           monster: {
-            id: 'm-espectros-exp-c',
-            name: 'Tempestade de Espectros Caídos',
-            title: 'Almas Agonizantes',
+            id: 'm-sombra-rifour',
+            name: 'Rifour, Sombra 4',
+            title: 'Vanguarda das Sombras (Mestre, A)',
             stage: 1,
-            powerLevel: 'C',
-            beingForm: 'Fera',
-            beingPower: 'Monstro',
-            dimension: 'espiritual',
-            maxHp: 22000,
-            hp: 22000,
-            baseDamage: 140,
-            agility: 100,
+            powerLevel: 'A',
+            beingForm: 'Humanoide',
+            beingPower: 'Mago',
+            dimension: 'humana',
+            maxHp: 38000,
+            hp: 38000,
+            baseDamage: 195,
+            agility: 105,
             actionGauge: 0,
-            floorRole: 'initial',
-            roleLabel: 'Lacaio Inicial',
-            loreDescription: 'Espectros épicos (C).',
-            element: 'dark',
-            dialogue: '*Gritos de desespero*',
-            avatarIcon: '👻',
-            currentIntent: { type: 'attack', value: 140, name: 'Sopro Gélido das Sombras', description: 'Gela o sangue.' }
+            floorRole: 'boss',
+            roleLabel: 'Sombra 4',
+            loreDescription: 'Quarto posto das Sombras, responsável pelo cerco inicial aos portões da Capital.',
+            element: 'fire',
+            dialogue: 'Trezentas eras de espera terminam hoje. A Capital queimará!',
+            avatarIcon: '🔥',
+            currentIntent: { type: 'heavy_attack', value: 250, name: 'Chama Rubra do Exílio', description: 'Dispara fogo sombrio devastador.' }
           }
         },
         {
           floorNumber: 2,
-          name: 'A Biblioteca Obscura',
-          description: 'Risix e Rive.',
-          floorRewardGems: 100,
-          floorRewardXp: 150,
-          floorRewardCoins: 28,
+          name: 'Salão de Guildas',
+          description: 'Rothree, Sombra 3, controla o Salão de Guildas.',
+          floorRewardGems: 130,
+          floorRewardXp: 210,
+          floorRewardCoins: 30,
           chestChance: 0.45,
           monster: {
-            id: 'm-sombra-5-6-exp-a',
-            name: 'Risix & Rive (Sombra 6 & 5)',
-            title: 'Mestres de Controle Mágico',
+            id: 'm-sombra-rothree',
+            name: 'Rothree, Sombra 3',
+            title: 'Estrategista das Sombras (Grande Mestre, A+)',
             stage: 2,
-            powerLevel: 'A',
-            beingForm: 'Humanoide',
-            beingPower: 'Mago',
-            dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 42000,
-            hp: 42000,
-            baseDamage: 190,
-            agility: 108,
-            actionGauge: 0,
-            floorRole: 'strong',
-            roleLabel: 'Elite / Dupla Sombra',
-            loreDescription: 'Mestres de magia negra (A).',
-            element: 'dark',
-            dialogue: 'Vocês não alcançarão o mestre Ro!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 250, name: 'Correntes de Ilusão', description: 'Prende e corrompe.' }
-          }
-        },
-        {
-          floorNumber: 3,
-          name: 'O Laboratório de Sangue',
-          description: 'Rifour e Rothree.',
-          floorRewardGems: 120,
-          floorRewardXp: 180,
-          floorRewardCoins: 35,
-          chestChance: 0.5,
-          monster: {
-            id: 'm-sombra-3-4-exp-a',
-            name: 'Rifour & Rothree (Sombra 4 & 3)',
-            title: 'Mestres da Necromancia',
-            stage: 3,
-            powerLevel: 'A',
-            beingForm: 'Humanoide',
-            beingPower: 'Mago',
-            dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 72000,
-            hp: 72000,
-            baseDamage: 250,
-            agility: 110,
-            actionGauge: 0,
-            floorRole: 'strong',
-            roleLabel: 'Elite / Dupla Sombra',
-            loreDescription: 'Mestres em resiliência (A).',
-            element: 'dark',
-            dialogue: 'O abismo está faminto!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 330, name: 'Vórtice Cadavérico', description: 'Espinhos negros.' }
-          }
-        },
-        {
-          floorNumber: 4,
-          name: 'O Salão dos Caídos',
-          description: 'Rotwo e Rone.',
-          floorRewardGems: 150,
-          floorRewardXp: 220,
-          floorRewardCoins: 45,
-          chestChance: 0.6,
-          monster: {
-            id: 'm-sombra-1-2-exp-aplus',
-            name: 'Rotwo & Rone (Sombra 2 & 1)',
-            title: 'Pilares do Círculo Negro',
-            stage: 4,
             powerLevel: 'A+',
             beingForm: 'Humanoide',
             beingPower: 'Mago',
             dimension: 'humana',
-            group: 'Sombra',
-            maxHp: 120000,
-            hp: 120000,
-            baseDamage: 320,
-            agility: 115,
+            maxHp: 68000,
+            hp: 68000,
+            baseDamage: 265,
+            agility: 108,
             actionGauge: 0,
-            floorRole: 'strong',
-            roleLabel: 'Elite / Grande Mestre',
-            loreDescription: 'Grandes mestres (A+).',
+            floorRole: 'boss',
+            roleLabel: 'Sombra 3',
+            loreDescription: 'Terceiro posto das Sombras, mestre em fortificações rúnicas no Salão de Guildas.',
+            element: 'earth',
+            dialogue: 'As guildas se ajoelharam. Agora é a sua vez!',
+            avatarIcon: '🛡️',
+            currentIntent: { type: 'defend', value: 190, shieldValue: 1600, name: 'Bastião Esmeralda', description: 'Ergue escudo maciço e contra-ataca.' }
+          }
+        },
+        {
+          floorNumber: 3,
+          name: 'Ministério da Magia',
+          description: 'Rutwo, Sombra 2, domina o Ministério da Magia.',
+          floorRewardGems: 170,
+          floorRewardXp: 280,
+          floorRewardCoins: 38,
+          chestChance: 0.55,
+          monster: {
+            id: 'm-sombra-rutwo',
+            name: 'Rutwo, Sombra 2',
+            title: 'Lorde das Profundezas (Grande Mestre, A+)',
+            stage: 3,
+            powerLevel: 'A+',
+            beingForm: 'Humanoide',
+            beingPower: 'Mago',
+            dimension: 'humana',
+            maxHp: 115000,
+            hp: 115000,
+            baseDamage: 335,
+            agility: 112,
+            actionGauge: 0,
+            floorRole: 'boss',
+            roleLabel: 'Sombra 2',
+            loreDescription: 'Segundo posto das Sombras, que corrompeu os selos do Ministério da Magia.',
+            element: 'water',
+            dialogue: 'Nenhum decreto do Ministério salvará você agora.',
+            avatarIcon: '🌊',
+            currentIntent: { type: 'heavy_attack', value: 420, name: 'Maré Abissal', description: 'Afoga o campo em pressão esmagadora.' }
+          }
+        },
+        {
+          floorNumber: 4,
+          name: 'Hall do Rei Mago',
+          description: 'Ryone, Sombra 1, guarda as portas da Sala do Rei Mago.',
+          floorRewardGems: 220,
+          floorRewardXp: 360,
+          floorRewardCoins: 46,
+          chestChance: 0.65,
+          monster: {
+            id: 'm-sombra-ryone',
+            name: 'Ryone, Sombra 1',
+            title: 'Primeiro Posto das Sombras (Superior, S)',
+            stage: 4,
+            powerLevel: 'S',
+            beingForm: 'Humanoide',
+            beingPower: 'Mago',
+            dimension: 'humana',
+            maxHp: 185000,
+            hp: 185000,
+            baseDamage: 430,
+            agility: 116,
+            actionGauge: 0,
+            floorRole: 'boss',
+            roleLabel: 'Sombra 1',
+            loreDescription: 'O mais forte dos Sombras mortais, devoto absoluto à vontade de Ro.',
             element: 'dark',
-            dialogue: 'Pelo advento do Olho do Caos!',
-            avatarIcon: '👥',
-            currentIntent: { type: 'heavy_attack', value: 430, name: 'Julgamento dos Deuses Caídos', description: 'Feitiço proibido.' }
+            dialogue: 'Eu abrirei caminho para o Olho do Apocalipse reinar sobre este mundo!',
+            avatarIcon: '⚔️',
+            currentIntent: { type: 'heavy_attack', value: 540, name: 'Juízo do Eclipse Dourado', description: 'Desfere golpe supremo sombrio.' }
           }
         },
         {
           floorNumber: 5,
-          name: 'A Antecâmara do Abismo',
-          description: 'Ceifador do Vazio.',
-          floorRewardGems: 180,
-          floorRewardXp: 260,
-          floorRewardCoins: 60,
-          chestChance: 0.6,
-          monster: {
-            id: 'm-ceifador-vazio-s',
-            name: 'Ceifador do Vazio (Guardião de Ro)',
-            title: 'Assassino Dimensional',
-            stage: 5,
-            powerLevel: 'S',
-            beingForm: 'Humanoide',
-            beingPower: 'Assassino',
-            dimension: 'vazio',
-            maxHp: 185000,
-            hp: 185000,
-            baseDamage: 400,
-            agility: 122,
-            actionGauge: 0,
-            floorRole: 'strong',
-            roleLabel: 'Elite / Assassino Cósmico',
-            loreDescription: 'Ceifador do Vazio (S).',
-            element: 'void',
-            dialogue: 'O silêncio absoluto aguarda seu fim...',
-            avatarIcon: '🥷',
-            currentIntent: { type: 'heavy_attack', value: 540, name: 'Foice do Vazio Absoluto', description: 'Corta carne e mana!' }
-          }
-        },
-        {
-          floorNumber: 6,
-          name: 'O Altar do Império das Trevas',
-          description: 'Ro, o Observador do Vazio.',
-          floorRewardGems: 250,
-          floorRewardXp: 400,
-          floorRewardCoins: 100,
+          name: 'Sala do Rei Mago',
+          description: 'Ro, o Olho do Apocalipse, aguarda no trono da Capital.',
+          floorRewardGems: 320,
+          floorRewardXp: 550,
+          floorRewardCoins: 75,
           chestChance: 1.0,
           monster: {
             id: 'm-boss-ro-splus',
-            name: 'Ro, o Olho do Caos',
-            title: 'Líder da Sombra (Observador do Vazio, S+)',
-            stage: 6,
+            name: 'Ro, o Olho do Apocalipse',
+            title: 'Líder das Sombras (Observador, S+)',
+            stage: 5,
             powerLevel: 'S+',
             beingForm: 'Humanoide',
             beingPower: 'Mago',
             dimension: 'vazio',
-            group: 'Sombra',
             maxHp: 320000,
             hp: 320000,
-            baseDamage: 520,
-            agility: 128,
+            baseDamage: 560,
+            agility: 124,
             actionGauge: 0,
             floorRole: 'boss',
             roleLabel: 'Chefe de Masmorra',
-            loreDescription: 'Observador (Único, S+). Controle mental e confusão temporal.',
+            loreDescription: 'Observador que escapou da Dimensão do Vazio para liderar a revolta das Sombras e instaurar o caos na Capital.',
             element: 'void',
-            dialogue: 'Eu já vi o desfecho desta batalha milênios antes. Você não é nada.',
+            dialogue: 'Eu já vi a queda desta Capital e a sua derrota milênios antes. Você não pode mudar o futuro.',
             avatarIcon: '👁️',
-            currentIntent: { type: 'heavy_attack', value: 700, name: 'Colapso da Singularidade Mental', description: 'Destrói a mente!' }
+            currentIntent: { type: 'heavy_attack', value: 700, name: 'Colapso da Singularidade Mental', description: 'Destrói a mente com energia do Vazio!' }
           }
         }
       ]
@@ -1929,71 +3520,6 @@ originalSepulcroDificil.unlockRequirement = { minClearedDungeons: 6, requiredRan
 const originalSepulcroExpert = buildSepulcroSombras('expert');
 originalSepulcroExpert.unlockRequirement = { minClearedDungeons: 8, requiredRank: 'GRANDE_MESTRE', description: 'Vença 8 masmorras e Rank Grande Mestre.' };
 
-export const DIFFICULTY_WEIGHT: Record<DungeonDifficulty, number> = {
-  iniciante: 1,
-  facil: 2,
-  medio: 3,
-  dificil: 4,
-  expert: 5,
-  supremo: 6
-};
-
-export function getDungeonBaseName(name: string): string {
-  return name
-    .trim()
-    .replace(/^(o|a|os|as)\s+/i, '')
-    .replace(/\s*[-–—]?\s*(modo\s+)?(iniciante|fácil|facil|médio|medio|difícil|dificil|expert|supremo).*$/i, '')
-    .replace(/\s*\((iniciante|fácil|facil|médio|medio|difícil|dificil|expert|supremo).*\)/i, '')
-    .trim()
-    .toLowerCase();
-}
-
-/**
- * Ordena a lista de masmorras exibindo primeiro as mais fáceis, porém:
- * se houver masmorras de nível maior com o mesmo nome (ex: O Pináculo Cinzento Médio, Difícil e Expert),
- * coloca-as sempre em sequência imediata após a versão base/mais fácil daquele nome.
- */
-export function sortDungeonsWithSequencedVariants(dungeons: DungeonDefinition[]): DungeonDefinition[] {
-  const groups = new Map<string, DungeonDefinition[]>();
-  const firstIndex = new Map<string, number>();
-
-  dungeons.forEach((d, idx) => {
-    const base = getDungeonBaseName(d.name);
-    if (!groups.has(base)) {
-      groups.set(base, []);
-      firstIndex.set(base, idx);
-    }
-    groups.get(base)!.push(d);
-  });
-
-  // Ordena cada grupo internamente da menor para a maior dificuldade
-  for (const [_, list] of groups) {
-    list.sort((a, b) => (DIFFICULTY_WEIGHT[a.difficulty] || 0) - (DIFFICULTY_WEIGHT[b.difficulty] || 0));
-  }
-
-  // Agrupa os metadados com base na menor dificuldade de cada franquia/nome
-  const groupList = Array.from(groups.entries()).map(([base, list]) => {
-    const minDiff = Math.min(...list.map((d) => DIFFICULTY_WEIGHT[d.difficulty] || 99));
-    return {
-      base,
-      list,
-      minDiff,
-      order: firstIndex.get(base)!
-    };
-  });
-
-  // Ordena os grupos partindo das masmorras mais fáceis, mantendo a ordem canônica em caso de empate
-  groupList.sort((a, b) => {
-    if (a.minDiff !== b.minDiff) {
-      return a.minDiff - b.minDiff;
-    }
-    return a.order - b.order;
-  });
-
-  // Achata a lista: cada franquia de mesmo nome tem todas as suas dificuldades em sequência contínua
-  return groupList.flatMap((g) => g.list);
-}
-
 export const DUNGEONS: DungeonDefinition[] = [
   // 1. Iniciantes (F a E)
   NEW_DUNGEONS[0], // O Bosque dos Espinhos Silenciosos (Iniciante, F a E)
@@ -2028,14 +3554,3 @@ export const DUNGEONS: DungeonDefinition[] = [
   NEW_DUNGEONS[8],        // O Vórtice do Vazio Abissal (Expert, A+ a S)
   NEW_DUNGEONS[9]         // A Cúpula Celestial do Tribunal Divino (Supremo, S a S+)
 ];
-
-export function getDungeonById(id: string): DungeonDefinition | undefined {
-  return DUNGEONS.find((d) => d.id === id);
-}
-
-export function getDungeonFloorMonster(dungeonId: string, floorNumber: number): DungeonMonster | null {
-  const d = getDungeonById(dungeonId);
-  if (!d) return null;
-  const floor = d.floors.find((f) => f.floorNumber === floorNumber);
-  return floor ? floor.monster : null;
-}

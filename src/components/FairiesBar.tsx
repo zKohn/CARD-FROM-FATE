@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { FairyItem, DeckTheme } from '../types';
 import { ArcaneIcon } from './ArcaneIcon';
 import { Sparkles } from 'lucide-react';
@@ -64,8 +64,20 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
     const [moved] = newFairies.splice(fromIndex, 1);
     newFairies.splice(toIndex, 0, moved);
     onReorderFairies(newFairies);
+    setHoveredSlotIndex(null);
     setInspectedSlotIndex(toIndex);
   };
+
+  useEffect(() => {
+    if (draggedIndex === null) return;
+    const resetDrag = () => setDraggedIndex(null);
+    window.addEventListener('dragend', resetDrag);
+    window.addEventListener('drop', resetDrag);
+    return () => {
+      window.removeEventListener('dragend', resetDrag);
+      window.removeEventListener('drop', resetDrag);
+    };
+  }, [draggedIndex]);
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
     if (!onReorderFairies) return;
@@ -103,13 +115,32 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
       </div>
 
       {/* Horizontal Slots Row com espaço vertical para efeitos e popups */}
-      <div className={`flex items-center justify-start sm:justify-center overflow-visible max-w-full ${compact ? 'gap-1.5 pt-2 pb-0.5' : 'gap-2 pt-6 pb-1'}`}>
+      <div
+        className={`flex items-center max-w-full ${
+          totalSlots >= 10
+            ? `justify-start overflow-x-auto overflow-y-visible scrollbar-none px-1 ${compact ? 'pt-2 pb-1' : 'pt-6 pb-2'}`
+            : `justify-start sm:justify-center overflow-visible ${compact ? 'pt-2 pb-0.5' : 'pt-6 pb-1'}`
+        } ${
+          totalSlots <= 6 ? (compact ? 'gap-1.5' : 'gap-2') : ''
+        }`}
+      >
         {slots.map((_, index) => {
           const fairy = fairies[index];
           const isTriggering = fairy && activeScoringFairySlot === index;
           const popup = fairy ? fairyPopups[index] : null;
           const isBeingDragged = draggedIndex === index;
-          const isTooltipOpen = hoveredSlotIndex === index || inspectedSlotIndex === index;
+          const isTooltipOpen = inspectedSlotIndex !== null ? inspectedSlotIndex === index : hoveredSlotIndex === index;
+
+          const overlapClass =
+            index === 0 || totalSlots <= 6
+              ? ''
+              : totalSlots === 7
+                ? compact ? '-ml-1.5' : '-ml-3'
+                : totalSlots === 8
+                  ? compact ? '-ml-2.5' : '-ml-5'
+                  : totalSlots === 9
+                    ? compact ? '-ml-3.5' : '-ml-7'
+                    : compact ? '-ml-2' : '-ml-4';
 
           if (fairy) {
             return (
@@ -119,19 +150,30 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                 draggable={!!onReorderFairies}
                 onDragStart={(e) => handleDragStart(e, index)}
                 onDragOver={(e) => handleDragOver(e, index)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleDragEnd();
+                }}
                 onDragEnd={handleDragEnd}
-                onMouseEnter={() => setHoveredSlotIndex(index)}
-                onMouseLeave={() => setHoveredSlotIndex(null)}
-                onClick={() => setInspectedSlotIndex((prev) => (prev === index ? null : index))}
-                className={`relative transition-all duration-300 overflow-visible cursor-grab active:cursor-grabbing ${isBeingDragged ? 'opacity-40 scale-105 z-40' : ''
-                  } ${isTriggering ? 'scale-115 -translate-y-3 z-30' : 'hover:-translate-y-1'
+                onMouseEnter={() => {
+                  if (!compact) setHoveredSlotIndex(index);
+                }}
+                onMouseLeave={() => {
+                  if (!compact) setHoveredSlotIndex(null);
+                }}
+                onClick={() => {
+                  setHoveredSlotIndex(null);
+                  setInspectedSlotIndex((prev) => (prev === index ? null : index));
+                }}
+                className={`relative shrink-0 transition-all duration-300 overflow-visible cursor-grab active:cursor-grabbing hover:z-40 ${overlapClass} ${isBeingDragged ? 'opacity-40 scale-105 z-40' : ''
+                  } ${isTriggering ? 'scale-115 -translate-y-3 z-30' : isTooltipOpen ? 'z-40' : 'hover:-translate-y-1'
                   }`}
               >
                 {/* Real-time Dynamic Popup Floating Badge on Trigger */}
                 {popup && (
                   <div className={`absolute left-1/2 -translate-x-1/2 z-50 whitespace-nowrap animate-bounce pointer-events-none drop-shadow-2xl ${compact ? '-top-5' : '-top-9'}`}>
                     <span
-                      className={`font-pixel font-black rounded-none border-2 shadow-2xl transition-all ${compact ? 'text-[8px] px-1.5 py-0.5' : 'text-[11px] px-2.5 py-1'} ${popup.type === 'damage'
+                      className={`font-pixel font-black rounded-none border-2 shadow-2xl transition-all ${compact ? 'text-[10px] px-1.5 py-0.5' : 'text-[11px] px-2.5 py-1'} ${popup.type === 'damage'
                         ? 'bg-blue-600 text-white border-blue-300 shadow-[0_0_20px_rgba(59,130,246,1)]'
                         : popup.type === 'xburst'
                           ? 'bg-rose-600 text-amber-200 border-amber-300 shadow-[0_0_20px_rgba(244,63,94,1)] ring-2 ring-amber-400/80'
@@ -159,7 +201,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                       const hasRight = index + 1 < fairies.length;
                       return (
                         <span
-                          className={`absolute top-0.5 right-0.5 font-pixel text-[7px] px-1 border z-20 ${
+                          className={`absolute top-0.5 right-0.5 font-pixel text-[10px] px-1 border z-20 ${
                             hasRight ? 'bg-cyan-950 text-cyan-300 border-cyan-400' : 'bg-slate-900 text-slate-500 border-slate-700'
                           }`}
                           title={hasRight ? `Copiando ${fairies[index + 1].name}` : 'Sem fada à direita'}
@@ -172,7 +214,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                       const hasLeftmost = fairies.length > 0 && index !== 0;
                       return (
                         <span
-                          className={`absolute top-0.5 right-0.5 font-pixel text-[7px] px-1 border z-20 ${
+                          className={`absolute top-0.5 right-0.5 font-pixel text-[10px] px-1 border z-20 ${
                             hasLeftmost ? 'bg-amber-950 text-amber-300 border-amber-400' : 'bg-slate-900 text-slate-500 border-slate-700'
                           }`}
                           title={hasLeftmost ? `Copiando #1 (${fairies[0].name})` : 'Coloque outro espírito no Slot #1'}
@@ -183,7 +225,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                     }
                     if (key === 'mimico') {
                       return (
-                        <span className="absolute top-0.5 right-0.5 font-pixel text-[8px] z-20" title="Cópia Aleatória por Rodada">
+                        <span className="absolute top-0.5 right-0.5 font-pixel text-[10px] z-20" title="Cópia Aleatória por Rodada">
                           🎭
                         </span>
                       );
@@ -195,7 +237,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                   <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
 
                   {/* Top: Name */}
-                  <span className={`font-header font-bold text-amber-200 text-center truncate w-full z-10 ${compact ? 'text-[0.8rem] leading-none' : 'text-[10px] sm:text-[11px] leading-tight'}`}>
+                  <span className={`font-header font-bold text-amber-200 text-center truncate w-full z-10 ${compact ? 'text-[0.8rem] leading-none' : 'text-[11px] sm:text-xs leading-tight'}`}>
                     {fairy.name}
                   </span>
 
@@ -210,13 +252,13 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                       const badge = getFairyCounterBadge(fairy);
                       if (badge) {
                         return (
-                          <span className={`font-pixel font-black block truncate border ${compact ? 'text-[0.7rem] px-0.5 py-0' : 'text-[8px] sm:text-[9px] px-1 py-0.5'} ${badge.color}`}>
+                          <span className={`font-pixel font-black block truncate border ${compact ? 'text-[0.7rem] px-0.5 py-0' : 'text-[9px] sm:text-[10px] px-1 py-0.5'} ${badge.color}`}>
                             {badge.text}
                           </span>
                         );
                       }
                       return (
-                        <span className={`font-pixel text-slate-300 block truncate bg-slate-950/80 border border-slate-800 ${compact ? 'text-[0.7rem] px-0.5 py-0' : 'text-[8px] px-1 py-0.5'}`}>
+                        <span className={`font-pixel text-slate-300 block truncate bg-slate-950/80 border border-slate-800 ${compact ? 'text-[0.7rem] px-0.5 py-0' : 'text-[9px] sm:text-[10px] px-1 py-0.5'}`}>
                           {fairy.title || 'Mística'}
                         </span>
                       );
@@ -229,7 +271,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                   <div
                     onClick={(e) => e.stopPropagation()}
                     className={`absolute top-full mt-2 z-50 animate-fade-in flex flex-col ${
-                      compact ? 'w-56' : 'w-64 sm:w-72'
+                      compact ? 'w-[22rem] max-w-[85vw]' : 'w-72 sm:w-80'
                     } ${
                       index <= 1
                         ? 'left-0 sm:-left-2 items-start'
@@ -243,12 +285,12 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                         index <= 1 ? 'ml-6' : index >= 3 ? 'mr-6' : ''
                       }`}
                     />
-                    <div className="bg-slate-950/98 border-2 border-amber-400 p-3 rounded-none shadow-[0_0_30px_rgba(0,0,0,0.95)] text-left w-full">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2">
-                        <span className="font-header font-bold text-xs text-amber-300">
+                    <div className={`bg-slate-950/98 border-2 border-amber-400 rounded-none shadow-[0_0_30px_rgba(0,0,0,0.95)] text-left w-full ${compact ? 'p-2.5 max-h-[60dvh] overflow-y-auto' : 'p-3.5'}`}>
+                      <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2 gap-2">
+                        <span className={`font-header font-bold text-amber-300 ${compact ? 'text-xs' : 'text-sm'}`}>
                           {fairy.name}
                         </span>
-                        <span className="font-pixel text-[8px] px-1.5 py-0.5 uppercase bg-amber-950 text-amber-400 border border-amber-500 font-bold">
+                        <span className="font-pixel text-[10px] px-1.5 py-0.5 uppercase bg-amber-950 text-amber-400 border border-amber-500 font-bold shrink-0">
                           {fairy.rarity || 'COMUM'}
                         </span>
                       </div>
@@ -257,7 +299,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                         <span>⚡</span>
                         <span>EFEITO:</span>
                       </div>
-                      <p className="text-[11px] font-body text-slate-100 leading-snug">
+                      <p className={`font-body text-slate-100 ${compact ? 'text-[1.05rem] leading-snug' : 'text-xs sm:text-[13px] leading-relaxed'}`}>
                         {formatPositionalDescription(fairy.description, deckTheme)}
                       </p>
 
@@ -325,7 +367,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                         return null;
                       })()}
 
-                      <div className="mt-2 pt-1.5 border-t border-slate-800 flex items-center justify-between text-[8px] font-pixel text-slate-400">
+                      <div className="mt-2 pt-1.5 border-t border-slate-800 flex items-center justify-between text-[10px] font-pixel text-slate-400">
                         <span>ORDEM: #{index + 1} (ESQ ➔ DIR)</span>
                         <span className="text-amber-400">{fairy.trigger === 'on_scored_card' ? 'A CADA CARTA' : 'POR MÃO'}</span>
                       </div>
@@ -336,16 +378,22 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                           <button
                             type="button"
                             disabled={index === 0}
-                            onClick={() => handleMoveFairy(index, index - 1)}
-                            className="flex-1 py-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 font-pixel text-[8px] text-slate-200 cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleMoveFairy(index, index - 1);
+                            }}
+                            className="flex-1 py-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 font-pixel text-[10px] text-slate-200 cursor-pointer"
                           >
                             ◀ ESQ
                           </button>
                           <button
                             type="button"
                             disabled={index >= fairies.length - 1}
-                            onClick={() => handleMoveFairy(index, index + 1)}
-                            className="flex-1 py-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 font-pixel text-[8px] text-slate-200 cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleMoveFairy(index, index + 1);
+                            }}
+                            className="flex-1 py-1 bg-slate-900 hover:bg-slate-800 disabled:opacity-35 border border-slate-700 font-pixel text-[10px] text-slate-200 cursor-pointer"
                           >
                             DIR ▶
                           </button>
@@ -373,7 +421,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
               } rounded-none border-2 border-dashed border-slate-800 bg-slate-950/40 flex flex-col items-center justify-center text-slate-600 select-none cursor-help hover:border-slate-600 transition-colors`}
             >
               <span className="text-xl opacity-30">🧚</span>
-              <span className="font-pixel text-[8px] uppercase tracking-wider mt-1 text-slate-600">
+              <span className="font-pixel text-[10px] uppercase tracking-wider mt-1 text-slate-600">
                 Slot {index + 1}
               </span>
 
