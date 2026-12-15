@@ -128,6 +128,16 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   // ENERGIA EXTRAVAGANTE ESTILO DRAGON BALL (KI AO REDOR DO CORPO)
   // =========================================================================
   const getEnergyKiPalette = () => {
+    if (formOverlay === 'ELEMENTAL JOKER') {
+      return {
+        core: '#ecfdf5',
+        inner: '#5eead4',
+        flame: '#10b981',
+        outer: '#065f46',
+        sparks: '#fde047',
+        gradient: 'from-emerald-500 via-cyan-400 to-amber-400'
+      };
+    }
     if (formOverlay === 'SHADOW JOKER') {
       return {
         core: '#f3e8ff',
@@ -156,16 +166,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         outer: '#1e1b4b',
         sparks: '#67e8f9',
         gradient: 'from-indigo-600 via-blue-500 to-cyan-400'
-      };
-    }
-    if (formOverlay === 'CHAOTIC JOKER') {
-      return {
-        core: '#ffe4e6',
-        inner: '#fb7185',
-        flame: '#e11d48',
-        outer: '#881337',
-        sparks: '#fda4af',
-        gradient: 'from-rose-600 via-pink-500 to-red-600'
       };
     }
     switch (cfg.elementAura) {
@@ -271,9 +271,12 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
       {/* SVG Modular de Alta Fidelidade (Grid 128x128, Fundo 100% Transparente, Sem Bordas de UI) */}
       <svg
         viewBox="0 0 128 128"
+        role="img"
+        aria-label={`Retrato de ${cfg.name || cfg.race || 'Mago'}`}
         className="w-full h-full relative z-10"
         shapeRendering="geometricPrecision"
       >
+        <title>{`Retrato de ${cfg.name || cfg.race || 'Mago'}`}</title>
         <defs>
           {/* Sombra dramática profunda que cobre testa e olhos no capuz obscuro */}
           <linearGradient id="hoodDeepFaceShadow" x1="0" y1="0" x2="0" y2="1">
@@ -2446,6 +2449,74 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <path d="M 56.8,63 C 61,61 67,61 71.2,63" stroke={accBase} strokeWidth="1.5" fill="none" />
             <path d="M 41.5,59.5 L 45.5,57.5" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity={0.7} />
             <path d="M 75.5,59.5 L 79.5,57.5" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" opacity={0.7} />
+          </g>
+        )}
+
+        {/* 11. COROA BOTÂNICA & VINHAS ESPINHOSAS (PLANTAS MÁGICAS) */}
+        {cfg.accessory === 'botanical_crown' && (
+          <g id="layer-acc-botanical-crown">
+            {/* Galhos e vinhas nos ombros/laterais */}
+            <path d="M 24,108 C 28,94 26,80 34,68" fill="none" stroke="#15803d" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 104,108 C 100,94 102,80 94,68" fill="none" stroke="#15803d" strokeWidth="3.2" strokeLinecap="round" />
+            {/* Espinhos nas vinhas */}
+            <path d="M 27,92 L 20,89 L 28,87 Z" fill="#bef264" />
+            <path d="M 29,78 L 22,74 L 31,73 Z" fill="#bef264" />
+            <path d="M 101,92 L 108,89 L 100,87 Z" fill="#bef264" />
+            <path d="M 99,78 L 106,74 L 97,73 Z" fill="#bef264" />
+            {/* Coroa de folhas no topo da cabeça */}
+            <path d="M 32,32 C 44,24 84,24 96,32" fill="none" stroke="#166534" strokeWidth="4" strokeLinecap="round" />
+            <path d="M 34,30 C 26,22 28,14 38,20 Z" fill="#22c55e" stroke="#14532d" strokeWidth="1.2" />
+            <path d="M 48,25 C 44,14 52,10 56,22 Z" fill="#4ade80" stroke="#14532d" strokeWidth="1.2" />
+            <path d="M 80,25 C 76,10 84,14 72,22 Z" fill="#4ade80" stroke="#14532d" strokeWidth="1.2" />
+            <path d="M 94,30 C 102,22 100,14 90,20 Z" fill="#22c55e" stroke="#14532d" strokeWidth="1.2" />
+            {/* Flor central e flores laterais */}
+            <circle cx="64" cy="18" r="6" fill={accBase} stroke="#881337" strokeWidth="1.2" />
+            <circle cx="64" cy="18" r="2.4" fill="#fde047" />
+            <circle cx="41" cy="27" r="4" fill={accBase} stroke="#881337" strokeWidth="1" />
+            <circle cx="41" cy="27" r="1.5" fill="#fde047" />
+            <circle cx="87" cy="27" r="4" fill={accBase} stroke="#881337" strokeWidth="1" />
+            <circle cx="87" cy="27" r="1.5" fill="#fde047" />
+            {/* Folhas nos ombros */}
+            <path d="M 28,104 C 18,98 18,90 30,96 Z" fill="#4ade80" stroke="#14532d" strokeWidth="1" />
+            <path d="M 100,104 C 110,98 110,90 98,96 Z" fill="#4ade80" stroke="#14532d" strokeWidth="1" />
+          </g>
+        )}
+
+        {/* 12. OLHOS DO ABISMO & VÉU SEM ROSTO (OBSERVADOR) */}
+        {cfg.accessory === 'observer_eyes' && (
+          <g id="layer-acc-observer-eyes">
+            {/* Véu sombrio cobrindo o rosto (ser sem rosto) */}
+            <ellipse cx="64" cy="66" rx="19" ry="22" fill="#05030a" opacity="0.92" />
+            {/* Olho abissal central gigante na face */}
+            <path d="M 48,60 Q 64,49 80,60 Q 64,71 48,60 Z" fill="#1e1b4b" stroke="#c084fc" strokeWidth="1.6" />
+            <circle cx="64" cy="60" r="6" fill={accBase} />
+            <ellipse cx="64" cy="60" rx="1.6" ry="4.8" fill="#05030a" />
+            <circle cx="62" cy="58" r="1.3" fill="#ffffff" />
+            {/* Olhos espectrais flutuantes ao redor da cabeça */}
+            <g>
+              <path d="M 12,38 Q 22,31 32,38 Q 22,45 12,38 Z" fill="#09090b" stroke="#a855f7" strokeWidth="1.2" />
+              <circle cx="22" cy="38" r="3" fill={accBase} />
+              <ellipse cx="22" cy="38" rx="0.9" ry="2.4" fill="#05030a" />
+
+              <path d="M 96,38 Q 106,31 116,38 Q 106,45 96,38 Z" fill="#09090b" stroke="#a855f7" strokeWidth="1.2" />
+              <circle cx="106" cy="38" r="3" fill={accBase} />
+              <ellipse cx="106" cy="38" rx="0.9" ry="2.4" fill="#05030a" />
+
+              <path d="M 18,16 Q 27,10 36,16 Q 27,22 18,16 Z" fill="#09090b" stroke="#c084fc" strokeWidth="1.1" />
+              <circle cx="27" cy="16" r="2.6" fill="#38bdf8" />
+              <ellipse cx="27" cy="16" rx="0.8" ry="2.1" fill="#05030a" />
+
+              <path d="M 92,16 Q 101,10 110,16 Q 101,22 92,16 Z" fill="#09090b" stroke="#c084fc" strokeWidth="1.1" />
+              <circle cx="101" cy="16" r="2.6" fill="#38bdf8" />
+              <ellipse cx="101" cy="16" rx="0.8" ry="2.1" fill="#05030a" />
+
+              <path d="M 54,14 Q 64,7 74,14 Q 64,21 54,14 Z" fill="#09090b" stroke="#f43f5e" strokeWidth="1.2" />
+              <circle cx="64" cy="14" r="3.1" fill="#c084fc" />
+              <ellipse cx="64" cy="14" rx="1" ry="2.5" fill="#05030a" />
+            </g>
+            {/* Tentáculos/chifres de energia do vazio nos ombros */}
+            <path d="M 22,108 C 16,92 22,78 14,64" fill="none" stroke="#a855f7" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
+            <path d="M 106,108 C 112,92 106,78 114,64" fill="none" stroke="#a855f7" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
           </g>
         )}
       </svg>

@@ -14,8 +14,8 @@ import { getDungeonById, generateDungeonIntent, getMonsterForFloorAndStage } fro
 import { GRIMOIRES } from './data/equipment';
 import { FAIRIES_CATALOG } from './data/fairies';
 import { AvatarConfig } from './data/avatars';
-import { MAGE_RANKS } from './data/mageRanks';
-import { createDeck52, drawCards, findSpellForCards, shuffleDeck, SUIT_NAME_MAP } from './utils/deck';
+import { MAGE_RANKS, getNextRank } from './data/mageRanks';
+import { createDeck52, drawCards, findSpellForCards, getDeckThemeForGrimoire, shuffleDeck, SUIT_NAME_MAP } from './utils/deck';
 import {
   getPlayerMaxHandSize,
   applyScalingFairiesOnDiscard,
@@ -25,9 +25,12 @@ import {
 import {
   getRankStats,
   getGrimoireStats,
+  getAscendedFormVisuals,
   sortCardsHelper
 } from './utils/combatHelpers';
 import { rollBossModifier, isCardSilencedByModifier } from './utils/combatModifiers';
+import { MISSIONS, SIMPLE_MISSIONS, MissionDefinition, getMissionRewardGrimoire } from './data/missions';
+import { MissionsModal } from './components/MissionsModal';
 import {
   loadAccountState,
   saveAccountState,
@@ -40,18 +43,23 @@ import {
   loadActiveRun,
   saveActiveRun,
   clearActiveRun,
-  clearAllSavedProgress
+  clearAllSavedProgress,
+  loadLegalConsent,
+  saveLegalConsent,
+  unlockAllAccountProgress,
+  loadMissionsState,
+  saveMissionsState,
+  ALL_DUNGEON_IDS
 } from './utils/storage';
 import { useRunEconomy } from './hooks/useRunEconomy';
 import { useBattleFlow } from './hooks/useBattleFlow';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMobileLandscape } from './hooks/useMobileLandscape';
 import { sounds } from './audio/soundSystem';
-import { Sparkles, RefreshCw, FastForward, X, RotateCw } from 'lucide-react';
+import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target } from 'lucide-react';
 
 // Components
 import { BackgroundShader } from './components/BackgroundShader';
-import { CrtOverlay } from './components/CrtOverlay';
 import { TitleScreen } from './components/TitleScreen';
 import { CharacterScreen } from './components/CharacterScreen';
 import { PlayerSidebar } from './components/PlayerSidebar';
@@ -62,6 +70,7 @@ import { HandView } from './components/HandView';
 import { DeckPile } from './components/DeckPile';
 import { GrimoireModal } from './components/GrimoireModal';
 import { GameGuideModal } from './components/GameGuideModal';
+import { TutorialModal } from './components/TutorialModal';
 import { BattleEndModal } from './components/BattleEndModal';
 import { DungeonModal } from './components/DungeonModal';
 import { AdventureShopModal } from './components/AdventureShopModal';
@@ -69,10 +78,12 @@ import { ChestOpeningModal } from './components/ChestOpeningModal';
 import { AnimeCutIn } from './components/AnimeCutIn';
 import { AttackProjectileFX } from './components/AttackProjectileFX';
 import { DeckViewModal } from './components/DeckViewModal';
+import { LegalModal, LegalTab } from './components/LegalModal';
+import { LegalConsentBanner } from './components/LegalConsentBanner';
 
 export type ActiveScreen = 'title' | 'battle' | 'character';
 
-const createEmptyAdventureState = () => ({
+const createEmptyAdventureState = (): AdventureRunState => ({
   isActive: false,
   dungeonId: '',
   floorNumber: 1,
@@ -81,6 +92,7 @@ const createEmptyAdventureState = () => ({
   fairies: [],
   maxFairies: 5,
   contractsSigned: [] as string[],
+  innateGrimoireContractId: undefined,
   permanentRunDmg: 0,
   permanentRunSpeed: 0,
   permanentRunConfusion: 0,
@@ -89,11 +101,113 @@ const createEmptyAdventureState = () => ({
   initialShieldBonus: 0,
   extraHandsBonus: 0,
   allowDuplicateFairies: false,
+  allPurchasedFairiesHidden: false,
   specialCards: [] as Card[],
   handsPlayedByCategory: {} as Record<string, number>,
   handsPlayedInCurrentCombat: [] as string[],
   consumablesUsedCount: 0
 });
+
+const INNATE_CONTRACT_BY_THEME: Record<string, string> = {
+  elfico: 'contract-natureza',
+  sombrio: 'contract-sombra',
+  iluminado: 'contract-salvacao',
+  vazio: 'contract-vazio'
+};
+
+/**
+ * Sincroniza o pacto inato de Grimórios Lendários/Únicos sem vazar efeitos (como +1 Slot Sombrio)
+ * ao trocar de Grimório antes ou durante uma expedição.
+ */
+export function syncAdventureWithGrimoire(
+  adv: AdventureRunState,
+  grimoire: GrimoireItem
+): { nextAdv: AdventureRunState; bonusMaxHpFromGrimoire: number } {
+  const nextAdv: AdventureRunState = {
+    ...adv,
+    contractsSigned: [...(adv.contractsSigned || [])],
+    fairies: [...(adv.fairies || [])]
+  };
+
+  // Identifica contrato inato anterior (incluindo correção automática de runs antigas salvas)
+  let prevInnate = nextAdv.innateGrimoireContractId;
+  if (!prevInnate) {
+    const allInnateIds = Object.values(INNATE_CONTRACT_BY_THEME);
+    const desiredInnate =
+      grimoire.rarity === 'legendary' || grimoire.rarity === 'unique'
+        ? INNATE_CONTRACT_BY_THEME[grimoire.deckTheme]
+        : undefined;
+    const mismatchedInnate = nextAdv.contractsSigned.find(
+      (cid) => allInnateIds.includes(cid) && cid !== desiredInnate
+    );
+    if (mismatchedInnate) {
+      prevInnate = mismatchedInnate;
+    } else if (desiredInnate && nextAdv.contractsSigned.includes(desiredInnate)) {
+      prevInnate = desiredInnate;
+    }
+  }
+
+  // 1. Remove bônus do contrato inato anterior (mantendo contratos comprados na loja)
+  if (prevInnate) {
+    const idx = nextAdv.contractsSigned.indexOf(prevInnate);
+    if (idx !== -1) {
+      nextAdv.contractsSigned.splice(idx, 1);
+    }
+    if (prevInnate === 'contract-natureza') {
+      nextAdv.extraHandsBonus = Math.max(0, (nextAdv.extraHandsBonus || 0) - 3);
+      nextAdv.bonusDiscards = Math.max(0, (nextAdv.bonusDiscards || 0) - 2);
+      nextAdv.initialShieldBonus = Math.max(0, (nextAdv.initialShieldBonus || 0) - 600);
+    } else if (prevInnate === 'contract-sombra') {
+      nextAdv.extraHandsBonus = Math.max(0, (nextAdv.extraHandsBonus || 0) - 1);
+    } else if (prevInnate === 'contract-salvacao') {
+      nextAdv.extraHandsBonus = Math.max(0, (nextAdv.extraHandsBonus || 0) - 3);
+    } else if (prevInnate === 'contract-vazio') {
+      nextAdv.initialShieldBonus = Math.max(0, (nextAdv.initialShieldBonus || 0) - 100);
+      nextAdv.bonusDiscards = Math.max(0, (nextAdv.bonusDiscards || 0) - 3);
+    }
+  }
+
+  // 2. Aplica contrato inato do Grimório atual (se Lendário ou Único e aventura ativa)
+  const isLegendaryOrUnique = grimoire.rarity === 'legendary' || grimoire.rarity === 'unique';
+  let bonusMaxHpFromGrimoire = 0;
+
+  if (nextAdv.isActive && isLegendaryOrUnique) {
+    const newInnate = INNATE_CONTRACT_BY_THEME[grimoire.deckTheme];
+    nextAdv.innateGrimoireContractId = newInnate;
+    nextAdv.contractsSigned.push(newInnate);
+
+    if (grimoire.deckTheme === 'elfico') {
+      nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 3;
+      nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 2;
+      nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + 600;
+    } else if (grimoire.deckTheme === 'sombrio') {
+      nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 1;
+    } else if (grimoire.deckTheme === 'iluminado') {
+      bonusMaxHpFromGrimoire = 300;
+      nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 3;
+    } else if (grimoire.deckTheme === 'vazio') {
+      nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + 100;
+      nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 3;
+    }
+  } else {
+    nextAdv.innateGrimoireContractId = undefined;
+  }
+
+  // allPurchasedFairiesHidden SÓ fica true se 'contract-sombra' estiver ativamente assinado agora!
+  const hasActiveShadowContract = nextAdv.contractsSigned.includes('contract-sombra');
+  nextAdv.allPurchasedFairiesHidden = hasActiveShadowContract;
+
+  // Se 'contract-sombra' inato acabou de ser removido e há até 5 fadas, limpa flags hidden residuais herdadas por engano
+  if (prevInnate === 'contract-sombra' && !hasActiveShadowContract && nextAdv.fairies.length <= 5) {
+    nextAdv.fairies = nextAdv.fairies.map((f) => ({ ...f, specialEffect: 'none' }));
+  }
+
+  // Garante maxFairies consistente com as fadas hidden reais
+  const hiddenCount = nextAdv.fairies.filter((f) => f.specialEffect === 'hidden').length;
+  nextAdv.maxFairies = Math.max(5 + hiddenCount, nextAdv.fairies.length);
+
+  return { nextAdv, bonusMaxHpFromGrimoire };
+}
 
 export const App: React.FC = () => {
   const isMobileLandscape = useMobileLandscape();
@@ -113,7 +227,25 @@ export const App: React.FC = () => {
   const [clearedDungeonIds, setClearedDungeonIds] = useState<string[]>(() => loadClearedDungeonIds());
   const [isGrimoireOpen, setIsGrimoireOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [isMissionsOpen, setIsMissionsOpen] = useState(false);
+  const [missionsState, setMissionsState] = useState(() => loadMissionsState());
+  const missionRunRef = useRef({ usedFairies: false, usedContracts: false, handsPlayed: 0 });
+  const [isTrainingMode, setIsTrainingMode] = useState(false);
+  const [isTrainingLoadoutOpen, setIsTrainingLoadoutOpen] = useState(false);
+  const [trainingStats, setTrainingStats] = useState({ lastHit: 0, maxHit: 0, totalDamage: 0 });
   const [isDeckModalOpen, setIsDeckModalOpen] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<LegalTab | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const param = new URLSearchParams(window.location.search).get('legal');
+    if (param === 'privacy' || param === 'terms' || param === 'cookies' || param === 'refund' || param === 'lgpd') {
+      return param;
+    }
+    return null;
+  });
+  const [hasAcknowledgedLegal, setHasAcknowledgedLegal] = useState<boolean>(() =>
+    Boolean(loadLegalConsent()?.acknowledgedNotice)
+  );
 
   // Post-Battle Progression & Drop State
   const [lastBattleLoot, setLastBattleLoot] = useState<GrimoireItem | null>(null);
@@ -139,7 +271,6 @@ export const App: React.FC = () => {
 
   // Settings & Combat Speed Preferences
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => initialPrefsRef.current.soundEnabled);
-  const [crtEnabled, setCrtEnabled] = useState<boolean>(() => initialPrefsRef.current.crtEnabled);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2>(() => initialPrefsRef.current.combatSpeed);
 
   // Player State with validated localStorage persistence + active run hydration
@@ -149,7 +280,7 @@ export const App: React.FC = () => {
     const savedRun = initialSavedRunRef.current;
     const gStats = getGrimoireStats(account.equippedGrimoire);
     const rankStats = getRankStats(account.mageRank);
-    const startMaxHp = 200 + rankStats.bonusMaxHp;
+    const startMaxHp = 300 + rankStats.bonusMaxHp;
     const startDiscards = gStats.discards + rankStats.bonusDiscards;
 
     const baseState: CharacterState = {
@@ -174,6 +305,8 @@ export const App: React.FC = () => {
       nextRankXp: MAGE_RANKS[account.mageRank].xpNeeded,
       equippedGrimoire: account.equippedGrimoire,
       grimoireInventory: account.grimoireInventory,
+      unlockedTitles: account.unlockedTitles || [],
+      activeTitle: account.activeTitle || '',
       adventureState: createEmptyAdventureState(),
       burstCharge: 0,
       isBurstActive: false,
@@ -183,9 +316,23 @@ export const App: React.FC = () => {
     };
 
     if (savedRun) {
+      const { nextAdv, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(
+        savedRun.playerCombat.adventureState,
+        account.equippedGrimoire
+      );
+      const syncedMaxHp = startMaxHp + bonusMaxHpFromGrimoire;
+      const syncedDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdv.bonusDiscards || 0);
+      const syncedSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdv.extraHandsBonus || 0);
       return {
         ...baseState,
         ...savedRun.playerCombat,
+        maxHp: Math.max(syncedMaxHp, savedRun.playerCombat.maxHp),
+        hp: Math.min(Math.max(syncedMaxHp, savedRun.playerCombat.maxHp), savedRun.playerCombat.hp),
+        maxDiscards: syncedDiscards,
+        discardsLeft: Math.min(syncedDiscards, savedRun.playerCombat.discardsLeft),
+        maxSpells: syncedSpells,
+        spellsLeft: Math.min(syncedSpells, Math.max(1, savedRun.playerCombat.spellsLeft)),
+        adventureState: nextAdv,
         deckTheme: account.equippedGrimoire.deckTheme
       };
     }
@@ -200,14 +347,18 @@ export const App: React.FC = () => {
       mageXp: player.mageXp,
       mageRank: player.mageRank,
       equippedGrimoire: player.equippedGrimoire,
-      grimoireInventory: player.grimoireInventory
+      grimoireInventory: player.grimoireInventory,
+      unlockedTitles: player.unlockedTitles || [],
+      activeTitle: player.activeTitle || ''
     });
   }, [
     player.manaGems,
     player.mageXp,
     player.mageRank,
     player.equippedGrimoire,
-    player.grimoireInventory
+    player.grimoireInventory,
+    player.unlockedTitles,
+    player.activeTitle
   ]);
 
   useEffect(() => {
@@ -215,9 +366,92 @@ export const App: React.FC = () => {
   }, [clearedDungeonIds]);
 
   useEffect(() => {
+    saveMissionsState(missionsState);
+  }, [missionsState]);
+
+  useEffect(() => {
+    if (isTrainingMode || currentScreen !== 'battle') return;
+    if (player.adventureState.fairies.length > 0) missionRunRef.current.usedFairies = true;
+    if (player.adventureState.contractsSigned.length > 0) missionRunRef.current.usedContracts = true;
+  }, [isTrainingMode, currentScreen, player.adventureState.fairies.length, player.adventureState.contractsSigned.length]);
+
+  const markMissionsCompleted = useCallback((ids: string[]) => {
+    if (ids.length === 0) return;
+    setMissionsState((prev) => {
+      const nextCompleted = Array.from(new Set([...prev.completedMissionIds, ...ids]));
+      if (nextCompleted.length === prev.completedMissionIds.length) return prev;
+      return { ...prev, completedMissionIds: nextCompleted };
+    });
+  }, []);
+
+  const incrementSimpleProgress = useCallback((missionId: string, delta: number = 1) => {
+    setMissionsState((prev) => ({
+      ...prev,
+      progressById: {
+        ...prev.progressById,
+        [missionId]: (prev.progressById[missionId] || 0) + delta
+      }
+    }));
+  }, []);
+
+  const handleClaimMission = useCallback((mission: MissionDefinition) => {
+    setMissionsState((prev) => {
+      if (mission.kind === 'simples') {
+        const currentProg = prev.progressById[mission.id] || 0;
+        if (currentProg < mission.targetCount) return prev;
+        return {
+          ...prev,
+          progressById: {
+            ...prev.progressById,
+            [mission.id]: currentProg - mission.targetCount
+          },
+          completedCountById: {
+            ...prev.completedCountById,
+            [mission.id]: (prev.completedCountById[mission.id] || 0) + 1
+          }
+        };
+      }
+      if (prev.claimedMissionIds.includes(mission.id)) return prev;
+      return {
+        ...prev,
+        claimedMissionIds: [...prev.claimedMissionIds, mission.id],
+        completedCountById: {
+          ...prev.completedCountById,
+          [mission.id]: (prev.completedCountById[mission.id] || 0) + 1
+        }
+      };
+    });
+    const rewardGrimoire = getMissionRewardGrimoire(mission.rewardGrimoireId);
+    setPlayer((prev) => {
+      const nextXp = prev.mageXp + mission.rewardXp;
+      let nextRank = prev.mageRank;
+      let nextThreshold = prev.nextRankXp;
+      while (nextXp >= nextThreshold) {
+        const up = getNextRank(nextRank);
+        if (!up) break;
+        nextRank = up;
+        nextThreshold = MAGE_RANKS[nextRank].xpNeeded;
+      }
+      const rankStats = getRankStats(nextRank);
+      const nextMaxHp = 300 + rankStats.bonusMaxHp;
+      const nextInventory = rewardGrimoire && !prev.grimoireInventory.some((g) => g.id === rewardGrimoire.id)
+        ? [...prev.grimoireInventory, rewardGrimoire]
+        : prev.grimoireInventory;
+      return {
+        ...prev,
+        mageXp: nextXp,
+        mageRank: nextRank,
+        nextRankXp: nextThreshold,
+        maxHp: Math.max(prev.maxHp, nextMaxHp),
+        grimoireInventory: nextInventory
+      };
+    });
+  }, []);
+
+  useEffect(() => {
     sounds.enabled = soundEnabled;
-    saveUserPreferences({ soundEnabled, crtEnabled, combatSpeed });
-  }, [soundEnabled, crtEnabled, combatSpeed]);
+    saveUserPreferences({ soundEnabled, combatSpeed });
+  }, [soundEnabled, combatSpeed]);
 
   // Enemy & Deck States
   const [enemy, setEnemy] = useState<Enemy>(
@@ -281,8 +515,11 @@ export const App: React.FC = () => {
     targetTransformationForm
   } = spellInfo;
 
-  // Referência básica do feitiço selecionado (sem somar cartas, edições ou fadas antes da conjuração)
-  const spellDmgPreview = activeSpell ? activeSpell.damage : 0;
+  // Prévia antes de lançar: apenas atributos base do feitiço (+ Dano Permanente da run),
+  // deixando bônus de Joker (Cura, Escudo, Burst, Dano) para ativar apenas ao lançar o feitiço
+  const previewPermDmg =
+    (player.adventureState.permanentRunDmg || 0) + (activeSpell ? activeSpell.damageImprove || 0 : 0);
+  const spellDmgPreview = activeSpell ? activeSpell.damage + previewPermDmg : 0;
   const spellBurstPreview = activeSpell ? activeSpell.burst : 1;
   const spellHealPreview = activeSpell ? Math.max(0, activeSpell.lifeImprove || 0) : 0;
   const spellShieldPreview = activeSpell ? Math.max(0, activeSpell.shield || 0) : 0;
@@ -293,7 +530,7 @@ export const App: React.FC = () => {
     const newDiscard = [...discardPile, ...cardsToDiscard];
     const maxHandSize = getPlayerMaxHandSize(player.adventureState.fairies);
     const cardsNeeded = Math.max(0, maxHandSize - remainingHand.length);
-    const { drawn, newDeck, newDiscardPile } = drawCards(deck, newDiscard, cardsNeeded);
+    const { drawn, newDeck, newDiscardPile } = drawCards(deck, newDiscard, cardsNeeded, isTrainingMode);
 
     setDeck(newDeck);
     setDiscardPile(newDiscardPile);
@@ -339,7 +576,59 @@ export const App: React.FC = () => {
     setDidRankUp,
     setNewRankUnlocked,
     setNewlyUnlockedDungeons,
-    setChestModalState
+    setChestModalState,
+    isTrainingMode,
+    onTrainingDamage: (dmg) => {
+      setTrainingStats((prev) => ({
+        lastHit: dmg,
+        maxHit: Math.max(prev.maxHit, dmg),
+        totalDamage: prev.totalDamage + dmg
+      }));
+    },
+    onTrainingResetTurn: () => {
+      setDiscardPile((prevDiscard) => {
+        if (prevDiscard.length > 0) {
+          setDeck((prevDeck) => shuffleDeck([...prevDeck, ...prevDiscard]));
+        }
+        return [];
+      });
+      setPlayer((prev) => {
+        playerSpellsLeftRef.current = prev.maxSpells;
+        return {
+          ...prev,
+          spellsLeft: prev.maxSpells,
+          discardsLeft: prev.maxDiscards
+        };
+      });
+    },
+    onHandPlayed: () => {
+      if (!isTrainingMode) {
+        missionRunRef.current.handsPlayed += 1;
+        incrementSimpleProgress('simple-cast-spells', 1);
+      }
+    },
+    onStageVictory: () => {
+      if (!isTrainingMode) {
+        incrementSimpleProgress('simple-defeat-enemies', 1);
+      }
+    },
+    onJokerTransformed: () => {
+      if (!isTrainingMode) {
+        incrementSimpleProgress('simple-joker-awakening', 1);
+      }
+    },
+    onDungeonCompleted: (dungeonId) => {
+      const { usedFairies, usedContracts, handsPlayed } = missionRunRef.current;
+      incrementSimpleProgress('simple-win-dungeon', 1);
+      const toComplete = [`clear-${dungeonId}`];
+      if (!usedFairies) toComplete.push(`no-fairies-${dungeonId}`);
+      if (!usedContracts) toComplete.push(`no-contracts-${dungeonId}`);
+      const lowHandsMission = MISSIONS.find((m) => m.id === `low-hands-${dungeonId}`);
+      if (lowHandsMission?.maxHandsAllowed && handsPlayed <= lowHandsMission.maxHandsAllowed) {
+        toComplete.push(lowHandsMission.id);
+      }
+      markMissionsCompleted(toComplete);
+    }
   });
 
   const {
@@ -349,6 +638,8 @@ export const App: React.FC = () => {
     isCombatBusy,
     battleEndStatus,
     setBattleEndStatus,
+    defeatReason,
+    setDefeatReason,
     isScoringSequence,
     scoringDisplayDamage,
     scoringDisplayBurst,
@@ -372,7 +663,7 @@ export const App: React.FC = () => {
     bossConstraint,
     addFloatingText,
     resetCombatUiState,
-    handlePlayHandBalatro,
+    handlePlayHand,
     handleAttackImpact,
     handleAttackComplete
   } = battle;
@@ -405,6 +696,7 @@ export const App: React.FC = () => {
   // Persistência contínua da run ativa para sobreviver a recarregamento de página (F5)
   useEffect(() => {
     if (
+      !isTrainingMode &&
       activeDungeon?.isDungeonActive &&
       player.hp > 0 &&
       !isScoringSequence &&
@@ -473,20 +765,122 @@ export const App: React.FC = () => {
     }
   }, [isPlayerTurn, turnCount]);
 
-  // 0 Mãos Restantes + Oponente Vivo = Derrota Imediata
+  // 0 Mãos Restantes + Oponente Vivo = Derrota Imediata (nunca no Modo Treino)
   useEffect(() => {
     if (
+      !isTrainingMode &&
       currentScreen === 'battle' &&
       battleEndStatus === null &&
       !isCombatBusy &&
       !isScoringSequence &&
-      player.spellsLeft <= 0 &&
-      enemy.hp > 0
+      enemy.hp > 0 &&
+      (player.spellsLeft <= 0 || (hand.length === 0 && deck.length === 0))
     ) {
+      setDefeatReason(player.spellsLeft <= 0 ? 'no_hands' : 'no_cards');
       clearActiveRun();
       setBattleEndStatus('defeat');
     }
-  }, [currentScreen, battleEndStatus, isCombatBusy, isScoringSequence, player.spellsLeft, enemy.hp, setBattleEndStatus]);
+  }, [isTrainingMode, currentScreen, battleEndStatus, isCombatBusy, isScoringSequence, player.spellsLeft, hand.length, deck.length, enemy.hp, setBattleEndStatus, setDefeatReason]);
+
+  const handleStartTraining = useCallback(() => {
+    const grimoire = playerRef.current.equippedGrimoire || GRIMOIRES[0];
+    const theme = getDeckThemeForGrimoire(grimoire);
+    const freshDeck = shuffleDeck(createDeck52(theme, grimoire.jokersAdded || 0));
+    const { drawn, newDeck } = drawCards(freshDeck, [], 8);
+
+    setIsTrainingMode(true);
+    setIsTrainingLoadoutOpen(false);
+    setTrainingStats({ lastHit: 0, maxHit: 0, totalDamage: 0 });
+    setActiveDungeon(null);
+    setBattleEndStatus(null);
+    resetCombatUiState();
+    setSelectedCardIds([]);
+    setFullDeck(freshDeck);
+    setDeck(newDeck);
+    setDiscardPile([]);
+    setHand(sortCardsHelper(drawn, sortMode));
+    setTurnCount(1);
+
+    const scarecrow: Enemy = {
+      id: 'm-training-scarecrow',
+      name: 'Espantalho Arcano',
+      title: 'Alvo de Vida Infinita',
+      stage: 1,
+      powerLevel: 'S+',
+      beingForm: 'Monstro',
+      beingPower: 'Manipulador',
+      dimension: 'humana',
+      maxHp: 999999999,
+      hp: 999999999,
+      baseDamage: 0,
+      agility: 0,
+      actionGauge: 0,
+      element: 'crystal',
+      dialogue: 'Acerte quantos combos quiser — minha vida é infinita!',
+      avatarIcon: '🎯',
+      currentIntent: {
+        type: 'defend',
+        value: 0,
+        shieldValue: 0,
+        name: 'Alvo Passivo',
+        description: 'Modo Treino: vida infinita, sem contra-ataque.'
+      }
+    };
+    enemyHpRef.current = scarecrow.maxHp;
+    setEnemy(scarecrow);
+
+    const grStats = getGrimoireStats(grimoire);
+    setPlayer((prev) => {
+      playerHpRef.current = prev.maxHp;
+      playerSpellsLeftRef.current = grStats.maxSpells;
+      return {
+        ...prev,
+        hp: prev.maxHp,
+        shield: 0,
+        form: 'BASIC',
+        hasTransformed: false,
+        maxSpells: grStats.maxSpells,
+        spellsLeft: grStats.maxSpells,
+        maxDiscards: grStats.discards,
+        discardsLeft: grStats.discards,
+        adventureState: {
+          ...createEmptyAdventureState(),
+          maxFairies: 5,
+          fairies: []
+        }
+      };
+    });
+
+    setCurrentScreen('battle');
+  }, [resetCombatUiState, setBattleEndStatus, setTurnCount, sortMode]);
+
+  const handleExitTraining = useCallback(() => {
+    setIsTrainingMode(false);
+    setIsTrainingLoadoutOpen(false);
+    resetCombatUiState();
+    setSelectedCardIds([]);
+    const saved = loadActiveRun();
+    if (saved) {
+      setActiveDungeon(saved.activeDungeon);
+      setEnemy(saved.enemy);
+      enemyHpRef.current = saved.enemy.hp;
+      setFullDeck(saved.fullDeck);
+      setDeck(saved.deck);
+      setHand(saved.hand);
+      setDiscardPile(saved.discardPile);
+      setTurnCount(saved.turnCount || 1);
+      setPlayer((prev) => ({ ...prev, ...saved.playerCombat }));
+    } else {
+      setActiveDungeon(null);
+      setPlayer((prev) => ({
+        ...prev,
+        form: 'BASIC',
+        hasTransformed: false,
+        adventureState: createEmptyAdventureState()
+      }));
+    }
+    setCurrentScreen('title');
+  }, [resetCombatUiState, setTurnCount]);
 
   // Inicializa um andar e fase de Masmorra (3 fases por andar)
   const startDungeonFloor = useCallback((dungeonId: string, floorNumber: number, stageNumber: 1 | 2 | 3 = 1) => {
@@ -526,61 +920,35 @@ export const App: React.FC = () => {
     });
 
     const grimoire = currentPlayer.equippedGrimoire;
-    const isLegendaryOrUniqueGrimoire = grimoire?.rarity === 'legendary' || grimoire?.rarity === 'unique';
-    const startMaxHpBase = 200 + rankStats.bonusMaxHp;
-    let startMaxHp = startMaxHpBase;
+    const startMaxHpBase = 300 + rankStats.bonusMaxHp;
 
     const { updatedFairies: rolledRoundFairies, logs: mimicRoundLogs } = isNewAdventure
       ? { updatedFairies: [], logs: [] as string[] }
       : rollMimicFairies(prevAdv.fairies || [], FAIRIES_CATALOG);
 
-    const nextAdventureState = isNewAdventure
-      ? (() => {
-          const baseAdv: AdventureRunState = {
-            ...createEmptyAdventureState(),
-            isActive: true,
-            dungeonId,
-            floorNumber: 1,
-            currentStage: 1 as const
-          };
-          if (isLegendaryOrUniqueGrimoire && grimoire) {
-            if (grimoire.deckTheme === 'elfico') {
-              baseAdv.contractsSigned.push('contract-natureza');
-              baseAdv.extraHandsBonus = 3;
-              baseAdv.bonusDiscards = 2;
-              baseAdv.initialShieldBonus = 600;
-            } else if (grimoire.deckTheme === 'sombrio') {
-              baseAdv.contractsSigned.push('contract-sombra');
-              baseAdv.allPurchasedFairiesHidden = true;
-              baseAdv.extraHandsBonus = 1;
-            } else if (grimoire.deckTheme === 'iluminado') {
-              baseAdv.contractsSigned.push('contract-salvacao');
-              startMaxHp += 300;
-              baseAdv.extraHandsBonus = 3;
-            } else if (grimoire.deckTheme === 'vazio') {
-              baseAdv.contractsSigned.push('contract-vazio');
-              baseAdv.initialShieldBonus = 100;
-              baseAdv.bonusDiscards = 3;
-            } else if (grimoire.deckTheme === 'caotico') {
-              baseAdv.contractsSigned.push('contract-caotico');
-              const chaosFairy = FAIRIES_CATALOG.find((f) => f.id === 'fairy-70-caos-final');
-              if (chaosFairy) {
-                baseAdv.fairies = [{ ...chaosFairy, specialEffect: 'hidden' }];
-                baseAdv.maxFairies = 6;
-              }
-            }
-          }
-          return baseAdv;
-        })()
+    const rawAdvState: AdventureRunState = isNewAdventure
+      ? {
+        ...createEmptyAdventureState(),
+        isActive: true,
+        dungeonId,
+        floorNumber: 1,
+        currentStage: 1 as const
+      }
       : {
-          ...prevAdv,
-          fairies: rolledRoundFairies,
-          floorNumber,
-          currentStage: stageNumber,
-          handsPlayedInCurrentCombat: []
-        };
+        ...prevAdv,
+        fairies: rolledRoundFairies,
+        floorNumber,
+        currentStage: stageNumber,
+        handsPlayedInCurrentCombat: []
+      };
 
-    const activeFairies = isNewAdventure ? nextAdventureState.fairies : rolledRoundFairies;
+    const { nextAdv: nextAdventureState, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(
+      rawAdvState,
+      grimoire
+    );
+    const startMaxHp = startMaxHpBase + bonusMaxHpFromGrimoire;
+
+    const activeFairies = nextAdventureState.fairies;
     const startDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdventureState.bonusDiscards || 0);
     const baseMaxHp = isNewAdventure ? startMaxHp : (currentPlayer.maxHp || startMaxHp);
     const hasOverhealFairy = activeFairies.some(
@@ -645,6 +1013,7 @@ export const App: React.FC = () => {
   }, [sortMode]);
 
   const handleStartDungeon = (dungeonId: string) => {
+    missionRunRef.current = { usedFairies: false, usedContracts: false, handsPlayed: 0 };
     startDungeonFloor(dungeonId, 1, 1);
   };
 
@@ -691,8 +1060,8 @@ export const App: React.FC = () => {
     addFloatingText('Visual & Nome Atualizados!', 'text-amber-300 font-bold', false);
   };
 
-  const handleResetProgress = () => {
-    clearAllSavedProgress();
+  const handleResetProgress = (includePreferencesAndConsent = false) => {
+    clearAllSavedProgress(includePreferencesAndConsent);
     const profile = loadMageProfile();
     const starter = GRIMOIRES[0];
     const gStats = getGrimoireStats(starter);
@@ -720,6 +1089,8 @@ export const App: React.FC = () => {
       nextRankXp: MAGE_RANKS.APRENDIZ.xpNeeded,
       equippedGrimoire: starter,
       grimoireInventory: [starter],
+      unlockedTitles: [],
+      activeTitle: '',
       adventureState: createEmptyAdventureState(),
       burstCharge: 0,
       isBurstActive: false,
@@ -731,17 +1102,61 @@ export const App: React.FC = () => {
     addFloatingText('Progresso da conta resetado!', 'text-amber-300 font-bold', false);
   };
 
+  const handleUnlockAllProgress = () => {
+    const unlocked = unlockAllAccountProgress(player.equippedGrimoire?.id);
+    const gStats = getGrimoireStats(unlocked.equippedGrimoire);
+    const rankStats = getRankStats(unlocked.mageRank);
+    const nextMaxHp = 200 + rankStats.bonusMaxHp;
+    setClearedDungeonIds([...ALL_DUNGEON_IDS]);
+    setPlayer((prev) => ({
+      ...prev,
+      maxHp: nextMaxHp,
+      hp: nextMaxHp,
+      mageRank: unlocked.mageRank,
+      mageXp: unlocked.mageXp,
+      nextRankXp: MAGE_RANKS[unlocked.mageRank].xpNeeded,
+      manaGems: unlocked.manaGems,
+      equippedGrimoire: unlocked.equippedGrimoire,
+      deckTheme: unlocked.equippedGrimoire.deckTheme,
+      grimoireInventory: unlocked.grimoireInventory,
+      unlockedTitles: unlocked.unlockedTitles || [],
+      activeTitle: unlocked.activeTitle || prev.activeTitle || '',
+      maxDiscards: gStats.discards + rankStats.bonusDiscards,
+      discardsLeft: gStats.discards + rankStats.bonusDiscards,
+      maxSpells: gStats.maxSpells + rankStats.bonusHands,
+      spellsLeft: gStats.maxSpells + rankStats.bonusHands
+    }));
+    addFloatingText('⚡ Conta com 100% desbloqueado!', 'text-amber-300 font-black', false);
+  };
+
   const handleEquipGrimoire = (grimoire: GrimoireItem) => {
+    const rawAdv = playerRef.current.adventureState;
+    const { nextAdv: syncedAdv, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(rawAdv, grimoire);
+    const rankStats = getRankStats(playerRef.current.mageRank);
+    const gStats = getGrimoireStats(grimoire);
+    const calculatedMaxHp = 300 + rankStats.bonusMaxHp + bonusMaxHpFromGrimoire;
+    const calculatedDiscards = gStats.discards + rankStats.bonusDiscards + (syncedAdv.bonusDiscards || 0);
+    const calculatedSpells = gStats.maxSpells + rankStats.bonusHands + (syncedAdv.extraHandsBonus || 0);
+
+    // Reconstrói o baralho imediatamente com o novo tema e quantidade de Jokers do Grimório
+    const freshBaseDeck = createDeck52(grimoire.deckTheme, grimoire.jokersAdded);
+    const extraRunJokers = (syncedAdv.specialCards || []).filter((c) => c.isJokerCard || c.suit === 'JOKER');
+    const rebuiltFullDeck = shuffleDeck([...freshBaseDeck, ...extraRunJokers]);
+    const maxHandSize = getPlayerMaxHandSize(syncedAdv.fairies || []);
+    const { drawn, newDeck } = drawCards(rebuiltFullDeck, [], maxHandSize);
+
+    setFullDeck(rebuiltFullDeck);
+    setDeck(newDeck);
+    setDiscardPile([]);
+    setHand(sortCardsHelper(drawn, sortMode));
+    setSelectedCardIds([]);
+
     setPlayer((prev) => {
-      const gStats = getGrimoireStats(grimoire);
-      const rankStats = getRankStats(prev.mageRank);
-      const calculatedMaxHp = 200 + rankStats.bonusMaxHp;
       const hpRatio = prev.hp / Math.max(1, prev.maxHp);
       const calculatedHp = Math.min(calculatedMaxHp, Math.max(1, Math.round(hpRatio * calculatedMaxHp)));
-      const calculatedDiscards = gStats.discards + rankStats.bonusDiscards + (prev.adventureState.bonusDiscards || 0);
 
       playerHpRef.current = calculatedHp;
-      playerSpellsLeftRef.current = gStats.maxSpells;
+      playerSpellsLeftRef.current = calculatedSpells;
 
       return {
         ...prev,
@@ -752,9 +1167,10 @@ export const App: React.FC = () => {
         baseDamage: 0,
         maxDiscards: calculatedDiscards,
         discardsLeft: calculatedDiscards,
-        maxSpells: gStats.maxSpells,
-        spellsLeft: gStats.maxSpells,
-        agility: 100
+        maxSpells: calculatedSpells,
+        spellsLeft: calculatedSpells,
+        agility: 100,
+        adventureState: syncedAdv
       };
     });
 
@@ -803,9 +1219,12 @@ export const App: React.FC = () => {
   };
 
   const handleDiscard = () => {
-    if (selectedCards.length === 0 || player.discardsLeft <= 0 || isCombatBusy || !isPlayerTurn) return;
+    if (selectedCards.length === 0 || (!isTrainingMode && player.discardsLeft <= 0) || isCombatBusy || !isPlayerTurn) return;
 
     sounds.playDiscard();
+    if (!isTrainingMode) {
+      incrementSimpleProgress('simple-discard-cards', 1);
+    }
     const discardedCards = hand.filter((c) => selectedCardIds.includes(c.id));
     const remainingHand = hand.filter((c) => !selectedCardIds.includes(c.id));
 
@@ -815,10 +1234,11 @@ export const App: React.FC = () => {
       player.equippedGrimoire?.deckTheme || 'elfico'
     );
 
-    const newDiscard = [...discardPile, ...discardedCards];
+    const newDiscard = isTrainingMode ? [] : [...discardPile, ...discardedCards];
+    const sourceDeck = isTrainingMode ? shuffleDeck([...deck, ...discardPile, ...discardedCards]) : deck;
     const maxHandSize = getPlayerMaxHandSize(discardFairies);
     const cardsNeeded = Math.max(0, maxHandSize - remainingHand.length);
-    const { drawn, newDeck, newDiscardPile } = drawCards(deck, newDiscard, cardsNeeded);
+    const { drawn, newDeck, newDiscardPile } = drawCards(sourceDeck, newDiscard, cardsNeeded, isTrainingMode);
 
     setDeck(newDeck);
     setDiscardPile(newDiscardPile);
@@ -826,7 +1246,7 @@ export const App: React.FC = () => {
     setSelectedCardIds([]);
     setPlayer((prev) => ({
       ...prev,
-      discardsLeft: prev.discardsLeft - 1,
+      discardsLeft: isTrainingMode ? prev.discardsLeft : prev.discardsLeft - 1,
       adventureState: {
         ...prev.adventureState,
         fairies: discardFairies
@@ -851,7 +1271,7 @@ export const App: React.FC = () => {
 
   const canDiscardCurrentSelection =
     selectedCards.length > 0 &&
-    player.discardsLeft > 0 &&
+    (isTrainingMode || player.discardsLeft > 0) &&
     !isCombatBusy &&
     isPlayerTurn &&
     !isScoringSequence;
@@ -860,7 +1280,9 @@ export const App: React.FC = () => {
     isDungeonModalOpen ||
     isAdventureShopOpen ||
     isGrimoireOpen ||
+    isGuideOpen ||
     isDeckModalOpen ||
+    legalModalTab !== null ||
     chestModalState.isOpen ||
     battleEndStatus !== null;
 
@@ -871,7 +1293,7 @@ export const App: React.FC = () => {
     canPlay: canPlayCurrentHand,
     canDiscard: canDiscardCurrentSelection,
     hasSelection: selectedCardIds.length > 0,
-    onPlayHand: handlePlayHandBalatro,
+    onPlayHand: handlePlayHand,
     onDiscard: handleDiscard,
     onToggleSort: () => {
       const nextSort = sortMode === 'rank' ? 'suit' : 'rank';
@@ -891,15 +1313,22 @@ export const App: React.FC = () => {
     }
   });
 
+  const ascendedArenaVisuals = getAscendedFormVisuals(player.form);
   const blockReasonBanner =
     selectedCards.length > 0
       ? bossConstraint.blockedReason || (!isAllowedByGrimoire ? notAllowedReason : null) || bossConstraint.warningLabel
       : null;
 
   return (
-    <div className="h-dvh-app w-screen overflow-hidden flex flex-col lg:flex-row relative bg-slate-950 text-slate-100 select-none">
-      <CrtOverlay enabled={crtEnabled} />
-      <BackgroundShader form={player.form} />
+    <div
+      id="main-content"
+      tabIndex={-1}
+      className="h-dvh-app w-screen overflow-hidden flex flex-col lg:flex-row relative bg-slate-950 text-slate-100 select-none"
+    >
+      <a href="#main-content" className="skip-link">
+        Pular para o conteúdo principal
+      </a>
+      <BackgroundShader form={player.form} dimension={currentScreen === 'battle' ? enemy.dimension : 'humana'} />
       <AnimeCutIn info={activeCutIn} onComplete={() => setActiveCutIn(null)} />
 
       <AttackProjectileFX
@@ -931,6 +1360,14 @@ export const App: React.FC = () => {
           }}
           onOpenGrimoire={() => setIsGrimoireOpen(true)}
           onOpenGuide={() => setIsGuideOpen(true)}
+          onOpenTutorial={() => setIsTutorialOpen(true)}
+          onOpenMissions={() => setIsMissionsOpen(true)}
+          readyMissionsCount={
+            missionsState.completedMissionIds.filter((id) => !missionsState.claimedMissionIds.includes(id)).length +
+            SIMPLE_MISSIONS.filter((m) => (missionsState.progressById[m.id] || 0) >= m.targetCount).length
+          }
+          onStartTraining={handleStartTraining}
+          onOpenLegal={(tab = 'privacy') => setLegalModalTab(tab)}
           onContinueDungeon={() => {
             if (activeDungeon) setCurrentScreen('battle');
             else setIsDungeonModalOpen(true);
@@ -939,8 +1376,6 @@ export const App: React.FC = () => {
           playerRank={player.mageRank}
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled(!soundEnabled)}
-          crtEnabled={crtEnabled}
-          onToggleCrt={() => setCrtEnabled(!crtEnabled)}
         />
       )}
 
@@ -952,20 +1387,19 @@ export const App: React.FC = () => {
           onUpdateCharacter={handleUpdateCharacter}
           onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}
           onResetProgress={handleResetProgress}
+          onUnlockAll={handleUnlockAllProgress}
         />
       )}
 
       {currentScreen === 'battle' && (
         <div
-          className={`w-full h-full flex ${
-            isMobileLandscape ? 'flex-row safe-area-pad' : 'flex-col lg:flex-row'
-          } relative overflow-hidden transition-transform ${
-            screenShakeType === 'cataclysm'
+          className={`w-full h-full flex ${isMobileLandscape ? 'flex-row safe-area-pad' : 'flex-col lg:flex-row'
+            } relative overflow-hidden transition-transform ${screenShakeType === 'cataclysm'
               ? 'animate-screenshake-cataclysm'
               : screenShakeType === 'epic'
-              ? 'animate-screenshake-epic'
-              : ''
-          }`}
+                ? 'animate-screenshake-epic'
+                : ''
+            }`}
         >
           {/* Aviso de Orientação apenas durante o Combate */}
           <div className="mobile-portrait-guard fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-md flex-col items-center justify-center p-6 text-center select-none">
@@ -980,16 +1414,18 @@ export const App: React.FC = () => {
             </p>
           </div>
           <div
-            className={`pointer-events-none fixed inset-0 z-30 transition-colors duration-500 border-2 ${
-              activeDungeon?.isDungeonActive
-                ? 'border-amber-700/40 shadow-[inset_0_0_35px_rgba(180,83,9,0.12)]'
-                : 'border-indigo-900/40 shadow-[inset_0_0_30px_rgba(99,102,241,0.08)]'
-            }`}
+            aria-hidden="true"
+            className={`pointer-events-none fixed inset-0 z-30 transition-all duration-500 ${ascendedArenaVisuals.isAscended
+              ? ascendedArenaVisuals.arenaBorderClass
+              : activeDungeon?.isDungeonActive
+                ? 'border-2 border-amber-700/40 shadow-[inset_0_0_35px_rgba(180,83,9,0.12)]'
+                : 'border-2 border-indigo-900/40 shadow-[inset_0_0_30px_rgba(99,102,241,0.08)]'
+              }`}
           >
-            <div className="absolute top-1 left-1.5 text-[9px] font-pixel text-slate-600/50 select-none">✦</div>
-            <div className="absolute top-1 right-1.5 text-[9px] font-pixel text-slate-600/50 select-none">✦</div>
-            <div className="absolute bottom-1 left-1.5 text-[9px] font-pixel text-slate-600/50 select-none">✦</div>
-            <div className="absolute bottom-1 right-1.5 text-[9px] font-pixel text-slate-600/50 select-none">✦</div>
+            <div className={`absolute top-1 left-1.5 text-[9px] font-pixel select-none ${ascendedArenaVisuals.isAscended ? `${ascendedArenaVisuals.cornerTextClass} animate-pulse` : 'text-slate-600/50'}`}>✦</div>
+            <div className={`absolute top-1 right-1.5 text-[9px] font-pixel select-none ${ascendedArenaVisuals.isAscended ? `${ascendedArenaVisuals.cornerTextClass} animate-pulse` : 'text-slate-600/50'}`}>✦</div>
+            <div className={`absolute bottom-1 left-1.5 text-[9px] font-pixel select-none ${ascendedArenaVisuals.isAscended ? `${ascendedArenaVisuals.cornerTextClass} animate-pulse` : 'text-slate-600/50'}`}>✦</div>
+            <div className={`absolute bottom-1 right-1.5 text-[9px] font-pixel select-none ${ascendedArenaVisuals.isAscended ? `${ascendedArenaVisuals.cornerTextClass} animate-pulse` : 'text-slate-600/50'}`}>✦</div>
           </div>
 
           <PlayerSidebar
@@ -1000,21 +1436,22 @@ export const App: React.FC = () => {
               setCurrentScreen('character');
             }}
             onOpenDungeons={() => setIsDungeonModalOpen(true)}
-            onGoToHome={() => setCurrentScreen('title')}
+            onGoToHome={() => {
+              if (isTrainingMode) handleExitTraining();
+              else setCurrentScreen('title');
+            }}
             activeDungeon={
               activeDungeon?.isDungeonActive
                 ? {
-                    dungeonName: getDungeonById(activeDungeon.dungeonId)?.name || 'Masmorra',
-                    currentFloor: activeDungeon.currentFloor,
-                    totalFloors: activeDungeon.totalFloors,
-                    currentStage: (activeDungeon.currentStage || 1) as 1 | 2 | 3
-                  }
+                  dungeonName: getDungeonById(activeDungeon.dungeonId)?.name || 'Masmorra',
+                  currentFloor: activeDungeon.currentFloor,
+                  totalFloors: activeDungeon.totalFloors,
+                  currentStage: (activeDungeon.currentStage || 1) as 1 | 2 | 3
+                }
                 : null
             }
             soundEnabled={soundEnabled}
             onToggleSound={() => setSoundEnabled(!soundEnabled)}
-            crtEnabled={crtEnabled}
-            onToggleCrt={() => setCrtEnabled(!crtEnabled)}
             deckCount={deck.length}
             discardCount={discardPile.length}
             turnCount={turnCount}
@@ -1043,9 +1480,65 @@ export const App: React.FC = () => {
             isScoringSequence={isScoringSequence}
             floatingTexts={floatingTexts}
             compact={isMobileLandscape}
+            isTrainingMode={isTrainingMode}
           />
 
           <main className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 max-w-6xl mx-auto w-full select-none`}>
+            {isTrainingMode && (
+              <div className={`w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 px-2.5 ${isMobileLandscape ? 'py-1 mb-1' : 'py-1.5 mb-2'} rounded-none shrink-0 z-30`}>
+                <div className="flex items-center gap-2 flex-wrap text-[10px] font-pixel">
+                  <span className="text-amber-300 font-black flex items-center gap-1">
+                    <Target className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                    <span>MODO TREINO</span>
+                  </span>
+                  <span className="text-slate-300">
+                    Golpe: <strong className="text-amber-300">{trainingStats.lastHit}</strong> • Recorde: <strong className="text-emerald-300">{trainingStats.maxHit}</strong> • Total: <strong className="text-slate-100">{trainingStats.totalDamage}</strong>
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsTrainingLoadoutOpen(true)}
+                    className="px-2.5 py-1 rounded-none bg-amber-500 hover:bg-amber-400 text-slate-950 font-pixel text-[9px] font-black cursor-pointer flex items-center gap-1"
+                  >
+                    <Sparkles className="w-3 h-3" aria-hidden="true" />
+                    <span>FADAS / GRIMÓRIO ({player.adventureState.fairies.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      const gr = player.equippedGrimoire || GRIMOIRES[0];
+                      const theme = getDeckThemeForGrimoire(gr);
+                      const fresh = shuffleDeck(createDeck52(theme, gr.jokersAdded || 0));
+                      const { drawn, newDeck } = drawCards(fresh, [], 8);
+                      resetCombatUiState(turnCount + 1);
+                      setFullDeck(fresh);
+                      setDeck(newDeck);
+                      setDiscardPile([]);
+                      setHand(sortCardsHelper(drawn, sortMode));
+                      setSelectedCardIds([]);
+                      setPlayer((prev) => {
+                        playerSpellsLeftRef.current = prev.maxSpells;
+                        return { ...prev, spellsLeft: prev.maxSpells, discardsLeft: prev.maxDiscards };
+                      });
+                      addFloatingText('NOVO TURNO!', 'text-amber-300 font-bold', false);
+                    }}
+                    className="px-2 py-1 rounded-none bg-slate-950 hover:bg-slate-800 border border-slate-600 text-slate-200 font-pixel text-[9px] cursor-pointer flex items-center gap-1"
+                  >
+                    <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                    <span>NOVO TURNO</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExitTraining}
+                    className="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 border border-rose-500 text-rose-200 font-pixel text-[9px] font-bold cursor-pointer"
+                  >
+                    SAIR DO TREINO
+                  </button>
+                </div>
+              </div>
+            )}
             <div className={`w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}>
               <div className="flex-1 flex justify-start overflow-visible min-w-0">
                 <FairiesBar
@@ -1096,26 +1589,24 @@ export const App: React.FC = () => {
                       return (
                         <div
                           key={card.id}
-                          className={`relative transition-all duration-200 transform overflow-visible ${
-                            isTriggering
-                              ? isMobileLandscape
-                                ? 'scale-105 -translate-y-2 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.9)] z-30'
-                                : 'scale-115 -translate-y-6 ring-4 ring-amber-400 shadow-[0_0_35px_rgba(251,191,36,0.9)] z-30'
-                              : 'scale-100 opacity-100'
-                          }`}
+                          className={`relative transition-all duration-200 transform overflow-visible ${isTriggering
+                            ? isMobileLandscape
+                              ? 'scale-105 -translate-y-2 ring-2 ring-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.9)] z-30'
+                              : 'scale-115 -translate-y-6 ring-4 ring-amber-400 shadow-[0_0_35px_rgba(251,191,36,0.9)] z-30'
+                            : 'scale-100 opacity-100'
+                            }`}
                         >
                           {cPopup && (
                             <div className={`absolute left-1/2 -translate-x-1/2 z-50 whitespace-nowrap animate-stat-float pointer-events-none ${isMobileLandscape ? '-top-5' : '-top-9'}`}>
                               <span
-                                className={`font-pixel font-black border-2 shadow-xl ${isMobileLandscape ? 'text-[8px] px-1.5 py-0.5' : 'text-[10px] px-2 py-0.5'} ${
-                                  cPopup.type === 'damage'
-                                    ? 'bg-blue-600 text-white border-cyan-300'
-                                    : cPopup.type === 'xburst'
-                                      ? 'bg-rose-600 text-amber-200 border-amber-300'
-                                      : cPopup.type === 'burst'
-                                        ? 'bg-rose-500 text-white border-rose-200'
-                                        : 'bg-slate-800 text-slate-300 border-slate-500'
-                                }`}
+                                className={`font-pixel font-black border-2 shadow-xl ${isMobileLandscape ? 'text-[8px] px-1.5 py-0.5' : 'text-[10px] px-2 py-0.5'} ${cPopup.type === 'damage'
+                                  ? 'bg-blue-600 text-white border-cyan-300'
+                                  : cPopup.type === 'xburst'
+                                    ? 'bg-rose-600 text-amber-200 border-amber-300'
+                                    : cPopup.type === 'burst'
+                                      ? 'bg-rose-500 text-white border-rose-200'
+                                      : 'bg-slate-800 text-slate-300 border-slate-500'
+                                  }`}
                               >
                                 {cPopup.text}
                               </span>
@@ -1137,8 +1628,8 @@ export const App: React.FC = () => {
                   <div className={isMobileLandscape ? 'h-0.5' : 'h-4'} />
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col items-center justify-center opacity-15 pointer-events-none select-none">
-                  <span className={`${isMobileLandscape ? 'text-3xl' : 'text-5xl sm:text-6xl'} text-slate-500 font-pixel`}>✦ ✦ ✦</span>
+                <div aria-hidden="true" className="flex-1 flex flex-col items-center justify-center opacity-15 pointer-events-none select-none">
+                  <span className={`${isMobileLandscape ? 'text-3xl' : 'text-5xl sm:text-6xl'} text-slate-400 font-pixel`}>✦ ✦ ✦</span>
                 </div>
               )}
             </div>
@@ -1192,16 +1683,15 @@ export const App: React.FC = () => {
               <div className={`flex items-center justify-between w-full max-w-3xl ${isMobileLandscape ? 'flex-nowrap gap-1 px-1 mt-0.5' : 'flex-wrap gap-2 px-2 mt-1.5'}`}>
                 {/* Jogar Mão */}
                 <button
-                  onClick={handlePlayHandBalatro}
+                  onClick={handlePlayHand}
                   disabled={!canPlayCurrentHand}
                   title="Jogar Mão (Atalho: Espaço ou Enter)"
-                  className={`arcade-btn ${isMobileLandscape ? 'px-2.5 py-1 text-[10px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1 shadow-2xl border-2 transition-all active:translate-y-1 ${
-                    canPlayCurrentHand
-                      ? isJokerTransformation
-                        ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 text-white border-amber-300 shadow-[0_0_24px_rgba(192,38,211,0.8)] cursor-pointer hover:scale-[1.03]'
-                        : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.6)] cursor-pointer hover:scale-[1.02]'
-                      : 'opacity-40 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
-                  }`}
+                  className={`arcade-btn ${isMobileLandscape ? 'px-2.5 py-1 text-[10px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1 shadow-2xl border-2 transition-all active:translate-y-1 ${canPlayCurrentHand
+                    ? isJokerTransformation
+                      ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-amber-500 text-white border-amber-300 shadow-[0_0_24px_rgba(192,38,211,0.8)] cursor-pointer hover:scale-[1.03]'
+                      : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.6)] cursor-pointer hover:scale-[1.02]'
+                    : 'opacity-40 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
+                    }`}
                 >
                   <Sparkles className={`${isMobileLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-300`} />
                   <span>{isJokerTransformation && canPlayCurrentHand ? 'ASCENDER' : 'JOGAR MÃO'}</span>
@@ -1217,11 +1707,10 @@ export const App: React.FC = () => {
                     }}
                     disabled={isCombatBusy || !isPlayerTurn || isScoringSequence}
                     title="Ordenar por Valor (Atalho: S)"
-                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px] sm:text-xs'} rounded-none font-pixel font-bold transition-all cursor-pointer ${
-                      sortMode === 'rank'
-                        ? 'bg-amber-400 text-slate-950 font-black'
-                        : 'bg-slate-900 text-slate-400 hover:text-white'
-                    }`}
+                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px] sm:text-xs'} rounded-none font-pixel font-bold transition-all cursor-pointer ${sortMode === 'rank'
+                      ? 'bg-amber-400 text-slate-950 font-black'
+                      : 'bg-slate-900 text-slate-400 hover:text-white'
+                      }`}
                   >
                     VALOR
                   </button>
@@ -1232,11 +1721,10 @@ export const App: React.FC = () => {
                     }}
                     disabled={isCombatBusy || !isPlayerTurn || isScoringSequence}
                     title="Ordenar por Naipe (Atalho: S)"
-                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px] sm:text-xs'} rounded-none font-pixel font-bold transition-all cursor-pointer ${
-                      sortMode === 'suit'
-                        ? 'bg-amber-400 text-slate-950 font-black'
-                        : 'bg-slate-900 text-slate-400 hover:text-white'
-                    }`}
+                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px] sm:text-xs'} rounded-none font-pixel font-bold transition-all cursor-pointer ${sortMode === 'suit'
+                      ? 'bg-amber-400 text-slate-950 font-black'
+                      : 'bg-slate-900 text-slate-400 hover:text-white'
+                      }`}
                   >
                     NAIPE
                   </button>
@@ -1259,11 +1747,10 @@ export const App: React.FC = () => {
                   <button
                     onClick={() => setCombatSpeed((prev) => (prev === 1 ? 2 : 1))}
                     title="Alternar velocidade das animações de pontuação (1x / 2x)"
-                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'} rounded-none font-pixel font-black flex items-center gap-1 cursor-pointer transition-all ${
-                      combatSpeed === 2
-                        ? 'bg-cyan-500 text-slate-950 border border-cyan-200'
-                        : 'bg-slate-900 text-cyan-300 border border-slate-700 hover:border-cyan-500'
-                    }`}
+                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'} rounded-none font-pixel font-black flex items-center gap-1 cursor-pointer transition-all ${combatSpeed === 2
+                      ? 'bg-cyan-500 text-slate-950 border border-cyan-200'
+                      : 'bg-slate-900 text-cyan-300 border border-slate-700 hover:border-cyan-500'
+                      }`}
                   >
                     <FastForward className="w-3 h-3" />
                     <span>{combatSpeed}X</span>
@@ -1275,14 +1762,13 @@ export const App: React.FC = () => {
                   onClick={handleDiscard}
                   disabled={!canDiscardCurrentSelection}
                   title="Descartar cartas selecionadas (Atalho: D)"
-                  className={`arcade-btn ${isMobileLandscape ? 'px-2.5 py-1 text-[10px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1 shadow-2xl border-2 transition-all active:translate-y-1 ${
-                    canDiscardCurrentSelection
-                      ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.6)] cursor-pointer hover:scale-[1.02]'
-                      : 'opacity-40 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
-                  }`}
+                  className={`arcade-btn ${isMobileLandscape ? 'px-2.5 py-1 text-[10px]' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-none font-header font-black flex items-center gap-1 shadow-2xl border-2 transition-all active:translate-y-1 ${canDiscardCurrentSelection
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.6)] cursor-pointer hover:scale-[1.02]'
+                    : 'opacity-40 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
+                    }`}
                 >
                   <RefreshCw className={`${isMobileLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-rose-200`} />
-                  <span>DESCARTAR ({player.discardsLeft})</span>
+                  <span>{isTrainingMode ? 'DESCARTAR (INF)' : `DESCARTAR (${player.discardsLeft})`}</span>
                 </button>
               </div>
             </div>
@@ -1314,6 +1800,7 @@ export const App: React.FC = () => {
 
       <BattleEndModal
         status={battleEndStatus}
+        defeatReason={defeatReason}
         monsterName={enemy.name}
         currentStage={(activeDungeon?.currentStage || 1) as 1 | 2 | 3}
         gainedXp={gainedXp}
@@ -1344,11 +1831,29 @@ export const App: React.FC = () => {
           clearedDungeonIds.includes(activeDungeon?.dungeonId || '')
             ? clearedDungeonIds.length
             : clearedDungeonIds.length +
-              (activeDungeon && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors ? 1 : 0)
+            (activeDungeon && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors ? 1 : 0)
         }
         totalDungeonsCount={DUNGEONS.length}
         dungeonRewardTitle={activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.completionReward.title : undefined}
         guaranteedChestTier={activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.completionReward.guaranteedChestTier : undefined}
+      />
+
+      <TutorialModal
+        isOpen={isTutorialOpen}
+        onClose={() => setIsTutorialOpen(false)}
+        onGoToDungeons={() => setIsDungeonModalOpen(true)}
+      />
+
+      <MissionsModal
+        isOpen={isMissionsOpen}
+        onClose={() => setIsMissionsOpen(false)}
+        completedMissionIds={missionsState.completedMissionIds}
+        claimedMissionIds={missionsState.claimedMissionIds}
+        progressById={missionsState.progressById}
+        completedCountById={missionsState.completedCountById}
+        clearedDungeonIds={clearedDungeonIds}
+        playerRank={player.mageRank}
+        onClaimMission={handleClaimMission}
       />
 
       <DungeonModal
@@ -1395,6 +1900,7 @@ export const App: React.FC = () => {
         onNextFloor={handleProceedToNextFloorAfterShop}
         deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
         allowDuplicateFairies={player.adventureState.allowDuplicateFairies || player.adventureState.contractsSigned?.includes('contract-duplicata-fadas')}
+        allPurchasedFairiesHidden={Boolean(player.adventureState.allPurchasedFairiesHidden)}
       />
 
       <ChestOpeningModal
@@ -1409,8 +1915,99 @@ export const App: React.FC = () => {
       />
 
       <GameGuideModal
-        isOpen={isGuideOpen}
-        onClose={() => setIsGuideOpen(false)}
+        isOpen={isGuideOpen || isTrainingLoadoutOpen}
+        onClose={() => {
+          setIsGuideOpen(false);
+          setIsTrainingLoadoutOpen(false);
+        }}
+        trainingLoadout={
+          isTrainingLoadoutOpen
+            ? {
+              activeFairies: player.adventureState.fairies,
+              equippedGrimoire: player.equippedGrimoire,
+              onAddFairy: (fairy) => {
+                setPlayer((prev) => {
+                  const nextFairies = [...prev.adventureState.fairies, { ...fairy, specialEffect: 'hidden' as const }];
+                  return {
+                    ...prev,
+                    adventureState: {
+                      ...prev.adventureState,
+                      fairies: nextFairies,
+                      maxFairies: Math.max(5, nextFairies.length)
+                    }
+                  };
+                });
+              },
+              onRemoveFairyById: (fairyId) => {
+                setPlayer((prev) => {
+                  const idx = prev.adventureState.fairies.findIndex((f) => f.id === fairyId);
+                  if (idx === -1) return prev;
+                  const nextFairies = [...prev.adventureState.fairies];
+                  nextFairies.splice(idx, 1);
+                  return {
+                    ...prev,
+                    adventureState: {
+                      ...prev.adventureState,
+                      fairies: nextFairies,
+                      maxFairies: Math.max(5, nextFairies.length)
+                    }
+                  };
+                });
+              },
+              onClearFairies: () => {
+                setPlayer((prev) => ({
+                  ...prev,
+                  adventureState: {
+                    ...prev.adventureState,
+                    fairies: [],
+                    maxFairies: 5
+                  }
+                }));
+              },
+              onSelectGrimoire: (grimoire) => {
+                const theme = getDeckThemeForGrimoire(grimoire);
+                const fresh = shuffleDeck(createDeck52(theme, grimoire.jokersAdded || 0));
+                const { drawn, newDeck } = drawCards(fresh, [], 8);
+                const grStats = getGrimoireStats(grimoire);
+                setFullDeck(fresh);
+                setDeck(newDeck);
+                setDiscardPile([]);
+                setHand(sortCardsHelper(drawn, sortMode));
+                setSelectedCardIds([]);
+                setPlayer((prev) => {
+                  playerSpellsLeftRef.current = grStats.maxSpells;
+                  return {
+                    ...prev,
+                    equippedGrimoire: grimoire,
+                    maxSpells: grStats.maxSpells,
+                    spellsLeft: grStats.maxSpells,
+                    maxDiscards: grStats.discards,
+                    discardsLeft: grStats.discards
+                  };
+                });
+              }
+            }
+            : undefined
+        }
+      />
+
+      <LegalConsentBanner
+        visible={currentScreen === 'title' && !hasAcknowledgedLegal && legalModalTab === null}
+        onAcknowledge={() => {
+          saveLegalConsent(true);
+          setHasAcknowledgedLegal(true);
+        }}
+        onOpenLegal={(tab) => setLegalModalTab(tab)}
+      />
+
+      <LegalModal
+        isOpen={legalModalTab !== null}
+        initialTab={legalModalTab || 'privacy'}
+        onClose={() => setLegalModalTab(null)}
+        onEraseAllLocalData={() => {
+          handleResetProgress(true);
+          setHasAcknowledgedLegal(false);
+        }}
       />
     </div>
   );

@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardSuit, CardRank, DeckTheme } from '../types';
 import { CardView } from './CardView';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { sounds } from '../audio/soundSystem';
-import { Layers, X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
+import { X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
 import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
 
 interface DeckViewModalProps {
@@ -114,49 +114,48 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   const inDeckCount = drawPile.length;
   const totalCount = allCards.length;
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        sounds.playClick();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none`}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deck-view-modal-title"
+      className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none`}
+    >
       <div className={`bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[98vw] xl:max-w-7xl w-full ${isMobileLandscape ? 'max-h-[96dvh] h-[96dvh]' : 'max-h-[94dvh]'} flex flex-col rounded-none relative overflow-hidden`}>
-        {/* Borda dourada balatro arcade */}
+        {/* Borda dourada Arcano arcade */}
         <div className="absolute inset-1 border border-amber-500/20 pointer-events-none" />
 
         {/* Modal Header */}
         <div className={`${isMobileLandscape ? 'p-2' : 'p-3 sm:p-4'} border-b-2 border-slate-800 bg-slate-900/95 flex items-center justify-between shrink-0`}>
-          <div className="flex items-center gap-2">
-            <div className={`${isMobileLandscape ? 'w-7 h-7' : 'w-10 h-10'} border-2 border-amber-400 bg-slate-950 flex items-center justify-center shadow`}>
-              <Layers className={`${isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} text-amber-300`} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h2 className={`font-header font-black text-slate-100 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
-                  {isMobileLandscape ? 'BARALHO' : 'BARALHO DO JOGO'}
-                </h2>
-                <span className="font-pixel text-[10px] sm:text-[9px] px-1.5 py-0.5 bg-amber-950 border border-amber-400 text-amber-300 font-bold uppercase">
-                  {deckTheme}
-                </span>
-                <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 text-slate-300">
-                  {isMobileLandscape ? (hasJokers ? '5×13' : '4×13') : `${hasJokers ? '5 LINHAS (4 NAIPES + CORINGAS)' : '4 LINHAS (4 NAIPES)'} × 13 COLUNAS`}
-                </span>
-              </div>
-              {!isMobileLandscape && (
-                <p className="text-xs text-slate-400 font-pixel mt-0.5">
-                  Organização: Linhas por Naipes e Colunas por Valor (cartas jogadas ficam apagadas)
-                </p>
-              )}
-            </div>
-          </div>
+          <h2 id="deck-view-modal-title" className={`font-header font-black text-amber-300 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
+            Baralho
+          </h2>
 
           <button
+            type="button"
+            aria-label="Fechar visualização do baralho"
             onClick={() => {
               sounds.playClick();
               onClose();
             }}
-            className={`${isMobileLandscape ? 'w-7 h-7' : 'w-8 h-8'} rounded-none border border-slate-700 bg-slate-900 hover:bg-rose-950 hover:border-rose-500 hover:text-rose-300 text-slate-400 flex items-center justify-center transition-all cursor-pointer shadow`}
+            className={`${isMobileLandscape ? 'w-7 h-7' : 'w-8 h-8'} rounded-none border border-slate-700 bg-slate-900 hover:bg-rose-950 hover:border-rose-500 hover:text-rose-300 text-slate-300 flex items-center justify-center transition-all cursor-pointer shadow`}
             title="Fechar (Esc)"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

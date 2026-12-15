@@ -25,6 +25,7 @@ import {
 
 interface BattleEndModalProps {
   status: 'victory' | 'defeat' | null;
+  defeatReason?: 'hp_zero' | 'no_hands' | 'no_cards' | null;
   stageNumber?: number;
   currentStage?: 1 | 2 | 3;
   isLastStage?: boolean;
@@ -99,6 +100,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   manaGemsGained = 0,
   coinsBreakdown,
   isDungeon = true,
+  defeatReason = null,
   dungeonName,
   currentFloor = 1,
   totalFloors = 1,
@@ -112,6 +114,18 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   guaranteedChestTier
 }) => {
   const isMobileLandscape = useMobileLandscape();
+  const isFloorCleared = status === 'victory' && currentStage === 3 && !isDungeonBoss;
+  const [floorAnimDone, setFloorAnimDone] = React.useState(true);
+
+  useEffect(() => {
+    if (isFloorCleared) {
+      setFloorAnimDone(false);
+      const t = setTimeout(() => setFloorAnimDone(true), 1200);
+      return () => clearTimeout(t);
+    }
+    setFloorAnimDone(true);
+  }, [isFloorCleared, currentFloor]);
+
   useEffect(() => {
     if (status === 'victory') {
       sounds.playVictory();
@@ -148,7 +162,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   const currentRankInfo = MAGE_RANKS[playerRank];
   const newRankInfo = newRank ? MAGE_RANKS[newRank] : null;
 
-  // Determine Title and Descriptions based on Balatro Blind progression
+  // Determine Title and Descriptions based on Arcano Blind progression
   let modalTitle = '';
   let modalDesc = '';
 
@@ -225,6 +239,61 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           {modalDesc}
         </p>
 
+        {/* Condição explícita de Derrota */}
+        {status === 'defeat' && (
+          <div className="w-full mb-4 px-3 py-2.5 bg-rose-950/80 border-2 border-rose-500/80 text-rose-100 text-xs font-header font-bold">
+            <span className="font-pixel text-[9px] text-rose-300 block mb-0.5 uppercase">CONDIÇÃO DA DERROTA</span>
+            <span>
+              {defeatReason === 'no_cards'
+                ? 'Você ficou sem cartas no baralho e na mão.'
+                : defeatReason === 'no_hands'
+                  ? 'Você ficou sem mãos para conjurar nesta rodada.'
+                  : 'Sua vida chegou a 0.'}
+            </span>
+          </div>
+        )}
+
+        {/* Animação de Progresso de Andar Superado */}
+        {isFloorCleared && totalFloors > 1 && (
+          <div className="w-full mb-4 p-3 bg-slate-950/85 border border-emerald-500/60">
+            <div className="flex items-center justify-between text-[9px] font-pixel text-emerald-300 mb-2 uppercase">
+              <span>PROGRESSO DA EXPEDIÇÃO</span>
+              <span className="tabular-nums">
+                ANDAR {currentFloor}/{totalFloors} SUPERADO
+              </span>
+            </div>
+            <div className="relative flex items-center justify-between gap-1">
+              <div className="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-1 bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000 ease-out"
+                  style={{
+                    width: `${Math.min(100, (((floorAnimDone ? currentFloor : Math.max(0, currentFloor - 1)) / Math.max(1, totalFloors - 1)) * 100))}%`
+                  }}
+                />
+              </div>
+              {Array.from({ length: totalFloors }, (_, i) => {
+                const floorNum = i + 1;
+                const cleared = floorNum < currentFloor || (floorNum === currentFloor && floorAnimDone);
+                const isNext = floorNum === currentFloor + 1 && floorAnimDone;
+                return (
+                  <div
+                    key={floorNum}
+                    className={`relative z-10 w-7 h-7 flex items-center justify-center font-pixel text-[10px] border-2 transition-all duration-500 ${
+                      cleared
+                        ? 'bg-emerald-600 border-emerald-300 text-white scale-105'
+                        : isNext
+                          ? 'bg-amber-500 border-amber-200 text-slate-950 animate-pulse scale-110'
+                          : 'bg-slate-900 border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    {cleared ? '✓' : floorNum}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Title Achievement Badge (Se for chefe final e tiver título) */}
         {status === 'victory' && isDungeonBoss && dungeonRewardTitle && (
           <div className="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center gap-2 text-amber-200 text-xs font-pixel shadow-md animate-pulse">
@@ -237,7 +306,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
         {/* VICTORY PROGRESSION & REWARDS CARD */}
         {status === 'victory' && (
           <div className={`w-full bg-slate-950/80 border border-slate-700/80 rounded-2xl text-left ${isMobileLandscape ? 'p-2 mb-2 space-y-1.5' : 'p-3 sm:p-4 mb-4 space-y-3'}`}>
-            {/* Balatro Economy Coin Reward Breakdown */}
+            {/* Arcano Economy Coin Reward Breakdown */}
             {coinsBreakdown && (
               <div className="bg-amber-950/50 border border-amber-400/70 p-3 rounded-xl flex items-center justify-between gap-2 shadow-md">
                 <div className="flex items-center gap-2.5">
@@ -455,7 +524,9 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full">
                 <button
                   onClick={onExitDungeon}
-                  className="arcade-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-header font-black text-sm uppercase tracking-wider border-2 border-yellow-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.5)] transform hover:scale-[1.01] transition-all"
+                  className={`arcade-btn w-full ${
+                    isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-4 px-6 text-sm'
+                  } rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-yellow-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.5)] transform hover:scale-[1.01] transition-all`}
                 >
                   <Trophy className="w-5 h-5 text-slate-950" />
                   <span>CONCLUIR EXPEDIÇÃO & RESGATAR RECOMPENSAS</span>
@@ -464,7 +535,9 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 {onOpenEquipment && (
                   <button
                     onClick={onOpenEquipment}
-                    className="arcade-btn w-full sm:w-auto py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-header font-bold text-xs uppercase border border-amber-500/40 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                    className={`arcade-btn w-full sm:w-auto ${
+                      isMobileLandscape ? 'py-2 px-4' : 'py-3 px-4'
+                    } rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-header font-bold text-xs uppercase border border-amber-500/40 flex items-center justify-center gap-1.5 cursor-pointer shrink-0`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>INVENTÁRIO</span>
@@ -476,10 +549,17 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               <>
                 <button
                   onClick={onAdvanceDungeonFloor || onNextStage}
-                  className={`arcade-btn w-full ${isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'} rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl`}
+                  disabled={!floorAnimDone}
+                  className={`arcade-btn w-full ${isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'} rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 disabled:opacity-50 disabled:cursor-wait text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl`}
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>IR PARA O BAZAR DA AVENTURA (LOJA)</span>
+                  <span>
+                    {isFloorCleared
+                      ? floorAnimDone
+                        ? 'PRÓXIMO ANDAR'
+                        : 'AVANÇANDO ANDAR...'
+                      : 'IR PARA O BAZAR DA AVENTURA (LOJA)'}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -497,7 +577,9 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           ) : (
             <button
               onClick={onExitDungeon}
-              className="arcade-btn w-full py-3.5 px-6 rounded-2xl font-header font-black text-sm uppercase tracking-wider border-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700 hover:border-amber-400 flex items-center justify-center gap-2 cursor-pointer shadow-2xl transition-all"
+              className={`arcade-btn w-full ${
+                isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'
+              } rounded-2xl font-header font-black uppercase tracking-wider border-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700 hover:border-amber-400 flex items-center justify-center gap-2 cursor-pointer shadow-2xl transition-all`}
             >
               <Home className="w-4 h-4 text-amber-400" />
               <span>RETORNAR AO MENU INICIAL</span>

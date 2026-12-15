@@ -30,6 +30,12 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
   className = ''
 }) => {
   const sizeObj = SIZE_MAP[size] || SIZE_MAP.md;
+  const iconLabel =
+    type === 'relic'
+      ? `Ícone da relíquia ${id || 'arcana'}`
+      : type === 'contract'
+      ? `Ícone do contrato ${id || 'arcano'}`
+      : `Ícone do grimório ${id || 'arcano'}`;
 
   // Render bespoke Pixel Art SVG for each Grimoire
   const renderGrimoireSVG = () => {
@@ -41,7 +47,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       case 'gr-leg-elfico':
       case 'gr-uni-elfico':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Book Base Shadow */}
             <rect x="8" y="14" width="48" height="42" rx="4" fill="#064e3b" />
             {/* Spine & Pages */}
@@ -73,7 +79,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 2. Tomo dos Fundamentos de Pedra (Terra E - Basalto, runas tectônicas)
       case 'gr-com-pedra':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Stone Book Base */}
             <rect x="8" y="14" width="48" height="42" rx="2" fill="#1c1917" />
             <rect x="10" y="12" width="44" height="42" rx="2" fill="#292524" />
@@ -97,7 +103,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 3. Grimório do Fogo Crescente (Fogo F - Couro carmesim e magma)
       case 'gr-rar-chamas':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#450a0a" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#7f1d1d" />
             <rect x="14" y="16" width="38" height="34" fill="#991b1b" />
@@ -120,7 +126,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 4. Tomo das Correntes Aéreas (Ar A - Seda celestial ciano e penas)
       case 'gr-rar-vento':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#082f49" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#0369a1" />
             <rect x="14" y="16" width="38" height="34" fill="#0ea5e9" />
@@ -143,7 +149,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       case 'gr-leg-sombrio':
       case 'gr-uni-sombrio':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#2e1065" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#3b0764" />
             <rect x="14" y="16" width="38" height="34" fill="#581c87" />
@@ -170,7 +176,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       case 'gr-leg-iluminado':
       case 'gr-uni-iluminado':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#713f12" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#854d0e" />
             <rect x="14" y="16" width="38" height="34" fill="#ca8a04" />
@@ -196,7 +202,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       case 'gr-epi-vazio':
       case 'gr-leg-vazio':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#090d16" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#1e1b4b" />
             <rect x="14" y="16" width="38" height="34" fill="#312e81" />
@@ -214,39 +220,10 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
           </svg>
         );
 
-      // 8. Tema Caótico (Caos C - Dados corrompidos e cartas)
-      case 'gr-com-caotico':
-      case 'gr-rar-caotico':
-      case 'gr-epi-caotico':
-      case 'gr-leg-caos':
-        return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
-            <rect x="8" y="14" width="48" height="42" rx="3" fill="#2d0612" />
-            <rect x="10" y="12" width="44" height="42" rx="3" fill="#4c0519" />
-            <rect x="14" y="16" width="38" height="34" fill="#881337" />
-            <rect x="46" y="16" width="5" height="34" fill="#fecdd3" opacity="0.8" />
-            {/* Spiked Bone Corners */}
-            <polygon points="12,14 20,14 12,22" fill="#fb7185" />
-            <polygon points="48,14 40,14 48,22" fill="#fb7185" />
-            <polygon points="12,52 20,52 12,44" fill="#fb7185" />
-            <polygon points="48,52 40,52 48,44" fill="#fb7185" />
-            {/* Center Corrupted Joker Jester Emblem */}
-            <circle cx="30" cy="33" r="12" fill="#1c050c" stroke="#f43f5e" strokeWidth="2" />
-            {/* Joker Hat Silhouette */}
-            <path d="M20 37 Q25 24 30 29 Q35 24 40 37 Q30 38 20 37 Z" fill="#e11d48" />
-            <circle cx="21" cy="26" r="2" fill="#fbbf24" />
-            <circle cx="39" cy="26" r="2" fill="#fbbf24" />
-            <circle cx="30" cy="28" r="2" fill="#ffffff" />
-            {/* Flaming Dice Icon */}
-            <rect x="26" y="32" width="8" height="8" rx="1.5" fill="#f43f5e" stroke="#ffe4e6" strokeWidth="1" />
-            <circle cx="30" cy="36" r="1.2" fill="#ffffff" />
-          </svg>
-        );
-
       // 9. Os Segredos Proibidos de Kohn (Único - Caveira ancestral e ouro abissal)
       case 'gr-uni-kohn':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#0f0728" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#2e1065" />
             <rect x="14" y="16" width="38" height="34" fill="#4c1d95" />
@@ -271,7 +248,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 10. Compêndio Atômico de Quartz (Único - Cristal geométrico prismático)
       case 'gr-uni-quartz':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#082f49" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#0c4a6e" />
             <rect x="14" y="16" width="38" height="34" fill="#0284c7" />
@@ -290,7 +267,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // Default Fallback Grimoire Tome
       default:
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <rect x="8" y="14" width="48" height="42" rx="3" fill="#1e1b4b" />
             <rect x="10" y="12" width="44" height="42" rx="3" fill="#312e81" />
             <rect x="14" y="16" width="38" height="34" fill="#4338ca" />
@@ -308,7 +285,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 1. Anel do Vazio
       case 'relic-void-ring':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Outer Platinum Band */}
             <circle cx="32" cy="34" r="18" stroke="#cbd5e1" strokeWidth="4.5" fill="none" />
             <circle cx="32" cy="34" r="18" stroke="#f8fafc" strokeWidth="1.5" strokeDasharray="3 4" fill="none" />
@@ -324,7 +301,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 2. Manto das Sombras
       case 'relic-shadow-cloak':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Spectral Cloak Silhouette */}
             <path d="M32 14 C22 14 16 26 16 48 C20 44 26 46 32 42 C38 46 44 44 48 48 C48 26 42 14 32 14 Z" fill="#3b0764" stroke="#c084fc" strokeWidth="2" />
             <path d="M32 18 C26 18 22 26 22 40 C27 38 32 36 32 36 C32 36 37 38 42 40 C42 26 38 18 32 18 Z" fill="#1e1b4b" />
@@ -336,7 +313,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 3. Botas do Vento Élfico
       case 'relic-wind-boots':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Winged Boot */}
             <path d="M20 18 H32 V36 L46 42 V48 H20 Z" fill="#0284c7" stroke="#bae6fd" strokeWidth="2" />
             <path d="M22 20 H30 V34 L42 40 V44 H22 Z" fill="#38bdf8" />
@@ -349,7 +326,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 4. Amuleto Solar de Vlad
       case 'relic-solar-amulet':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Golden Chain */}
             <path d="M18 12 Q32 24 46 12" stroke="#facc15" strokeWidth="2.5" strokeDasharray="3 2" fill="none" />
             {/* Sunburst Medallion */}
@@ -368,7 +345,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 5. Cálice de Sangue Antigo
       case 'relic-vlad-chalice':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Gothic Goblet */}
             <path d="M20 18 H44 V28 C44 36 36 40 34 40 V48 H40 V52 H24 V48 H30 V40 C28 40 20 36 20 28 Z" fill="#1e293b" stroke="#dc2626" strokeWidth="2" />
             {/* Crimson Liquid */}
@@ -381,7 +358,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 6. Dados Viciados da Sorte
       case 'relic-loaded-dice':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Isometric Dice 1 */}
             <polygon points="26,16 38,22 26,28 14,22" fill="#f8fafc" stroke="#334155" strokeWidth="1.5" />
             <polygon points="14,22 26,28 26,42 14,36" fill="#cbd5e1" stroke="#334155" strokeWidth="1.5" />
@@ -402,7 +379,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // 7. Sino das Fadas Espirituais
       case 'relic-fairy-bell':
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             {/* Crystal Bell */}
             <path d="M32 14 C24 14 22 24 20 36 C18 42 16 46 14 48 H50 C48 46 46 42 44 36 C42 24 40 14 32 14 Z" fill="#047857" stroke="#6ee7b7" strokeWidth="2" />
             <path d="M32 18 C26 18 25 26 23 36 C22 40 20 44 18 45 H46 C44 44 42 40 41 36 C39 26 38 18 32 18 Z" fill="#10b981" />
@@ -417,7 +394,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
       // Fallback Relic Ring/Amulet
       default:
         return (
-          <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
             <circle cx="32" cy="32" r="16" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="3" />
             <circle cx="32" cy="32" r="8" fill="#fbbf24" />
             <circle cx="30" cy="30" r="2" fill="#ffffff" />
@@ -434,7 +411,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
   // Render bespoke Pixel Art SVG for Contracts (Scrolls)
   const renderContractSVG = () => {
     return (
-      <svg viewBox="0 0 64 64" className={`${sizeObj.classStr} ${className}`} fill="none">
+      <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
         {/* Parchment Scroll */}
         <rect x="18" y="14" width="28" height="38" rx="2" fill="#fef3c7" stroke="#92400e" strokeWidth="2" />
         {/* Top/Bottom Rollers */}

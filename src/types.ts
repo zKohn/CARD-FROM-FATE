@@ -1,9 +1,14 @@
 import { AvatarConfig } from './data/avatars';
 
-export type FormType = 'BASIC' | 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER';
+export type FormType =
+  | 'BASIC'
+  | 'ELEMENTAL JOKER'
+  | 'SHADOW JOKER'
+  | 'LIGHT JOKER'
+  | 'VOID JOKER';
 
-// 8 Naipes Primordiais
-export type CardSuit = 'W' | 'E' | 'F' | 'A' | 'L' | 'S' | 'V' | 'C' | 'JOKER';
+// 7 Naipes Primordiais
+export type CardSuit = 'W' | 'E' | 'F' | 'A' | 'L' | 'S' | 'V' | 'JOKER';
 
 // 13 Valores de Poker + Joker
 export type CardRank =
@@ -23,13 +28,13 @@ export type CardRank =
   | 'JOKER';
 
 // Temas de Baralho Conjurável
-export type DeckTheme = 'elfico' | 'sombrio' | 'iluminado' | 'vazio' | 'caotico';
+export type DeckTheme = 'elfico' | 'sombrio' | 'iluminado' | 'vazio';
 
 export type CardEdition = 'standard' | 'foil' | 'holo' | 'poly';
 
 export interface Card {
   id: string;
-  suit: CardSuit; // W (Água), E (Terra), F (Fogo), A (Ar), L (Luz), S (Sombra), V (Vazio), C (Caos) ou JOKER
+  suit: CardSuit; // W (Água), E (Terra), F (Fogo), A (Ar), L (Luz), S (Sombra), V (Vazio) ou JOKER
   rank: CardRank; // '2' a '10', 'J', 'Q', 'K', 'A', 'JOKER'
   value: number; // 2 a 10 para números/J/Q/K; 11 para A; 12 para Joker
   bonusDamage?: number; // Dano permanente gravado na carta (ex: Mochileiro Veterano)
@@ -320,8 +325,7 @@ export interface ContractItem {
       | 'nature_pact' // +3 mãos, +2 descartes e +600 de escudo
       | 'shadow_pact' // Fadas compradas viram Hidden e +1 mão
       | 'salvation_pact' // +300 de vida máxima extra e +3 mãos
-      | 'void_pact' // +100 de escudo a cada rodada e +3 descartes
-      | 'chaos_pact'; // Cria a Fada do Caos Final em edição hidden
+      | 'void_pact'; // +100 de escudo a cada rodada e +3 descartes
     statBonus?: {
       damage?: number;
       maxHp?: number;
@@ -358,6 +362,7 @@ export interface AdventureRunState {
   extraHandsBonus?: number; // Mãos adicionais por combate concedidas por contratos ou fadas
   allowDuplicateFairies?: boolean; // Permite sortear e comprar fadas duplicadas na aventura
   allPurchasedFairiesHidden?: boolean; // Fadas compradas viram Hidden automaticamente
+  innateGrimoireContractId?: string; // Contrato inato concedido pelo Grimório Lendário/Único equipado
   specialCards?: Card[]; // Cartas especiais (Foil, Holo, Poly) obtidas exclusivamente por Contratos
   handsPlayedByCategory?: Record<string, number>; // Contagem de mãos por categoria na aventura
   handsPlayedInCurrentCombat?: string[]; // Categorias jogadas no combate atual
@@ -446,7 +451,6 @@ export interface Enemy {
   beingForm?: BeingForm;
   beingPower?: BeingPower;
   dimension?: BeingDimension;
-  group?: string;
 }
 
 export interface RelicItem {
@@ -462,8 +466,9 @@ export interface AnimeCutInInfo {
   title: string;
   subtitle: string;
   kanji: string;
-  theme: 'shadow' | 'light' | 'void' | 'wild' | 'neutral' | 'burst';
+  theme: 'elemental' | 'shadow' | 'light' | 'void' | 'wild' | 'neutral' | 'burst';
   durationMs?: number;
+  explosion?: boolean;
 }
 
 export type DungeonDifficulty = 'iniciante' | 'facil' | 'medio' | 'dificil' | 'expert' | 'supremo';
@@ -490,8 +495,6 @@ export interface DungeonFloor {
   monster: DungeonMonster;
   floorRewardGems: number;
   floorRewardXp: number;
-  floorRewardCoins: number; // Moedas para a loja de aventura
-  chestChance: number;
 }
 
 export interface DungeonDefinition {
@@ -503,7 +506,6 @@ export interface DungeonDefinition {
   difficulty: DungeonDifficulty;
   difficultyLabel: string;
   bossRankDifficulty: PowerLevel;
-  recommendedRank: MageRank;
   icon: string;
   description: string;
   totalFloors: number;

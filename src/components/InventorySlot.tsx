@@ -2,7 +2,7 @@ import React from 'react';
 import { GrimoireItem } from '../types';
 import { ArcaneIcon } from './ArcaneIcon';
 import { RARITY_STYLES } from '../utils/equipmentStyle';
-import { SUIT_DEFINITIONS } from '../utils/deck';
+import { getGrimoireSuitBadge } from '../utils/deck';
 import { Check } from 'lucide-react';
 
 export interface GrimoireSlotProps {
@@ -10,6 +10,7 @@ export interface GrimoireSlotProps {
   isEquipped: boolean;
   isSelected?: boolean;
   onSelect: () => void;
+  onDoubleClick?: () => void;
   onHover?: (grimoire: GrimoireItem | null, rect: DOMRect | null) => void;
 }
 
@@ -18,14 +19,11 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   isEquipped,
   isSelected = false,
   onSelect,
+  onDoubleClick,
   onHover
 }) => {
   const rarityStyle = RARITY_STYLES[grimoire.rarity] || RARITY_STYLES.common;
-  const suitData = SUIT_DEFINITIONS[grimoire.elementSuit] || {
-    name: 'Água',
-    symbol: '💧',
-    color: 'text-cyan-400'
-  };
+  const suitData = getGrimoireSuitBadge(grimoire);
 
   return (
     <div
@@ -45,7 +43,8 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
       {/* Main Arcade Slot Tile - Dimensões Responsivas e Bordas Retas (Sem Raio) */}
       <div
         onClick={onSelect}
-        className={`w-28 h-32 sm:w-32 sm:h-36 rounded-none p-2.5 cursor-grab active:cursor-grabbing transition-all duration-150 flex flex-col items-center justify-between border-2 relative overflow-hidden backdrop-blur-md group ${
+        onDoubleClick={onDoubleClick}
+        className={`w-full h-28 sm:h-32 rounded-none p-2 cursor-grab active:cursor-grabbing transition-all duration-150 flex flex-col items-center justify-between border-2 relative overflow-hidden backdrop-blur-md group ${
           isEquipped
             ? 'bg-gradient-to-b from-indigo-950/95 to-slate-950 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.45)] ring-2 ring-amber-400/60'
             : isSelected
@@ -72,10 +71,10 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
         <div className="w-full flex items-center justify-between z-10">
           <div
             className={`flex items-center gap-1 px-1.5 py-0.5 rounded-none bg-slate-950/90 border border-slate-700/80 text-[9px] font-pixel font-black ${suitData.color}`}
-            title={`Naipe: ${suitData.name} (${grimoire.elementSuit})`}
+            title={`Naipe: ${suitData.name} (${suitData.code})`}
           >
             <span>{suitData.symbol}</span>
-            <span>{grimoire.elementSuit}</span>
+            <span>{suitData.code}</span>
           </div>
 
           {/* Equipped Crown / Checkmark Badge */}

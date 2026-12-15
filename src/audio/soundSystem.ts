@@ -802,44 +802,160 @@ class SoundManager {
     });
   }
 
-  // Transformation Fanfare
-  playTransformation() {
+  // Transformation Fanfare & Dragon Ball-style Ki Explosion
+  playTransformation(theme: 'elemental' | 'shadow' | 'light' | 'void' | 'wild' | string = 'elemental') {
     if (!this.enabled) return;
     this.initCtx();
     if (!this.ctx) return;
 
-    const now = this.ctx.currentTime;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
 
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(110, now);
-    osc.frequency.exponentialRampToValueAtTime(880, now + 0.6);
+    // Compressor suave para garantir impacto potente sem distorção
+    const masterComp = ctx.createDynamicsCompressor();
+    masterComp.threshold.setValueAtTime(-12, now);
+    masterComp.knee.setValueAtTime(18, now);
+    masterComp.ratio.setValueAtTime(6, now);
+    masterComp.connect(ctx.destination);
 
-    gain.gain.setValueAtTime(0.05 * this.volume, now);
-    gain.gain.linearRampToValueAtTime(0.35 * this.volume, now + 0.5);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+    // ------------------------------------------------------------------
+    // FASE 1 (0.00s - 0.56s): Carga de Ki crescente + micro-silêncio de vácuo (0.56s - 0.60s)
+    // ------------------------------------------------------------------
+    const chargeSub = ctx.createOscillator();
+    const chargeSubGain = ctx.createGain();
+    chargeSub.type = 'sine';
+    chargeSub.frequency.setValueAtTime(48, now);
+    chargeSub.frequency.exponentialRampToValueAtTime(165, now + 0.56);
+    chargeSubGain.gain.setValueAtTime(0.08 * this.volume, now);
+    chargeSubGain.gain.linearRampToValueAtTime(0.46 * this.volume, now + 0.54);
+    chargeSubGain.gain.exponentialRampToValueAtTime(0.001, now + 0.59);
+    chargeSub.connect(chargeSubGain);
+    chargeSubGain.connect(masterComp);
+    chargeSub.start(now);
+    chargeSub.stop(now + 0.595);
 
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    const riser = ctx.createOscillator();
+    const riserFilter = ctx.createBiquadFilter();
+    const riserGain = ctx.createGain();
+    riser.type = 'sawtooth';
+    riser.frequency.setValueAtTime(95, now);
+    riser.frequency.exponentialRampToValueAtTime(860, now + 0.56);
+    riserFilter.type = 'lowpass';
+    riserFilter.frequency.setValueAtTime(400, now);
+    riserFilter.frequency.exponentialRampToValueAtTime(4200, now + 0.56);
+    riserGain.gain.setValueAtTime(0.04 * this.volume, now);
+    riserGain.gain.linearRampToValueAtTime(0.34 * this.volume, now + 0.53);
+    riserGain.gain.exponentialRampToValueAtTime(0.001, now + 0.59);
+    riser.connect(riserFilter);
+    riserFilter.connect(riserGain);
+    riserGain.connect(masterComp);
+    riser.start(now);
+    riser.stop(now + 0.595);
 
-    osc.start(now);
-    osc.stop(now + 0.7);
+    // ------------------------------------------------------------------
+    // FASE 2 (0.60s - 2.75s): DETONAÇÃO DE KI E LUZ CENTRAL (>= 2.1s)
+    // ------------------------------------------------------------------
+    const boomTime = now + 0.6;
 
-    [440, 554.37, 659.25, 1108.73].forEach((f) => {
-      const cOsc = this.ctx!.createOscillator();
-      const cGain = this.ctx!.createGain();
-      cOsc.type = 'triangle';
-      cOsc.frequency.setValueAtTime(f, now + 0.55);
+    const boomSub = ctx.createOscillator();
+    const boomSubGain = ctx.createGain();
+    boomSub.type = 'sine';
+    boomSub.frequency.setValueAtTime(190, boomTime);
+    boomSub.frequency.exponentialRampToValueAtTime(28, boomTime + 0.9);
+    boomSubGain.gain.setValueAtTime(0.75 * this.volume, boomTime);
+    boomSubGain.gain.exponentialRampToValueAtTime(0.001, boomTime + 1.1);
+    boomSub.connect(boomSubGain);
+    boomSubGain.connect(masterComp);
+    boomSub.start(boomTime);
+    boomSub.stop(boomTime + 1.1);
 
-      cGain.gain.setValueAtTime(0.2 * this.volume, now + 0.55);
-      cGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+    // Rugido de plasma / explosão em ruído filtrado sustentado durante a luz central
+    const blastDuration = 2.05;
+    const blastBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * blastDuration), ctx.sampleRate);
+    const blastData = blastBuffer.getChannelData(0);
+    for (let i = 0; i < blastData.length; i++) {
+      const env = Math.exp(-i / (blastData.length * 0.42));
+      blastData[i] = (Math.random() * 2 - 1) * env;
+    }
+    const blastNoise = ctx.createBufferSource();
+    blastNoise.buffer = blastBuffer;
+    const blastFilter = ctx.createBiquadFilter();
+    blastFilter.type = 'lowpass';
+    blastFilter.Q.setValueAtTime(2.5, boomTime);
+    blastFilter.frequency.setValueAtTime(4200, boomTime);
+    blastFilter.frequency.exponentialRampToValueAtTime(160, boomTime + blastDuration);
+    const blastGain = ctx.createGain();
+    blastGain.gain.setValueAtTime(0.55 * this.volume, boomTime);
+    blastGain.gain.exponentialRampToValueAtTime(0.001, boomTime + blastDuration);
+    blastNoise.connect(blastFilter);
+    blastFilter.connect(blastGain);
+    blastGain.connect(masterComp);
+    blastNoise.start(boomTime);
+    blastNoise.stop(boomTime + blastDuration);
 
-      cOsc.connect(cGain);
-      cGain.connect(this.ctx!.destination);
+    // Estalos elétricos estilo aura Super Saiyajin durante toda a luz central (0.62s - 2.65s)
+    for (let k = 0; k < 10; k++) {
+      const sparkT = boomTime + 0.04 + k * 0.19 + Math.random() * 0.05;
+      const sparkLen = Math.floor(ctx.sampleRate * 0.1);
+      const sparkBuf = ctx.createBuffer(1, sparkLen, ctx.sampleRate);
+      const sData = sparkBuf.getChannelData(0);
+      for (let i = 0; i < sparkLen; i++) {
+        sData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sparkLen * 0.25));
+      }
+      const sparkSrc = ctx.createBufferSource();
+      sparkSrc.buffer = sparkBuf;
+      const sparkFilter = ctx.createBiquadFilter();
+      sparkFilter.type = 'bandpass';
+      sparkFilter.Q.setValueAtTime(5, sparkT);
+      sparkFilter.frequency.setValueAtTime(2400 + Math.random() * 2400, sparkT);
+      const sparkGain = ctx.createGain();
+      sparkGain.gain.setValueAtTime(0.24 * this.volume, sparkT);
+      sparkGain.gain.exponentialRampToValueAtTime(0.001, sparkT + 0.1);
+      sparkSrc.connect(sparkFilter);
+      sparkFilter.connect(sparkGain);
+      sparkGain.connect(masterComp);
+      sparkSrc.start(sparkT);
+      sparkSrc.stop(sparkT + 0.1);
+    }
 
-      cOsc.start(now + 0.55);
-      cOsc.stop(now + 1.4);
+    // ------------------------------------------------------------------
+    // FASE 3 (0.65s - 3.60s): Acorde épico de Ascensão por Tema
+    // ------------------------------------------------------------------
+    const chordByTheme: Record<string, number[]> = {
+      shadow: [220, 261.63, 329.63, 440, 659.25],     // Am9 dramático
+      void: [233.08, 293.66, 349.23, 466.16, 698.46], // Bbmaj7 cósmico
+      wild: [246.94, 311.13, 369.99, 493.88, 739.99], // B major intenso
+      light: [293.66, 369.99, 440, 587.33, 880],      // D major radiante
+      elemental: [261.63, 329.63, 392, 523.25, 783.99] // C major / G heroico
+    };
+    const chord = chordByTheme[theme] || chordByTheme.elemental;
+
+    chord.forEach((freq, idx) => {
+      const startT = boomTime + 0.05 + idx * 0.06;
+      [-4, 4].forEach((detuneCents) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq, startT);
+        osc.detune.setValueAtTime(detuneCents, startT);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2600, startT);
+        filter.frequency.exponentialRampToValueAtTime(900, startT + 2.4);
+
+        gain.gain.setValueAtTime(0.001, startT);
+        gain.gain.linearRampToValueAtTime(0.11 * this.volume, startT + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, startT + 2.65);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterComp);
+
+        osc.start(startT);
+        osc.stop(startT + 1.55);
+      });
     });
   }
 

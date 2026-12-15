@@ -369,89 +369,17 @@ export const GRIMOIRES: GrimoireItem[] = [
     jokersAdded: 8,
     costGems: 600
   },
-
-  // =========================================================================
-  // 5. TEMA CAÓTICO (Baralho da Entropia: Caos C, Terra E, Fogo F, Ar A)
-  // =========================================================================
-  {
-    id: 'gr-com-caotico',
-    name: 'Grimório Caótico da Fagulha Instável',
-    rarity: 'common',
-    requiredRank: 'APRENDIZ',
-    icon: '💥',
-    material: 'Escamas de Basilisco Carmesim e Ferro Fundido',
-    description: 'Baralho Caótico. Substitui Água por Caos (C). Permite feitiços até Full House. 4 Mãos e 3 Descartes.',
-    lore: 'Desperta a chama da imprevisibilidade no mago iniciante, permitindo jogadas arriscadas de alto impacto.',
-    elementSuit: 'C',
-    deckTheme: 'caotico',
-    maxHandAllowed: 'Full House',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 0,
-    costGems: 45
-  },
-  {
-    id: 'gr-rar-caotico',
-    name: 'Tomo Caótico da Mutação Cromática',
-    rarity: 'rare',
-    requiredRank: 'COMPLETO',
-    icon: '🔮',
-    material: 'Pele de Camaleão Astral e Sangue de Quimera',
-    description: 'Baralho Caótico. Permite feitiços de entropia até Quadra. 5 Mãos e 4 Descartes.',
-    lore: 'Altera subitamente as vibrações das cartas em jogo, possibilitando quadras devastadoras de pura desordem.',
-    elementSuit: 'C',
-    deckTheme: 'caotico',
-    maxHandAllowed: 'Quadra',
-    maxSpells: 5,
-    discards: 4,
-    jokersAdded: 0,
-    costGems: 100
-  },
-  {
-    id: 'gr-epi-caotico',
-    name: 'Códice Caótico da Fissura Dimensional',
-    rarity: 'epic',
-    requiredRank: 'ESPECIALISTA',
-    icon: '👁️',
-    material: 'Carapaça de Demônio da Fenda e Tinta Carmesim',
-    description: 'Baralho Caótico. Permite feitiços até Straight Flush. Adiciona 4 Cartas Coringa (Jokers) entrópicas.',
-    lore: 'Racha a lógica do baralho, inserindo cartas coringa anômalas capazes de forçar sequências improváveis.',
-    elementSuit: 'C',
-    deckTheme: 'caotico',
-    maxHandAllowed: 'Straight Flush',
-    maxSpells: 5,
-    discards: 4,
-    jokersAdded: 4,
-    costGems: 200
-  },
-  {
-    id: 'gr-leg-caos',
-    name: 'Manuscrito da Entropia Caótica',
-    rarity: 'legendary',
-    requiredRank: 'MESTRE',
-    icon: '🌋',
-    material: 'Escamas de Dragão Corrompido e Tinta Carmesim',
-    description: 'Baralho Caótico Lendário. Permite feitiços até Royal Flush. 6 Mãos, 5 Descartes e 6 Coringas.',
-    lore: 'Contém os enigmas proibidos que alteram a probabilidade e o destino dos golpes mágicos em combates extremos.',
-    elementSuit: 'C',
-    deckTheme: 'caotico',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 6,
-    discards: 5,
-    jokersAdded: 6,
-    costGems: 340
-  },
   {
     id: 'gr-uni-quartz',
     name: 'Tomo Transcendental de John Quartz',
     rarity: 'unique',
     requiredRank: 'SUPERIOR',
     icon: '🃏',
-    material: 'Essência Cromática Quadridimensional de John Quartz',
+    material: 'Essência Cromática Tetradimensional de John Quartz',
     description: 'O Grimório Supremo dos Jokers. Permite todas as mãos até Royal Flush. 7 Mãos, 6 Descartes e 8 Coringas.',
-    lore: 'O lendário grimório forjado pelo próprio criador das cartas Joker. Permite transmutar qualquer baralho em perfeição absoluta.',
-    elementSuit: 'C',
-    deckTheme: 'caotico',
+    lore: 'O lendário grimório forjado por John Quartz após despertar o Elemental Joker primordial e os três avatares dimensionais (Shadow, Light e Void). Permite transmutar qualquer baralho em perfeição absoluta.',
+    elementSuit: 'W',
+    deckTheme: 'elfico',
     maxHandAllowed: 'Royal Flush',
     maxSpells: 7,
     discards: 6,
@@ -464,12 +392,12 @@ export const GRIMOIRES: GrimoireItem[] = [
 // CATÁLOGO DE FADAS BASE (Regras Puras: Dano Somado, Burst Multiplicado)
 // =========================================================================
 // Efeitos especiais extras (Burst 2x, Damage +100, Hidden +1 Slot) são
-// sorteados ALEATORIAMENTE ao gerar cada fada na loja (estilo edições do Balatro).
+// sorteados ALEATORIAMENTE ao gerar cada fada na loja (estilo edições do Arcano).
 
 export const FAIRIES: FairyItem[] = FAIRIES_CATALOG;
 
 /**
- * Instancia uma fada com Efeito Especial aleatório estilo Balatro (Edições):
+ * Instancia uma fada com Efeito Especial aleatório estilo Arcano (Edições):
  * - 94% 'none' (Padrão: Apenas as regras canônicas da Fada)
  * - 6% 'hidden' (+1 Fada permitida / Slot extra permanente na run - estilo Negative)
  */
@@ -859,18 +787,6 @@ export const CONTRACTS: ContractItem[] = [
     costCoins: 25,
     action: {
       type: 'void_pact'
-    }
-  },
-  {
-    id: 'contract-caotico',
-    name: 'Contrato do Caótico',
-    type: 'epic',
-    icon: '🌀',
-    description: 'Cria a Fada do Caos Final em edição Hidden.',
-    lore: 'Invoca a entidade suprema da entropia sem ocupar espaço na equipe.',
-    costCoins: 25,
-    action: {
-      type: 'chaos_pact'
     }
   }
 ];

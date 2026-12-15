@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FormType } from '../types';
+import { Enemy, FormType } from '../types';
+
+type WorldDimension = NonNullable<Enemy['dimension']>;
 
 interface BackgroundShaderProps {
   form: FormType;
+  dimension?: WorldDimension;
 }
 
 interface ShaderTheme {
@@ -12,37 +15,53 @@ interface ShaderTheme {
   cssGradient: string;
 }
 
+const DIMENSION_PALETTES: Record<WorldDimension, ShaderTheme> = {
+  humana: {
+    base: [11 / 255, 34 / 255, 28 / 255],
+    c1: [22 / 255, 143 / 255, 114 / 255],
+    speed: 0.28,
+    cssGradient: 'radial-gradient(circle at center, #168f72 0%, #0b221c 75%)'
+  },
+  vazio: {
+    base: [11 / 255, 22 / 255, 30 / 255],
+    c1: [34 / 255, 102 / 255, 130 / 255],
+    speed: 0.32,
+    cssGradient: 'radial-gradient(circle at center, #226682 0%, #0b161e 75%)'
+  },
+  espiritual: {
+    base: [24 / 255, 18 / 255, 11 / 255],
+    c1: [168 / 255, 122 / 255, 44 / 255],
+    speed: 0.25,
+    cssGradient: 'radial-gradient(circle at center, #a87a2c 0%, #18120b 75%)'
+  }
+};
+
 const THEME_PALETTES: Record<FormType, ShaderTheme> = {
+  'ELEMENTAL JOKER': {
+    base: [10 / 255, 36 / 255, 32 / 255],
+    c1: [20 / 255, 184 / 255, 166 / 255],
+    speed: 0.45,
+    cssGradient: 'radial-gradient(circle at center, #0f766e 0%, #0a2420 75%)'
+  },
   'SHADOW JOKER': {
-    base: [15 / 255, 8 / 255, 30 / 255],
-    c1: [147 / 255, 51 / 255, 234 / 255],
-    speed: 0.42,
-    cssGradient: 'radial-gradient(circle at center, #581c87 0%, #0f081e 75%)'
+    base: [22 / 255, 10 / 255, 16 / 255],
+    c1: [168 / 255, 36 / 255, 76 / 255],
+    speed: 0.4,
+    cssGradient: 'radial-gradient(circle at center, #7f1d3a 0%, #160a10 75%)'
   },
   'LIGHT JOKER': {
-    base: [35 / 255, 25 / 255, 5 / 255],
-    c1: [245 / 255, 158 / 255, 11 / 255],
-    speed: 0.36,
-    cssGradient: 'radial-gradient(circle at center, #92400e 0%, #231905 75%)'
+    base: [30 / 255, 22 / 255, 8 / 255],
+    c1: [235 / 255, 168 / 255, 42 / 255],
+    speed: 0.35,
+    cssGradient: 'radial-gradient(circle at center, #926012 0%, #1e1608 75%)'
   },
   'VOID JOKER': {
-    base: [5 / 255, 10 / 255, 35 / 255],
-    c1: [99 / 255, 102 / 255, 241 / 255],
-    speed: 0.48,
-    cssGradient: 'radial-gradient(circle at center, #312e81 0%, #050a23 75%)'
+    base: [10 / 255, 20 / 255, 36 / 255],
+    c1: [56 / 255, 130 / 255, 186 / 255],
+    speed: 0.42,
+    cssGradient: 'radial-gradient(circle at center, #1e4d73 0%, #0a1424 75%)'
   },
-  'CHAOTIC JOKER': {
-    base: [35 / 255, 5 / 255, 15 / 255],
-    c1: [244 / 255, 63 / 255, 94 / 255],
-    speed: 0.72,
-    cssGradient: 'radial-gradient(circle at center, #881337 0%, #23050f 75%)'
-  },
-  BASIC: {
-    base: [12 / 255, 38 / 255, 28 / 255],
-    c1: [16 / 255, 185 / 255, 129 / 255],
-    speed: 0.3,
-    cssGradient: 'radial-gradient(circle at center, #065f46 0%, #0c261c 75%)'
-  }
+  BASIC: DIMENSION_PALETTES.humana
 };
 
 const VERTEX_SHADER_SRC = `
@@ -77,6 +96,10 @@ const FRAGMENT_SHADER_SRC = `
       u_base.b + (u_c1.b - u_base.b) * factor
     );
 
+    // Vinheta tática nas bordas: centro luminoso, perímetro escuro para leitura do HUD
+    float vignette = smoothstep(1.38, 0.22, dist);
+    col *= mix(0.36, 1.0, vignette);
+
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -93,11 +116,15 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
-export const BackgroundShader: React.FC<BackgroundShaderProps> = ({ form }) => {
+export const BackgroundShader: React.FC<BackgroundShaderProps> = ({ form, dimension = 'humana' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
-  const themeRef = useRef<ShaderTheme>(THEME_PALETTES[form] || THEME_PALETTES.BASIC);
-  themeRef.current = THEME_PALETTES[form] || THEME_PALETTES.BASIC;
+  const resolvedTheme =
+    form !== 'BASIC'
+      ? THEME_PALETTES[form] || DIMENSION_PALETTES[dimension]
+      : DIMENSION_PALETTES[dimension] || THEME_PALETTES.BASIC;
+  const themeRef = useRef<ShaderTheme>(resolvedTheme);
+  themeRef.current = resolvedTheme;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -183,11 +210,10 @@ export const BackgroundShader: React.FC<BackgroundShaderProps> = ({ form }) => {
   }, []);
 
   if (webglFailed) {
-    const theme = THEME_PALETTES[form] || THEME_PALETTES.BASIC;
     return (
       <div
-        className="fixed inset-0 w-full h-full pointer-events-none -z-10 opacity-85 transition-colors duration-700"
-        style={{ background: theme.cssGradient }}
+        className="fixed inset-0 w-full h-full pointer-events-none -z-10 opacity-90 transition-colors duration-700"
+        style={{ background: resolvedTheme.cssGradient }}
       />
     );
   }
@@ -195,6 +221,7 @@ export const BackgroundShader: React.FC<BackgroundShaderProps> = ({ form }) => {
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 w-full h-full pointer-events-none -z-10 object-cover opacity-85"
     />
   );

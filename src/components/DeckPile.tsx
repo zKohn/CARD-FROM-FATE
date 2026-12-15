@@ -23,7 +23,17 @@ export const DeckPile: React.FC<DeckPileProps> = ({
   return (
     <div
       ref={deckRef}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick && !disabled ? 0 : undefined}
+      aria-disabled={onClick ? disabled : undefined}
+      aria-label={`Inspecionar baralho: ${deckCount} de ${totalDeckSize} cartas restantes`}
       onClick={!disabled ? onClick : undefined}
+      onKeyDown={(e) => {
+        if (!disabled && onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={`relative shrink-0 select-none cursor-pointer transition-all duration-300 transform group ${
         disabled ? 'opacity-60 cursor-not-allowed' : 'hover:-translate-y-2 hover:scale-105 active:scale-95'
       }`}
@@ -33,7 +43,7 @@ export const DeckPile: React.FC<DeckPileProps> = ({
         height: compact ? '7rem' : '8rem'
       }}
     >
-      {/* 3D Stack Underlayers: Cartas empilhadas embaixo dando profundidade realista (Balatro style) */}
+      {/* 3D Stack Underlayers: Cartas empilhadas embaixo dando profundidade realista (Arcano style) */}
       <div className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-slate-950 border-2 border-slate-800 rounded-none pointer-events-none shadow-2xl" />
       <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 bg-slate-900 border-2 border-slate-700/80 rounded-none pointer-events-none" />
       <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 bg-slate-800 border-2 border-slate-600/80 rounded-none pointer-events-none" />

@@ -190,8 +190,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
     const soundElement =
       elCode === 'S' || elCode === 'SOMBRA' ? 'shadow' :
       elCode === 'L' || elCode === 'LUZ' ? 'light' :
-      elCode === 'V' || elCode === 'VAZIO' ? 'void' :
-      elCode === 'C' || elCode === 'CAOS' ? 'wild' : 'neutral';
+      elCode === 'V' || elCode === 'VAZIO' ? 'void' : 'neutral';
 
     // FASE 1: CONJURAÇÃO (Conjurador Surgindo com Círculo Rúnico e Estrela de 8 Pontas)
     setPhase('cast');
@@ -411,20 +410,17 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
           runeColor: 'border-indigo-400 text-cyan-300',
           particles: ['🌀', '🌌', '⚡']
         };
-      case 'C':
-      case 'CAOS':
-      case 'CHAOS':
       case 'WILD':
       default:
         return {
-          icon: '⚡',
-          name: 'Caos',
-          beamGradient: 'from-rose-400 via-pink-600 to-amber-300',
-          coreGlow: 'rgba(244, 63, 94, 1)',
-          strokeColor: '#f43f5e',
-          blastColor: 'bg-rose-600 shadow-[0_0_95px_rgba(244,63,94,1)] ring-4 ring-amber-300',
-          textColor: 'text-rose-300',
-          runeColor: 'border-rose-400 text-pink-300',
+          icon: '✨',
+          name: 'Arcano',
+          beamGradient: 'from-amber-400 via-rose-500 to-cyan-400',
+          coreGlow: 'rgba(251, 191, 36, 1)',
+          strokeColor: '#f59e0b',
+          blastColor: 'bg-amber-600 shadow-[0_0_95px_rgba(251,191,36,1)] ring-4 ring-amber-300',
+          textColor: 'text-amber-300',
+          runeColor: 'border-amber-400 text-amber-200',
           particles: ['⚡', '💥', '✨']
         };
     }

@@ -19,6 +19,9 @@ function getKiPalette(
   element: AvatarConfig['elementAura'],
   formOverlay?: FormType
 ): KiPalette | null {
+  if (formOverlay === 'ELEMENTAL JOKER') {
+    return { core: '#ecfdf5', mid: '#2dd4bf', outer: '#047857', hasLightning: true };
+  }
   if (formOverlay === 'SHADOW JOKER') {
     return { core: '#f3e8ff', mid: '#a855f7', outer: '#581c87', hasLightning: true };
   }
@@ -27,9 +30,6 @@ function getKiPalette(
   }
   if (formOverlay === 'VOID JOKER') {
     return { core: '#a5f3fc', mid: '#6366f1', outer: '#1e1b4b', hasLightning: true };
-  }
-  if (formOverlay === 'CHAOTIC JOKER') {
-    return { core: '#ffe4e6', mid: '#f43f5e', outer: '#881337', hasLightning: true };
   }
 
   switch (element) {
@@ -167,6 +167,7 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className={`absolute inset-0 w-full h-full pointer-events-none ${
         layer === 'back' ? 'z-0' : 'z-20'
       }`}

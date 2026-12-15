@@ -516,8 +516,9 @@ export const FairyPortrait: React.FC<FairyPortraitProps> = ({
   return (
     <canvas
       ref={canvasRef}
+      role="img"
       className={`${sizeClass} ${className} block rounded-none`}
-      aria-label={fairyId || 'Fada'}
+      aria-label={`Ilustração da fada ${fairyId || 'arcana'}`}
     />
   );
 };

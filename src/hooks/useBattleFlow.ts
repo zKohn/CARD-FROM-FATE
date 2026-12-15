@@ -84,6 +84,13 @@ interface UseBattleFlowOptions {
       isBattleReward?: boolean;
     }>
   >;
+  isTrainingMode?: boolean;
+  onTrainingDamage?: (damage: number) => void;
+  onTrainingResetTurn?: () => void;
+  onHandPlayed?: () => void;
+  onJokerTransformed?: (form: FormType) => void;
+  onStageVictory?: () => void;
+  onDungeonCompleted?: (dungeonId: string) => void;
 }
 
 /**
@@ -128,13 +135,21 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setDidRankUp,
     setNewRankUnlocked,
     setNewlyUnlockedDungeons,
-    setChestModalState
+    setChestModalState,
+    isTrainingMode = false,
+    onTrainingDamage,
+    onTrainingResetTurn,
+    onHandPlayed,
+    onJokerTransformed,
+    onStageVictory,
+    onDungeonCompleted
   } = opts;
 
   const [turnCount, setTurnCount] = useState(1);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
   const [isCombatBusy, setIsCombatBusy] = useState(false);
   const [battleEndStatus, setBattleEndStatus] = useState<'victory' | 'defeat' | null>(null);
+  const [defeatReason, setDefeatReason] = useState<'hp_zero' | 'no_hands' | 'no_cards' | null>(null);
 
   const [isScoringSequence, setIsScoringSequence] = useState(false);
   const [scoringDisplayDamage, setScoringDisplayDamage] = useState(0);
@@ -194,6 +209,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setFairyPopups({});
     setCardPopups({});
     setBattleEndStatus(null);
+    setDefeatReason(null);
     setAttackFX(null);
     setIsEnemyRecoiling(false);
     setIsPlayerRecoiling(false);
@@ -247,12 +263,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const floor = dungeon?.floors.find((f) => f.floorNumber === currentFloor);
 
       if (isFloorBoss) {
-        earnedGems = floor ? floor.floorRewardGems : 60;
-        earnedXp = floor ? floor.floorRewardXp : 90;
-
         if (isDungeonFinalBoss && dungeon) {
-          earnedGems += dungeon.completionReward.gems;
-          earnedXp += dungeon.completionReward.xp;
           unlockedTitle = dungeon.completionReward.title || null;
           chestTier = dungeon.completionReward.guaranteedChestTier;
           chestName = `Tesouro Conquistado: ${dungeon.name}`;
@@ -265,30 +276,19 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
             ? clearedDungeonIds
             : [...clearedDungeonIds, dungeon.id];
 
-          let nextTotalXp = player.mageXp + earnedXp;
-          let potentialRank = player.mageRank;
-          let potentialThreshold = player.nextRankXp;
-          while (nextTotalXp >= potentialThreshold) {
-            const nextR = getNextRank(potentialRank);
-            if (!nextR) break;
-            potentialRank = nextR;
-            potentialThreshold = MAGE_RANKS[potentialRank].xpNeeded;
-          }
-
           const newlyUnlocked = DUNGEONS.filter(
-            (d) => !previouslyUnlockedIds.has(d.id) && isDungeonUnlocked(d, updatedClearedIds, potentialRank).unlocked
+            (d) => !previouslyUnlockedIds.has(d.id) && isDungeonUnlocked(d, updatedClearedIds, player.mageRank).unlocked
           );
           setNewlyUnlockedDungeons(newlyUnlocked);
           setClearedDungeonIds(updatedClearedIds);
-          loot = rollDungeonCompletionLoot(dungeon.difficulty);
+          onDungeonCompleted?.(dungeon.id);
         } else {
           setNewlyUnlockedDungeons([]);
         }
       } else {
-        earnedGems = Math.round((floor ? floor.floorRewardGems : 40) * 0.25);
-        earnedXp = Math.round((floor ? floor.floorRewardXp : 60) * 0.3);
         setNewlyUnlockedDungeons([]);
       }
+      onStageVictory?.();
     }
 
     setLastGemsGained(earnedGems);
@@ -381,7 +381,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     player.adventureState.handsPlayedInCurrentCombat || []
   );
 
-  const handlePlayHandBalatro = async () => {
+  const handlePlayHand = async () => {
     if (!activeSpell || isCombatBusy || !isPlayerTurn || selectedCards.length === 0 || player.spellsLeft <= 0 || playerSpellsLeftRef.current <= 0) return;
 
     if (!isAllowedByGrimoire) {
@@ -404,13 +404,22 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let activeFormForCast = player.form;
     if (isJokerTransformation && targetTransformationForm) {
       activeFormForCast = targetTransformationForm as FormType;
-      sounds.playTransformation();
+      const cutInTheme =
+        targetTransformationForm === 'ELEMENTAL JOKER'
+          ? 'elemental'
+          : targetTransformationForm === 'SHADOW JOKER'
+            ? 'shadow'
+            : targetTransformationForm === 'LIGHT JOKER'
+              ? 'light'
+              : 'void';
+      sounds.playTransformation(cutInTheme);
       setActiveCutIn({
         title: `ASCENSÃO DO JOKER!`,
         subtitle: `TRANSFORMAÇÃO: ${targetTransformationForm}`,
         kanji: '超越・道化昇華',
-        theme: targetTransformationForm === 'SHADOW JOKER' ? 'shadow' : targetTransformationForm === 'LIGHT JOKER' ? 'light' : targetTransformationForm === 'VOID JOKER' ? 'void' : 'wild',
-        durationMs: 1800
+        theme: cutInTheme,
+        durationMs: 4200,
+        explosion: true
       });
 
       setPlayer((prev) => ({
@@ -420,9 +429,17 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         agility: 100
       }));
 
+      // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
+      setTimeout(() => {
+        triggerScreenShake(true);
+      }, 600);
+
       addFloatingText(`🃏 ASCENSÃO: ${targetTransformationForm}!`, 'text-purple-300 font-black', false);
-      await new Promise((r) => setTimeout(r, 1800));
+      onJokerTransformed?.(activeFormForCast);
+      await new Promise((r) => setTimeout(r, 4200));
     }
+
+    onHandPlayed?.();
 
     const castFormPassives = getFormPassives(activeFormForCast);
 
@@ -511,6 +528,19 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       previewOnHand: false,
       silencedSuit: enemy.modifier?.silencedSuit
     });
+
+    const shieldDamageBonus =
+      castFormPassives.shieldToDamageRatio > 0
+        ? Math.round(playerRef.current.shield * castFormPassives.shieldToDamageRatio)
+        : 0;
+    const formHealScale =
+      castFormPassives.maxHpHealRatioOnCast > 0
+        ? Math.round(playerRef.current.maxHp * castFormPassives.maxHpHealRatioOnCast)
+        : 0;
+    const formShieldScale =
+      castFormPassives.maxHpShieldRatioOnCast > 0
+        ? Math.round(playerRef.current.maxHp * castFormPassives.maxHpShieldRatioOnCast)
+        : 0;
 
     let currentDamage = activeSpell.damage + existingPermDmg + permDmgGain;
     let currentBurst = activeSpell.burst;
@@ -612,9 +642,10 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
             }));
           }
-          await waitCombat(500);
+          await waitCombat(560);
           setActiveScoringFairySlot(null);
-          await waitCombat(140);
+          setFairyPopups({});
+          await waitCombat(120);
         }
       }
 
@@ -659,10 +690,11 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
             }));
           }
-          await waitCombat(540);
+          await waitCombat(580);
         }
         setActiveScoringFairySlot(null);
-        await waitCombat(160);
+        setFairyPopups({});
+        await waitCombat(140);
       } else {
         await waitCombat(120);
       }
@@ -681,16 +713,51 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(`🪙 +${fairyEval.coinsBonus} OURO (FADA)!`, 'text-amber-300 font-bold', false);
     }
 
-    // 5. Vida, Escudo e Conversões (incluindo bônus da Forma Joker)
+    // 5. Ativação da Forma Joker Ascendida no Lançamento (Dano, Burst, Vida, Escudo) + Conversões
+    if (shieldDamageBonus > 0) {
+      currentDamage += shieldDamageBonus;
+      setScoringDisplayDamage(currentDamage);
+      sounds.playDamageAdd(1.45);
+      addFloatingText(`☀️ +${shieldDamageBonus} DANO SAGRADO (${activeFormForCast})!`, 'text-amber-300 font-black', false);
+      await waitCombat(420);
+    }
+
     if (castFormPassives.bonusBurstOnCast > 0) {
       currentBurst += castFormPassives.bonusBurstOnCast;
       setScoringDisplayBurst(currentBurst);
-      addFloatingText(`🃏 +${castFormPassives.bonusBurstOnCast} BURST (${activeFormForCast})!`, 'text-purple-300 font-bold', false);
+      sounds.playBurstAdd(1.35);
+      addFloatingText(`🃏 +${castFormPassives.bonusBurstOnCast} BURST (${activeFormForCast})!`, 'text-purple-300 font-black', false);
+      await waitCombat(420);
     }
 
-    const rawLifeDelta = (activeSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
+    if (castFormPassives.formBurstMultiplier > 1) {
+      currentBurst = Math.round(currentBurst * castFormPassives.formBurstMultiplier * 10) / 10;
+      setScoringDisplayBurst(currentBurst);
+      sounds.playBurstAdd(1.55);
+      addFloatingText(
+        `🃏 x${castFormPassives.formBurstMultiplier} BURST (${activeFormForCast})!`,
+        'text-amber-300 font-black',
+        false
+      );
+      await waitCombat(340);
+    }
+
+    const baseLifeDelta = (activeSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
+    if (fairyEval.healBonus && fairyEval.healBonus > 0) {
+      setScoringDisplayHeal(Math.max(0, baseLifeDelta));
+      await waitCombat(240);
+    }
+    const rawLifeDelta = baseLifeDelta + formHealScale;
     let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
-    const effectiveShield = (activeSpell.shield || 0) + fairyEval.shieldBonus + castFormPassives.shieldOnCast;
+    const jokerHealAdded = Math.max(0, effectiveLifeDelta) - Math.max(0, baseLifeDelta);
+
+    const baseShieldGain = (activeSpell.shield || 0) + fairyEval.shieldBonus;
+    if (fairyEval.shieldBonus > 0) {
+      setScoringDisplayShield(Math.max(0, baseShieldGain));
+      await waitCombat(240);
+    }
+    const jokerShieldAdded = castFormPassives.shieldOnCast + formShieldScale;
+    const effectiveShield = baseShieldGain + jokerShieldAdded;
 
     const hasLifeToDamageFairy = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertLifeGainToDamage
@@ -705,7 +772,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(360);
     }
 
-    await waitCombat(320);
+    await waitCombat(260);
 
     const hasOverhealFairyCast = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.allowOverheal
@@ -714,7 +781,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setScoringDisplayHeal(effectiveLifeDelta);
       sounds.playLifeAdd();
       setActiveHealAnimation(true);
-      addFloatingText(`💚 +${effectiveLifeDelta} VIDA!`, 'text-emerald-400 font-black text-sm sm:text-base', false);
+      addFloatingText(
+        jokerHealAdded > 0 && activeFormForCast !== 'BASIC'
+          ? `💚 +${effectiveLifeDelta} VIDA (+${jokerHealAdded} ${activeFormForCast})!`
+          : `💚 +${effectiveLifeDelta} VIDA!`,
+        'text-emerald-400 font-black text-sm sm:text-base',
+        false
+      );
       setPlayer((prev) => {
         const nextHp = hasOverhealFairyCast ? prev.hp + effectiveLifeDelta : Math.min(prev.maxHp, prev.hp + effectiveLifeDelta);
         const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
@@ -729,7 +802,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           }
         };
       });
-      await waitCombat(700);
+      await waitCombat(650);
       setActiveHealAnimation(false);
     } else if (effectiveLifeDelta < 0) {
       setScoringDisplayHeal(0);
@@ -745,9 +818,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setScoringDisplayShield(effectiveShield);
       sounds.playShieldAdd();
       setActiveShieldAnimation(true);
-      addFloatingText(`🛡️ +${effectiveShield} ESCUDO!`, 'text-cyan-400 font-black text-sm sm:text-base', false);
+      addFloatingText(
+        jokerShieldAdded > 0 && activeFormForCast !== 'BASIC'
+          ? `🛡️ +${effectiveShield} ESCUDO (+${jokerShieldAdded} ${activeFormForCast})!`
+          : `🛡️ +${effectiveShield} ESCUDO!`,
+        'text-cyan-400 font-black text-sm sm:text-base',
+        false
+      );
       setPlayer((prev) => ({ ...prev, shield: prev.shield + effectiveShield }));
-      await waitCombat(700);
+      await waitCombat(650);
       setActiveShieldAnimation(false);
     }
 
@@ -795,7 +874,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     if (castFormPassives.lifestealRatio > 0) {
-      const vampHeal = Math.max(1, Math.round(finalDamage * castFormPassives.lifestealRatio));
+      const maxHealCap = Math.max(25, Math.round(playerRef.current.maxHp * 0.15));
+      const vampHeal = Math.min(maxHealCap, Math.max(1, Math.round(finalDamage * castFormPassives.lifestealRatio)));
       setPlayer((prev) => {
         const nextHp = hasOverhealFairyCast ? prev.hp + vampHeal : Math.min(prev.maxHp, prev.hp + vampHeal);
         const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
@@ -896,8 +976,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const soundElement =
         attackFX.element === 'S' ? 'shadow' :
           attackFX.element === 'L' ? 'light' :
-            attackFX.element === 'V' ? 'void' :
-              attackFX.element === 'C' ? 'wild' : 'neutral';
+            attackFX.element === 'V' ? 'void' : 'neutral';
       const isOverkill = (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100) * 0.75;
       sounds.playAnimeShockwaveImpact(soundElement, isOverkill);
       triggerScreenShake(isOverkill);
@@ -906,6 +985,20 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
       if (attackFX.damage) {
         const totalIncoming = attackFX.damage;
+        if (isTrainingMode) {
+          onTrainingDamage?.(totalIncoming);
+          setEnemy((prev) => ({
+            ...prev,
+            shield: 0,
+            hp: prev.maxHp
+          }));
+          enemyHpRef.current = enemy.maxHp;
+          if (attackFX.comboName) {
+            addFloatingText(`🎯 ${attackFX.comboName.toUpperCase()}: ${totalIncoming} DANO`, 'text-cyan-300 font-black text-sm sm:text-base', true);
+          }
+          return;
+        }
+
         const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
         let blockedByEnemyShield = 0;
 
@@ -966,9 +1059,11 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }));
 
     if (playerHpRef.current <= 0 || (playerSpellsLeftRef.current <= 0 && enemyHpRef.current > 0)) {
+      const reason = playerHpRef.current <= 0 ? 'hp_zero' : 'no_hands';
       clearActiveRun();
       setTimeout(() => {
         setIsCombatBusy(false);
+        setDefeatReason(reason);
         setBattleEndStatus('defeat');
       }, 400);
       return;
@@ -1042,6 +1137,14 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     if (completedFX.type === 'player_to_enemy') {
       discardAndRedraw(selectedCards);
 
+      if (isTrainingMode) {
+        setTurnCount((t) => t + 1);
+        onTrainingResetTurn?.();
+        setIsPlayerTurn(true);
+        setIsCombatBusy(false);
+        return;
+      }
+
       const willMonsterDie = enemyHpRef.current <= 0;
       if (willMonsterDie) {
         setTimeout(() => {
@@ -1092,6 +1195,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setIsCombatBusy,
     battleEndStatus,
     setBattleEndStatus,
+    defeatReason,
+    setDefeatReason,
     isScoringSequence,
     scoringDisplayDamage,
     scoringDisplayBurst,
@@ -1116,7 +1221,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     addFloatingText,
     triggerScreenShake,
     resetCombatUiState,
-    handlePlayHandBalatro,
+    handlePlayHand,
     handleAttackImpact,
     handleAttackComplete
   };

@@ -122,12 +122,12 @@ export function doesHandContainTarget(
 
 export function isFaceCard(card: Card, hasPareidolia: boolean = false): boolean {
   if (hasPareidolia) return true;
-  if (card.isJokerCard || card.suit === 'JOKER') return false;
+  if (card.isJokerCard || card.suit === 'JOKER') return true;
   return card.order >= 11 && card.order <= 13;
 }
 
 export function isFibonacciCard(card: Card): boolean {
-  if (card.isJokerCard || card.suit === 'JOKER') return false;
+  if (card.isJokerCard || card.suit === 'JOKER') return true;
   return card.order === 1 || card.order === 2 || card.order === 3 || card.order === 5 || card.order === 8 || card.order === 14;
 }
 
@@ -485,10 +485,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
 
       if (
         f.triggerCondition.type === 'even_ranks' &&
-        !c.isJokerCard &&
-        c.order >= 2 &&
-        c.order <= 10 &&
-        c.order % 2 === 0
+        (c.isJokerCard || c.suit === 'JOKER' || (c.order >= 2 && c.order <= 10 && c.order % 2 === 0))
       ) {
         didTrigger = true;
         if (f.effect?.burstBonus) fairyCardBurst += f.effect.burstBonus;
@@ -496,14 +493,19 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
 
       if (
         f.triggerCondition.type === 'odd_ranks' &&
-        !c.isJokerCard &&
-        (c.order === 14 || (c.order >= 3 && c.order <= 9 && c.order % 2 !== 0))
+        (c.isJokerCard ||
+          c.suit === 'JOKER' ||
+          c.order === 14 ||
+          (c.order >= 3 && c.order <= 9 && c.order % 2 !== 0))
       ) {
         didTrigger = true;
         if (f.effect?.damageBonus) fairyDamage += f.effect.damageBonus;
       }
 
-      if (f.triggerCondition.type === 'card_rank' && f.triggerCondition.targetRanks?.includes(c.order)) {
+      if (
+        f.triggerCondition.type === 'card_rank' &&
+        (c.isJokerCard || c.suit === 'JOKER' || f.triggerCondition.targetRanks?.includes(c.order))
+      ) {
         didTrigger = true;
         if (f.effect?.damageBonus) fairyDamage += f.effect.damageBonus;
         if (f.effect?.burstBonus) fairyCardBurst += f.effect.burstBonus;
@@ -594,14 +596,16 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         addedDamage += f.accumulatedDamage || 0;
       }
     } else if (key === 'pequenino') {
-      const twosCount = activeScoringCards.filter((c) => c.order === 2).length;
+      const twosCount = activeScoringCards.filter((c) => c.order === 2 || c.isJokerCard || c.suit === 'JOKER').length;
       const dmgVal = (f.accumulatedDamage || 0) + (previewOnHand ? twosCount * 8 : 0);
       if (dmgVal > 0) {
         didTrigger = true;
         addedDamage += dmgVal;
       }
     } else if (key === 'andarilho') {
-      const hasFace = activeScoringCards.some((card) => isFaceCard(card, hasPareidolia));
+      const hasFace = activeScoringCards.some(
+        (card) => !card.isJokerCard && card.suit !== 'JOKER' && isFaceCard(card, hasPareidolia)
+      );
       const burstVal = hasFace ? 0 : (f.accumulatedBurst || 0) + (previewOnHand ? 1 : 0);
       if (burstVal > 0) {
         didTrigger = true;
@@ -764,7 +768,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         xBurst *= 3;
       }
     } else if (key === 'barao') {
-      const kingsCount = heldCards.filter((card) => card.order === 13).length;
+      const kingsCount = heldCards.filter((card) => card.order === 13 || card.isJokerCard || card.suit === 'JOKER').length;
       if (kingsCount > 0) {
         xBurst *= Math.pow(1.5, kingsCount);
       }
@@ -921,7 +925,7 @@ export function applyScalingFairiesOnHandPlayed(
       f.accumulatedDamage = nextDmg;
       logs.push(`🧊 CUBO RÚNICO: +12 DANO PERMANENTE! (Total: +${nextDmg})`);
     } else if (key === 'pequenino') {
-      const twosCount = scoringCards.filter((c) => c.order === 2).length;
+      const twosCount = scoringCards.filter((c) => c.order === 2 || c.isJokerCard || c.suit === 'JOKER').length;
       if (twosCount > 0) {
         const gain = twosCount * 8;
         const nextDmg = (f.accumulatedDamage || 0) + gain;
@@ -929,7 +933,9 @@ export function applyScalingFairiesOnHandPlayed(
         logs.push(`⭐ PEQUENINO DUAS ESTRELAS: +${gain} DANO PERMANENTE! (Total: +${nextDmg})`);
       }
     } else if (key === 'andarilho') {
-      const hasFace = scoringCards.some((c) => isFaceCard(c, hasPareidolia));
+      const hasFace = scoringCards.some(
+        (c) => !c.isJokerCard && c.suit !== 'JOKER' && isFaceCard(c, hasPareidolia)
+      );
       if (hasFace) {
         if ((f.accumulatedBurst || 0) > 0) {
           f.accumulatedBurst = 0;
@@ -995,7 +1001,7 @@ export function applyScalingFairiesOnDiscard(
     const key = getFairyBehaviorKey(f);
 
     if (key === 'fortaleza') {
-      const primaryCount = discardedCards.filter((c) => !c.isJokerCard && c.suit === primarySuit).length;
+      const primaryCount = discardedCards.filter((c) => c.isJokerCard || c.suit === 'JOKER' || c.suit === primarySuit).length;
       if (primaryCount > 0) {
         const gain = primaryCount * 3;
         const nextDmg = (f.accumulatedDamage || 0) + gain;

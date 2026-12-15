@@ -1,20 +1,18 @@
 import { Card, CardSuit, DeckTheme } from '../types';
 
 /**
- * Tabela canônica de Naipes Posicionais (Slots 1 a 4) para cada um dos 5 Baralhos do jogo.
+ * Tabela canônica de Naipes Posicionais (Slots 1 a 4) para cada um dos 4 Baralhos do jogo.
  *
  * 1. Baralho Élfico:    1: Água (W),   2: Terra (E), 3: Fogo (F), 4: Ar (A)
  * 2. Baralho Sombrio:   1: Sombra (S), 2: Terra (E), 3: Fogo (F), 4: Ar (A)
  * 3. Baralho Iluminado: 1: Água (W),   2: Terra (E), 3: Luz (L),  4: Ar (A)
  * 4. Baralho Vazio:     1: Água (W),   2: Vazio (V), 3: Fogo (F), 4: Ar (A)
- * 5. Baralho Caótico:   1: Caos (C),   2: Terra (E), 3: Fogo (F), 4: Ar (A)
  */
 export const DECK_POSITIONAL_SUITS: Record<DeckTheme, [CardSuit, CardSuit, CardSuit, CardSuit]> = {
   elfico: ['W', 'E', 'F', 'A'],
   sombrio: ['S', 'E', 'F', 'A'],
   iluminado: ['W', 'E', 'L', 'A'],
-  vazio: ['W', 'V', 'F', 'A'],
-  caotico: ['C', 'E', 'F', 'A']
+  vazio: ['W', 'V', 'F', 'A']
 };
 
 /**
@@ -94,7 +92,6 @@ export const POSITIONAL_SUIT_NAMES: Record<CardSuit, string> = {
   L: 'Luz',
   S: 'Sombra',
   V: 'Vazio',
-  C: 'Caos',
   JOKER: 'Coringa'
 };
 

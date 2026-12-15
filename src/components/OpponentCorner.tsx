@@ -60,9 +60,9 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
       {/* Main Arcade Opponent Tile - Topo Direito (Aumentado para evitar corte) */}
       <div
         id="opponent-target-corner"
-        className={`${
+        className={`game-bevel ${
           compact ? 'w-[19rem] p-1.5' : 'w-72 sm:w-84 md:w-96 p-3 sm:p-3.5'
-        } rounded-none border-2 border-slate-800 bg-slate-950/95 shadow-2xl relative overflow-hidden transition-transform duration-150 ${
+        } rounded-none relative overflow-hidden transition-transform duration-150 ${
           isRecoiling ? 'scale-95 border-rose-500 bg-rose-950/40 translate-x-1' : ''
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}
       >
@@ -91,7 +91,9 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             {avatarConfig ? (
               <AnimePortrait config={avatarConfig} size={compact ? 'sm' : 'md'} className="transform scale-100" />
             ) : (
-              <span className={compact ? 'text-xl' : 'text-3xl'}>{enemy.avatarIcon || '👹'}</span>
+              <span role="img" aria-label={`Ícone de ${enemy.name}`} className={compact ? 'text-xl' : 'text-3xl'}>
+                {enemy.avatarIcon || '👹'}
+              </span>
             )}
           </div>
 
@@ -119,7 +121,9 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             <div className={`font-pixel text-slate-400 flex items-center justify-between ${compact ? 'text-[10px] mt-0.5' : 'text-[10px] mt-1'}`}>
               <span>RANK {enemy.powerLevel || 'F'}</span>
               {currentFloor && currentStage && (
-                <span className={`${compact ? 'text-[10px]' : 'text-[9px]'} text-amber-300 font-pixel font-bold`}>A{currentFloor} • F{currentStage}/3</span>
+                <span className={`${compact ? 'text-[10px]' : 'text-[9px]'} text-amber-300 font-pixel font-bold`}>
+                  A{currentFloor}{totalFloors ? `/${totalFloors}` : ''} • F{currentStage}/3
+                </span>
               )}
             </div>
           </div>
@@ -132,6 +136,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             maxHp={enemy.maxHp}
             barColor="from-rose-500 via-red-500 to-rose-600"
             heightClass={compact ? 'h-2.5' : 'h-3 sm:h-3.5'}
+            isInfinite={enemy.id === 'm-training-scarecrow'}
           />
           {(enemy.shield || 0) > 0 && (
             <div className="flex items-center justify-between text-[9px] font-pixel bg-cyan-950/80 border border-cyan-500/70 px-2 py-0.5 text-cyan-200">

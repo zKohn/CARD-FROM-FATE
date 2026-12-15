@@ -1,21 +1,38 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { FAIRIES_CATALOG } from '../data/fairies';
 import { CONTRACTS, GRIMOIRES } from '../data/equipment';
 import { STORY_CHARACTERS } from '../data/storyCharacters';
 import { MAGE_RANKS, RANK_ORDER } from '../data/mageRanks';
 import { DIMENSION_LABELS, WORLD_DIMENSIONS, WORLD_RACES } from '../data/worldRaces';
+import {
+  JOKER_FORM_AVATARS,
+  ANCIENT_MAGE_AVATARS,
+  AvatarConfig,
+  DEFAULT_MAGE_AVATAR,
+  getSpeciesBaseAvatar
+} from '../data/avatars';
 import { RARITY_STYLES } from '../utils/equipmentStyle';
-import { getRankStats } from '../utils/combatHelpers';
+import { getRankStats, getAscendedFormVisuals } from '../utils/combatHelpers';
 import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
 import { ArcaneIcon } from './ArcaneIcon';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
-import { FormType } from '../types';
-import { BookOpen, FileText, Sparkles, Users, X, Search, Crown, Award, Globe } from 'lucide-react';
+import { FairyItem, FormType, GrimoireItem } from '../types';
+import { BookOpen, FileText, Sparkles, Users, X, Search, Crown, Award, Globe, Plus, Minus, Trash2, Check } from 'lucide-react';
+
+export interface TrainingLoadoutConfig {
+  activeFairies: FairyItem[];
+  equippedGrimoire?: GrimoireItem;
+  onAddFairy: (fairy: FairyItem) => void;
+  onRemoveFairyById: (fairyId: string) => void;
+  onClearFairies: () => void;
+  onSelectGrimoire: (grimoire: GrimoireItem) => void;
+}
 
 interface GameGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
+  trainingLoadout?: TrainingLoadoutConfig;
 }
 
 type GuideTab = 'fairies' | 'contracts' | 'grimoires' | 'characters' | 'jokers' | 'ranks' | 'beings';
@@ -69,39 +86,47 @@ interface JokerGuideEntry {
 
 const JOKER_FORMS: JokerGuideEntry[] = [
   {
+    id: 'elemental-joker',
+    form: 'ELEMENTAL JOKER',
+    name: 'Elemental Joker',
+    description:
+      'Concede +10 de Burst base, amplia o Dano Final em +25% e restaura +2,5% da Vida Máxima em Cura e em Escudo a cada feitiço conjurado.',
+    lore: 'O primeiro avatar desperto por John Quartz ao harmonizar os quatro fluxos élficos primordiais (Água, Terra, Fogo e Ar) em uma única consciência elemental.',
+    obtainedAt:
+      'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta Elemental (Água W, Terra E, Fogo F ou Ar A).',
+    rarity: 'Ascensão'
+  },
+  {
     id: 'shadow-joker',
     form: 'SHADOW JOKER',
     name: 'Shadow Joker',
-    description: 'Concede +20 de Burst extra por feitiço conjurado e Vampirismo de 10% do dano causado.',
-    lore: 'Fragmento noturno da alma de John Quartz, ligado ao domínio das trevas e drenagem vital.',
-    obtainedAt: 'Em combate: jogue 4 Cartas Joker + 1 Carta do Naipe Sombra (S).',
+    description:
+      'Concede +10 de Burst base por feitiço conjurado e Vampirismo de 8% do dano causado (até 15% da Vida Máxima por golpe).',
+    lore: 'Fragmento noturno da alma de John Quartz, ligado ao domínio das trevas e à drenagem vital.',
+    obtainedAt:
+      'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta do Naipe Sombra (S).',
     rarity: 'Ascensão'
   },
   {
     id: 'light-joker',
     form: 'LIGHT JOKER',
     name: 'Light Joker',
-    description: 'Reflete 40% do dano recebido quando há Escudo ativo e amplia toda cura recebida em +25%.',
-    lore: 'Avatar radiante de John Quartz que canaliza proteção sagrada e retribuição solar.',
-    obtainedAt: 'Em combate: jogue 4 Cartas Joker + 1 Carta do Naipe Luz (L).',
+    description:
+      'Soma 20% do seu Escudo atual como Dano Base extra, reflete 35% do dano absorvido pelo Escudo e amplia toda cura em +25%.',
+    lore: 'Avatar radiante de John Quartz que converte muralhas sagradas em lanças solares de retribuição.',
+    obtainedAt:
+      'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta do Naipe Luz (L).',
     rarity: 'Ascensão'
   },
   {
     id: 'void-joker',
     form: 'VOID JOKER',
     name: 'Void Joker',
-    description: 'Reduz em 25% todo dano recebido e concede +25 de Escudo a cada feitiço conjurado.',
-    lore: 'Manifestação abissal de John Quartz que distorce o espaço ao redor para erguer barreiras e mitigar impactos.',
-    obtainedAt: 'Em combate: jogue 4 Cartas Joker + 1 Carta do Naipe Vazio (V).',
-    rarity: 'Ascensão'
-  },
-  {
-    id: 'chaotic-joker',
-    form: 'CHAOTIC JOKER',
-    name: 'Chaotic Joker',
-    description: 'Amplia todo dano causado em +35% e concede +15 de Burst extra em todo feitiço.',
-    lore: 'Forma caótica pura de John Quartz, ligada diretamente ao baralho do Caos para feitiços explosivos.',
-    obtainedAt: 'Em combate: jogue 4 Cartas Joker + 1 Carta do Naipe Caos (C).',
+    description:
+      'Concede +4 de Burst base, reduz em 20% todo dano recebido e concede Escudo igual a 8% da Vida Máxima (+25) em todo feitiço conjurado.',
+    lore: 'Manifestação abissal de John Quartz que distorce o espaço ao redor para erguer barreiras dimensionais e mitigar impactos.',
+    obtainedAt:
+      'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta do Naipe Vazio (V).',
     rarity: 'Ascensão'
   }
 ];
@@ -113,6 +138,40 @@ interface BeingGuideEntry {
   description: string;
   lore: string;
   obtainedAt: string;
+  avatarConfig?: AvatarConfig;
+  icon?: React.ReactNode;
+  borderClass?: string;
+}
+
+const DIMENSION_VISUALS: Record<string, { icon: React.ReactNode; borderClass: string }> = {
+  'dim-humana': {
+    icon: <Globe className="w-6 h-6 text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.45)]" aria-hidden="true" />,
+    borderClass: 'border-emerald-500/60'
+  },
+  'dim-vazio': {
+    icon: (
+      <svg viewBox="0 0 36 36" className="w-7 h-7 drop-shadow-[0_0_6px_rgba(148,163,184,0.55)]" aria-hidden="true">
+        <circle cx="18" cy="18" r="12" fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeDasharray="5 3" />
+        <circle cx="18" cy="18" r="6.5" fill="none" stroke="#cbd5e1" strokeWidth="2" />
+        <circle cx="18" cy="18" r="2.2" fill="#e2e8f0" />
+      </svg>
+    ),
+    borderClass: 'border-slate-500/70'
+  },
+  'dim-espiritual': {
+    icon: (
+      <svg viewBox="0 0 36 36" className="w-7 h-7 drop-shadow-[0_0_6px_rgba(251,191,36,0.85)]" aria-hidden="true">
+        <ellipse cx="18" cy="18" rx="13" ry="5.5" fill="none" stroke="#fde047" strokeWidth="3.2" />
+        <ellipse cx="18" cy="18" rx="13" ry="5.5" fill="none" stroke="#fef9c3" strokeWidth="1.1" />
+      </svg>
+    ),
+    borderClass: 'border-amber-400/60'
+  }
+};
+
+function getRaceAvatar(id: string, name: string): AvatarConfig {
+  if (id === 'race-humano') return ANCIENT_MAGE_AVATARS['will-sensen'] || DEFAULT_MAGE_AVATAR;
+  return getSpeciesBaseAvatar(id, name);
 }
 
 const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
@@ -122,7 +181,9 @@ const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
     category: w.category,
     description: w.description,
     lore: w.lore,
-    obtainedAt: w.obtainedAt
+    obtainedAt: w.obtainedAt,
+    icon: DIMENSION_VISUALS[w.id]?.icon || '🌐',
+    borderClass: DIMENSION_VISUALS[w.id]?.borderClass || 'border-indigo-500/50'
   })),
   ...WORLD_RACES.map((r) => {
     const dimName = DIMENSION_LABELS[r.dimension];
@@ -132,7 +193,14 @@ const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
       category: dimName,
       description: r.description,
       lore: `Classificação: ${r.typeLabel}`,
-      obtainedAt: `Habita: ${dimName}`
+      obtainedAt: `Habita: ${dimName}`,
+      avatarConfig: getRaceAvatar(r.id, r.name),
+      borderClass:
+        r.dimension === 'vazio'
+          ? 'border-indigo-500/60'
+          : r.dimension === 'espiritual'
+            ? 'border-amber-400/60'
+            : 'border-emerald-500/50'
     };
   }),
   {
@@ -141,7 +209,9 @@ const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
     category: 'Formas',
     description: 'Humanoide (bípede racional), Fera (bestas e animais elementais) e Monstro (entidades aberrantes, plantas mágicas, espectros e construtos).',
     lore: 'Classificação anatômica base de todos os seres do multiverso.',
-    obtainedAt: 'Todas as 3 Dimensões.'
+    obtainedAt: 'Todas as 3 Dimensões.',
+    icon: '🧬',
+    borderClass: 'border-cyan-500/50'
   },
   {
     id: 'power-tipos',
@@ -149,7 +219,9 @@ const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
     category: 'Tipos de Poder',
     description: 'Define como o ser canaliza mana ou combate físico: conjuração arcana, fúria marcial, furtividade, criação de matéria ou transmutação.',
     lore: 'Combinado à forma e à dimensão, define o estilo de combate de cada oponente.',
-    obtainedAt: 'Todas as 3 Dimensões.'
+    obtainedAt: 'Todas as 3 Dimensões.',
+    icon: '⚔️',
+    borderClass: 'border-rose-500/50'
   }
 ];
 
@@ -157,6 +229,15 @@ function matchesQuery(query: string, ...fields: (string | undefined)[]): boolean
   if (!query) return true;
   return fields.some((field) => field?.toLowerCase().includes(query));
 }
+
+const GuideMediaBox: React.FC<{ borderClass?: string; children: React.ReactNode }> = ({
+  borderClass = 'border-indigo-500/50',
+  children
+}) => (
+  <div className={`w-12 h-12 rounded-xl overflow-hidden border ${borderClass} bg-slate-900 flex items-center justify-center shrink-0`}>
+    {children}
+  </div>
+);
 
 interface GuideCardProps {
   media?: React.ReactNode;
@@ -166,7 +247,7 @@ interface GuideCardProps {
   subBadge?: React.ReactNode;
   description: string;
   lore: string;
-  footer: string;
+  footer: React.ReactNode;
 }
 
 const GuideCard: React.FC<GuideCardProps> = ({
@@ -218,10 +299,21 @@ const GuideCard: React.FC<GuideCardProps> = ({
   </div>
 );
 
-export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose }) => {
+export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose, trainingLoadout }) => {
   const isMobileLandscape = useIsMobileLandscape();
   const [activeTab, setActiveTab] = useState<GuideTab>('fairies');
   const [search, setSearch] = useState('');
+
+  const isTraining = Boolean(trainingLoadout);
+  const currentTab: GuideTab = isTraining && activeTab !== 'fairies' && activeTab !== 'grimoires' ? 'fairies' : activeTab;
+
+  const fairyCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    trainingLoadout?.activeFairies.forEach((f) => {
+      counts[f.id] = (counts[f.id] || 0) + 1;
+    });
+    return counts;
+  }, [trainingLoadout?.activeFairies]);
 
   const query = search.trim().toLowerCase();
 
@@ -292,6 +384,18 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
     [query]
   );
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        sounds.playClick();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const getContractOrigin = (id: string) => {
@@ -304,14 +408,12 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
         return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único Divino';
       case 'contract-vazio':
         return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único do Vazio';
-      case 'contract-caotico':
-        return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único Caótico';
       default:
         return null;
     }
   };
 
-  const tabs: { id: GuideTab; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
+  const allTabs: { id: GuideTab; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'fairies', label: `Fadas (${FAIRIES_CATALOG.length})`, Icon: Sparkles },
     { id: 'contracts', label: `Contratos (${CONTRACTS.length})`, Icon: FileText },
     { id: 'grimoires', label: `Grimórios (${GRIMOIRES.length})`, Icon: BookOpen },
@@ -320,9 +422,13 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
     { id: 'ranks', label: `Níveis (${RANK_ORDER.length})`, Icon: Award },
     { id: 'beings', label: '3 Mundos & Seres', Icon: Globe }
   ];
+  const tabs = isTraining ? allTabs.filter((t) => t.id === 'fairies' || t.id === 'grimoires') : allTabs;
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="game-guide-modal-title"
       className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md animate-fade-in select-none ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'
         }`}
     >
@@ -337,17 +443,19 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
         >
           <div className="flex items-center justify-between gap-2">
             <h2
+              id="game-guide-modal-title"
               className={`font-header font-black text-amber-300 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-xl'
                 }`}
             >
-              GUIA DO JOGO
+              {isTraining ? 'EQUIPAR MODO TREINO (FADAS HIDDEN)' : 'GUIA DO JOGO'}
             </h2>
 
             <div className="flex items-center gap-2 shrink-0">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
                   type="text"
+                  aria-label="Buscar no guia do jogo"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar..."
@@ -357,39 +465,56 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
               </div>
 
               <button
+                type="button"
+                aria-label="Fechar guia do jogo"
                 onClick={() => {
                   sounds.playClick();
                   onClose();
                 }}
-                className="w-9 h-9 rounded-none bg-slate-900 hover:bg-rose-950 border-2 border-slate-700 hover:border-rose-500 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                title="Fechar"
+                className="w-9 h-9 rounded-none bg-slate-900 hover:bg-rose-950 border-2 border-slate-700 hover:border-rose-500 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                title="Fechar (Esc)"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 flex-wrap">
-            {tabs.map(({ id, label, Icon }) => {
-              const active = activeTab === id;
-              return (
-                <button
-                  key={id}
-                  onClick={() => {
-                    sounds.playCardSelect();
-                    setActiveTab(id);
-                  }}
-                  className={`flex items-center gap-1 rounded-lg font-pixel border transition-all cursor-pointer ${isMobileLandscape ? 'px-2 py-1 text-[0.72rem]' : 'px-2.5 py-1.5 text-[10px] sm:text-xs'
-                    } ${active
-                      ? 'bg-amber-500 text-slate-950 border-amber-300 font-bold shadow'
-                      : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/60'
-                    }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1 flex-wrap">
+              {tabs.map(({ id, label, Icon }) => {
+                const active = currentTab === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => {
+                      sounds.playCardSelect();
+                      setActiveTab(id);
+                    }}
+                    className={`flex items-center gap-1 rounded-lg font-pixel border transition-all cursor-pointer ${isMobileLandscape ? 'px-2 py-1 text-[0.72rem]' : 'px-2.5 py-1.5 text-[10px] sm:text-xs'
+                      } ${active
+                        ? 'bg-amber-500 text-slate-950 border-amber-300 font-bold shadow'
+                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/60'
+                      }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {trainingLoadout && trainingLoadout.activeFairies.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playClick();
+                  trainingLoadout.onClearFairies();
+                }}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/60 text-rose-200 font-pixel text-[10px] cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" />
+                LIMPAR FADAS ({trainingLoadout.activeFairies.length})
+              </button>
+            )}
           </div>
         </div>
 
@@ -399,21 +524,19 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
             className={`grid gap-2.5 ${isMobileLandscape ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
               }`}
           >
-            {activeTab === 'fairies' &&
+            {currentTab === 'fairies' &&
               filteredFairies.map((fairy) => {
                 const rarityStyle = RARITY_STYLES[fairy.rarity] || RARITY_STYLES.common;
-                const obtainedText =
-                  fairy.id === 'fairy-70-caos-final'
-                    ? `Bazar da Aventura ($${fairy.costCoins}) ou Contrato do Caótico`
-                    : `Bazar da Aventura ($${fairy.costCoins})`;
+                const obtainedText = `Bazar da Aventura ($${fairy.costCoins})`;
+                const count = fairyCounts[fairy.id] || 0;
 
                 return (
                   <GuideCard
                     key={fairy.id}
                     media={
-                      <div className="w-12 h-12 rounded-xl overflow-hidden border border-indigo-500/50 bg-slate-900 shrink-0">
+                      <GuideMediaBox borderClass="border-indigo-500/50">
                         <ArcaneIcon id={fairy.id} type="fairy" rarity={fairy.rarity} size="lg" className="w-full h-full" />
-                      </div>
+                      </GuideMediaBox>
                     }
                     title={fairy.name}
                     titleClass="text-amber-300"
@@ -424,12 +547,46 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
                     }
                     description={fairy.description}
                     lore={fairy.lore}
-                    footer={`Onde obter: ${obtainedText}`}
+                    footer={
+                      trainingLoadout ? (
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="font-pixel text-[10px] text-cyan-300">
+                            {count > 0 ? `ATIVAS (HIDDEN): ${count}x` : 'HIDDEN'}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={count === 0}
+                              onClick={() => {
+                                sounds.playClick();
+                                trainingLoadout.onRemoveFairyById(fairy.id);
+                              }}
+                              className="w-7 h-7 rounded bg-slate-800 hover:bg-rose-900 disabled:opacity-35 border border-slate-600 text-white flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                sounds.playCardSelect();
+                                trainingLoadout.onAddFairy(fairy);
+                              }}
+                              className="px-2.5 h-7 rounded bg-cyan-600 hover:bg-cyan-500 border border-cyan-300 text-slate-950 font-pixel text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              ADD
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        `Onde obter: ${obtainedText}`
+                      )
+                    }
                   />
                 );
               })}
 
-            {activeTab === 'contracts' &&
+            {currentTab === 'contracts' &&
               filteredContracts.map((contract) => {
                 const isEpicOrSpecial = contract.type === 'epic' || contract.type === 'special';
                 const rarityStyle = isEpicOrSpecial ? RARITY_STYLES.epic : RARITY_STYLES.common;
@@ -439,9 +596,9 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
                   <GuideCard
                     key={contract.id}
                     media={
-                      <div className="w-12 h-12 rounded-xl border border-purple-500/50 bg-slate-900 flex items-center justify-center shrink-0">
+                      <GuideMediaBox borderClass="border-purple-500/50">
                         <ArcaneIcon id={contract.id} type="contract" size="lg" />
-                      </div>
+                      </GuideMediaBox>
                     }
                     title={contract.name}
                     titleClass="text-purple-300"
@@ -457,21 +614,22 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
                 );
               })}
 
-            {activeTab === 'grimoires' &&
+            {currentTab === 'grimoires' &&
               filteredGrimoires.map((grimoire) => {
                 const rarityStyle = RARITY_STYLES[grimoire.rarity] || RARITY_STYLES.common;
                 const obtainedText =
                   grimoire.id === 'gr-com-elfico'
                     ? 'Grimório inicial (já desbloqueado ao iniciar)'
                     : `Baús de tesouro e recompensas de Masmorras (Patamar ${grimoire.requiredRank}+)`;
+                const isEquipped = trainingLoadout?.equippedGrimoire?.id === grimoire.id;
 
                 return (
                   <GuideCard
                     key={grimoire.id}
                     media={
-                      <div className="w-12 h-12 rounded-xl border border-indigo-500/50 bg-slate-900 flex items-center justify-center shrink-0">
+                      <GuideMediaBox borderClass="border-indigo-500/50">
                         <ArcaneIcon id={grimoire.id} type="grimoire" size="lg" />
-                      </div>
+                      </GuideMediaBox>
                     }
                     title={grimoire.name}
                     titleClass="text-indigo-300"
@@ -482,19 +640,39 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
                     }
                     description={grimoire.description}
                     lore={grimoire.lore}
-                    footer={`Onde obter: ${obtainedText}`}
+                    footer={
+                      trainingLoadout ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sounds.playEquip();
+                            trainingLoadout.onSelectGrimoire(grimoire);
+                          }}
+                          className={`w-full py-1.5 rounded font-pixel text-[10px] font-bold flex items-center justify-center gap-1 border cursor-pointer ${
+                            isEquipped
+                              ? 'bg-emerald-600 border-emerald-300 text-white'
+                              : 'bg-indigo-600 hover:bg-indigo-500 border-indigo-300 text-white'
+                          }`}
+                        >
+                          {isEquipped && <Check className="w-3.5 h-3.5" />}
+                          {isEquipped ? 'EQUIPADO' : 'EQUIPAR GRIMÓRIO'}
+                        </button>
+                      ) : (
+                        `Onde obter: ${obtainedText}`
+                      )
+                    }
                   />
                 );
               })}
 
-            {activeTab === 'characters' &&
+            {currentTab === 'characters' &&
               filteredCharacters.map((char) => (
                 <GuideCard
                   key={char.id}
                   media={
-                    <div className="w-12 h-12 rounded-xl overflow-hidden border border-amber-500/50 bg-slate-900 flex items-center justify-center shrink-0">
+                    <GuideMediaBox borderClass="border-amber-500/50">
                       <AnimePortrait config={char.avatarConfig} size="md" showEnergyAura={false} className="w-full h-full" />
-                    </div>
+                    </GuideMediaBox>
                   }
                   title={char.name}
                   titleClass="text-amber-200"
@@ -512,26 +690,44 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
               ))}
 
             {activeTab === 'jokers' &&
-              filteredJokers.map((joker) => (
-                <GuideCard
-                  key={joker.id}
-                  media={
-                    <div className="w-12 h-12 rounded-xl overflow-hidden border border-purple-500/60 bg-slate-900 flex items-center justify-center shrink-0">
-                      <AnimePortrait formOverlay={joker.form} size="md" showEnergyAura={false} className="w-full h-full" />
-                    </div>
-                  }
-                  title={joker.name}
-                  titleClass="text-purple-300"
-                  badge={
-                    <span className="font-pixel text-[10px] px-1.5 py-0.5 border uppercase bg-purple-950 border-purple-400 text-purple-200">
-                      {joker.rarity}
-                    </span>
-                  }
-                  description={joker.description}
-                  lore={joker.lore}
-                  footer={`Como obter: ${joker.obtainedAt}`}
-                />
-              ))}
+              filteredJokers.map((joker) => {
+                const visuals = getAscendedFormVisuals(joker.form);
+                const jokerAvatar = JOKER_FORM_AVATARS[joker.form];
+                return (
+                  <GuideCard
+                    key={joker.id}
+                    media={
+                      <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 flex items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          className={`absolute -inset-1.5 rounded-2xl bg-gradient-to-tr ${visuals.auraGradient} opacity-85 blur-[4px] animate-pulse pointer-events-none`}
+                        />
+                        <div
+                          className={`relative z-10 w-full h-full rounded-xl bg-slate-950/55 border-2 ${visuals.avatarFrameClass} flex items-center justify-center overflow-visible`}
+                        >
+                          <AnimePortrait
+                            config={jokerAvatar}
+                            formOverlay={joker.form}
+                            size="md"
+                            showEnergyAura={true}
+                            className="w-full h-full"
+                          />
+                        </div>
+                      </div>
+                    }
+                    title={joker.name}
+                    titleClass={visuals.cornerTextClass}
+                    badge={
+                      <span className={`font-pixel text-[10px] px-1.5 py-0.5 border uppercase ${visuals.badgeClass}`}>
+                        {joker.rarity}
+                      </span>
+                    }
+                    description={joker.description}
+                    lore={joker.lore}
+                    footer={`Como obter: ${joker.obtainedAt}`}
+                  />
+                );
+              })}
 
             {activeTab === 'ranks' &&
               orderedRanks.map((info) => {
@@ -559,6 +755,15 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose 
               filteredBeings.map((being) => (
                 <GuideCard
                   key={being.id}
+                  media={
+                    <GuideMediaBox borderClass={being.borderClass}>
+                      {being.avatarConfig ? (
+                        <AnimePortrait config={being.avatarConfig} size="md" showEnergyAura={false} className="w-full h-full" />
+                      ) : (
+                        <span className="text-2xl leading-none">{being.icon || '🌐'}</span>
+                      )}
+                    </GuideMediaBox>
+                  }
                   title={being.name}
                   titleClass="text-amber-300"
                   badge={

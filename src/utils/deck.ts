@@ -3,6 +3,7 @@ import {
   CardRank,
   Card,
   DeckTheme,
+  FormType,
   PokerHandCategory,
   GrimoireItem,
   FairyItem
@@ -90,21 +91,13 @@ export const SUIT_DEFINITIONS: Record<
     bgGradient: 'from-indigo-950 to-neutral-950',
     description: 'Confusão temporal e ganho de dano permanente'
   },
-  C: {
-    name: 'Caos',
-    code: 'C',
-    symbol: '👁️',
-    color: 'text-rose-500',
-    bgGradient: 'from-rose-950 to-violet-950',
-    description: 'Burst colossal à custa do próprio sangue'
-  },
   JOKER: {
     name: 'Coringa Arcano',
     code: 'JOKER',
     symbol: '🃏',
     color: 'text-fuchsia-400',
     bgGradient: 'from-fuchsia-950 via-purple-900 to-indigo-950',
-    description: 'Coringa místico de John Quartz: assume o melhor valor e naipe!'
+    description: 'Coringa místico de John Quartz: assume o melhor valor e naipe nos combos!'
   }
 };
 
@@ -157,12 +150,6 @@ export const DECK_THEMES: Record<
     suits: ['W', 'V', 'F', 'A'],
     description: 'Tons gélidos cósmicos e aura prismática: Água (W), Vazio (V), Fogo (F), Ar (A).',
     styleCard: 'border-indigo-500/60 bg-indigo-950/50 shadow-indigo-500/30'
-  },
-  caotico: {
-    name: 'Baralho Caótico',
-    suits: ['C', 'E', 'F', 'A'],
-    description: 'Cores alaranjadas e formas distorcidas: Caos (C), Terra (E), Fogo (F), Ar (A).',
-    styleCard: 'border-rose-500/60 bg-rose-950/50 shadow-rose-500/30'
   }
 };
 
@@ -214,7 +201,8 @@ export function shuffleDeck(cards: Card[]): Card[] {
 export function drawCards(
   deck: Card[],
   discardPile: Card[],
-  count: number
+  count: number,
+  allowReshuffle: boolean = true
 ): { drawn: Card[]; newDeck: Card[]; newDiscardPile: Card[] } {
   let currentDeck = [...deck];
   let currentDiscard = [...discardPile];
@@ -222,7 +210,7 @@ export function drawCards(
 
   for (let i = 0; i < count; i++) {
     if (currentDeck.length === 0) {
-      if (currentDiscard.length === 0) {
+      if (!allowReshuffle || currentDiscard.length === 0) {
         break;
       }
       currentDeck = shuffleDeck(currentDiscard);
@@ -278,7 +266,6 @@ export const SUIT_NAME_MAP: Record<CardSuit, string> = {
   L: 'Luz',
   S: 'Sombra',
   V: 'Vazio',
-  C: 'Caos',
   JOKER: 'Coringa'
 };
 
@@ -321,21 +308,28 @@ export function evaluatePokerHand(
   cardsString: string;
   scoringCards: Card[];
   isJokerTransformation?: boolean;
-  targetTransformationForm?: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER';
+  targetTransformationForm?: Exclude<FormType, 'BASIC'>;
 } | null {
   if (cards.length === 0 || cards.length > 5) return null;
 
-  // 1. Checagem Canônica de Transformação Joker:
+  // 1. Checagem Canônica de Transformação Joker (4 Cartas Joker + 1 Carta Elemental):
   const jokerCards = cards.filter((c) => c.isJokerCard || c.suit === 'JOKER');
   const regularCards = cards.filter((c) => !c.isJokerCard && c.suit !== 'JOKER');
 
   if (cards.length === 5 && jokerCards.length === 4 && regularCards.length === 1) {
     const elementalCard = regularCards[0];
-    let form: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER' | null = null;
+    let form: Exclude<FormType, 'BASIC'> | null = null;
     if (elementalCard.suit === 'S') form = 'SHADOW JOKER';
-    if (elementalCard.suit === 'L') form = 'LIGHT JOKER';
-    if (elementalCard.suit === 'V') form = 'VOID JOKER';
-    if (elementalCard.suit === 'C') form = 'CHAOTIC JOKER';
+    else if (elementalCard.suit === 'L') form = 'LIGHT JOKER';
+    else if (elementalCard.suit === 'V') form = 'VOID JOKER';
+    else if (
+      elementalCard.suit === 'W' ||
+      elementalCard.suit === 'E' ||
+      elementalCard.suit === 'F' ||
+      elementalCard.suit === 'A'
+    ) {
+      form = 'ELEMENTAL JOKER';
+    }
 
     if (form) {
       return {
@@ -446,24 +440,40 @@ export function evaluatePokerHand(
     suitGroups.get(key)!.push(c);
   }
 
+  function pickDominantSuit(groupCards: Card[]): CardSuit {
+    const nonJokers = groupCards.filter((gc) => !gc.isJokerCard && gc.suit !== 'JOKER');
+    if (nonJokers.length === 0) return 'W';
+    const counts = new Map<CardSuit, { count: number; firstIdx: number }>();
+    for (const gc of nonJokers) {
+      const idx = cards.findIndex((c) => c.id === gc.id);
+      const prev = counts.get(gc.suit);
+      if (!prev) {
+        counts.set(gc.suit, { count: 1, firstIdx: idx });
+      } else {
+        prev.count += 1;
+        if (idx < prev.firstIdx) prev.firstIdx = idx;
+      }
+    }
+    let bestSuit: CardSuit = nonJokers[0].suit;
+    let bestScore = { count: -1, firstIdx: Infinity };
+    for (const [suit, info] of counts.entries()) {
+      if (
+        info.count > bestScore.count ||
+        (info.count === bestScore.count && info.firstIdx < bestScore.firstIdx)
+      ) {
+        bestSuit = suit;
+        bestScore = info;
+      }
+    }
+    return bestSuit;
+  }
+
   let bestFlush: { cards: Card[]; dominantSuit: CardSuit } | null = null;
   for (const [_, groupCards] of suitGroups.entries()) {
     const totalWithJokers = groupCards.length + jokerCards.length;
     if (totalWithJokers >= minFlushLen) {
       const flushCards = [...groupCards, ...jokerCards].slice(0, Math.min(5, totalWithJokers));
-      const realSuitCounts: Record<string, number> = {};
-      for (const gc of groupCards) {
-        realSuitCounts[gc.suit] = (realSuitCounts[gc.suit] || 0) + 1;
-      }
-      let domSuit: CardSuit = groupCards[0].suit;
-      let maxCnt = 0;
-      for (const gc of groupCards) {
-        const cnt = realSuitCounts[gc.suit] || 0;
-        if (cnt > maxCnt) {
-          maxCnt = cnt;
-          domSuit = gc.suit;
-        }
-      }
+      const domSuit = pickDominantSuit(groupCards);
       if (!bestFlush || flushCards.length > bestFlush.cards.length) {
         bestFlush = { cards: flushCards, dominantSuit: domSuit };
       }
@@ -484,17 +494,25 @@ export function evaluatePokerHand(
       bestStraightFlush = {
         cards: bestStraight.cards,
         isAceHigh: bestStraight.isAceHigh,
-        dominantSuit: straightRegular.length > 0 ? straightRegular[0].suit : 'W'
+        dominantSuit: pickDominantSuit(straightRegular)
       };
     }
   }
 
-  // 6. Frequências de Patentes para Quadra, Full House, Trinca, Dois Pares, Par
+  // 6. Frequências de Patentes para Quadra/Quina, Full House, Trinca, Dois Pares, Par
+  // Desempata sempre pelo maior valor (order: Ás > Rei > Dama > ... > 2)
   const rankMap = new Map<string, number>();
+  const rankMaxOrder = new Map<string, number>();
   for (const c of regularCards) {
     rankMap.set(c.rank, (rankMap.get(c.rank) || 0) + 1);
+    rankMaxOrder.set(c.rank, Math.max(rankMaxOrder.get(c.rank) || 0, c.order));
   }
-  const sortedRankCounts = Array.from(rankMap.entries()).sort((a, b) => b[1] - a[1]);
+  const sortedRankCounts = Array.from(rankMap.entries()).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    return (rankMaxOrder.get(b[0]) || 0) - (rankMaxOrder.get(a[0]) || 0);
+  });
+  const highestRegularCard =
+    regularCards.length > 0 ? [...regularCards].sort((a, b) => b.order - a.order)[0] : null;
   const jokersCount = jokerCards.length;
   const topCount = (sortedRankCounts[0]?.[1] || 0) + jokersCount;
   const secondCount = sortedRankCounts[1]?.[1] || 0;
@@ -533,15 +551,16 @@ export function evaluatePokerHand(
     }
   } else if (topCount >= 4) {
     const topRank = sortedRankCounts[0]?.[0] || '';
+    const quadraScoreLen = topCount >= 5 ? Math.min(5, cards.length) : 4;
     if (!grimoire || isHandAllowedByGrimoire('Quadra', grimoire)) {
       handCategory = 'Quadra';
-      scoringCards = pickCardsWithJokers(topRank, 4);
+      scoringCards = pickCardsWithJokers(topRank, quadraScoreLen);
     } else if (isHandAllowedByGrimoire('Trinca', grimoire)) {
       handCategory = 'Trinca';
       scoringCards = pickCardsWithJokers(topRank, 3);
     } else {
       handCategory = 'Quadra';
-      scoringCards = pickCardsWithJokers(topRank, 4);
+      scoringCards = pickCardsWithJokers(topRank, quadraScoreLen);
     }
   } else if (
     cards.length === 5 &&
@@ -576,8 +595,8 @@ export function evaluatePokerHand(
     handCategory = 'Par';
     if (sortedRankCounts.length > 0 && sortedRankCounts[0][1] >= 2) {
       scoringCards = cards.filter((c) => c.rank === sortedRankCounts[0][0]).slice(0, 2);
-    } else if (jokerCards.length > 0 && regularCards.length > 0) {
-      scoringCards = [regularCards[0], jokerCards[0]];
+    } else if (jokerCards.length > 0 && highestRegularCard) {
+      scoringCards = [highestRegularCard, jokerCards[0]];
     } else {
       scoringCards = cards.slice(0, 2);
     }
@@ -662,7 +681,7 @@ export function findSpellForCards(
   isAllowed: boolean;
   notAllowedReason?: string;
   isJokerTransformation?: boolean;
-  targetTransformationForm?: 'SHADOW JOKER' | 'LIGHT JOKER' | 'VOID JOKER' | 'CHAOTIC JOKER';
+  targetTransformationForm?: Exclude<FormType, 'BASIC'>;
 } {
   if (cards.length === 0 || cards.length > 5) {
     return {
@@ -703,10 +722,10 @@ export function findSpellForCards(
         cards: evaluated.cardsString,
         isTransform: true,
         damage: 100,
-        lifeImprove: 100,
-        damageImprove: 10,
+        lifeImprove: 80,
+        damageImprove: 8,
         shield: 50,
-        burst: 5
+        burst: 4
       },
       dominantSuit: evaluated.dominantSuit,
       handCategory: evaluated.handCategory,
@@ -737,5 +756,32 @@ export function findSpellForCards(
     isAllowed,
     notAllowedReason,
     isJokerTransformation: false
+  };
+}
+
+export function getGrimoireSuitBadge(grimoire: GrimoireItem): {
+  code: string;
+  symbol: string;
+  name: string;
+  color: string;
+} {
+  if (grimoire.deckTheme === 'elfico') {
+    return {
+      code: 'E',
+      symbol: '🌿',
+      name: 'Élfico',
+      color: 'text-emerald-400'
+    };
+  }
+  const suitData = SUIT_DEFINITIONS[grimoire.elementSuit] || {
+    name: 'Água',
+    symbol: '💧',
+    color: 'text-cyan-400'
+  };
+  return {
+    code: grimoire.elementSuit,
+    symbol: suitData.symbol,
+    name: suitData.name,
+    color: suitData.color
   };
 }

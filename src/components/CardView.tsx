@@ -53,7 +53,7 @@ export const CardView: React.FC<CardViewProps> = ({
     { colorClass: string; glowClass: string }
   > = {
     W: {
-      colorClass: 'text-sky-600',
+      colorClass: 'text-sky-700',
       glowClass: 'border-sky-500 ring-4 ring-sky-400/80 shadow-[0_0_25px_rgba(2,132,199,0.7)]'
     },
     E: {
@@ -61,15 +61,15 @@ export const CardView: React.FC<CardViewProps> = ({
       glowClass: 'border-[#3d1a04] ring-4 ring-[#78350f]/80 shadow-[0_0_25px_rgba(61,26,4,0.7)]'
     },
     F: {
-      colorClass: 'text-[#ff1a1a]',
+      colorClass: 'text-red-700',
       glowClass: 'border-[#ff1a1a] ring-4 ring-red-500/90 shadow-[0_0_25px_rgba(255,26,26,0.8)]'
     },
     A: {
-      colorClass: 'text-teal-600',
+      colorClass: 'text-teal-700',
       glowClass: 'border-teal-500 ring-4 ring-teal-400/80 shadow-[0_0_25px_rgba(13,148,136,0.7)]'
     },
     L: {
-      colorClass: 'text-yellow-600',
+      colorClass: 'text-amber-800',
       glowClass: 'border-yellow-500 ring-4 ring-yellow-400/80 shadow-[0_0_25px_rgba(202,138,4,0.7)]'
     },
     S: {
@@ -79,10 +79,6 @@ export const CardView: React.FC<CardViewProps> = ({
     V: {
       colorClass: 'text-indigo-700',
       glowClass: 'border-indigo-600 ring-4 ring-indigo-500/80 shadow-[0_0_25px_rgba(67,56,202,0.7)]'
-    },
-    C: {
-      colorClass: 'text-rose-600',
-      glowClass: 'border-rose-600 ring-4 ring-rose-500/80 shadow-[0_0_25px_rgba(225,29,72,0.7)]'
     },
     JOKER: {
       colorClass: 'text-fuchsia-700',
@@ -118,14 +114,39 @@ export const CardView: React.FC<CardViewProps> = ({
     return null;
   };
 
+  const cardAccessibleName = card.isJokerCard
+    ? `Curinga Arcano, valor ${card.value + (card.bonusDamage || 0)}${isSelected ? ', selecionada' : ''}`
+    : `${card.rank === 'A' ? 'Ás' : card.rank === 'K' ? 'Rei' : card.rank === 'Q' ? 'Dama' : card.rank === 'J' ? 'Valete' : card.rank} de ${suitData.name}, valor ${card.value + (card.bonusDamage || 0)}${isSilenced ? ', silenciada pelo chefe' : ''}${isSelected ? ', selecionada' : ''}`;
+
   return (
     <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick && !disabled ? 0 : undefined}
+      aria-pressed={onClick ? isSelected : undefined}
+      aria-disabled={onClick ? disabled : undefined}
+      aria-label={cardAccessibleName}
       onClick={() => {
         if (!disabled && onClick) {
           sounds.playCardSelect();
           onClick();
         }
       }}
+      onKeyDown={(e) => {
+        if (
+          !disabled &&
+          onClick &&
+          e.currentTarget.matches(':focus-visible') &&
+          (e.key === 'Enter' || e.key === ' ')
+        ) {
+          e.preventDefault();
+          sounds.playCardSelect();
+          onClick();
+        }
+      }}
+      onFocus={(e) => {
+        if (e.currentTarget.matches(':focus-visible')) handleMouseEnter();
+      }}
+      onBlur={handleMouseLeave}
       onMouseLeave={handleMouseLeave}
       onMouseEnter={handleMouseEnter}
       style={{
@@ -211,10 +232,10 @@ export const CardView: React.FC<CardViewProps> = ({
         </div>
         {!compact && (
           <>
-            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${suitTheme.colorClass}">
+            <div className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${suitTheme.colorClass}`}>
               {suitData.name} ({card.suit})
             </div>
-            <div className="text-[10px] font-pixel font-bold ${suitTheme.colorClass}">
+            <div className={`text-[10px] font-pixel font-bold ${suitTheme.colorClass}`}>
               Val: {card.value + (card.bonusDamage || 0)}{card.bonusDamage ? ` (+${card.bonusDamage})` : ''}
             </div>
           </>

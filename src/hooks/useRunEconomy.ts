@@ -179,8 +179,8 @@ export function useRunEconomy({
 
     if (actionType === 'convert_cards_poly' || actionType === 'convert_cards_foil' || actionType === 'convert_cards_holo') {
       const editionType = actionType === 'convert_cards_poly' ? 'poly' : actionType === 'convert_cards_foil' ? 'foil' : 'holo';
-      const availableCards = fullDeck.filter((c) => (!c.edition || c.edition === 'standard') && !c.isJokerCard);
-      const pool = [...(availableCards.length > 0 ? availableCards : fullDeck.filter((c) => !c.isJokerCard))];
+      const availableCards = fullDeck.filter((c) => !c.edition || c.edition === 'standard');
+      const pool = [...(availableCards.length > 0 ? availableCards : fullDeck)];
       if (pool.length > 0) {
         const picked: Card[] = [];
         while (picked.length < 5 && pool.length > 0) {
@@ -361,12 +361,6 @@ export function useRunEconomy({
         nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 3;
         nextMaxDiscards += 3;
         nextDiscardsLeft += 3;
-      } else if (actionType === 'chaos_pact') {
-        const chaosFairy = FAIRIES.find((f) => f.id === 'fairy-70-caos-final');
-        if (chaosFairy) {
-          nextAdv.fairies = [...nextAdv.fairies, { ...chaosFairy, specialEffect: 'hidden' }];
-          nextAdv.maxFairies = (nextAdv.maxFairies || 5) + 1;
-        }
       }
 
       playerHpRef.current = nextHp;

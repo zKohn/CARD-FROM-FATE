@@ -41,7 +41,8 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
     grimoireRarity === 'legendary' ||
     grimoireRarity === 'unique';
   const hasEnergy = showEnergyAura !== undefined ? showEnergyAura : isEpicOrHigher;
-  const showKi = Boolean(hasEnergy && config && config.elementAura !== 'none');
+  const isJokerForm = Boolean(formOverlay && formOverlay !== 'BASIC');
+  const showKi = Boolean(hasEnergy && (isJokerForm || (config && config.elementAura !== 'none')));
 
   return (
     <div
@@ -50,9 +51,9 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
       }`}
     >
       {/* Aura Ki Traseira (Grimório Épico+ ou Modo Prévia) */}
-      {showKi && config && (
+      {showKi && (
         <KiAuraCanvas
-          elementAura={config.elementAura}
+          elementAura={config?.elementAura ?? 'none'}
           formOverlay={formOverlay}
           layer="back"
         />
@@ -69,9 +70,9 @@ export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
       </div>
 
       {/* Aura Ki Frontal (Faíscas & Descargas Elétricas) */}
-      {showKi && config && (
+      {showKi && (
         <KiAuraCanvas
-          elementAura={config.elementAura}
+          elementAura={config?.elementAura ?? 'none'}
           formOverlay={formOverlay}
           layer="front"
         />

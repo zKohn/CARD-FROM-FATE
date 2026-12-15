@@ -5,13 +5,15 @@ interface AnimatedHealthBarProps {
   maxHp: number;
   barColor?: string;
   heightClass?: string;
+  isInfinite?: boolean;
 }
 
 export const AnimatedHealthBar: React.FC<AnimatedHealthBarProps> = ({
   currentHp,
   maxHp,
   barColor = 'from-emerald-500 to-teal-400',
-  heightClass = 'h-3.5'
+  heightClass = 'h-3.5',
+  isInfinite = false
 }) => {
   const safeMax = Math.max(1, maxHp);
   const [displayedHp, setDisplayedHp] = useState(currentHp);
@@ -64,12 +66,16 @@ export const AnimatedHealthBar: React.FC<AnimatedHealthBarProps> = ({
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-center text-[10px] font-pixel mb-1 text-slate-300">
+      <div className="flex justify-between items-center text-[10px] font-pixel mb-1 text-slate-300 tabular-nums">
         <span className="font-bold tracking-wider">
-          {displayedHp} <span className="text-slate-500">/</span> {safeMax}
+          {isInfinite ? (
+            <>INF <span className="text-slate-400">/</span> INF</>
+          ) : (
+            <>{displayedHp} <span className="text-slate-400">/</span> {safeMax}</>
+          )}
         </span>
         <span className="text-[9px] font-mono text-slate-400">
-          {Math.round((displayedHp / safeMax) * 100)}%
+          {isInfinite ? '100%' : `${Math.round((displayedHp / safeMax) * 100)}%`}
         </span>
       </div>
 

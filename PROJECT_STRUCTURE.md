@@ -15,7 +15,7 @@
   * **Avaliação de Mãos de Poker**: 10 categorias clássicas (Carta Alta até Royal Flush) + Transformação Joker que conjuram Feitiços elementais com base em Dano e multiplicadores de Burst.
   * **Fadas Arcanas (69 Fadas) & Naipes Posicionais**: Espíritos companheiros com gatilhos posicionais (`Naipe_1` a `Naipe_4`), polaridades A/B, acúmulo permanente de run, cópia de vizinhos e edições especiais (`none` / `hidden` +1 slot).
   * **Edições de Cartas**: Cartas *Damage* (+50 Dano), *Burst* (+10 Burst), *Polychrome* (x1.5 Burst) e bônus rúnicos permanentes gravados em carta (`bonusDamage`).
-  * **Formas Joker & Despertar de Mana**: Transformação em `SHADOW JOKER`, `LIGHT JOKER`, `VOID JOKER` ou `WILD JOKER` com passivos únicos de combate, além do Despertar de Mana (x1.5 de dano por 2 turnos).
+  * **Formas Joker & Despertar de Mana**: Transformação em `ELEMENTAL JOKER`, `SHADOW JOKER`, `LIGHT JOKER`, `VOID JOKER` ou `CHAOTIC JOKER` com passivos únicos de combate na fase do despertar, além do Despertar de Mana (x1.5 de dano por 2 turnos).
   * **Grimórios Pré-Expedição (25 Grimórios)**: Definem o tema visual do baralho, mão máxima permitida, número de mãos/descartes e Coringas adicionados.
   * **Persistência em Conta (`localStorage`)**: Salva perfil/avatar, gemas de mana, XP, patente de mago, biblioteca de grimórios e masmorras conquistadas, com validação segura e opção de reset.
   * **Avatares Modulares**: Retratos híbridos em Canvas 512x512 (`AnimePortrait` + PNGs em `public/assets/portraits/`) com fallback automático para SVG vetorial (`PixelAvatar` 128x128) e auras de energia Ki (`KiAuraCanvas`).

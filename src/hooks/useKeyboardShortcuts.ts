@@ -46,6 +46,15 @@ export function useKeyboardShortcuts({
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key === ' ' || e.key === 'Enter') {
+        if (
+          target &&
+          (target.tagName === 'BUTTON' ||
+            target.tagName === 'A' ||
+            target.getAttribute('role') === 'button') &&
+          target.matches(':focus-visible')
+        ) {
+          return;
+        }
         if (canPlay) {
           e.preventDefault();
           onPlayHand();

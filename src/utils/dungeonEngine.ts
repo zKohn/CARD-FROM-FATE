@@ -11,22 +11,7 @@ import {
   BeingDimension
 } from '../types';
 import { DUNGEONS } from '../data/dungeons';
-
-// Multiplicador e status base escalonados progressivamente por patamares arcanos (F até S+)
-export const POWER_LEVEL_STATS: Record<
-  PowerLevel,
-  { hpBase: number; dmgBase: number; agilityBase: number; label: string; badgeColor: string }
-> = {
-  F: { hpBase: 900, dmgBase: 30, agilityBase: 80, label: 'Nível F (Comum)', badgeColor: 'bg-zinc-800 text-zinc-300' },
-  E: { hpBase: 1800, dmgBase: 45, agilityBase: 85, label: 'Nível E (Ardiloso)', badgeColor: 'bg-stone-800 text-stone-300' },
-  D: { hpBase: 3800, dmgBase: 65, agilityBase: 90, label: 'Nível D (Forte)', badgeColor: 'bg-emerald-950 text-emerald-300' },
-  C: { hpBase: 8500, dmgBase: 95, agilityBase: 95, label: 'Nível C (Profissional/Épico)', badgeColor: 'bg-blue-950 text-blue-300' },
-  B: { hpBase: 18000, dmgBase: 140, agilityBase: 100, label: 'Nível B (Especialista/Bestial)', badgeColor: 'bg-purple-950 text-purple-300' },
-  A: { hpBase: 42000, dmgBase: 200, agilityBase: 105, label: 'Nível A (Mestre/Épico)', badgeColor: 'bg-amber-950 text-amber-300' },
-  'A+': { hpBase: 90000, dmgBase: 290, agilityBase: 110, label: 'Nível A+ (Grande Mestre/Lendário)', badgeColor: 'bg-orange-950 text-orange-300' },
-  S: { hpBase: 200000, dmgBase: 420, agilityBase: 115, label: 'Nível S (Superior/Ascendido)', badgeColor: 'bg-rose-950 text-rose-300' },
-  'S+': { hpBase: 450000, dmgBase: 650, agilityBase: 125, label: 'Nível S+ (Único/Divino/Cataclísmico)', badgeColor: 'bg-violet-950 text-fuchsia-300 border border-fuchsia-500' }
-};
+import { RANK_ORDER } from '../data/mageRanks';
 
 export function generateDungeonIntent(monster: DungeonMonster, turnCount: number): EnemyIntent {
   const baseDmg = monster.baseDamage;
@@ -223,7 +208,7 @@ function selectGuardianPool(floor: DungeonFloor, dungeonTheme: string): Guardian
 }
 
 /**
- * Retorna o Monstro para cada uma das 3 Fases do Andar (Estilo Blinds do Balatro):
+ * Retorna o Monstro para cada uma das 3 Fases do Andar (Estilo Blinds do Arcano):
  * - Fase 1: Desafio Menor (Guardião genérico sem nome/lore) - ~60% do poder do chefe
  * - Fase 2: Desafio Maior (Guardião genérico de elite sem nome/lore) - ~80% do poder do chefe
  * - Fase 3: Chefe do Andar (Boss exclusivo do andar) - 100% poder, lore e diálogo próprio
@@ -384,16 +369,8 @@ export function isDungeonUnlocked(
 
   // 3. Patente de mago mínima
   if (req.requiredRank) {
-    const rankOrder: MageRank[] = [
-      'APRENDIZ',
-      'COMPLETO',
-      'ESPECIALISTA',
-      'MESTRE',
-      'GRANDE_MESTRE',
-      'SUPERIOR'
-    ];
-    const playerRankIdx = rankOrder.indexOf(playerRank);
-    const requiredRankIdx = rankOrder.indexOf(req.requiredRank);
+    const playerRankIdx = RANK_ORDER.indexOf(playerRank);
+    const requiredRankIdx = RANK_ORDER.indexOf(req.requiredRank);
     if (playerRankIdx < requiredRankIdx) {
       return {
         unlocked: false,
@@ -407,11 +384,4 @@ export function isDungeonUnlocked(
 
 export function getDungeonById(id: string): DungeonDefinition | undefined {
   return DUNGEONS.find((d) => d.id === id);
-}
-
-export function getDungeonFloorMonster(dungeonId: string, floorNumber: number): DungeonMonster | null {
-  const d = getDungeonById(dungeonId);
-  if (!d) return null;
-  const floor = d.floors.find((f) => f.floorNumber === floorNumber);
-  return floor ? floor.monster : null;
 }

@@ -34,8 +34,8 @@ for (const f of FAIRIES_CATALOG) {
 }
 console.log('Nenhuma marca externa proibida encontrada nos textos das fadas.');
 
-console.log('=== 4. VERIFICANDO OS 5 BARALHOS E POSICIONAMENTO UNIVERSAL (Naipe_1 .. Naipe_4) ===');
-const decks: DeckTheme[] = ['elfico', 'sombrio', 'iluminado', 'vazio', 'caotico'];
+console.log('=== 4. VERIFICANDO OS 4 BARALHOS E POSICIONAMENTO UNIVERSAL (Naipe_1 .. Naipe_4) ===');
+const decks: DeckTheme[] = ['elfico', 'sombrio', 'iluminado', 'vazio'];
 for (const d of decks) {
   const suits = getDeckPositionalSuits(d);
   if (suits.length !== 4) {

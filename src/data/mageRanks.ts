@@ -38,7 +38,7 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     id: 'kairo-sensen',
     name: 'Kairo Sensen',
     title: 'O Conjurador Corrompido',
-    element: 'Luz & Caos',
+    element: 'Luz & Sombras',
     family: 'Família Sensen',
     era: 'Há 340 anos',
     story:
@@ -71,11 +71,11 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     id: 'john-quartz',
     name: 'Joker (John Quartz)',
     title: 'O Conjurador Transcendente',
-    element: 'Quádruplo Elemento (Caos, Sombra, Luz, Vazio)',
+    element: 'Quádruplo Fluxo (Elementos Primordiais, Sombra, Luz, Vazio)',
     family: 'Linhagem Quartz',
     era: 'Há 200 anos',
     story:
-      'O mago que refinou o próprio grimório até que sua alma transcendesse o corpo, repartindo sua consciência em 4 avatares perfeitos (Shadow, Light, Void, Chaotic) para exterminar os Reis-Feras da Antiguidade. Hoje, apenas Grandes Mestres conseguem canalizar a essência de John Quartz para se transformarem em um Joker.',
+      'O mago que refinou o próprio grimório até que sua alma transcendesse o corpo, repartindo sua consciência em 4 avatares perfeitos — começando pelo Elemental Joker (a harmonia primordial da Água, Terra, Fogo e Ar élficos) e expandindo para Shadow, Light e Void — a fim de exterminar os Reis-Feras da Antiguidade. Hoje, grandes conjuradores canalizam a essência de John Quartz para despertar essas quatro formas em batalha.',
     icon: '🃏'
   }
 ];

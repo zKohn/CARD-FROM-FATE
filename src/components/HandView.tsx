@@ -284,8 +284,23 @@ export const HandView: React.FC<HandViewProps> = ({
             key={card.id}
             data-card-id={card.id}
             data-card-index={index}
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-pressed={isSelected}
+            aria-label={
+              card.isJokerCard
+                ? `Coringa Arcano, valor ${card.value + (card.bonusDamage || 0)}${isSelected ? ', selecionada' : ''}`
+                : `Carta ${card.rank} (${card.suit}), valor ${card.value + (card.bonusDamage || 0)}${isSelected ? ', selecionada' : ''}`
+            }
             draggable={false}
             onPointerDown={(e) => handleCardPointerDown(e, card.id, index)}
+            onKeyDown={(e) => {
+              if (!disabled && e.currentTarget.matches(':focus-visible') && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                sounds.playCardSelect();
+                onToggleCard(card.id);
+              }
+            }}
             className={`relative overflow-visible select-none touch-none will-change-transform ${compactOverlapClass} ${
               isThisBeingDragged
                 ? 'z-50 cursor-grabbing'

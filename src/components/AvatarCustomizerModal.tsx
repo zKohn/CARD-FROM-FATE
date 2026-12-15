@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
@@ -35,6 +35,15 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   const [config, setConfig] = useState<AvatarConfig>(
     currentConfig || DEFAULT_MAGE_AVATAR
   );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -78,12 +87,12 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   ];
 
   const expressionOptions: { id: NonNullable<AvatarConfig['expression']>; label: string }[] = [
-    { id: 'heroic', label: 'Heróico / Confiante' },
-    { id: 'focused', label: 'Focado / Conjurador' },
-    { id: 'smiling', label: 'Sorridente / Amigável' },
-    { id: 'fierce', label: 'Feroz / Combate' },
-    { id: 'mysterious', label: 'Misterioso / Oculto' },
-    { id: 'calm', label: 'Sereno / Sábio Zen' },
+    { id: 'heroic', label: 'Confiante' },
+    { id: 'focused', label: 'Focado' },
+    { id: 'smiling', label: 'Amigável' },
+    { id: 'fierce', label: 'Feroz' },
+    { id: 'mysterious', label: 'Misterioso' },
+    { id: 'calm', label: 'Sereno' },
     { id: 'glance_left', label: 'Olhar à Esquerda' },
     { id: 'glance_right', label: 'Olhar à Direita' },
     { id: 'wink_smirk', label: 'Piscadela Confiante' },
@@ -144,7 +153,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   const accessoryOptions: { id: AvatarConfig['accessory']; label: string }[] = [
     { id: 'none', label: 'Nenhum' },
     { id: 'pointed_hat', label: 'Chapéu Grande de Arquimago' },
-    { id: 'circlet', label: 'Tiara / Coroa Rúnica' },
+    { id: 'circlet', label: 'Tiara' },
     { id: 'goggles', label: 'Óculos de Alquimista' },
     { id: 'eyepatch', label: 'Tapa-Olho Arcano' },
     { id: 'hood', label: 'Capuz Obscuro' },
@@ -155,16 +164,16 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'arcane_monocle', label: 'Monóculo Rúnico' }
   ];
 
-  const energyOptions: { id: AvatarConfig['elementAura']; label: string; kiDesc: string }[] = [
-    { id: 'none', label: 'Sem Energia', kiDesc: 'Aura inativa' },
-    { id: 'fire', label: 'Ki das Chamas', kiDesc: 'Chamas Vivas Incandescentes' },
-    { id: 'water', label: 'Ki das Marés', kiDesc: 'Plasma Celeste Fluido' },
-    { id: 'earth', label: 'Ki Ancestral', kiDesc: 'Aura Esmeralda Sísmica' },
-    { id: 'air', label: 'Ki dos Ventos', kiDesc: 'Vórtice Espiral dos Ventos' },
-    { id: 'light', label: 'Ki Divino Solar', kiDesc: 'Fulgor Dourado Resplandecente' },
-    { id: 'shadow', label: 'Ki das Sombras', kiDesc: 'Emanação Noturna Crepuscular' },
-    { id: 'void', label: 'Ki do Vazio', kiDesc: 'Vácuo Cósmico Primordial' },
-    { id: 'chaos', label: 'Ki do Caos', kiDesc: 'Energia Eruptiva do Caos' }
+  const energyOptions: { id: AvatarConfig['elementAura']; label: string }[] = [
+    { id: 'none', label: 'Sem Energia' },
+    { id: 'fire', label: 'Ki das Chamas' },
+    { id: 'water', label: 'Ki das Marés' },
+    { id: 'earth', label: 'Ki Ancestral' },
+    { id: 'air', label: 'Ki dos Ventos' },
+    { id: 'light', label: 'Ki Divino Solar' },
+    { id: 'shadow', label: 'Ki das Sombras' },
+    { id: 'void', label: 'Ki do Vazio' },
+    { id: 'chaos', label: 'Ki do Caos' }
   ];
 
   const handleRandomize = () => {
@@ -208,7 +217,12 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   };
 
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto`}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="avatar-customizer-modal-title"
+      className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto`}
+    >
       <div className={`w-full max-w-4xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col ${isMobileLandscape ? 'max-h-[96dvh] h-[96dvh] overflow-hidden' : 'max-h-[94dvh] overflow-y-auto md:overflow-hidden'} my-auto`}>
         {/* Top Header */}
         <div className={`flex items-center justify-between border-b border-slate-800 bg-slate-950/80 shrink-0 ${isMobileLandscape ? 'p-2' : 'p-4'}`}>
@@ -217,7 +231,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
               <Palette className={isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} />
             </div>
             <div>
-              <h2 className={`font-header font-black text-amber-300 ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
+              <h2 id="avatar-customizer-modal-title" className={`font-header font-black text-amber-300 ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
                 {isMobileLandscape ? 'ESTÚDIO DE AVATAR' : 'ESTÚDIO DE AVATAR & IDENTIDADE DO MAGO'}
               </h2>
               {!isMobileLandscape && (
@@ -229,10 +243,12 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
           </div>
 
           <button
+            type="button"
+            aria-label="Fechar estúdio de avatar"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -602,18 +618,13 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, elementAura: energy.id }));
                         }}
-                        className={`p-2 rounded-xl border text-xs font-header flex flex-col items-start gap-0.5 transition-all cursor-pointer ${
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer flex items-center gap-1.5 ${
                           config.elementAura === energy.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold shadow-[0_0_12px_rgba(251,191,36,0.25)]'
+                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
                             : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                         }`}
                       >
-                        <div className="flex items-center gap-1.5 font-bold">
-                          <span className="truncate">{energy.label}</span>
-                        </div>
-                        <span className="text-[9px] text-slate-400 font-body truncate">
-                          {energy.kiDesc}
-                        </span>
+                        <span className="truncate">{energy.label}</span>
                       </button>
                     ))}
                   </div>

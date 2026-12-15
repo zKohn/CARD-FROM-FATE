@@ -30,6 +30,7 @@ interface AdventureShopModalProps {
   onNextFloor: () => void;
   deckTheme?: DeckTheme;
   allowDuplicateFairies?: boolean;
+  allPurchasedFairiesHidden?: boolean;
 }
 
 export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
@@ -47,7 +48,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   onSpendCoins,
   onNextFloor,
   deckTheme = 'elfico',
-  allowDuplicateFairies = false
+  allowDuplicateFairies = false,
+  allPurchasedFairiesHidden = false
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'equipped'>('fairies');
@@ -103,7 +105,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     );
     if (isOwned) return;
     if (!canAffordAmount(fairy.costCoins)) return;
-    const isHiddenFairy = fairy.specialEffect === 'hidden';
+    const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
     if (!isHiddenFairy && currentFairies.length >= maxFairies) return;
 
     if (!allowDuplicateFairies) {
@@ -131,7 +133,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   // =========================================================================
   if (isMobileLandscape) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-1.5 bg-slate-950/95 backdrop-blur-md animate-fade-in select-none">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Bazar da Aventura"
+        className="fixed inset-0 z-50 flex items-center justify-center p-1.5 bg-slate-950/95 backdrop-blur-md animate-fade-in select-none"
+      >
         <div className="w-full max-w-5xl h-[96dvh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-2 border-amber-500/90 rounded-xl p-2 flex flex-col shadow-[0_0_40px_rgba(245,158,11,0.25)] relative overflow-hidden">
           {/* Header Único Compacto: Título | 3 Abas | Ouro + Reroll + Avançar */}
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 shrink-0">
@@ -195,7 +202,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                   className={`px-2 py-1 rounded-lg font-header font-black text-[10px] flex items-center gap-1 cursor-pointer ${
                     canAffordAmount(rerollCost)
                       ? 'bg-amber-500 text-slate-950 border border-amber-300'
-                      : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                      : 'bg-slate-900 text-slate-400 border border-slate-700 cursor-not-allowed'
                   }`}
                 >
                   <RefreshCw className="w-3 h-3" />
@@ -222,7 +229,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     !allowDuplicateFairies &&
                     (currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
                       purchasedFairyIds.includes(fairy.id));
-                  const isHiddenFairy = fairy.specialEffect === 'hidden';
+                  const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
                   const canAfford = canAffordAmount(fairy.costCoins) && !isAlreadyOwned;
                   const canEquip = (currentFairies.length < maxFairies || isHiddenFairy) && !isAlreadyOwned;
 
@@ -261,7 +268,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       </p>
 
                       {isAlreadyOwned ? (
-                        <div className="w-full py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-500 font-header font-bold text-[10px]">
+                        <div className="w-full py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-header font-bold text-[10px]">
                           JÁ ADQUIRIDA
                         </div>
                       ) : (
@@ -271,7 +278,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                           className={`w-full py-1.5 px-2 rounded-lg font-header font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer ${
                             canAfford && canEquip
                               ? 'bg-amber-500 text-slate-950 border border-amber-300'
-                              : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                              : 'bg-slate-900 text-slate-400 border border-slate-700 cursor-not-allowed'
                           }`}
                         >
                           <Coins className="w-3 h-3" />
@@ -329,7 +336,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                           className={`w-full py-1.5 px-3 rounded-lg font-header font-black text-[11px] flex items-center justify-center gap-1 cursor-pointer ${
                             canAfford
                               ? 'bg-purple-500 text-slate-950 border border-purple-300'
-                              : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                              : 'bg-slate-900 text-slate-400 border border-slate-700 cursor-not-allowed'
                           }`}
                         >
                           <Coins className="w-3 h-3" />
@@ -343,7 +350,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             )}
 
             {mobileTab === 'equipped' && (
-              <div className="grid grid-cols-3 gap-1.5 h-full">
+              <div className="grid grid-cols-3 gap-1.5 h-full overflow-y-auto scrollbar-none pr-0.5">
                 {Array.from({ length: maxFairies }).map((_, idx) => {
                   const f = currentFairies[idx];
                   const badge = f ? getFairyCounterBadge(f) : null;
@@ -353,7 +360,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       className={`p-1.5 rounded-xl border-2 flex flex-col justify-between overflow-hidden ${
                         f
                           ? 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400'
-                          : 'bg-slate-950/40 border-dashed border-slate-800 items-center justify-center text-slate-600'
+                          : 'bg-slate-950/60 border-dashed border-slate-700 items-center justify-center text-slate-400'
                       }`}
                     >
                       {f ? (
@@ -401,15 +408,20 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/92 backdrop-blur-md animate-fade-in select-none overflow-y-auto">
-      {/* BALATRO-STYLE CASINO FELT / ARCADE CONSOLE FRAME */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bazar da Aventura"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/92 backdrop-blur-md animate-fade-in select-none overflow-y-auto"
+    >
+      {/* ARCADE ARCADE CONSOLE FRAME */}
       <div className="w-full max-w-6xl max-h-[95dvh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-4 border-amber-500/90 rounded-3xl p-3 sm:p-5 flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.25)] relative overflow-y-auto my-auto">
         {/* Subtle Ambient Scanline & Glow */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
 
-        {/* TOP STATUS BAR: TITLE, CASH, NEXT ROUND (BALATRO HEADER) */}
+        {/* TOP STATUS BAR: TITLE, CASH, NEXT ROUND (Arcano HEADER) */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 border-b-2 border-slate-800/80 shrink-0">
-          {/* Shop Title with Balatro Chip aesthetic */}
+          {/* Shop Title with Arcano Chip aesthetic */}
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-[0_0_15px_rgba(245,158,11,0.5)] shrink-0">
               ⛺
@@ -429,7 +441,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             </div>
           </div>
 
-          {/* Money Display & Balatro "Next Round" Button */}
+          {/* Money Display & Arcano "Next Round" Button */}
           <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
             {/* Run Cash / Gold Counter */}
             <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-950/80 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
@@ -442,7 +454,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               </div>
             </div>
 
-            {/* Next Round Button (Balatro Styled: Big, Bold, Green) */}
+            {/* Next Round Button (Arcano Styled: Big, Bold, Green) */}
             <button
               onClick={onNextFloor}
               className="arcade-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:brightness-110 text-slate-950 font-header font-black text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.4)] border-2 border-emerald-200 cursor-pointer transition-transform hover:scale-105 active:scale-95"
@@ -453,7 +465,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
           </div>
         </div>
 
-        {/* EQUIPPED FAIRIES RACK (BALATRO JOKERS ROW) */}
+        {/* EQUIPPED FAIRIES RACK (Arcano JOKERS ROW) */}
         <div className="py-2.5 border-b-2 border-slate-800/80 shrink-0">
           <div className="flex items-center justify-between pb-1.5 px-1">
             <span className="font-pixel text-xs text-amber-300 font-bold flex items-center gap-1.5">
@@ -464,16 +476,17 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:items-stretch gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:items-stretch gap-2 overflow-x-auto pb-1 scrollbar-thin">
             {Array.from({ length: maxFairies }).map((_, idx) => {
               const f = currentFairies[idx];
               return (
                 <div
                   key={idx}
-                  className={`p-2 rounded-2xl border-2 flex flex-col justify-between h-28 sm:h-36 sm:flex-1 sm:min-w-0 transition-all relative overflow-hidden ${
+                  title={f ? `${f.name}: ${formatPositionalDescription(f.description, deckTheme)}` : undefined}
+                  className={`p-2.5 rounded-2xl border-2 flex flex-col justify-between min-h-[9.5rem] sm:min-h-[10.5rem] w-full sm:w-auto sm:flex-1 sm:min-w-[10.5rem] transition-all relative overflow-hidden ${
                     f
                       ? 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400 shadow-md'
-                      : 'bg-slate-950/40 border-dashed border-slate-800 text-slate-600 flex items-center justify-center'
+                      : 'bg-slate-950/60 border-dashed border-slate-700 text-slate-400 flex items-center justify-center'
                   }`}
                 >
                   {f ? (
@@ -534,9 +547,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       )}
                     </>
                   ) : (
-                    <div className="flex flex-col items-center gap-1 text-[11px] font-pixel text-slate-600">
+                    <div className="flex flex-col items-center gap-1 text-[11px] font-pixel text-slate-400">
                       <span>SLOT #{idx + 1}</span>
-                      <span className="text-[9px] text-slate-700">Vazio</span>
+                      <span className="text-[9px] text-slate-400">Vazio</span>
                     </div>
                   )}
                 </div>
@@ -545,10 +558,10 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
           </div>
         </div>
 
-        {/* MAIN BALATRO STORE SHELVES: FAIRIES (LEFT, 3 CARDS MAX) + CONTRACTS (RIGHT, 2 CARDS FIXED) */}
+        {/* MAIN Arcano STORE SHELVES: FAIRIES (LEFT, 3 CARDS MAX) + CONTRACTS (RIGHT, 2 CARDS FIXED) */}
         <div className="flex-1 overflow-y-auto py-3 grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* ============================================================== */}
-          {/* SECTION 1: FADAS (CORINGAS DO BALATRO) - MÁXIMO 3 POR ROLAGEM   */}
+          {/* SECTION 1: FADAS (CORINGAS DO Arcano) - MÁXIMO 3 POR ROLAGEM   */}
           {/* ============================================================== */}
           <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl bg-slate-950/60 border-2 border-indigo-900/60 p-3 sm:p-4 shadow-inner">
             {/* Shelf Header with REROLL Button */}
@@ -567,7 +580,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                 className={`px-3 py-1.5 rounded-xl font-header font-black text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer ${
                   canAffordAmount(rerollCost)
                     ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 border border-amber-300 hover:scale-105 active:scale-95'
-                    : 'bg-slate-900 border border-slate-800 text-slate-600 cursor-not-allowed'
+                    : 'bg-slate-900 border border-slate-700 text-slate-400 cursor-not-allowed'
                 }`}
                 title="Rerola exclusivamente as 3 Fadas da loja"
               >
@@ -583,7 +596,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                   currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
                   purchasedFairyIds.includes(fairy.id)
                 );
-                const isHiddenFairy = fairy.specialEffect === 'hidden';
+                const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
                 const canAfford = canAffordAmount(fairy.costCoins) && !isAlreadyOwned;
                 const canEquip = (currentFairies.length < maxFairies || isHiddenFairy) && !isAlreadyOwned;
                 let editionBorder = isAlreadyOwned
@@ -594,7 +607,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                   : 'bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-950';
                 let editionBadge = null;
 
-                if (!isAlreadyOwned && fairy.specialEffect === 'hidden') {
+                if (!isAlreadyOwned && isHiddenFairy) {
                   editionBorder = 'border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.4)]';
                   editionBg = 'bg-gradient-to-b from-cyan-950/40 via-slate-900 to-slate-950';
                   editionBadge = (
@@ -616,7 +629,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       <span
                         className={`font-pixel text-[10px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider ${
                           isAlreadyOwned
-                            ? 'bg-slate-900 border-slate-700 text-slate-500'
+                            ? 'bg-slate-900 border-slate-700 text-slate-300'
                             : fairy.rarity === 'legendary'
                             ? 'bg-amber-950/90 border-amber-400 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.6)] animate-pulse'
                             : fairy.rarity === 'epic'
@@ -640,14 +653,14 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
                     {/* Fairy Name */}
                     <h3 className={`font-header font-black text-xs sm:text-base tracking-wide mb-1.5 ${
-                      isAlreadyOwned ? 'text-slate-500' : 'text-slate-100'
+                      isAlreadyOwned ? 'text-slate-300' : 'text-slate-100'
                     }`}>
                       {fairy.name}
                     </h3>
 
                     {/* Rule Description / Ability */}
                     <p className={`text-[10px] sm:text-xs font-body leading-snug sm:leading-relaxed px-1 flex-1 mb-3 ${
-                      isAlreadyOwned ? 'text-slate-500' : 'text-slate-200'
+                      isAlreadyOwned ? 'text-slate-300' : 'text-slate-200'
                     }`}>
                       {formatPositionalDescription(fairy.description, deckTheme)}
                     </p>
@@ -655,8 +668,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     {/* Bottom: Price / Buy Button Attached to Card Bottom */}
                     <div className="w-full">
                       {isAlreadyOwned ? (
-                        <div className="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 font-header font-bold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
+                        <div className="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-header font-bold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
                           <span>JÁ ADQUIRIDA</span>
                         </div>
                       ) : (
@@ -667,7 +680,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                             className={`w-full py-2 px-3 rounded-xl font-header font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer ${
                               canAfford && canEquip
                                 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-300 hover:scale-105 active:scale-95'
-                                : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                                : 'bg-slate-900 text-slate-400 border border-slate-700 cursor-not-allowed'
                             }`}
                           >
                             <Coins className="w-3.5 h-3.5 text-amber-950" />
@@ -704,7 +717,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               </div>
             </div>
 
-            {/* 2 STANDING BALATRO-STYLE VOUCHER / TAROT CARDS */}
+            {/* 2 STANDING ARCADE VOUCHER / TAROT CARDS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
               {shopContracts.map((contract) => {
                 const isPurchased = purchasedContractIds.includes(contract.id);
@@ -770,7 +783,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                           className={`w-full py-2 px-3 rounded-xl font-header font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer ${
                             canAfford
                               ? 'bg-purple-500 hover:bg-purple-400 text-slate-950 border border-purple-300 hover:scale-105 active:scale-95'
-                              : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                              : 'bg-slate-900 text-slate-400 border border-slate-700 cursor-not-allowed'
                           }`}
                         >
                           <Coins className="w-3.5 h-3.5 text-purple-950" />

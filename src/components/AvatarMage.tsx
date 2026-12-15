@@ -2,6 +2,7 @@ import React from 'react';
 import { FormType, EquipmentRarity } from '../types';
 import { AvatarConfig } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
+import { getAscendedFormVisuals } from '../utils/combatHelpers';
 
 interface AvatarMageProps {
   form: FormType;
@@ -23,12 +24,13 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
   grimoireRarity,
   showEnergyAura
 }) => {
-  // REGRA DE ENERGIA KI: Só aparece com Grimório Épico, Lendário ou Superior
+  // REGRA DE ENERGIA KI: Aparece com Grimório Épico+ OU sempre que o jogador estiver Ascendido em Joker
   const isEpicOrHigher =
     grimoireRarity === 'epic' ||
     grimoireRarity === 'legendary' ||
     grimoireRarity === 'unique';
-  const hasEnergy = showEnergyAura !== undefined ? showEnergyAura : isEpicOrHigher;
+  const visuals = getAscendedFormVisuals(form);
+  const hasEnergy = showEnergyAura !== undefined ? showEnergyAura : isEpicOrHigher || visuals.isAscended;
 
   const getKiGlow = () => {
     switch (config?.elementAura) {
@@ -54,54 +56,22 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
     }
   };
   const getAvatarContent = () => {
-    switch (form) {
-      case 'SHADOW JOKER':
-        return {
-          name: 'Sombra Monarca',
-          border: 'border-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.7)]',
-          bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
-          aura: 'ring-2 ring-purple-400',
-          badgeText: 'SOMBRAS',
-          badgeBg: 'bg-purple-950 text-purple-300 border-purple-800'
-        };
-      case 'LIGHT JOKER':
-        return {
-          name: 'Paladino Solar',
-          border: 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)]',
-          bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
-          aura: 'ring-2 ring-amber-300',
-          badgeText: 'LUZ SAGRADA',
-          badgeBg: 'bg-amber-950 text-amber-300 border-amber-800'
-        };
-      case 'VOID JOKER':
-        return {
-          name: 'Arauto do Vazio',
-          border: 'border-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.7)]',
-          bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
-          aura: 'ring-2 ring-cyan-400',
-          badgeText: 'VAZIO',
-          badgeBg: 'bg-indigo-950 text-cyan-300 border-indigo-800'
-        };
-      case 'CHAOTIC JOKER':
-        return {
-          name: 'Chaotic Joker',
-          border: 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.8)] animate-pulse',
-          bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
-          aura: 'ring-2 ring-rose-500',
-          badgeText: 'CAOS',
-          badgeBg: 'bg-rose-950 text-rose-300 border-rose-800'
-        };
-      case 'BASIC':
-      default:
-        return {
-          name: 'Mago Guerreiro',
-          border: 'border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]',
-          bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
-          aura: 'ring-1 ring-emerald-400',
-          badgeText: 'BÁSICO',
-          badgeBg: 'bg-slate-950 text-emerald-400 border-slate-800'
-        };
-    }
+    const namesByForm: Record<FormType, { name: string; badgeText: string }> = {
+      BASIC: { name: 'Mago Guerreiro', badgeText: 'BÁSICO' },
+      'ELEMENTAL JOKER': { name: 'Elemental Joker', badgeText: 'ELEMENTAL' },
+      'SHADOW JOKER': { name: 'Sombra Monarca', badgeText: 'SOMBRAS' },
+      'LIGHT JOKER': { name: 'Paladino Solar', badgeText: 'LUZ SAGRADA' },
+      'VOID JOKER': { name: 'Arauto do Vazio', badgeText: 'VAZIO' }
+    };
+    const meta = namesByForm[form] || namesByForm.BASIC;
+    return {
+      name: meta.name,
+      border: visuals.avatarFrameClass,
+      bg: 'bg-gradient-to-b from-slate-900 to-slate-950',
+      aura: visuals.avatarAuraClass,
+      badgeText: meta.badgeText,
+      badgeBg: visuals.badgeClass
+    };
   };
 
   const current = getAvatarContent();
@@ -120,16 +90,18 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
 
   return (
     <div className="relative group">
-      {/* Energia Ki Extravagante Estilo Dragon Ball (Desbloqueado com Grimório Épico+) */}
-      {hasEnergy && (
+      {/* Borda giratória especial quando o Mago está Ascendido em Joker */}
+      {visuals.isAscended && (
         <div
-          className={`absolute -inset-2 rounded-2xl bg-gradient-to-t ${getKiGlow()} animate-pulse opacity-75 blur-xs pointer-events-none transition-all duration-500`}
+          className={`absolute -inset-2.5 rounded-2xl bg-gradient-to-r ${visuals.auraGradient} animate-ascended-frame opacity-85 blur-[2px] pointer-events-none`}
         />
       )}
 
-      {/* Burst Flaming Aura */}
-      {isBurstActive && (
-        <div className="absolute -inset-2.5 rounded-3xl bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400 animate-spin opacity-90 blur-sm pointer-events-none" />
+      {/* Energia Ki Extravagante (Grimório Épico+ ou Forma Joker Ascendida) */}
+      {hasEnergy && !visuals.isAscended && (
+        <div
+          className={`absolute -inset-2 rounded-2xl bg-gradient-to-t ${getKiGlow()} animate-pulse opacity-75 blur-xs pointer-events-none transition-all duration-500`}
+        />
       )}
 
       {/* Main Avatar Box with Pixel Art */}
@@ -138,6 +110,12 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
           isRecoiling ? 'animate-recoil ring-4 ring-rose-500' : ''
         } flex flex-col items-center justify-between p-1 relative overflow-hidden transition-all duration-300 shadow-xl`}
       >
+        {visuals.isAscended && (
+          <>
+            <span aria-hidden="true" className={`absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 ${visuals.avatarFrameClass} pointer-events-none z-20`} />
+            <span aria-hidden="true" className={`absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 ${visuals.avatarFrameClass} pointer-events-none z-20`} />
+          </>
+        )}
         {/* Pixel Art Mage Avatar */}
         <div className="flex-1 flex items-center justify-center filter drop-shadow select-none transform group-hover:scale-105 transition-transform">
           <AnimePortrait
@@ -150,12 +128,14 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
           />
         </div>
 
-        {/* Form Mini Badge at Bottom */}
-        <div className={`w-full ${current.badgeBg} py-0.5 text-center rounded border-t shrink-0 shadow-sm`}>
-          <span className="text-[10px] font-pixel font-bold block truncate px-1">
-            {current.badgeText}
-          </span>
-        </div>
+        {/* Form Mini Badge at Bottom (apenas em formas Joker ascendidas) */}
+        {visuals.isAscended && (
+          <div className={`w-full ${current.badgeBg} py-0.5 text-center rounded border-t shrink-0 shadow-sm`}>
+            <span className="text-[10px] font-pixel font-bold block truncate px-1">
+              {current.badgeText}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
