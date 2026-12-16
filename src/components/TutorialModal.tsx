@@ -308,61 +308,86 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose, o
     >
       <div
         className={`w-full max-w-5xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-emerald-500/80 flex flex-col shadow-[0_0_50px_rgba(16,185,129,0.25)] relative overflow-hidden ${
-          isMobileLandscape ? 'h-[96dvh] p-2.5 rounded-xl' : 'h-[92dvh] max-h-[820px] p-3 sm:p-5 rounded-2xl'
+          isMobileLandscape ? 'h-[98dvh] p-2 rounded-xl' : 'h-[92dvh] max-h-[820px] p-3 sm:p-5 rounded-2xl'
         }`}
       >
-        {/* Header */}
-        <div className={`flex items-center justify-between border-b border-slate-800 shrink-0 ${isMobileLandscape ? 'pb-1.5' : 'pb-2.5'}`}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-xl sm:text-2xl">🎓</span>
+        {/* Header (no mobile landscape, integra os 5 passos na mesma barra para economizar altura) */}
+        <div className={`flex items-center justify-between gap-2 border-b border-slate-800 shrink-0 ${isMobileLandscape ? 'pb-1' : 'pb-2.5'}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={isMobileLandscape ? 'text-base' : 'text-xl sm:text-2xl'}>🎓</span>
             <div className="min-w-0">
-              <h1 id="tutorial-modal-title" className={`font-header font-black text-emerald-300 truncate ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
-                TUTORIAL DE BATALHA • BARALHO ÉLFICO COMUM
+              <h1 id="tutorial-modal-title" className="ui-subtitle text-emerald-300 truncate">
+                {isMobileLandscape ? 'TUTORIAL' : 'TUTORIAL DE BATALHA • BARALHO ÉLFICO COMUM'}
               </h1>
               {!isMobileLandscape && (
-                <p className="text-[11px] text-slate-400 font-body">
+                <p className="ui-body text-slate-400">
                   Aprenda na prática as mãos de poker, descartes e feitiços elementais (sem alterar seu progresso).
                 </p>
               )}
             </div>
           </div>
+
+          {isMobileLandscape && !finished && (
+            <div className="flex items-center gap-1 shrink-0">
+              {TUTORIAL_STEPS.map((st, idx) => {
+                const isDone = idx < stepIdx;
+                const isCurrent = idx === stepIdx;
+                return (
+                  <div
+                    key={st.id}
+                    className={`px-1.5 py-0.5 rounded-full ui-label border flex items-center gap-0.5 ${
+                      isDone
+                        ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                        : isCurrent
+                          ? 'bg-amber-950 border-amber-400 text-amber-200'
+                          : 'bg-slate-900/70 border-slate-800 text-slate-500'
+                    }`}
+                  >
+                    {isDone && <Check className="w-2.5 h-2.5 text-emerald-400" />}
+                    <span>{isCurrent ? `${idx + 1}. ${st.targetCategory}` : idx + 1}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           <button
             type="button"
             aria-label="Fechar tutorial"
             onClick={onClose}
-            className={`${isMobileLandscape ? 'w-7 h-7' : 'w-9 h-9'} rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer`}
+            className={`${isMobileLandscape ? 'w-7 h-7' : 'w-9 h-9'} rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0`}
           >
             <X className={isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} aria-hidden="true" />
           </button>
         </div>
 
         {finished ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-4 gap-3 overflow-y-auto animate-fade-in">
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-4 gap-3 overflow-y-auto overflow-x-hidden scrollbar-thin animate-fade-in">
             <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 shadow-lg">
               <Trophy className="w-8 h-8" />
             </div>
-            <h2 className="font-header font-black text-xl sm:text-2xl text-amber-300">
+            <h2 className="ui-title text-amber-300">
               TREINAMENTO CONCLUÍDO!
             </h2>
-            <p className="text-xs sm:text-sm text-slate-200 max-w-xl font-body leading-relaxed">
+            <p className="ui-body text-slate-200 max-w-xl">
               Você dominou as mãos principais com o <strong>Baralho Élfico Comum</strong>! Agora sua jornada pelas Masmorras Arcanas começa de verdade:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-3xl w-full text-left">
               <div className="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/50">
-                <div className="font-pixel text-[10px] text-indigo-300 mb-1">🧚 FADAS & CONTRATOS</div>
-                <p className="text-[11px] text-slate-300 font-body">
+                <div className="ui-label text-indigo-300 mb-1">FADAS & CONTRATOS</div>
+                <p className="ui-body text-slate-300">
                   Compre Fadas no Bazar entre as fases para multiplicar seu Dano e Burst em cada carta jogada.
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-slate-900/90 border border-amber-500/50">
-                <div className="font-pixel text-[10px] text-amber-300 mb-1">📖 NOVOS GRIMÓRIOS</div>
-                <p className="text-[11px] text-slate-300 font-body">
+                <div className="ui-label text-amber-300 mb-1">NOVOS GRIMÓRIOS</div>
+                <p className="ui-body text-slate-300">
                   Conquiste grimórios Raros, Épicos e Lendários para liberar Quadra, Straight Flush, Royal Flush e novos baralhos!
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-slate-900/90 border border-purple-500/50">
-                <div className="font-pixel text-[10px] text-purple-300 mb-1">🃏 DESPERTAR JOKER</div>
-                <p className="text-[11px] text-slate-300 font-body">
+                <div className="ui-label text-purple-300 mb-1">DESPERTAR JOKER</div>
+                <p className="ui-body text-slate-300">
                   Jogue 4 Cartas Joker + 1 Carta Elemental em combate para ascender às formas lendárias de John Quartz!
                 </p>
               </div>
@@ -374,66 +399,70 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose, o
                   onClose();
                   onGoToDungeons();
                 }}
-                className="arcade-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-header font-black text-xs sm:text-sm border-2 border-amber-300 flex items-center gap-2 cursor-pointer"
+                className="arcade-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 ui-subtitle border-2 border-amber-300 flex items-center gap-2 cursor-pointer"
               >
                 <Castle className="w-4 h-4" />
                 <span>EXPLORAR MASMORRAS</span>
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-header font-bold text-xs border border-slate-600 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 ui-subtitle border border-slate-600 cursor-pointer"
               >
                 VOLTAR AO MENU
               </button>
             </div>
           </div>
         ) : (
-          <div className={`flex-1 min-h-0 flex flex-col justify-between ${isMobileLandscape ? 'gap-1.5 pt-1.5' : 'gap-2.5 pt-2.5'}`}>
-            {/* Barra de Progresso dos 5 Combos */}
-            <div className="flex items-center justify-center gap-1.5 flex-wrap shrink-0">
-              {TUTORIAL_STEPS.map((st, idx) => {
-                const isDone = idx < stepIdx;
-                const isCurrent = idx === stepIdx;
-                return (
-                  <div
-                    key={st.id}
-                    className={`px-2 py-0.5 rounded-full font-pixel text-[9px] border flex items-center gap-1 transition-all ${
-                      isDone
-                        ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                        : isCurrent
-                          ? 'bg-amber-950 border-amber-400 text-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.3)]'
-                          : 'bg-slate-900/70 border-slate-800 text-slate-500'
-                    }`}
-                  >
-                    {isDone && <Check className="w-2.5 h-2.5 text-emerald-400" />}
-                    <span>{idx + 1}. {st.targetCategory}</span>
-                  </div>
-                );
-              })}
-            </div>
+          <div className={`flex-1 min-h-0 flex flex-col justify-between overflow-hidden ${isMobileLandscape ? 'gap-1 pt-1' : 'gap-2.5 pt-2.5'}`}>
+            {/* Barra de Progresso dos 5 Combos (desktop/tablet) */}
+            {!isMobileLandscape && (
+              <div className="flex items-center justify-center gap-1.5 flex-wrap shrink-0">
+                {TUTORIAL_STEPS.map((st, idx) => {
+                  const isDone = idx < stepIdx;
+                  const isCurrent = idx === stepIdx;
+                  return (
+                    <div
+                      key={st.id}
+                      className={`px-2 py-0.5 rounded-full ui-label border flex items-center gap-1 transition-all ${
+                        isDone
+                          ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                          : isCurrent
+                            ? 'bg-amber-950 border-amber-400 text-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.3)]'
+                            : 'bg-slate-900/70 border-slate-800 text-slate-500'
+                      }`}
+                    >
+                      {isDone && <Check className="w-3 h-3 text-emerald-400" />}
+                      <span>{idx + 1}. {st.targetCategory}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Top Row: Personagem Guia + Balão de Fala Reativo + Espantalho Rúnico */}
-            <div className={`grid ${isMobileLandscape ? 'grid-cols-12 gap-2' : 'grid-cols-1 md:grid-cols-12 gap-3'} shrink-0`}>
+            <div className={`grid ${isMobileLandscape ? 'grid-cols-12 gap-1.5' : 'grid-cols-1 md:grid-cols-12 gap-3'} shrink-0`}>
               {/* Guia Alice Voltia + Balão de Fala */}
-              <div className={`${isMobileLandscape ? 'col-span-8' : 'md:col-span-8'} flex items-start gap-2.5`}>
+              <div className={`${isMobileLandscape ? 'col-span-8 gap-2' : 'md:col-span-8 gap-2.5'} flex items-start`}>
                 {/* Avatar clicável da Mestra Guia */}
                 <button
                   type="button"
                   onClick={handleShowHint}
                   title="Clique na Mestra Alice Voltia para destacar as cartas do combo"
-                  className="shrink-0 flex flex-col items-center gap-1 group cursor-pointer"
+                  className="shrink-0 flex flex-col items-center gap-0.5 group cursor-pointer"
                 >
-                  <div className={`${isMobileLandscape ? 'w-12 h-12' : 'w-14 h-14 sm:w-16 sm:h-16'} rounded-2xl bg-slate-950 border-2 border-amber-400/80 shadow-[0_0_18px_rgba(251,191,36,0.35)] flex items-center justify-center overflow-visible group-hover:scale-105 transition-transform`}>
-                    <AnimePortrait config={guideAvatar} size="md" showEnergyAura={true} className="w-full h-full" />
+                  <div className={`${isMobileLandscape ? 'w-10 h-10' : 'w-14 h-14 sm:w-16 sm:h-16'} rounded-xl bg-slate-950 border-2 border-amber-400/80 shadow-[0_0_14px_rgba(251,191,36,0.3)] flex items-center justify-center overflow-visible group-hover:scale-105 transition-transform`}>
+                    <AnimePortrait config={guideAvatar} size={isMobileLandscape ? 'sm' : 'md'} showEnergyAura={true} className="w-full h-full" />
                   </div>
-                  <span className="font-pixel text-[8px] text-amber-300 bg-amber-950/90 border border-amber-500/60 px-1.5 py-0.5 rounded">
-                    ALICE VOLTIA
-                  </span>
+                  {!isMobileLandscape && (
+                    <span className="ui-label text-amber-300 bg-amber-950/90 border border-amber-500/60 px-1.5 py-0.5 rounded">
+                      ALICE VOLTIA
+                    </span>
+                  )}
                 </button>
 
                 {/* Balão de Fala com rabicho apontando para a personagem */}
                 <div
-                  className={`relative flex-1 min-w-0 rounded-2xl border-2 ${isMobileLandscape ? 'p-2' : 'p-2.5 sm:p-3'} shadow-xl transition-colors ${
+                  className={`relative flex-1 min-w-0 rounded-xl border-2 ${isMobileLandscape ? 'p-1.5' : 'p-2.5 sm:p-3'} shadow-xl transition-colors ${
                     speechStatus === 'ready'
                       ? 'bg-emerald-950/85 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.25)]'
                       : speechStatus === 'warn'
@@ -441,10 +470,9 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose, o
                         : 'bg-slate-900/95 border-amber-400/80'
                   }`}
                 >
-                  {/* Ponteiro / rabicho do balão */}
                   <div
                     aria-hidden="true"
-                    className={`absolute -left-2 top-4 w-3.5 h-3.5 rotate-45 border-l-2 border-b-2 ${
+                    className={`absolute -left-1.5 top-3 w-3 h-3 rotate-45 border-l-2 border-b-2 ${
                       speechStatus === 'ready'
                         ? 'bg-emerald-950 border-emerald-400'
                         : speechStatus === 'warn'
@@ -453,27 +481,27 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose, o
                     }`}
                   />
 
-                  <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-                    <span className="font-pixel text-[9px] sm:text-[10px] text-amber-300 font-bold">
+                  <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                    <span className="ui-label text-amber-300 truncate">
                       {currentStep.title}
                     </span>
                     <button
                       type="button"
                       onClick={handleShowHint}
-                      className="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/80 text-amber-200 font-pixel text-[9px] flex items-center gap-1 cursor-pointer transition-colors"
+                      className="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/80 text-amber-200 ui-label flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                     >
                       <Lightbulb className="w-3 h-3 text-amber-300" />
                       <span>ME AJUDE!</span>
                     </button>
                   </div>
 
-                  <p className={`${isMobileLandscape ? 'text-[11px]' : 'text-xs sm:text-sm'} text-slate-100 font-body leading-snug`}>
+                  <p className={`ui-body text-slate-100 leading-snug ${isMobileLandscape ? 'line-clamp-2' : ''}`}>
                     {speechText}
                   </p>
 
-                  {exampleDef && (
+                  {!isMobileLandscape && exampleDef && (
                     <div className="flex items-center gap-2.5 flex-wrap pt-1.5 mt-1.5 border-t border-slate-800/80">
-                      <span className="font-pixel text-[9px] text-cyan-300">MODELO ({exampleDef.category.toUpperCase()}):</span>
+                      <span className="ui-label text-cyan-300">MODELO ({exampleDef.category.toUpperCase()}):</span>
                       <PokerHandExampleStrip cards={exampleDef.cards} compact={true} />
                     </div>
                   )}
@@ -481,56 +509,42 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose, o
               </div>
 
               {/* Training Dummy Card */}
-              <div className={`${isMobileLandscape ? 'col-span-4 p-2' : 'md:col-span-4 p-3'} rounded-xl bg-slate-900/90 border border-rose-500/50 flex flex-col justify-between`}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl sm:text-2xl">🎯</span>
-                    <div>
-                      <div className="font-header font-black text-xs sm:text-sm text-rose-300">Espantalho Rúnico</div>
-                      <div className="font-pixel text-[9px] text-slate-400">ALVO DE TREINO</div>
+              <div className={`${isMobileLandscape ? 'col-span-4 p-1.5' : 'md:col-span-4 p-3'} rounded-xl bg-slate-900/90 border border-rose-500/50 flex flex-col justify-between`}>
+                <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className={isMobileLandscape ? 'text-base' : 'text-xl sm:text-2xl'}>🎯</span>
+                    <div className="min-w-0">
+                      <div className="ui-subtitle text-rose-300 truncate">Espantalho</div>
+                      {!isMobileLandscape && (
+                        <div className="ui-label text-slate-400">ALVO DE TREINO</div>
+                      )}
                     </div>
                   </div>
-                  <span className="font-pixel text-xs text-rose-300">{dummyHp}/300 HP</span>
+                  <span className="ui-num text-rose-300 shrink-0">{dummyHp}/300</span>
                 </div>
-                <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 my-1">
+                <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800 my-0.5">
                   <div
                     className="h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-300"
                     style={{ width: `${(dummyHp / 300) * 100}%` }}
                   />
                 </div>
-                <div className="text-[10px] font-body text-cyan-300 truncate" title={combatLog}>
+                <div className="ui-label text-cyan-300 truncate" title={combatLog}>
                   {combatLog}
                 </div>
               </div>
             </div>
 
-            {/* Middle: Live Selected Hand Preview */}
-            <div className={`flex items-center justify-center gap-3 ${isMobileLandscape ? 'py-0.5' : 'py-1'} shrink-0`}>
-              <div className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 flex items-center gap-3 text-xs">
-                <span className="font-pixel text-[10px] text-slate-400">SELECIONADO:</span>
-                <span className="font-header font-black text-amber-300">
-                  {spellPreview.handCategory || 'Nenhuma Carta'}
-                </span>
-                {spellPreview.spell && (
-                  <span className="font-pixel text-[10px] text-cyan-300 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-amber-400" />
-                    {spellPreview.spell.damage + spellPreview.cardsSum} Dano × {spellPreview.spell.burst} Burst
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Bottom: Interactive Hand + Action Buttons */}
-            <div className="flex flex-col items-center gap-2 shrink-0 pb-1">
-              <div className={`flex items-center justify-center flex-wrap ${isMobileLandscape ? 'gap-1.5' : 'gap-2 sm:gap-2.5'}`}>
+            {/* Bottom: Cartas em 1 linha + Preview & Botões sempre visíveis sem rolagem */}
+            <div className={`flex flex-col items-center justify-end shrink-0 ${isMobileLandscape ? 'gap-1.5' : 'gap-2.5 pb-1'}`}>
+              <div className={`flex items-center justify-center flex-nowrap ${isMobileLandscape ? 'gap-1' : 'gap-2 sm:gap-2.5'}`}>
                 {hand.map((card) => {
                   const selIdx = selectedIds.indexOf(card.id);
                   const isTargetSpotlight = showCardSpotlight && spotlightIds.includes(card.id) && selIdx === -1;
                   return (
                     <div key={card.id} className="relative">
                       {isTargetSpotlight && (
-                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 z-30 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-pixel text-[8px] font-black whitespace-nowrap animate-bounce shadow">
-                          👆 CLIQUE
+                        <span className="absolute -top-4 left-1/2 -translate-x-1/2 z-30 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 ui-label font-black whitespace-nowrap animate-bounce shadow">
+                          CLIQUE
                         </span>
                       )}
                       <div className={isTargetSpotlight ? 'ring-2 ring-amber-400 rounded-lg animate-pulse' : ''}>
@@ -547,50 +561,52 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose, o
                 })}
               </div>
 
-              <div className="flex items-center justify-center gap-3 pt-1">
-                <div className="relative">
-                  {canPlayStep && (
-                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-pixel text-[8px] font-black whitespace-nowrap animate-bounce shadow-[0_0_12px_rgba(16,185,129,0.9)]">
-                      ⚡ CLIQUE AQUI!
+              {/* Barra inferior: Preview da Mão + Botões de Jogar/Descartar */}
+              <div className={`w-full flex items-center justify-between gap-2 flex-wrap ${isMobileLandscape ? 'pt-0.5' : 'pt-1'}`}>
+                <div className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 flex items-center gap-2 min-w-0">
+                  <span className="ui-label text-slate-400 hidden sm:inline">MÃO:</span>
+                  <span className="ui-subtitle text-amber-300 truncate">
+                    {spellPreview.handCategory || 'Nenhuma Carta'}
+                  </span>
+                  {spellPreview.spell && (
+                    <span className="ui-num text-cyan-300 flex items-center gap-1 shrink-0">
+                      <Sparkles className="w-3 h-3 text-amber-400" />
+                      {spellPreview.spell.damage + spellPreview.cardsSum}×{spellPreview.spell.burst}
                     </span>
                   )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 ml-auto">
                   <button
                     type="button"
                     onClick={handlePlayHand}
                     disabled={!canPlayStep}
-                    className={`arcade-btn ${isMobileLandscape ? 'px-4 py-1.5 text-xs' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-xl font-header font-black uppercase flex items-center gap-1.5 border-2 transition-all ${
+                    className={`arcade-btn ${isMobileLandscape ? 'px-3.5 py-1.5' : 'px-5 py-2.5'} ui-subtitle rounded-xl uppercase flex items-center gap-1.5 border-2 transition-all ${
                       canPlayStep
-                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 border-emerald-300 cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.6)] hover:brightness-110'
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 border-emerald-300 cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.65)] animate-pulse hover:brightness-110'
                         : 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
                     }`}
                   >
                     <Swords className="w-4 h-4" />
                     <span>JOGAR MÃO ({currentStep.targetCategory.toUpperCase()})</span>
                   </button>
-                </div>
 
-                {needsDiscard && (
-                  <div className="relative">
-                    {readyToDiscard && (
-                      <span className="absolute -top-6 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-pixel text-[8px] font-black whitespace-nowrap animate-bounce shadow-[0_0_12px_rgba(251,191,36,0.9)]">
-                        🔄 CLIQUE PARA TROCAR!
-                      </span>
-                    )}
+                  {needsDiscard && (
                     <button
                       type="button"
                       onClick={handleDiscard}
                       disabled={selectedIds.length === 0}
-                      className={`arcade-btn ${isMobileLandscape ? 'px-4 py-1.5 text-xs' : 'px-5 py-2.5 text-xs sm:text-sm'} rounded-xl font-header font-black uppercase flex items-center gap-1.5 border-2 transition-all ${
+                      className={`arcade-btn ${isMobileLandscape ? 'px-3 py-1.5' : 'px-5 py-2.5'} ui-subtitle rounded-xl uppercase flex items-center gap-1.5 border-2 transition-all ${
                         selectedIds.length > 0
-                          ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 border-rose-300 cursor-pointer shadow-[0_0_20px_rgba(244,63,94,0.5)] hover:brightness-110'
+                          ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 border-rose-300 cursor-pointer shadow-[0_0_20px_rgba(244,63,94,0.5)] animate-pulse hover:brightness-110'
                           : 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
                       }`}
                     >
                       <RefreshCw className="w-4 h-4" />
                       <span>DESCARTAR ({selectedIds.length})</span>
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           </div>

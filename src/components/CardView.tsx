@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardSuit } from '../types';
 import { sounds } from '../audio/soundSystem';
 import { SUIT_DEFINITIONS } from '../utils/deck';
+import { SuitIcon, SuitCardFrame } from './SuitIcon';
 
 interface CardViewProps {
   card: Card;
@@ -194,10 +195,8 @@ export const CardView: React.FC<CardViewProps> = ({
         </div>
       )}
 
-      {/* Marca d'água sutil do naipe no centro da carta */}
-      <div className={`absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none select-none ${compact ? 'text-2xl' : 'text-4xl'}`}>
-        {suitData.symbol}
-      </div>
+      {/* Moldura vetorial perimetral do naipe (mantém o centro da carta limpo) */}
+      <SuitCardFrame suit={card.suit} compact={compact} />
 
       {/* Reflexos holográficos/foil via gradientes CSS (mix-blend-overlay / color-dodge) */}
       <div
@@ -214,13 +213,13 @@ export const CardView: React.FC<CardViewProps> = ({
         }`}
       />
 
-      {/* Top Header: Rank + Símbolo do Naipe Elemental */}
+      {/* Top Header: Rank + Ícone Vetorial do Naipe */}
       <div className="flex items-center justify-between z-10 leading-none">
         <div className="flex items-center gap-0.5">
           <span className={`${compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'} font-black font-pixel leading-none ${suitTheme.colorClass}`}>
             {card.rank}
           </span>
-          <span className={`${compact ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm'}`}>{suitData.symbol}</span>
+          <SuitIcon suit={card.suit} size={compact ? 11 : 13} />
         </div>
         {getEditionBadge()}
       </div>
@@ -242,20 +241,20 @@ export const CardView: React.FC<CardViewProps> = ({
         )}
       </div>
 
-      {/* Bottom Footer: Nobre/Ordem e micro-ícone rúnico */}
+      {/* Bottom Footer: Nobre/Ordem e ícone vetorial */}
       {!compact ? (
         <div className="flex items-center justify-between z-10 pt-0.5 border-t border-slate-200">
-          <span className={`text-[9px] font-pixel font-bold ${suitTheme.colorClass}`}>
+          <span className={`text-[10px] font-pixel font-bold ${suitTheme.colorClass}`}>
             {card.order >= 11 ? 'NOBRE' : `R${card.order}`}
           </span>
           <div className="flex items-center gap-0.5">
-            <span className="text-xs">{suitData.symbol}</span>
-            <span className={`text-[9px] font-bold ${suitTheme.colorClass}`}>{card.suit}</span>
+            <SuitIcon suit={card.suit} size={11} />
+            <span className={`text-[10px] font-bold ${suitTheme.colorClass}`}>{card.suit}</span>
           </div>
         </div>
       ) : (
         <div className="flex items-center justify-end z-10 leading-none">
-          <span className="text-[9px]">{suitData.symbol}</span>
+          <SuitIcon suit={card.suit} size={10} />
         </div>
       )}
     </div>

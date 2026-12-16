@@ -34,7 +34,7 @@ export function getGrimoireStats(grimoire: GrimoireItem): { discards: number; ma
       return { maxSpells: 3, discards: 3 };
     case 'common':
     default:
-      return { maxSpells: 3, discards: 2 };
+      return { maxSpells: 3, discards: 3 };
   }
 }
 

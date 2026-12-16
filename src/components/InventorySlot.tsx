@@ -3,6 +3,7 @@ import { GrimoireItem } from '../types';
 import { ArcaneIcon } from './ArcaneIcon';
 import { RARITY_STYLES } from '../utils/equipmentStyle';
 import { getGrimoireSuitBadge } from '../utils/deck';
+import { SuitIcon } from './SuitIcon';
 import { Check } from 'lucide-react';
 
 export interface GrimoireSlotProps {
@@ -70,10 +71,21 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
         {/* Top Header: Elemental Suit Badge & Rarity Dot / Uso Badge */}
         <div className="w-full flex items-center justify-between z-10">
           <div
-            className={`flex items-center gap-1 px-1.5 py-0.5 rounded-none bg-slate-950/90 border border-slate-700/80 text-[9px] font-pixel font-black ${suitData.color}`}
+            className={`flex items-center gap-1 px-1.5 py-0.5 rounded-none bg-slate-950/90 border border-slate-700/80 ui-label font-black ${suitData.color}`}
             title={`Naipe: ${suitData.name} (${suitData.code})`}
           >
-            <span>{suitData.symbol}</span>
+            <SuitIcon
+              suit={
+                grimoire.deckTheme === 'elfico'
+                  ? 'ELFICO'
+                  : grimoire.deckTheme === 'sombrio'
+                    ? 'S'
+                    : grimoire.deckTheme === 'iluminado'
+                      ? 'L'
+                      : 'V'
+              }
+              size={11}
+            />
             <span>{suitData.code}</span>
           </div>
 

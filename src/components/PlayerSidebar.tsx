@@ -3,6 +3,7 @@ import { CharacterState, CardSuit } from '../types';
 import { AvatarMage } from './AvatarMage';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { ArcaneIcon } from './ArcaneIcon';
+import { SuitIcon } from './SuitIcon';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { getAscendedFormVisuals } from '../utils/combatHelpers';
 import { getItemFullTypeLabel, getRarityStyle } from '../utils/equipmentStyle';
@@ -329,7 +330,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             </span>
             {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
               <span className={`flex items-center gap-1 font-bold px-1.5 py-0.5 border border-slate-800 bg-slate-950 ${SUIT_DEFINITIONS[dominantSuit].color}`}>
-                <span>{SUIT_DEFINITIONS[dominantSuit].symbol}</span>
+                <SuitIcon suit={dominantSuit} size={12} />
                 {!compact && <span>{SUIT_DEFINITIONS[dominantSuit].name.toUpperCase()}</span>}
               </span>
             )}
@@ -343,7 +344,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             <div className="flex items-center justify-between gap-1.5">
               <h3 className={`font-header font-black text-amber-300 truncate flex items-center gap-1 ${compact ? 'text-[11px]' : 'text-xs sm:text-sm'}`}>
                 {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
-                  <span className="text-xs">{SUIT_DEFINITIONS[dominantSuit].symbol}</span>
+                  <SuitIcon suit={dominantSuit} size={12} />
                 )}
                 <span className="truncate">
                   {themeHandName ||

@@ -244,10 +244,19 @@ export function resolveEffectiveFairy(
   return fairy;
 }
 
+export interface FairyCounterBadgeInfo {
+  text: string;
+  shortText: string;
+  color: string;
+  stripClasses: string;
+  label: string;
+  isCumulative: boolean;
+}
+
 /**
  * Retorna badge visual de contador acumulado para qualquer Fada escalável ou cópia ativa.
  */
-export function getFairyCounterBadge(fairy: FairyItem): { text: string; color: string; label: string } | null {
+export function getFairyCounterBadge(fairy: FairyItem): FairyCounterBadgeInfo | null {
   const key = getFairyBehaviorKey(fairy);
 
   if (key === 'mimico') {
@@ -261,14 +270,20 @@ export function getFairyCounterBadge(fairy: FairyItem): { text: string; color: s
       }
       return {
         text: fairy.copiedFairy.name,
+        shortText: '',
         color: 'bg-purple-950/90 text-purple-200 border-purple-400/80 shadow-[0_0_8px_rgba(168,85,247,0.4)]',
-        label: `Copiando nesta rodada: ${fairy.copiedFairy.name}`
+        stripClasses: 'bg-purple-700 border-purple-300 text-white',
+        label: `Copiando nesta rodada: ${fairy.copiedFairy.name}`,
+        isCumulative: false
       };
     }
     return {
       text: 'POR RODADA',
+      shortText: '',
       color: 'bg-slate-950/90 text-purple-300 border-purple-500/60',
-      label: 'Copia uma fada aleatória ao iniciar a rodada'
+      stripClasses: 'bg-purple-900 border-purple-400 text-purple-100',
+      label: 'Copia uma fada aleatória ao iniciar a rodada',
+      isCumulative: false
     };
   }
 
@@ -277,44 +292,50 @@ export function getFairyCounterBadge(fairy: FairyItem): { text: string; color: s
   const xBurst = fairy.accumulatedXBurst || 1;
 
   const damageStyle = 'bg-blue-950/90 text-cyan-300 border-cyan-500/80 shadow-[0_0_8px_rgba(6,182,212,0.5)]';
+  const damageStrip = 'bg-sky-600 border-cyan-300 text-white';
   const burstStyle = 'bg-rose-950/90 text-rose-300 border-rose-500/80 shadow-[0_0_8px_rgba(244,63,94,0.5)]';
+  const burstStrip = 'bg-rose-600 border-rose-300 text-white';
   const xBurstStyle = 'bg-amber-950/90 text-amber-300 border-amber-500/80 shadow-[0_0_8px_rgba(251,191,36,0.5)]';
+  const xBurstStrip = 'bg-amber-500 border-amber-200 text-slate-950';
 
   switch (key) {
     case 'corredor':
-      return { text: `+${damage} DANO`, color: damageStyle, label: `+${damage} Dano Permanente (Sequências)` };
+      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Sequências)`, isCumulative: true };
     case 'cubo':
-      return { text: `+${damage} DANO`, color: damageStyle, label: `+${damage} Dano Permanente (4 cartas)` };
+      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (4 cartas)`, isCumulative: true };
     case 'pequenino':
-      return { text: `+${damage} DANO`, color: damageStyle, label: `+${damage} Dano Permanente (Cartas 2)` };
+      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Cartas 2)`, isCumulative: true };
     case 'fortaleza':
-      return { text: `+${damage} DANO`, color: damageStyle, label: `+${damage} Dano Permanente (Descarte Primário)` };
+      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Descarte Primário)`, isCumulative: true };
     case 'andarilho':
-      return { text: `+${burst} BURST`, color: burstStyle, label: `+${burst} Burst Acumulado (Sem Figuras)` };
+      return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Acumulado (Sem Figuras)`, isCumulative: true };
     case 'duende_verde':
-      return { text: `+${burst} BURST`, color: burstStyle, label: `+${burst} Burst Acumulado (Mãos/Descartes)` };
+      return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Acumulado (Mãos/Descartes)`, isCumulative: true };
     case 'cartomante':
-      return { text: `+${burst} BURST`, color: burstStyle, label: `+${burst} Burst Permanente (Pergaminhos)` };
+      return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Permanente (Pergaminhos)`, isCumulative: true };
     case 'holograma':
-      return { text: `X${xBurst.toFixed(2)}`, color: xBurstStyle, label: `X${xBurst.toFixed(2)} Burst (Novas Cartas)` };
+      return { text: `X${xBurst.toFixed(2)}`, shortText: `x${xBurst.toFixed(2)}`, color: xBurstStyle, stripClasses: xBurstStrip, label: `X${xBurst.toFixed(2)} Burst (Novas Cartas)`, isCumulative: true };
     case 'obelisco':
-      return { text: `X${xBurst.toFixed(2)}`, color: xBurstStyle, label: `X${xBurst.toFixed(2)} Burst Consecutivo` };
+      return { text: `X${xBurst.toFixed(2)}`, shortText: `x${xBurst.toFixed(2)}`, color: xBurstStyle, stripClasses: xBurstStrip, label: `X${xBurst.toFixed(2)} Burst Consecutivo`, isCumulative: true };
     case 'fogueira':
-      return { text: `X${xBurst.toFixed(2)}`, color: xBurstStyle, label: `X${xBurst.toFixed(2)} Burst (Vendas)` };
+      return { text: `X${xBurst.toFixed(2)}`, shortText: `x${xBurst.toFixed(2)}`, color: xBurstStyle, stripClasses: xBurstStrip, label: `X${xBurst.toFixed(2)} Burst (Vendas)`, isCumulative: true };
     case 'vampiro':
-      return { text: `X${xBurst.toFixed(2)}`, color: xBurstStyle, label: `X${xBurst.toFixed(2)} Burst (Drenagens)` };
+      return { text: `X${xBurst.toFixed(2)}`, shortText: `x${xBurst.toFixed(2)}`, color: xBurstStyle, stripClasses: xBurstStrip, label: `X${xBurst.toFixed(2)} Burst (Drenagens)`, isCumulative: true };
     case 'fidelidade': {
       const count = (fairy.triggerCount || 0) % 6;
       return {
         text: `${count}/6 MÃOS`,
+        shortText: `${count}/6`,
         color: 'bg-indigo-950/90 text-indigo-300 border-indigo-500/80',
-        label: `Progresso: ${count}/6 Mãos (Ativa X4 na 6ª)`
+        stripClasses: 'bg-indigo-600 border-indigo-300 text-white',
+        label: `Progresso: ${count}/6 Mãos (Ativa X4 na 6ª)`,
+        isCumulative: true
       };
     }
     default:
-      if (damage > 0) return { text: `+${damage} DANO`, color: damageStyle, label: `+${damage} Dano Acumulado` };
-      if (burst > 0) return { text: `+${burst} BURST`, color: burstStyle, label: `+${burst} Burst Acumulado` };
-      if (xBurst > 1) return { text: `X${xBurst.toFixed(2)}`, color: xBurstStyle, label: `X${xBurst.toFixed(2)} Burst Acumulado` };
+      if (damage > 0) return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Acumulado`, isCumulative: true };
+      if (burst > 0) return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Acumulado`, isCumulative: true };
+      if (xBurst > 1) return { text: `X${xBurst.toFixed(2)}`, shortText: `x${xBurst.toFixed(2)}`, color: xBurstStyle, stripClasses: xBurstStrip, label: `X${xBurst.toFixed(2)} Burst Acumulado`, isCumulative: true };
       return null;
   }
 }

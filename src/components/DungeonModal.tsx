@@ -12,10 +12,7 @@ import {
   Lock,
   ChevronLeft,
   ChevronRight,
-  Shield,
-  Skull,
   Crown,
-  Sparkles,
   MapPin,
   AlertCircle
 } from 'lucide-react';
@@ -134,14 +131,17 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
   const isCleared = clearedDungeonIds.includes(selectedDungeon.id);
   const bossFloor = selectedDungeon.floors[selectedDungeon.floors.length - 1];
 
-  const getFloorRoleBadge = (index: number, total: number) => {
+  const getFloorBossCrown = (index: number, total: number) => {
     if (index === total - 1) {
-      return { label: 'CHEFE', classes: 'bg-rose-950/90 text-rose-300 border-rose-500 font-bold', icon: <Crown className="w-3 h-3 text-amber-400" /> };
+      return {
+        title: 'Chefe Final',
+        icon: <Crown className="w-4 h-4 text-amber-400 fill-amber-400 drop-shadow-[0_0_5px_rgba(251,191,36,0.75)] shrink-0" aria-label="Chefe Final" />
+      };
     }
-    if (index >= Math.max(1, total - 2)) {
-      return { label: 'ELITE', classes: 'bg-amber-950/90 text-amber-300 border-amber-500/80', icon: <Skull className="w-3 h-3 text-amber-400" /> };
-    }
-    return { label: 'LACAIO', classes: 'bg-slate-900 text-slate-300 border-slate-700', icon: <Shield className="w-3 h-3 text-slate-400" /> };
+    return {
+      title: 'Chefe Intermediário',
+      icon: <Crown className="w-3.5 h-3.5 text-slate-200 fill-slate-300 drop-shadow-[0_0_4px_rgba(203,213,225,0.65)] shrink-0" aria-label="Chefe Intermediário" />
+    };
   };
 
   return (
@@ -165,12 +165,12 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
               <Castle className={`${isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} text-amber-400`} aria-hidden="true" />
             </div>
             <div>
-              <h1 id="dungeon-modal-title" className={`font-header font-black text-amber-300 tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-xl'}`}>
+              <h1 id="dungeon-modal-title" className="ui-title text-amber-300">
                 EXPEDIÇÕES
               </h1>
               {!isMobileLandscape && (
-                <p className="text-[11px] text-slate-400 font-body mt-0.5">
-                  Navegue pelas expedições uma a uma e selecione a dificuldade desejada • Conquistadas: <strong className="text-amber-400 tabular-nums">{clearedDungeonIds.length}</strong>/{DUNGEONS.length}
+                <p className="ui-body text-slate-400 mt-0.5">
+                  Navegue pelas expedições e selecione a dificuldade • Conquistadas: <strong className="text-amber-400 ui-num">{clearedDungeonIds.length}</strong>/{DUNGEONS.length}
                 </p>
               )}
             </div>
@@ -204,16 +204,16 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
           {/* Main 2-Column Showcase: Left Adventure Card + Right Description & Floor Bosses */}
           <div className="flex-1 min-w-0 h-full grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 overflow-hidden">
             {/* LEFT: Adventure Card (grouped difficulties) */}
-            <div className="md:col-span-5 game-plaque game-notch p-3.5 sm:p-5 flex flex-col justify-between min-h-0 overflow-y-auto scrollbar-thin">
+            <div className="md:col-span-5 game-plaque game-notch p-3.5 sm:p-5 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">
               <div className="space-y-3">
                 {/* Top Meta: Index + Cleared */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-pixel text-[9px] text-slate-400 tabular-nums">
+                  <span className="ui-label text-slate-400 tabular-nums">
                     EXPEDIÇÃO {groupIndex + 1}/{expeditionGroups.length}
                   </span>
                   {isCleared && (
-                    <span className="flex items-center gap-1 text-[9px] font-pixel text-amber-300 bg-amber-950/90 border border-amber-500/70 px-2 py-0.5">
-                      <Crown className="w-3 h-3" /> VENCIDA
+                    <span className="flex items-center gap-1 ui-label text-emerald-300 bg-emerald-950/90 border border-emerald-500/70 px-2 py-0.5">
+                      <CheckCircle2 className="w-3 h-3" /> VENCIDA
                     </span>
                   )}
                 </div>
@@ -223,10 +223,10 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                   <div className={`game-well ${isMobileLandscape ? 'w-14 h-14 text-3xl' : 'w-20 h-20 text-4xl'} flex items-center justify-center border border-amber-500/60 mb-2.5`}>
                     {selectedDungeon.icon}
                   </div>
-                  <h2 className="font-header font-black text-lg sm:text-2xl text-amber-300 leading-tight">
+                  <h2 className="ui-title text-amber-300 leading-tight">
                     {currentGroup.name}
                   </h2>
-                  <p className="text-xs text-slate-400 font-body flex items-center justify-center gap-1 mt-1">
+                  <p className="ui-body text-slate-400 flex items-center justify-center gap-1 mt-1">
                     <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span>{selectedDungeon.location}</span>
                   </p>
@@ -234,7 +234,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
 
                 {/* Grouped Difficulties Selector */}
                 <div>
-                  <span className="font-pixel text-[9px] text-slate-400 uppercase block mb-1.5">
+                  <span className="ui-label text-slate-400 uppercase block mb-1.5">
                     DIFICULDADES ({currentGroup.variants.length})
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -251,7 +251,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                             setSelectedVariantByGroup((prev) => ({ ...prev, [currentGroup.name]: variant.id }));
                             setConfirmAbandon(false);
                           }}
-                          className={`px-2.5 py-1.5 font-pixel text-[9px] border-2 flex items-center gap-1.5 transition-all cursor-pointer ${
+                          className={`px-2.5 py-1.5 ui-label border-2 flex items-center gap-1.5 transition-all cursor-pointer ${
                             isSel
                               ? 'bg-amber-500 text-slate-950 border-amber-200 font-black'
                               : unlock.unlocked
@@ -259,9 +259,9 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                                 : 'bg-slate-950 text-slate-500 border-slate-800 opacity-70'
                           }`}
                         >
-                          {!unlock.unlocked && <Lock className="w-2.5 h-2.5" />}
+                          {!unlock.unlocked && <Lock className="w-3 h-3" />}
                           <span>{DIFF_LABELS[variant.difficulty].toUpperCase()}</span>
-                          {variantCleared && !isSel && <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />}
+                          {variantCleared && !isSel && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
                         </button>
                       );
                     })}
@@ -271,21 +271,24 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                 {/* Adventure Stats */}
                 <div className="grid grid-cols-2 gap-2 text-center">
                   <div className="game-well p-2">
-                    <span className="font-pixel text-[8px] text-slate-400 block">ANDARES</span>
-                    <span className="font-header font-black text-base text-slate-100 tabular-nums">
+                    <span className="ui-label text-slate-400 block">ANDARES</span>
+                    <span className="ui-num text-slate-100">
                       {selectedDungeon.totalFloors}
                     </span>
                   </div>
                   <div className="game-well p-2">
-                    <span className="font-pixel text-[8px] text-slate-400 block">CHEFE FINAL</span>
-                    <span className="font-header font-black text-base text-rose-300">
+                    <span className="ui-label text-slate-400 flex items-center justify-center gap-1">
+                      <Crown className="w-3 h-3 text-amber-400 fill-amber-400" />
+                      PATAMAR
+                    </span>
+                    <span className="ui-num text-rose-300">
                       RANK {bossFloor?.monster.powerLevel || 'S'}
                     </span>
                   </div>
                 </div>
 
                 {!selectedUnlockStatus.unlocked && (
-                  <div className="p-2.5 bg-rose-950/60 border border-rose-500/60 text-rose-200 text-xs font-body flex items-center gap-2">
+                  <div className="p-2.5 bg-rose-950/60 border border-rose-500/60 text-rose-200 ui-body flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
                     <span>{selectedUnlockStatus.reason}</span>
                   </div>
@@ -299,7 +302,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     <button
                       type="button"
                       onClick={onContinueDungeon}
-                      className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-header font-black text-sm uppercase border-2 border-amber-200 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 ui-subtitle uppercase border-2 border-amber-200 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Play className="w-4 h-4 fill-slate-950" />
                       <span>CONTINUAR (ANDAR {activeDungeon?.currentFloor}/{selectedDungeon.totalFloors})</span>
@@ -312,14 +315,14 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                             onAbandonDungeon();
                             setConfirmAbandon(false);
                           }}
-                          className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white font-pixel text-[9px] font-bold cursor-pointer"
+                          className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white ui-label font-bold cursor-pointer"
                         >
                           CONFIRMAR ABANDONO
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmAbandon(false)}
-                          className="px-3 py-2 bg-slate-900 border border-slate-700 text-slate-300 font-pixel text-[9px] cursor-pointer"
+                          className="px-3 py-2 bg-slate-900 border border-slate-700 text-slate-300 ui-label cursor-pointer"
                         >
                           CANCELAR
                         </button>
@@ -328,7 +331,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmAbandon(true)}
-                        className="w-full py-1.5 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/60 text-rose-200 font-pixel text-[9px] cursor-pointer"
+                        className="w-full py-1.5 bg-rose-950/70 hover:bg-rose-900 border border-rose-500/60 text-rose-200 ui-label cursor-pointer"
                       >
                         ABANDONAR EXPEDIÇÃO
                       </button>
@@ -342,7 +345,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                       sounds.playClick();
                       onStartDungeon(selectedDungeon.id);
                     }}
-                    className={`w-full py-3 font-header font-black text-sm uppercase border-2 flex items-center justify-center gap-2 transition-all ${
+                    className={`w-full py-3 ui-subtitle uppercase border-2 flex items-center justify-center gap-2 transition-all ${
                       selectedUnlockStatus.unlocked
                         ? 'bg-amber-500 hover:bg-amber-400 border-amber-200 text-slate-950 cursor-pointer shadow-lg'
                         : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
@@ -364,66 +367,59 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
               </div>
             </div>
 
-            {/* RIGHT: Side Description & Floor Bosses */}
-            <div className="md:col-span-7 game-well p-3.5 sm:p-5 flex flex-col min-h-0 overflow-hidden">
-              <div className="border-b border-slate-800 pb-3 mb-3 shrink-0">
-                <span className="font-pixel text-[9px] text-amber-400 uppercase block mb-1">
+            {/* RIGHT: Side Description & Floor Bosses em uma ÚNICA seção com rolagem vertical integral */}
+            <div className="md:col-span-7 game-well p-3.5 sm:p-5 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin space-y-3">
+              <div className="border-b border-slate-800 pb-3">
+                <span className="ui-label text-amber-400 uppercase block mb-1">
                   SOBRE A AVENTURA
                 </span>
-                <p className="font-body text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <p className="ui-body text-slate-200">
                   {selectedDungeon.description}
                 </p>
-                <div className="mt-2 flex items-center gap-3 text-[10px] font-pixel text-amber-300">
-                  <span className="flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    +{selectedDungeon.completionReward.xp} XP
-                  </span>
-                  {selectedDungeon.completionReward.title && (
-                    <span className="text-slate-300">
-                      • Título: <strong className="text-amber-300">{selectedDungeon.completionReward.title}</strong>
-                    </span>
-                  )}
-                </div>
+                {selectedDungeon.completionReward.title && (
+                  <div className="mt-2 ui-label text-slate-300">
+                    Título de Conquista: <strong className="text-amber-300">{selectedDungeon.completionReward.title}</strong>
+                  </div>
+                )}
               </div>
 
-              <span className="font-pixel text-[9px] text-slate-400 uppercase block mb-2 shrink-0">
-                CHEFES & GUARDIÕES DOS ANDARES ({selectedDungeon.totalFloors} ANDARES)
-              </span>
+              <div>
+                <span className="ui-label text-slate-400 uppercase block mb-2">
+                  CHEFES DOS ANDARES ({selectedDungeon.totalFloors} ANDARES)
+                </span>
 
-              <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin pr-1 space-y-2">
-                {selectedDungeon.floors.map((floor, idx) => {
-                  const role = getFloorRoleBadge(idx, selectedDungeon.totalFloors);
-                  return (
-                    <div
-                      key={floor.floorNumber}
-                      className="game-bevel p-2.5 flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="game-well w-7 h-7 flex items-center justify-center font-pixel text-[10px] text-amber-300 shrink-0 tabular-nums">
-                          {floor.floorNumber}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-header font-bold text-xs sm:text-sm text-slate-100 truncate">
-                              {floor.monster.name}
-                            </span>
-                            <span className={`px-1.5 py-0.5 border font-pixel text-[8px] flex items-center gap-1 ${role.classes}`}>
-                              {role.icon}
-                              <span>{role.label}</span>
+                <div className="space-y-2">
+                  {selectedDungeon.floors.map((floor, idx) => {
+                    const bossCrown = getFloorBossCrown(idx, selectedDungeon.totalFloors);
+                    return (
+                      <div
+                        key={floor.floorNumber}
+                        className="game-bevel p-2.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="game-well w-7 h-7 flex items-center justify-center ui-num text-amber-300 shrink-0">
+                            {floor.floorNumber}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span title={bossCrown.title}>{bossCrown.icon}</span>
+                              <span className="ui-subtitle text-slate-100 truncate">
+                                {floor.monster.name}
+                              </span>
+                            </div>
+                            <span className="ui-body text-slate-400 block truncate">
+                              {floor.name} • {floor.monster.beingForm || 'Monstro'} ({floor.monster.powerLevel || 'F'})
                             </span>
                           </div>
-                          <span className="text-[11px] text-slate-400 font-body block truncate">
-                            {floor.name} • {floor.monster.beingForm || 'Monstro'} ({floor.monster.powerLevel || 'F'})
-                          </span>
+                        </div>
+                        <div className="text-right ui-num shrink-0 space-y-0.5">
+                          <span className="text-emerald-400 block">{floor.monster.maxHp} HP</span>
+                          <span className="text-rose-400 block">{floor.monster.baseDamage} DMG</span>
                         </div>
                       </div>
-                      <div className="text-right font-pixel text-[9px] shrink-0 tabular-nums space-y-0.5">
-                        <span className="text-emerald-400 block">{floor.monster.maxHp} HP</span>
-                        <span className="text-rose-400 block">{floor.monster.baseDamage} DMG</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { Enemy } from '../types';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { AnimePortrait } from './AnimePortrait';
 import { getMonsterAvatarConfig } from '../data/avatars';
-import { Swords, Shield, Skull, Crown } from 'lucide-react';
+import { Swords, Shield, Crown } from 'lucide-react';
 
 interface OpponentCornerProps {
   enemy: Enemy;
@@ -29,35 +29,28 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   const enemyFloatingTexts = floatingTexts.filter((t) => t.isEnemy);
   const avatarConfig = enemy.avatarConfig || getMonsterAvatarConfig(enemy.id, enemy.name);
 
-  const getRoleBadge = () => {
+  const getBossCrown = () => {
     const role = (enemy as { floorRole?: string }).floorRole;
-    if (role === 'boss') {
-      const isFinalBoss = Boolean(currentFloor && totalFloors && currentFloor >= totalFloors);
-      return {
-        label: isFinalBoss ? 'CHEFE FINAL' : 'CHEFE',
-        classes: 'bg-rose-950 border-rose-500 text-rose-300',
-        icon: <Crown className="w-3 h-3 text-amber-400 fill-current" />
-      };
-    }
-    if (role === 'strong') {
-      return {
-        label: 'ELITE',
-        classes: 'bg-amber-950 border-amber-500 text-amber-300',
-        icon: <Skull className="w-3 h-3 text-amber-400" />
-      };
-    }
-    return {
-      label: 'LACAIO',
-      classes: 'bg-slate-900 border-slate-700 text-slate-300',
-      icon: <Shield className="w-3 h-3 text-slate-400" />
-    };
+    if (role !== 'boss') return null;
+    const isFinalBoss = Boolean(currentFloor && totalFloors && currentFloor >= totalFloors);
+    return isFinalBoss
+      ? {
+          title: 'Chefe Final',
+          classes: 'bg-amber-950/90 border-amber-400 text-amber-300',
+          icon: <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400 drop-shadow-[0_0_5px_rgba(251,191,36,0.75)]" aria-label="Chefe Final" />
+        }
+      : {
+          title: 'Chefe Intermediário',
+          classes: 'bg-slate-800/95 border-slate-300/80 text-slate-200',
+          icon: <Crown className="w-3.5 h-3.5 text-slate-200 fill-slate-300 drop-shadow-[0_0_4px_rgba(203,213,225,0.65)]" aria-label="Chefe Intermediário" />
+        };
   };
 
-  const role = getRoleBadge();
+  const bossCrown = getBossCrown();
 
   return (
     <div className="relative select-none flex flex-col items-end">
-      {/* Main Arcade Opponent Tile - Topo Direito (Aumentado para evitar corte) */}
+      {/* Main Arcade Opponent Tile - Topo Direito */}
       <div
         id="opponent-target-corner"
         className={`game-bevel ${
@@ -71,14 +64,14 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
           {enemyFloatingTexts.map((ft) => (
             <span
               key={ft.id}
-              className={`font-pixel font-black animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${compact ? 'text-[10px]' : 'text-sm sm:text-base'} ${ft.color}`}
+              className={`ui-num animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${ft.color}`}
             >
               {ft.text}
             </span>
           ))}
         </div>
 
-        {/* Top Header: Sprite + Name + Role Badge */}
+        {/* Top Header: Sprite + Name + Boss Crown (apenas chefes) */}
         <div className={`flex items-center ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
           {/* Monster Bust Avatar */}
           <div
@@ -98,30 +91,28 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-1">
+            <div className="flex items-center justify-between gap-1.5">
               <h3
-                className={`font-header font-black text-slate-100 leading-tight truncate ${
-                  compact ? 'text-xs' : 'text-sm sm:text-base'
-                }`}
+                className="ui-subtitle text-slate-100 leading-tight truncate"
                 title={enemy.name}
               >
                 {enemy.name}
               </h3>
-              <span
-                className={`font-pixel px-1.5 py-0.5 rounded-none border flex items-center gap-0.5 font-bold shrink-0 ${
-                  compact ? 'text-[10px]' : 'text-[10px] sm:text-[9px] px-2 gap-1'
-                } ${role.classes}`}
-              >
-                {role.icon}
-                <span>{role.label}</span>
-              </span>
+              {bossCrown && (
+                <span
+                  title={bossCrown.title}
+                  className={`p-1 rounded-none border flex items-center justify-center shrink-0 ${bossCrown.classes}`}
+                >
+                  {bossCrown.icon}
+                </span>
+              )}
             </div>
 
-            {/* Subtitle: Type & Rank & Floor/Stage */}
-            <div className={`font-pixel text-slate-400 flex items-center justify-between ${compact ? 'text-[10px] mt-0.5' : 'text-[10px] mt-1'}`}>
+            {/* Subtitle: Rank & Floor/Stage */}
+            <div className={`ui-label text-slate-400 flex items-center justify-between ${compact ? 'mt-0.5' : 'mt-1'}`}>
               <span>RANK {enemy.powerLevel || 'F'}</span>
               {currentFloor && currentStage && (
-                <span className={`${compact ? 'text-[10px]' : 'text-[9px]'} text-amber-300 font-pixel font-bold`}>
+                <span className="ui-num text-amber-300">
                   A{currentFloor}{totalFloors ? `/${totalFloors}` : ''} • F{currentStage}/3
                 </span>
               )}
@@ -139,11 +130,11 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             isInfinite={enemy.id === 'm-training-scarecrow'}
           />
           {(enemy.shield || 0) > 0 && (
-            <div className="flex items-center justify-between text-[9px] font-pixel bg-cyan-950/80 border border-cyan-500/70 px-2 py-0.5 text-cyan-200">
+            <div className="flex items-center justify-between ui-label bg-cyan-950/80 border border-cyan-500/70 px-2 py-0.5 text-cyan-200">
               <span className="flex items-center gap-1">
-                <Shield className="w-2.5 h-2.5 text-cyan-400" /> ESCUDO DO INIMIGO:
+                <Shield className="w-3 h-3 text-cyan-400" /> ESCUDO DO INIMIGO:
               </span>
-              <span className="font-bold text-cyan-300">+{enemy.shield}</span>
+              <span className="ui-num text-cyan-300">+{enemy.shield}</span>
             </div>
           )}
         </div>
@@ -151,26 +142,26 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         {/* Active Boss/Elite Rule Modifier */}
         {enemy.modifier && (
           <div
-            className={`${compact ? 'mt-0.5 p-0.5 text-[0.7rem]' : 'mt-2 p-1.5 text-[9px]'} bg-purple-950/70 border border-purple-400/70 font-body text-purple-100 leading-tight`}
+            className={`${compact ? 'mt-1 p-1' : 'mt-2 p-1.5'} bg-purple-950/70 border border-purple-400/70 text-purple-100`}
             title={enemy.modifier.description}
           >
-            <div className={`font-pixel text-purple-300 font-bold ${compact ? 'text-[0.65rem] mb-0' : 'text-[10px] mb-0.5'}`}>
+            <div className="ui-label text-purple-300 mb-0.5">
               {enemy.modifier.icon} REGRA: {enemy.modifier.name.toUpperCase()}
             </div>
-            <div className={`${compact ? 'text-[0.75rem] leading-tight' : 'text-[10px]'} text-slate-200`}>{enemy.modifier.description}</div>
+            <div className="ui-body text-slate-200 leading-snug">{enemy.modifier.description}</div>
           </div>
         )}
 
         {/* Telegraphed Next Intent (Intenção Variada Clara) */}
         {enemy.currentIntent && (
           <div
-            className={`${compact ? 'mt-1 pt-1 text-[0.85rem]' : 'mt-2 pt-1.5 text-[10px]'} border-t border-slate-800/80 flex items-center justify-between font-pixel gap-1.5`}
+            className={`${compact ? 'mt-1 pt-1' : 'mt-2 pt-1.5'} border-t border-slate-800/80 flex items-center justify-between ui-label gap-1.5`}
             title={enemy.currentIntent.description}
           >
             <span className="text-slate-400 flex items-center gap-1 shrink-0">
               <Swords className="w-3 h-3 text-rose-400" /> AÇÃO:
             </span>
-            <span className="font-bold truncate text-right">
+            <span className="ui-num truncate text-right">
               {enemy.currentIntent.type === 'multi_attack' && (
                 <span className="text-orange-300">
                   ⚔️ {enemy.currentIntent.hits || 2}x {enemy.currentIntent.value} DMG

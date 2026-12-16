@@ -369,6 +369,29 @@ export const App: React.FC = () => {
     saveMissionsState(missionsState);
   }, [missionsState]);
 
+  // Controle global de esmaecimento de scrollbars: destaca apenas enquanto rola
+  useEffect(() => {
+    const timers = new WeakMap<HTMLElement, number>();
+    const onScroll = (e: Event) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      target.classList.add('is-scrolling');
+      const prevTimer = timers.get(target);
+      if (prevTimer !== undefined) {
+        window.clearTimeout(prevTimer);
+      }
+      const nextTimer = window.setTimeout(() => {
+        target.classList.remove('is-scrolling');
+        timers.delete(target);
+      }, 850);
+      timers.set(target, nextTimer);
+    };
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll, { capture: true });
+    };
+  }, []);
+
   useEffect(() => {
     if (isTrainingMode || currentScreen !== 'battle') return;
     if (player.adventureState.fairies.length > 0) missionRunRef.current.usedFairies = true;
@@ -446,6 +469,22 @@ export const App: React.FC = () => {
         grimoireInventory: nextInventory
       };
     });
+
+    if (rewardGrimoire) {
+      const chestTier =
+        rewardGrimoire.rarity === 'unique' || rewardGrimoire.rarity === 'legendary'
+          ? 'ancestral'
+          : rewardGrimoire.rarity === 'epic' || rewardGrimoire.rarity === 'rare'
+            ? 'noble'
+            : 'apprentice';
+      setChestModalState({
+        isOpen: true,
+        tier: chestTier,
+        chestName: `Conquista de Missão: ${mission.title}`,
+        item: rewardGrimoire,
+        isBattleReward: false
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -1876,6 +1915,10 @@ export const App: React.FC = () => {
           clearActiveRun();
           setActiveDungeon(null);
           setIsDungeonModalOpen(false);
+          setIsAdventureShopOpen(false);
+          setBattleEndStatus(null);
+          setIsTrainingMode(false);
+          setCurrentScreen('title');
           setPlayer((prev) => ({
             ...prev,
             adventureState: createEmptyAdventureState()

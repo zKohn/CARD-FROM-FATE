@@ -19,28 +19,32 @@ export interface MissionDefinition {
   rewardGrimoireId?: string;
 }
 
-// Vincula todos os 20 grimórios desbloqueáveis a missões especiais de dungeons específicas
+// Vincula todos os 20 grimórios desbloqueáveis a missões especiais (a partir da dificuldade Fácil e respeitando tema elemental)
 const GRIMOIRE_REWARD_BY_MISSION: Record<string, string> = {
-  'clear-dungeon-bosque-espinhos': 'gr-com-sombrio',
-  'clear-dungeon-acampamento-ladroes': 'gr-com-iluminado',
-  'clear-dungeon-raizes-facil': 'gr-com-vazio',
-  'clear-dungeon-cripta-subterranea': 'gr-rar-elfico',
-  'clear-dungeon-mare-facil': 'gr-rar-iluminado',
-  'clear-dungeon-ravina-ogros': 'gr-rar-sombrio',
-  'clear-dungeon-refugio-costa': 'gr-rar-vazio',
-  'clear-dungeon-pinaculo-medio': 'gr-epi-elfico',
-  'clear-dungeon-bosque-elfico': 'gr-epi-aurora',
-  'clear-dungeon-fenda-espectros': 'gr-epi-sombrio',
-  'clear-dungeon-sepulcro-dificil': 'gr-epi-vazio',
-  'clear-dungeon-laboratorio-kairo': 'gr-leg-elfico',
-  'clear-dungeon-raizes-dificil': 'gr-leg-iluminado',
-  'clear-dungeon-sepulcro-expert': 'gr-leg-sombrio',
-  'clear-dungeon-vortice-vazio': 'gr-leg-vazio',
-  'no-fairies-dungeon-bosque-elfico': 'gr-uni-elfico',
-  'no-contracts-dungeon-fenda-espectros': 'gr-uni-sombrio',
-  'no-fairies-dungeon-pinaculo-expert': 'gr-uni-iluminado',
-  'no-contracts-dungeon-vortice-vazio': 'gr-uni-kohn',
-  'clear-dungeon-cupula-celestial': 'gr-uni-quartz'
+  // Élfico (inicia na dificuldade Fácil após o jogador dominar o baralho inicial)
+  'clear-dungeon-bosque-espinhos-facil': 'gr-rar-elfico',
+  'clear-dungeon-raizes-medio': 'gr-epi-elfico',
+  'clear-dungeon-bosque-elfico': 'gr-leg-elfico',
+  'clear-dungeon-bosque-elfico-dificil': 'gr-uni-elfico',
+  'no-fairies-dungeon-pinaculo-expert': 'gr-uni-quartz',
+  // Sombrio (somente expedições temáticas de Sombras / Cripta / Sepulcro / Kairo)
+  'clear-dungeon-cripta-subterranea': 'gr-com-sombrio',
+  'clear-dungeon-cripta-subterranea-medio': 'gr-rar-sombrio',
+  'clear-dungeon-sepulcro-dificil': 'gr-epi-sombrio',
+  'clear-dungeon-laboratorio-kairo': 'gr-leg-sombrio',
+  'clear-dungeon-sepulcro-expert': 'gr-uni-sombrio',
+  // Luz / Iluminado (somente expedições da Dimensão Espiritual / Anjos / Assembleia Divina)
+  'clear-dungeon-fenda-espectros': 'gr-com-iluminado',
+  'no-contracts-dungeon-fenda-espectros': 'gr-rar-iluminado',
+  'clear-dungeon-fenda-espectros-expert': 'gr-epi-aurora',
+  'clear-dungeon-cupula-celestial-expert': 'gr-leg-iluminado',
+  'clear-dungeon-cupula-celestial': 'gr-uni-iluminado',
+  // Vazio (somente expedições com entidades do Vazio / Observadores / Vórtice)
+  'clear-dungeon-laboratorio-kairo-expert': 'gr-com-vazio',
+  'no-contracts-dungeon-sepulcro-expert': 'gr-rar-vazio',
+  'clear-dungeon-vortice-vazio': 'gr-epi-vazio',
+  'no-contracts-dungeon-vortice-vazio': 'gr-leg-vazio',
+  'clear-dungeon-vortice-vazio-supremo': 'gr-uni-kohn'
 };
 
 export function getMissionRewardGrimoire(grimoireId?: string): GrimoireItem | undefined {

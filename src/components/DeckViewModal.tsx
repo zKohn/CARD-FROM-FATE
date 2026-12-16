@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardSuit, CardRank, DeckTheme } from '../types';
 import { CardView } from './CardView';
+import { SuitIcon } from './SuitIcon';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { sounds } from '../audio/soundSystem';
 import { X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
@@ -265,7 +266,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
                     }`}
                   >
-                    <span>{sDef?.symbol || st}</span>
+                    <SuitIcon suit={st} size={13} />
                     <span className="hidden sm:inline">{sDef?.name || st}</span>
                   </button>
                 );
@@ -347,8 +348,6 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
 
             {/* LINHAS 1 A 4: NAIPES PRIMORDIAIS */}
             {displayedSuitRows.map((suit) => {
-              const suitDef = SUIT_DEFINITIONS[suit];
-
               return (
                 <div
                   key={suit}
@@ -373,8 +372,8 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                             key={key}
                             className="w-full h-[104px] border border-dashed border-slate-800/80 rounded bg-slate-950/30 flex flex-col items-center justify-center opacity-30 text-slate-500 font-pixel"
                           >
-                            <span className="text-[10px] text-slate-600">{rank}</span>
-                            <span className="text-[9px] text-slate-700">{suitDef?.symbol}</span>
+                            <span className="ui-label text-slate-600">{rank}</span>
+                            <SuitIcon suit={suit} size={12} />
                           </div>
                         );
                       }

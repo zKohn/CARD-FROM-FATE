@@ -58,15 +58,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const activeDungeonDef = activeDungeon ? getDungeonById(activeDungeon.dungeonId) : null;
 
   return (
-    <div className={`w-full h-full flex flex-col justify-between ${isMobileLandscape ? 'p-2.5' : 'p-3 sm:p-6'} bg-slate-950/35 text-slate-100 select-none overflow-y-auto relative z-10 animate-fade-in`}>
+    <div className={`w-full h-full flex flex-col justify-between ${isMobileLandscape ? 'p-2.5' : 'p-3 sm:p-6'} bg-slate-950/35 text-slate-100 select-none overflow-y-auto overflow-x-hidden scrollbar-thin relative z-10 animate-fade-in`}>
       {/* Top Bar: Player Summary & Quick Controls */}
       <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'pb-1.5' : 'pb-3'} border-b border-slate-800/80 gap-2 shrink-0`}>
         <div className="flex items-center gap-2">
-          <span className="font-pixel text-[9px] bg-slate-900 border border-slate-700 px-2 py-1 rounded-none text-slate-300">
+          <span className="ui-label bg-slate-900 border border-slate-700 px-2 py-1 rounded-none text-slate-300">
             v1.0.0.0
           </span>
           <span
-            className="font-header font-black text-[10px] bg-amber-950/90 border border-amber-500/80 px-2 py-0.5 rounded-none text-amber-300"
+            className="ui-label bg-amber-950/90 border border-amber-500/80 px-2 py-0.5 rounded-none text-amber-300"
             title="Classificação indicativa recomendada: 12 anos (violência de fantasia moderada, sem apostas reais ou loot boxes pagas)"
           >
             12+
@@ -76,9 +76,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {/* Right Info Badges */}
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {/* Mage Rank Pill */}
-          <div className="flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/60 px-2.5 py-1 rounded-none text-amber-300 font-pixel text-[10px]">
-            <Shield className="w-3 h-3 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-[120px]">{rankInfo.title}</span>
+          <div className="flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/60 px-2.5 py-1 rounded-none text-amber-300 ui-label">
+            <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            <span className="truncate max-w-[140px]">{rankInfo.title}</span>
           </div>
 
           {/* Tutorial Button */}
@@ -86,7 +86,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             type="button"
             onClick={onOpenTutorial}
             aria-label="Abrir tutorial interativo de batalha"
-            className="px-2.5 py-1 rounded-none border border-emerald-500/80 bg-emerald-950/90 hover:bg-emerald-900/90 text-emerald-300 font-pixel text-[10px] flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-2.5 py-1 rounded-none border border-emerald-500/80 bg-emerald-950/90 hover:bg-emerald-900/90 text-emerald-300 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
             title="Tutorial Interativo"
           >
             <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
@@ -98,7 +98,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             type="button"
             onClick={onOpenGuide}
             aria-label="Abrir guia do jogo"
-            className="px-2.5 py-1 rounded-none border border-amber-500/80 bg-amber-950/90 hover:bg-amber-900/90 text-amber-300 font-pixel text-[10px] flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-2.5 py-1 rounded-none border border-amber-500/80 bg-amber-950/90 hover:bg-amber-900/90 text-amber-300 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
             title="Guia do Jogo"
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -149,15 +149,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     <Castle className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="font-pixel text-[9px] text-amber-400 uppercase tracking-wider tabular-nums block">
+                    <span className="ui-label text-amber-400 uppercase tabular-nums block">
                       EXPEDIÇÃO ATIVA • A{activeDungeon.currentFloor}/{activeDungeon.totalFloors} • F{activeDungeon.currentStage || 1}/3
                     </span>
-                    <h2 className="font-header font-black text-base sm:text-lg text-slate-100 truncate">
+                    <h2 className="ui-title text-slate-100 truncate">
                       {activeDungeonDef.name}
                     </h2>
                   </div>
                 </div>
-                <div className="px-3 py-2 bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-header font-black text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors">
+                <div className="px-3 py-2 bg-amber-500 group-hover:bg-amber-400 text-slate-950 ui-subtitle flex items-center gap-1.5 shrink-0 transition-colors">
                   <span>CONTINUAR</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
@@ -169,7 +169,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 title="Escolher outra expedição"
               >
                 <Swords className="w-4 h-4 text-rose-400" />
-                <span className="font-header font-black text-xs sm:text-sm text-slate-100 group-hover:text-amber-300">
+                <span className="ui-subtitle text-slate-100 group-hover:text-amber-300">
                   EXPEDIÇÕES
                 </span>
               </button>
@@ -184,15 +184,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <Swords className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="font-pixel text-[9px] text-amber-400 uppercase tracking-wider tabular-nums block">
+                  <span className="ui-label text-amber-400 uppercase tabular-nums block">
                     {DUNGEONS.length} EXPEDIÇÕES • PATAMARES F A S+
                   </span>
-                  <h2 className="font-header font-black text-lg sm:text-xl text-slate-100 truncate">
+                  <h2 className="ui-title text-slate-100 truncate">
                     JOGAR / ESCOLHER EXPEDIÇÃO
                   </h2>
                 </div>
               </div>
-              <div className="px-3.5 py-2 bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-header font-black text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors">
+              <div className="px-3.5 py-2 bg-amber-500 group-hover:bg-amber-400 text-slate-950 ui-subtitle flex items-center gap-1.5 shrink-0 transition-colors">
                 <span>EXPLORAR</span>
                 <ArrowRight className="w-4 h-4" />
               </div>
@@ -200,31 +200,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
         </div>
 
-        {/* Tier 2: Modos & Progressão (Grade 2x2 organizada: Missões, Treino, Perfil, Feitiços) */}
+        {/* Tier 2: Modos & Progressão (Grade organizada: Missões, Treino, Perfil, Feitiços) */}
         <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-2.5'} w-full`}>
           {/* 1. MISSÕES */}
           <button
             onClick={onOpenMissions}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-amber-400 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-3`}
+            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-amber-400 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <ScrollText className="w-5 h-5 text-amber-400 shrink-0" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ScrollText className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
               <div className="min-w-0">
-                <h2 className="font-header font-black text-sm text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+                <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors truncate">
                   MISSÕES
                 </h2>
-                <p className="text-[11px] text-slate-400 font-body truncate">
-                  Desafios & Novos Grimórios
+                <p className="ui-body text-slate-400 truncate">
+                  Desafios & Grimórios
                 </p>
               </div>
             </div>
-            {readyMissionsCount > 0 ? (
-              <span className="px-2 py-1 bg-amber-500 text-slate-950 font-pixel text-[9px] font-black animate-pulse tabular-nums shrink-0">
+            {readyMissionsCount > 0 && (
+              <span className="px-2 py-0.5 bg-amber-500 text-slate-950 ui-num animate-pulse shrink-0">
                 {readyMissionsCount}!
-              </span>
-            ) : (
-              <span className="game-well px-2 py-1 font-pixel text-[9px] text-amber-300 shrink-0">
-                VER
               </span>
             )}
           </button>
@@ -232,76 +228,61 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* 2. MODO TREINO */}
           <button
             onClick={onStartTraining}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-cyan-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-3`}
+            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-cyan-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <Target className="w-5 h-5 text-cyan-400 shrink-0" />
-              <div className="min-w-0">
-                <h2 className="font-header font-black text-sm text-slate-100 group-hover:text-cyan-300 transition-colors truncate">
-                  MODO TREINO
-                </h2>
-                <p className="text-[11px] text-slate-400 font-body truncate">
-                  Espantalho & Fadas Hidden
-                </p>
-              </div>
+            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="ui-subtitle text-slate-100 group-hover:text-cyan-300 transition-colors truncate">
+                MODO TREINO
+              </h2>
+              <p className="ui-body text-slate-400 truncate">
+                Espantalho & Fadas
+              </p>
             </div>
-            <span className="game-well px-2 py-1 font-pixel text-[9px] text-cyan-300 shrink-0">
-              LIVRE
-            </span>
           </button>
 
           {/* 3. PERFIL DO MAGO */}
           <button
             onClick={onOpenCharacter}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-rose-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-3`}
+            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-rose-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <User className="w-5 h-5 text-rose-400 shrink-0" />
-              <div className="min-w-0">
-                <h2 className="font-header font-black text-sm text-slate-100 group-hover:text-amber-300 transition-colors truncate">
-                  PERFIL DO MAGO
-                </h2>
-                <p className="text-[11px] text-slate-400 font-body truncate">
-                  Grimórios, Visual e Status
-                </p>
-              </div>
+            <User className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+                PERFIL DO MAGO
+              </h2>
+              <p className="ui-body text-slate-400 truncate">
+                Grimórios & Visual
+              </p>
             </div>
-            <span className="game-well px-2 py-1 font-pixel text-[9px] text-rose-300 shrink-0">
-              EQUIP
-            </span>
           </button>
 
           {/* 4. GUIA DE FEITIÇOS */}
           <button
             onClick={onOpenGrimoire}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-emerald-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-3`}
+            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-emerald-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <BookOpen className="w-5 h-5 text-emerald-400 shrink-0" />
-              <div className="min-w-0">
-                <h2 className="font-header font-black text-sm text-slate-100 group-hover:text-amber-300 transition-colors truncate">
-                  GUIA DE FEITIÇOS
-                </h2>
-                <p className="text-[11px] text-slate-400 font-body truncate">
-                  7 Naipes + Poker
-                </p>
-              </div>
+            <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+                FEITIÇOS
+              </h2>
+              <p className="ui-body text-slate-400 truncate">
+                7 Naipes + Poker
+              </p>
             </div>
-            <span className="game-well px-2 py-1 font-pixel text-[10px] text-emerald-300 tabular-nums shrink-0">
-              70
-            </span>
           </button>
         </div>
       </div>
 
       {/* Footer / Legal & LGPD */}
-      <footer className={`w-full max-w-5xl mx-auto ${isMobileLandscape ? 'pt-1.5' : 'pt-3'} border-t border-slate-800/80 flex flex-col items-center justify-center text-[11px] text-slate-300 font-body gap-2 shrink-0`}>
+      <footer className={`w-full max-w-5xl mx-auto ${isMobileLandscape ? 'pt-1.5' : 'pt-3'} border-t border-slate-800/80 flex flex-col items-center justify-center ui-body text-slate-300 gap-2 shrink-0`}>
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
-          <span className="font-pixel text-[9px] text-slate-300">
+          <span className="ui-label text-slate-300">
             CARD FROM FATE © 2026 — RPG TÁTICO DE CARTAS
           </span>
           <span className="text-slate-500 hidden sm:inline" aria-hidden="true">•</span>
-          <span className="text-[11px] text-slate-300">
+          <span className="ui-label text-slate-300">
             12+ • Sem Apostas Reais • Sem Loot Boxes Pagas
           </span>
         </div>

@@ -158,17 +158,17 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 id="missions-modal-title" className={`font-header font-black text-amber-300 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-xl'}`}>
+                <h1 id="missions-modal-title" className="ui-title text-amber-300 uppercase">
                   MISSÕES
                 </h1>
                 {readyToClaimCount > 0 && (
-                  <span className="px-2 py-0.5 bg-amber-500 text-slate-950 font-pixel text-[9px] font-black animate-pulse tabular-nums">
+                  <span className="px-2 py-0.5 bg-amber-500 text-slate-950 ui-label animate-pulse tabular-nums">
                     {readyToClaimCount} PARA RESGATAR
                   </span>
                 )}
               </div>
               {!isMobileLandscape && (
-                <p className="text-[11px] text-slate-400 font-body">
+                <p className="ui-body text-slate-400">
                   Única fonte de XP e Grimórios — conclua missões Simples (repetíveis) e Especiais.
                 </p>
               )}
@@ -198,7 +198,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                 sounds.playCardSelect();
                 setActiveTab(t.id);
               }}
-              className={`px-3 py-1.5 font-pixel text-[10px] border transition-colors cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 ui-label border transition-colors cursor-pointer flex items-center gap-1.5 ${
                 activeTab === t.id
                   ? 'bg-amber-500 text-slate-950 border-amber-300 font-bold'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-500/60'
@@ -206,7 +206,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
             >
               <span>{t.label}</span>
               {t.badge && t.badge > 0 ? (
-                <span className="px-1.5 py-0.2 bg-rose-600 text-white text-[8px] font-black tabular-nums">
+                <span className="px-1.5 py-0.5 bg-rose-600 text-white ui-num">
                   {t.badge}
                 </span>
               ) : null}
@@ -244,10 +244,10 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-pixel text-[8px] text-slate-400 uppercase block">
+                      <span className="ui-label text-slate-400 uppercase block">
                         {m.kind === 'simples' ? `Simples • Repetível${timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}` : 'Especial'}
                       </span>
-                      <span className="font-header font-bold text-xs sm:text-sm block truncate">
+                      <span className="ui-subtitle block truncate">
                         {m.title}
                       </span>
                     </div>
@@ -257,11 +257,11 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                           <Check className="w-3.5 h-3.5" />
                         </span>
                       ) : ready ? (
-                        <span className="w-6 h-6 bg-amber-500 text-slate-950 font-pixel text-xs font-black flex items-center justify-center animate-pulse">
+                        <span className="w-6 h-6 bg-amber-500 text-slate-950 ui-num flex items-center justify-center animate-pulse">
                           !
                         </span>
                       ) : (
-                        <span className="font-pixel text-[9px] text-slate-400 tabular-nums">
+                        <span className="ui-num text-slate-400">
                           {prog}/{m.targetCount}
                         </span>
                       )}
@@ -274,31 +274,31 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
 
           {/* Right: Selected Mission Detail Panel */}
           {selectedMission && (
-            <div className="md:col-span-7 game-well p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-y-auto scrollbar-thin">
+            <div className="md:col-span-7 game-well p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">
               <div className="space-y-3">
                 <div className="border-b border-slate-800 pb-2.5">
-                  <span className="font-pixel text-[9px] text-amber-400 uppercase block mb-1">
+                  <span className="ui-label text-amber-400 uppercase block mb-1">
                     {selectedMission.kind === 'simples' ? 'MISSÃO SIMPLES (REPETÍVEL)' : 'MISSÃO ESPECIAL'}
                   </span>
-                  <h2 className="font-header font-black text-base sm:text-xl text-slate-100">
+                  <h2 className="ui-title text-slate-100">
                     {selectedMission.title}
                   </h2>
                 </div>
 
                 <div>
-                  <span className="font-pixel text-[9px] text-slate-400 uppercase block mb-1">
+                  <span className="ui-label text-slate-400 uppercase block mb-1">
                     OBJETIVO
                   </span>
-                  <p className="font-body text-sm text-slate-200 leading-relaxed">
+                  <p className="ui-body text-slate-200">
                     {selectedMission.description}
                   </p>
                 </div>
 
                 {/* Progress Bar */}
                 <div className="p-2.5 bg-slate-950/90 border border-slate-800">
-                  <div className="flex items-center justify-between text-[10px] font-pixel mb-1.5">
+                  <div className="flex items-center justify-between ui-label mb-1.5">
                     <span className="text-slate-400">PROGRESSO</span>
-                    <span className={`tabular-nums ${isSelectedReady || isSelectedClaimed ? 'text-emerald-400' : 'text-amber-300'}`}>
+                    <span className={`ui-num ${isSelectedReady || isSelectedClaimed ? 'text-emerald-400' : 'text-amber-300'}`}>
                       {isSelectedClaimed ? `${selectedTarget} / ${selectedTarget} (CONCLUÍDA)` : `${selectedProgress} / ${selectedTarget}`}
                     </span>
                   </div>
@@ -314,17 +314,17 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
 
                 {/* Rewards */}
                 <div>
-                  <span className="font-pixel text-[9px] text-amber-300 uppercase flex items-center gap-1.5 mb-2">
+                  <span className="ui-label text-amber-300 uppercase flex items-center gap-1.5 mb-2">
                     <Gift className="w-3.5 h-3.5" />
                     RECOMPENSAS DA MISSÃO
                   </span>
                   <div className="space-y-2">
                     <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                      <span className="font-pixel text-[10px] text-slate-300 flex items-center gap-1.5">
+                      <span className="ui-label text-slate-300 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                         EXPERIÊNCIA ARCANISTA
                       </span>
-                      <span className="font-pixel text-xs text-amber-300 font-bold tabular-nums">
+                      <span className="ui-num text-amber-300">
                         +{selectedMission.rewardXp} XP
                       </span>
                     </div>
@@ -333,13 +333,13 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                       <div className={`p-2.5 bg-slate-950/95 border-2 ${rewardGrimoireStyle.border} flex items-center gap-3`}>
                         <ArcaneIcon id={rewardGrimoire.id} type="grimoire" size="md" />
                         <div className="min-w-0 flex-1">
-                          <span className="font-pixel text-[8px] text-amber-400 uppercase block">
+                          <span className="ui-label text-amber-400 uppercase block">
                             NOVO GRIMÓRIO DESBLOQUEADO
                           </span>
-                          <span className="font-header font-black text-sm text-slate-100 block truncate">
+                          <span className="ui-subtitle text-slate-100 block truncate">
                             {rewardGrimoire.name}
                           </span>
-                          <span className="font-body text-xs text-slate-400 block">
+                          <span className="ui-body text-slate-400 block">
                             {rewardGrimoire.description}
                           </span>
                         </div>
@@ -357,7 +357,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     sounds.playVictory();
                     onClaimMission(selectedMission);
                   }}
-                  className={`w-full py-3 font-header font-black text-sm uppercase tracking-wider border-2 transition-all ${
+                  className={`w-full py-3 ui-subtitle uppercase tracking-wider border-2 transition-all ${
                     isSelectedClaimed
                       ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300 cursor-default'
                       : isSelectedReady

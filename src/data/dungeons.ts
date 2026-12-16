@@ -1,4 +1,4 @@
-import { DungeonDefinition, DungeonDifficulty, DungeonFloor, DungeonMonster } from '../types';
+import { DungeonDefinition, DungeonDifficulty, DungeonFloor, DungeonMonster, PowerLevel } from '../types';
 
 const DIFFICULTY_TITLES: Record<DungeonDifficulty, string> = {
   iniciante: 'Iniciante',
@@ -31,9 +31,10 @@ function makeDungeon(
     floorRewardXp: item.xp,
     monster: {
       ...item.monster,
-      baseDamage: Math.round(item.monster.baseDamage * 1.35),
+      maxHp: Math.max(250, Math.round(item.monster.maxHp * 0.68)),
+      baseDamage: Math.max(12, Math.round(item.monster.baseDamage * 0.82)),
       stage: idx + 1,
-      hp: item.monster.maxHp,
+      hp: Math.max(250, Math.round(item.monster.maxHp * 0.68)),
       actionGauge: 0
     }
   }));
@@ -46,7 +47,72 @@ function makeDungeon(
   };
 }
 
-export const DUNGEONS: DungeonDefinition[] = [
+function makeDifficultyVariant(
+  source: DungeonDefinition | undefined,
+  opts: {
+    id: string;
+    difficulty: DungeonDifficulty;
+    bossRankDifficulty: PowerLevel;
+    hpMult: number;
+    dmgMult: number;
+    unlockRequirement: DungeonDefinition['unlockRequirement'];
+    description?: string;
+    xpMult?: number;
+    gemsMult?: number;
+  }
+): DungeonDefinition {
+  if (!source) {
+    throw new Error(`Base dungeon missing for variant ${opts.id}`);
+  }
+  const xpMult = opts.xpMult ?? opts.hpMult;
+  const gemsMult = opts.gemsMult ?? opts.hpMult;
+  const diffLabel = `${DIFFICULTY_TITLES[opts.difficulty]} (${source.totalFloors} Andares)`;
+  const prefix = source.subtitle.split('—')[0].trim();
+
+  return {
+    ...source,
+    id: opts.id,
+    difficulty: opts.difficulty,
+    difficultyLabel: diffLabel,
+    subtitle: `${prefix} — Nível ${DIFFICULTY_TITLES[opts.difficulty]} (${source.totalFloors} Andares)`,
+    bossRankDifficulty: opts.bossRankDifficulty,
+    description: opts.description ?? source.description,
+    unlockRequirement: opts.unlockRequirement,
+    completionReward: {
+      ...source.completionReward,
+      gems: Math.round(source.completionReward.gems * gemsMult),
+      xp: Math.round(source.completionReward.xp * xpMult),
+      guaranteedChestTier:
+        opts.difficulty === 'expert' || opts.difficulty === 'supremo'
+          ? 'ancestral'
+          : opts.difficulty === 'dificil' || opts.difficulty === 'medio'
+            ? 'noble'
+            : 'apprentice'
+    },
+    floors: source.floors.map((floor) => ({
+      ...floor,
+      floorRewardGems: Math.round(floor.floorRewardGems * gemsMult),
+      floorRewardXp: Math.round(floor.floorRewardXp * xpMult),
+      monster: {
+        ...floor.monster,
+        id: `${floor.monster.id}-${opts.difficulty}`,
+        powerLevel:
+          floor.floorNumber === source.totalFloors
+            ? opts.bossRankDifficulty
+            : floor.monster.powerLevel,
+        maxHp: Math.max(400, Math.round(floor.monster.maxHp * opts.hpMult)),
+        hp: Math.max(400, Math.round(floor.monster.maxHp * opts.hpMult)),
+        baseDamage: Math.max(10, Math.round(floor.monster.baseDamage * opts.dmgMult)),
+        currentIntent: {
+          ...floor.monster.currentIntent,
+          value: Math.max(10, Math.round(floor.monster.currentIntent.value * opts.dmgMult))
+        }
+      }
+    }))
+  };
+}
+
+const BASE_DUNGEONS: DungeonDefinition[] = [
   makeDungeon({
     "id": "dungeon-bosque-espinhos",
     "name": "O Bosque dos Espinhos Silenciosos",
@@ -72,7 +138,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-espinhos-rastejador",
           "name": "Planta Mágica",
-          "title": "Lacaio da Floresta (Comum, F)",
+          "title": "Guardião da Floresta (Comum, F)",
           "powerLevel": "F",
           "beingForm": "Monstro",
           "beingPower": "Manipulador",
@@ -276,7 +342,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "facil",
     "bossRankDifficulty": "D",
     "icon": "🌿",
-    "description": "Uma caverna invadida por colônia de goblins que começou a desmatar a floresta mágica.",
+    "description": "Uma colônia de goblins liderada pelo guerreiro Grak invadiu a caverna e começou a desmatar a floresta mágica. Enfrente os invasores nos túneis iniciais e contenha o avanço de Grak antes que a corrupção se espalhe!",
     "completionReward": {
       "gems": 100,
       "xp": 150,
@@ -305,7 +371,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 36,
           "agility": 80,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Goblin comum (F).",
           "element": "fire",
           "dialogue": "Estranho na caverna!",
@@ -390,7 +456,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "medio",
     "bossRankDifficulty": "C",
     "icon": "🌿",
-    "description": "Goblins mais ardilosos e um ninho profundo de plantas mágicas espinhosas ameaçam a província.",
+    "description": "A colônia de goblins comandada por Grak, agora fortalecida pelas sombras da mata, estendeu ninhos de plantas mágicas espinhosas pela caverna. Avance pelos corredores profundos e detenha Grak, o Desalmado!",
     "completionReward": {
       "gems": 180,
       "xp": 250,
@@ -419,7 +485,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 50,
           "agility": 88,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Goblin ardiloso (E).",
           "element": "fire",
           "dialogue": "Hihihi! Caia no fosso!",
@@ -534,7 +600,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "dificil",
     "bossRankDifficulty": "A",
     "icon": "🌿",
-    "description": "Grak se autoproclamou o Rei do Bosque Morto, amplificado por esporos que regeneram ferimentos.",
+    "description": "Na caverna corrompida, Grak se autoproclamou o Rei do Bosque Morto, amplificado por esporos que regeneram ferimentos e cercado por feras aliadas. Rompa todas as defesas da floresta e derrote o Rei Goblin em seu auge!",
     "completionReward": {
       "gems": 300,
       "xp": 450,
@@ -564,7 +630,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 85,
           "agility": 92,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Goblin forte (D).",
           "element": "fire",
           "dialogue": "Vou partir seu cajado!",
@@ -823,7 +889,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "facil",
     "bossRankDifficulty": "B",
     "icon": "🌊",
-    "description": "Tritões inundaram a cidade portuária humana. Resgate os cidadãos.",
+    "description": "Legiões de tritões comandadas pelo general Thalassor inundaram os distritos externos da cidade portuária humana. Abra caminho pelas docas alagadas, resgate os cidadãos e enfrente os guardiões das marés!",
     "completionReward": {
       "gems": 160,
       "xp": 220,
@@ -852,7 +918,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 40,
           "agility": 90,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Fera comum (E).",
           "element": "crystal",
           "dialogue": "*Giro veloz sob as águas*",
@@ -937,7 +1003,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "medio",
     "bossRankDifficulty": "A",
     "icon": "🌊",
-    "description": "O general tritão Thalassor afunda bairros inteiros e se cura continuamente.",
+    "description": "O general tritão Thalassor avançou para o coração da cidade portuária, afundando bairros inteiros enquanto se cura com a força das águas. Rompa o cerco aquático e derrote Thalassor, o Inflexível!",
     "completionReward": {
       "gems": 250,
       "xp": 380,
@@ -966,7 +1032,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 55,
           "agility": 95,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Fera forte (D).",
           "element": "crystal",
           "dialogue": "*Barbatana corta as águas*",
@@ -1081,7 +1147,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "dificil",
     "bossRankDifficulty": "A+",
     "icon": "🌊",
-    "description": "Thalassor alcançou o patamar de Grande Mestre.",
+    "description": "Thalassor alcançou o patamar de Grande Mestre nas ruínas submersas da cidade portuária, erguendo marés furiosas para varrer os humanos da costa. Enfrente a fúria oceânica do comandante tritão em seu poder máximo!",
     "completionReward": {
       "gems": 380,
       "xp": 550,
@@ -1111,7 +1177,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 90,
           "agility": 98,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Fera épica (C).",
           "element": "crystal",
           "dialogue": "*Rugido submerso*",
@@ -1573,7 +1639,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 60,
           "agility": 92,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Dragão jovem das montanhas vulcânicas.",
           "element": "fire",
           "dialogue": "*Rugido ensurdecedor ecoa pelas encostas*",
@@ -1688,7 +1754,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 92,
           "agility": 98,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Dragão veterano das montanhas vulcânicas.",
           "element": "fire",
           "dialogue": "*Chamas rasgam o céu cinzento*",
@@ -1833,7 +1899,7 @@ export const DUNGEONS: DungeonDefinition[] = [
           "baseDamage": 135,
           "agility": 98,
           "floorRole": "initial",
-          "roleLabel": "Lacaio Inicial",
+          "roleLabel": "Guardião Inicial",
           "loreDescription": "Dragão milenar das montanhas vulcânicas.",
           "element": "fire",
           "dialogue": "*Chamas primordiais rugem das alturas*",
@@ -2826,7 +2892,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     "difficulty": "expert",
     "bossRankDifficulty": "S",
     "icon": "🕳️",
-    "description": "Uma singularidade do Vazio ameaça engolir a fronteira dimensional. Apenas os Grandes Mestres mais poderosos foram convocados para atravessar a fenda e abater o Rastejante Abissal supremo.",
+    "description": "Uma singularidade do Vazio ameaça engolir a fronteira dimensional. Apenas os Grandes Mestres mais poderosos foram convocados para atravessar a fenda e abater o Observador supremo que comanda a singularidade.",
     "completionReward": {
       "gems": 1500,
       "xp": 3500,
@@ -2900,32 +2966,32 @@ export const DUNGEONS: DungeonDefinition[] = [
         }
       },
       {
-        "name": "A Sala das Singularidades Ópticas",
-        "description": "Um Observador Cósmico vigia o tecido do tempo com múltiplos olhos sem pálpebras.",
+        "name": "A Fossa das Marés Abissais",
+        "description": "Um Rastejante Abissal colossal distorce o tecido da gravidade com seus tentáculos de antimatéria.",
         "gems": 280,
         "xp": 700,
         "monster": {
-          "id": "m-vazio-observador-singularidade",
-          "name": "Observador",
-          "title": "Olho Ancestral das Sombras (Grande Mestre, A+)",
+          "id": "m-vazio-devorador-profundezas",
+          "name": "Rastejante Abissal",
+          "title": "Devorador das Profundezas (Grande Mestre, A+)",
           "powerLevel": "A+",
-          "beingForm": "Humanoide",
-          "beingPower": "Mago",
+          "beingForm": "Monstro",
+          "beingPower": "Manipulador",
           "dimension": "vazio",
           "maxHp": 72000,
           "baseDamage": 250,
           "agility": 112,
           "floorRole": "strong",
           "roleLabel": "Entidade de Elite",
-          "loreDescription": "Ser colossal semelhante aos olhos cósmicos da Sombra que distorce a gravidade ao redor.",
+          "loreDescription": "Colosso gravitacional que consome fragmentos estelares para proteger o santuário dos Observadores.",
           "element": "void",
-          "dialogue": "Eu assisto aos futuros em que você perde. Em todos eles você sucumbe.",
-          "avatarIcon": "👁️",
+          "dialogue": "*Múltiplos tentáculos emergem do vácuo comprimindo o espaço ao redor!*",
+          "avatarIcon": "🐙",
           "currentIntent": {
             "type": "heavy_attack",
             "value": 330,
-            "name": "Olhar de Singularidade Temporal",
-            "description": "Desacelera a percepção e desfere 310 de dano mental absoluto."
+            "name": "Pressão do Horizonte Abissal",
+            "description": "Colapsa a gravidade local e desfere 310 de dano esmagador."
           }
         }
       },
@@ -2960,32 +3026,32 @@ export const DUNGEONS: DungeonDefinition[] = [
         }
       },
       {
-        "name": "O Centro da Não-Existência",
-        "description": "O Devorador de Dimensões se ergue como uma colossal tempestade negra.",
+        "name": "O Olho da Singularidade Suprema",
+        "description": "O Soberano Observador ergue-se no núcleo da não-existência, contemplando todas as linhas do tempo.",
         "gems": 500,
         "xp": 1200,
         "monster": {
-          "id": "m-boss-devorador-dimensoes",
-          "name": "Rastejante Abissal",
-          "title": "Devorador de Dimensões (Superior, S)",
+          "id": "m-boss-observador-singularidade",
+          "name": "Observador",
+          "title": "Olho Soberano do Vazio (Superior, S)",
           "powerLevel": "S",
-          "beingForm": "Monstro",
-          "beingPower": "Manipulador",
+          "beingForm": "Humanoide",
+          "beingPower": "Mago",
           "dimension": "vazio",
           "maxHp": 195000,
           "baseDamage": 410,
           "agility": 118,
           "floorRole": "boss",
           "roleLabel": "Chefe de Masmorra",
-          "loreDescription": "Colosso arcano com poder para consumir dimensões inteiras caso não seja contido por magias primordiais combinadas.",
+          "loreDescription": "O mais temível comandante da Dimensão do Vazio, cujo olhar ancestral prevê e aniquila futuros inteiros em um piscar.",
           "element": "void",
-          "dialogue": "VOCÊ É APENAS POEIRA NO MEU VÁCUO. DESAPAREÇA NA NÃO-EXISTÊNCIA!",
-          "avatarIcon": "🌌",
+          "dialogue": "EU CONTEMPLO TODOS OS FUTUROS EM QUE VOCÊ CAI. DESAPAREÇA NA NÃO-EXISTÊNCIA!",
+          "avatarIcon": "👁️",
           "currentIntent": {
             "type": "heavy_attack",
             "value": 560,
-            "name": "Aniquilação Cósmica da Realidade",
-            "description": "Libera onda de choque universal causando 500 de dano titânico!"
+            "name": "Olhar de Aniquilação Cósmica",
+            "description": "Desencadeia singularidade temporal desferindo 500 de dano titânico absoluto!"
           }
         }
       }
@@ -3195,5 +3261,128 @@ export const DUNGEONS: DungeonDefinition[] = [
         }
       }
     ]
+  })
+];
+
+const byBaseId = (id: string) => BASE_DUNGEONS.find((d) => d.id === id);
+
+export const DUNGEONS: DungeonDefinition[] = [
+  ...BASE_DUNGEONS,
+  makeDifficultyVariant(byBaseId('dungeon-bosque-espinhos'), {
+    id: 'dungeon-bosque-espinhos-facil',
+    difficulty: 'facil',
+    bossRankDifficulty: 'D',
+    hpMult: 1.45,
+    dmgMult: 1.35,
+    unlockRequirement: {
+      minClearedDungeons: 1,
+      description: 'Vença ao menos 1 expedição para enfrentar o bosque enfurecido.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-acampamento-ladroes'), {
+    id: 'dungeon-acampamento-ladroes-facil',
+    difficulty: 'facil',
+    bossRankDifficulty: 'D',
+    hpMult: 1.45,
+    dmgMult: 1.35,
+    unlockRequirement: {
+      minClearedDungeons: 1,
+      description: 'Vença ao menos 1 expedição para invadir o acampamento reforçado.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-cripta-subterranea'), {
+    id: 'dungeon-cripta-subterranea-medio',
+    difficulty: 'medio',
+    bossRankDifficulty: 'B',
+    hpMult: 1.5,
+    dmgMult: 1.35,
+    unlockRequirement: {
+      minClearedDungeons: 3,
+      description: 'Vença 3 expedições para explorar as catacumbas profundas.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-ravina-ogros'), {
+    id: 'dungeon-ravina-ogros-dificil',
+    difficulty: 'dificil',
+    bossRankDifficulty: 'A',
+    hpMult: 1.55,
+    dmgMult: 1.4,
+    unlockRequirement: {
+      minClearedDungeons: 5,
+      requiredRank: 'ESPECIALISTA',
+      description: 'Vença 5 expedições e Rank Especialista para enfrentar o clã enfurecido.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-refugio-costa'), {
+    id: 'dungeon-refugio-costa-dificil',
+    difficulty: 'dificil',
+    bossRankDifficulty: 'A+',
+    hpMult: 1.55,
+    dmgMult: 1.4,
+    unlockRequirement: {
+      minClearedDungeons: 5,
+      requiredRank: 'ESPECIALISTA',
+      description: 'Vença 5 expedições e Rank Especialista para enfrentar o bloqueio naval completo.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-bosque-elfico'), {
+    id: 'dungeon-bosque-elfico-dificil',
+    difficulty: 'dificil',
+    bossRankDifficulty: 'A+',
+    hpMult: 1.55,
+    dmgMult: 1.4,
+    unlockRequirement: {
+      minClearedDungeons: 6,
+      requiredRank: 'ESPECIALISTA',
+      description: 'Vença 6 expedições e Rank Especialista para a provação maior de Elenari.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-fenda-espectros'), {
+    id: 'dungeon-fenda-espectros-expert',
+    difficulty: 'expert',
+    bossRankDifficulty: 'S',
+    hpMult: 1.6,
+    dmgMult: 1.4,
+    unlockRequirement: {
+      minClearedDungeons: 8,
+      requiredRank: 'GRANDE_MESTRE',
+      description: 'Vença 8 expedições e Rank Grande Mestre para cruzar a brecha abissal dos espectros.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-laboratorio-kairo'), {
+    id: 'dungeon-laboratorio-kairo-expert',
+    difficulty: 'expert',
+    bossRankDifficulty: 'S',
+    hpMult: 1.55,
+    dmgMult: 1.38,
+    unlockRequirement: {
+      minClearedDungeons: 9,
+      requiredRank: 'GRANDE_MESTRE',
+      description: 'Vença 9 expedições e Rank Grande Mestre para conter Kairo Sensen em sua transmutação máxima.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-vortice-vazio'), {
+    id: 'dungeon-vortice-vazio-supremo',
+    difficulty: 'supremo',
+    bossRankDifficulty: 'S+',
+    hpMult: 1.45,
+    dmgMult: 1.35,
+    unlockRequirement: {
+      minClearedDungeons: 10,
+      requiredRank: 'SUPERIOR',
+      description: 'Requer 10 aventuras vencidas e patente de Superior para enfrentar o núcleo supremo do Vazio.'
+    }
+  }),
+  makeDifficultyVariant(byBaseId('dungeon-cupula-celestial'), {
+    id: 'dungeon-cupula-celestial-expert',
+    difficulty: 'expert',
+    bossRankDifficulty: 'S',
+    hpMult: 0.72,
+    dmgMult: 0.78,
+    unlockRequirement: {
+      minClearedDungeons: 9,
+      requiredRank: 'GRANDE_MESTRE',
+      description: 'Requer 9 aventuras vencidas e patente de Grande Mestre para adentrar o átrio da Assembleia Divina.'
+    }
   })
 ];

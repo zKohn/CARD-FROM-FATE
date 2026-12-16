@@ -7,6 +7,7 @@ import { sounds } from '../audio/soundSystem';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { POKER_HAND_EXAMPLES } from '../data/pokerHandsGuide';
 import { PokerHandExampleStrip } from './PokerHandExampleStrip';
+import { SuitIcon } from './SuitIcon';
 import {
   BookOpen,
   X,
@@ -231,7 +232,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                       : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
                   }`}
                 >
-                  <span>{def.symbol}</span>
+                  <SuitIcon suit={suitKey} size={13} />
                   <span>{def.name}</span>
                 </button>
               );

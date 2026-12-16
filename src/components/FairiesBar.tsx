@@ -341,19 +341,25 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
           }`}
         >
           <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2 gap-2">
-            <span className={`font-header font-bold text-amber-300 ${compact ? 'text-xs' : 'text-sm'}`}>
+            <span className="ui-subtitle text-amber-300">
               {fairy.name}
             </span>
-            <span className="font-pixel text-[10px] px-1.5 py-0.5 uppercase bg-amber-950 text-amber-300 border border-amber-500 font-bold shrink-0">
-              {fairy.rarity || 'COMUM'}
-            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              {fairy.specialEffect === 'hidden' && (
+                <span className="ui-label px-1.5 py-0.5 uppercase bg-slate-700 text-slate-100 border border-slate-300">
+                  HIDDEN +1
+                </span>
+              )}
+              <span className="ui-label px-1.5 py-0.5 uppercase bg-amber-950 text-amber-300 border border-amber-500">
+                {fairy.rarity || 'COMUM'}
+              </span>
+            </div>
           </div>
 
-          <div className="text-[9px] font-pixel text-indigo-300 mb-1 flex items-center gap-1">
-            <span>⚡</span>
+          <div className="ui-label text-indigo-300 mb-1 flex items-center gap-1">
             <span>HABILIDADE:</span>
           </div>
-          <p className={`font-body text-slate-100 ${compact ? 'text-xs leading-snug' : 'text-xs sm:text-[13px] leading-relaxed'}`}>
+          <p className="ui-body text-slate-100">
             {formatPositionalDescription(fairy.description, deckTheme)}
           </p>
 
@@ -407,11 +413,6 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             </div>
           )}
 
-          <div className="mt-2 pt-1.5 border-t border-slate-800 flex items-center justify-between text-[10px] font-pixel text-slate-300">
-            <span>ORDEM: #{index + 1} (ESQ ➔ DIR)</span>
-            <span className="text-amber-400">{fairy.trigger === 'on_scored_card' ? 'A CADA CARTA' : 'POR MÃO'}</span>
-          </div>
-
           {onReorderFairies && fairies.length > 1 && (
             <div className="mt-2 flex items-center justify-between gap-1.5">
               <button
@@ -440,7 +441,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
           )}
 
           {fairy.lore && (
-            <p className="text-[10px] font-body text-slate-400 italic mt-1.5 border-t border-slate-900 pt-1">
+            <p className="ui-body text-slate-300 italic mt-2 border-t border-slate-800 pt-1.5">
               "{fairy.lore}"
             </p>
           )}
@@ -462,10 +463,10 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
 
       {/* Horizontal / Wrapped Slots Row (sem overflow-x: auto que cortava popups e tooltips!) */}
       <div
-        className={`flex flex-wrap items-center justify-start sm:justify-center max-w-full ${
-          totalSlots > 10 ? 'max-h-[150px] overflow-y-auto scrollbar-thin pr-1' : 'overflow-visible'
+        className={`flex flex-wrap items-start justify-start sm:justify-center max-w-full ${
+          totalSlots > 10 ? 'max-h-[160px] overflow-y-auto overflow-x-hidden scrollbar-thin pr-1' : 'overflow-visible'
         } ${
-          compact ? 'gap-1.5 pt-2 pb-0.5' : 'gap-2 pt-5 pb-1'
+          compact ? 'gap-1.5 pt-1.5 pb-1' : 'gap-2.5 pt-4 pb-1.5'
         }`}
       >
         {slots.map((_, index) => {
@@ -498,6 +499,19 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
 
           if (fairy) {
             const isHidden = fairy.specialEffect === 'hidden';
+            const behaviorKey = getFairyBehaviorKey(fairy);
+            const copiedTarget = fairy.copiedFairy
+              ? resolveEffectiveFairy(fairy, index, fairies)
+              : behaviorKey === 'planta_baixa' && index + 1 < fairies.length
+                ? resolveEffectiveFairy(fairies[index + 1], index + 1, fairies)
+                : behaviorKey === 'tempestade_ideias' && index !== 0 && fairies.length > 0
+                  ? resolveEffectiveFairy(fairies[0], 0, fairies)
+                  : null;
+            const displayPortraitId =
+              copiedTarget && copiedTarget.id !== fairy.id ? copiedTarget.id : fairy.id;
+            const isShowingCopy = displayPortraitId !== fairy.id;
+            const badge = getFairyCounterBadge(fairy);
+
             return (
               <div
                 key={`${fairy.id}-${index}`}
@@ -540,7 +554,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
               >
                 {/* Camada fluida de movimento igual às cartas da mão */}
                 <div
-                  className="will-change-transform overflow-visible"
+                  className="will-change-transform overflow-visible flex flex-col items-center"
                   style={
                     isThisBeingDragged
                       ? {
@@ -554,103 +568,61 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                         }
                   }
                 >
-                {/* Fairy Slot Card (Balatro-inspired Negative/Hidden + Full Text) */}
-                <div
-                  className={`${
-                    compact ? 'w-[5.2rem] h-[5.9rem] p-1' : 'w-[5.6rem] sm:w-[6.6rem] h-[6.7rem] sm:h-[7.5rem] p-1.5'
-                  } rounded-none border-2 flex flex-col items-center justify-between transition-all shadow-xl relative overflow-hidden cursor-pointer ${
-                    isTriggering
-                      ? 'border-amber-400 ring-4 ring-amber-400/60 bg-gradient-to-b from-amber-950/90 to-slate-900 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
-                      : isHidden
-                        ? 'bg-gradient-to-br from-slate-950 via-cyan-950/85 to-purple-950/90 border-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.45)]'
-                        : `bg-slate-900/95 ${getRarityBorder(fairy.rarity)}`
-                  }`}
-                >
-                  {isHidden && (
-                    <>
+                  {/* Card da Fada: somente imagem e bordas (sem textos internos) */}
+                  <div
+                    className={`${
+                      compact ? 'w-[4.2rem] h-[4.4rem]' : 'w-[4.8rem] sm:w-[5.5rem] h-[5rem] sm:h-[5.6rem]'
+                    } rounded-none border-2 flex items-center justify-center transition-all shadow-xl relative overflow-hidden cursor-pointer ${
+                      isTriggering
+                        ? 'border-amber-400 ring-4 ring-amber-400/60 bg-gradient-to-b from-amber-950/90 to-slate-900 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
+                        : isHidden
+                          ? 'bg-gradient-to-br from-zinc-700/90 via-slate-600/85 to-zinc-800/95 border-slate-300/90 ring-1 ring-slate-200/40 shadow-[0_0_12px_rgba(203,213,225,0.35)]'
+                          : `bg-slate-900/95 ${getRarityBorder(fairy.rarity)}`
+                    }`}
+                  >
+                    {isHidden && (
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-[linear-gradient(135deg,rgba(34,211,238,0.12)_0%,transparent_45%,rgba(192,132,252,0.14)_100%)] pointer-events-none"
+                        className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.20)_0%,transparent_48%,rgba(148,163,184,0.24)_100%)] pointer-events-none z-10"
                       />
-                      <span
-                        title="Edição Hidden (+1 Slot de Fada)"
-                        className="absolute top-0.5 left-0.5 z-20 px-1 py-0.2 bg-cyan-400 text-slate-950 font-header font-black text-[9px] leading-tight shadow"
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
+
+                    <div
+                      className={`w-full h-full z-10 transition-transform group-hover:scale-105 flex items-center justify-center ${
+                        isHidden ? 'grayscale contrast-125 brightness-95 opacity-90' : ''
+                      }`}
+                    >
+                      <ArcaneIcon
+                        id={displayPortraitId}
+                        type="fairy"
+                        size={compact ? 'lg' : 'xl'}
+                        className="!w-full !h-full"
+                      />
+                    </div>
+
+                    {/* Miniatura visual sem texto indicando que está copiando outro espírito */}
+                    {isShowingCopy && (
+                      <div
+                        title={`Copiando ${copiedTarget?.name}`}
+                        className="absolute bottom-0.5 right-0.5 z-20 bg-slate-950/90 border border-purple-400/80 p-0.5 pointer-events-none"
                       >
-                        +1
-                      </span>
-                    </>
+                        <ArcaneIcon id={fairy.id} type="fairy" size="xs" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Seção de acúmulo colada abaixo do card: somente o número em cor característica */}
+                  {badge?.isCumulative && (
+                    <div
+                      title={badge.label}
+                      className={`w-full -mt-[2px] border-2 border-t-0 text-center ui-num leading-none shadow-md ${
+                        compact ? 'py-0.5 px-1' : 'py-1 px-1.5'
+                      } ${badge.stripClasses}`}
+                    >
+                      {badge.shortText}
+                    </div>
                   )}
-                  {/* Indicador Visual de Cópia / Vínculo Posicional */}
-                  {(() => {
-                    const key = getFairyBehaviorKey(fairy);
-                    if (key === 'planta_baixa') {
-                      const hasRight = index + 1 < fairies.length;
-                      return (
-                        <span
-                          className={`absolute top-0.5 right-0.5 font-pixel text-[10px] px-1 border z-20 ${
-                            hasRight ? 'bg-cyan-950 text-cyan-300 border-cyan-400' : 'bg-slate-900 text-slate-300 border-slate-700'
-                          }`}
-                          title={hasRight ? `Copiando ${fairies[index + 1].name}` : 'Sem fada à direita'}
-                        >
-                          ➔ DIR
-                        </span>
-                      );
-                    }
-                    if (key === 'tempestade_ideias') {
-                      const hasLeftmost = fairies.length > 0 && index !== 0;
-                      return (
-                        <span
-                          className={`absolute top-0.5 right-0.5 font-pixel text-[10px] px-1 border z-20 ${
-                            hasLeftmost ? 'bg-amber-950 text-amber-300 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700'
-                          }`}
-                          title={hasLeftmost ? `Copiando #1 (${fairies[0].name})` : 'Coloque outro espírito no Slot #1'}
-                        >
-                          ⬅️ #1
-                        </span>
-                      );
-                    }
-                    if (key === 'mimico') {
-                      return (
-                        <span className="absolute top-0.5 right-0.5 font-pixel text-[10px] z-20" title="Cópia Aleatória por Rodada">
-                          🎭
-                        </span>
-                      );
-                    }
-                    return null;
-                  })()}
-
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
-
-                  <span
-                    className={`font-header font-bold text-center w-full z-10 line-clamp-2 leading-[1.08] ${
-                      isHidden ? 'text-cyan-200 pl-3' : 'text-amber-200'
-                    } ${compact ? 'text-[10px]' : 'text-[10px] sm:text-[11px]'}`}
-                  >
-                    {fairy.name}
-                  </span>
-
-                  <div className="my-auto z-10 transition-transform group-hover:scale-105">
-                    <ArcaneIcon id={fairy.id} type="fairy" size={compact ? 'xs' : 'md'} />
-                  </div>
-
-                  <div className="w-full text-center z-10 mt-auto">
-                    {(() => {
-                      const badge = getFairyCounterBadge(fairy);
-                      if (badge) {
-                        return (
-                          <span className={`font-header font-black block leading-tight border tabular-nums ${compact ? 'text-[9px] px-0.5 py-0.5' : 'text-[10px] sm:text-[11px] px-1 py-0.5'} ${badge.color}`}>
-                            {badge.text}
-                          </span>
-                        );
-                      }
-                      return (
-                        <span className={`font-header font-bold text-slate-200 block leading-tight bg-slate-950/85 border border-slate-700 ${compact ? 'text-[9px] px-0.5 py-0.5' : 'text-[10px] sm:text-[11px] px-1 py-0.5'}`}>
-                          {fairy.title || 'Mística'}
-                        </span>
-                      );
-                    })()}
-                  </div>
-                </div>
                 </div>
               </div>
             );
@@ -666,7 +638,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
               onMouseEnter={() => setHoveredSlotIndex(index)}
               onMouseLeave={() => setHoveredSlotIndex((prev) => (prev === index ? null : prev))}
               className={`relative group shrink-0 ${overlapClass} ${
-                compact ? 'w-12 h-14 p-0.5' : 'w-20 sm:w-24 h-24 sm:h-28 p-2'
+                compact ? 'w-[4.2rem] h-[4.4rem] p-0.5' : 'w-[4.8rem] sm:w-[5.5rem] h-[5rem] sm:h-[5.6rem] p-2'
               } rounded-none border-2 border-dashed border-slate-700 bg-slate-950/60 flex flex-col items-center justify-center text-slate-400 select-none cursor-help hover:border-slate-500 transition-colors`}
             >
               <Sparkles className="w-4 h-4 text-amber-500/35" aria-hidden="true" />

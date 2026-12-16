@@ -5,6 +5,7 @@ import { sounds } from '../audio/soundSystem';
 import { canEquipRarity } from '../data/mageRanks';
 import { ArcaneIcon } from './ArcaneIcon';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
+import { getGrimoireStats } from '../utils/combatHelpers';
 import {
   getRarityStyle,
   getItemFullTypeLabel,
@@ -189,7 +190,7 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={chestVisual.name}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-xl animate-fade-in select-none ${
+      className={`fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/95 backdrop-blur-xl animate-fade-in select-none ${
         isMobileLandscape ? 'p-2' : 'p-3 sm:p-6'
       }`}
     >
@@ -396,26 +397,31 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
                     {item.description}
                   </div>
 
-                  <div className={`flex flex-wrap gap-1.5 pt-1 border-t border-slate-900`}>
-                    <span className="text-[10px] font-pixel text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800">
-                      ATÉ: {item.maxHandAllowed}
-                    </span>
-                    <span className="text-[10px] font-pixel text-blue-400 bg-blue-950/80 px-2 py-0.5 rounded border border-blue-800">
-                      {item.maxSpells} MÃOS / {item.discards} DESC.
-                    </span>
-                    <span className="text-[10px] font-pixel text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
-                      BARALHO: {item.deckTheme.toUpperCase()}
-                    </span>
-                    {item.jokersAdded > 0 ? (
-                      <span className="text-[10px] font-pixel text-purple-300 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-500 animate-pulse">
-                        +{item.jokersAdded} CORINGAS
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-pixel text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-700">
-                        0 CORINGAS
-                      </span>
-                    )}
-                  </div>
+                  {(() => {
+                    const stats = getGrimoireStats(item);
+                    return (
+                      <div className="flex flex-wrap gap-1.5 pt-1 border-t border-slate-900">
+                        <span className="ui-label text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800">
+                          ATÉ: {item.maxHandAllowed}
+                        </span>
+                        <span className="ui-label text-blue-400 bg-blue-950/80 px-2 py-0.5 rounded border border-blue-800">
+                          {stats.maxSpells} MÃOS / {stats.discards} DESC.
+                        </span>
+                        <span className="ui-label text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
+                          BARALHO: {item.deckTheme.toUpperCase()}
+                        </span>
+                        {item.jokersAdded > 0 ? (
+                          <span className="ui-label text-purple-300 bg-purple-950/80 px-2 py-0.5 rounded border border-purple-500 animate-pulse">
+                            +{item.jokersAdded} CORINGAS
+                          </span>
+                        ) : (
+                          <span className="ui-label text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-700">
+                            0 CORINGAS
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Lore */}

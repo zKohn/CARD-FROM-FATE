@@ -616,6 +616,136 @@ export const CONTRACTS: ContractItem[] = [
       statBonus: { coins: 12 }
     }
   },
+  {
+    id: 'contract-com-maos-arcanas',
+    name: 'Pacto das Mãos Ágeis',
+    type: 'common',
+    icon: '✋',
+    description: 'Concede +1 Mão permanente por combate nesta aventura.',
+    lore: 'Acelera o fluxo de conjuração do mago para lançar um feitiço adicional a cada turno.',
+    costCoins: 9,
+    action: {
+      type: 'buff_stats',
+      statBonus: { maxSpells: 1 }
+    }
+  },
+  {
+    id: 'contract-com-descarte-extra',
+    name: 'Pacto da Renovação Rápida',
+    type: 'common',
+    icon: '🔄',
+    description: 'Concede +1 Descarte permanente por combate nesta aventura.',
+    lore: 'Permite reciclar cartas indesejadas com mais frequência sem exaurir a mão.',
+    costCoins: 8,
+    action: {
+      type: 'buff_stats',
+      statBonus: { discards: 1 }
+    }
+  },
+  {
+    id: 'contract-com-foco-duplo',
+    name: 'Pacto do Fluxo Tático',
+    type: 'common',
+    icon: '⚡',
+    description: 'Concede +1 Mão e +1 Descarte permanentes por combate nesta aventura.',
+    lore: 'Equilibra ataque e seleção de cartas para manter combos consistentes em masmorras longas.',
+    costCoins: 10,
+    action: {
+      type: 'buff_stats',
+      statBonus: { maxSpells: 1, discards: 1 }
+    }
+  },
+  {
+    id: 'contract-com-descarte-duplo',
+    name: 'Pacto da Triagem Bruta',
+    type: 'common',
+    icon: '🃏',
+    description: 'Concede +2 Descartes permanentes por combate nesta aventura.',
+    lore: 'Abre o leque de possibilidades táticas ao renovar o baralho com maior precisão.',
+    costCoins: 10,
+    action: {
+      type: 'buff_stats',
+      statBonus: { discards: 2 }
+    }
+  },
+  {
+    id: 'contract-com-maos-e-dano',
+    name: 'Pacto do Conjurador Preciso',
+    type: 'common',
+    icon: '🎯',
+    description: 'Concede +1 Mão permanente e +6 de Dano base em todos os feitiços nesta aventura.',
+    lore: 'Cada gesto arcano adicional carrega precisão letal contra guardiões resistentes.',
+    costCoins: 10,
+    action: {
+      type: 'buff_stats',
+      statBonus: { maxSpells: 1, damage: 6 }
+    }
+  },
+  {
+    id: 'contract-com-dano-base',
+    name: 'Pacto da Lâmina Rúnica',
+    type: 'common',
+    icon: '⚔️',
+    description: 'Concede +10 de Dano base permanente em todos os feitiços desta aventura.',
+    lore: 'Impregna as cartas elementais com força bruta constante em cada conjuração.',
+    costCoins: 8,
+    action: {
+      type: 'buff_stats',
+      statBonus: { damage: 10 }
+    }
+  },
+  {
+    id: 'contract-com-escudo-mao',
+    name: 'Pacto da Guarda Arcana',
+    type: 'common',
+    icon: '🔰',
+    description: 'Concede +1 Descarte permanente e +15 de Escudo inicial em cada combate.',
+    lore: 'Ergue uma barreira protetora enquanto reorganiza as cartas na mão.',
+    costCoins: 9,
+    action: {
+      type: 'buff_stats',
+      statBonus: { discards: 1, shield: 15 }
+    }
+  },
+  {
+    id: 'contract-com-barreira-viva',
+    name: 'Pacto do Bastião Menor',
+    type: 'common',
+    icon: '🧱',
+    description: 'Concede +25 de Escudo inicial permanente no início de cada combate.',
+    lore: 'Condensa mana defensiva antes do primeiro golpe inimigo.',
+    costCoins: 8,
+    action: {
+      type: 'buff_stats',
+      statBonus: { shield: 25 }
+    }
+  },
+  {
+    id: 'contract-com-folego-vital',
+    name: 'Pacto do Fôlego Arcano',
+    type: 'common',
+    icon: '💚',
+    description: 'Concede +1 Mão permanente, +25 de Vida Máxima e restaura 25 de Vida.',
+    lore: 'Amplia a resistência física e o fôlego mágico do conjurador.',
+    costCoins: 9,
+    action: {
+      type: 'buff_stats',
+      statBonus: { maxSpells: 1, maxHp: 25 }
+    }
+  },
+  {
+    id: 'contract-com-impulso-inicial',
+    name: 'Pacto do Ímpeto Elemental',
+    type: 'common',
+    icon: '🔥',
+    description: '+12 de Dano base no primeiro feitiço conjurado em cada combate desta aventura.',
+    lore: 'Canaliza descarga inicial intensa para abrir vantagem logo no primeiro ataque.',
+    costCoins: 8,
+    action: {
+      type: 'first_hand_dmg',
+      statBonus: { damage: 12 }
+    }
+  },
 
   // 2. CONTRATOS ÉPICOS (Pactos Ancestrais de Alto Poder — Mínimo de 7 moedas a mais que os comuns)
   {

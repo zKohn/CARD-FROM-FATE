@@ -289,6 +289,19 @@ export function useRunEconomy({
           nextMaxDiscards += contract.action.statBonus.discards;
           nextDiscardsLeft += contract.action.statBonus.discards;
         }
+        if (contract.action.statBonus.maxSpells) {
+          nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + contract.action.statBonus.maxSpells;
+          nextMaxSpells += contract.action.statBonus.maxSpells;
+          nextSpellsLeft += contract.action.statBonus.maxSpells;
+          playerSpellsLeftRef.current = nextSpellsLeft;
+        }
+        if (contract.action.statBonus.damage) {
+          nextAdv.permanentRunDmg = (nextAdv.permanentRunDmg || 0) + contract.action.statBonus.damage;
+        }
+        if (contract.action.statBonus.shield) {
+          nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + contract.action.statBonus.shield;
+          nextShield += contract.action.statBonus.shield;
+        }
       } else if (actionType === 'gain_fairy') {
         const remaining = FAIRIES.filter((f) => !nextAdv.fairies.some((cf) => cf.id === f.id));
         if (remaining.length > 0 && nextAdv.fairies.length < nextAdv.maxFairies) {
