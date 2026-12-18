@@ -13,6 +13,7 @@ import {
 } from '../data/avatars';
 import { RARITY_STYLES } from '../utils/equipmentStyle';
 import { getRankStats, getAscendedFormVisuals } from '../utils/combatHelpers';
+import { formatPositionalDescription } from '../utils/positionalSuits';
 import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
 import { ArcaneIcon } from './ArcaneIcon';
 import { AnimePortrait } from './AnimePortrait';
@@ -408,6 +409,10 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose,
         return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único Divino';
       case 'contract-vazio':
         return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único do Vazio';
+      case 'contract-eco-sombra':
+      case 'contract-eco-vazio':
+      case 'contract-eco-luz':
+        return 'Bazar da Aventura ($25)';
       default:
         return null;
     }
@@ -607,7 +612,16 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose,
                         {isEpicOrSpecial ? 'Épico' : 'Comum'}
                       </span>
                     }
-                    description={contract.description}
+                    description={formatPositionalDescription(
+                      contract.description,
+                      contract.id === 'contract-eco-sombra'
+                        ? 'sombrio'
+                        : contract.id === 'contract-eco-vazio'
+                          ? 'vazio'
+                          : contract.id === 'contract-eco-luz'
+                            ? 'iluminado'
+                            : 'elfico'
+                    )}
                     lore={contract.lore}
                     footer={`Onde obter: ${customOrigin || `Bazar da Aventura ($${contract.costCoins})`}`}
                   />

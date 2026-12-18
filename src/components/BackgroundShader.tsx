@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Enemy, FormType } from '../types';
 
-type WorldDimension = NonNullable<Enemy['dimension']>;
+type WorldDimension = NonNullable<Enemy['dimension']> | 'sombrio';
 
 interface BackgroundShaderProps {
   form: FormType;
@@ -17,22 +17,28 @@ interface ShaderTheme {
 
 const DIMENSION_PALETTES: Record<WorldDimension, ShaderTheme> = {
   humana: {
-    base: [11 / 255, 34 / 255, 28 / 255],
-    c1: [22 / 255, 143 / 255, 114 / 255],
+    base: [16 / 255, 34 / 255, 24 / 255],
+    c1: [28 / 255, 148 / 255, 102 / 255],
     speed: 0.28,
-    cssGradient: 'radial-gradient(circle at center, #168f72 0%, #0b221c 75%)'
+    cssGradient: 'radial-gradient(circle at center, #1c9466 0%, #102218 75%)'
+  },
+  sombrio: {
+    base: [18 / 255, 12 / 255, 34 / 255],
+    c1: [98 / 255, 58 / 255, 168 / 255],
+    speed: 0.3,
+    cssGradient: 'radial-gradient(circle at center, #623aa8 0%, #120c22 75%)'
   },
   vazio: {
-    base: [11 / 255, 22 / 255, 30 / 255],
-    c1: [34 / 255, 102 / 255, 130 / 255],
-    speed: 0.32,
-    cssGradient: 'radial-gradient(circle at center, #226682 0%, #0b161e 75%)'
+    base: [8 / 255, 10 / 255, 24 / 255],
+    c1: [68 / 255, 48 / 255, 142 / 255],
+    speed: 0.34,
+    cssGradient: 'radial-gradient(circle at center, #44308e 0%, #080a18 75%)'
   },
   espiritual: {
-    base: [24 / 255, 18 / 255, 11 / 255],
-    c1: [168 / 255, 122 / 255, 44 / 255],
+    base: [28 / 255, 22 / 255, 12 / 255],
+    c1: [204 / 255, 166 / 255, 86 / 255],
     speed: 0.25,
-    cssGradient: 'radial-gradient(circle at center, #a87a2c 0%, #18120b 75%)'
+    cssGradient: 'radial-gradient(circle at center, #cca656 0%, #1c160c 75%)'
   }
 };
 

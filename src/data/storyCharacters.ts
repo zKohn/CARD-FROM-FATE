@@ -49,7 +49,7 @@ const ANCIENT_CHARACTERS: StoryCharacterEntry[] = ANCIENT_MAGES.map((m) => ({
     m.id === 'kairo-sensen'
       ? `Lenda Histórica (${m.era} • ${m.family}) • Chefe Final: Corrupção do Grande Mestre Kairo Sensen (Andar 5)`
       : m.id === 'bia-noir'
-        ? `Lenda Histórica (${m.era} • ${m.family}) • Chefe de Andar: A Fenda dos Espectros Vingativos (Andar 3)`
+        ? `Lenda Histórica (${m.era} • ${m.family}) • Ajudou a selar Alban há 300 anos`
         : `Lenda Histórica (${m.era} • ${m.family})`,
   rarity: ANCIENT_RANK_BY_ID[m.id] || 'Rank A+',
   guideOrder: ANCIENT_ORDER_BY_ID[m.id] ?? 19,

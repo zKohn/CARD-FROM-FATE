@@ -512,13 +512,14 @@ export function rollContractType(): 'common' | 'special' | 'epic' {
 /**
  * Gera as ofertas de Contratos da loja (2 contratos distintos ponderados por tipo)
  */
-export function generateShopContracts(count: number = 2): ContractItem[] {
+export function generateShopContracts(count: number = 2, excludedIds: string[] = []): ContractItem[] {
+  const excludedSet = new Set(excludedIds);
   const chosen: ContractItem[] = [];
   const chosenIds = new Set<string>();
 
   for (let i = 0; i < count; i++) {
     const targetType = rollContractType();
-    const available = CONTRACTS.filter((c) => !chosenIds.has(c.id));
+    const available = CONTRACTS.filter((c) => !chosenIds.has(c.id) && !excludedSet.has(c.id));
     if (available.length === 0) break;
 
     let pool = available.filter((c) => c.type === targetType);
@@ -746,6 +747,42 @@ export const CONTRACTS: ContractItem[] = [
       statBonus: { damage: 12 }
     }
   },
+  {
+    id: 'contract-remover-carta',
+    name: 'Pacto da Purificação do Baralho',
+    type: 'common',
+    icon: '🗑️',
+    description: 'Escolha e remova permanentemente 1 carta do seu baralho nesta aventura.',
+    lore: 'Enxugar o grimório de cartas indesejadas aumenta a precisão dos feitiços em cada mão.',
+    costCoins: 6,
+    action: {
+      type: 'remove_card'
+    }
+  },
+  {
+    id: 'contract-duplicar-carta',
+    name: 'Pacto do Espelho Arcano',
+    type: 'common',
+    icon: '✨',
+    description: 'Escolha e duplique permanentemente 1 carta do seu baralho nesta aventura.',
+    lore: 'Reflete uma carta poderosa no espelho dimensional, multiplicando sua presença no baralho.',
+    costCoins: 9,
+    action: {
+      type: 'duplicate_card'
+    }
+  },
+  {
+    id: 'contract-trocar-naipe',
+    name: 'Pacto da Transmutação de Naipe',
+    type: 'common',
+    icon: '🎨',
+    description: 'Escolha 1 carta do seu baralho e altere permanentemente o seu naipe.',
+    lore: 'Alinha o fluxo elemental de uma carta para fortalecer combinações de Flush e naipes posicionais.',
+    costCoins: 7,
+    action: {
+      type: 'change_card_suit'
+    }
+  },
 
   // 2. CONTRATOS ÉPICOS (Pactos Ancestrais de Alto Poder — Mínimo de 7 moedas a mais que os comuns)
   {
@@ -917,6 +954,48 @@ export const CONTRACTS: ContractItem[] = [
     costCoins: 25,
     action: {
       type: 'void_pact'
+    }
+  },
+  {
+    id: 'contract-eco-sombra',
+    name: 'Pacto do Eco Sombrio',
+    type: 'epic',
+    icon: '🌑',
+    description: 'Todas as mãos jogadas do Naipe Posicional 1 aumentam permanentemente em +1 o contador de Burst base dos feitiços nesta aventura.',
+    lore: 'Cada conjuração do primeiro fluxo grava ecos persistentes no grimório, intensificando os feitiços seguintes.',
+    costCoins: 25,
+    action: {
+      type: 'positional_hand_burst_growth',
+      targetSlot: 1,
+      amount: 1
+    }
+  },
+  {
+    id: 'contract-eco-vazio',
+    name: 'Pacto do Eco do Vazio',
+    type: 'epic',
+    icon: '🌌',
+    description: 'Todas as mãos jogadas do Naipe Posicional 2 aumentam permanentemente em +1 o contador de Burst base dos feitiços nesta aventura.',
+    lore: 'A gravidade do segundo fluxo curva a própria estrutura dos encantamentos, elevando o Burst base a cada mão.',
+    costCoins: 25,
+    action: {
+      type: 'positional_hand_burst_growth',
+      targetSlot: 2,
+      amount: 1
+    }
+  },
+  {
+    id: 'contract-eco-luz',
+    name: 'Pacto da Centelha Luminosa',
+    type: 'epic',
+    icon: '☀️',
+    description: 'Todas as cartas jogadas e pontuadas do Naipe Posicional 3 aumentam permanentemente em +1 o contador de Dano base dos feitiços nesta aventura.',
+    lore: 'Cada carta consagrada do terceiro fluxo deposita uma centelha permanente no poder base do mago.',
+    costCoins: 25,
+    action: {
+      type: 'positional_card_dmg_growth',
+      targetSlot: 3,
+      amount: 1
     }
   }
 ];

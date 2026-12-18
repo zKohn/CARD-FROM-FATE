@@ -164,6 +164,9 @@ export interface FairyEvaluationStep {
   addedDamage?: number;
   addedBurst?: number;
   multipliedBy?: number;
+  addedShield?: number;
+  addedHeal?: number;
+  addedCoins?: number;
   currentTotalDamage: number;
   currentTotalBurst: number;
 }
@@ -260,6 +263,8 @@ export interface FairyItem {
       | 'low_card_count' // 3 ou menos cartas na mão
       | 'first_spell' // primeira mão da rodada
       | 'last_spell' // última mão da rodada
+      | 'last_hand' // última mão restante
+      | 'deck_count' // quantidade de cartas restantes no baralho
       | 'card_rank' // cartas específicas (ex: Ases, Reis, 10, 4)
       | 'face_card' // figuras (Valete, Dama, Rei)
       | 'even_ranks' // valores pares (2, 4, 6, 8, 10)
@@ -325,7 +330,14 @@ export interface ContractItem {
       | 'nature_pact' // +3 mãos, +2 descartes e +600 de escudo
       | 'shadow_pact' // Fadas compradas viram Hidden e +1 mão
       | 'salvation_pact' // +300 de vida máxima extra e +3 mãos
-      | 'void_pact'; // +100 de escudo a cada rodada e +3 descartes
+      | 'void_pact' // +100 de escudo a cada rodada e +3 descartes
+      | 'positional_hand_burst_growth' // Mãos jogadas do Naipe Posicional X aumentam +Y Burst base permanente
+      | 'positional_card_dmg_growth' // Cartas pontuadas do Naipe Posicional X aumentam +Y Dano base permanente
+      | 'remove_card' // Remove 1 carta escolhida do baralho
+      | 'duplicate_card' // Duplica 1 carta escolhida do baralho
+      | 'change_card_suit'; // Altera o naipe de 1 carta escolhida do baralho
+    targetSlot?: 1 | 2 | 3 | 4;
+    amount?: number;
     statBonus?: {
       damage?: number;
       maxHp?: number;
@@ -354,6 +366,7 @@ export interface AdventureRunState {
   maxFairies: number; // Base 5
   contractsSigned: string[]; // IDs de contratos assinados
   permanentRunDmg: number;
+  permanentRunBurst?: number;
   permanentRunSpeed: number;
   permanentRunConfusion: number;
   bonusDiscards?: number;

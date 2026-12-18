@@ -14,7 +14,11 @@ import {
   ChevronRight,
   Crown,
   MapPin,
-  AlertCircle
+  AlertCircle,
+  Trophy,
+  Sparkles,
+  ScrollText,
+  Zap
 } from 'lucide-react';
 
 interface DungeonModalProps {
@@ -23,6 +27,8 @@ interface DungeonModalProps {
   playerRank: MageRank;
   activeDungeon: ActiveDungeonState | null;
   clearedDungeonIds?: string[];
+  completedMissionIds?: string[];
+  claimedMissionIds?: string[];
   onStartDungeon: (dungeonId: string) => void;
   onContinueDungeon: () => void;
   onAbandonDungeon: () => void;
@@ -57,6 +63,8 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
   playerRank,
   activeDungeon,
   clearedDungeonIds = [],
+  completedMissionIds = [],
+  claimedMissionIds = [],
   onStartDungeon,
   onContinueDungeon,
   onAbandonDungeon
@@ -284,6 +292,41 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     <span className="ui-num text-rose-300">
                       RANK {bossFloor?.monster.powerLevel || 'S'}
                     </span>
+                  </div>
+                </div>
+
+                {/* Desafios Especiais */}
+                <div className="game-well p-2 space-y-1.5">
+                  <span className="ui-label text-slate-400 flex items-center gap-1">
+                    <Trophy className="w-3 h-3 text-amber-400" />
+                    DESAFIOS DA EXPEDIÇÃO
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { id: `no-fairies-${selectedDungeon.id}`, label: 'Sem Fadas', Icon: Sparkles },
+                      { id: `no-contracts-${selectedDungeon.id}`, label: 'Sem Contr.', Icon: ScrollText },
+                      { id: `low-hands-${selectedDungeon.id}`, label: 'Velocidade', Icon: Zap },
+                    ].map(({ id, label, Icon }) => {
+                      const done = completedMissionIds.includes(id) || claimedMissionIds.includes(id);
+                      return (
+                        <div
+                          key={id}
+                          title={`${label}: ${done ? 'Concluído' : 'Pendente'}`}
+                          className={`px-1.5 py-1 border flex items-center justify-center gap-1 ui-label ${
+                            done
+                              ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300'
+                              : 'bg-slate-900/70 border-slate-700/70 text-slate-400'
+                          }`}
+                        >
+                          {done ? (
+                            <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                          ) : (
+                            <Icon className="w-3 h-3 text-slate-500 shrink-0" />
+                          )}
+                          <span className="truncate">{label}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 

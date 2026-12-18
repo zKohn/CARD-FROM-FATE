@@ -44,6 +44,8 @@ export interface StoredDataItemSummary {
 export interface SavedUserPreferences {
   soundEnabled: boolean;
   combatSpeed: 1 | 2;
+  sortMode?: 'rank' | 'suit';
+  musicEnabled?: boolean;
 }
 
 export interface SavedActiveRun {
@@ -115,10 +117,16 @@ export function sanitizeMageName(rawName: string): string {
 export function loadMageProfile(): SavedMageProfile {
   const parsed = safeReadJson<{ name?: unknown; avatarConfig?: AvatarConfig }>(STORAGE_KEYS.customMage);
   const name = typeof parsed?.name === 'string' && parsed.name.trim() ? sanitizeMageName(parsed.name) : 'Mago de Fogo e Éter';
-  const avatarConfig =
+  let avatarConfig =
     parsed?.avatarConfig && typeof parsed.avatarConfig.id === 'string'
       ? parsed.avatarConfig
       : DEFAULT_MAGE_AVATAR;
+  const rawAura = avatarConfig.elementAura as string;
+  if (rawAura === 'chaos') {
+    avatarConfig = { ...avatarConfig, elementAura: 'shadow' };
+  } else if (typeof rawAura === 'string' && rawAura.startsWith('joker_')) {
+    avatarConfig = { ...avatarConfig, elementAura: 'none' };
+  }
   return { name, avatarConfig };
 }
 
@@ -303,6 +311,8 @@ export function clearAllSavedProgress(includePreferencesAndConsent = false): voi
     localStorage.removeItem(STORAGE_KEYS.clearedDungeons);
     localStorage.removeItem(STORAGE_KEYS.customMage);
     localStorage.removeItem(STORAGE_KEYS.activeRun);
+    localStorage.removeItem(STORAGE_KEYS.missions);
+    localStorage.removeItem(STORAGE_KEYS.devFullUnlock);
     if (includePreferencesAndConsent) {
       localStorage.removeItem(STORAGE_KEYS.prefs);
       localStorage.removeItem(STORAGE_KEYS.legalConsent);

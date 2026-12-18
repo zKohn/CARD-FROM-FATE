@@ -1068,6 +1068,74 @@ body {
   outline-offset: 2px;
 }
 
+/* =================================================== */
+/* EQUIPAR MÁSCARA JOKER & UPGRADE BASE PÓS-ATAQUE     */
+/* =================================================== */
+
+@keyframes accessoryDissolve {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.22);
+    filter: blur(3px);
+  }
+}
+
+.animate-accessory-dissolve {
+  transform-origin: 64px 64px;
+  animation: accessoryDissolve 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes jokerMaskEquip {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.55);
+    filter: brightness(2.2);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+    filter: brightness(1.45);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-joker-mask-equip {
+  transform-origin: 76px 68px;
+  animation: jokerMaskEquip 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes baseStatBannerPop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.88);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+
+.animate-base-stat-banner {
+  animation: baseStatBannerPop 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,

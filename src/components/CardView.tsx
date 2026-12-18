@@ -169,11 +169,15 @@ export const CardView: React.FC<CardViewProps> = ({
           : 'border-slate-300 hover:border-slate-400 shadow-md'
       }`}
     >
-      {/* Tarja de carta silenciada pelo chefe */}
+      {/* Diagonal chain & lock seal when silenced by boss modifier */}
       {isSilenced && (
-        <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-20">
-          <span className="font-pixel text-[10px] font-black bg-rose-900/95 text-rose-100 border border-rose-400 px-1 py-0.5 rotate-[-14deg] shadow">
-            SILENCIADA
+        <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-20 overflow-hidden">
+          <svg viewBox="0 0 100 140" preserveAspectRatio="none" className="absolute inset-0 w-full h-full opacity-75">
+            <line x1="0" y1="20" x2="100" y2="120" stroke="#f43f5e" strokeWidth="4" strokeDasharray="7 5" />
+            <line x1="100" y1="20" x2="0" y2="120" stroke="#f43f5e" strokeWidth="4" strokeDasharray="7 5" />
+          </svg>
+          <span className="ui-label bg-rose-950/95 text-rose-100 border border-rose-400 px-1.5 py-0.5 rotate-[-12deg] shadow-lg">
+            SELADA
           </span>
         </div>
       )}

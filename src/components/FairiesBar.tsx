@@ -198,6 +198,55 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   const totalSlots = Math.max(maxFairies, fairies.length, 5);
   const slots = Array.from({ length: totalSlots });
 
+  // Feixe conector de sinergia entre fada copiadora ativa e seu alvo durante a pontuação
+  const renderSynergyLinkPortal = () => {
+    if (typeof document === 'undefined' || activeScoringFairySlot === null) return null;
+    const activeFairy = fairies[activeScoringFairySlot];
+    if (!activeFairy) return null;
+    const key = getFairyBehaviorKey(activeFairy);
+    let targetIdx: number | null = null;
+    if (key === 'planta_baixa' && activeScoringFairySlot + 1 < fairies.length) {
+      targetIdx = activeScoringFairySlot + 1;
+    } else if (key === 'tempestade_ideias' && activeScoringFairySlot !== 0 && fairies.length > 0) {
+      targetIdx = 0;
+    } else if (key === 'mimico' && activeFairy.copiedFairy) {
+      const idx = fairies.findIndex((f, i) => i !== activeScoringFairySlot && f.id === activeFairy.copiedFairy?.id);
+      if (idx >= 0) targetIdx = idx;
+    }
+    if (targetIdx === null) return null;
+    const srcEl = slotRefs.current[activeScoringFairySlot];
+    const dstEl = slotRefs.current[targetIdx];
+    if (!srcEl || !dstEl) return null;
+    const r1 = srcEl.getBoundingClientRect();
+    const r2 = dstEl.getBoundingClientRect();
+    const x1 = r1.left + r1.width / 2;
+    const y1 = r1.top + r1.height / 2;
+    const x2 = r2.left + r2.width / 2;
+    const y2 = r2.top + r2.height / 2;
+    const mx = (x1 + x2) / 2;
+    const my = Math.min(y1, y2) - 24;
+
+    return createPortal(
+      <svg
+        aria-hidden="true"
+        className="fixed inset-0 w-full h-full pointer-events-none z-[9990]"
+      >
+        <path
+          d={`M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`}
+          fill="none"
+          stroke="#c084fc"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray="8 5"
+          className="animate-pulse"
+        />
+        <circle cx={x1} cy={y1} r="5" fill="#fbbf24" />
+        <circle cx={x2} cy={y2} r="5" fill="#38bdf8" />
+      </svg>,
+      document.body
+    );
+  };
+
   // Renderiza popups de pontuação (+DANO / +BURST / xBURST) em Portal fixo para NUNCA cortar no topo da tela
   const renderScoringPopupsPortal = () => {
     if (typeof document === 'undefined' || !hasActivePopups) return null;
@@ -647,6 +696,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
         })}
       </div>
 
+      {renderSynergyLinkPortal()}
       {renderScoringPopupsPortal()}
       {renderTooltipPortal()}
     </div>

@@ -1,9 +1,15 @@
 // Web Audio API Procedural Synthesizer & Anime Combat SFX
 
+export type MusicMode = 'off' | 'menu' | 'exploration' | 'boss';
+
 class SoundManager {
   private ctx: AudioContext | null = null;
   public enabled: boolean = true;
+  public musicEnabled: boolean = true;
   public volume: number = 0.5;
+  private musicMode: MusicMode = 'off';
+  private musicTimer: ReturnType<typeof setInterval> | null = null;
+  private musicStep: number = 0;
 
   private initCtx() {
     if (!this.ctx) {
@@ -11,7 +17,11 @@ class SoundManager {
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().then(() => {
+        if (this.musicMode !== 'off' && this.musicEnabled && this.enabled && !this.musicTimer) {
+          this.startMusicLoop();
+        }
+      }).catch(() => {});
     }
   }
 
@@ -1223,6 +1233,89 @@ class SoundManager {
       osc.start(now + idx * 0.07);
       osc.stop(now + idx * 0.07 + 0.5);
     });
+  }
+
+  public setMusicEnabled(enabled: boolean) {
+    this.musicEnabled = enabled;
+    if (!enabled || !this.enabled) {
+      this.stopMusicLoop();
+    } else if (this.musicMode !== 'off') {
+      this.startMusicLoop();
+    }
+  }
+
+  public setSoundEnabled(enabled: boolean) {
+    this.enabled = enabled;
+    if (!enabled) {
+      this.stopMusicLoop();
+    } else if (this.musicEnabled && this.musicMode !== 'off') {
+      this.startMusicLoop();
+    }
+  }
+
+  public setMusicMode(mode: MusicMode) {
+    if (this.musicMode === mode && (mode === 'off' || this.musicTimer !== null)) return;
+    this.musicMode = mode;
+    this.musicStep = 0;
+    this.stopMusicLoop();
+    if (mode !== 'off' && this.musicEnabled && this.enabled) {
+      this.startMusicLoop();
+    }
+  }
+
+  private stopMusicLoop() {
+    if (this.musicTimer !== null) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
+  private startMusicLoop() {
+    this.stopMusicLoop();
+    if (this.musicMode === 'off' || !this.musicEnabled || !this.enabled) return;
+
+    const intervalMs =
+      this.musicMode === 'boss' ? 420 :
+      this.musicMode === 'exploration' ? 680 :
+      920;
+
+    this.musicTimer = setInterval(() => {
+      this.playMusicBeat();
+    }, intervalMs);
+  }
+
+  private playMusicBeat() {
+    if (!this.enabled || !this.musicEnabled || this.musicMode === 'off') return;
+    if (!this.ctx || this.ctx.state !== 'running') return;
+
+    const patterns: Record<Exclude<MusicMode, 'off'>, number[]> = {
+      menu: [220.0, 261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 261.63],
+      exploration: [196.0, 233.08, 293.66, 349.23, 293.66, 233.08, 196.0, 261.63],
+      boss: [146.83, 146.83, 220.0, 174.61, 146.83, 233.08, 220.0, 164.81],
+    };
+
+    const notes = patterns[this.musicMode];
+    const freq = notes[this.musicStep % notes.length];
+    this.musicStep++;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const duration = this.musicMode === 'boss' ? 0.52 : this.musicMode === 'exploration' ? 0.85 : 1.25;
+    const peakGain = (this.musicMode === 'boss' ? 0.042 : 0.034) * this.volume;
+
+    osc.type = this.musicMode === 'boss' ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peakGain, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
   }
 }
 

@@ -9,6 +9,7 @@ import {
 } from '../data/missions';
 import { getDungeonById, isDungeonUnlocked } from '../utils/dungeonEngine';
 import { MageRank } from '../types';
+import { MAGE_RANKS } from '../data/mageRanks';
 import { RARITY_STYLES } from '../utils/equipmentStyle';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { ArcaneIcon } from './ArcaneIcon';
@@ -24,6 +25,8 @@ interface MissionsModalProps {
   completedCountById: Record<string, number>;
   clearedDungeonIds: string[];
   playerRank: MageRank;
+  playerXp?: number;
+  nextRankXp?: number;
   onClaimMission: (mission: MissionDefinition) => void;
 }
 
@@ -36,11 +39,14 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   completedCountById,
   clearedDungeonIds,
   playerRank,
+  playerXp = 0,
+  nextRankXp = 120,
   onClaimMission
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const [activeTab, setActiveTab] = useState<MissionTabType>('simples');
   const [selectedId, setSelectedId] = useState<string>(SIMPLE_MISSIONS[0]?.id || '');
+  const [xpPopFx, setXpPopFx] = useState<{ key: number; amount: number } | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -188,6 +194,34 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
           </button>
         </div>
 
+        {/* Barra de XP em Tempo Real com Animação de Ganho */}
+        <div className={`relative border-b border-slate-800/80 shrink-0 ${isMobileLandscape ? 'py-1.5' : 'py-2'}`}>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="ui-label text-amber-300">
+              {MAGE_RANKS[playerRank]?.title || playerRank}
+            </span>
+            <div className="flex items-center gap-2 relative">
+              {xpPopFx && (
+                <span
+                  key={xpPopFx.key}
+                  className="ui-num text-emerald-300 bg-emerald-950/95 border border-emerald-400 px-2 py-0.5 animate-stat-float shadow-lg"
+                >
+                  +{xpPopFx.amount} XP!
+                </span>
+              )}
+              <span className="ui-num text-slate-300">
+                {playerXp} / {nextRankXp} XP
+              </span>
+            </div>
+          </div>
+          <div className="w-full h-2.5 bg-slate-950 border border-slate-800 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-700 ease-out"
+              style={{ width: `${Math.min(100, Math.round((playerXp / Math.max(1, nextRankXp)) * 100))}%` }}
+            />
+          </div>
+        </div>
+
         {/* 3 Abas: Simples | Especial | Completas */}
         <div className={`flex items-center gap-1.5 flex-wrap border-b border-slate-800 shrink-0 ${isMobileLandscape ? 'py-1.5' : 'py-2.5'}`}>
           {tabs.map((t) => (
@@ -244,11 +278,9 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="ui-label text-slate-400 uppercase block">
-                        {m.kind === 'simples' ? `Simples • Repetível${timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}` : 'Especial'}
-                      </span>
                       <span className="ui-subtitle block truncate">
                         {m.title}
+                        {m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}
                       </span>
                     </div>
                     <div className="shrink-0">
@@ -355,6 +387,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                   disabled={!isSelectedReady || isSelectedClaimed}
                   onClick={() => {
                     sounds.playVictory();
+                    setXpPopFx({ key: Date.now(), amount: selectedMission.rewardXp });
                     onClaimMission(selectedMission);
                   }}
                   className={`w-full py-3 ui-subtitle uppercase tracking-wider border-2 transition-all ${

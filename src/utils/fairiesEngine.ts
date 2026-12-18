@@ -42,7 +42,10 @@ export type FairyBehaviorKey =
   | 'cartao_credito'
   | 'planta_baixa'
   | 'tempestade_ideias'
-  | 'caos_final';
+  | 'caos_final'
+  | 'alquimista_descarte'
+  | 'ultimo_suspiro'
+  | 'biblioteca_viva';
 
 const FAIRY_MATCHERS: [FairyBehaviorKey, string[]][] = [
   ['corredor', ['fairy-31-corredor-maratona', 'corredor-maratona', 'corredor']],
@@ -76,7 +79,10 @@ const FAIRY_MATCHERS: [FairyBehaviorKey, string[]][] = [
   ['cartao_credito', ['fairy-54-cartao-de-credito', 'cartao-de-credito']],
   ['planta_baixa', ['fairy-59-planta-baixa', 'fairy-planta-baixa', 'planta-baixa']],
   ['tempestade_ideias', ['fairy-60-tempestade-de-ideias', 'fairy-tempestade-ideias', 'tempestade-de-ideias']],
-  ['caos_final', ['fairy-70-caos-final', 'caos-final', 'caos final']]
+  ['caos_final', ['fairy-70-caos-final', 'caos-final', 'caos final']],
+  ['alquimista_descarte', ['fairy-95-alquimista-descarte', 'alquimista-descarte']],
+  ['ultimo_suspiro', ['fairy-96-ultimo-suspiro', 'ultimo-suspiro']],
+  ['biblioteca_viva', ['fairy-97-biblioteca-viva', 'biblioteca-viva']]
 ];
 
 /**
@@ -306,7 +312,8 @@ export function getFairyCounterBadge(fairy: FairyItem): FairyCounterBadgeInfo | 
     case 'pequenino':
       return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Cartas 2)`, isCumulative: true };
     case 'fortaleza':
-      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Descarte Primário)`, isCumulative: true };
+    case 'alquimista_descarte':
+      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Descarte)`, isCumulative: true };
     case 'andarilho':
       return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Acumulado (Sem Figuras)`, isCumulative: true };
     case 'duende_verde':
@@ -358,6 +365,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
     discardsLeft,
     handsLeft,
     playerCoins,
+    deckCards = [],
     heldCards = [],
     handsPlayedInCurrentCombat = [],
     handsPlayedByCategory = {},
@@ -458,7 +466,18 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
           if (f.effect?.burstBonus) fairyCardBurst += f.effect.burstBonus;
           if (f.effect?.damageBonus) fairyDamage += f.effect.damageBonus;
           if (f.effect?.xBurstMultiplier) fairyCardXBurst *= f.effect.xBurstMultiplier;
-          if (f.effect?.coinsBonus) coinsBonus += f.effect.coinsBonus;
+          if (f.effect?.coinsBonus) {
+            coinsBonus += f.effect.coinsBonus;
+            pushStep({
+              fairySlotIndex: slotIdx,
+              fairyId: f.id,
+              fairyName: f.name,
+              cardId: c.id,
+              action: 'utility',
+              addedCoins: f.effect.coinsBonus,
+              description: `${f.name} ativada na carta ${c.rank}${c.suit}: +$${f.effect.coinsBonus} Moeda`
+            });
+          }
           if (f.effect?.shieldBonus) {
             shieldBonus += f.effect.shieldBonus;
             pushStep({
@@ -467,6 +486,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
               fairyName: f.name,
               cardId: c.id,
               action: 'utility',
+              addedShield: f.effect.shieldBonus,
               description: `${f.name} ativada na carta ${c.rank}${c.suit}: +${f.effect.shieldBonus} Escudo`
             });
           }
@@ -478,6 +498,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
               fairyName: f.name,
               cardId: c.id,
               action: 'utility',
+              addedHeal: f.effect.healBonus,
               description: `${f.name} ativada na carta ${c.rank}${c.suit}: +${f.effect.healBonus} Vida`
             });
           }
@@ -632,6 +653,11 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         didTrigger = true;
         addedBurst += burstVal;
       }
+    } else if (key === 'alquimista_descarte') {
+      if ((f.accumulatedDamage || 0) > 0) {
+        didTrigger = true;
+        addedDamage += f.accumulatedDamage || 0;
+      }
     } else if (key === 'duende_verde') {
       const burstVal = (f.accumulatedBurst || 0) + (previewOnHand ? 1 : 0);
       if (burstVal > 0) {
@@ -718,9 +744,19 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
             fairyId: f.id,
             fairyName: f.name,
             action: 'utility',
+            addedHeal: totalSlotHeal,
             description: `${f.name}: +${totalSlotHeal} Vida (${count} carta(s) do Naipe ${targetSlot})`
           });
         }
+      }
+      if (key === 'ultimo_suspiro' && isLastHand) {
+        didTrigger = true;
+        addedDamage += 120;
+        addedBurst += 25;
+      }
+      if (key === 'biblioteca_viva' && deckCards.length > 0) {
+        didTrigger = true;
+        addedDamage += deckCards.length * 3;
       }
       if (f.accumulatedDamage && f.accumulatedDamage > 0) {
         didTrigger = true;
@@ -798,9 +834,10 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         xBurst *= 3;
       }
     } else if (key === 'visao_dupla') {
-      const hasSlot4 = activeScoringCards.some((c) => isCardInPositionalSlot(c, 4, deckTheme));
-      const hasOther = activeScoringCards.some((c) => !isCardInPositionalSlot(c, 4, deckTheme));
-      if (hasSlot4 && hasOther) xBurst *= 2;
+      const targetSlot = f.positionalSlot || 4;
+      const hasTargetSlot = activeScoringCards.some((c) => isCardInPositionalSlot(c, targetSlot, deckTheme));
+      const hasOther = activeScoringCards.some((c) => !isCardInPositionalSlot(c, targetSlot, deckTheme));
+      if (hasTargetSlot && hasOther) xBurst *= 2;
     } else if (key === 'acrobata') {
       if (isLastHand) xBurst *= 3;
     } else if (key === 'trapaceiro') {
@@ -866,6 +903,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
           fairyId: f.id,
           fairyName: f.name,
           action: 'utility',
+          addedHeal: healGained,
           description: `${f.name}: +${healGained} Vida (${otherTriggersCount} fadas ativadas)`
         });
       }
@@ -1028,6 +1066,18 @@ export function applyScalingFairiesOnDiscard(
         const nextDmg = (f.accumulatedDamage || 0) + gain;
         f.accumulatedDamage = nextDmg;
         logs.push(`🏰 SENTINELA DA FORTALEZA: +${gain} DANO PERMANENTE! (Total: +${nextDmg})`);
+      }
+    } else if (key === 'alquimista_descarte') {
+      const rankCounts = new Map<string, number>();
+      for (const c of discardedCards) {
+        if (c.isJokerCard || c.suit === 'JOKER') continue;
+        rankCounts.set(c.rank, (rankCounts.get(c.rank) || 0) + 1);
+      }
+      const hasTrips = Array.from(rankCounts.values()).some((cnt) => cnt >= 3);
+      if (hasTrips) {
+        const nextDmg = (f.accumulatedDamage || 0) + 8;
+        f.accumulatedDamage = nextDmg;
+        logs.push(`♻️ ALQUIMISTA DO DESCARTE: +8 DANO PERMANENTE! (Total: +${nextDmg})`);
       }
     } else if (key === 'duende_verde') {
       const current = f.accumulatedBurst || 0;

@@ -89,8 +89,20 @@ export interface AvatarConfig {
     | 'observer_eyes'
     | 'none';
   accessoryColor?: string;
-  // Aura elemental (partículas de pixel art flutuantes)
-  elementAura: 'none' | 'fire' | 'water' | 'earth' | 'air' | 'light' | 'shadow' | 'void' | 'chaos';
+  // Aura elemental (partículas flutuantes)
+  elementAura:
+    | 'none'
+    | 'fire'
+    | 'water'
+    | 'earth'
+    | 'air'
+    | 'light'
+    | 'shadow'
+    | 'void'
+    | 'joker_elemental'
+    | 'joker_shadow'
+    | 'joker_light'
+    | 'joker_void';
 }
 
 export const DEFAULT_MAGE_AVATAR: AvatarConfig = {
@@ -189,7 +201,7 @@ export const ANCIENT_MAGE_AVATARS: Record<string, AvatarConfig> = {
     robeTrimColor: '#f43f5e',
     accessory: 'mask',
     accessoryColor: '#be123c',
-    elementAura: 'chaos'
+    elementAura: 'joker_shadow'
   }
 };
 
@@ -212,7 +224,7 @@ export const JOKER_FORM_AVATARS: Record<Exclude<FormType, 'BASIC'>, AvatarConfig
     robeTrimColor: '#fde047',
     accessory: 'mask',
     accessoryColor: '#10b981',
-    elementAura: 'air'
+    elementAura: 'joker_elemental'
   },
   'SHADOW JOKER': {
     id: 'joker-shadow',
@@ -232,7 +244,7 @@ export const JOKER_FORM_AVATARS: Record<Exclude<FormType, 'BASIC'>, AvatarConfig
     robeTrimColor: '#a855f7',
     accessory: 'mask',
     accessoryColor: '#9333ea',
-    elementAura: 'shadow'
+    elementAura: 'joker_shadow'
   },
   'LIGHT JOKER': {
     id: 'joker-light',
@@ -252,7 +264,7 @@ export const JOKER_FORM_AVATARS: Record<Exclude<FormType, 'BASIC'>, AvatarConfig
     robeTrimColor: '#f59e0b',
     accessory: 'mask',
     accessoryColor: '#fbbf24',
-    elementAura: 'light'
+    elementAura: 'joker_light'
   },
   'VOID JOKER': {
     id: 'joker-void',
@@ -272,7 +284,7 @@ export const JOKER_FORM_AVATARS: Record<Exclude<FormType, 'BASIC'>, AvatarConfig
     robeTrimColor: '#6366f1',
     accessory: 'mask',
     accessoryColor: '#38bdf8',
-    elementAura: 'void'
+    elementAura: 'joker_void'
   }
 };
 
@@ -387,7 +399,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     robeTrimColor: '#d946ef',
     accessory: 'mask',
     accessoryColor: '#a855f7',
-    elementAura: 'chaos'
+    elementAura: 'shadow'
   },
   // 7. Silas, o Patrulheiro Traidor
   'm-boss-silas-espinhos': {
@@ -515,6 +527,25 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     accessoryColor: '#c084fc',
     elementAura: 'shadow'
   },
+  // 13b. Alban, o Anjo Caído
+  'm-boss-alban-anjo-caido': {
+    id: 'm-boss-alban-anjo-caido',
+    name: 'Alban, o Anjo Caído',
+    race: 'Espiritual',
+    skinColor: '#e2e8f0',
+    skinShadow: '#94a3b8',
+    hairStyle: 'flowing_elf',
+    hairColor: '#1e1b4b',
+    hairHighlight: '#818cf8',
+    eyeColor: '#f43f5e',
+    expression: 'fierce',
+    robeStyle: 'celestial_wings',
+    robeColor: '#1e1b4b',
+    robeTrimColor: '#f43f5e',
+    accessory: 'halo',
+    accessoryColor: '#f43f5e',
+    elementAura: 'shadow'
+  },
   // 14. Kairo Sensen, o Grão-Mestre das Mutações
   'm-boss-kairo-sensen-master': {
     id: 'm-boss-kairo-sensen-master',
@@ -621,7 +652,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     robeTrimColor: '#ef4444',
     accessory: 'goggles',
     accessoryColor: '#f59e0b',
-    elementAura: 'chaos'
+    elementAura: 'shadow'
   },
   // 26. Bia Noir (A Imperatriz da Noite Eterna / Caçadora)
   'm-bia-noir-cacadora': {

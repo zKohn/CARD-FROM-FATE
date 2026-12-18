@@ -17,8 +17,10 @@ import {
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById, generateDungeonIntent, isDungeonUnlocked } from '../utils/dungeonEngine';
 import { MAGE_RANKS, getNextRank } from '../data/mageRanks';
-import { rollDungeonCompletionLoot } from '../data/equipment';
+import { getContractById, rollDungeonCompletionLoot } from '../data/equipment';
 import { AttackFXState } from '../components/AttackProjectileFX';
+import { SUIT_NAME_MAP } from '../utils/deck';
+import { isCardInPositionalSlot, resolvePositionalSuit } from '../utils/positionalSuits';
 import {
   applyCampfireBossReset,
   applyHologramOnCombatWin,
@@ -67,6 +69,7 @@ interface UseBattleFlowOptions {
   setDeck: React.Dispatch<React.SetStateAction<Card[]>>;
   setHand: React.Dispatch<React.SetStateAction<Card[]>>;
   setDiscardPile: React.Dispatch<React.SetStateAction<Card[]>>;
+  setSelectedCardIds: React.Dispatch<React.SetStateAction<string[]>>;
   discardAndRedraw: (cardsToDiscard: Card[]) => void;
   setLastBattleLoot: React.Dispatch<React.SetStateAction<GrimoireItem | null>>;
   setIsBattleLootEquipped: React.Dispatch<React.SetStateAction<boolean>>;
@@ -127,6 +130,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setDeck,
     setHand,
     setDiscardPile,
+    setSelectedCardIds,
     discardAndRedraw,
     setLastBattleLoot,
     setIsBattleLootEquipped,
@@ -172,6 +176,24 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
   const [activeCutIn, setActiveCutIn] = useState<AnimeCutInInfo | null>(null);
   const [attackFX, setAttackFX] = useState<AttackFXState | null>(null);
+  const [scoringMeta, setScoringMeta] = useState<{
+    spellName: string;
+    handCategory: PokerHandCategory;
+    dominantSuit: CardSuit;
+  } | null>(null);
+  const [jokerMaskAnim, setJokerMaskAnim] = useState<{
+    form: Exclude<FormType, 'BASIC'>;
+    phase: 'remove_old' | 'equip_mask';
+  } | null>(null);
+  const [baseStatUpgradeFx, setBaseStatUpgradeFx] = useState<{
+    id: string;
+    dmgGain: number;
+    burstGain: number;
+    totalPermDmg: number;
+    totalPermBurst: number;
+    sources: string[];
+    suit: CardSuit;
+  } | null>(null);
   const [isEnemyRecoiling, setIsEnemyRecoiling] = useState(false);
   const [isPlayerRecoiling, setIsPlayerRecoiling] = useState(false);
   const [screenShakeType, setScreenShakeType] = useState<'none' | 'epic' | 'cataclysm'>('none');
@@ -181,6 +203,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
   const speedRef = useRef<1 | 2>(combatSpeed);
   speedRef.current = combatSpeed;
+  const playedCardsThisCastRef = useRef<Card[]>([]);
+  const pendingBaseGrowthRef = useRef<{
+    dmgGain: number;
+    burstGain: number;
+    sources: string[];
+    suit: CardSuit;
+  } | null>(null);
 
   const waitCombat = (ms: number) =>
     new Promise<void>((resolve) =>
@@ -206,6 +235,11 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setIsCombatBusy(false);
     setIsScoringSequence(false);
     setPlayedScoringCards([]);
+    setScoringMeta(null);
+    setJokerMaskAnim(null);
+    setBaseStatUpgradeFx(null);
+    playedCardsThisCastRef.current = [];
+    pendingBaseGrowthRef.current = null;
     setFairyPopups({});
     setCardPopups({});
     setBattleEndStatus(null);
@@ -233,7 +267,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     const baseCoins = currentStage === 1 ? 3 : currentStage === 2 ? 4 : 5;
     const handsBonus = Math.max(0, player.spellsLeft);
-    const interest = Math.min(3, Math.floor(player.adventureState.coins / 5));
+    const interest = Math.min(5, Math.floor(player.adventureState.coins / 5));
     earnedCoins = baseCoins + handsBonus + interest;
 
     setLastCoinsBreakdown({
@@ -396,8 +430,19 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       return;
     }
 
+    const playedCardsSnapshot = [...selectedCards];
+    const playedIdSet = new Set(playedCardsSnapshot.map((c) => c.id));
+    const remainingHandSnapshot = hand.filter((c) => !playedIdSet.has(c.id));
+    const resolvedSpell = activeSpell;
+    const resolvedDominantSuit = dominantSuit || 'F';
+    const resolvedCategory = handCategory || 'Carta Alta';
+    const rawCardsToScorePlay = scoringCards && scoringCards.length > 0 ? [...scoringCards] : playedCardsSnapshot;
+    const isPureJokerHand = playedCardsSnapshot.every((c) => c.isJokerCard || c.suit === 'JOKER');
+
     setIsCombatBusy(true);
-    setIsScoringSequence(true);
+    // Remove imediatamente as cartas jogadas da mão do jogador (permanecem apenas na área de contagem)
+    setHand((prev) => prev.filter((c) => !playedIdSet.has(c.id)));
+    setSelectedCardIds([]);
     setFairyPopups({});
     setCardPopups({});
 
@@ -422,34 +467,61 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         explosion: true
       });
 
+      // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
+      setTimeout(() => {
+        triggerScreenShake(true);
+      }, 600);
+
+      await new Promise((r) => setTimeout(r, 4200));
+      setActiveCutIn(null);
+      await new Promise((r) => setTimeout(r, 120));
+
+      // Etapa 2 (sequencial): Retira acessório anterior e equipa a Máscara Joker no retrato
+      const formTarget = targetTransformationForm as Exclude<FormType, 'BASIC'>;
+      setJokerMaskAnim({ form: formTarget, phase: 'remove_old' });
+      sounds.playUnequip();
+      await new Promise((r) => setTimeout(r, 520));
+
+      setJokerMaskAnim({ form: formTarget, phase: 'equip_mask' });
+      sounds.playComboChime(true);
       setPlayer((prev) => ({
         ...prev,
         form: activeFormForCast,
         hasTransformed: true,
         agility: 100
       }));
-
-      // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
-      setTimeout(() => {
-        triggerScreenShake(true);
-      }, 600);
-
       addFloatingText(`🃏 ASCENSÃO: ${targetTransformationForm}!`, 'text-purple-300 font-black', false);
       onJokerTransformed?.(activeFormForCast);
-      await new Promise((r) => setTimeout(r, 4200));
+      await new Promise((r) => setTimeout(r, 1400));
+
+      setJokerMaskAnim(null);
+      await new Promise((r) => setTimeout(r, 140));
     }
 
     onHandPlayed?.();
+    setScoringMeta({
+      spellName: resolvedSpell.name,
+      handCategory: resolvedCategory,
+      dominantSuit: resolvedDominantSuit
+    });
+    setIsScoringSequence(true);
+
+    if (isPureJokerHand) {
+      addFloatingText(
+        `🃏 CORINGAS PUROS: NAIPE ${SUIT_NAME_MAP[resolvedDominantSuit]?.toUpperCase() || resolvedDominantSuit} SORTEADO!`,
+        'text-amber-300 font-black',
+        false
+      );
+    }
 
     const castFormPassives = getFormPassives(activeFormForCast);
 
-    const rawCardsToScorePlay = scoringCards && scoringCards.length > 0 ? scoringCards : selectedCards;
-    const currentCategory = handCategory || 'Carta Alta';
+    const currentCategory = resolvedCategory;
     const prevHandsByCategory = player.adventureState.handsPlayedByCategory || {};
     const prevHandsInCurrentCombat = player.adventureState.handsPlayedInCurrentCombat || [];
     const combatRepeatCheck = evaluateBossHandConstraint(
       enemy.modifier,
-      selectedCards,
+      playedCardsSnapshot,
       currentCategory,
       prevHandsInCurrentCombat
     );
@@ -460,7 +532,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const { updatedFairies, logs: scalingLogs, drainedCardIds, etchedCardIds } = applyScalingFairiesOnHandPlayed(
       player.adventureState.fairies,
       currentCategory,
-      selectedCards,
+      playedCardsSnapshot,
       rawCardsToScorePlay,
       hasPareidolia,
       prevHandsByCategory
@@ -469,7 +541,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const drainedSet = new Set(drainedCardIds);
     const etchedSet = new Set(etchedCardIds);
     const cardsToScorePlay = applyPermanentCardMutations(rawCardsToScorePlay, drainedSet, etchedSet);
-    const mutatedSelectedCards = applyPermanentCardMutations(selectedCards, drainedSet, etchedSet);
+    const mutatedSelectedCards = applyPermanentCardMutations(playedCardsSnapshot, drainedSet, etchedSet);
 
     if (drainedSet.size > 0 || etchedSet.size > 0) {
       setFullDeck((prev) => applyPermanentCardMutations(prev, drainedSet, etchedSet));
@@ -478,6 +550,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setDiscardPile((prev) => applyPermanentCardMutations(prev, drainedSet, etchedSet));
     }
 
+    playedCardsThisCastRef.current = mutatedSelectedCards;
     setPlayedScoringCards([...cardsToScorePlay]);
 
     const nextHandsPlayed = {
@@ -488,8 +561,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       ? prevHandsInCurrentCombat
       : [...prevHandsInCurrentCombat, currentCategory];
 
-    const permDmgGain = activeSpell.damageImprove || 0;
-    const existingPermDmg = player.adventureState.permanentRunDmg || 0;
+    const permDmgGain = resolvedSpell.damageImprove || 0;
+    const existingPermDmg = playerRef.current.adventureState.permanentRunDmg || 0;
+    const existingPermBurst = playerRef.current.adventureState.permanentRunBurst || 0;
 
     setPlayer((prev) => ({
       ...prev,
@@ -509,18 +583,58 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(`🌀 +${permDmgGain} DANO PERMANENTE DO VAZIO!`, 'text-indigo-300 font-bold', false);
     }
 
+    // Calcula acréscimo base pós-ataque vindo dos Contratos Posicionais (Sombra, Vazio, Luz)
+    const activeDeckTheme = player.equippedGrimoire?.deckTheme || 'elfico';
+    const signedContracts = playerRef.current.adventureState.contractsSigned || [];
+    let postAttackDmgGain = 0;
+    let postAttackBurstGain = 0;
+    const growthSources: string[] = [];
+
+    const sombraCopies = signedContracts.filter((cid) => cid === 'contract-eco-sombra').length;
+    if (sombraCopies > 0 && resolvedDominantSuit === resolvePositionalSuit(1, activeDeckTheme)) {
+      postAttackBurstGain += sombraCopies;
+      growthSources.push(getContractById('contract-eco-sombra')?.name || 'Pacto do Eco Sombrio');
+    }
+
+    const vazioCopies = signedContracts.filter((cid) => cid === 'contract-eco-vazio').length;
+    if (vazioCopies > 0 && resolvedDominantSuit === resolvePositionalSuit(2, activeDeckTheme)) {
+      postAttackBurstGain += vazioCopies;
+      growthSources.push(getContractById('contract-eco-vazio')?.name || 'Pacto do Eco do Vazio');
+    }
+
+    const luzCopies = signedContracts.filter((cid) => cid === 'contract-eco-luz').length;
+    if (luzCopies > 0) {
+      const luzScoredCards = cardsToScorePlay.filter(
+        (c) => !isCardSilencedByModifier(c, enemy.modifier) && isCardInPositionalSlot(c, 3, activeDeckTheme)
+      ).length;
+      if (luzScoredCards > 0) {
+        postAttackDmgGain += luzScoredCards * luzCopies;
+        growthSources.push(getContractById('contract-eco-luz')?.name || 'Pacto da Centelha Luminosa');
+      }
+    }
+
+    pendingBaseGrowthRef.current =
+      postAttackDmgGain > 0 || postAttackBurstGain > 0
+        ? {
+            dmgGain: postAttackDmgGain,
+            burstGain: postAttackBurstGain,
+            sources: growthSources,
+            suit: resolvedDominantSuit
+          }
+        : null;
+
     const fairyEval = evaluateFairyPipeline({
       cards: mutatedSelectedCards,
       scoringCards: cardsToScorePlay,
       handCategory: currentCategory,
-      dominantSuit,
-      deckTheme: player.equippedGrimoire?.deckTheme || 'elfico',
+      dominantSuit: resolvedDominantSuit,
+      deckTheme: activeDeckTheme,
       playerFairies: updatedFairies,
       maxFairies: player.adventureState.maxFairies,
       discardsLeft: player.discardsLeft,
       handsLeft: player.spellsLeft,
       playerCoins: player.adventureState.coins,
-      heldCards: hand.filter((c) => !selectedCardIds.includes(c.id)),
+      heldCards: remainingHandSnapshot,
       deckCards: deck,
       handsPlayedInCombat: player.maxSpells - player.spellsLeft,
       handsPlayedInCurrentCombat: prevHandsInCurrentCombat,
@@ -542,12 +656,12 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         ? Math.round(playerRef.current.maxHp * castFormPassives.maxHpShieldRatioOnCast)
         : 0;
 
-    let currentDamage = activeSpell.damage + existingPermDmg + permDmgGain;
-    let currentBurst = activeSpell.burst;
+    let currentDamage = resolvedSpell.damage + existingPermDmg + permDmgGain;
+    let currentBurst = resolvedSpell.burst + existingPermBurst;
     setScoringDisplayDamage(currentDamage);
     setScoringDisplayBurst(currentBurst);
-    setScoringDisplayHeal(Math.max(0, activeSpell.lifeImprove || 0));
-    setScoringDisplayShield(Math.max(0, activeSpell.shield || 0));
+    setScoringDisplayHeal(Math.max(0, resolvedSpell.lifeImprove || 0));
+    setScoringDisplayShield(Math.max(0, resolvedSpell.shield || 0));
     sounds.playComboChime(false);
 
     await waitCombat(520);
@@ -562,6 +676,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     // 3. Pontuação Sequencial das Cartas (com popups na própria carta + respeito a Eclipse/Silenciamento)
+    let currentShieldTrack = resolvedSpell.shield || 0;
+    let currentHealTrack = Math.max(0, resolvedSpell.lifeImprove || 0);
     let scoringCardIdx = 0;
     for (const card of cardsToScorePlay) {
       setActiveScoringCardId(card.id);
@@ -642,6 +758,34 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
             }));
           }
+          if (st.addedShield && st.addedShield > 0) {
+            currentShieldTrack += st.addedShield;
+            setScoringDisplayShield(currentShieldTrack);
+            sounds.playShieldAdd();
+            addFloatingText(`🛡️ +${st.addedShield} ESCUDO (${st.fairyName || 'Fada'})!`, 'text-cyan-300 font-black', false);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
+            }));
+          }
+          if (st.addedHeal && st.addedHeal > 0) {
+            currentHealTrack += st.addedHeal;
+            setScoringDisplayHeal(currentHealTrack);
+            sounds.playLifeAdd();
+            addFloatingText(`💚 +${st.addedHeal} VIDA (${st.fairyName || 'Fada'})!`, 'text-emerald-300 font-black', false);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
+            }));
+          }
+          if (st.addedCoins && st.addedCoins > 0) {
+            sounds.playCardSelect(1, true);
+            addFloatingText(`🪙 +$${st.addedCoins} OURO (${st.fairyName || 'Fada'})!`, 'text-amber-300 font-black', false);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+$${st.addedCoins} OURO`, type: 'xburst' }
+            }));
+          }
           await waitCombat(560);
           setActiveScoringFairySlot(null);
           setFairyPopups({});
@@ -690,6 +834,34 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
             }));
           }
+          if (st.addedShield && st.addedShield > 0) {
+            currentShieldTrack += st.addedShield;
+            setScoringDisplayShield(currentShieldTrack);
+            sounds.playShieldAdd();
+            addFloatingText(`🛡️ +${st.addedShield} ESCUDO (${st.fairyName || 'Fada'})!`, 'text-cyan-300 font-black', false);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
+            }));
+          }
+          if (st.addedHeal && st.addedHeal > 0) {
+            currentHealTrack += st.addedHeal;
+            setScoringDisplayHeal(currentHealTrack);
+            sounds.playLifeAdd();
+            addFloatingText(`💚 +${st.addedHeal} VIDA (${st.fairyName || 'Fada'})!`, 'text-emerald-300 font-black', false);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
+            }));
+          }
+          if (st.addedCoins && st.addedCoins > 0) {
+            sounds.playCardSelect(1, true);
+            addFloatingText(`🪙 +$${st.addedCoins} OURO (${st.fairyName || 'Fada'})!`, 'text-amber-300 font-black', false);
+            setFairyPopups((prev) => ({
+              ...prev,
+              [slotIdx]: { text: `+$${st.addedCoins} OURO`, type: 'xburst' }
+            }));
+          }
           await waitCombat(580);
         }
         setActiveScoringFairySlot(null);
@@ -710,7 +882,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           coins: prev.adventureState.coins + fairyEval.coinsBonus
         }
       }));
-      addFloatingText(`🪙 +${fairyEval.coinsBonus} OURO (FADA)!`, 'text-amber-300 font-bold', false);
     }
 
     // 5. Ativação da Forma Joker Ascendida no Lançamento (Dano, Burst, Vida, Escudo) + Conversões
@@ -742,7 +913,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(340);
     }
 
-    const baseLifeDelta = (activeSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
+    const baseLifeDelta = (resolvedSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
     if (fairyEval.healBonus && fairyEval.healBonus > 0) {
       setScoringDisplayHeal(Math.max(0, baseLifeDelta));
       await waitCombat(240);
@@ -751,7 +922,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
     const jokerHealAdded = Math.max(0, effectiveLifeDelta) - Math.max(0, baseLifeDelta);
 
-    const baseShieldGain = (activeSpell.shield || 0) + fairyEval.shieldBonus;
+    const baseShieldGain = (resolvedSpell.shield || 0) + fairyEval.shieldBonus;
     if (fairyEval.shieldBonus > 0) {
       setScoringDisplayShield(Math.max(0, baseShieldGain));
       await waitCombat(240);
@@ -833,7 +1004,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const hasShieldToBurstFairy = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertShieldToBurstSingleCard
     );
-    if (hasShieldToBurstFairy && selectedCards.length === 1) {
+    if (hasShieldToBurstFairy && playedCardsSnapshot.length === 1) {
       const currentTotalShield = playerRef.current.shield;
       if (currentTotalShield > 0) {
         setPlayer((prev) => ({ ...prev, shield: 0 }));
@@ -898,15 +1069,58 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     setIsScoringSequence(false);
     setPlayedScoringCards([]);
+    setScoringMeta(null);
     setFairyPopups({});
     setCardPopups({});
 
-    const spellElement = dominantSuit || 'F';
+    const spellElement = resolvedDominantSuit || 'F';
+    const isSpecialSpell =
+      currentCategory === 'Quadra' ||
+      currentCategory === 'Straight Flush' ||
+      currentCategory === 'Royal Flush' ||
+      resolvedSpell.name.includes(' - ');
+
+    let castDisplayName = resolvedSpell.name;
+    if (isSpecialSpell) {
+      const parts = resolvedSpell.name.includes(' - ')
+        ? resolvedSpell.name.split(' - ').map((p) => p.trim())
+        : [resolvedSpell.name, 'CONJURAR!'];
+      const prepPhrase = parts[0] || resolvedSpell.name;
+      const commandPhrase = parts[1] || prepPhrase;
+      castDisplayName = commandPhrase;
+
+      const cutTheme =
+        spellElement === 'S'
+          ? 'shadow'
+          : spellElement === 'L'
+            ? 'light'
+            : spellElement === 'V'
+              ? 'void'
+              : 'elemental';
+
+      setScreenShakeType('epic');
+      sounds.playOverkillCharge();
+      setActiveCutIn({
+        title: prepPhrase.toUpperCase(),
+        subtitle: `${(currentCategory || 'FEITIÇO ESPECIAL').toUpperCase()} • PREPARANDO CONJURAÇÃO...`,
+        kanji: '奥義',
+        theme: cutTheme,
+        durationMs: 1400
+      });
+      await waitCombat(1400);
+      setActiveCutIn(null);
+      setScreenShakeType('none');
+      addFloatingText(`⚡ ${commandPhrase.toUpperCase()}!`, 'text-amber-300 font-black text-base', false);
+      await waitCombat(680);
+    }
+
     setAttackFX({
       isActive: true,
       type: 'player_to_enemy',
       element: spellElement,
-      comboName: activeSpell.name,
+      comboName: castDisplayName,
+      animationHint: resolvedSpell.name,
+      isSpecialSpell,
       damage: finalDamage,
       targetMaxHp: enemy.maxHp,
       targetCurrentHp: enemy.hp
@@ -1128,14 +1342,51 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     });
   };
 
-  const handleAttackComplete = () => {
+  const handleAttackComplete = async () => {
     const completedFX = attackFX;
     setAttackFX(null);
 
     if (!completedFX) return;
 
     if (completedFX.type === 'player_to_enemy') {
-      discardAndRedraw(selectedCards);
+      const cardsPlayedNow = playedCardsThisCastRef.current;
+      playedCardsThisCastRef.current = [];
+      discardAndRedraw(cardsPlayedNow.length > 0 ? cardsPlayedNow : selectedCards);
+
+      const pendingGrowth = pendingBaseGrowthRef.current;
+      pendingBaseGrowthRef.current = null;
+      if (pendingGrowth && (pendingGrowth.dmgGain > 0 || pendingGrowth.burstGain > 0)) {
+        const nextPermDmg = (playerRef.current.adventureState.permanentRunDmg || 0) + pendingGrowth.dmgGain;
+        const nextPermBurst = (playerRef.current.adventureState.permanentRunBurst || 0) + pendingGrowth.burstGain;
+        setPlayer((prev) => ({
+          ...prev,
+          adventureState: {
+            ...prev.adventureState,
+            permanentRunDmg: (prev.adventureState.permanentRunDmg || 0) + pendingGrowth.dmgGain,
+            permanentRunBurst: (prev.adventureState.permanentRunBurst || 0) + pendingGrowth.burstGain
+          }
+        }));
+        if (pendingGrowth.burstGain > 0) {
+          sounds.playBurstAdd(1.45);
+          addFloatingText(`⚡ +${pendingGrowth.burstGain} BURST BASE PERMANENTE!`, 'text-rose-300 font-black', false);
+        }
+        if (pendingGrowth.dmgGain > 0) {
+          sounds.playDamageAdd(1.45);
+          addFloatingText(`☀️ +${pendingGrowth.dmgGain} DANO BASE PERMANENTE!`, 'text-cyan-300 font-black', false);
+        }
+        setBaseStatUpgradeFx({
+          id: `growth-${Date.now()}`,
+          dmgGain: pendingGrowth.dmgGain,
+          burstGain: pendingGrowth.burstGain,
+          totalPermDmg: nextPermDmg,
+          totalPermBurst: nextPermBurst,
+          sources: pendingGrowth.sources,
+          suit: pendingGrowth.suit
+        });
+        await waitCombat(1200);
+        setBaseStatUpgradeFx(null);
+        await waitCombat(160);
+      }
 
       if (isTrainingMode) {
         setTurnCount((t) => t + 1);
@@ -1198,6 +1449,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     defeatReason,
     setDefeatReason,
     isScoringSequence,
+    scoringMeta,
+    jokerMaskAnim,
+    baseStatUpgradeFx,
     scoringDisplayDamage,
     scoringDisplayBurst,
     scoringDisplayHeal,

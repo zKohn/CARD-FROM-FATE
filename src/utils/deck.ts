@@ -301,7 +301,8 @@ export function evaluatePokerHand(
   cards: Card[],
   fairies?: FairyItem[],
   deckTheme: DeckTheme = 'elfico',
-  grimoire?: GrimoireItem
+  grimoire?: GrimoireItem,
+  jokerOnlyFallbackSuit?: CardSuit
 ): {
   handCategory: PokerHandCategory;
   dominantSuit: CardSuit;
@@ -352,6 +353,10 @@ export function evaluatePokerHand(
   const minFlushLen = hasFourFingers ? 4 : 5;
 
   const themeSuits = getDeckPositionalSuits(deckTheme);
+  const fallbackSuit: CardSuit =
+    jokerOnlyFallbackSuit && themeSuits.includes(jokerOnlyFallbackSuit)
+      ? jokerOnlyFallbackSuit
+      : themeSuits[0];
   function getEffectiveSuitKey(suit: CardSuit): string {
     if (!hasSmeared) return suit;
     if (suit === themeSuits[0] || suit === themeSuits[2]) return 'POLARITY_A';
@@ -442,7 +447,7 @@ export function evaluatePokerHand(
 
   function pickDominantSuit(groupCards: Card[]): CardSuit {
     const nonJokers = groupCards.filter((gc) => !gc.isJokerCard && gc.suit !== 'JOKER');
-    if (nonJokers.length === 0) return 'W';
+    if (nonJokers.length === 0) return fallbackSuit;
     const counts = new Map<CardSuit, { count: number; firstIdx: number }>();
     for (const gc of nonJokers) {
       const idx = cards.findIndex((c) => c.id === gc.id);
@@ -480,7 +485,7 @@ export function evaluatePokerHand(
     }
   }
   if (regularCards.length === 0 && cards.length >= minFlushLen) {
-    bestFlush = { cards: [...cards], dominantSuit: 'W' };
+    bestFlush = { cards: [...cards], dominantSuit: fallbackSuit };
   }
 
   // 5. Checagem de Straight Flush e Royal Flush
@@ -633,7 +638,7 @@ export function evaluatePokerHand(
     ? regularScoring[0].suit
     : regularCards.length > 0
     ? regularCards[0].suit
-    : 'W';
+    : fallbackSuit;
 
   if (!((handCategory === 'Straight Flush' || handCategory === 'Royal Flush') && bestStraightFlush) && !(handCategory === 'Flush' && bestFlush)) {
     if (regularScoring.length > 0) {
@@ -670,7 +675,8 @@ export function findSpellForCards(
   cards: Card[],
   grimoire?: GrimoireItem,
   fairies?: FairyItem[],
-  deckTheme?: DeckTheme
+  deckTheme?: DeckTheme,
+  jokerOnlyFallbackSuit?: CardSuit
 ): {
   spell: Spell | null;
   dominantSuit: CardSuit | null;
@@ -696,7 +702,7 @@ export function findSpellForCards(
   }
 
   const resolvedTheme = deckTheme || grimoire?.deckTheme || 'elfico';
-  const evaluated = evaluatePokerHand(cards, fairies, resolvedTheme, grimoire);
+  const evaluated = evaluatePokerHand(cards, fairies, resolvedTheme, grimoire, jokerOnlyFallbackSuit);
   if (!evaluated) {
     return {
       spell: null,

@@ -16,6 +16,7 @@ import {
   BookOpen,
   Volume2,
   VolumeX,
+  Music,
   Sparkles,
   Castle,
   Home,
@@ -37,6 +38,8 @@ interface PlayerSidebarProps {
   } | null;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  musicEnabled?: boolean;
+  onToggleMusic?: () => void;
   deckCount: number;
   discardCount: number;
   turnCount: number;
@@ -55,6 +58,8 @@ interface PlayerSidebarProps {
   isScoringSequence?: boolean;
   damageBump?: boolean;
   burstBump?: boolean;
+  baseDamageGain?: number;
+  baseBurstGain?: number;
   shieldBump?: boolean;
   healBump?: boolean;
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean }[];
@@ -127,6 +132,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   activeDungeon,
   soundEnabled,
   onToggleSound,
+  musicEnabled = true,
+  onToggleMusic,
   deckCount,
   discardCount,
   turnCount,
@@ -144,6 +151,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   isScoringSequence = false,
   damageBump: propDamageBump = false,
   burstBump: propBurstBump = false,
+  baseDamageGain = 0,
+  baseBurstGain = 0,
   shieldBump: propShieldBump = false,
   healBump: propHealBump = false,
   floatingTexts = [],
@@ -158,8 +167,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const shieldFx = useStatBump(activeShield, isScoringSequence, () => sounds.playShieldAdd());
   const healFx = useStatBump(activeHeal, isScoringSequence, () => sounds.playLifeAdd());
 
-  const isDamageBumped = isScoringSequence && (damageFx.bumped || propDamageBump);
-  const isBurstBumped = isScoringSequence && (burstFx.bumped || propBurstBump);
+  const isDamageBumped = (isScoringSequence && (damageFx.bumped || propDamageBump)) || baseDamageGain > 0;
+  const isBurstBumped = (isScoringSequence && (burstFx.bumped || propBurstBump)) || baseBurstGain > 0;
   const isShieldBumped = isScoringSequence && (shieldFx.bumped || propShieldBump);
   const isHealBumped = isScoringSequence && (healFx.bumped || propHealBump);
 
@@ -172,11 +181,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   return (
     <aside
       className={`${
-        compact ? 'w-[18.5rem] shrink-0 p-1.5' : 'w-full lg:w-72 xl:w-80 p-3'
-      } h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto scrollbar-none z-20 ${ascendedVisuals.sidebarEdgeClass}`}
+        compact ? 'w-[19.25rem] shrink-0 p-2' : 'w-full lg:w-72 xl:w-80 p-3'
+      } h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden scrollbar-thin z-20 ${ascendedVisuals.sidebarEdgeClass}`}
     >
       {/* Top Header: Logo & Stage */}
-      <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+      <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
         <div className={`flex items-center justify-between border-b border-slate-800 ${compact ? 'pb-1' : 'pb-2'}`}>
           <div className="flex items-center gap-1">
             {compact ? (
@@ -238,11 +247,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             ))}
           </div>
 
-          <div className={`flex items-center ${compact ? 'gap-1 h-8' : 'gap-3'}`}>
+          <div className={`flex items-center ${compact ? 'gap-1.5 min-h-[3.2rem] py-0.5' : 'gap-3'}`}>
             <div
               id="player-mage-avatar"
               onClick={onOpenEquipment}
-              className={`cursor-pointer transition-transform hover:scale-105 ${compact ? 'scale-50 -m-4 shrink-0' : ''}`}
+              className={`cursor-pointer transition-transform hover:scale-105 ${compact ? 'scale-[0.58] -m-3 shrink-0' : ''}`}
               title="Personalizar Mago e Inventário"
             >
               <AvatarMage
@@ -254,21 +263,21 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <span className={`block font-pixel font-bold text-amber-400 uppercase tracking-wider truncate ${compact ? 'text-[8px]' : 'text-[9px] mb-0.5'}`}>
+              <span className="block ui-label text-amber-400 uppercase tracking-wider leading-tight">
                 MAGO {player.mageRank}
               </span>
               <div className="flex items-center justify-between gap-1">
-                <h3 className={`font-header font-black text-slate-100 truncate ${compact ? 'text-[1.1rem]' : 'text-sm'}`}>
+                <h3 className="ui-subtitle text-slate-100 leading-tight break-words">
                   {player.name}
                 </h3>
               </div>
               {player.activeTitle && (
-                <p className={`font-body font-semibold text-amber-300/90 leading-tight break-words ${compact ? 'text-[0.85rem]' : 'text-xs mt-0.5'}`}>
+                <p className="ui-body text-amber-300/90 leading-tight break-words mt-0.5">
                   {player.activeTitle}
                 </p>
               )}
               {ascendedVisuals.isAscended && (
-                <p className={`font-pixel font-black tracking-wider mt-0.5 ${compact ? 'text-[9px]' : 'text-[10px]'} ${ascendedVisuals.cornerTextClass}`}>
+                <p className={`ui-label tracking-wider mt-0.5 leading-tight ${ascendedVisuals.cornerTextClass}`}>
                   {ascendedVisuals.icon} {ascendedVisuals.label}
                 </p>
               )}
@@ -276,7 +285,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           {/* Stats Rows */}
-          <div className={compact ? 'mt-1 space-y-1' : 'mt-3 space-y-2'}>
+          <div className={compact ? 'mt-2 space-y-1.5' : 'mt-3 space-y-2'}>
             {/* Animated Rolling HP Bar (Único Atributo Intrínseco do Mago) */}
             <div>
               <AnimatedHealthBar
@@ -289,30 +298,30 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Shield if present */}
             {player.shield > 0 && (
-              <div className={`flex items-center justify-between font-pixel bg-cyan-950/80 border border-cyan-500/80 rounded-none text-cyan-200 whitespace-nowrap ${compact ? 'text-[0.85rem] px-1.5 py-0.5' : 'text-[10px] px-2 py-1'}`}>
+              <div className={`flex items-center justify-between ui-label bg-cyan-950/80 border border-cyan-500/80 rounded-none text-cyan-200 whitespace-nowrap ${compact ? 'px-2 py-0.5' : 'px-2 py-1'}`}>
                 <span className="flex items-center gap-1">
                   <Shield className="w-3 h-3 text-cyan-400 shrink-0" /> {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
                 </span>
-                <span className="font-bold text-cyan-300">+{player.shield}</span>
+                <span className="ui-num text-cyan-300">+{player.shield}</span>
               </div>
             )}
 
             {/* Combat Hand Resources: Mãos & Descartes (Parte do Jogador - Cores Arcano) */}
-            <div className={`grid grid-cols-2 ${compact ? 'gap-1 pt-0' : 'gap-1.5 pt-1'}`}>
-              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-blue-500/70 rounded-none ${compact ? 'px-1 py-0.5' : 'px-2 py-1.5'}`} title="Mãos restantes nesta rodada">
-                <span className={`font-pixel text-blue-300 flex items-center gap-0.5 font-bold ${compact ? 'text-[0.7rem]' : 'text-[10px] gap-1'}`}>
-                  <BookOpen className="w-2.5 h-2.5 text-blue-400 shrink-0" /> MÃOS
+            <div className={`grid grid-cols-2 ${compact ? 'gap-1.5 pt-0.5' : 'gap-1.5 pt-1'}`}>
+              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-blue-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title="Mãos restantes nesta rodada">
+                <span className="ui-label text-blue-300 flex items-center gap-1">
+                  <BookOpen className="w-3 h-3 text-blue-400 shrink-0" /> MÃOS
                 </span>
-                <span className={`font-black font-pixel text-blue-400 tabular-nums ${compact ? 'text-[1rem] leading-tight' : 'text-xs'}`}>
+                <span className="ui-num text-blue-400">
                   {isTrainingMode ? 'INF' : `${player.spellsLeft}/${player.maxSpells}`}
                 </span>
               </div>
 
-              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-rose-500/70 rounded-none ${compact ? 'px-1 py-0.5' : 'px-2 py-1.5'}`} title="Descartes táticos restantes">
-                <span className={`font-pixel text-rose-300 flex items-center gap-0.5 font-bold tracking-tighter ${compact ? 'text-[0.7rem]' : 'text-[10px] gap-1'}`}>
-                  <RefreshCw className="w-2.5 h-2.5 text-rose-400 shrink-0" /> DESCARTES
+              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-rose-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title="Descartes táticos restantes">
+                <span className="ui-label text-rose-300 flex items-center gap-1 tracking-tight">
+                  <RefreshCw className="w-3 h-3 text-rose-400 shrink-0" /> DESCARTES
                 </span>
-                <span className={`font-black font-pixel text-rose-400 tabular-nums ${compact ? 'text-[1rem] leading-tight' : 'text-xs'}`}>
+                <span className="ui-num text-rose-400">
                   {isTrainingMode ? 'INF' : `${player.discardsLeft}/${player.maxDiscards}`}
                 </span>
               </div>
@@ -340,20 +349,20 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           {/* Nome da Mão / Feitiço & Subtítulo da Mão de Poker */}
-          <div className={compact ? 'mb-1' : 'mb-2'}>
-            <div className="flex items-center justify-between gap-1.5">
-              <h3 className={`font-header font-black text-amber-300 truncate flex items-center gap-1 ${compact ? 'text-[11px]' : 'text-xs sm:text-sm'}`}>
+          <div className={compact ? 'mb-1.5' : 'mb-2'}>
+            <div className="flex items-start justify-between gap-1.5">
+              <h3 className="ui-subtitle text-amber-300 flex items-center gap-1.5 leading-snug break-words min-w-0">
                 {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
-                  <SuitIcon suit={dominantSuit} size={12} />
+                  <SuitIcon suit={dominantSuit} size={13} />
                 )}
-                <span className="truncate">
+                <span className="break-words">
                   {themeHandName ||
                     currentHandName ||
                     (selectedCardsCount > 0 ? 'Avaliando Mão...' : 'Nenhuma Mão')}
                 </span>
               </h3>
               {selectedCardsCount > 0 && !isScoringSequence && (
-                <span className="text-slate-300 text-[10px] font-pixel font-bold shrink-0">
+                <span className="text-slate-300 ui-num shrink-0">
                   {selectedCardsCount}/5
                 </span>
               )}
@@ -361,7 +370,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Subtítulo: Mão de Poker (Ex: PAR, DOIS PARES, TRINCA, FULL HOUSE) */}
             {pokerHandName && selectedCardsCount > 0 && (
-              <div className={`font-pixel text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5 ${compact ? 'text-[10px]' : 'text-[10px]'}`}>
+              <div className="ui-label text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5">
                 <span className="text-amber-400 font-bold">MÃO:</span>
                 <span className="text-amber-200 font-bold">{pokerHandName}</span>
               </div>
@@ -369,7 +378,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           {/* Matriz 2x2: [Dano | Burst] / [Vida | Escudo] com Efeitos Específicos por Atributo */}
-          <div className={`grid grid-cols-2 ${compact ? 'gap-1' : 'gap-2'}`}>
+          <div className={`grid grid-cols-2 ${compact ? 'gap-1.5' : 'gap-2'}`}>
             {/* 1. DANO (Top-Left, Azul / Corte e Impacto) */}
             <div
               className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-blue-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
@@ -386,11 +395,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               )}
 
               {/* Indicador Flutuante (+X DANO) */}
-              {damageFx.delta !== null && damageFx.delta > 0 && (
-                <div key={damageFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
+              {((damageFx.delta !== null && damageFx.delta > 0) || baseDamageGain > 0) && (
+                <div key={baseDamageGain > 0 ? `base-dmg-${baseDamageGain}` : damageFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
                   <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-blue-950 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_12px_rgba(59,130,246,0.9)] flex items-center gap-1">
                     <Swords className="w-2.5 h-2.5" />
-                    +{damageFx.delta}
+                    +{baseDamageGain > 0 ? `${baseDamageGain} BASE` : damageFx.delta}
                   </span>
                 </div>
               )}
@@ -432,11 +441,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               )}
 
               {/* Indicador Flutuante (+X BURST) */}
-              {burstFx.delta !== null && burstFx.delta > 0 && (
-                <div key={burstFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
+              {((burstFx.delta !== null && burstFx.delta > 0) || baseBurstGain > 0) && (
+                <div key={baseBurstGain > 0 ? `base-burst-${baseBurstGain}` : burstFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
                   <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-rose-950 text-amber-300 border-2 border-amber-400 shadow-[0_0_12px_rgba(244,63,94,0.95)] flex items-center gap-1">
                     <Zap className="w-2.5 h-2.5 text-amber-400" />
-                    +{burstFx.delta % 1 === 0 ? burstFx.delta : burstFx.delta.toFixed(1)}
+                    +{baseBurstGain > 0 ? `${baseBurstGain} BASE` : burstFx.delta! % 1 === 0 ? burstFx.delta : burstFx.delta!.toFixed(1)}
                   </span>
                 </div>
               )}
@@ -640,21 +649,38 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             )}
           </button>
 
-          {/* Utility: Sound Toggle */}
-          <div className="pt-1">
+          {/* Utility: Sound & Music Toggles */}
+          <div className="pt-1 flex gap-1.5">
             <button
               type="button"
               onClick={onToggleSound}
               aria-pressed={soundEnabled}
-              className={`w-full py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`flex-1 py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 soundEnabled
                   ? 'bg-amber-950 border-amber-500 text-amber-300'
                   : 'bg-slate-900 border-slate-700 text-slate-300'
               }`}
+              title="Efeitos Sonoros"
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
               <span>ÁUDIO</span>
             </button>
+            {onToggleMusic && (
+              <button
+                type="button"
+                onClick={onToggleMusic}
+                aria-pressed={musicEnabled}
+                aria-label={musicEnabled ? 'Desativar trilha sonora' : 'Ativar trilha sonora'}
+                className={`px-2.5 py-1 rounded-lg border text-xs font-header font-bold flex items-center justify-center transition-all cursor-pointer ${
+                  musicEnabled && soundEnabled
+                    ? 'bg-indigo-950 border-indigo-400 text-indigo-300'
+                    : 'bg-slate-900 border-slate-700 text-slate-400'
+                }`}
+                title="Trilha Sonora Adaptativa"
+              >
+                <Music className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       )}

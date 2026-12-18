@@ -87,12 +87,12 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   monsterName,
   onNextStage,
   onRetry,
-  gainedXp = 0,
+  gainedXp: _gainedXp = 0,
   didRankUp = false,
   newRank = null,
-  playerRank = 'APRENDIZ',
-  playerXp = 0,
-  nextRankXp = 100,
+  playerRank: _playerRank = 'APRENDIZ',
+  playerXp: _playerXp = 0,
+  nextRankXp: _nextRankXp = 100,
   droppedItem = null,
   isItemEquipped = false,
   onEquipDroppedItem,
@@ -159,7 +159,6 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
 
   if (!status) return null;
 
-  const currentRankInfo = MAGE_RANKS[playerRank];
   const newRankInfo = newRank ? MAGE_RANKS[newRank] : null;
 
   // Determine Title and Descriptions based on Arcano Blind progression
@@ -336,19 +335,6 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               </div>
             )}
 
-            {/* XP Rewards */}
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5 bg-indigo-950/60 border border-indigo-500/60 px-3 py-1.5 rounded-xl text-indigo-300">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span className="font-pixel text-xs font-bold">+{gainedXp} XP Arcano</span>
-              </div>
-
-              <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl text-slate-300">
-                <span className="text-sm">{currentRankInfo.icon}</span>
-                <span className="font-pixel text-[10px] uppercase font-bold">{currentRankInfo.title}</span>
-              </div>
-            </div>
-
             {/* Guaranteed Dungeon Completion Chest (Se for Chefe Final) */}
             {isDungeonBoss && guaranteedChestTier && (
               <div className="bg-gradient-to-r from-amber-950/70 to-slate-900 border border-amber-500/60 p-2.5 rounded-xl flex items-center justify-between gap-2">
@@ -371,8 +357,8 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               </div>
             )}
 
-            {/* Rank-up Announcement or XP Progress */}
-            {didRankUp && newRankInfo ? (
+            {/* Rank-up Announcement */}
+            {didRankUp && newRankInfo && (
               <div className="bg-gradient-to-r from-amber-950/90 via-orange-950/80 to-purple-950/90 border-2 border-amber-400 p-3 rounded-xl animate-pulse">
                 <div className="flex items-center gap-2 mb-1">
                   <Award className="w-5 h-5 text-amber-400 shrink-0" />
@@ -385,19 +371,6 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 </p>
                 <div className="mt-1 font-pixel text-[9px] text-amber-400">
                   Bônus de Rank: {newRankInfo.rankBonus}
-                </div>
-              </div>
-            ) : (
-              <div>
-                <div className="flex justify-between text-[10px] font-pixel text-slate-400 mb-1">
-                  <span>PROGRESSO DE RANK ({currentRankInfo.title})</span>
-                  <span>{playerXp} / {nextRankXp} XP</span>
-                </div>
-                <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
-                  <div
-                    className="bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 h-full transition-all duration-700"
-                    style={{ width: `${Math.min(100, Math.round((playerXp / nextRankXp) * 100))}%` }}
-                  />
                 </div>
               </div>
             )}

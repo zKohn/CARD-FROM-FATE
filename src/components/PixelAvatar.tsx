@@ -4,13 +4,15 @@ import { FormType, EquipmentRarity } from '../types';
 
 export interface PixelAvatarProps {
   config?: AvatarConfig;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
   className?: string;
   isBurstActive?: boolean;
   formOverlay?: FormType;
   isRecoiling?: boolean;
   grimoireRarity?: EquipmentRarity;
   showEnergyAura?: boolean;
+  overrideAccessory?: AvatarConfig['accessory'];
+  maskEquipPhase?: 'remove_old' | 'equip_mask';
 }
 
 // Utilitário de iluminação matemática para sombreamento de alta fidelidade
@@ -39,7 +41,9 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   formOverlay,
   isRecoiling = false,
   grimoireRarity,
-  showEnergyAura
+  showEnergyAura,
+  overrideAccessory,
+  maskEquipPhase
 }) => {
   // Config padrão com fallback completo
   const cfg: AvatarConfig = config || {
@@ -80,8 +84,31 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
     md: 'w-12 h-12 sm:w-14 sm:h-14',
     lg: 'w-16 h-16 sm:w-20 sm:h-20',
     xl: 'w-24 h-24 sm:w-28 sm:h-28',
-    '2xl': 'w-32 h-32 sm:w-40 sm:h-40'
+    '2xl': 'w-32 h-32 sm:w-40 sm:h-40',
+    '3xl': 'w-44 h-44 sm:w-52 sm:h-52'
   }[size];
+
+  const effectiveAccessory: AvatarConfig['accessory'] =
+    overrideAccessory !== undefined
+      ? overrideAccessory
+      : maskEquipPhase === 'remove_old'
+        ? cfg.accessory
+        : maskEquipPhase === 'equip_mask'
+          ? 'mask'
+          : formOverlay && formOverlay !== 'BASIC'
+            ? 'mask'
+            : cfg.accessory;
+
+  const jokerMaskAccent =
+    formOverlay === 'ELEMENTAL JOKER'
+      ? '#10b981'
+      : formOverlay === 'SHADOW JOKER'
+        ? '#9333ea'
+        : formOverlay === 'LIGHT JOKER'
+          ? '#f59e0b'
+          : formOverlay === 'VOID JOKER'
+            ? '#6366f1'
+            : '#dc2626';
 
   // =========================================================================
   // SISTEMA DE PALETA COESA E CEL-SHADING ANIME (2 A 3 TONS POR MATERIAL)
@@ -128,7 +155,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   // ENERGIA EXTRAVAGANTE ESTILO DRAGON BALL (KI AO REDOR DO CORPO)
   // =========================================================================
   const getEnergyKiPalette = () => {
-    if (formOverlay === 'ELEMENTAL JOKER') {
+    if (formOverlay === 'ELEMENTAL JOKER' || cfg.elementAura === 'joker_elemental') {
       return {
         core: '#ecfdf5',
         inner: '#5eead4',
@@ -138,7 +165,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         gradient: 'from-emerald-500 via-cyan-400 to-amber-400'
       };
     }
-    if (formOverlay === 'SHADOW JOKER') {
+    if (formOverlay === 'SHADOW JOKER' || cfg.elementAura === 'joker_shadow') {
       return {
         core: '#f3e8ff',
         inner: '#c084fc',
@@ -148,7 +175,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         gradient: 'from-purple-600 via-fuchsia-500 to-indigo-600'
       };
     }
-    if (formOverlay === 'LIGHT JOKER') {
+    if (formOverlay === 'LIGHT JOKER' || cfg.elementAura === 'joker_light') {
       return {
         core: '#ffffff',
         inner: '#fef08a',
@@ -158,7 +185,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         gradient: 'from-amber-400 via-yellow-300 to-amber-600'
       };
     }
-    if (formOverlay === 'VOID JOKER') {
+    if (formOverlay === 'VOID JOKER' || cfg.elementAura === 'joker_void') {
       return {
         core: '#a5f3fc',
         inner: '#818cf8',
@@ -231,15 +258,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           outer: '#1e1b4b',
           sparks: '#6366f1',
           gradient: 'from-indigo-600 via-blue-500 to-cyan-400'
-        };
-      case 'chaos':
-        return {
-          core: '#fff1f2',
-          inner: '#fb7185',
-          flame: '#e11d48',
-          outer: '#4c0519',
-          sparks: '#f43f5e',
-          gradient: 'from-rose-600 via-pink-500 to-amber-500'
         };
       case 'none':
       default:
@@ -334,13 +352,17 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
               opacity={0.9}
             />
 
-            {/* Faíscas de Ki Flutuantes */}
-            <circle cx="28" cy="22" r="1.5" fill={kiPalette.sparks} />
-            <circle cx="100" cy="22" r="1.5" fill={kiPalette.sparks} />
-            <circle cx="16" cy="74" r="1.8" fill={kiPalette.sparks} />
-            <circle cx="112" cy="74" r="1.8" fill={kiPalette.sparks} />
-            <circle cx="48" cy="8" r="1.2" fill={kiPalette.sparks} />
-            <circle cx="80" cy="8" r="1.2" fill={kiPalette.sparks} />
+            {/* Faíscas de Ki Flutuantes (para Água, apenas bolhas animadas no KiAuraCanvas) */}
+            {!((!formOverlay || formOverlay === 'BASIC') && cfg.elementAura === 'water') && (
+              <>
+                <circle cx="28" cy="22" r="1.5" fill={kiPalette.sparks} />
+                <circle cx="100" cy="22" r="1.5" fill={kiPalette.sparks} />
+                <circle cx="16" cy="74" r="1.8" fill={kiPalette.sparks} />
+                <circle cx="112" cy="74" r="1.8" fill={kiPalette.sparks} />
+                <circle cx="48" cy="8" r="1.2" fill={kiPalette.sparks} />
+                <circle cx="80" cy="8" r="1.2" fill={kiPalette.sparks} />
+              </>
+            )}
           </g>
         )}
 
@@ -581,7 +603,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           )}
 
           {/* Capuz Obscuro (Camada Traseira: Cúpula e Capa atrás dos ombros) */}
-          {(cfg.hairStyle === 'hooded_shadow' || cfg.accessory === 'hood') && (
+          {(cfg.hairStyle === 'hooded_shadow' || effectiveAccessory === 'hood') && (
             <g id="back-cowl-hood">
               {/* Cúpula Traseira e Capa Descendo por Trás do Corpo */}
               <path
@@ -645,7 +667,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           />
 
           {/* --- ORELHAS (HUMANO VS ELFO COM LINEART COESO) --- */}
-          {cfg.race === 'Elfo' || cfg.accessory === 'elf_ears' ? (
+          {cfg.race === 'Elfo' || effectiveAccessory === 'elf_ears' ? (
             <g id="ears-elf">
               {/* Orelha Esquerda Longa e Elegante (Aponta para cima e fora) */}
               <path
@@ -2210,8 +2232,9 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* ============================================================== */}
         {/* CAMADA 6: ACESSÓRIOS E CHAPÉUS (LINEART DEFINIDO, ENCAIXE NO TOPO) */}
         {/* ============================================================== */}
+        <g id="layer-accessories" className={maskEquipPhase === 'remove_old' ? 'animate-accessory-dissolve' : undefined}>
         {/* 1. CHAPÉU DE ARQUIMAGO (Alongado, Base Larga e Rebaixado na Cabeça) */}
-        {cfg.accessory === 'pointed_hat' && (
+        {effectiveAccessory === 'pointed_hat' && (
           <g id="layer-acc-pointed-hat">
             {/* 1. Copa / Cone Alongado (Base ampla de X: 22 a X: 106 envolvendo o crânio, topo cônico pontiagudo gracioso) */}
             <path
@@ -2274,7 +2297,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 2. CAPUZ OBSCURO (Acessório - Vértice Peaked, Laterais Abertas e Rosto Desobstruído) */}
-        {cfg.accessory === 'hood' && (
+        {effectiveAccessory === 'hood' && (
           <g id="layer-acc-hood">
             {/* 1. Manto e Borda Externa do Capuz com Furo Central Vazado (fillRule="evenodd") */}
             <path
@@ -2324,7 +2347,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 3. TIARA / COROA CIRCULAR ÉLFICA */}
-        {cfg.accessory === 'circlet' && (
+        {effectiveAccessory === 'circlet' && (
           <g id="layer-acc-circlet">
             <path
               d="M 38,44 C 50,40 78,40 90,44 L 88,41 C 76,38 52,38 40,41 Z"
@@ -2339,7 +2362,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 4. ÓCULOS DE ALQUIMISTA / ENGENHARIA */}
-        {cfg.accessory === 'goggles' && (
+        {effectiveAccessory === 'goggles' && (
           <g id="layer-acc-goggles">
             <path d="M 34,48 L 94,48" stroke="#78350f" strokeWidth="3" />
             <circle cx="48" cy="48" r="8" fill="#06b6d4" stroke="#ca8a04" strokeWidth="2.5" />
@@ -2351,7 +2374,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 5. TAPA-OLHO ARCANO (Substitui cristais flutuantes - Estilo Anime Lendário) */}
-        {(cfg.accessory === 'eyepatch' || cfg.accessory === 'crystal_crown') && (
+        {(effectiveAccessory === 'eyepatch' || effectiveAccessory === 'crystal_crown') && (
           <g id="layer-acc-eyepatch">
             {/* Correia de Couro Diagonal Atravessando o Rosto */}
             <path d="M 32,46 L 96,76" stroke="#18181b" strokeWidth="2.5" />
@@ -2371,8 +2394,8 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 6. MÁSCARA DO CORINGA (Meio Rosto com Sorriso Macabro Bem Delimitado) */}
-        {cfg.accessory === 'mask' && (
-          <g id="layer-acc-mask">
+        {effectiveAccessory === 'mask' && (
+          <g id="layer-acc-mask" className={maskEquipPhase === 'equip_mask' ? 'animate-joker-mask-equip' : undefined}>
             {/* Casca de Porcelana Branca Cobrindo Exatamente a Metade Direita do Rosto */}
             <path
               d="M 64,40 C 76,40 88,46 94,56 C 96,70 94,80 84,88 C 76,92 68,96 64,96 L 64,40 Z"
@@ -2387,15 +2410,15 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             {/* Abertura do Olho com Delineado Theatral do Coringa */}
             <path d="M 72,60 C 76,56 84,56 86,60 C 84,64 76,64 72,60 Z" fill="#090d16" />
             {/* Losango / Lágrima de Arlequim Acima e Abaixo do Olho */}
-            <polygon points="79,50 82,55 79,57 76,55" fill="#dc2626" />
-            <polygon points="79,64 82,66 79,72 76,66" fill="#dc2626" />
+            <polygon points="79,50 82,55 79,57 76,55" fill={jokerMaskAccent} />
+            <polygon points="79,64 82,66 79,72 76,66" fill={jokerMaskAccent} />
 
             {/* SORRISO DO CORINGA BEM DELIMITADO COM DENTES E CANTOS COSTURADOS */}
-            {/* Lábios Carmesins Arqueados em Sorriso Sinistro */}
+            {/* Lábios Arqueados em Sorriso Sinistro */}
             <path
               d="M 64,84 C 72,85 82,84 89,76 C 84,82 74,86 64,86 Z"
-              fill="#dc2626"
-              stroke="#991b1b"
+              fill={jokerMaskAccent}
+              stroke="#0f172a"
               strokeWidth="1.2"
             />
             {/* Dentes de Porcelana e Linhas de Sorriso */}
@@ -2405,13 +2428,13 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <line x1="76" y1="81" x2="76" y2="84" stroke="#0f172a" strokeWidth="1" />
             <line x1="82" y1="79" x2="82" y2="82" stroke="#0f172a" strokeWidth="1" />
             {/* Traço de Canto de Boca Esticado (Joker Grin) */}
-            <path d="M 87,77 L 91,73" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
-            <line x1="88" y1="73" x2="90" y2="77" stroke="#7f1d1d" strokeWidth="1" />
+            <path d="M 87,77 L 91,73" stroke={jokerMaskAccent} strokeWidth="2" strokeLinecap="round" />
+            <line x1="88" y1="73" x2="90" y2="77" stroke="#0f172a" strokeWidth="1" />
           </g>
         )}
 
         {/* 7. ÓCULOS SOMBREADO (Mais baixo, mostrando sobrancelhas e topo dos olhos) */}
-        {cfg.accessory === 'arcane_visor' && (
+        {effectiveAccessory === 'arcane_visor' && (
           <g id="layer-acc-arcane-visor">
             <line x1="31" y1="64" x2="38" y2="64" stroke="#0f172a" strokeWidth="2" />
             <line x1="90" y1="64" x2="97" y2="64" stroke="#0f172a" strokeWidth="2" />
@@ -2424,7 +2447,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 8. AURÉOLA CELESTIAL */}
-        {cfg.accessory === 'halo' && (
+        {effectiveAccessory === 'halo' && (
           <g id="layer-acc-halo">
             <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke={accBase} strokeWidth="4.5" opacity={0.35} />
             <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke="#fef08a" strokeWidth="2.2" />
@@ -2432,7 +2455,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 9. MONÓCULO RÚNICO */}
-        {cfg.accessory === 'arcane_monocle' && (
+        {effectiveAccessory === 'arcane_monocle' && (
           <g id="layer-acc-arcane-monocle">
             <circle cx="80" cy="61" r="9.5" fill="#38bdf8" fillOpacity="0.22" stroke={accBase} strokeWidth="2.2" />
             <path d="M 75,56 L 80,54" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
@@ -2440,7 +2463,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           </g>
         )}
         {/* 10. ÓCULOS REDONDO TRANSPARENTE */}
-        {cfg.accessory === 'round_glasses' && (
+        {effectiveAccessory === 'round_glasses' && (
           <g id="layer-acc-round-glasses">
             <line x1="32" y1="63" x2="37.2" y2="63" stroke={accBase} strokeWidth="1.4" />
             <line x1="90.8" y1="63" x2="96" y2="63" stroke={accBase} strokeWidth="1.4" />
@@ -2453,7 +2476,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 11. COROA BOTÂNICA & VINHAS ESPINHOSAS (PLANTAS MÁGICAS) */}
-        {cfg.accessory === 'botanical_crown' && (
+        {effectiveAccessory === 'botanical_crown' && (
           <g id="layer-acc-botanical-crown">
             {/* Galhos e vinhas nos ombros/laterais */}
             <path d="M 24,108 C 28,94 26,80 34,68" fill="none" stroke="#15803d" strokeWidth="3.2" strokeLinecap="round" />
@@ -2483,7 +2506,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         )}
 
         {/* 12. OLHOS DO ABISMO & VÉU SEM ROSTO (OBSERVADOR) */}
-        {cfg.accessory === 'observer_eyes' && (
+        {effectiveAccessory === 'observer_eyes' && (
           <g id="layer-acc-observer-eyes">
             {/* Véu sombrio cobrindo o rosto (ser sem rosto) */}
             <ellipse cx="64" cy="66" rx="19" ry="22" fill="#05030a" opacity="0.92" />
@@ -2519,6 +2542,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <path d="M 106,108 C 112,92 106,78 114,64" fill="none" stroke="#a855f7" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
           </g>
         )}
+        </g>
       </svg>
     </div>
   );

@@ -19,16 +19,16 @@ function getKiPalette(
   element: AvatarConfig['elementAura'],
   formOverlay?: FormType
 ): KiPalette | null {
-  if (formOverlay === 'ELEMENTAL JOKER') {
+  if (formOverlay === 'ELEMENTAL JOKER' || element === 'joker_elemental') {
     return { core: '#ecfdf5', mid: '#2dd4bf', outer: '#047857', hasLightning: true };
   }
-  if (formOverlay === 'SHADOW JOKER') {
+  if (formOverlay === 'SHADOW JOKER' || element === 'joker_shadow') {
     return { core: '#f3e8ff', mid: '#a855f7', outer: '#581c87', hasLightning: true };
   }
-  if (formOverlay === 'LIGHT JOKER') {
+  if (formOverlay === 'LIGHT JOKER' || element === 'joker_light') {
     return { core: '#ffffff', mid: '#facc15', outer: '#b45309', hasLightning: true };
   }
-  if (formOverlay === 'VOID JOKER') {
+  if (formOverlay === 'VOID JOKER' || element === 'joker_void') {
     return { core: '#a5f3fc', mid: '#6366f1', outer: '#1e1b4b', hasLightning: true };
   }
 
@@ -47,8 +47,6 @@ function getKiPalette(
       return { core: '#f3e8ff', mid: '#9333ea', outer: '#3b0764', hasLightning: true };
     case 'void':
       return { core: '#e0e7ff', mid: '#6366f1', outer: '#1e1b4b', hasLightning: true };
-    case 'chaos':
-      return { core: '#ffe4e6', mid: '#f43f5e', outer: '#881337', hasLightning: true };
     default:
       return null;
   }
@@ -69,22 +67,62 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId = 0;
     const W = 256;
     const H = 256;
     canvas.width = W;
     canvas.height = H;
 
+    const isWater = (!formOverlay || formOverlay === 'BASIC') && elementAura === 'water';
+    if (isWater && layer === 'front') {
+      ctx.clearRect(0, 0, W, H);
+      return;
+    }
+
+    let animationFrameId = 0;
+
     // Partículas persistentes para movimento fluido
-    const particles = Array.from({ length: layer === 'back' ? 18 : 12 }, () => ({
-      x: W * 0.2 + Math.random() * W * 0.6,
-      y: H * 0.2 + Math.random() * H * 0.8,
-      vy: 1.2 + Math.random() * 2.4,
-      vx: (Math.random() - 0.5) * 0.8,
-      size: layer === 'back' ? 4 + Math.random() * 10 : 1.5 + Math.random() * 2.5,
-      alpha: 0.3 + Math.random() * 0.7,
-      phase: Math.random() * Math.PI * 2
-    }));
+    const particleCount = isWater ? 34 : layer === 'back' ? 18 : 14;
+    const particles = Array.from({ length: particleCount }, () => {
+      const startX = isWater ? W * 0.08 + Math.random() * W * 0.84 : W * 0.14 + Math.random() * W * 0.72;
+      return {
+        x: startX,
+        baseX: startX,
+        y: Math.random() * (H + 20),
+        vy: isWater ? 0.24 + Math.random() * 0.4 : 1.2 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * 0.8,
+        swayAmp: isWater ? 5 + Math.random() * 9 : 1.2,
+        size: isWater
+          ? 3.5 + Math.random() * 9
+          : layer === 'back'
+            ? 4 + Math.random() * 10
+            : 1.5 + Math.random() * 2.5,
+        alpha: isWater ? 0.55 + Math.random() * 0.4 : 0.3 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2
+      };
+    });
+
+    const drawWaterBubble = (px: number, py: number, r: number, alpha: number) => {
+      const edgeFade = Math.min(1, Math.max(0, py / 34)) * Math.min(1, Math.max(0, (H + 8 - py) / 28));
+      const finalAlpha = alpha * edgeFade;
+      if (finalAlpha <= 0.02) return;
+
+      ctx.save();
+      ctx.globalAlpha = finalAlpha;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = r > 7 ? 1.8 : 1.4;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Brilho especular nítido no canto superior esquerdo da bolha
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(px - r * 0.32, py - r * 0.32, Math.max(1.2, r * 0.22), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
 
     const render = (time: number) => {
       if (typeof document !== 'undefined' && document.hidden) {
@@ -106,37 +144,56 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        // Labaredas verticais estilizadas
-        ctx.globalAlpha = 0.75;
+        // Labaredas verticais estilizadas ou bolhas ascendentes suaves (Água)
+        ctx.globalAlpha = 0.85;
         for (const p of particles) {
           p.y -= p.vy;
-          p.x += Math.sin(t + p.phase) * 0.9;
-          if (p.y < -20) {
-            p.y = H + 10;
-            p.x = W * 0.2 + Math.random() * W * 0.6;
+          if (isWater) {
+            if (p.y < -18) {
+              p.y = H + 12;
+              p.baseX = W * 0.08 + Math.random() * W * 0.84;
+            }
+            const wobbleX = p.baseX + Math.sin(t * 0.65 + p.phase) * p.swayAmp;
+            const breatheR = p.size * (1 + Math.sin(t * 0.9 + p.phase) * 0.05);
+            drawWaterBubble(wobbleX, p.y, breatheR, p.alpha * 0.82);
+          } else {
+            p.x += Math.sin(t + p.phase) * 0.9;
+            if (p.y < -20) {
+              p.y = H + 12;
+              p.x = W * 0.14 + Math.random() * W * 0.72;
+            }
+            ctx.beginPath();
+            ctx.fillStyle = p.y > H * 0.5 ? palette.outer : palette.mid;
+            ctx.ellipse(p.x, p.y, p.size * 0.6, p.size * 1.8, 0, 0, Math.PI * 2);
+            ctx.fill();
           }
-
-          ctx.beginPath();
-          ctx.fillStyle = p.y > H * 0.5 ? palette.outer : palette.mid;
-          ctx.ellipse(p.x, p.y, p.size * 0.6, p.size * 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
         }
       } else {
-        // Camada frontal: faíscas ascendentes e arcos elétricos
-        ctx.globalCompositeOperation = 'screen';
+        // Camada frontal: bolhas suaves (Água) ou faíscas ascendentes e arcos elétricos
+        ctx.globalCompositeOperation = isWater ? 'source-over' : 'screen';
         for (const p of particles) {
-          p.y -= p.vy * 1.4;
-          p.x += p.vx + Math.sin(t * 1.5 + p.phase) * 0.5;
-          if (p.y < -10) {
-            p.y = H + 5;
-            p.x = W * 0.15 + Math.random() * W * 0.7;
+          if (isWater) {
+            p.y -= p.vy * 1.15;
+            if (p.y < -16) {
+              p.y = H + 10;
+              p.baseX = W * 0.12 + Math.random() * W * 0.76;
+            }
+            const wobbleX = p.baseX + Math.sin(t * 0.7 + p.phase) * p.swayAmp;
+            const breatheR = p.size * (1 + Math.sin(t * 1.0 + p.phase) * 0.05);
+            drawWaterBubble(wobbleX, p.y, breatheR, p.alpha);
+          } else {
+            p.y -= p.vy * 1.4;
+            p.x += p.vx + Math.sin(t * 1.5 + p.phase) * 0.5;
+            if (p.y < -14) {
+              p.y = H + 8;
+              p.x = W * 0.12 + Math.random() * W * 0.76;
+            }
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = palette.core;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
           }
-
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = palette.core;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
         }
 
         // Descargas elétricas ocasionais para elementos de alta energia

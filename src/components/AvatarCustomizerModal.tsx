@@ -7,8 +7,16 @@ import {
   X,
   Check,
   Dices,
-  Palette
+  Palette,
+  Lock,
+  CircleOff,
+  Sparkles,
+  Moon,
+  Sun,
+  Orbit
 } from 'lucide-react';
+import { SuitIcon } from './SuitIcon';
+import { CardSuit } from '../types';
 
 interface AvatarCustomizerModalProps {
   isOpen: boolean;
@@ -110,7 +118,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Verde Esmeralda', color: '#047857', highlight: '#6ee7b7' },
     { label: 'Azul Celeste', color: '#0284c7', highlight: '#7dd3fc' },
     { label: 'Roxo Vazio', color: '#7c3aed', highlight: '#c084fc' },
-    { label: 'Magenta Caos', color: '#be123c', highlight: '#f43f5e' },
+    { label: 'Magenta Carmesim', color: '#be123c', highlight: '#f43f5e' },
     { label: 'Cobre Alquímico', color: '#c2410c', highlight: '#fb923c' }
   ];
 
@@ -119,7 +127,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Safira Celestial', color: '#38bdf8' },
     { label: 'Esmeralda Vital', color: '#10b981' },
     { label: 'Ametista do Vazio', color: '#a855f7' },
-    { label: 'Rubi do Caos', color: '#f43f5e' },
+    { label: 'Rubi Escarlate', color: '#f43f5e' },
     { label: 'Ouro Radiante', color: '#fbbf24' },
     { label: 'Chama Branca', color: '#cbd5e1' },
     { label: 'Castanho / Marrom', color: '#78350f' },
@@ -145,7 +153,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Verde Bosque', color: '#14532d', trim: '#86efac' },
     { label: 'Manto Negro', color: '#09090b', trim: '#a855f7' },
     { label: 'Alvo Puro', color: '#e2e8f0', trim: '#b45309' },
-    { label: 'Vinho do Caos', color: '#881337', trim: '#f43f5e' },
+    { label: 'Vinho Real', color: '#881337', trim: '#f43f5e' },
     { label: 'Oceânico', color: '#0e7490', trim: '#67e8f9' },
     { label: 'Basalto', color: '#451a03', trim: '#f97316' }
   ];
@@ -164,17 +172,47 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'arcane_monocle', label: 'Monóculo Rúnico' }
   ];
 
-  const energyOptions: { id: AvatarConfig['elementAura']; label: string }[] = [
+  const energyOptions: {
+    id: AvatarConfig['elementAura'];
+    label: string;
+    suitCode?: CardSuit;
+    locked?: boolean;
+  }[] = [
     { id: 'none', label: 'Sem Energia' },
-    { id: 'fire', label: 'Ki das Chamas' },
-    { id: 'water', label: 'Ki das Marés' },
-    { id: 'earth', label: 'Ki Ancestral' },
-    { id: 'air', label: 'Ki dos Ventos' },
-    { id: 'light', label: 'Ki Divino Solar' },
-    { id: 'shadow', label: 'Ki das Sombras' },
-    { id: 'void', label: 'Ki do Vazio' },
-    { id: 'chaos', label: 'Ki do Caos' }
+    { id: 'fire', label: 'Ki das Chamas', suitCode: 'F' },
+    { id: 'water', label: 'Ki das Marés', suitCode: 'W' },
+    { id: 'earth', label: 'Ki da Terra', suitCode: 'E' },
+    { id: 'air', label: 'Ki dos Ventos', suitCode: 'A' },
+    { id: 'light', label: 'Ki Divino Solar', suitCode: 'L' },
+    { id: 'shadow', label: 'Ki das Sombras', suitCode: 'S' },
+    { id: 'void', label: 'Ki do Vazio', suitCode: 'V' },
+    { id: 'joker_elemental', label: 'Ki Elemental Joker', locked: true },
+    { id: 'joker_shadow', label: 'Ki Shadow Joker', locked: true },
+    { id: 'joker_light', label: 'Ki Light Joker', locked: true },
+    { id: 'joker_void', label: 'Ki Void Joker', locked: true }
   ];
+
+  const unlockedEnergyOptions = energyOptions.filter((e) => !e.locked);
+
+  const renderEnergyIcon = (energy: (typeof energyOptions)[number]) => {
+    if (energy.suitCode) {
+      return <SuitIcon suit={energy.suitCode} size={14} />;
+    }
+    switch (energy.id) {
+      case 'none':
+        return <CircleOff className="w-3.5 h-3.5 text-slate-400 shrink-0" />;
+      case 'joker_elemental':
+        return <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />;
+      case 'joker_shadow':
+        return <Moon className="w-3.5 h-3.5 text-purple-400 shrink-0" />;
+      case 'joker_light':
+        return <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+      case 'joker_void':
+        return <Orbit className="w-3.5 h-3.5 text-indigo-400 shrink-0" />;
+      default:
+        return <CircleOff className="w-3.5 h-3.5 text-slate-400 shrink-0" />;
+    }
+  };
 
   const handleRandomize = () => {
     sounds.playCardSelect();
@@ -185,7 +223,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     const randomRobe = robeStyleOptions[Math.floor(Math.random() * robeStyleOptions.length)];
     const randomRobeColor = robeColorOptions[Math.floor(Math.random() * robeColorOptions.length)];
     const randomAcc = accessoryOptions[Math.floor(Math.random() * accessoryOptions.length)];
-    const randomAura = energyOptions[Math.floor(Math.random() * energyOptions.length)];
+    const randomAura = unlockedEnergyOptions[Math.floor(Math.random() * unlockedEnergyOptions.length)];
     const randomExpr = expressionOptions[Math.floor(Math.random() * expressionOptions.length)];
 
     const races: ('Humano' | 'Elfo')[] = ['Humano', 'Elfo'];
@@ -206,6 +244,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
       robeColor: randomRobeColor.color,
       robeTrimColor: randomRobeColor.trim,
       accessory: randomAcc.id,
+      accessoryColor: randomRobeColor.trim,
       elementAura: randomAura.id
     });
   };
@@ -223,20 +262,20 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
       aria-labelledby="avatar-customizer-modal-title"
       className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto`}
     >
-      <div className={`w-full max-w-4xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col ${isMobileLandscape ? 'max-h-[96dvh] h-[96dvh] overflow-hidden' : 'max-h-[94dvh] overflow-y-auto md:overflow-hidden'} my-auto`}>
+      <div className={`w-full max-w-5xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col ${isMobileLandscape ? 'max-h-[97dvh] h-[97dvh] overflow-hidden' : 'max-h-[95dvh] md:h-[90dvh] overflow-y-auto md:overflow-hidden scrollbar-thin'} my-auto`}>
         {/* Top Header */}
-        <div className={`flex items-center justify-between border-b border-slate-800 bg-slate-950/80 shrink-0 ${isMobileLandscape ? 'p-2' : 'p-4'}`}>
+        <div className={`flex items-center justify-between border-b border-slate-800 bg-slate-950/80 shrink-0 ${isMobileLandscape ? 'px-3 py-1.5' : 'p-4'}`}>
           <div className="flex items-center gap-2">
             <div className={`${isMobileLandscape ? 'w-7 h-7 rounded-lg' : 'w-9 h-9 rounded-xl'} bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400`}>
               <Palette className={isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} />
             </div>
             <div>
-              <h2 id="avatar-customizer-modal-title" className={`font-header font-black text-amber-300 ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
+              <h2 id="avatar-customizer-modal-title" className="ui-title text-amber-300">
                 {isMobileLandscape ? 'ESTÚDIO DE AVATAR' : 'ESTÚDIO DE AVATAR & IDENTIDADE DO MAGO'}
               </h2>
               {!isMobileLandscape && (
-                <p className="text-[11px] text-slate-400 font-body">
-                  Personalize seu nome e pixel-art para a jornada dimensional
+                <p className="ui-body text-slate-400">
+                  Personalize seu nome e visual para a jornada dimensional
                 </p>
               )}
             </div>
@@ -255,11 +294,11 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
         {/* Content Body */}
         <div className={`flex-1 grid min-h-0 ${isMobileLandscape ? 'grid-cols-12 overflow-hidden' : 'grid-cols-1 md:grid-cols-12 md:overflow-hidden'}`}>
           {/* LEFT COLUMN: LIVE PREVIEW & NAME EDITOR */}
-          <div className={`${isMobileLandscape ? 'col-span-5 p-2 gap-1.5 overflow-y-auto scrollbar-none border-r' : 'md:col-span-4 p-4 gap-3 border-b md:border-b-0 md:border-r'} border-slate-800 bg-slate-950/50 flex flex-col justify-between items-center text-center`}>
-            <div className={`w-full ${isMobileLandscape ? 'space-y-1.5' : 'space-y-3'}`}>
+          <div className={`${isMobileLandscape ? 'col-span-5 p-2.5 gap-2 overflow-y-auto overflow-x-hidden scrollbar-thin border-r' : 'md:col-span-5 p-4 gap-3 border-b md:border-b-0 md:border-r'} border-slate-800 bg-slate-950/50 flex flex-col justify-between items-center text-center min-h-0`}>
+            <div className={`w-full flex-1 flex flex-col min-h-0 ${isMobileLandscape ? 'gap-1.5' : 'gap-2.5'}`}>
               {/* Name Input */}
-              <div className="text-left">
-                <label className={`font-pixel text-amber-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[10px] mb-0.5' : 'text-[10px] mb-1'}`}>
+              <div className="text-left shrink-0">
+                <label className="ui-label text-amber-400 uppercase tracking-wider block mb-0.5">
                   {isMobileLandscape ? 'NOME' : 'NOME DO PROTAGONISTA'}
                 </label>
                 <input
@@ -267,111 +306,96 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={28}
-                  className={`w-full rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 font-header font-bold outline-none transition-colors ${isMobileLandscape ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'}`}
+                  className={`w-full rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 font-header font-bold outline-none transition-colors ${isMobileLandscape ? 'px-2 py-1 ui-body' : 'px-3 py-1.5 ui-body'}`}
                   placeholder="Nome do seu Mago..."
                 />
               </div>
 
-              {/* Race Selector (Apenas Humano e Elfo para o jogador) */}
-              <div className="text-left">
-                <label className={`font-pixel text-slate-400 uppercase tracking-wider block ${isMobileLandscape ? 'text-[10px] mb-0.5' : 'text-[10px] mb-1'}`}>
-                  {isMobileLandscape ? 'RAÇA' : 'ANCESTRALIDADE / RAÇA'}
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(['Humano', 'Elfo'] as ('Humano' | 'Elfo')[]).map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => {
-                        sounds.playCardSelect();
-                        setConfig((prev) => ({
-                          ...prev,
-                          race: r
-                        }));
-                      }}
-                      className={`${isMobileLandscape ? 'py-1 px-2 text-[10px]' : 'py-2 px-3 text-xs'} rounded-xl border font-pixel transition-all cursor-pointer font-bold ${
-                        config.race === r
-                          ? 'bg-amber-500 text-slate-950 font-black border-amber-300 shadow'
-                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
-                      }`}
-                    >
-                      {r === 'Humano' ? '🧑 Humano' : '🧝 Elfo'}
-                    </button>
-                  ))}
+              {/* Race & Title */}
+              <div className={`grid ${isMobileLandscape ? 'grid-cols-2 gap-1.5' : 'grid-cols-1 gap-2'} shrink-0 text-left`}>
+                <div>
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-0.5">
+                    RAÇA
+                  </label>
+                  <div className="grid grid-cols-2 gap-1">
+                    {(['Humano', 'Elfo'] as ('Humano' | 'Elfo')[]).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => {
+                          sounds.playCardSelect();
+                          setConfig((prev) => ({
+                            ...prev,
+                            race: r
+                          }));
+                        }}
+                        className={`${isMobileLandscape ? 'py-1 px-1.5' : 'py-1.5 px-2'} rounded-xl border ui-label transition-all cursor-pointer ${
+                          config.race === r
+                            ? 'bg-amber-500 text-slate-950 font-black border-amber-300 shadow'
+                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="ui-label text-amber-300 uppercase tracking-wider block mb-0.5">
+                    TÍTULO ARCANO
+                  </label>
+                  <select
+                    value={selectedTitle}
+                    onChange={(e) => {
+                      sounds.playCardSelect();
+                      setSelectedTitle(e.target.value);
+                    }}
+                    className={`w-full rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 ui-body outline-none transition-colors cursor-pointer ${isMobileLandscape ? 'px-2 py-1' : 'px-3 py-1.5'}`}
+                  >
+                    <option value="">Sem Título</option>
+                    {unlockedTitles.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              {/* Title Selector */}
-              <div className="text-left">
-                <label className={`font-pixel text-amber-300 uppercase tracking-wider block ${isMobileLandscape ? 'text-[10px] mb-0.5' : 'text-[10px] mb-1'}`}>
-                  TÍTULO ARCANO
-                </label>
-                <select
-                  value={selectedTitle}
-                  onChange={(e) => {
-                    sounds.playCardSelect();
-                    setSelectedTitle(e.target.value);
-                  }}
-                  className={`w-full rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-slate-100 font-pixel outline-none transition-colors cursor-pointer ${isMobileLandscape ? 'px-2 py-1 text-[9px]' : 'px-3 py-1.5 text-[10px]'}`}
-                >
-                  <option value="">Sem Título</option>
-                  {unlockedTitles.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Big Live Pixel Avatar Display */}
-              <div className={`flex ${isMobileLandscape ? 'flex-row items-center gap-2 p-2 rounded-2xl' : 'flex-col items-center justify-center p-4 rounded-3xl'} bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl`}>
-                <div className={`${isMobileLandscape ? 'p-1.5 rounded-xl shrink-0' : 'p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(251,191,36,0.25)]`}>
-                  <AnimePortrait config={config} size={isMobileLandscape ? 'lg' : '2xl'} showEnergyAura={true} />
-                </div>
-
-                <div className={isMobileLandscape ? 'text-left min-w-0 flex-1' : 'mt-2 text-center'}>
-                  <span className={`font-header font-black text-slate-100 block truncate ${isMobileLandscape ? 'text-xs' : 'text-sm max-w-[200px]'}`}>
-                    {name || 'Mago Sem Nome'}
-                  </span>
-                  {selectedTitle && (
-                    <span className="font-body font-semibold text-[10px] text-amber-300 block truncate">
-                      {selectedTitle}
-                    </span>
-                  )}
-                  <span className="font-pixel text-[9px] text-amber-400 block truncate">
-                    {config.race} • Ki: {config.elementAura.toUpperCase()}
-                  </span>
-                  {!isMobileLandscape && (
-                    <span className="text-[10px] font-pixel text-amber-300/80 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-600/50 inline-block mt-1">
-                      ⚡ Ativa em Batalha com Grimório Épico+
-                    </span>
-                  )}
+              {/* Big Live Avatar Display (>= 40% da seção esquerda, sem bloco de texto interno) */}
+              <div className="flex-1 min-h-[44%] w-full flex items-center justify-center p-2 rounded-2xl bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl">
+                <div className={`${isMobileLandscape ? 'p-2 rounded-xl' : 'p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(251,191,36,0.25)] flex items-center justify-center`}>
+                  <AnimePortrait config={config} size={isMobileLandscape ? 'xl' : '3xl'} showEnergyAura={true} />
                 </div>
               </div>
             </div>
 
             {/* Quick Actions */}
-            <div className={`w-full ${isMobileLandscape ? 'grid grid-cols-2 gap-1.5 shrink-0' : 'space-y-2'}`}>
+            <div className={`w-full shrink-0 ${isMobileLandscape ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-2 gap-2'}`}>
               <button
+                type="button"
                 onClick={handleRandomize}
-                className={`arcade-btn w-full ${isMobileLandscape ? 'py-1.5 px-2 text-[10px]' : 'py-2.5 px-4 text-xs'} rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-header font-bold border border-slate-600 flex items-center justify-center gap-1 cursor-pointer shadow`}
+                className="arcade-btn w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 ui-label border border-slate-600 flex items-center justify-center gap-1.5 cursor-pointer shadow"
               >
-                <Dices className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>{isMobileLandscape ? 'SORTEAR' : 'SORTEAR APARÊNCIA'}</span>
+                <Dices className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>SORTEAR</span>
               </button>
 
               <button
+                type="button"
                 onClick={handleSaveAndApply}
-                className={`arcade-btn w-full ${isMobileLandscape ? 'py-1.5 px-2 text-[10px]' : 'py-3 px-4 text-xs'} rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-1 cursor-pointer shadow-lg`}
+                className="arcade-btn w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 ui-subtitle uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-lg"
               >
-                <Check className="w-3.5 h-3.5 shrink-0" />
-                <span>{isMobileLandscape ? 'SALVAR' : 'SALVAR & APLICAR'}</span>
+                <Check className="w-4 h-4 shrink-0" />
+                <span>SALVAR</span>
               </button>
             </div>
           </div>
 
           {/* RIGHT COLUMN: CUSTOMIZER BUILDER */}
-          <div className={`${isMobileLandscape ? 'col-span-7' : 'md:col-span-8'} flex flex-col min-h-0 overflow-hidden`}>
-            <div className="p-4 overflow-y-auto space-y-4 flex-1 scrollbar-none text-left">
+          <div className={`${isMobileLandscape ? 'col-span-7' : 'md:col-span-7'} flex flex-col min-h-0 overflow-hidden`}>
+            <div className="p-4 overflow-y-auto overflow-x-hidden space-y-4 flex-1 scrollbar-thin text-left">
                 {/* 1. Tom de Pele */}
                 <div>
                   <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
@@ -525,13 +549,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
                 {/* 6. Traje / Manto */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
                     6. MANTO & TÚNICA
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {robeStyleOptions.map((rb) => (
                       <button
                         key={rb.id}
+                        type="button"
                         onClick={() => {
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, robeStyle: rb.id }));
@@ -546,17 +571,51 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                       </button>
                     ))}
                   </div>
+                </div>
 
+                {/* 7. Acessório */}
+                <div>
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
+                    7. ACESSÓRIO & CHAPÉU
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {accessoryOptions.map((acc) => (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        onClick={() => {
+                          sounds.playCardSelect();
+                          setConfig((prev) => ({ ...prev, accessory: acc.id }));
+                        }}
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer ${
+                          config.accessory === acc.id
+                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
+                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        }`}
+                      >
+                        {acc.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 8. Cor das Vestimentas (Roupa + Acessório) */}
+                <div>
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
+                    8. COR DAS VESTIMENTAS (ROUPA + ACESSÓRIO)
+                  </label>
                   <div className="flex flex-wrap gap-2">
                     {robeColorOptions.map((rc, idx) => (
                       <button
                         key={idx}
+                        type="button"
                         onClick={() => {
                           sounds.playCardSelect();
                           setConfig((prev) => ({
                             ...prev,
                             robeColor: rc.color,
-                            robeTrimColor: rc.trim
+                            robeTrimColor: rc.trim,
+                            accessoryColor: rc.trim
                           }));
                         }}
                         className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
@@ -575,56 +634,39 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                   </div>
                 </div>
 
-                {/* 7. Acessório */}
+                {/* 9. KI */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
-                    7. ACESSÓRIO & CHAPÉU
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block">
+                    9. KI
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {accessoryOptions.map((acc) => (
-                      <button
-                        key={acc.id}
-                        onClick={() => {
-                          sounds.playCardSelect();
-                          setConfig((prev) => ({ ...prev, accessory: acc.id }));
-                        }}
-                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer ${
-                          config.accessory === acc.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
-                        }`}
-                      >
-                        {acc.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 8. KI */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block">
-                      8. KI
-                    </label>
-                    <span className="font-pixel text-[10px] text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-600/50">
-                      ⚡ REQUER GRIMÓRIO ÉPICO+
-                    </span>
-                  </div>
+                  <p className="ui-body text-amber-300/80 mb-2">
+                    Requer grimório épico
+                  </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {energyOptions.map((energy) => (
                       <button
                         key={energy.id}
+                        type="button"
+                        disabled={Boolean(energy.locked)}
                         onClick={() => {
+                          if (energy.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, elementAura: energy.id }));
                         }}
-                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer flex items-center gap-1.5 ${
-                          config.elementAura === energy.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        title={energy.locked ? 'Exclusivo da Transformação Joker em batalha' : energy.label}
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all flex items-center justify-between gap-1.5 ${
+                          energy.locked
+                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                            : config.elementAura === energy.id
+                              ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold cursor-pointer'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 cursor-pointer'
                         }`}
                       >
-                        <span className="truncate">{energy.label}</span>
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          {renderEnergyIcon(energy)}
+                          <span className="truncate">{energy.label}</span>
+                        </span>
+                        {energy.locked && <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                       </button>
                     ))}
                   </div>

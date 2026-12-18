@@ -1,8 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Card, CardSuit, CardRank, DeckTheme } from '../types';
+import { Card, CardSuit, CardRank, DeckTheme, AdventureRunState } from '../types';
 import { CardView } from './CardView';
 import { SuitIcon } from './SuitIcon';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
+import { getContractById } from '../data/equipment';
+import { formatPositionalDescription } from '../utils/positionalSuits';
 import { sounds } from '../audio/soundSystem';
 import { X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
 import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
@@ -15,6 +17,7 @@ interface DeckViewModalProps {
   hand: Card[];
   discardPile: Card[];
   deckTheme?: string;
+  adventureState?: AdventureRunState;
 }
 
 type StatusFilter = 'all' | 'available' | 'played';
@@ -30,9 +33,11 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   drawPile,
   hand,
   discardPile,
-  deckTheme = 'elfico'
+  deckTheme = 'elfico',
+  adventureState
 }) => {
   const isMobileLandscape = useIsMobileLandscape();
+  const [activeDeckTab, setActiveDeckTab] = useState<'deck' | 'summary'>('deck');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [suitFilter, setSuitFilter] = useState<'all' | CardSuit>('all');
   const [rankOrder, setRankOrder] = useState<RankOrder>('desc');
@@ -185,11 +190,27 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
 
         {/* Barra de Filtros e Ordenação */}
         <div className={`${isMobileLandscape ? 'p-1.5 gap-1' : 'p-2 sm:p-3 gap-2.5'} bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between shrink-0`}>
-          {/* Filtros de Status */}
+          {/* Filtros de Status + Aba Resumo da Run */}
           <div className="flex items-center gap-1 flex-wrap">
+            {adventureState && (
+              <button
+                onClick={() => {
+                  sounds.playCardHover();
+                  setActiveDeckTab((prev) => (prev === 'summary' ? 'deck' : 'summary'));
+                }}
+                className={`ui-label ${isMobileLandscape ? 'px-2 py-1' : 'px-3 py-1.5'} border transition-all cursor-pointer ${
+                  activeDeckTab === 'summary'
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-200 font-black'
+                    : 'bg-slate-900 text-emerald-300 border-emerald-600/60 hover:border-emerald-400'
+                }`}
+              >
+                RESUMO DA RUN
+              </button>
+            )}
             <button
               onClick={() => {
                 sounds.playCardHover();
+                setActiveDeckTab('deck');
                 setStatusFilter('all');
               }}
               className={`font-pixel ${isMobileLandscape ? 'text-[10px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer ${
@@ -307,7 +328,87 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
           </div>
         </div>
 
-        {/* TABELA / MATRIZ 4-5 LINHAS x 13 COLUNAS */}
+        {/* TABELA / MATRIZ OU RESUMO DA RUN */}
+        {activeDeckTab === 'summary' && adventureState ? (
+          <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin p-4 bg-slate-950/95 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+              <div className="game-well p-2.5 text-center">
+                <span className="ui-label text-slate-400 block">DANO PERM.</span>
+                <span className="ui-num text-cyan-300">+{adventureState.permanentRunDmg || 0}</span>
+              </div>
+              <div className="game-well p-2.5 text-center">
+                <span className="ui-label text-slate-400 block">BURST PERM.</span>
+                <span className="ui-num text-rose-300">+{adventureState.permanentRunBurst || 0}</span>
+              </div>
+              <div className="game-well p-2.5 text-center">
+                <span className="ui-label text-slate-400 block">ESCUDO INICIAL</span>
+                <span className="ui-num text-sky-300">+{adventureState.initialShieldBonus || 0}</span>
+              </div>
+              <div className="game-well p-2.5 text-center">
+                <span className="ui-label text-slate-400 block">1ª MÃO DANO</span>
+                <span className="ui-num text-amber-300">+{adventureState.firstHandDmgBonus || 0}</span>
+              </div>
+              <div className="game-well p-2.5 text-center">
+                <span className="ui-label text-slate-400 block">MÃOS EXTRAS</span>
+                <span className="ui-num text-emerald-300">+{adventureState.extraHandsBonus || 0}</span>
+              </div>
+              <div className="game-well p-2.5 text-center">
+                <span className="ui-label text-slate-400 block">DESCARTES EXTRAS</span>
+                <span className="ui-num text-rose-300">+{adventureState.bonusDiscards || 0}</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="game-bevel p-3 space-y-2">
+                <h3 className="ui-subtitle text-amber-300 border-b border-slate-800 pb-1.5">
+                  CONTRATOS ASSINADOS ({adventureState.contractsSigned?.length || 0})
+                </h3>
+                {(adventureState.contractsSigned?.length || 0) === 0 ? (
+                  <p className="ui-body text-slate-400">Nenhum contrato assinado nesta expedição.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {adventureState.contractsSigned.map((cId, i) => {
+                      const c = getContractById(cId);
+                      const resolvedTheme = (['elfico', 'sombrio', 'iluminado', 'vazio'].includes(deckTheme)
+                        ? deckTheme
+                        : 'elfico') as DeckTheme;
+                      return (
+                        <div key={`${cId}-${i}`} className="p-2 bg-slate-950 border border-slate-800">
+                          <span className="ui-subtitle text-purple-200 block">{c?.name || cId}</span>
+                          {c?.description && (
+                            <span className="ui-body text-slate-400 block">
+                              {formatPositionalDescription(c.description, resolvedTheme)}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="game-bevel p-3 space-y-2">
+                <h3 className="ui-subtitle text-amber-300 border-b border-slate-800 pb-1.5">
+                  MÃOS DE POKER CONJURADAS
+                </h3>
+                {Object.keys(adventureState.handsPlayedByCategory || {}).length === 0 ? (
+                  <p className="ui-body text-slate-400">Nenhuma mão conjurada ainda nesta expedição.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {Object.entries(adventureState.handsPlayedByCategory || {})
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([cat, count]) => (
+                        <div key={cat} className="p-2 bg-slate-950 border border-slate-800 flex items-center justify-between">
+                          <span className="ui-body text-slate-200">{cat}</span>
+                          <span className="ui-num text-amber-300">{count}×</span>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="flex-1 overflow-auto p-3 sm:p-4 bg-slate-950/95">
           <div className="min-w-[980px] flex flex-col gap-2">
             {/* LINHA DE CABEÇALHO (13 COLUNAS DE CARTAS) */}
@@ -527,6 +628,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

@@ -48,8 +48,14 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
         return 'from-purple-600 via-violet-500 to-fuchsia-600 shadow-[0_0_25px_rgba(124,58,237,0.85)]';
       case 'void':
         return 'from-indigo-600 via-blue-500 to-cyan-400 shadow-[0_0_25px_rgba(79,70,229,0.85)]';
-      case 'chaos':
-        return 'from-rose-600 via-pink-500 to-amber-500 shadow-[0_0_25px_rgba(225,29,72,0.85)]';
+      case 'joker_elemental':
+        return 'from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_25px_rgba(16,185,129,0.85)]';
+      case 'joker_shadow':
+        return 'from-purple-600 via-fuchsia-500 to-indigo-600 shadow-[0_0_25px_rgba(168,85,247,0.85)]';
+      case 'joker_light':
+        return 'from-amber-400 via-yellow-300 to-amber-500 shadow-[0_0_25px_rgba(251,191,36,0.85)]';
+      case 'joker_void':
+        return 'from-indigo-600 via-blue-500 to-cyan-400 shadow-[0_0_25px_rgba(99,102,241,0.85)]';
       case 'none':
       default:
         return 'from-amber-400 via-orange-500 to-cyan-400 shadow-[0_0_20px_rgba(251,191,36,0.7)]';

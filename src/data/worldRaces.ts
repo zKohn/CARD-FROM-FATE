@@ -52,7 +52,7 @@ export const WORLD_DIMENSIONS: WorldDimensionEntry[] = [
     category: 'Mundo',
     description: 'O plano do éter condensado e da Lei Absoluta que mantém o equilíbrio cósmico e o fluxo de mana.',
     lore: 'Lar de Espectros da Alma, Bestas Guardiãs, Anjos e Divindades.',
-    obtainedAt: 'Fenda dos Espectros Vingativos, Sepulcro das Sombras e Cúpula Celestial do Tribunal Divino.'
+    obtainedAt: 'O Escape do Anjo Alban, Sepulcro das Sombras e Cúpula Celestial do Tribunal Divino.'
   }
 ];
 

@@ -1,10 +1,41 @@
 import { FairyItem } from '../types';
 
+const POSITIONAL_ORDINAL = ['Primeiro', 'Segundo', 'Terceiro', 'Quarto'] as const;
+const POSITIONAL_ROMAN = ['I', 'II', 'III', 'IV'] as const;
+
+function expandPositionalFourPack(
+  base: Omit<FairyItem, 'id' | 'name' | 'title' | 'description' | 'positionalSlot'> & {
+    id: string;
+    canonicalSlot: 1 | 2 | 3 | 4;
+    nameForSlot: (slot: 1 | 2 | 3 | 4, ordinal: string, roman: string) => string;
+    titleForSlot: (slot: 1 | 2 | 3 | 4, ordinal: string, roman: string) => string;
+    descriptionForSlot: (slot: 1 | 2 | 3 | 4) => string;
+  }
+): FairyItem[] {
+  const { id, canonicalSlot, nameForSlot, titleForSlot, descriptionForSlot, ...rest } = base;
+  return ([1, 2, 3, 4] as const).map((slot) => {
+    const ordinal = POSITIONAL_ORDINAL[slot - 1];
+    const roman = POSITIONAL_ROMAN[slot - 1];
+    return {
+      ...rest,
+      id: slot === canonicalSlot ? id : `${id}-s${slot}`,
+      name: nameForSlot(slot, ordinal, roman),
+      title: titleForSlot(slot, ordinal, roman),
+      description: descriptionForSlot(slot),
+      positionalSlot: slot,
+      effect: rest.effect?.healPerPositionalSlotPlayed
+        ? { ...rest.effect, healPerPositionalSlotPlayed: { ...rest.effect.healPerPositionalSlotPlayed, slot } }
+        : rest.effect,
+      triggerCondition: { ...rest.triggerCondition, targetSlot: slot }
+    };
+  });
+}
+
 /**
- * Catálogo Canônico com 60 Fadas únicas para Card From Fate.
+ * Catálogo Canônico de Fadas únicas para Card From Fate.
  * Cada Fada obedece estritamente às regras de arquitetura:
- * - Naipes Posicionais (Slots 1 a 4) resolvidos universalmente nos 5 baralhos.
- * - Valores de Dano aditivos (+Damage), Burst aditivo (+Burst) e Burstiplicadores de Burst (xBurst).
+ * - Naipes Posicionais (Slots 1 a 4) resolvidos universalmente nos baralhos.
+ * - Valores de Dano aditivos (+Damage), Burst aditivo (+Burst) e Multiplicadores de Burst (xBurst).
  * - Sem referências a marcas externas em nenhum nome, texto ou lore.
  */
 export const FAIRIES_CATALOG: FairyItem[] = [
@@ -75,71 +106,70 @@ export const FAIRIES_CATALOG: FairyItem[] = [
     effect: { burstBonus: 3 },
     triggerCondition: { type: 'positional_suit', targetSlot: 4 },
   },
-  {
+  ...expandPositionalFourPack({
     id: 'fairy-05-rubi-elemental',
-    name: 'Gema do Terceiro Éter',
-    title: 'Rubi do Ponto Focal',
+    canonicalSlot: 3,
+    nameForSlot: (_s, ordinal) => `Gema do ${ordinal} Éter`,
+    titleForSlot: (s) => `Rubi do ${s}º Ponto Focal`,
+    descriptionForSlot: (s) => `Cartas pontuadas do Naipe Posicional ${s} concedem +$1 moeda de expedição.`,
     rarity: 'rare',
     icon: '💎',
-    description: 'Cartas pontuadas do Naipe Posicional 3 concedem +$1 moeda de expedição.',
-    lore: 'Converte a força emanada do terceiro elemento em essência material pura.',
+    lore: 'Converte a força emanada do naipe elemental em essência material pura.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_scored_card',
-    positionalSlot: 3,
     effect: { coinsBonus: 1 },
-    triggerCondition: { type: 'positional_suit', targetSlot: 3 },
-    bonusGold: 1
-  },
-  {
+    triggerCondition: { type: 'positional_suit', targetSlot: 3 }
+  }),
+  ...expandPositionalFourPack({
     id: 'fairy-06-pedra-sangue-vital',
-    name: 'Pedra de Sangue Vital',
-    title: 'Coração Escarlate',
+    canonicalSlot: 1,
+    nameForSlot: (_s, _o, roman) => `Pedra de Sangue Vital ${roman}`,
+    titleForSlot: (s) => `Coração Escarlate (${s}º Naipe)`,
+    descriptionForSlot: (s) => `Cartas pontuadas do Naipe Posicional ${s} têm 50% de chance de conceder X1.5 Burst.`,
     rarity: 'rare',
     icon: '🩸',
-    description: 'Cartas pontuadas do Naipe Posicional 1 têm 50% de chance de conceder X1.5 Burst.',
-    lore: 'Pulsa com vigor ancestral sempre que o primeiro elemento do grimório atinge o alvo.',
+    lore: 'Pulsa com vigor ancestral sempre que o elemento sintonizado do grimório atinge o alvo.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_scored_card',
-    positionalSlot: 1,
     effect: { xBurstMultiplier: 1.5 },
-    triggerCondition: { type: 'positional_suit', targetSlot: 1 },
-  },
-  {
+    triggerCondition: { type: 'positional_suit', targetSlot: 1 }
+  }),
+  ...expandPositionalFourPack({
     id: 'fairy-07-ponta-flecha-runica',
-    name: 'Ponta de Flecha Rúnica',
-    title: 'Perfuração Telúrica',
+    canonicalSlot: 2,
+    nameForSlot: (_s, _o, roman) => `Ponta de Flecha Rúnica ${roman}`,
+    titleForSlot: (s) => `Perfuração do ${s}º Elemento`,
+    descriptionForSlot: (s) => `Cartas pontuadas do Naipe Posicional ${s} concedem +50 de Dano.`,
     rarity: 'rare',
     icon: '🏹',
-    description: 'Cartas pontuadas do Naipe Posicional 2 concedem +50 de Dano.',
-    lore: 'Forjada com minérios densos que concentram o peso dos golpes do segundo domínio.',
+    lore: 'Forjada com minérios densos que concentram o peso dos golpes do domínio escolhido.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_scored_card',
-    positionalSlot: 2,
     effect: { damageBonus: 50 },
-    triggerCondition: { type: 'positional_suit', targetSlot: 2 },
-  },
-  {
+    triggerCondition: { type: 'positional_suit', targetSlot: 2 }
+  }),
+  ...expandPositionalFourPack({
     id: 'fairy-08-agata-onix-abissal',
-    name: 'Ágata Ônix Abissal',
-    title: 'Gema Celestial do Vórtice',
+    canonicalSlot: 4,
+    nameForSlot: (_s, _o, roman) => `Ágata Ônix Abissal ${roman}`,
+    titleForSlot: (s) => `Gema do ${s}º Vórtice`,
+    descriptionForSlot: (s) => `Cartas pontuadas do Naipe Posicional ${s} concedem +40 de Dano e +3 Burst.`,
     rarity: 'rare',
     icon: '🌌',
-    description: 'Cartas pontuadas do Naipe Posicional 4 concedem +40 de Dano e +3 Burst.',
-    lore: 'Uma gema translúcida que capta as correntes do quarto naipe e intensifica o impacto e a explosão mágica.',
+    lore: 'Uma gema translúcida que capta as correntes do naipe e intensifica o impacto e a explosão mágica.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_scored_card',
-    positionalSlot: 4,
     effect: { damageBonus: 40, burstBonus: 3 },
-    triggerCondition: { type: 'positional_suit', targetSlot: 4 },
-  },
+    triggerCondition: { type: 'positional_suit', targetSlot: 4 }
+  }),
   {
     id: 'fairy-09-quadro-negro-arcano',
     name: 'Quadro Negro Arcano',
@@ -217,21 +247,22 @@ export const FAIRIES_CATALOG: FairyItem[] = [
     effect: { xBurstMultiplier: 3 },
     triggerCondition: { type: 'all_four_elements' },
   },
-  {
+  ...expandPositionalFourPack({
     id: 'fairy-14-visao-dupla',
-    name: 'Visão Dupla',
-    title: 'Conjunção Mística',
+    canonicalSlot: 4,
+    nameForSlot: (_s, _o, roman) => `Visão Dupla ${roman}`,
+    titleForSlot: (s) => `Conjunção Mística (${s}º Naipe)`,
+    descriptionForSlot: (s) => `X2 Burst se a mão contiver uma carta pontuada do Naipe Posicional ${s} e uma carta de qualquer outro naipe.`,
     rarity: 'rare',
     icon: '👁️',
-    description: 'X2 Burst se a mão contiver uma carta pontuada do Naipe Posicional 4 e uma carta de qualquer outro naipe.',
-    lore: 'Permite enxergar as camadas invisíveis entre os ventos e a matéria densa.',
+    lore: 'Permite enxergar as camadas invisíveis entre os elementos e a matéria densa.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_hand_evaluated',
     effect: { xBurstMultiplier: 2 },
-    triggerCondition: { type: 'positional_suit', targetSlot: 4 },
-  },
+    triggerCondition: { type: 'positional_suit', targetSlot: 4 }
+  }),
 
   // =========================================================================
   // GRUPO 2: FADAS DE MÃOS DE PÔQUER E VALORES/PATENTES (14 Fadas)
@@ -945,38 +976,38 @@ export const FAIRIES_CATALOG: FairyItem[] = [
     effect: { copyFairyPosition: 'leftmost' },
     triggerCondition: { type: 'copy_fairy' }
   },
-  {
+  ...expandPositionalFourPack({
     id: 'fairy-61-guarda-rocha',
-    name: 'Guarda da Rocha',
-    title: 'Baluarte do 3º Naipe',
+    canonicalSlot: 3,
+    nameForSlot: (_s, _o, roman) => `Guarda da Rocha ${roman}`,
+    titleForSlot: (s) => `Baluarte do ${s}º Naipe`,
+    descriptionForSlot: (s) => `Cada carta do Naipe Posicional ${s} pontuada concede +25 de Escudo.`,
     rarity: 'common',
     icon: '🛡️',
-    description: 'Cada carta do Naipe Posicional 3 pontuada concede +5 de Escudo.',
-    lore: 'Uma pequena sentinela pétrea que ergue barreiras protetoras a cada fluxo do terceiro elemento.',
+    lore: 'Uma pequena sentinela pétrea que ergue barreiras protetoras a cada fluxo do elemento sintonizado.',
     specialEffect: 'none',
     costCoins: 5,
     cost: 5,
     trigger: 'on_scored_card',
-    positionalSlot: 3,
-    effect: { shieldBonus: 5 },
+    effect: { shieldBonus: 25 },
     triggerCondition: { type: 'positional_suit', targetSlot: 3 }
-  },
-  {
+  }),
+  ...expandPositionalFourPack({
     id: 'fairy-62-seiva-vital',
-    name: 'Seiva Vital',
-    title: 'Gotas de Restauração',
+    canonicalSlot: 4,
+    nameForSlot: (_s, _o, roman) => `Seiva Vital ${roman}`,
+    titleForSlot: (s) => `Gotas do ${s}º Elemento`,
+    descriptionForSlot: (s) => `Cada carta do Naipe Posicional ${s} pontuada concede +20 de Vida.`,
     rarity: 'common',
     icon: '🌿',
-    description: 'Cada carta do Naipe Posicional 4 pontuada concede +10 de Vida.',
-    lore: 'Canaliza o frescor do quarto naipe elemental diretamente para as feridas do conjurador.',
+    lore: 'Canaliza o frescor do naipe elemental diretamente para as feridas do conjurador.',
     specialEffect: 'none',
     costCoins: 5,
     cost: 5,
     trigger: 'on_scored_card',
-    positionalSlot: 4,
-    effect: { healBonus: 10 },
+    effect: { healBonus: 20 },
     triggerCondition: { type: 'positional_suit', targetSlot: 4 }
-  },
+  }),
   {
     id: 'fairy-63-baluarte-ancestral',
     name: 'Baluarte Ancestral',
@@ -998,13 +1029,13 @@ export const FAIRIES_CATALOG: FairyItem[] = [
     title: 'Harmonia dos Espíritos',
     rarity: 'rare',
     icon: '🔔',
-    description: 'Sempre que uma fada é ativada no feitiço, recupera +5 de Vida.',
+    description: 'Sempre que uma fada é ativada no feitiço, recupera +15 de Vida.',
     lore: 'O eco de ativação das fadas companheiras desperta uma pulsação curativa contínua.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_hand_evaluated',
-    effect: { healOnAnyFairyTrigger: 5 },
+    effect: { healOnAnyFairyTrigger: 15 },
     triggerCondition: { type: 'any' }
   },
   {
@@ -1022,21 +1053,22 @@ export const FAIRIES_CATALOG: FairyItem[] = [
     effect: { convertShieldToBurstSingleCard: true },
     triggerCondition: { type: 'card_count_exact' }
   },
-  {
+  ...expandPositionalFourPack({
     id: 'fairy-66-nutricao-celeste',
-    name: 'Nutrição Celeste',
-    title: 'Bênção do Quarto Elemento',
+    canonicalSlot: 4,
+    nameForSlot: (_s, _o, roman) => `Nutrição Celeste ${roman}`,
+    titleForSlot: (s) => `Bênção do ${s}º Elemento`,
+    descriptionForSlot: (s) => `Cada carta de Naipe Posicional ${s} jogada recupera 25 de Vida.`,
     rarity: 'rare',
     icon: '✨',
-    description: 'Cada carta de Naipe Posicional 4 jogada recupera 15 de Vida.',
-    lore: 'Mesmo cartas que não pontuam diretamente oferecem seu orvalho caso pertençam ao quarto naipe.',
+    lore: 'Mesmo cartas que não pontuam diretamente oferecem seu orvalho caso pertençam ao naipe sintonizado.',
     specialEffect: 'none',
     costCoins: 7,
     cost: 7,
     trigger: 'on_hand_evaluated',
-    effect: { healPerPositionalSlotPlayed: { slot: 4, amount: 15 } },
+    effect: { healPerPositionalSlotPlayed: { slot: 4, amount: 25 } },
     triggerCondition: { type: 'positional_suit', targetSlot: 4 }
-  },
+  }),
   {
     id: 'fairy-67-vampirismo-arcano',
     name: 'Vampirismo Arcano',
@@ -1096,6 +1128,52 @@ export const FAIRIES_CATALOG: FairyItem[] = [
     trigger: 'on_scored_card',
     effect: {},
     triggerCondition: { type: 'any' }
+  },
+  {
+    id: 'fairy-95-alquimista-descarte',
+    name: 'Alquimista do Descarte',
+    title: 'Forja da Triagem',
+    rarity: 'rare',
+    icon: '♻️',
+    description: 'Ganha +8 de Dano permanente sempre que você descartar pelo menos uma Trinca (3 cartas de mesmo valor).',
+    lore: 'Converte combinações descartadas em puro poder ofensivo acumulado.',
+    specialEffect: 'none',
+    costCoins: 7,
+    cost: 7,
+    trigger: 'on_discard',
+    effect: { damageBonus: 0 },
+    accumulatedDamage: 0,
+    triggerCondition: { type: 'discards_scaling' }
+  },
+  {
+    id: 'fairy-96-ultimo-suspiro',
+    name: 'Sentinela do Último Suspiro',
+    title: 'Fúria Final',
+    rarity: 'epic',
+    icon: '⏳',
+    description: 'Na última mão da rodada, concede +120 de Dano e +25 Burst.',
+    lore: 'Quando resta apenas um feitiço, toda a reserva arcana explode em um golpe derradeiro.',
+    specialEffect: 'none',
+    costCoins: 10,
+    cost: 10,
+    trigger: 'on_hand_evaluated',
+    effect: {},
+    triggerCondition: { type: 'last_hand' }
+  },
+  {
+    id: 'fairy-97-biblioteca-viva',
+    name: 'Guardião do Monte Arcano',
+    title: 'Eco do Grimório',
+    rarity: 'rare',
+    icon: '📚',
+    description: 'Concede +3 de Dano para cada carta restante no monte de compra.',
+    lore: 'Quanto mais denso o baralho ainda por vir, maior a força canalizada no feitiço.',
+    specialEffect: 'none',
+    costCoins: 7,
+    cost: 7,
+    trigger: 'on_hand_evaluated',
+    effect: {},
+    triggerCondition: { type: 'deck_count' }
   }
 ];
 

@@ -157,7 +157,10 @@ export function useRunEconomy({
     addFloatingText(`🪙 VENDEU [${fairy.name}] (+${refund} OURO)!`, 'text-amber-300 font-bold', false);
   };
 
-  const handleBuyContract = (contract: ContractItem) => {
+  const handleBuyContract = (
+    contract: ContractItem,
+    options?: { cardId?: string; newSuit?: Card['suit'] }
+  ) => {
     const minCoins = getMinAllowedCoins(player.adventureState.fairies);
     if (player.adventureState.coins - contract.costCoins < minCoins) return;
 
@@ -170,6 +173,34 @@ export function useRunEconomy({
     if (actionType === 'empty_slots_gold_thin_suit' && currentVacantSlots === 0) {
       addFloatingText('⚠️ Requer ao menos 1 slot de Fada vago!', 'text-rose-400 font-bold', false);
       return;
+    }
+
+    if (actionType === 'remove_card') {
+      if (!options?.cardId || fullDeck.length <= 20) return;
+      setFullDeck((prev) => prev.filter((c) => c.id !== options.cardId));
+      setDeck((prev) => prev.filter((c) => c.id !== options.cardId));
+      setHand((prev) => prev.filter((c) => c.id !== options.cardId));
+      setDiscardPile((prev) => prev.filter((c) => c.id !== options.cardId));
+      sounds.playDiscard();
+      addFloatingText('🗑️ CARTA REMOVIDA DO BARALHO!', 'text-rose-300 font-bold', false);
+    } else if (actionType === 'duplicate_card') {
+      const orig = options?.cardId ? fullDeck.find((c) => c.id === options.cardId) : undefined;
+      if (!orig) return;
+      const clone: Card = { ...orig, id: `${orig.id}-dup-${Date.now()}` };
+      setFullDeck((prev) => [...prev, clone]);
+      setDeck((prev) => shuffleDeck([...prev, clone]));
+      sounds.playComboChime(true);
+      addFloatingText('✨ CARTA DUPLICADA NO BARALHO!', 'text-cyan-300 font-bold', false);
+    } else if (actionType === 'change_card_suit') {
+      if (!options?.cardId || !options?.newSuit) return;
+      const newSuit = options.newSuit;
+      const updateCard = (c: Card) => (c.id === options.cardId ? { ...c, suit: newSuit } : c);
+      setFullDeck((prev) => prev.map(updateCard));
+      setDeck((prev) => prev.map(updateCard));
+      setHand((prev) => prev.map(updateCard));
+      setDiscardPile((prev) => prev.map(updateCard));
+      sounds.playEquip();
+      addFloatingText(`🎨 NAIPE ALTERADO PARA ${SUIT_NAME_MAP[newSuit] || newSuit}!`, 'text-amber-300 font-bold', false);
     }
 
     sounds.playCoinPurchase();
@@ -374,6 +405,8 @@ export function useRunEconomy({
         nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 3;
         nextMaxDiscards += 3;
         nextDiscardsLeft += 3;
+      } else if (actionType === 'positional_hand_burst_growth' || actionType === 'positional_card_dmg_growth') {
+        sounds.playComboChime(false);
       }
 
       playerHpRef.current = nextHp;

@@ -148,17 +148,15 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
           <div className="flex items-center gap-3">
             <div
               className={`${
-                isMobileLandscape ? 'w-8 h-8 text-base' : 'w-10 h-10 text-xl'
-              } rounded-none bg-indigo-950/60 border-2 border-indigo-500/80 flex items-center justify-center shadow-lg`}
+                isMobileLandscape ? 'w-8 h-8' : 'w-10 h-10'
+              } rounded-none bg-indigo-950/60 border-2 border-indigo-500/80 flex items-center justify-center shadow-lg text-indigo-300 shrink-0`}
             >
-              📖
+              <BookOpen className={isMobileLandscape ? 'w-4 h-4' : 'w-5 h-5'} aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1
                 id="grimoire-modal-title"
-                className={`font-header font-black text-amber-300 tracking-wide ${
-                  isMobileLandscape ? 'text-sm' : 'text-lg sm:text-xl'
-                }`}
+                className="ui-title text-amber-300 tracking-wide truncate"
               >
                 {equippedGrimoire ? equippedGrimoire.name : 'Grimório Élfico Comum'}
               </h1>
@@ -167,7 +165,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                 const grTheme = equippedGrimoire?.deckTheme || 'elfico';
                 const rStyle = getRarityStyle(grRarity);
                 return (
-                  <p className={`font-pixel ${isMobileLandscape ? 'text-[9px]' : 'text-[10px]'} ${rStyle.text}`}>
+                  <p className={`ui-label ${rStyle.text} truncate`}>
                     {getItemFullTypeLabel('grimoire', grRarity)} • {DECK_THEMES[grTheme]?.name || 'Baralho Élfico'}
                   </p>
                 );
@@ -192,14 +190,15 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
           className={`flex justify-between gap-2 border-b border-slate-800/60 shrink-0 ${
             isMobileLandscape
               ? 'flex-row items-center py-1.5'
-              : 'flex-col sm:flex-row items-stretch sm:items-center py-3'
+              : 'flex-col sm:flex-row items-stretch sm:items-center py-2.5'
           }`}
         >
           {/* Suit Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 scrollbar-thin">
+          <div className="flex flex-wrap items-center gap-1 min-w-0 flex-1">
             <button
+              type="button"
               onClick={() => setActiveSuitTab('all')}
-              className={`px-3 py-1.5 rounded-none font-pixel text-xs font-bold transition-all cursor-pointer shrink-0 ${
+              className={`px-2 py-1 rounded-none ui-label whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 currentSuitTab === 'all'
                   ? 'bg-amber-400 text-amber-950 shadow-md'
                   : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
@@ -208,15 +207,16 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
               TODOS ({allowedSpells.length})
             </button>
             <button
+              type="button"
               onClick={() => setActiveSuitTab('poker_hands')}
-              className={`px-2.5 py-1.5 rounded-none font-pixel text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 ${
+              className={`px-2 py-1 rounded-none ui-label whitespace-nowrap flex items-center gap-1 transition-all cursor-pointer shrink-0 ${
                 currentSuitTab === 'poker_hands'
                   ? 'bg-emerald-500 text-slate-950 shadow-md border border-emerald-300'
                   : 'bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-700/60'
               }`}
             >
-              <span>🃏</span>
-              <span>MÃOS DE POKER ({POKER_HAND_EXAMPLES.length})</span>
+              <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>MÃOS ({POKER_HAND_EXAMPLES.length})</span>
             </button>
             {themeSuits.map((suitKey) => {
               const def = SUIT_DEFINITIONS[suitKey];
@@ -225,14 +225,15 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
               return (
                 <button
                   key={suitKey}
+                  type="button"
                   onClick={() => setActiveSuitTab(suitKey)}
-                  className={`px-2.5 py-1.5 rounded-none font-pixel text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`px-2 py-1 rounded-none ui-label whitespace-nowrap flex items-center gap-1 transition-all cursor-pointer shrink-0 ${
                     isSelected
                       ? 'bg-indigo-600 text-white shadow-md border border-indigo-400'
                       : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
                   }`}
                 >
-                  <SuitIcon suit={suitKey} size={13} />
+                  <SuitIcon suit={suitKey} size={12} />
                   <span>{def.name}</span>
                 </button>
               );
@@ -240,15 +241,15 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
           </div>
 
           {/* Search Box */}
-          <div className="relative min-w-[200px]">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <div className="relative w-full sm:w-44 shrink-0" style={isMobileLandscape ? { width: '9rem' } : undefined}>
+            <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input
               type="text"
               aria-label="Buscar feitiço ou mão"
-              placeholder="Buscar feitiço ou mão..."
+              placeholder={isMobileLandscape ? 'Buscar...' : 'Buscar feitiço...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-900 border border-slate-700 rounded-none text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+              className="w-full pl-7 pr-2 py-1 bg-slate-900 border border-slate-700 rounded-none ui-label text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
             />
           </div>
         </div>

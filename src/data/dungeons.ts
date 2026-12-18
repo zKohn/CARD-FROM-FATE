@@ -2182,35 +2182,35 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
 
   makeDungeon({
     "id": "dungeon-fenda-espectros",
-    "name": "A Fenda dos Espectros Vingativos",
-    "subtitle": "Deserto de Cinzas Etéreas — Nível Difícil (5 Andares)",
-    "theme": "Almas Errantes, Fogo Fátuo & Julgamento",
-    "location": "Deserto de Cinzas, Dimensão Espiritual",
+    "name": "O Escape do Anjo Alban",
+    "subtitle": "Deserto Norte & Fenda Espiritual — Nível Difícil (5 Andares)",
+    "theme": "Revolução de Alban, Almas Vingativas & Fenda Espiritual",
+    "location": "Deserto Norte, Mundo Humano • Fenda Espiritual",
     "difficulty": "dificil",
     "bossRankDifficulty": "A",
-    "icon": "👻",
-    "description": "Uma fenda espiritual se abriu no deserto atraindo almas vingativas e caçadores perdidos. Uma missão urgente convocou magos experientes para selar a brecha e vencer o Anjo juiz.",
+    "icon": "🪽",
+    "description": "O anjo caído Alban lidera uma revolução que busca exterminar os magos, pois Kohn Zencard e Bia Noir ajudaram a prendê-lo há 300 anos atrás. Alban escapou do selo e criou uma fenda que liga a Dimensão Espiritual ao Deserto Norte, no Mundo Humano, levando consigo um exército de almas vingativas e espíritos amaldiçoados. Uma missão convoca magos experientes das redondezas para conter a ameaça iminente.",
     "completionReward": {
       "gems": 500,
       "xp": 1000,
       "guaranteedChestTier": "ancestral",
-      "title": "Domador dos Espectros"
+      "title": "Contensor de Alban"
     },
     "unlockRequirement": {
       "minClearedDungeons": 5,
       "requiredRank": "ESPECIALISTA",
-      "description": "Requer 5 aventuras vencidas e patente de Especialista para suportar a pressão ectoplásmica."
+      "description": "Requer 5 aventuras vencidas e patente de Especialista para enfrentar o exército espiritual de Alban."
     },
     "floors": [
       {
-        "name": "O Desfiladeiro de Ectoplasma",
-        "description": "Vultos errantes de antigos soldados condenados vagueiam pelas cinzas.",
+        "name": "Estrada de Areia",
+        "description": "Almas vingativas marcham pela rota de dunas rumo às cidades humanas.",
         "gems": 60,
         "xp": 120,
         "monster": {
-          "id": "m-espectro-errante",
-          "name": "Espectro da Alma",
-          "title": "Alma Condenada (Profissional, C)",
+          "id": "m-espectro-sombrio",
+          "name": "Espectro Sombrio",
+          "title": "Batedor da Fenda (Profissional, C)",
           "powerLevel": "C",
           "beingForm": "Monstro",
           "beingPower": "Manipulador",
@@ -2220,21 +2220,21 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "agility": 96,
           "floorRole": "initial",
           "roleLabel": "Inimigo Inicial",
-          "loreDescription": "Fantasma de guerreiro cujo corpo foi calcinado nas guerras do Crepúsculo.",
+          "loreDescription": "Espectro envolto em areia enegrecida enviado por Alban para patrulhar a entrada do Deserto Norte.",
           "element": "dark",
-          "dialogue": "O frio da morte arde mais que qualquer brasa...",
+          "dialogue": "Nenhum mago passará vivo por esta estrada...",
           "avatarIcon": "👤",
           "currentIntent": {
             "type": "attack",
             "value": 88,
             "name": "Toque Espectral Gélido",
-            "description": "Drena calor vital causando 55 de dano de sombra."
+            "description": "Drena calor vital causando 88 de dano de sombra."
           }
         }
       },
       {
-        "name": "A Fogueira das Almas",
-        "description": "Chamas azuis alimentadas por memórias perdidas crepitam sem cessar.",
+        "name": "Areias Quentes",
+        "description": "Chamas espirituais aquecem as dunas onde os espectros da alma convergem.",
         "gems": 80,
         "xp": 150,
         "monster": {
@@ -2250,87 +2250,87 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "agility": 98,
           "floorRole": "strong",
           "roleLabel": "Inimigo Forte",
-          "loreDescription": "Labareda viva formada pela fusão de centenas de espíritos incinerados.",
+          "loreDescription": "Espírito vingativo nascido do calor sufocante das dunas após a ruptura do selo de Alban.",
           "element": "fire",
-          "dialogue": "Queime conosco na eternidade cinzenta!",
+          "dialogue": "Queime conosco nas areias da vingança!",
           "avatarIcon": "🔥",
           "currentIntent": {
             "type": "attack",
             "value": 145,
             "name": "Labareda Ectoplásmica",
-            "description": "Causa 60 de dano com labareda que ignora armaduras físicas."
+            "description": "Desfere labareda espiritual que consome a energia do adversário."
           }
         }
       },
       {
-        "name": "O Campo de Batalha Espectral",
-        "description": "Bia Noir, a Caçadora de Fantasmas, confronta quem perturbar o sono dos mortos.",
+        "name": "Planície de Sal",
+        "description": "Espíritos amaldiçoados das antigas guerras espreitam sobre a crosta alva do deserto.",
         "gems": 100,
         "xp": 200,
         "monster": {
-          "id": "m-bia-noir-cacadora",
-          "name": "Bia Noir, a Caçadora",
-          "title": "Exorcista da Ordem do Crepúsculo (Especialista, B)",
+          "id": "m-espirito-goblin-maligno",
+          "name": "Espírito do Goblin Maligno",
+          "title": "Saqueador Amaldiçoado (Especialista, B)",
           "powerLevel": "B",
-          "beingForm": "Humanoide",
-          "beingPower": "Manipulador",
-          "dimension": "humana",
+          "beingForm": "Monstro",
+          "beingPower": "Assassino",
+          "dimension": "espiritual",
           "maxHp": 22000,
           "baseDamage": 135,
           "agility": 102,
           "floorRole": "strong",
-          "roleLabel": "Exorcista de Elite",
-          "loreDescription": "Famosa exorcista armada com correntes espectrais que aprisionam demônios e magos rebeldes.",
+          "roleLabel": "Inimigo Forte",
+          "loreDescription": "Alma rancorosa de um antigo saqueador goblin reanimada por Alban para emboscar magos na planície.",
           "element": "dark",
-          "dialogue": "Você não tem noção do que está acordando nestas cinzas. Eu vou selar sua alma antes que o pior aconteça!",
-          "avatarIcon": "⛓️",
+          "dialogue": "Alban prometeu a queda dos magos... hoje você cai na planície!",
+          "avatarIcon": "👺",
           "currentIntent": {
             "type": "heavy_attack",
             "value": 180,
-            "name": "Correntes de Aprisionamento Etéreo",
-            "description": "Arremessa correntes arcanas causando 125 de dano e retardando ações."
+            "name": "Emboscada Espectral",
+            "description": "Golpeia pelas sombras com lâmina amaldiçoada."
           }
         }
       },
       {
-        "name": "O Túmulo do Ceifador Negro",
-        "description": "O Ceifador das Almas Perdidas ergue sua foice de necrose.",
+        "name": "Grande Cânion do Norte",
+        "description": "Um colosso espiritual guarda as paredes do cânion que levam até a fenda aberta.",
         "gems": 120,
         "xp": 240,
         "monster": {
-          "id": "m-ceifador-almas",
-          "name": "Besta Guardiã",
-          "title": "Executor Espiritual (Especialista, B)",
+          "id": "m-espirito-gigante-anciao",
+          "name": "Espírito do Gigante Ancião",
+          "title": "Colosso Ancestral (Especialista, B)",
           "powerLevel": "B",
-          "beingForm": "Fera",
-          "beingPower": "Criador",
+          "beingForm": "Monstro",
+          "beingPower": "Lutador",
           "dimension": "espiritual",
           "maxHp": 35000,
           "baseDamage": 170,
           "agility": 104,
           "floorRole": "strong",
-          "roleLabel": "Guardião do Sepulcro",
-          "loreDescription": "Monstro espectral gerado pelo ressentimento coletivo das almas não sepultadas.",
-          "element": "dark",
-          "dialogue": "A colheita nunca acaba... Sua alma alimentará a foice!",
-          "avatarIcon": "☠️",
+          "roleLabel": "Guardião do Cânion",
+          "loreDescription": "Espírito monumental de um gigante antigo convocado por Alban para esmagar os reforços da ordem.",
+          "element": "earth",
+          "dialogue": "O cânion tremerá sob meus passos antes que alcance o Anjo Caído!",
+          "avatarIcon": "🗿",
           "currentIntent": {
             "type": "heavy_attack",
             "value": 230,
-            "name": "Golpe de Foice Necrótica",
-            "description": "Causa 138 de dano decepando fluxos vitais do adversário."
+            "name": "Esmagamento do Cânion",
+            "description": "Impacto tectônico devastador que abala toda a arena."
           }
         }
       },
       {
-        "name": "O Purgatório das Sombras Sagradas",
-        "description": "O Arauto do Purgatório Espiritual julga o direito do desafiante de existir em ambas as dimensões.",
+        "name": "Desfiladeiro da Fenda Espiritual",
+        "description": "Diante da fenda que une as dimensões, Alban comanda a revolução contra os magos.",
         "gems": 140,
         "xp": 290,
         "monster": {
-          "id": "m-boss-arauto-purgatorio",
-          "name": "Anjo",
-          "title": "Juiz dos Desalmados (Mestre, A)",
+          "id": "m-boss-alban-anjo-caido",
+          "name": "Alban, o Anjo Caído",
+          "title": "Líder da Revolução (Mestre, A)",
           "powerLevel": "A",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
@@ -2340,15 +2340,15 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "agility": 108,
           "floorRole": "boss",
           "roleLabel": "Chefe de Masmorra",
-          "loreDescription": "Espírito superior que recebeu poderes de tribunal para expurgar invasores com chamas de sombra e luz.",
+          "loreDescription": "Preso há 300 anos por Kohn Zencard e Bia Noir, Alban rompeu o selo e abriu a fenda espiritual para liderar uma revolução contra todos os magos.",
           "element": "dark",
-          "dialogue": "Pesarão na balança sua carne e sua mana. Apenas quem transcender sairá vivo daqui!",
-          "avatarIcon": "⚖️",
+          "dialogue": "Trezentos anos acorrentado por Kohn Zencard e Bia Noir... Agora os magos pagarão com a extinção!",
+          "avatarIcon": "🪽",
           "currentIntent": {
             "type": "heavy_attack",
             "value": 320,
-            "name": "Sentença da Fogueira Sombria",
-            "description": "Desaba julgamento espectral causando 200 de dano massivo de sombra pura."
+            "name": "Sentença da Asa Caída",
+            "description": "Desfere energia sombria e celestial da fenda espiritual."
           }
         }
       }
@@ -3346,7 +3346,7 @@ export const DUNGEONS: DungeonDefinition[] = [
     unlockRequirement: {
       minClearedDungeons: 8,
       requiredRank: 'GRANDE_MESTRE',
-      description: 'Vença 8 expedições e Rank Grande Mestre para cruzar a brecha abissal dos espectros.'
+      description: 'Vença 8 expedições e Rank Grande Mestre para conter a fenda espiritual de Alban em sua força máxima.'
     }
   }),
   makeDifficultyVariant(byBaseId('dungeon-laboratorio-kairo'), {

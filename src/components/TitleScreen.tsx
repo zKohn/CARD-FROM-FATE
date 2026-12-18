@@ -10,6 +10,7 @@ import {
   BookOpen,
   Volume2,
   VolumeX,
+  Music,
   ArrowRight,
   User,
   Shield,
@@ -35,6 +36,8 @@ interface TitleScreenProps {
   playerRank: MageRank;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  musicEnabled?: boolean;
+  onToggleMusic?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -51,7 +54,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   activeDungeon,
   playerRank,
   soundEnabled,
-  onToggleSound
+  onToggleSound,
+  musicEnabled = true,
+  onToggleMusic
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
@@ -120,11 +125,29 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" aria-hidden="true" /> : <VolumeX className="w-4 h-4" aria-hidden="true" />}
           </button>
+
+          {/* Music Toggle */}
+          {onToggleMusic && (
+            <button
+              type="button"
+              onClick={onToggleMusic}
+              aria-pressed={musicEnabled}
+              aria-label={musicEnabled ? 'Desativar trilha sonora' : 'Ativar trilha sonora'}
+              className={`p-1.5 rounded-none border text-xs font-header font-bold flex items-center transition-all cursor-pointer ${
+                musicEnabled && soundEnabled
+                  ? 'bg-indigo-950 border-indigo-400 text-indigo-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-400'
+              }`}
+              title="Trilha Sonora Adaptativa"
+            >
+              <Music className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </header>
 
       {/* Hero Section: Hierarquia em 2 Níveis (Ação Principal -> Modos & Progressão) */}
-      <div className={`flex-1 flex flex-col items-center justify-center text-center ${isMobileLandscape ? 'my-1' : 'my-3 sm:my-5'} max-w-3xl mx-auto w-full`}>
+      <div className={`flex-1 flex flex-col items-center justify-center text-center ${isMobileLandscape ? 'my-1 max-w-5xl' : 'my-3 sm:my-5 max-w-3xl'} mx-auto w-full`}>
 
         {/* Title */}
         <h1 className={`font-pixel text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 tracking-tighter drop-shadow-[0_4px_16px_rgba(245,158,11,0.4)] ${isMobileLandscape ? 'text-2xl my-0.5' : 'text-3xl sm:text-5xl md:text-6xl my-1'}`}>
@@ -200,20 +223,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
         </div>
 
-        {/* Tier 2: Modos & Progressão (Grade organizada: Missões, Treino, Perfil, Feitiços) */}
-        <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-2.5'} w-full`}>
+        {/* Tier 2: Modos & Progressão (Grade 2x2 organizada: Missões, Treino, Perfil, Feitiços) */}
+        <div className={`grid ${isMobileLandscape ? 'grid-cols-2 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-2.5'} w-full`}>
           {/* 1. MISSÕES */}
           <button
             onClick={onOpenMissions}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-amber-400 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-amber-400 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <ScrollText className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
               <div className="min-w-0">
-                <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+                <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight">
                   MISSÕES
                 </h2>
-                <p className="ui-body text-slate-400 truncate">
+                <p className="ui-body text-slate-400 leading-tight">
                   Desafios & Grimórios
                 </p>
               </div>
@@ -228,14 +251,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* 2. MODO TREINO */}
           <button
             onClick={onStartTraining}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-cyan-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-cyan-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
           >
             <Target className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400 shrink-0" />
             <div className="min-w-0">
-              <h2 className="ui-subtitle text-slate-100 group-hover:text-cyan-300 transition-colors truncate">
+              <h2 className="ui-subtitle text-slate-100 group-hover:text-cyan-300 transition-colors leading-tight">
                 MODO TREINO
               </h2>
-              <p className="ui-body text-slate-400 truncate">
+              <p className="ui-body text-slate-400 leading-tight">
                 Espantalho & Fadas
               </p>
             </div>
@@ -244,14 +267,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* 3. PERFIL DO MAGO */}
           <button
             onClick={onOpenCharacter}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-rose-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-rose-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
           >
             <User className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 shrink-0" />
             <div className="min-w-0">
-              <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+              <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight">
                 PERFIL DO MAGO
               </h2>
-              <p className="ui-body text-slate-400 truncate">
+              <p className="ui-body text-slate-400 leading-tight">
                 Grimórios & Visual
               </p>
             </div>
@@ -260,14 +283,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* 4. GUIA DE FEITIÇOS */}
           <button
             onClick={onOpenGrimoire}
-            className={`game-bevel group ${isMobileLandscape ? 'p-2' : 'p-3.5'} border-l-4 border-l-emerald-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-emerald-500 hover:border-amber-300 text-left cursor-pointer transition-colors flex items-center gap-2.5`}
           >
             <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" />
             <div className="min-w-0">
-              <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors truncate">
+              <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight">
                 FEITIÇOS
               </h2>
-              <p className="ui-body text-slate-400 truncate">
+              <p className="ui-body text-slate-400 leading-tight">
                 7 Naipes + Poker
               </p>
             </div>

@@ -4,6 +4,7 @@ import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { AnimePortrait } from './AnimePortrait';
 import { getMonsterAvatarConfig } from '../data/avatars';
 import { Swords, Shield, Crown } from 'lucide-react';
+import { SuitIcon } from './SuitIcon';
 
 interface OpponentCornerProps {
   enemy: Enemy;
@@ -145,8 +146,14 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             className={`${compact ? 'mt-1 p-1' : 'mt-2 p-1.5'} bg-purple-950/70 border border-purple-400/70 text-purple-100`}
             title={enemy.modifier.description}
           >
-            <div className="ui-label text-purple-300 mb-0.5">
-              {enemy.modifier.icon} REGRA: {enemy.modifier.name.toUpperCase()}
+            <div className="ui-label text-purple-300 mb-0.5 flex items-center justify-between gap-1">
+              <span>{enemy.modifier.icon} REGRA: {enemy.modifier.name.toUpperCase()}</span>
+              {enemy.modifier.silencedSuit && (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-rose-950 border border-rose-400 text-rose-200 shrink-0">
+                  <SuitIcon suit={enemy.modifier.silencedSuit} size={11} />
+                  <span>SELADO</span>
+                </span>
+              )}
             </div>
             <div className="ui-body text-slate-200 leading-snug">{enemy.modifier.description}</div>
           </div>

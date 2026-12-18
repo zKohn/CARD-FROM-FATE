@@ -7,6 +7,8 @@ export interface AttackFXState {
   type: 'player_to_enemy' | 'enemy_to_player';
   element: CardSuit | 'neutral' | 'shadow' | 'light' | 'void' | 'wild';
   comboName?: string;
+  animationHint?: string;
+  isSpecialSpell?: boolean;
   damage: number;
   targetMaxHp?: number;
   targetCurrentHp?: number;
@@ -29,6 +31,31 @@ interface HitSpark {
 }
 
 export type FXPhase = 'cast' | 'travel' | 'barrage' | 'climax' | 'done';
+
+export type SpellAnimationKind = 'quake' | 'boulder' | 'summon' | 'vortex' | 'slash' | 'sanctuary' | 'beam';
+
+export function classifySpellAnimation(comboName?: string): SpellAnimationKind {
+  const n = (comboName || '').toLowerCase();
+  if (/terremoto|abalo|tect[oô]nico|colapso|fenda|pilar de chamas|pris[aã]o submersa|megatsunami|dil[uú]vio|cemit[eé]rio/.test(n)) {
+    return 'quake';
+  }
+  if (/pedregulho|rocha|meteoro|bombardeio|mete[oó]rica/.test(n)) {
+    return 'boulder';
+  }
+  if (/golem|tit[aã]|drag[aã]o|serpente|anjos|almas|cad[aá]veres|olhar do abismo|olho do fim|despertar|invoca|surja/.test(n)) {
+    return 'summon';
+  }
+  if (/rajada|ventania|turbilh[aã]o|tornado|tempestade|distor[cç][aã]o|singularidade|buraco negro|vazio absoluto|eclipse|sopro/.test(n)) {
+    return 'vortex';
+  }
+  if (/l[aâ]mina|corte|ra[ií]zes cortantes|mil cortes/.test(n)) {
+    return 'slash';
+  }
+  if (/congelar|b[eê]n[cç][aã]o|escudo|press[aã]o divina|julgamento|maldi[cç][aã]o|assombrar|g[eê]nesis/.test(n)) {
+    return 'sanctuary';
+  }
+  return 'beam';
+}
 
 export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   fxState,
@@ -66,8 +93,8 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   // Regra Canônica Aprimorada:
   // Conjuração Mística: 600ms -> Lançamento Supersônico em Voo: 180ms -> Barragem/DPS -> Clímax -> Done
   const { tier, isOverkill, castDuration, travelDuration, barrageDuration, climaxDuration, totalDuration, damageRatio } = useMemo(() => {
-    const castTime = 600;
-    const travelTime = 180;
+    const castTime = fxState?.isSpecialSpell ? 750 : 600;
+    const travelTime = fxState?.isSpecialSpell ? 300 : 180;
 
     if (!fxState) {
       return {
@@ -85,53 +112,59 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
     const maxHp = fxState.targetMaxHp && fxState.targetMaxHp > 0 ? fxState.targetMaxHp : 100;
     const ratio = fxState.damage / maxHp;
     const overkill = ratio >= 1.0;
+    const specialClimaxMin = fxState.isSpecialSpell ? 2200 : 0;
 
     if (overkill) {
       // Tier 4: Overkill (> 100% da vida máxima do alvo) - Poder Cataclísmico Absoluto
+      const climax = Math.max(fxState.isSpecialSpell ? 2800 : 2200, specialClimaxMin);
       return {
         tier: 4 as const,
         isOverkill: true,
         castDuration: castTime,
         travelDuration: travelTime,
         barrageDuration: 5200,
-        climaxDuration: 2200,
-        totalDuration: castTime + travelTime + 5200 + 2200,
+        climaxDuration: climax,
+        totalDuration: castTime + travelTime + 5200 + climax,
         damageRatio: ratio
       };
     } else if (ratio > 0.75) {
       // Tier 3: Ataque Devastador (Barragem 5s, Clímax 1.7s com screenshake épico)
+      const climax = Math.max(1700, specialClimaxMin);
       return {
         tier: 3 as const,
         isOverkill: false,
         castDuration: castTime,
         travelDuration: travelTime,
         barrageDuration: 5000,
-        climaxDuration: 1700,
-        totalDuration: castTime + travelTime + 5000 + 1700,
+        climaxDuration: climax,
+        totalDuration: castTime + travelTime + 5000 + climax,
         damageRatio: ratio
       };
     } else if (ratio > 0.50) {
       // Tier 2: Ataque Pesado (Barragem 2.65s, Clímax 1.3s)
+      const climax = Math.max(1300, specialClimaxMin);
       return {
         tier: 2 as const,
         isOverkill: false,
         castDuration: castTime,
         travelDuration: travelTime,
         barrageDuration: 2650,
-        climaxDuration: 1300,
-        totalDuration: castTime + travelTime + 2650 + 1300,
+        climaxDuration: climax,
+        totalDuration: castTime + travelTime + 2650 + climax,
         damageRatio: ratio
       };
     } else {
-      // Tier 1: Ataque Ágil (Barragem 1.2s, Clímax 0.9s)
+      // Tier 1: Ataque Ágil (Barragem 1.2s, Clímax 0.9s; feitiços especiais com clímax estendido)
+      const barrage = fxState.isSpecialSpell ? 2000 : 1200;
+      const climax = Math.max(900, specialClimaxMin);
       return {
         tier: 1 as const,
         isOverkill: false,
         castDuration: castTime,
         travelDuration: travelTime,
-        barrageDuration: 1200,
-        climaxDuration: 900,
-        totalDuration: castTime + travelTime + 1200 + 900,
+        barrageDuration: barrage,
+        climaxDuration: climax,
+        totalDuration: castTime + travelTime + barrage + climax,
         damageRatio: ratio
       };
     }
@@ -306,6 +339,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
 
   const isPlayerAttacking = fxState.type === 'player_to_enemy';
   const { src, dst } = positions;
+  const animKind = isPlayerAttacking ? classifySpellAnimation(fxState.animationHint || fxState.comboName) : 'beam';
 
   // Definições visuais de cada um dos 8 Naipes Elementais
   const getElementTheme = () => {
@@ -545,8 +579,219 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
           </filter>
         </defs>
 
-        {/* FEIXE DE ENERGIA (Ativo durante o voo 'travel' e durante o fluxo contínuo 'barrage') */}
-        {(phase === 'travel' || phase === 'barrage') && (
+        {/* ANIMAÇÃO TEMÁTICA POR TIPO DE FEITIÇO (Ativa em 'travel' e 'barrage') */}
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'quake' && (
+          <g>
+            {/* Ondas sísmicas concêntricas no chão sob o alvo */}
+            <ellipse
+              cx={dst.x}
+              cy={dst.y + 34}
+              rx={Math.round(85 * travelProgress + (phase === 'barrage' ? 30 : 0))}
+              ry={Math.round(24 * travelProgress + 6)}
+              fill="none"
+              stroke={theme.strokeColor}
+              strokeWidth="4"
+              strokeOpacity="0.8"
+              className="animate-ring-shock"
+            />
+            <ellipse
+              cx={dst.x}
+              cy={dst.y + 34}
+              rx={Math.round(130 * travelProgress + 10)}
+              ry={Math.round(34 * travelProgress + 8)}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2"
+              strokeOpacity="0.55"
+            />
+            {/* Rachaduras luminosas no solo */}
+            <path
+              d={`M ${dst.x - 130} ${dst.y + 40} L ${dst.x - 65} ${dst.y + 24} L ${dst.x - 20} ${dst.y + 44} L ${dst.x + 15} ${dst.y + 18} L ${dst.x + 68} ${dst.y + 42} L ${dst.x + 135} ${dst.y + 26}`}
+              fill="none"
+              stroke={theme.strokeColor}
+              strokeWidth={tier >= 3 ? 10 : 7}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ filter: 'url(#animeBloomMid)' }}
+            />
+            <path
+              d={`M ${dst.x - 130} ${dst.y + 40} L ${dst.x - 65} ${dst.y + 24} L ${dst.x - 20} ${dst.y + 44} L ${dst.x + 15} ${dst.y + 18} L ${dst.x + 68} ${dst.y + 42} L ${dst.x + 135} ${dst.y + 26}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            {/* Estilhaços/pilares irrompendo do chão */}
+            <polygon points={`${dst.x - 36},${dst.y + 32} ${dst.x - 20},${dst.y - 45} ${dst.x - 6},${dst.y + 32}`} fill={theme.strokeColor} opacity="0.85" />
+            <polygon points={`${dst.x + 8},${dst.y + 30} ${dst.x + 26},${dst.y - 58} ${dst.x + 42},${dst.y + 30}`} fill="#ffffff" opacity="0.85" />
+          </g>
+        )}
+
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'boulder' && (
+          <g>
+            {[0, 1, 2].map((bIdx) => {
+              const offset = bIdx * 36 - 36;
+              const startX = dst.x - 110 + offset;
+              const startY = dst.y - 190 - bIdx * 30;
+              const bx = startX + (dst.x + offset * 0.45 - startX) * travelProgress;
+              const by = startY + (dst.y - startY) * travelProgress;
+              const r = tier >= 3 ? 28 : 20;
+              return (
+                <g key={`boulder-${bIdx}`}>
+                  <line
+                    x1={startX}
+                    y1={startY}
+                    x2={bx}
+                    y2={by}
+                    stroke={theme.strokeColor}
+                    strokeWidth="10"
+                    strokeOpacity="0.45"
+                    strokeLinecap="round"
+                  />
+                  <polygon
+                    points={`${bx},${by - r} ${bx + r * 0.9},${by - r * 0.3} ${bx + r * 0.7},${by + r * 0.8} ${bx - r * 0.7},${by + r * 0.9} ${bx - r},${by - r * 0.2}`}
+                    fill="#57534e"
+                    stroke={theme.strokeColor}
+                    strokeWidth="3"
+                  />
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'summon' && (
+          <g className={phase === 'barrage' ? 'animate-pulse' : ''}>
+            {/* Portal de invocação atrás do alvo + entidade elemental em ataque contínuo */}
+            <circle
+              cx={dst.x}
+              cy={dst.y - 12}
+              r={Math.round(86 * travelProgress + 12)}
+              fill="none"
+              stroke={theme.strokeColor}
+              strokeWidth="4"
+              strokeDasharray="14 8"
+              className="animate-spin"
+              style={{ transformOrigin: `${dst.x}px ${dst.y - 12}px`, filter: 'url(#animeBloomMid)' }}
+            />
+            <polygon
+              points={`${dst.x},${dst.y - 90} ${dst.x + 68},${dst.y + 34} ${dst.x - 68},${dst.y + 34}`}
+              fill={theme.strokeColor}
+              fillOpacity="0.24"
+              stroke="#ffffff"
+              strokeWidth="2.5"
+            />
+            {/* Garras/Punhos/Asas golpeando continuamente o alvo */}
+            <path
+              d={`M ${dst.x - 78} ${dst.y - 54} Q ${dst.x} ${dst.y - 12} ${dst.x + 74} ${dst.y + 42}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="6"
+              strokeLinecap="round"
+              style={{ filter: 'url(#animeBloomMid)' }}
+            />
+            <path
+              d={`M ${dst.x + 78} ${dst.y - 54} Q ${dst.x} ${dst.y - 12} ${dst.x - 74} ${dst.y + 42}`}
+              fill="none"
+              stroke={theme.strokeColor}
+              strokeWidth="6"
+              strokeLinecap="round"
+              style={{ filter: 'url(#animeBloomMid)' }}
+            />
+          </g>
+        )}
+
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'vortex' && (
+          <g>
+            <circle
+              cx={dst.x}
+              cy={dst.y}
+              r={Math.round(92 * travelProgress + 10)}
+              fill={theme.strokeColor}
+              fillOpacity="0.15"
+              stroke={theme.strokeColor}
+              strokeWidth="5"
+              strokeDasharray="24 12"
+              className="animate-spin"
+              style={{ transformOrigin: `${dst.x}px ${dst.y}px`, filter: 'url(#animeBloomMid)' }}
+            />
+            <circle
+              cx={dst.x}
+              cy={dst.y}
+              r={Math.round(52 * travelProgress + 6)}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="3.5"
+              strokeDasharray="16 10"
+              className="animate-counter-spin"
+              style={{ transformOrigin: `${dst.x}px ${dst.y}px` }}
+            />
+            <circle cx={dst.x} cy={dst.y} r="18" fill="#020617" stroke={theme.strokeColor} strokeWidth="3" />
+          </g>
+        )}
+
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'slash' && (
+          <g>
+            <path
+              d={`M ${dst.x - 95} ${dst.y - 75} Q ${dst.x} ${dst.y - 10} ${dst.x + 95} ${dst.y + 75}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="8"
+              strokeLinecap="round"
+              style={{ filter: 'url(#animeBloomMid)' }}
+            />
+            <path
+              d={`M ${dst.x + 95} ${dst.y - 75} Q ${dst.x} ${dst.y - 10} ${dst.x - 95} ${dst.y + 75}`}
+              fill="none"
+              stroke={theme.strokeColor}
+              strokeWidth="8"
+              strokeLinecap="round"
+              style={{ filter: 'url(#animeBloomMid)' }}
+            />
+            <path
+              d={`M ${dst.x - 110} ${dst.y} L ${dst.x + 110} ${dst.y}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'sanctuary' && (
+          <g>
+            <circle
+              cx={dst.x}
+              cy={dst.y}
+              r={Math.round(78 * travelProgress + 12)}
+              fill={theme.strokeColor}
+              fillOpacity="0.16"
+              stroke={theme.strokeColor}
+              strokeWidth="4"
+              style={{ filter: 'url(#animeBloomMid)' }}
+            />
+            <rect
+              x={dst.x - 28}
+              y={0}
+              width="56"
+              height={dst.y + 60}
+              fill={theme.strokeColor}
+              fillOpacity="0.22"
+            />
+            <line
+              x1={dst.x}
+              y1={0}
+              x2={dst.x}
+              y2={dst.y + 60}
+              stroke="#ffffff"
+              strokeWidth="6"
+              strokeOpacity="0.85"
+            />
+          </g>
+        )}
+
+        {/* FEIXE DE ENERGIA (Ativo durante o voo 'travel' e durante o fluxo contínuo 'barrage' para projéteis/feixes) */}
+        {(phase === 'travel' || phase === 'barrage') && animKind === 'beam' && (
           <>
             {/* 1. Manto Externo de Expansão Térmica / Radiação Colossal */}
             <line
@@ -879,9 +1124,9 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 2.5. PONTA DO PROJÉTIL EM VOO (Dano atravessando a tela uma primeira vez) */}
+      {/* 2.5. PONTA DO PROJÉTIL EM VOO (Apenas para feitiços de feixe/projétil)    */}
       {/* ========================================================================= */}
-      {phase === 'travel' && (
+      {phase === 'travel' && animKind === 'beam' && (
         <div
           style={{
             left: `${currentDstX}px`,

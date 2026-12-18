@@ -6,13 +6,15 @@ import { PixelAvatar } from './PixelAvatar';
 
 export interface AnimePortraitProps {
   config?: AvatarConfig;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
   className?: string;
   isBurstActive?: boolean;
   formOverlay?: FormType;
   isRecoiling?: boolean;
   grimoireRarity?: EquipmentRarity;
   showEnergyAura?: boolean;
+  overrideAccessory?: AvatarConfig['accessory'];
+  maskEquipPhase?: 'remove_old' | 'equip_mask';
 }
 
 const SIZE_CLASSES: Record<NonNullable<AnimePortraitProps['size']>, string> = {
@@ -21,7 +23,8 @@ const SIZE_CLASSES: Record<NonNullable<AnimePortraitProps['size']>, string> = {
   md: 'w-12 h-12 sm:w-14 sm:h-14',
   lg: 'w-16 h-16 sm:w-20 sm:h-20',
   xl: 'w-24 h-24 sm:w-28 sm:h-28',
-  '2xl': 'w-32 h-32 sm:w-40 sm:h-40'
+  '2xl': 'w-32 h-32 sm:w-40 sm:h-40',
+  '3xl': 'w-44 h-44 sm:w-52 sm:h-52'
 };
 
 export const AnimePortrait: React.FC<AnimePortraitProps> = (props) => {
