@@ -18,6 +18,7 @@ interface DeckViewModalProps {
   discardPile: Card[];
   deckTheme?: string;
   adventureState?: AdventureRunState;
+  initialTab?: 'deck' | 'summary';
 }
 
 type StatusFilter = 'all' | 'available' | 'played';
@@ -34,13 +35,20 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   hand,
   discardPile,
   deckTheme = 'elfico',
-  adventureState
+  adventureState,
+  initialTab = 'deck'
 }) => {
   const isMobileLandscape = useIsMobileLandscape();
-  const [activeDeckTab, setActiveDeckTab] = useState<'deck' | 'summary'>('deck');
+  const [activeDeckTab, setActiveDeckTab] = useState<'deck' | 'summary'>(initialTab);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [suitFilter, setSuitFilter] = useState<'all' | CardSuit>('all');
   const [rankOrder, setRankOrder] = useState<RankOrder>('desc');
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveDeckTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
 
   // Combinação de todas as cartas únicas do baralho (monte + mão + descarte)
   const allCards = useMemo(() => {

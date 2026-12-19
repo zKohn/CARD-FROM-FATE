@@ -9,6 +9,7 @@ import {
   FairyEvaluationStep
 } from '../types';
 import { isCardInPositionalSlot, isCardInPolarity, getDeckPositionalSuits } from './positionalSuits';
+import { isCardSilencedByModifier } from './combatModifiers';
 
 export type FairyBehaviorKey =
   | 'corredor'
@@ -259,15 +260,23 @@ export interface FairyCounterBadgeInfo {
   isCumulative: boolean;
 }
 
+export interface FairyBadgeContext {
+  fairies?: FairyItem[];
+  maxFairies?: number;
+  deckCount?: number;
+  discardsLeft?: number;
+  coins?: number;
+}
+
 /**
  * Retorna badge visual de contador acumulado para qualquer Fada escalável ou cópia ativa.
  */
-export function getFairyCounterBadge(fairy: FairyItem): FairyCounterBadgeInfo | null {
+export function getFairyCounterBadge(fairy: FairyItem, ctx?: FairyBadgeContext): FairyCounterBadgeInfo | null {
   const key = getFairyBehaviorKey(fairy);
 
   if (key === 'mimico') {
     if (fairy.copiedFairy) {
-      const copiedBadge = getFairyCounterBadge(fairy.copiedFairy);
+      const copiedBadge = getFairyCounterBadge(fairy.copiedFairy, ctx);
       if (copiedBadge) {
         return {
           ...copiedBadge,
@@ -339,7 +348,85 @@ export function getFairyCounterBadge(fairy: FairyItem): FairyCounterBadgeInfo | 
         isCumulative: true
       };
     }
+    case 'estencil': {
+      const fList = ctx?.fairies || [fairy];
+      const maxF = ctx?.maxFairies ?? 5;
+      const stencilCount = Math.max(
+        1,
+        fList.filter((item, idx) => getFairyBehaviorKey(resolveEffectiveFairy(item, idx, fList)) === 'estencil').length
+      );
+      const mult = Math.max(1, Math.min(5, maxF - fList.length + stencilCount));
+      return {
+        text: `X${mult}`,
+        shortText: `x${mult}`,
+        color: xBurstStyle,
+        stripClasses: xBurstStrip,
+        label: `X${mult} Burst (até 5 slots vazios/Stencil)`,
+        isCumulative: true
+      };
+    }
+    case 'biblioteca_viva': {
+      const deckLen = Math.max(0, ctx?.deckCount ?? 0);
+      const dmgVal = deckLen * 3;
+      return {
+        text: `+${dmgVal} DANO`,
+        shortText: `+${dmgVal}`,
+        color: damageStyle,
+        stripClasses: damageStrip,
+        label: `+${dmgVal} Dano (${deckLen} cartas no monte)`,
+        isCumulative: true
+      };
+    }
+    case 'abstrato': {
+      const count = ctx?.fairies?.length ?? 1;
+      const burstVal = 3 * count;
+      return {
+        text: `+${burstVal} BURST`,
+        shortText: `+${burstVal}`,
+        color: burstStyle,
+        stripClasses: burstStrip,
+        label: `+${burstVal} Burst (${count} fadas na equipe)`,
+        isCumulative: true
+      };
+    }
     default:
+      if (fairy.triggerCondition?.type === 'discards_scaling') {
+        const discards = Math.max(0, ctx?.discardsLeft ?? 0);
+        const dmgVal = (fairy.effect?.damageBonus || 30) * discards;
+        return {
+          text: `+${dmgVal} DANO`,
+          shortText: `+${dmgVal}`,
+          color: damageStyle,
+          stripClasses: damageStrip,
+          label: `+${dmgVal} Dano (${discards} descartes restantes)`,
+          isCumulative: true
+        };
+      }
+      if (fairy.triggerCondition?.type === 'coins_scaling') {
+        const coins = Math.max(0, ctx?.coins ?? 0);
+        if (fairy.effect?.damageBonus) {
+          const dmgVal = fairy.effect.damageBonus * coins;
+          return {
+            text: `+${dmgVal} DANO`,
+            shortText: `+${dmgVal}`,
+            color: damageStyle,
+            stripClasses: damageStrip,
+            label: `+${dmgVal} Dano ($${coins} moedas)`,
+            isCumulative: true
+          };
+        }
+        if (fairy.effect?.burstBonus) {
+          const burstVal = fairy.effect.burstBonus * Math.floor(coins / 5);
+          return {
+            text: `+${burstVal} BURST`,
+            shortText: `+${burstVal}`,
+            color: burstStyle,
+            stripClasses: burstStrip,
+            label: `+${burstVal} Burst ($${coins} moedas)`,
+            isCumulative: true
+          };
+        }
+      }
       if (damage > 0) return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Acumulado`, isCumulative: true };
       if (burst > 0) return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Acumulado`, isCumulative: true };
       if (xBurst > 1) return { text: `X${xBurst.toFixed(2)}`, shortText: `x${xBurst.toFixed(2)}`, color: xBurstStyle, stripClasses: xBurstStrip, label: `X${xBurst.toFixed(2)} Burst Acumulado`, isCumulative: true };
@@ -371,7 +458,9 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
     handsPlayedByCategory = {},
     isLastHand = handsLeft <= 0,
     previewOnHand = false,
-    silencedSuit
+    silencedSuit,
+    bossModifier,
+    disabledFairySlot = null
   } = context;
 
   const steps: FairyEvaluationStep[] = [];
@@ -385,12 +474,14 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
   let healBonus = 0;
   let coinsBonus = 0;
 
-  const resolvedFairies = playerFairies.map((raw, idx) => ({
-    raw,
-    eff: resolveEffectiveFairy(raw, idx, playerFairies),
-    slotIdx: idx,
-    key: getFairyBehaviorKey(resolveEffectiveFairy(raw, idx, playerFairies))
-  }));
+  const resolvedFairies = playerFairies
+    .map((raw, idx) => ({
+      raw,
+      eff: resolveEffectiveFairy(raw, idx, playerFairies),
+      slotIdx: idx,
+      key: getFairyBehaviorKey(resolveEffectiveFairy(raw, idx, playerFairies))
+    }))
+    .filter((rf) => disabledFairySlot === null || rf.slotIdx !== disabledFairySlot);
 
   const hasPareidolia = resolvedFairies.some((rf) => rf.key === 'pareidolia');
 
@@ -412,7 +503,9 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
   // ETAPA 1: PONTUAÇÃO DAS CARTAS INDIVIDUAIS
   // =========================================================================
   const activeScoringCards = scoringCards.length > 0 ? scoringCards : cards;
-  const isSilenced = (c: Card) => Boolean(silencedSuit && !c.isJokerCard && c.suit === silencedSuit);
+  const isSilenced = (c: Card) =>
+    isCardSilencedByModifier(c, bossModifier) ||
+    Boolean(silencedSuit && !c.isJokerCard && c.suit === silencedSuit);
 
   let cardNominalDamage = 0;
   for (const c of activeScoringCards) {
@@ -459,7 +552,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
       let fairyCardBurst = 0;
       let fairyCardXBurst = 1;
 
-      if (f.positionalSlot && isCardInPositionalSlot(c, f.positionalSlot, deckTheme)) {
+      if (f.trigger !== 'on_hand_evaluated' && f.positionalSlot && isCardInPositionalSlot(c, f.positionalSlot, deckTheme)) {
         const bloodstonePass = key !== 'pedra_sangue' || (!previewOnHand && Math.random() < 0.5);
         if (bloodstonePass) {
           didTrigger = true;
@@ -694,7 +787,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
           addedBurst += f.effect.burstBonus;
         }
       }
-      if (cond.type === 'low_card_count' && cards.length <= 3 && f.effect?.burstBonus) {
+      if (cond.type === 'low_card_count' && activeScoringCards.length <= 3 && f.effect?.burstBonus) {
         didTrigger = true;
         addedBurst += f.effect.burstBonus;
       }
@@ -819,7 +912,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
     let xBurst = 1;
 
     if (key === 'estencil') {
-      xBurst *= Math.max(1, maxFairies - playerFairies.length + stencilCount);
+      xBurst *= Math.max(1, Math.min(5, maxFairies - playerFairies.length + stencilCount));
     } else if (key === 'quadro_negro') {
       if (heldCards.length > 0 && heldCards.every((card) => isCardInPolarity(card, 'B', deckTheme))) {
         xBurst *= 3;

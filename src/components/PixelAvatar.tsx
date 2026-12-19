@@ -2396,6 +2396,12 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* 6. MÁSCARA DO CORINGA (Meio Rosto com Sorriso Macabro Bem Delimitado) */}
         {effectiveAccessory === 'mask' && (
           <g id="layer-acc-mask" className={maskEquipPhase === 'equip_mask' ? 'animate-joker-mask-equip' : undefined}>
+            <defs>
+              <clipPath id="jokerMaskClip">
+                <path d="M 64,40 C 76,40 88,46 94,56 C 96,70 94,80 84,88 C 76,92 68,96 64,96 L 64,40 Z" />
+              </clipPath>
+            </defs>
+
             {/* Casca de Porcelana Branca Cobrindo Exatamente a Metade Direita do Rosto */}
             <path
               d="M 64,40 C 76,40 88,46 94,56 C 96,70 94,80 84,88 C 76,92 68,96 64,96 L 64,40 Z"
@@ -2412,6 +2418,18 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             {/* Losango / Lágrima de Arlequim Acima e Abaixo do Olho */}
             <polygon points="79,50 82,55 79,57 76,55" fill={jokerMaskAccent} />
             <polygon points="79,64 82,66 79,72 76,66" fill={jokerMaskAccent} />
+
+            {/* Brilho elemental no olho no instante em que a máscara trava no rosto */}
+            {maskEquipPhase === 'equip_mask' && (
+              <g className="animate-joker-eye-flare" pointerEvents="none">
+                <ellipse cx="79" cy="60" rx="8" ry="5" fill={jokerMaskAccent} opacity="0.7" />
+                <polygon
+                  points="79,48 81,58 91,60 81,62 79,72 77,62 67,60 77,58"
+                  fill="#ffffff"
+                  opacity="0.92"
+                />
+              </g>
+            )}
 
             {/* SORRISO DO CORINGA BEM DELIMITADO COM DENTES E CANTOS COSTURADOS */}
             {/* Lábios Arqueados em Sorriso Sinistro */}
@@ -2430,6 +2448,16 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             {/* Traço de Canto de Boca Esticado (Joker Grin) */}
             <path d="M 87,77 L 91,73" stroke={jokerMaskAccent} strokeWidth="2" strokeLinecap="round" />
             <line x1="88" y1="73" x2="90" y2="77" stroke="#0f172a" strokeWidth="1" />
+
+            {/* Reflexo diagonal de porcelana varrendo a máscara durante a transformação */}
+            {maskEquipPhase === 'equip_mask' && (
+              <g clipPath="url(#jokerMaskClip)" pointerEvents="none">
+                <g className="animate-joker-mask-sheen">
+                  <polygon points="56,36 68,36 52,102 40,102" fill="#ffffff" opacity="0.72" />
+                  <polygon points="70,36 74,36 58,102 54,102" fill={jokerMaskAccent} opacity="0.45" />
+                </g>
+              </g>
+            )}
           </g>
         )}
 

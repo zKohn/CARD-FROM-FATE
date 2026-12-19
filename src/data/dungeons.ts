@@ -230,7 +230,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Salteadores & Contrabando de Mana",
     "location": "Colinas da Fenda, Dimensão Humana",
     "difficulty": "iniciante",
-    "bossRankDifficulty": "D",
+    "bossRankDifficulty": "E",
     "icon": "⛺",
     "description": "Contrabandistas de cristais de mana estabeleceram um posto avançado para assaltar comboios da Academia. A guilda convocou magos para retomar as rotas e derrotar Bóris, Punho de Ferro.",
     "completionReward": {
@@ -308,8 +308,8 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-boss-boris-ladroes",
           "name": "Bóris, Punho de Ferro",
-          "title": "Líder dos Contrabandistas (Forte, D)",
-          "powerLevel": "D",
+          "title": "Líder dos Contrabandistas (Forte, E)",
+          "powerLevel": "E",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -887,7 +887,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Tritões & Mares Revoltos",
     "location": "Costa de Safira",
     "difficulty": "facil",
-    "bossRankDifficulty": "B",
+    "bossRankDifficulty": "D",
     "icon": "🌊",
     "description": "Legiões de tritões comandadas pelo general Thalassor inundaram os distritos externos da cidade portuária humana. Abra caminho pelas docas alagadas, resgate os cidadãos e enfrente os guardiões das marés!",
     "completionReward": {
@@ -970,7 +970,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-boss-tritao-cmd-b",
           "name": "Tritão",
           "title": "Lança das Profundezas",
-          "powerLevel": "B",
+          "powerLevel": "D",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "humana",
@@ -1001,7 +1001,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Thalassor & Domínio das Águas",
     "location": "Costa de Safira",
     "difficulty": "medio",
-    "bossRankDifficulty": "A",
+    "bossRankDifficulty": "C",
     "icon": "🌊",
     "description": "O general tritão Thalassor avançou para o coração da cidade portuária, afundando bairros inteiros enquanto se cura com a força das águas. Rompa o cerco aquático e derrote Thalassor, o Inflexível!",
     "completionReward": {
@@ -1084,7 +1084,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-tritao-esp-b",
           "name": "Tritão",
           "title": "Canalizador do Abismo",
-          "powerLevel": "B",
+          "powerLevel": "C",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "humana",
@@ -1114,7 +1114,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-boss-thalassor-a",
           "name": "Thalassor, o Inflexível",
           "title": "Mestre da Tempestade Marítima",
-          "powerLevel": "A",
+          "powerLevel": "C",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "humana",
@@ -1145,7 +1145,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Thalassor & A Fúria Oceânica",
     "location": "Costa de Safira",
     "difficulty": "dificil",
-    "bossRankDifficulty": "A+",
+    "bossRankDifficulty": "A",
     "icon": "🌊",
     "description": "Thalassor alcançou o patamar de Grande Mestre nas ruínas submersas da cidade portuária, erguendo marés furiosas para varrer os humanos da costa. Enfrente a fúria oceânica do comandante tritão em seu poder máximo!",
     "completionReward": {
@@ -1289,7 +1289,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-boss-thalassor-aplus",
           "name": "Thalassor, a Fúria Oceânica",
           "title": "Grande Mestre dos Oceanos",
-          "powerLevel": "A+",
+          "powerLevel": "A",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "humana",
@@ -1464,7 +1464,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Tritões, Mar Profundo & Guardiões Marinhos",
     "location": "Forte de Safira, Dimensão Humana / Mar Profundo",
     "difficulty": "medio",
-    "bossRankDifficulty": "B",
+    "bossRankDifficulty": "C",
     "icon": "🔱",
     "description": "Piratas marinhos e tritões hostis cercaram o porto de Porto de Safira. Atenda ao chamado da marinha local, rompa o cerco costeiro e derrote Thalassor, o Comandante.",
     "completionReward": {
@@ -1576,8 +1576,8 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-boss-thalassor-comandante",
           "name": "Thalassor, o Comandante",
-          "title": "General das Forças Marítimas (Especialista, B)",
-          "powerLevel": "B",
+          "title": "General das Forças Marítimas (Especialista, C)",
+          "powerLevel": "C",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "humana",
@@ -1608,7 +1608,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Grupo Vulcano & Draconianos",
     "location": "Montanhas Dracônicas",
     "difficulty": "medio",
-    "bossRankDifficulty": "A+",
+    "bossRankDifficulty": "C",
     "icon": "🌋",
     "description": "O território dos draconianos foi invadido pelas expansões humanas, e os draconianos, liderados pelos membros do Conselho Vulcano, declararam guerra aos magos. Impeça os draconianos e negocie novos tratados de paz entre as raças.",
     "completionReward": {
@@ -1661,7 +1661,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-volcano-draconiano-b",
           "name": "Volcano, o Fogo do Vulcão",
           "title": "Draconiano Guardião da Cratera",
-          "powerLevel": "B",
+          "powerLevel": "C",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -1691,7 +1691,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-boss-magmus-aplus",
           "name": "Magmus, o Punho de Magma",
           "title": "Draconiano Guardião (Grupo Vulcano)",
-          "powerLevel": "A+",
+          "powerLevel": "C",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -1722,7 +1722,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Pyra & A Fornalha Viva",
     "location": "Montanhas Dracônicas",
     "difficulty": "dificil",
-    "bossRankDifficulty": "S",
+    "bossRankDifficulty": "A",
     "icon": "🌋",
     "description": "O território dos draconianos foi invadido pelas expansões humanas, e os draconianos, liderados pelos membros do Conselho Vulcano, declararam guerra aos magos. Impeça os draconianos e negocie novos tratados de paz entre as raças.",
     "completionReward": {
@@ -1806,7 +1806,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-magmus-interm-aplus",
           "name": "Magmus, o Punho de Magma",
           "title": "Comandante da Vanguarda Dracônica",
-          "powerLevel": "A+",
+          "powerLevel": "A",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -1835,8 +1835,8 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-boss-pyra-s",
           "name": "Pyra, a Forja Viva",
-          "title": "Conselheira de Vulcano (S)",
-          "powerLevel": "S",
+          "title": "Conselheira de Vulcano (A)",
+          "powerLevel": "A",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -1867,7 +1867,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Igneous, o Líder de Vulcano",
     "location": "Montanhas Dracônicas",
     "difficulty": "expert",
-    "bossRankDifficulty": "S+",
+    "bossRankDifficulty": "S",
     "icon": "🌋",
     "description": "O território dos draconianos foi invadido pelas expansões humanas, e os draconianos, liderados pelos membros do Conselho Vulcano, declararam guerra aos magos. Impeça os draconianos e negocie novos tratados de paz entre as raças.",
     "completionReward": {
@@ -1951,7 +1951,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "id": "m-magmus-expert-aplus",
           "name": "Magmus, o Punho de Magma",
           "title": "Comandante da Vanguarda Dracônica",
-          "powerLevel": "A+",
+          "powerLevel": "A",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -2010,8 +2010,8 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-boss-igneous-splus",
           "name": "Igneous, o Gênio da Ignição",
-          "title": "Líder Supremo de Vulcano (S+)",
-          "powerLevel": "S+",
+          "title": "Líder Supremo de Vulcano (S)",
+          "powerLevel": "S",
           "beingForm": "Humanoide",
           "beingPower": "Lutador",
           "dimension": "humana",
@@ -2538,7 +2538,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "theme": "Organização das Sombras & Observador do Vazio",
     "location": "Capital do Reino, Dimensão Humana",
     "difficulty": "expert",
-    "bossRankDifficulty": "S+",
+    "bossRankDifficulty": "S",
     "icon": "🏛️",
     "description": "Magos bárbaros, humanos e elfos, insatisfeitos com a derrota dos grupos bárbaros na batalha de 300 anos atrás, reuniram-se nas ruínas da antiga Academia de Magia do Oeste e marcharam sobre a Capital. Para a surpresa dos guardas, o líder da revolta é o poderoso Observador que fugiu do Vazio: Ro, o Olho do Apocalipse. Confronte a organização das Sombras e impeça a quebra da ordem!",
     "completionReward": {
@@ -2682,8 +2682,8 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-boss-ro-splus",
           "name": "Ro, o Olho do Apocalipse",
-          "title": "Líder das Sombras (Observador, S+)",
-          "powerLevel": "S+",
+          "title": "Líder das Sombras (Observador, S)",
+          "powerLevel": "S",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "vazio",
@@ -2715,7 +2715,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     "location": "Subsolos da Academia de Magia do Oeste, Dimensão Humana / Vazio",
     "difficulty": "dificil",
     "difficultyLabel": "Difícil/Expert (5 Andares)",
-    "bossRankDifficulty": "S",
+    "bossRankDifficulty": "A+",
     "icon": "⚗️",
     "description": "A humanidade perdeu seu mago mais brilhante da última década para a corrupção das Sombras. Os magos mais poderosos do mundo foram convocados para conter a ameaça iminente. O planeta clama por você — torne-se o salvador e derrote Kairo Sensen!",
     "completionReward": {
@@ -2858,8 +2858,8 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
         "monster": {
           "id": "m-boss-kairo-sensen-master",
           "name": "Kairo Sensen",
-          "title": "O Conjurador Corrompido (Superior, S)",
-          "powerLevel": "S",
+          "title": "O Conjurador Corrompido (Superior, A+)",
+          "powerLevel": "A+",
           "beingForm": "Humanoide",
           "beingPower": "Mago",
           "dimension": "humana",
@@ -3293,7 +3293,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-cripta-subterranea'), {
     id: 'dungeon-cripta-subterranea-medio',
     difficulty: 'medio',
-    bossRankDifficulty: 'B',
+    bossRankDifficulty: 'C',
     hpMult: 1.5,
     dmgMult: 1.35,
     unlockRequirement: {
@@ -3304,7 +3304,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-ravina-ogros'), {
     id: 'dungeon-ravina-ogros-dificil',
     difficulty: 'dificil',
-    bossRankDifficulty: 'A',
+    bossRankDifficulty: 'B',
     hpMult: 1.55,
     dmgMult: 1.4,
     unlockRequirement: {
@@ -3316,7 +3316,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-refugio-costa'), {
     id: 'dungeon-refugio-costa-dificil',
     difficulty: 'dificil',
-    bossRankDifficulty: 'A+',
+    bossRankDifficulty: 'B',
     hpMult: 1.55,
     dmgMult: 1.4,
     unlockRequirement: {
@@ -3328,7 +3328,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-bosque-elfico'), {
     id: 'dungeon-bosque-elfico-dificil',
     difficulty: 'dificil',
-    bossRankDifficulty: 'A+',
+    bossRankDifficulty: 'B',
     hpMult: 1.55,
     dmgMult: 1.4,
     unlockRequirement: {
@@ -3340,7 +3340,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-fenda-espectros'), {
     id: 'dungeon-fenda-espectros-expert',
     difficulty: 'expert',
-    bossRankDifficulty: 'S',
+    bossRankDifficulty: 'A+',
     hpMult: 1.6,
     dmgMult: 1.4,
     unlockRequirement: {
@@ -3352,7 +3352,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-laboratorio-kairo'), {
     id: 'dungeon-laboratorio-kairo-expert',
     difficulty: 'expert',
-    bossRankDifficulty: 'S',
+    bossRankDifficulty: 'A+',
     hpMult: 1.55,
     dmgMult: 1.38,
     unlockRequirement: {
@@ -3364,7 +3364,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-vortice-vazio'), {
     id: 'dungeon-vortice-vazio-supremo',
     difficulty: 'supremo',
-    bossRankDifficulty: 'S+',
+    bossRankDifficulty: 'S',
     hpMult: 1.45,
     dmgMult: 1.35,
     unlockRequirement: {
@@ -3376,7 +3376,7 @@ export const DUNGEONS: DungeonDefinition[] = [
   makeDifficultyVariant(byBaseId('dungeon-cupula-celestial'), {
     id: 'dungeon-cupula-celestial-expert',
     difficulty: 'expert',
-    bossRankDifficulty: 'S',
+    bossRankDifficulty: 'S+',
     hpMult: 0.72,
     dmgMult: 0.78,
     unlockRequirement: {

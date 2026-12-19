@@ -159,7 +159,7 @@ export function useRunEconomy({
 
   const handleBuyContract = (
     contract: ContractItem,
-    options?: { cardId?: string; newSuit?: Card['suit'] }
+    options?: { cardId?: string; cardIds?: string[]; newSuit?: Card['suit'] }
   ) => {
     const minCoins = getMinAllowedCoins(player.adventureState.fairies);
     if (player.adventureState.coins - contract.costCoins < minCoins) return;
@@ -175,32 +175,49 @@ export function useRunEconomy({
       return;
     }
 
+    const targetCardIds = (
+      options?.cardIds && options.cardIds.length > 0
+        ? options.cardIds
+        : options?.cardId
+          ? [options.cardId]
+          : []
+    ).slice(0, 3);
+    const targetIdSet = new Set(targetCardIds);
+
     if (actionType === 'remove_card') {
-      if (!options?.cardId || fullDeck.length <= 20) return;
-      setFullDeck((prev) => prev.filter((c) => c.id !== options.cardId));
-      setDeck((prev) => prev.filter((c) => c.id !== options.cardId));
-      setHand((prev) => prev.filter((c) => c.id !== options.cardId));
-      setDiscardPile((prev) => prev.filter((c) => c.id !== options.cardId));
+      if (targetCardIds.length === 0 || fullDeck.length - targetCardIds.length < 20) return;
+      setFullDeck((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
+      setDeck((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
+      setHand((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
+      setDiscardPile((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
       sounds.playDiscard();
-      addFloatingText('🗑️ CARTA REMOVIDA DO BARALHO!', 'text-rose-300 font-bold', false);
+      addFloatingText(`🗑️ ${targetCardIds.length} CARTA(S) REMOVIDA(S) DO BARALHO!`, 'text-rose-300 font-bold', false);
     } else if (actionType === 'duplicate_card') {
-      const orig = options?.cardId ? fullDeck.find((c) => c.id === options.cardId) : undefined;
-      if (!orig) return;
-      const clone: Card = { ...orig, id: `${orig.id}-dup-${Date.now()}` };
-      setFullDeck((prev) => [...prev, clone]);
-      setDeck((prev) => shuffleDeck([...prev, clone]));
+      const originals = fullDeck.filter((c) => targetIdSet.has(c.id));
+      if (originals.length === 0) return;
+      const now = Date.now();
+      const clones: Card[] = originals.map((orig, idx) => ({
+        ...orig,
+        id: `${orig.id}-dup-${now}-${idx}`
+      }));
+      setFullDeck((prev) => [...prev, ...clones]);
+      setDeck((prev) => shuffleDeck([...prev, ...clones]));
       sounds.playComboChime(true);
-      addFloatingText('✨ CARTA DUPLICADA NO BARALHO!', 'text-cyan-300 font-bold', false);
+      addFloatingText(`✨ ${clones.length} CARTA(S) DUPLICADA(S) NO BARALHO!`, 'text-cyan-300 font-bold', false);
     } else if (actionType === 'change_card_suit') {
-      if (!options?.cardId || !options?.newSuit) return;
+      if (targetCardIds.length === 0 || !options?.newSuit) return;
       const newSuit = options.newSuit;
-      const updateCard = (c: Card) => (c.id === options.cardId ? { ...c, suit: newSuit } : c);
+      const updateCard = (c: Card) => (targetIdSet.has(c.id) ? { ...c, suit: newSuit } : c);
       setFullDeck((prev) => prev.map(updateCard));
       setDeck((prev) => prev.map(updateCard));
       setHand((prev) => prev.map(updateCard));
       setDiscardPile((prev) => prev.map(updateCard));
       sounds.playEquip();
-      addFloatingText(`🎨 NAIPE ALTERADO PARA ${SUIT_NAME_MAP[newSuit] || newSuit}!`, 'text-amber-300 font-bold', false);
+      addFloatingText(
+        `🎨 ${targetCardIds.length} CARTA(S) ALTERADA(S) PARA ${SUIT_NAME_MAP[newSuit] || newSuit}!`,
+        'text-amber-300 font-bold',
+        false
+      );
     }
 
     sounds.playCoinPurchase();

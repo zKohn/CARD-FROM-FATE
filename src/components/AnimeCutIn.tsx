@@ -1,19 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimeCutInInfo } from '../types';
+import type { AvatarConfig } from '../data/avatars';
+import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
 
 interface AnimeCutInProps {
   info: AnimeCutInInfo | null;
+  avatarConfig?: AvatarConfig;
+  onMaskLocked?: () => void;
   onComplete: () => void;
 }
 
-type CutInStage = 'charge' | 'detonate' | 'reveal';
+type CutInStage = 'charge' | 'detonate' | 'reveal' | 'mask_remove' | 'mask_equip' | 'exit';
 
-export const AnimeCutIn: React.FC<AnimeCutInProps> = ({ info, onComplete }) => {
+export const AnimeCutIn: React.FC<AnimeCutInProps> = ({
+  info,
+  avatarConfig,
+  onMaskLocked,
+  onComplete
+}) => {
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onMaskLockedRef = useRef(onMaskLocked);
+  onMaskLockedRef.current = onMaskLocked;
+  const avatarConfigRef = useRef(avatarConfig);
+  avatarConfigRef.current = avatarConfig;
 
   const isExplosion = Boolean(info?.explosion || info?.title.includes('JOKER'));
+  const hasMaskSequence = Boolean(isExplosion && info?.jokerForm);
   const durationMs =
     info?.durationMs ||
     (isExplosion
@@ -23,34 +37,68 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({ info, onComplete }) => {
       : 1200);
 
   const [stage, setStage] = useState<CutInStage>(isExplosion ? 'charge' : 'reveal');
+  const [maskLocked, setMaskLocked] = useState(false);
 
   useEffect(() => {
     if (!info) return;
 
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const schedule = (fn: () => void, ms: number) => {
+      const id = setTimeout(fn, ms);
+      timers.push(id);
+    };
+
+    setMaskLocked(false);
+
     if (!isExplosion) {
       setStage('reveal');
       sounds.playAnimeCutIn();
-      const timer = setTimeout(() => {
-        onCompleteRef.current?.();
-      }, durationMs);
-      return () => clearTimeout(timer);
+      const exitAt = Math.max(200, durationMs - 240);
+      schedule(() => setStage('exit'), exitAt);
+      schedule(() => onCompleteRef.current?.(), durationMs);
+      return () => timers.forEach(clearTimeout);
     }
 
-    // Sequência cronometrada com parte central de luz >= 2s (600ms -> 2650ms = 2.05s):
-    // 0ms: Carga de Ki -> 600ms: Detonação + Luz Central -> 2650ms: Luz se desdobra na revelação -> 4200ms: Fim
-    setStage('charge');
-    const detonateTimer = setTimeout(() => setStage('detonate'), 600);
-    const revealTimer = setTimeout(() => setStage('reveal'), 2650);
-    const completeTimer = setTimeout(() => {
-      onCompleteRef.current?.();
-    }, durationMs);
+    if (!hasMaskSequence) {
+      setStage('charge');
+      schedule(() => setStage('detonate'), 600);
+      schedule(() => setStage('reveal'), 2450);
+      schedule(() => setStage('exit'), Math.max(2800, durationMs - 320));
+      schedule(() => onCompleteRef.current?.(), durationMs);
+      return () => timers.forEach(clearTimeout);
+    }
 
-    return () => {
-      clearTimeout(detonateTimer);
-      clearTimeout(revealTimer);
-      clearTimeout(completeTimer);
-    };
-  }, [info, durationMs, isExplosion]);
+    // Sequência contínua da Transformação Joker (zero piscada de fundo entre etapas):
+    // 0ms: Carga -> 600ms: Detonação -> 2450ms: Olhos + Título emergem da luz
+    // 3850ms: Crossfade sobreposto para o retrato (retira acessório anterior se existir)
+    // +480ms (ou +200ms sem acessório): Máscara desce e sela com anel luminoso (+360ms)
+    // +1250ms após início de mask_equip: Fade-out orgânico de 420ms de volta à batalha
+    const acc = avatarConfigRef.current?.accessory;
+    const hasOldAccessory = Boolean(acc && acc !== 'none' && acc !== 'mask');
+    const maskRemoveAt = 3850;
+    const maskEquipAt = maskRemoveAt + (hasOldAccessory ? 480 : 200);
+    const maskLockAt = maskEquipAt + 420;
+    const exitAt = maskEquipAt + 1400;
+    const completeAt = exitAt + 420;
+
+    setStage('charge');
+    schedule(() => setStage('detonate'), 600);
+    schedule(() => setStage('reveal'), 2450);
+    schedule(() => {
+      setStage('mask_remove');
+      if (hasOldAccessory) sounds.playUnequip();
+    }, maskRemoveAt);
+    schedule(() => setStage('mask_equip'), maskEquipAt);
+    schedule(() => {
+      setMaskLocked(true);
+      sounds.playComboChime(true);
+      onMaskLockedRef.current?.();
+    }, maskLockAt);
+    schedule(() => setStage('exit'), exitAt);
+    schedule(() => onCompleteRef.current?.(), completeAt);
+
+    return () => timers.forEach(clearTimeout);
+  }, [info, durationMs, isExplosion, hasMaskSequence]);
 
   if (!info) return null;
 
@@ -129,15 +177,24 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({ info, onComplete }) => {
 
   const sparkAngles = [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5];
 
-  const isDetonated = isExplosion && (stage === 'detonate' || stage === 'reveal');
-  const showBanner = !isExplosion || stage === 'reveal';
+  const isDetonated = isExplosion && stage !== 'charge';
+  const showBanner = (!isExplosion && stage !== 'exit') || stage === 'reveal';
+  const showMaskStage = hasMaskSequence && (stage === 'mask_remove' || stage === 'mask_equip' || stage === 'exit');
+  const isExiting = stage === 'exit';
+  const hasOldAccessory = Boolean(
+    avatarConfig?.accessory && avatarConfig.accessory !== 'none' && avatarConfig.accessory !== 'mask'
+  );
 
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden">
-      {/* Fundo escuro contrastante para destacar luz e aura */}
+    <div
+      className={`fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden animate-joker-overlay-in transition-all ease-in-out ${
+        hasMaskSequence ? 'duration-[420ms]' : 'duration-[240ms]'
+      } ${isExiting ? 'opacity-0 scale-[1.03]' : 'opacity-100 scale-100'}`}
+    >
+      {/* Fundo escuro contínuo durante toda a transformação */}
       <div
-        className={`absolute inset-0 backdrop-blur-sm transition-colors duration-200 ${
-          isExplosion ? 'bg-slate-950/88' : 'bg-slate-950/82'
+        className={`absolute inset-0 backdrop-blur-sm transition-colors duration-300 ${
+          isExplosion ? 'bg-slate-950/90' : 'bg-slate-950/82'
         }`}
       />
 
@@ -271,7 +328,7 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({ info, onComplete }) => {
 
           {/* Halo horizontal de transição (ao fim dos 2s centrais, a luz vertical se abre em horizonte luminoso) */}
           <div
-            style={{ animationDelay: '1850ms' }}
+            style={{ animationDelay: '1700ms' }}
             className="animate-ki-horizon-bloom opacity-0 absolute inset-0 flex items-center justify-center pointer-events-none"
           >
             <div
@@ -520,6 +577,89 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({ info, onComplete }) => {
             </div>
           </div>
         </div>
+        </div>
+      )}
+
+      {/* Etapa contínua de Retrato & Máscara Joker (sem trocar de modal nem piscar o fundo) */}
+      {showMaskStage && info.jokerForm && (
+        <div className="relative z-20 animate-joker-stage-enter flex flex-col items-center gap-3 p-5 sm:p-7">
+          <div
+            className="flex flex-col items-center gap-3 px-6 py-5 bg-slate-950/88 border-2 relative overflow-visible transition-all duration-300"
+            style={{
+              borderColor: maskLocked ? theme.irisColor : theme.eyeColor,
+              boxShadow: maskLocked
+                ? `0 0 65px ${theme.eyeColor}, inset 0 0 32px ${theme.eyeColor}55`
+                : `0 0 40px ${theme.eyeColor}88`
+            }}
+          >
+            {/* Anel luminoso de selamento no exato instante em que a máscara trava no rosto */}
+            {maskLocked && (
+              <div
+                aria-hidden="true"
+                className="animate-joker-mask-lock-ring absolute inset-0 border-4 pointer-events-none"
+                style={{
+                  borderColor: theme.irisColor,
+                  boxShadow: `0 0 36px ${theme.eyeColor}`
+                }}
+              />
+            )}
+
+            <span
+              className="ui-label uppercase tracking-widest transition-opacity duration-300"
+              style={{ color: theme.irisColor }}
+            >
+              {stage === 'mask_remove'
+                ? hasOldAccessory
+                  ? 'LIBERTANDO FORMA ANTERIOR...'
+                  : 'CANALIZANDO ENERGIA...'
+                : `SELANDO MÁSCARA: ${info.jokerForm}`}
+            </span>
+
+            <div
+              className="relative p-3 bg-slate-950/90 border transition-all duration-300 overflow-visible"
+              style={{
+                borderColor: maskLocked ? theme.irisColor : `${theme.eyeColor}88`,
+                boxShadow: maskLocked ? `inset 0 0 28px ${theme.eyeColor}66` : undefined
+              }}
+            >
+              <AnimePortrait
+                config={avatarConfig}
+                size="3xl"
+                formOverlay={stage === 'mask_remove' ? 'BASIC' : info.jokerForm}
+                maskEquipPhase={stage === 'mask_remove' ? 'remove_old' : 'equip_mask'}
+                showEnergyAura={true}
+              />
+
+              {/* Estrela de impacto localizada sobre a máscara no instante em que ela trava */}
+              {maskLocked && (
+                <div
+                  aria-hidden="true"
+                  className="animate-joker-mask-glint absolute left-[61%] top-[47%] z-30 pointer-events-none"
+                >
+                  <svg viewBox="0 0 64 64" className="w-16 h-16 sm:w-20 sm:h-20">
+                    <polygon
+                      points="32,2 37,27 62,32 37,37 32,62 27,37 2,32 27,27"
+                      fill="#ffffff"
+                      opacity="0.95"
+                    />
+                    <polygon
+                      points="32,10 35,29 54,32 35,35 32,54 29,35 10,32 29,29"
+                      fill={theme.irisColor}
+                      opacity="0.8"
+                    />
+                  </svg>
+                </div>
+              )}
+            </div>
+
+            <span className={`ui-subtitle uppercase transition-opacity duration-300 ${theme.textGlow}`}>
+              {stage === 'mask_remove'
+                ? 'DESPERTAR INICIADO'
+                : maskLocked
+                  ? 'PODER DO JOKER DESPERTADO'
+                  : 'INVOCANDO MÁSCARA...'}
+            </span>
+          </div>
         </div>
       )}
     </div>

@@ -402,17 +402,16 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({ isOpen, onClose,
   const getContractOrigin = (id: string) => {
     switch (id) {
       case 'contract-natureza':
-        return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único Élfico';
       case 'contract-sombra':
-        return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único Sombrio';
       case 'contract-salvacao':
-        return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único Divino';
       case 'contract-vazio':
-        return 'Bazar da Aventura ($25) ou início de expedição com Grimório Lendário/Único do Vazio';
-      case 'contract-eco-sombra':
-      case 'contract-eco-vazio':
-      case 'contract-eco-luz':
         return 'Bazar da Aventura ($25)';
+      case 'contract-eco-sombra':
+        return 'Inato em Grimórios Sombrios ou no Bazar da Aventura ($25)';
+      case 'contract-eco-vazio':
+        return 'Inato em Grimórios do Vazio ou no Bazar da Aventura ($25)';
+      case 'contract-eco-luz':
+        return 'Inato em Grimórios Iluminados ou no Bazar da Aventura ($25)';
       default:
         return null;
     }

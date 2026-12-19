@@ -28,7 +28,7 @@ interface AdventureShopModalProps {
   nextStageTitle?: string;
   onBuyFairy: (fairy: FairyItem) => void;
   onSellFairy?: (fairy: FairyItem, slotIndex: number) => void;
-  onBuyContract: (contract: ContractItem, options?: { cardId?: string; newSuit?: CardSuit }) => void;
+  onBuyContract: (contract: ContractItem, options?: { cardIds?: string[]; newSuit?: CardSuit }) => void;
   onSpendCoins?: (amount: number) => boolean;
   onNextFloor: () => void;
   deckTheme?: DeckTheme;
@@ -61,6 +61,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   const isMobileLandscape = useMobileLandscape();
   const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'equipped'>('fairies');
   const [pendingDeckContract, setPendingDeckContract] = useState<ContractItem | null>(null);
+  const [selectedDeckCardIds, setSelectedDeckCardIds] = useState<string[]>([]);
   const [targetSuitForService, setTargetSuitForService] = useState<CardSuit | null>(null);
 
   // Ofertas de Fadas (3 por rolagem)
@@ -102,7 +103,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   const rerollCost = 3 + rerollCount * 2;
   const canAffordAmount = (cost: number) => coins - cost >= minAllowedCoins;
   const themeSuits = DECK_THEMES[deckTheme]?.suits || (['W', 'E', 'F', 'A'] as CardSuit[]);
-  const nonJokerDeckCards = fullDeck.filter((c) => !c.isJokerCard && c.suit !== 'JOKER');
+  const nonJokerDeckCards = [...fullDeck]
+    .filter((c) => !c.isJokerCard && c.suit !== 'JOKER')
+    .sort((a, b) => {
+      if (b.order !== a.order) return b.order - a.order;
+      return a.suit.localeCompare(b.suit);
+    });
 
   // Reroll só afeta as Fadas e deduz moedas da run!
   const handleReroll = () => {
@@ -139,11 +145,127 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       if (contract.action.type === 'change_card_suit') {
         setTargetSuitForService(themeSuits[0]);
       }
+      setSelectedDeckCardIds([]);
       setPendingDeckContract(contract);
       return;
     }
     setPurchasedContractIds((prev) => [...prev, contract.id]);
     onBuyContract(contract);
+  };
+
+  const renderDeckContractPickerModal = () => {
+    if (!pendingDeckContract) return null;
+    const isRemove = pendingDeckContract.action.type === 'remove_card';
+    const isSuit = pendingDeckContract.action.type === 'change_card_suit';
+    const maxAllowedByDeck = isRemove ? Math.max(0, fullDeck.length - 20) : 3;
+    const maxSelectable = Math.min(3, maxAllowedByDeck);
+
+    const toggleCard = (id: string) => {
+      setSelectedDeckCardIds((prev) => {
+        if (prev.includes(id)) return prev.filter((item) => item !== id);
+        if (prev.length >= maxSelectable) return prev;
+        return [...prev, id];
+      });
+    };
+
+    const confirmDeckContract = () => {
+      if (selectedDeckCardIds.length === 0) return;
+      onBuyContract(pendingDeckContract, {
+        cardIds: selectedDeckCardIds,
+        newSuit: targetSuitForService || undefined
+      });
+      setPurchasedContractIds((prev) => [...prev, pendingDeckContract.id]);
+      setSelectedDeckCardIds([]);
+      setPendingDeckContract(null);
+    };
+
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={() => {
+          setSelectedDeckCardIds([]);
+          setPendingDeckContract(null);
+        }}
+        className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-2 sm:p-3"
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="game-bevel w-full max-w-4xl max-h-[92dvh] flex flex-col border-2 border-amber-400 p-3 sm:p-4 gap-2.5 overflow-hidden"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
+            <div className="min-w-0">
+              <h3 className="ui-title text-amber-300 truncate">
+                {pendingDeckContract.name.toUpperCase()} (${pendingDeckContract.costCoins})
+              </h3>
+              <p className="ui-label text-slate-300">
+                SELECIONE ATÉ {maxSelectable} CARTA(S): {selectedDeckCardIds.length}/{maxSelectable}
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={selectedDeckCardIds.length === 0 || (isSuit && !targetSuitForService)}
+                onClick={confirmDeckContract}
+                className="px-3 py-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-slate-950 border border-amber-200 ui-label font-black cursor-pointer"
+              >
+                CONFIRMAR ({selectedDeckCardIds.length}/{maxSelectable})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDeckCardIds([]);
+                  setPendingDeckContract(null);
+                }}
+                className="px-2.5 py-1 bg-slate-900 border border-slate-700 text-slate-300 ui-label cursor-pointer"
+              >
+                FECHAR
+              </button>
+            </div>
+          </div>
+
+          {isSuit && (
+            <div className="flex items-center gap-2 flex-wrap shrink-0">
+              <span className="ui-label text-slate-300">NOVO NAIPE:</span>
+              {themeSuits.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setTargetSuitForService(st)}
+                  className={`px-2.5 py-1 border ui-label flex items-center gap-1.5 cursor-pointer ${
+                    targetSuitForService === st
+                      ? 'bg-amber-500 text-slate-950 border-amber-200 font-black'
+                      : 'bg-slate-900 text-slate-200 border-slate-700'
+                  }`}
+                >
+                  <SuitIcon suit={st} size={12} />
+                  <span>{SUIT_DEFINITIONS[st]?.name || st}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 p-1">
+            {nonJokerDeckCards.map((c) => {
+              const selIdx = selectedDeckCardIds.indexOf(c.id);
+              const isSelected = selIdx !== -1;
+              return (
+                <div key={c.id} className="flex justify-center">
+                  <CardView
+                    card={c}
+                    isSelected={isSelected}
+                    selectionOrder={isSelected ? selIdx + 1 : null}
+                    compact={true}
+                    disableTooltip={true}
+                    onClick={() => toggleCard(c.id)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const getDestinationLabel = () => {
@@ -429,6 +551,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             )}
           </div>
         </div>
+        {renderDeckContractPickerModal()}
       </div>
     );
   }
@@ -827,75 +950,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       </div>
 
       {/* Sub-modal de Seleção de Carta para Contratos de Baralho */}
-      {pendingDeckContract && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setPendingDeckContract(null)}
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="game-bevel w-full max-w-3xl max-h-[85dvh] flex flex-col border-2 border-amber-400 p-4 gap-3 overflow-hidden"
-          >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
-              <h3 className="ui-title text-amber-300">
-                {pendingDeckContract.name.toUpperCase()} (${pendingDeckContract.costCoins})
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPendingDeckContract(null)}
-                className="px-2.5 py-1 bg-slate-900 border border-slate-700 text-slate-300 ui-label cursor-pointer"
-              >
-                FECHAR
-              </button>
-            </div>
-
-            {pendingDeckContract.action.type === 'change_card_suit' && (
-              <div className="flex items-center gap-2 flex-wrap shrink-0">
-                <span className="ui-label text-slate-300">NOVO NAIPE:</span>
-                {themeSuits.map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setTargetSuitForService(st)}
-                    className={`px-2.5 py-1 border ui-label flex items-center gap-1.5 cursor-pointer ${
-                      targetSuitForService === st
-                        ? 'bg-amber-500 text-slate-950 border-amber-200 font-black'
-                        : 'bg-slate-900 text-slate-200 border-slate-700'
-                    }`}
-                  >
-                    <SuitIcon suit={st} size={12} />
-                    <span>{SUIT_DEFINITIONS[st]?.name || st}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 p-1">
-              {nonJokerDeckCards.map((c) => (
-                <div key={c.id} className="flex justify-center">
-                  <CardView
-                    card={c}
-                    isSelected={false}
-                    selectionOrder={null}
-                    compact={true}
-                    disableTooltip={true}
-                    onClick={() => {
-                      onBuyContract(pendingDeckContract, {
-                        cardId: c.id,
-                        newSuit: targetSuitForService || undefined
-                      });
-                      setPurchasedContractIds((prev) => [...prev, pendingDeckContract.id]);
-                      setPendingDeckContract(null);
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {renderDeckContractPickerModal()}
     </div>
   );
 };

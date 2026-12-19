@@ -20,7 +20,8 @@ import {
   Sparkles,
   Castle,
   Home,
-  RefreshCw
+  RefreshCw,
+  ScrollText
 } from 'lucide-react';
 
 interface PlayerSidebarProps {
@@ -29,6 +30,8 @@ interface PlayerSidebarProps {
   onOpenGrimoire: () => void;
   onOpenEquipment: () => void;
   onOpenDungeons: () => void;
+  onOpenContracts?: () => void;
+  activeContractsCount?: number;
   onGoToHome?: () => void;
   activeDungeon?: {
     dungeonName: string;
@@ -128,6 +131,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   onOpenGrimoire,
   onOpenEquipment,
   onOpenDungeons,
+  onOpenContracts,
+  activeContractsCount = 0,
   onGoToHome,
   activeDungeon,
   soundEnabled,
@@ -236,7 +241,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             </>
           )}
           {/* Floating Numbers Target for the Player */}
-          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40 px-1 text-center">
+          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center">
             {playerFloatingTexts.map((ft) => (
               <span
                 key={ft.id}
@@ -600,7 +605,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
       {/* Bottom Actions: Compact row on mobile landscape, full stack on desktop */}
       {compact ? (
-        <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-800 shrink-0">
+        <div className="grid grid-cols-4 gap-1 pt-1.5 border-t border-slate-800 shrink-0">
           <button
             type="button"
             onClick={onOpenGrimoire}
@@ -610,6 +615,18 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
+          {onOpenContracts && (
+            <button
+              type="button"
+              onClick={onOpenContracts}
+              aria-label="Ver contratos ativos"
+              className="py-1 rounded border border-purple-500/60 bg-purple-950/70 text-purple-200 flex items-center justify-center gap-0.5 cursor-pointer"
+              title={`Contratos Ativos (${activeContractsCount})`}
+            >
+              <ScrollText className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="font-pixel text-[9px]">{activeContractsCount}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenDungeons}
@@ -634,6 +651,20 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </div>
       ) : (
         <div className="space-y-2 pt-2 border-t border-slate-800">
+          {onOpenContracts && (
+            <button
+              type="button"
+              onClick={onOpenContracts}
+              className="w-full py-1.5 px-3 rounded-xl bg-purple-950/75 hover:bg-purple-900/80 text-purple-200 ui-label border border-purple-500/70 cursor-pointer flex items-center justify-between gap-2 transition-all"
+              title="Visualizar contratos ativos nesta expedição"
+            >
+              <span className="flex items-center gap-1.5">
+                <ScrollText className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
+                <span>CONTRATOS ATIVOS</span>
+              </span>
+              <span className="ui-num text-purple-300">{activeContractsCount}</span>
+            </button>
+          )}
           {/* Masmorras Button (Full width prominent button) */}
           <button
             onClick={onOpenDungeons}

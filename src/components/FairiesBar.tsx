@@ -15,7 +15,11 @@ interface FairiesBarProps {
   activeScoringFairySlot?: number | null;
   fairyPopups?: Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' }>;
   deckTheme?: DeckTheme;
+  deckCount?: number;
+  discardsLeft?: number;
+  coins?: number;
   onReorderFairies?: (newFairies: FairyItem[]) => void;
+  disabledFairySlot?: number | null;
   compact?: boolean;
 }
 
@@ -41,7 +45,11 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   activeScoringFairySlot = null,
   fairyPopups = {},
   deckTheme = 'elfico',
+  deckCount = 0,
+  discardsLeft = 0,
+  coins = 0,
   onReorderFairies,
+  disabledFairySlot = null,
   compact = false
 }) => {
   const [liveDrag, setLiveDrag] = useState<{
@@ -64,6 +72,9 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   const [inspectedSlotIndex, setInspectedSlotIndex] = useState<number | null>(null);
   const [, forceLayoutTick] = useState(0);
   const slotRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const autoScrollRafRef = useRef<number | null>(null);
+  const dragPointerRef = useRef<{ clientX: number; clientY: number }>({ clientX: 0, clientY: 0 });
 
   // Fecha inspeção fixada por clique quando tocar fora dos slots e fora do portal do tooltip
   useEffect(() => {
@@ -114,6 +125,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
       return r ? r.left + r.width / 2 : 0;
     });
 
+    dragPointerRef.current = { clientX: e.clientX, clientY: e.clientY };
     dragRef.current = {
       origIndex: index,
       startX: e.clientX,
@@ -124,31 +136,29 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
       slotCenters
     };
 
-    const onWindowPointerMove = (moveEv: PointerEvent) => {
-      if (!dragRef.current || !onReorderFairies || fairies.length <= 1) return;
-      const { startX, startY, origIndex, slotCenters: centers, stride: fairyStride } = dragRef.current;
-      const dx = moveEv.clientX - startX;
-      const dy = moveEv.clientY - startY;
-
-      if (!dragRef.current.isDragging) {
-        if (Math.hypot(dx, dy) > 5) {
-          dragRef.current.isDragging = true;
-          setHoveredSlotIndex(null);
-          setInspectedSlotIndex(null);
-        } else {
-          return;
-        }
+    const stopAutoScroll = () => {
+      if (autoScrollRafRef.current !== null) {
+        cancelAnimationFrame(autoScrollRafRef.current);
+        autoScrollRafRef.current = null;
       }
+    };
+
+    const updateDragTargetFromPointer = (clientX: number, clientY: number) => {
+      if (!dragRef.current) return;
+      const { startX, startY, origIndex, stride: fairyStride } = dragRef.current;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
 
       let closestIndex = origIndex;
-      if (centers.length > 0) {
-        let minDiff = Infinity;
-        for (let i = 0; i < centers.length; i++) {
-          const diff = Math.abs(moveEv.clientX - centers[i]);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closestIndex = i;
-          }
+      let minDiff = Infinity;
+      for (let i = 0; i < fairies.length; i++) {
+        const r = slotRefs.current[i]?.getBoundingClientRect();
+        if (!r) continue;
+        const center = r.left + r.width / 2;
+        const diff = Math.abs(clientX - center);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIndex = i;
         }
       }
 
@@ -166,7 +176,55 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
       });
     };
 
+    const runAutoScrollLoop = () => {
+      if (!dragRef.current?.isDragging) {
+        stopAutoScroll();
+        return;
+      }
+      const container = scrollContainerRef.current;
+      if (container && container.scrollWidth > container.clientWidth) {
+        const rect = container.getBoundingClientRect();
+        const edgeMargin = 46;
+        const px = dragPointerRef.current.clientX;
+        let scrollDelta = 0;
+        if (px < rect.left + edgeMargin) {
+          scrollDelta = -Math.max(3, Math.round(((rect.left + edgeMargin - px) / edgeMargin) * 9));
+        } else if (px > rect.right - edgeMargin) {
+          scrollDelta = Math.max(3, Math.round(((px - (rect.right - edgeMargin)) / edgeMargin) * 9));
+        }
+        if (scrollDelta !== 0) {
+          container.scrollLeft += scrollDelta;
+          updateDragTargetFromPointer(dragPointerRef.current.clientX, dragPointerRef.current.clientY);
+        }
+      }
+      autoScrollRafRef.current = requestAnimationFrame(runAutoScrollLoop);
+    };
+
+    const onWindowPointerMove = (moveEv: PointerEvent) => {
+      if (!dragRef.current || !onReorderFairies || fairies.length <= 1) return;
+      dragPointerRef.current = { clientX: moveEv.clientX, clientY: moveEv.clientY };
+      const { startX, startY } = dragRef.current;
+      const dx = moveEv.clientX - startX;
+      const dy = moveEv.clientY - startY;
+
+      if (!dragRef.current.isDragging) {
+        if (Math.hypot(dx, dy) > 5) {
+          dragRef.current.isDragging = true;
+          setHoveredSlotIndex(null);
+          setInspectedSlotIndex(null);
+          if (autoScrollRafRef.current === null) {
+            autoScrollRafRef.current = requestAnimationFrame(runAutoScrollLoop);
+          }
+        } else {
+          return;
+        }
+      }
+
+      updateDragTargetFromPointer(moveEv.clientX, moveEv.clientY);
+    };
+
     const onWindowPointerUp = () => {
+      stopAutoScroll();
       window.removeEventListener('pointermove', onWindowPointerMove);
       window.removeEventListener('pointerup', onWindowPointerUp);
       window.removeEventListener('pointercancel', onWindowPointerUp);
@@ -405,6 +463,12 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             </div>
           </div>
 
+          {disabledFairySlot === index && (
+            <div className="mb-2 px-2 py-1 bg-rose-950/90 border border-rose-400 ui-label text-rose-200">
+              SELADA PELA REGRA DO CHEFE (INATIVA NESTA RODADA)
+            </div>
+          )}
+
           <div className="ui-label text-indigo-300 mb-1 flex items-center gap-1">
             <span>HABILIDADE:</span>
           </div>
@@ -510,13 +574,17 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
         </span>
       </div>
 
-      {/* Horizontal / Wrapped Slots Row (sem overflow-x: auto que cortava popups e tooltips!) */}
+      {/* Horizontal Slots Row: até 9 fadas aproximam-se; acima de 9 ativa rolagem horizontal + auto-scroll ao arrastar */}
       <div
-        className={`flex flex-wrap items-start justify-start sm:justify-center max-w-full ${
-          totalSlots > 10 ? 'max-h-[160px] overflow-y-auto overflow-x-hidden scrollbar-thin pr-1' : 'overflow-visible'
+        ref={scrollContainerRef}
+        className={`flex items-start max-w-full ${
+          totalSlots > 9
+            ? 'flex-nowrap justify-start overflow-x-auto overflow-y-visible pb-2 px-1'
+            : 'flex-wrap justify-start sm:justify-center overflow-visible'
         } ${
           compact ? 'gap-1.5 pt-1.5 pb-1' : 'gap-2.5 pt-4 pb-1.5'
         }`}
+        style={totalSlots > 9 ? { scrollbarWidth: 'thin', scrollbarColor: 'rgba(245,158,11,0.55) rgba(15,23,42,0.45)' } : undefined}
       >
         {slots.map((_, index) => {
           const fairy = fairies[index];
@@ -538,13 +606,15 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             : 0;
 
           const overlapClass =
-            index === 0 || totalSlots <= 6 || totalSlots > 9
+            index === 0 || totalSlots <= 5 || totalSlots > 9
               ? ''
-              : totalSlots === 7
-                ? compact ? '-ml-1' : '-ml-2'
-                : totalSlots === 8
-                  ? compact ? '-ml-1.5' : '-ml-3.5'
-                  : compact ? '-ml-2' : '-ml-5';
+              : totalSlots === 6
+                ? compact ? '-ml-0.5' : '-ml-1'
+                : totalSlots === 7
+                  ? compact ? '-ml-1' : '-ml-2'
+                  : totalSlots === 8
+                    ? compact ? '-ml-1.5' : '-ml-3.5'
+                    : compact ? '-ml-2' : '-ml-5';
 
           if (fairy) {
             const isHidden = fairy.specialEffect === 'hidden';
@@ -559,7 +629,13 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             const displayPortraitId =
               copiedTarget && copiedTarget.id !== fairy.id ? copiedTarget.id : fairy.id;
             const isShowingCopy = displayPortraitId !== fairy.id;
-            const badge = getFairyCounterBadge(fairy);
+            const badge = getFairyCounterBadge(fairy, {
+              fairies,
+              maxFairies,
+              deckCount,
+              discardsLeft,
+              coins
+            });
 
             return (
               <div
@@ -593,7 +669,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                     : 'cursor-grab hover:z-40'
                 } ${
                   isTriggering && !isThisBeingDragged
-                    ? 'scale-105 -translate-y-1 z-30'
+                    ? 'scale-105 -translate-y-1 z-50'
                     : isTooltipOpen
                       ? 'z-40 -translate-y-0.5'
                       : !liveDrag
@@ -639,7 +715,11 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
 
                     <div
                       className={`w-full h-full z-10 transition-transform group-hover:scale-105 flex items-center justify-center ${
-                        isHidden ? 'grayscale contrast-125 brightness-95 opacity-90' : ''
+                        disabledFairySlot === index
+                          ? 'grayscale brightness-50 contrast-125 opacity-60'
+                          : isHidden
+                            ? 'grayscale contrast-125 brightness-95 opacity-90'
+                            : ''
                       }`}
                     >
                       <ArcaneIcon
@@ -649,6 +729,19 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                         className="!w-full !h-full"
                       />
                     </div>
+
+                    {/* Sobreposição SVG sem texto quando a fada está selada pelo chefe */}
+                    {disabledFairySlot === index && (
+                      <svg
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full pointer-events-none z-20 opacity-85"
+                      >
+                        <line x1="8" y1="8" x2="92" y2="92" stroke="#f43f5e" strokeWidth="6" strokeDasharray="10 6" />
+                        <line x1="92" y1="8" x2="8" y2="92" stroke="#f43f5e" strokeWidth="6" strokeDasharray="10 6" />
+                      </svg>
+                    )}
 
                     {/* Miniatura visual sem texto indicando que está copiando outro espírito */}
                     {isShowingCopy && (

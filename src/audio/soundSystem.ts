@@ -1147,29 +1147,57 @@ class SoundManager {
     });
   }
 
-  // Chest Opening Rumble & Tension Riser
+  // Chest Opening Rumble & Arcane Tension Riser
   playChestRumble(durationSeconds: number = 2.5) {
     if (!this.enabled) return;
     this.initCtx();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(160, now);
+    filter.frequency.exponentialRampToValueAtTime(980, now + durationSeconds);
+    filter.Q.value = 2.2;
+    filter.connect(this.ctx.destination);
 
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(65, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + durationSeconds);
+    // Warm sub-riser + harmonic fifth
+    [65.41, 98.0].forEach((startFreq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
 
-    gain.gain.setValueAtTime(0.05 * this.volume, now);
-    gain.gain.linearRampToValueAtTime(0.35 * this.volume, now + durationSeconds * 0.85);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSeconds);
+      osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(startFreq * 2.2, now + durationSeconds);
 
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
+      gain.gain.setValueAtTime(0.01 * this.volume, now);
+      gain.gain.linearRampToValueAtTime((idx === 0 ? 0.16 : 0.1) * this.volume, now + durationSeconds * 0.85);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSeconds);
 
-    osc.start(now);
-    osc.stop(now + durationSeconds);
+      osc.connect(gain);
+      gain.connect(filter);
+      osc.start(now);
+      osc.stop(now + durationSeconds + 0.02);
+    });
+
+    // Ascending crystalline ticks in the final 45% of the buildup
+    const tickCount = 6;
+    for (let i = 0; i < tickCount; i++) {
+      const t = now + durationSeconds * (0.52 + (i / tickCount) * 0.42);
+      const tickOsc = this.ctx.createOscillator();
+      const tickGain = this.ctx.createGain();
+      tickOsc.type = 'sine';
+      tickOsc.frequency.setValueAtTime(523.25 * Math.pow(1.122, i), t);
+
+      tickGain.gain.setValueAtTime(0.001, t);
+      tickGain.gain.linearRampToValueAtTime(0.08 * this.volume, t + 0.015);
+      tickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+      tickOsc.connect(tickGain);
+      tickGain.connect(this.ctx.destination);
+      tickOsc.start(t);
+      tickOsc.stop(t + 0.24);
+    }
   }
 
   // Chest Lock Snap / Click
@@ -1182,21 +1210,21 @@ class SoundManager {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(1200, now);
-    osc.frequency.exponentialRampToValueAtTime(300, now + 0.06);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1100, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.07);
 
-    gain.gain.setValueAtTime(0.3 * this.volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    gain.gain.setValueAtTime(0.24 * this.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);
 
     osc.start(now);
-    osc.stop(now + 0.06);
+    osc.stop(now + 0.08);
   }
 
-  // Chest Burst & Item Reveal Chimes
+  // Inspiring & Rewarding Grimoire / Chest Reveal Fanfare
   playChestReveal(rarity: 'common' | 'rare' | 'epic' | 'legendary' | 'unique' = 'common') {
     if (!this.enabled) return;
     this.initCtx();
@@ -1204,34 +1232,130 @@ class SoundManager {
 
     const now = this.ctx.currentTime;
 
-    // Rarity chord progression
-    let notes: number[];
-    if (rarity === 'unique') {
-      notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
-    } else if (rarity === 'legendary') {
-      notes = [440.00, 554.37, 659.25, 880.00, 1108.73];
-    } else if (rarity === 'rare') {
-      notes = [392.00, 493.88, 587.33, 783.99];
-    } else {
-      notes = [329.63, 440.00, 523.25];
-    }
+    const isGrand = rarity === 'unique' || rarity === 'legendary' || rarity === 'epic';
+    const sustainSec = rarity === 'unique' ? 2.1 : rarity === 'legendary' ? 1.85 : rarity === 'epic' ? 1.65 : 1.4;
 
-    notes.forEach((freq, idx) => {
+    // Warm lowpass bus for rich, non-harsh pad & brass-like warmth
+    const warmFilter = this.ctx.createBiquadFilter();
+    warmFilter.type = 'lowpass';
+    warmFilter.frequency.setValueAtTime(2400, now);
+    warmFilter.frequency.exponentialRampToValueAtTime(1250, now + sustainSec);
+    warmFilter.connect(this.ctx.destination);
+
+    // 1. Sub-bass & warm fifth foundation
+    const bassFreq = rarity === 'unique' ? 130.81 : rarity === 'legendary' || rarity === 'epic' ? 146.83 : 130.81; // C3 / D3
+    [
+      { freq: bassFreq, type: 'sine' as OscillatorType, level: 0.24 },
+      { freq: bassFreq * 1.5, type: 'triangle' as OscillatorType, level: 0.14 },
+      { freq: bassFreq * 2, type: 'triangle' as OscillatorType, level: 0.12 }
+    ].forEach(({ freq, type, level }) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(level * this.volume, now + 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + sustainSec);
+
+      osc.connect(gain);
+      gain.connect(warmFilter);
+      osc.start(now);
+      osc.stop(now + sustainSec + 0.05);
+    });
+
+    // 2. Heroic ascending fanfare melody
+    const melody: { freq: number; delay: number; dur: number }[] =
+      rarity === 'unique'
+        ? [
+            { freq: 523.25, delay: 0.0, dur: 0.35 },  // C5
+            { freq: 659.25, delay: 0.08, dur: 0.35 }, // E5
+            { freq: 783.99, delay: 0.16, dur: 0.4 },  // G5
+            { freq: 987.77, delay: 0.25, dur: 0.5 },  // B5
+            { freq: 1174.66, delay: 0.35, dur: 0.65 }, // D6
+            { freq: 1567.98, delay: 0.47, dur: 1.55 }  // G6 (soaring climax)
+          ]
+        : rarity === 'legendary' || rarity === 'epic'
+          ? [
+              { freq: 440.0, delay: 0.0, dur: 0.3 },   // A4
+              { freq: 587.33, delay: 0.08, dur: 0.32 }, // D5
+              { freq: 739.99, delay: 0.16, dur: 0.38 }, // F#5
+              { freq: 880.0, delay: 0.25, dur: 0.48 },  // A5
+              { freq: 1174.66, delay: 0.36, dur: 1.35 } // D6
+            ]
+          : rarity === 'rare'
+            ? [
+                { freq: 523.25, delay: 0.0, dur: 0.28 }, // C5
+                { freq: 659.25, delay: 0.08, dur: 0.3 }, // E5
+                { freq: 783.99, delay: 0.17, dur: 0.35 }, // G5
+                { freq: 1046.5, delay: 0.27, dur: 1.05 }  // C6
+              ]
+            : [
+                { freq: 523.25, delay: 0.0, dur: 0.26 }, // C5
+                { freq: 659.25, delay: 0.09, dur: 0.3 }, // E5
+                { freq: 783.99, delay: 0.19, dur: 0.9 }  // G5
+              ];
+
+    melody.forEach(({ freq, delay, dur }, idx) => {
+      const startAt = now + delay;
+      const isFinalNote = idx === melody.length - 1;
+      const detunes = isFinalNote && isGrand ? [-6, 0, 6] : [0];
+
+      detunes.forEach((detuneCents) => {
+        const osc = this.ctx!.createOscillator();
+        const overtone = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        const overtoneGain = this.ctx!.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startAt);
+        osc.detune.setValueAtTime(detuneCents, startAt);
+
+        overtone.type = 'sine';
+        overtone.frequency.setValueAtTime(freq * 2, startAt);
+
+        const peak = (isFinalNote ? 0.22 : 0.16) * (detunes.length > 1 ? 0.55 : 1) * this.volume;
+        gain.gain.setValueAtTime(0.001, startAt);
+        gain.gain.linearRampToValueAtTime(peak, startAt + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+
+        overtoneGain.gain.setValueAtTime(0.001, startAt);
+        overtoneGain.gain.linearRampToValueAtTime(peak * 0.35, startAt + 0.02);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.001, startAt + dur * 0.7);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        gain.connect(warmFilter);
+        overtoneGain.connect(this.ctx!.destination);
+
+        osc.start(startAt);
+        osc.stop(startAt + dur + 0.04);
+        overtone.start(startAt);
+        overtone.stop(startAt + dur + 0.04);
+      });
+    });
+
+    // 3. Crystalline arcane shimmer cascading over the sustained chord
+    const shimmerNotes = isGrand
+      ? [1567.98, 2093.0, 2349.32, 2637.02, 3135.96]
+      : [1318.51, 1567.98, 2093.0];
+
+    shimmerNotes.forEach((freq, idx) => {
+      const startAt = now + 0.32 + idx * 0.11;
       const osc = this.ctx!.createOscillator();
       const gain = this.ctx!.createGain();
 
-      osc.type = rarity === 'unique' ? 'sawtooth' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startAt);
 
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.setValueAtTime((rarity === 'unique' ? 0.35 : 0.25) * this.volume, now + idx * 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.5);
+      gain.gain.setValueAtTime(0.001, startAt);
+      gain.gain.linearRampToValueAtTime(0.065 * this.volume, startAt + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.55);
 
       osc.connect(gain);
       gain.connect(this.ctx!.destination);
-
-      osc.start(now + idx * 0.07);
-      osc.stop(now + idx * 0.07 + 0.5);
+      osc.start(startAt);
+      osc.stop(startAt + 0.58);
     });
   }
 

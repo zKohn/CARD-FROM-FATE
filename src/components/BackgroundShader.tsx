@@ -6,6 +6,11 @@ type WorldDimension = NonNullable<Enemy['dimension']> | 'sombrio';
 interface BackgroundShaderProps {
   form: FormType;
   dimension?: WorldDimension;
+  expeditionTint?: {
+    base: [number, number, number];
+    c1: [number, number, number];
+    speed: number;
+  } | null;
 }
 
 interface ShaderTheme {
@@ -122,13 +127,24 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
-export const BackgroundShader: React.FC<BackgroundShaderProps> = ({ form, dimension = 'humana' }) => {
+export const BackgroundShader: React.FC<BackgroundShaderProps> = ({
+  form,
+  dimension = 'humana',
+  expeditionTint = null
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
-  const resolvedTheme =
+  const resolvedTheme: ShaderTheme =
     form !== 'BASIC'
       ? THEME_PALETTES[form] || DIMENSION_PALETTES[dimension]
-      : DIMENSION_PALETTES[dimension] || THEME_PALETTES.BASIC;
+      : expeditionTint
+        ? {
+            base: expeditionTint.base,
+            c1: expeditionTint.c1,
+            speed: expeditionTint.speed,
+            cssGradient: `radial-gradient(circle at center, rgb(${Math.round(expeditionTint.c1[0] * 255)}, ${Math.round(expeditionTint.c1[1] * 255)}, ${Math.round(expeditionTint.c1[2] * 255)}) 0%, rgb(${Math.round(expeditionTint.base[0] * 255)}, ${Math.round(expeditionTint.base[1] * 255)}, ${Math.round(expeditionTint.base[2] * 255)}) 75%)`
+          }
+        : DIMENSION_PALETTES[dimension] || THEME_PALETTES.BASIC;
   const themeRef = useRef<ShaderTheme>(resolvedTheme);
   themeRef.current = resolvedTheme;
 

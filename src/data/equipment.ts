@@ -752,7 +752,7 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Purificação do Baralho',
     type: 'common',
     icon: '🗑️',
-    description: 'Escolha e remova permanentemente 1 carta do seu baralho nesta aventura.',
+    description: 'Escolha e remova permanentemente até 3 cartas do seu baralho nesta aventura.',
     lore: 'Enxugar o grimório de cartas indesejadas aumenta a precisão dos feitiços em cada mão.',
     costCoins: 6,
     action: {
@@ -764,7 +764,7 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Espelho Arcano',
     type: 'common',
     icon: '✨',
-    description: 'Escolha e duplique permanentemente 1 carta do seu baralho nesta aventura.',
+    description: 'Escolha e duplique permanentemente até 3 cartas do seu baralho nesta aventura.',
     lore: 'Reflete uma carta poderosa no espelho dimensional, multiplicando sua presença no baralho.',
     costCoins: 9,
     action: {
@@ -776,7 +776,7 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Transmutação de Naipe',
     type: 'common',
     icon: '🎨',
-    description: 'Escolha 1 carta do seu baralho e altere permanentemente o seu naipe.',
+    description: 'Escolha até 3 cartas do seu baralho e altere permanentemente o naipe delas.',
     lore: 'Alinha o fluxo elemental de uma carta para fortalecer combinações de Flush e naipes posicionais.',
     costCoins: 7,
     action: {

@@ -37,7 +37,7 @@ import { sounds } from '../audio/soundSystem';
 
 export interface CardPopupBadge {
   text: string;
-  type: 'damage' | 'burst' | 'xburst' | 'muted';
+  type: 'damage' | 'burst' | 'xburst' | 'muted' | 'etch';
 }
 
 interface UseBattleFlowOptions {
@@ -94,6 +94,7 @@ interface UseBattleFlowOptions {
   onJokerTransformed?: (form: FormType) => void;
   onStageVictory?: () => void;
   onDungeonCompleted?: (dungeonId: string) => void;
+  disabledFairySlot?: number | null;
 }
 
 /**
@@ -143,6 +144,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     isTrainingMode = false,
     onTrainingDamage,
     onTrainingResetTurn,
+    disabledFairySlot = null,
     onHandPlayed,
     onJokerTransformed,
     onStageVictory,
@@ -181,10 +183,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     handCategory: PokerHandCategory;
     dominantSuit: CardSuit;
   } | null>(null);
-  const [jokerMaskAnim, setJokerMaskAnim] = useState<{
-    form: Exclude<FormType, 'BASIC'>;
-    phase: 'remove_old' | 'equip_mask';
-  } | null>(null);
+  const jokerCutInResolveRef = useRef<(() => void) | null>(null);
+  const pendingJokerFormRef = useRef<Exclude<FormType, 'BASIC'> | null>(null);
   const [baseStatUpgradeFx, setBaseStatUpgradeFx] = useState<{
     id: string;
     dmgGain: number;
@@ -236,7 +236,12 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setIsScoringSequence(false);
     setPlayedScoringCards([]);
     setScoringMeta(null);
-    setJokerMaskAnim(null);
+    pendingJokerFormRef.current = null;
+    if (jokerCutInResolveRef.current) {
+      const resolvePending = jokerCutInResolveRef.current;
+      jokerCutInResolveRef.current = null;
+      resolvePending();
+    }
     setBaseStatUpgradeFx(null);
     playedCardsThisCastRef.current = [];
     pendingBaseGrowthRef.current = null;
@@ -449,6 +454,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let activeFormForCast = player.form;
     if (isJokerTransformation && targetTransformationForm) {
       activeFormForCast = targetTransformationForm as FormType;
+      const formTarget = targetTransformationForm as Exclude<FormType, 'BASIC'>;
       const cutInTheme =
         targetTransformationForm === 'ELEMENTAL JOKER'
           ? 'elemental'
@@ -458,44 +464,27 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               ? 'light'
               : 'void';
       sounds.playTransformation(cutInTheme);
-      setActiveCutIn({
-        title: `ASCENSÃO DO JOKER!`,
-        subtitle: `TRANSFORMAÇÃO: ${targetTransformationForm}`,
-        kanji: '超越・道化昇華',
-        theme: cutInTheme,
-        durationMs: 4200,
-        explosion: true
-      });
+      pendingJokerFormRef.current = formTarget;
 
       // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
       setTimeout(() => {
         triggerScreenShake(true);
       }, 600);
 
-      await new Promise((r) => setTimeout(r, 4200));
-      setActiveCutIn(null);
-      await new Promise((r) => setTimeout(r, 120));
-
-      // Etapa 2 (sequencial): Retira acessório anterior e equipa a Máscara Joker no retrato
-      const formTarget = targetTransformationForm as Exclude<FormType, 'BASIC'>;
-      setJokerMaskAnim({ form: formTarget, phase: 'remove_old' });
-      sounds.playUnequip();
-      await new Promise((r) => setTimeout(r, 520));
-
-      setJokerMaskAnim({ form: formTarget, phase: 'equip_mask' });
-      sounds.playComboChime(true);
-      setPlayer((prev) => ({
-        ...prev,
-        form: activeFormForCast,
-        hasTransformed: true,
-        agility: 100
-      }));
-      addFloatingText(`🃏 ASCENSÃO: ${targetTransformationForm}!`, 'text-purple-300 font-black', false);
-      onJokerTransformed?.(activeFormForCast);
-      await new Promise((r) => setTimeout(r, 1400));
-
-      setJokerMaskAnim(null);
-      await new Promise((r) => setTimeout(r, 140));
+      // Toda a transformação (carga -> detonação -> olhos -> máscara -> fade-out)
+      // roda em cena única e contínua dentro do AnimeCutIn, sincronizada via Promise.
+      await new Promise<void>((resolve) => {
+        jokerCutInResolveRef.current = resolve;
+        setActiveCutIn({
+          title: `ASCENSÃO DO JOKER!`,
+          subtitle: `TRANSFORMAÇÃO: ${targetTransformationForm}`,
+          kanji: '超越・道化昇華',
+          theme: cutInTheme,
+          durationMs: 4200,
+          explosion: true,
+          jokerForm: formTarget
+        });
+      });
     }
 
     onHandPlayed?.();
@@ -640,7 +629,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       handsPlayedInCurrentCombat: prevHandsInCurrentCombat,
       handsPlayedByCategory: nextHandsPlayed,
       previewOnHand: false,
-      silencedSuit: enemy.modifier?.silencedSuit
+      silencedSuit: enemy.modifier?.silencedSuit,
+      bossModifier: enemy.modifier,
+      disabledFairySlot
     });
 
     const shieldDamageBonus =
@@ -656,8 +647,39 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         ? Math.round(playerRef.current.maxHp * castFormPassives.maxHpShieldRatioOnCast)
         : 0;
 
-    let currentDamage = resolvedSpell.damage + existingPermDmg + permDmgGain;
-    let currentBurst = resolvedSpell.burst + existingPermBurst;
+    const baseSpellDmg = enemy.modifier?.halveSpellBase
+      ? Math.max(1, Math.floor(resolvedSpell.damage / 2))
+      : resolvedSpell.damage;
+    const baseSpellBurst = enemy.modifier?.halveSpellBase
+      ? Math.max(1, Math.floor(resolvedSpell.burst / 2))
+      : resolvedSpell.burst;
+    let currentDamage = baseSpellDmg + existingPermDmg + permDmgGain;
+    let currentBurst = baseSpellBurst + existingPermBurst;
+    if (enemy.modifier?.halveSpellBase) {
+      addFloatingText(
+        `${enemy.modifier.icon} ${enemy.modifier.name.toUpperCase()}: BASE DO FEITIÇO REDUZIDA PELA METADE!`,
+        'text-amber-300 font-bold',
+        false
+      );
+    }
+    if (enemy.modifier?.goldTaxPerCard && enemy.modifier.goldTaxPerCard > 0) {
+      const taxTotal = playedCardsSnapshot.length * enemy.modifier.goldTaxPerCard;
+      const actualPaid = Math.min(playerRef.current.adventureState.coins, taxTotal);
+      if (actualPaid > 0) {
+        setPlayer((prev) => ({
+          ...prev,
+          adventureState: {
+            ...prev.adventureState,
+            coins: Math.max(0, prev.adventureState.coins - actualPaid)
+          }
+        }));
+        addFloatingText(
+          `${enemy.modifier.icon} ${enemy.modifier.name.toUpperCase()}: -$${actualPaid} OURO!`,
+          'text-amber-300 font-bold',
+          false
+        );
+      }
+    }
     setScoringDisplayDamage(currentDamage);
     setScoringDisplayBurst(currentBurst);
     setScoringDisplayHeal(Math.max(0, resolvedSpell.lifeImprove || 0));
@@ -723,6 +745,16 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
 
       await waitCombat(420);
+
+      // Animação de gravação permanente do Mochileiro Veterano (+5 Dano direto na carta)
+      if (etchedSet.has(card.id)) {
+        setCardPopups((prev) => ({
+          ...prev,
+          [card.id]: { text: '+5 PERM', type: 'etch' }
+        }));
+        sounds.playDamageAdd(1.55);
+        await waitCombat(420);
+      }
 
       const cardFairySteps = fairyEval.steps.filter((s) => s.cardId === card.id);
       for (const st of cardFairySteps) {
@@ -928,7 +960,17 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(240);
     }
     const jokerShieldAdded = castFormPassives.shieldOnCast + formShieldScale;
-    const effectiveShield = baseShieldGain + jokerShieldAdded;
+    const rawEffectiveShield = baseShieldGain + jokerShieldAdded;
+    const effectiveShield = enemy.modifier?.shatterPlayerShield && rawEffectiveShield > 0
+      ? Math.floor(rawEffectiveShield * 0.5)
+      : rawEffectiveShield;
+    if (enemy.modifier?.shatterPlayerShield && rawEffectiveShield > 0) {
+      addFloatingText(
+        `🥊 ${enemy.modifier.name.toUpperCase()}: ESCUDO REDUZIDO (-50%)!`,
+        'text-amber-300 font-bold',
+        false
+      );
+    }
 
     const hasLifeToDamageFairy = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertLifeGainToDamage
@@ -1017,15 +1059,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
     }
 
-    // Regra de Chefe: Espinhos da Retaliação (atacar sem Escudo)
-    if (enemy.modifier?.id === 'thorns_unshielded' && playerRef.current.shield <= 0) {
-      const thornsDmg = 12;
+    // Regra de Chefe: Dano de Retorno ao atacar sem Escudo ativo
+    const thornsDmg = enemy.modifier?.thornsUnshielded ?? (enemy.modifier?.id === 'thorns_unshielded' ? 12 : 0);
+    if (thornsDmg > 0 && playerRef.current.shield <= 0) {
       setPlayer((prev) => {
         const nextHp = Math.max(1, prev.hp - thornsDmg);
         playerHpRef.current = nextHp;
         return { ...prev, hp: nextHp };
       });
-      addFloatingText(`🌵 ESPINHOS DA RETALIAÇÃO: -${thornsDmg} HP!`, 'text-rose-400 font-black', false);
+      addFloatingText(`${enemy.modifier?.icon || '🌵'} ${enemy.modifier?.name.toUpperCase() || 'RETALIAÇÃO'}: -${thornsDmg} HP!`, 'text-rose-400 font-black', false);
       await waitCombat(350);
     }
 
@@ -1137,7 +1179,11 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     const prevShieldSnapshot = playerRef.current.shield;
-    if (prevShieldSnapshot > 0) {
+    const shatteredByBoss = Boolean(enemy.modifier?.shatterPlayerShield && prevShieldSnapshot > 0);
+    if (shatteredByBoss) {
+      sounds.playShieldBlock();
+      addFloatingText(`🥊 ${enemy.modifier?.name.toUpperCase() || 'MANOPLAS'}: BARREIRA ESTILHAÇADA!`, 'text-rose-400 font-black', false);
+    } else if (prevShieldSnapshot > 0) {
       sounds.playShieldBlock();
       if (prevShieldSnapshot >= enemyDmg) {
         absorbedByShield = enemyDmg;
@@ -1150,7 +1196,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     setPlayer((prev) => {
       let dmgLeft = enemyDmg;
-      let newShield = prev.shield;
+      let newShield = shatteredByBoss ? 0 : prev.shield;
       if (newShield > 0) {
         if (newShield >= dmgLeft) {
           newShield -= dmgLeft;
@@ -1405,14 +1451,28 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         return;
       }
 
-      // Modificador de Chefe: Carapaça Arcana (+20 Escudo após cada ataque seu)
-      if (enemy.modifier?.id === 'shield_per_cast') {
-        sounds.playShieldAdd();
-        setEnemy((prev) => ({
-          ...prev,
-          shield: (prev.shield || 0) + 20
-        }));
-        addFloatingText('🛡️ CARAPAÇA ARCANA: +20 ESCUDO!', 'text-purple-300 font-bold', true);
+      // Modificadores de Chefe pós-ataque: Escudo e Fúria crescente
+      const mod = enemy.modifier;
+      if (mod) {
+        const shieldGain = mod.shieldOnCast ?? (mod.id === 'shield_per_cast' ? 20 : 0);
+        const enrageDelta = mod.enrageAttackPercent
+          ? Math.max(2, Math.round(enemy.baseDamage * mod.enrageAttackPercent))
+          : 0;
+
+        if (shieldGain > 0 || enrageDelta > 0) {
+          if (shieldGain > 0) sounds.playShieldAdd();
+          setEnemy((prev) => ({
+            ...prev,
+            shield: (prev.shield || 0) + shieldGain,
+            baseDamage: prev.baseDamage + enrageDelta
+          }));
+          if (shieldGain > 0) {
+            addFloatingText(`🛡️ ${mod.name.toUpperCase()}: +${shieldGain} ESCUDO!`, 'text-purple-300 font-bold', true);
+          }
+          if (enrageDelta > 0) {
+            addFloatingText(`🪓 ${mod.name.toUpperCase()}: +${enrageDelta} DANO DE FÚRIA!`, 'text-rose-400 font-black', true);
+          }
+        }
       }
 
       setIsPlayerTurn(false);
@@ -1450,7 +1510,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setDefeatReason,
     isScoringSequence,
     scoringMeta,
-    jokerMaskAnim,
     baseStatUpgradeFx,
     scoringDisplayDamage,
     scoringDisplayBurst,
@@ -1475,6 +1534,27 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     addFloatingText,
     triggerScreenShake,
     resetCombatUiState,
+    handleJokerMaskLocked: () => {
+      const formTarget = pendingJokerFormRef.current;
+      if (!formTarget) return;
+      pendingJokerFormRef.current = null;
+      setPlayer((prev) => ({
+        ...prev,
+        form: formTarget,
+        hasTransformed: true,
+        agility: 100
+      }));
+      addFloatingText(`🃏 ASCENSÃO: ${formTarget}!`, 'text-purple-300 font-black', false);
+      onJokerTransformed?.(formTarget);
+    },
+    handleCutInComplete: () => {
+      setActiveCutIn(null);
+      if (jokerCutInResolveRef.current) {
+        const resolvePending = jokerCutInResolveRef.current;
+        jokerCutInResolveRef.current = null;
+        resolvePending();
+      }
+    },
     handlePlayHand,
     handleAttackImpact,
     handleAttackComplete

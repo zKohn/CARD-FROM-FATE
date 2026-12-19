@@ -619,43 +619,10 @@ export function evaluatePokerHand(
   }
 
   // 7. Determinação Canônica do Naipe Dominante:
-  // Definido APENAS pelas cartas que compõem o combo.
-  // Regra Canônica de Desempate: Se houver empate na contagem de cartas entre dois ou mais naipes,
-  // prevalece o naipe da carta pontuadora localizada mais à esquerda na mão do jogador!
-  const regularScoring = cards.filter((c) =>
-    scoringCards.some((sc) => sc.id === c.id) && !c.isJokerCard && c.suit !== 'JOKER'
-  );
-  const scoringSuitCounts: Record<string, number> = {};
-  for (const c of regularScoring) {
-    scoringSuitCounts[c.suit] = (scoringSuitCounts[c.suit] || 0) + 1;
-  }
-
-  let dominantSuit: CardSuit = (handCategory === 'Straight Flush' || handCategory === 'Royal Flush') && bestStraightFlush
-    ? bestStraightFlush.dominantSuit
-    : handCategory === 'Flush' && bestFlush
-    ? bestFlush.dominantSuit
-    : regularScoring.length > 0
-    ? regularScoring[0].suit
-    : regularCards.length > 0
-    ? regularCards[0].suit
-    : fallbackSuit;
-
-  if (!((handCategory === 'Straight Flush' || handCategory === 'Royal Flush') && bestStraightFlush) && !(handCategory === 'Flush' && bestFlush)) {
-    if (regularScoring.length > 0) {
-      let maxCnt = 0;
-      for (const c of regularScoring) {
-        const cnt = scoringSuitCounts[c.suit] || 0;
-        // Ao utilizar > (estritamente maior), o primeiro naipe a alcançar a contagem máxima
-        // (a carta mais à esquerda na mão do jogador) vence o desempate!
-        if (cnt > maxCnt) {
-          maxCnt = cnt;
-          dominantSuit = c.suit;
-        }
-      }
-    } else if (regularCards.length > 0) {
-      dominantSuit = regularCards[0].suit;
-    }
-  }
+  // Definido APENAS pelas cartas pontuadoras (que compõem o combo), excluindo Jokers da contagem.
+  // Regra de desempate: maior número de cartas do naipe entre as pontuadoras; em caso de empate,
+  // vence o naipe da carta pontuadora não-Joker mais à esquerda na mão jogada.
+  const dominantSuit: CardSuit = pickDominantSuit(scoringCards);
 
   const suitName = SUIT_NAME_MAP[dominantSuit] || 'Água';
   const cardsString = `${handCategory} - ${suitName}`;

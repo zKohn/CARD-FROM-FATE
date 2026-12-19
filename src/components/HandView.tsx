@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Card } from '../types';
+import { BossModifier, Card } from '../types';
 import { CardView } from './CardView';
 import { sounds } from '../audio/soundSystem';
+import { isCardSilencedByModifier } from '../utils/combatModifiers';
 
 interface HandViewProps {
   hand: Card[];
@@ -13,6 +14,9 @@ interface HandViewProps {
   onReorderHand?: (newHand: Card[]) => void;
   deckRef?: React.RefObject<HTMLDivElement>;
   silencedSuit?: Card['suit'];
+  bossModifier?: BossModifier;
+  faceDownCardIds?: string[];
+  forcedCardId?: string | null;
   compact?: boolean;
 }
 
@@ -34,6 +38,9 @@ export const HandView: React.FC<HandViewProps> = ({
   onReorderHand,
   deckRef,
   silencedSuit,
+  bossModifier,
+  faceDownCardIds,
+  forcedCardId = null,
   compact = false
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -331,7 +338,12 @@ export const HandView: React.FC<HandViewProps> = ({
                 disabled={disabled}
                 disableTooltip={liveDrag !== null}
                 compact={compact}
-                isSilenced={Boolean(silencedSuit && !card.isJokerCard && card.suit === silencedSuit)}
+                isSilenced={
+                  isCardSilencedByModifier(card, bossModifier) ||
+                  Boolean(silencedSuit && !card.isJokerCard && card.suit === silencedSuit)
+                }
+                isFaceDown={Boolean(faceDownCardIds?.includes(card.id))}
+                isForced={forcedCardId === card.id}
               />
             </div>
           </div>

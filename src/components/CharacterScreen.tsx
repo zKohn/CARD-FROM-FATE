@@ -595,6 +595,19 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               {activeInspectorGrimoire.description}
             </p>
 
+            {(activeInspectorGrimoire.deckTheme === 'sombrio' ||
+              activeInspectorGrimoire.deckTheme === 'vazio' ||
+              activeInspectorGrimoire.deckTheme === 'iluminado') && (
+              <div className="p-2 bg-purple-950/50 border border-purple-500/60 text-purple-200 ui-body">
+                <span className="ui-label text-purple-300 block">REGRA DO NAIPE (CONTRATO INATO):</span>
+                {activeInspectorGrimoire.deckTheme === 'sombrio'
+                  ? 'Pacto do Eco Sombrio: Todas as mãos jogadas do Naipe Sombra aumentam permanentemente em +1 o Burst base dos feitiços.'
+                  : activeInspectorGrimoire.deckTheme === 'vazio'
+                    ? 'Pacto do Eco do Vazio: Todas as mãos jogadas do Naipe Vazio aumentam permanentemente em +1 o Burst base dos feitiços.'
+                    : 'Pacto da Centelha Luminosa: Todas as cartas jogadas e pontuadas do Naipe Luz aumentam permanentemente em +1 o Dano base dos feitiços.'}
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-2">
               <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
                 <span className="ui-label text-slate-400">MÃO MÁX:</span>

@@ -15,6 +15,8 @@ interface CardViewProps {
   disableTooltip?: boolean;
   compact?: boolean;
   isSilenced?: boolean;
+  isFaceDown?: boolean;
+  isForced?: boolean;
 }
 
 export const CardView: React.FC<CardViewProps> = ({
@@ -26,7 +28,9 @@ export const CardView: React.FC<CardViewProps> = ({
   isScoring = true,
   disableTooltip = false,
   compact = false,
-  isSilenced = false
+  isSilenced = false,
+  isFaceDown = false,
+  isForced = false
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -115,9 +119,89 @@ export const CardView: React.FC<CardViewProps> = ({
     return null;
   };
 
+  if (isFaceDown) {
+    return (
+      <div
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick && !disabled ? 0 : undefined}
+        aria-pressed={onClick ? isSelected : undefined}
+        aria-disabled={onClick ? disabled : undefined}
+        aria-label={`Carta Oculta — Regra do Chefe${isSelected ? ', selecionada' : ''}`}
+        onClick={() => {
+          if (!disabled && onClick) {
+            sounds.playCardSelect();
+            onClick();
+          }
+        }}
+        onKeyDown={(e) => {
+          if (
+            !disabled &&
+            onClick &&
+            e.currentTarget.matches(':focus-visible') &&
+            (e.key === 'Enter' || e.key === ' ')
+          ) {
+            e.preventDefault();
+            sounds.playCardSelect();
+            onClick();
+          }
+        }}
+        onFocus={(e) => {
+          if (e.currentTarget.matches(':focus-visible')) handleMouseEnter();
+        }}
+        onBlur={handleMouseLeave}
+        onMouseLeave={handleMouseLeave}
+        onMouseEnter={handleMouseEnter}
+        style={{
+          transform: isSelected
+            ? compact
+              ? 'translateY(-14px) scale(1.04)'
+              : 'translateY(-24px) scale(1.06)'
+            : 'none'
+        }}
+        className={`relative ${
+          compact ? 'w-[5.2rem] h-[7.4rem] p-1' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
+        } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex items-center justify-center border-2 overflow-visible bg-slate-950 ${
+          isForced
+            ? 'border-amber-400 ring-4 ring-violet-400/80 shadow-[0_0_24px_rgba(251,191,36,0.75)] z-30'
+            : isSelected
+              ? 'border-indigo-400 ring-4 ring-indigo-400/80 shadow-[0_0_24px_rgba(129,140,248,0.65)] z-30'
+              : 'border-indigo-400/70 hover:border-indigo-300 shadow-lg'
+        }`}
+      >
+        {isForced && (
+          <div
+            aria-hidden="true"
+            className="absolute -top-2 -right-2 z-30 w-5 h-5 bg-amber-950 border border-amber-400 flex items-center justify-center shadow-md"
+          >
+            <svg viewBox="0 0 16 16" className="w-3 h-3 text-amber-300" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <rect x="3" y="7" width="10" height="7" rx="1" />
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
+          </div>
+        )}
+        {isHovered && !disableTooltip && (
+          <div className="absolute -top-11 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center">
+            <div className="bg-slate-950/98 border border-indigo-400/80 px-2.5 py-1 shadow-2xl text-center">
+              <span className="ui-label text-indigo-200 whitespace-nowrap block">
+                Carta Oculta — Regra do Chefe
+              </span>
+            </div>
+            <div className="w-1.5 h-1.5 bg-slate-950 border-r border-b border-indigo-400/80 transform rotate-45 -mt-0.5" />
+          </div>
+        )}
+        <svg viewBox="0 0 80 112" className="w-full h-full opacity-45 pointer-events-none" aria-hidden="true">
+          <rect x="4" y="4" width="72" height="104" fill="none" stroke="#818cf8" strokeWidth="1.5" />
+          <polygon points="40,14 68,56 40,98 12,56" fill="none" stroke="#6366f1" strokeWidth="1.5" />
+          <circle cx="40" cy="56" r="16" fill="none" stroke="#a5b4fc" strokeWidth="1.2" strokeDasharray="3 3" />
+        </svg>
+        <span className="absolute ui-title text-indigo-200/90 pointer-events-none">?</span>
+      </div>
+    );
+  }
+
   const cardAccessibleName = card.isJokerCard
     ? `Curinga Arcano, valor ${card.value + (card.bonusDamage || 0)}${isSelected ? ', selecionada' : ''}`
-    : `${card.rank === 'A' ? 'Ás' : card.rank === 'K' ? 'Rei' : card.rank === 'Q' ? 'Dama' : card.rank === 'J' ? 'Valete' : card.rank} de ${suitData.name}, valor ${card.value + (card.bonusDamage || 0)}${isSilenced ? ', silenciada pelo chefe' : ''}${isSelected ? ', selecionada' : ''}`;
+    : `${card.rank === 'A' ? 'Ás' : card.rank === 'K' ? 'Rei' : card.rank === 'Q' ? 'Dama' : card.rank === 'J' ? 'Valete' : card.rank} de ${suitData.name}, valor ${card.value + (card.bonusDamage || 0)}${isSilenced ? ', silenciada pelo chefe' : ''}${isForced ? ', presa pelo chefe' : ''}${isSelected ? ', selecionada' : ''}`;
 
   return (
     <div
@@ -164,11 +248,26 @@ export const CardView: React.FC<CardViewProps> = ({
       } ${
         disabled ? 'cursor-default' : 'hover:shadow-2xl'
       } ${
-        isSelected
-          ? `${suitTheme.glowClass} z-30`
-          : 'border-slate-300 hover:border-slate-400 shadow-md'
+        isForced
+          ? 'border-amber-400 ring-4 ring-violet-400/80 shadow-[0_0_24px_rgba(251,191,36,0.75)] z-30'
+          : isSelected
+            ? `${suitTheme.glowClass} z-30`
+            : 'border-slate-300 hover:border-slate-400 shadow-md'
       }`}
     >
+      {/* Lock badge when forced-selected by boss modifier */}
+      {isForced && (
+        <div
+          aria-hidden="true"
+          className="absolute -top-2 -right-2 z-30 w-5 h-5 bg-amber-950 border border-amber-400 flex items-center justify-center shadow-md pointer-events-none"
+        >
+          <svg viewBox="0 0 16 16" className="w-3 h-3 text-amber-300" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <rect x="3" y="7" width="10" height="7" rx="1" />
+            <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+          </svg>
+        </div>
+      )}
+
       {/* Diagonal chain & lock seal when silenced by boss modifier */}
       {isSilenced && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-20 overflow-hidden">

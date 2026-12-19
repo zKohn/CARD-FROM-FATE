@@ -61,7 +61,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}
       >
         {/* Floating Numbers Target for the Opponent */}
-        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-40 px-1 text-center">
+        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center">
           {enemyFloatingTexts.map((ft) => (
             <span
               key={ft.id}
@@ -143,11 +143,22 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         {/* Active Boss/Elite Rule Modifier */}
         {enemy.modifier && (
           <div
-            className={`${compact ? 'mt-1 p-1' : 'mt-2 p-1.5'} bg-purple-950/70 border border-purple-400/70 text-purple-100`}
+            className={`${compact ? 'mt-1 p-1' : 'mt-2 p-1.5'} ${
+              enemy.modifier.isUniqueFinal
+                ? 'bg-amber-950/75 border border-amber-400/80 text-amber-100'
+                : 'bg-purple-950/70 border border-purple-400/70 text-purple-100'
+            }`}
             title={enemy.modifier.description}
           >
-            <div className="ui-label text-purple-300 mb-0.5 flex items-center justify-between gap-1">
-              <span>{enemy.modifier.icon} REGRA: {enemy.modifier.name.toUpperCase()}</span>
+            <div
+              className={`ui-label mb-0.5 flex items-center justify-between gap-1 ${
+                enemy.modifier.isUniqueFinal ? 'text-amber-300' : 'text-purple-300'
+              }`}
+            >
+              <span>
+                {enemy.modifier.icon} {enemy.modifier.isUniqueFinal ? 'REGRA ÚNICA' : 'REGRA'}:{' '}
+                {enemy.modifier.name.toUpperCase()}
+              </span>
               {enemy.modifier.silencedSuit && (
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-rose-950 border border-rose-400 text-rose-200 shrink-0">
                   <SuitIcon suit={enemy.modifier.silencedSuit} size={11} />

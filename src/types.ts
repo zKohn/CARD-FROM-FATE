@@ -195,6 +195,8 @@ export interface FairyEvaluationContext {
   isBossFloor?: boolean;
   previewOnHand?: boolean;
   silencedSuit?: CardSuit;
+  bossModifier?: BossModifier;
+  disabledFairySlot?: number | null;
 }
 
 export interface FairyEvaluationResult {
@@ -375,7 +377,8 @@ export interface AdventureRunState {
   extraHandsBonus?: number; // Mãos adicionais por combate concedidas por contratos ou fadas
   allowDuplicateFairies?: boolean; // Permite sortear e comprar fadas duplicadas na aventura
   allPurchasedFairiesHidden?: boolean; // Fadas compradas viram Hidden automaticamente
-  innateGrimoireContractId?: string; // Contrato inato concedido pelo Grimório Lendário/Único equipado
+  innateGrimoireContractId?: string; // Legado: contrato inato antigo
+  innateThemeContractId?: string; // Contrato épico posicional concedido pelos Grimórios Sombrio, Vazio e Iluminado
   specialCards?: Card[]; // Cartas especiais (Foil, Holo, Poly) obtidas exclusivamente por Contratos
   handsPlayedByCategory?: Record<string, number>; // Contagem de mãos por categoria na aventura
   handsPlayedInCurrentCombat?: string[]; // Categorias jogadas no combate atual
@@ -422,15 +425,52 @@ export type BossModifierType =
   | 'silenced_suit'
   | 'must_play_five'
   | 'half_repeat_hands'
+  | 'single_hand_lock'
+  | 'zero_discards'
+  | 'minus_hand_size'
+  | 'discard_on_play'
+  | 'gold_tax_per_card'
+  | 'first_hand_face_down'
+  | 'nobles_face_down'
+  | 'halve_spell_base'
+  | 'disable_random_fairy'
   | 'shield_per_cast'
-  | 'thorns_unshielded';
+  | 'thorns_unshielded'
+  | 'unique_final_rule';
 
 export interface BossModifier {
   id: BossModifierType;
   name: string;
   description: string;
   icon: string;
+  isUniqueFinal?: boolean;
+  // Silenciamento de cartas
   silencedSuit?: CardSuit;
+  silenceNobles?: boolean;
+  // Restrições de mão/combo
+  exactCards?: number;
+  minCards?: number;
+  repeatHandMult?: number;
+  forbidRepeatHands?: boolean;
+  lockFirstHandType?: boolean;
+  halveSpellBase?: boolean;
+  // Informação / cartas ocultas
+  firstHandFaceDown?: boolean;
+  drawAfterPlayFaceDown?: boolean;
+  noblesFaceDown?: boolean;
+  faceDownChance?: number;
+  // Manipulação de mão/fadas/recursos
+  forceSelectOneCard?: boolean;
+  disableRandomFairy?: boolean;
+  handSizeDelta?: number;
+  zeroDiscards?: boolean;
+  discardRandomOnPlay?: number;
+  goldTaxPerCard?: number;
+  // Combate RPG
+  shieldOnCast?: number;
+  thornsUnshielded?: number;
+  shatterPlayerShield?: boolean;
+  enrageAttackPercent?: number;
 }
 
 export interface EnemyIntent {
@@ -482,6 +522,7 @@ export interface AnimeCutInInfo {
   theme: 'elemental' | 'shadow' | 'light' | 'void' | 'wild' | 'neutral' | 'burst';
   durationMs?: number;
   explosion?: boolean;
+  jokerForm?: Exclude<FormType, 'BASIC'>;
 }
 
 export type DungeonDifficulty = 'iniciante' | 'facil' | 'medio' | 'dificil' | 'expert' | 'supremo';
