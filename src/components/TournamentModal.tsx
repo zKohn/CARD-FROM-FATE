@@ -1,0 +1,303 @@
+import React, { useEffect } from 'react';
+import { ActiveDungeonState, MageRank, TournamentDifficulty } from '../types';
+import {
+  TOURNAMENT_CHAMPIONS,
+  TOURNAMENT_DIFFICULTIES,
+  TOURNAMENT_ROUND_NAMES
+} from '../data/tournamentMages';
+import {
+  isTournamentDifficultyUnlocked,
+  isTournamentUnlocked
+} from '../utils/gameModesEngine';
+import { AnimePortrait } from './AnimePortrait';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
+import { sounds } from '../audio/soundSystem';
+import {
+  X,
+  Trophy,
+  Lock,
+  CheckCircle2,
+  Swords,
+  Crown,
+  LogOut,
+  Heart
+} from 'lucide-react';
+
+interface TournamentModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  playerRank: MageRank;
+  clearedDungeonIds: string[];
+  clearedTournamentDifficulties: TournamentDifficulty[];
+  activeDungeon: ActiveDungeonState | null;
+  onStartTournament: (difficulty: TournamentDifficulty) => void;
+  onContinueTournament: () => void;
+  onAbandonTournament: () => void;
+}
+
+export const TournamentModal: React.FC<TournamentModalProps> = ({
+  isOpen,
+  onClose,
+  clearedDungeonIds,
+  clearedTournamentDifficulties,
+  activeDungeon,
+  onStartTournament,
+  onContinueTournament,
+  onAbandonTournament
+}) => {
+  const isMobileLandscape = useMobileLandscape();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        sounds.playClick();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const tournamentActive = activeDungeon?.mode === 'tournament' && activeDungeon.isDungeonActive;
+  const globalUnlocked = isTournamentUnlocked(clearedDungeonIds);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tournament-modal-title"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md animate-fade-in ${
+        isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'
+      }`}
+    >
+      <div
+        className={`game-bevel w-full max-w-5xl border-2 border-amber-500/80 shadow-2xl flex flex-col overflow-hidden ${
+          isMobileLandscape ? 'h-[96dvh]' : 'h-[92dvh] max-h-[820px]'
+        }`}
+      >
+        {/* Cabeçalho */}
+        <div
+          className={`flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 shrink-0 ${
+            isMobileLandscape ? 'px-3 py-1.5' : 'px-4 py-3'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 bg-amber-950/90 border-2 border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
+              <Trophy className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h1 id="tournament-modal-title" className="ui-title text-amber-300 truncate">
+                TORNEIO DE MAGIA
+              </h1>
+              <p className="ui-label text-slate-400 truncate">
+                Coliseu Arcano • {clearedTournamentDifficulties.length}/{TOURNAMENT_DIFFICULTIES.length} Dificuldades Conquistadas
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playClick();
+              onClose();
+            }}
+            aria-label="Fechar Torneio de Magia"
+            className="w-9 h-9 bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-400 text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Corpo com barra vertical integral */}
+        <div
+          className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin ${
+            isMobileLandscape ? 'p-2.5 space-y-2.5' : 'p-4 space-y-4'
+          }`}
+        >
+          {/* Banner de Torneio Ativo */}
+          {tournamentActive && (
+            <div className="game-plaque border-2 border-emerald-400/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="min-w-0">
+                <span className="ui-label text-emerald-300 block">TORNEIO EM ANDAMENTO</span>
+                <p className="ui-subtitle text-slate-100 truncate">
+                  {activeDungeon.customTitle || 'Torneio de Magia'} • {activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playClick();
+                    onContinueTournament();
+                  }}
+                  className="arcade-btn px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-2 border-emerald-200 ui-label font-black flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>CONTINUAR TORNEIO</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playUnequip();
+                    onAbandonTournament();
+                  }}
+                  className="px-3 py-2 bg-slate-900 hover:bg-rose-950 border border-rose-500/70 text-rose-200 ui-label flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>ABANDONAR TORNEIO</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Chaveamento Visual das 6 Fases */}
+          <div className="game-well p-3 border border-slate-800 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="ui-label text-amber-300">CHAVEAMENTO OFICIAL (6 FASES)</span>
+              <span className="ui-label text-emerald-300 flex items-center gap-1">
+                <Heart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>+25% HP entre duelos + Bazar</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5">
+              {TOURNAMENT_ROUND_NAMES.map((roundName, idx) => {
+                const roundNum = idx + 1;
+                const isFinal = roundNum === 6;
+                const isSemiOrQuartas = roundNum === 4 || roundNum === 5;
+                return (
+                  <div
+                    key={roundName}
+                    className={`p-2 border text-center flex flex-col items-center justify-center gap-0.5 ${
+                      isFinal
+                        ? 'bg-amber-950/60 border-amber-400 text-amber-200'
+                        : isSemiOrQuartas
+                          ? 'bg-slate-900 border-slate-400/70 text-slate-100'
+                          : 'bg-slate-950 border-slate-800 text-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1">
+                      {isFinal ? (
+                        <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400" aria-hidden="true" />
+                      ) : isSemiOrQuartas ? (
+                        <Crown className="w-3.5 h-3.5 text-slate-200 fill-slate-300" aria-hidden="true" />
+                      ) : null}
+                      <span className="ui-num text-amber-300">{roundNum}</span>
+                    </div>
+                    <span className="ui-label leading-tight">{roundName}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {!globalUnlocked && (
+            <div className="p-3 bg-rose-950/40 border border-rose-500/70 flex items-center gap-2.5 text-rose-200">
+              <Lock className="w-5 h-5 text-rose-400 shrink-0" aria-hidden="true" />
+              <p className="ui-body">
+                O Coliseu Arcano abre suas portas ao concluir qualquer expedição/missão de nível <strong>Médio</strong>.
+              </p>
+            </div>
+          )}
+
+          {/* Cards das 5 Dificuldades */}
+          <div className={`grid ${isMobileLandscape ? 'grid-cols-2 gap-2' : 'grid-cols-1 md:grid-cols-2 gap-3'}`}>
+            {TOURNAMENT_DIFFICULTIES.map((diff) => {
+              const status = isTournamentDifficultyUnlocked(
+                diff.id,
+                clearedDungeonIds,
+                clearedTournamentDifficulties
+              );
+              const cleared = clearedTournamentDifficulties.includes(diff.id);
+              const champion = TOURNAMENT_CHAMPIONS.find((c) => c.id === diff.championId);
+
+              return (
+                <div
+                  key={diff.id}
+                  className={`p-3 border-2 flex flex-col justify-between gap-3 transition-colors ${
+                    cleared
+                      ? 'bg-emerald-950/25 border-emerald-500/80'
+                      : status.unlocked
+                        ? 'bg-slate-900/85 border-amber-500/60'
+                        : 'bg-slate-950/70 border-slate-800 opacity-75'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {champion && (
+                      <div className="w-16 h-16 bg-slate-950 border-2 border-amber-400/60 overflow-hidden shrink-0 flex items-center justify-center">
+                        <AnimePortrait config={champion.avatarConfig} size="md" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h2 className="ui-subtitle text-amber-300 truncate">{diff.label}</h2>
+                          <span className="ui-label px-1.5 py-0.5 bg-slate-950 border border-slate-700 text-slate-200">
+                            RANK {diff.rankBadge}
+                          </span>
+                        </div>
+                        {cleared ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                        ) : !status.unlocked ? (
+                          <Lock className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                        ) : null}
+                      </div>
+
+                      <p className="ui-body text-slate-300 leading-snug">
+                        {diff.description}
+                      </p>
+
+                      {champion && (
+                        <p className="ui-label text-slate-400 flex items-center gap-1">
+                          <Crown className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" aria-hidden="true" />
+                          <span className="truncate">
+                            Final: {champion.name} ({champion.title})
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-800 pt-2 flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="ui-label text-amber-200">
+                        Título: {diff.rewardTitle}
+                      </span>
+                      {diff.rewardSkinName && (
+                        <span className="ui-label px-1.5 py-0.5 bg-emerald-950 border border-emerald-400 text-emerald-200">
+                          Skin: {diff.rewardSkinName}
+                        </span>
+                      )}
+                    </div>
+
+                    {status.unlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sounds.playClick();
+                          onStartTournament(diff.id);
+                        }}
+                        className="arcade-btn w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-200 ui-label font-black flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{cleared ? 'DESAFIAR NOVAMENTE' : `INICIAR TORNEIO (${diff.label.toUpperCase()})`}</span>
+                      </button>
+                    ) : (
+                      <div className="w-full py-1.5 px-2 bg-slate-950 border border-slate-800 text-slate-400 ui-label text-center">
+                        {status.reason}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

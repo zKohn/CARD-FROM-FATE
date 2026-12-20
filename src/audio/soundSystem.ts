@@ -993,30 +993,75 @@ class SoundManager {
     osc.stop(now + 0.15);
   }
 
-  // Victory fanfare
+  // Anime / JRPG heroic victory fanfare
   playVictory() {
     if (!this.enabled) return;
     this.initCtx();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
-    const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+    const warmFilter = this.ctx.createBiquadFilter();
+    warmFilter.type = 'lowpass';
+    warmFilter.frequency.setValueAtTime(2800, now);
+    warmFilter.frequency.exponentialRampToValueAtTime(1400, now + 1.5);
+    warmFilter.connect(this.ctx.destination);
 
-    notes.forEach((freq, idx) => {
+    // Heroic JRPG/anime cadence: G4-G4-G4 -> C5-E5-G5 -> B5-C6!
+    const phrase: { freq: number; delay: number; dur: number; gain: number }[] = [
+      { freq: 392.00, delay: 0.00, dur: 0.12, gain: 0.16 }, // G4
+      { freq: 392.00, delay: 0.10, dur: 0.12, gain: 0.17 }, // G4
+      { freq: 392.00, delay: 0.20, dur: 0.12, gain: 0.18 }, // G4
+      { freq: 523.25, delay: 0.30, dur: 0.28, gain: 0.22 }, // C5
+      { freq: 659.25, delay: 0.42, dur: 0.28, gain: 0.22 }, // E5
+      { freq: 783.99, delay: 0.54, dur: 0.34, gain: 0.24 }, // G5
+      { freq: 1046.50, delay: 0.68, dur: 0.85, gain: 0.26 } // C6 climax
+    ];
+
+    phrase.forEach(({ freq, delay, dur, gain: peak }) => {
       const osc = this.ctx!.createOscillator();
-      const gain = this.ctx!.createGain();
+      const overtone = this.ctx!.createOscillator();
+      const g = this.ctx!.createGain();
+      const start = now + delay;
 
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      osc.frequency.setValueAtTime(freq, start);
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, start);
 
-      gain.gain.setValueAtTime(0.22 * this.volume, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.linearRampToValueAtTime(peak * this.volume, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, start + dur);
 
-      osc.connect(gain);
-      gain.connect(this.ctx!.destination);
+      const og = this.ctx!.createGain();
+      og.gain.setValueAtTime(0.001, start);
+      og.gain.linearRampToValueAtTime(peak * 0.28 * this.volume, start + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.75);
 
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.4);
+      osc.connect(g);
+      overtone.connect(og);
+      g.connect(warmFilter);
+      og.connect(this.ctx!.destination);
+
+      osc.start(start);
+      overtone.start(start);
+      osc.stop(start + dur + 0.04);
+      overtone.stop(start + dur + 0.04);
+    });
+
+    // Warm C-major chord bed on the climax
+    [261.63, 392.00, 523.25, 659.25].forEach((freq) => {
+      const osc = this.ctx!.createOscillator();
+      const g = this.ctx!.createGain();
+      const start = now + 0.68;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.linearRampToValueAtTime(0.11 * this.volume, start + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.95);
+      osc.connect(g);
+      g.connect(warmFilter);
+      osc.start(start);
+      osc.stop(start + 1.0);
     });
   }
 
@@ -1120,30 +1165,49 @@ class SoundManager {
     osc.stop(now + 0.08);
   }
 
-  // Mage Rank Up fanfare
+  // Inspiring Anime Mage Rank Up fanfare
   playRankUp() {
     if (!this.enabled) return;
     this.initCtx();
     if (!this.ctx) return;
 
     const now = this.ctx.currentTime;
-    const notes = [440, 554.37, 659.25, 880, 1108.73];
+    const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
+
+    // Warm fifth foundation
+    [220, 329.63].forEach((freq) => {
+      const osc = this.ctx!.createOscillator();
+      const g = this.ctx!.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.14 * this.volume, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      osc.connect(g);
+      g.connect(this.ctx!.destination);
+      osc.start(now);
+      osc.stop(now + 1.25);
+    });
 
     notes.forEach((freq, idx) => {
+      const start = now + idx * 0.075;
+      const isLast = idx === notes.length - 1;
+      const dur = isLast ? 0.95 : 0.38;
       const osc = this.ctx!.createOscillator();
       const gain = this.ctx!.createGain();
 
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      osc.frequency.setValueAtTime(freq, start);
 
-      gain.gain.setValueAtTime(0.3 * this.volume, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime((isLast ? 0.28 : 0.2) * this.volume, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
 
       osc.connect(gain);
       gain.connect(this.ctx!.destination);
 
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.4);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
     });
   }
 
@@ -1233,7 +1297,8 @@ class SoundManager {
     const now = this.ctx.currentTime;
 
     const isGrand = rarity === 'unique' || rarity === 'legendary' || rarity === 'epic';
-    const sustainSec = rarity === 'unique' ? 2.1 : rarity === 'legendary' ? 1.85 : rarity === 'epic' ? 1.65 : 1.4;
+    const sustainSec =
+      rarity === 'unique' ? 2.9 : rarity === 'legendary' ? 2.45 : rarity === 'epic' ? 2.05 : rarity === 'rare' ? 1.65 : 1.4;
 
     // Warm lowpass bus for rich, non-harsh pad & brass-like warmth
     const warmFilter = this.ctx.createBiquadFilter();
@@ -1264,37 +1329,47 @@ class SoundManager {
       osc.stop(now + sustainSec + 0.05);
     });
 
-    // 2. Heroic ascending fanfare melody
+    // 2. Heroic anime victory ascending fanfare melody
     const melody: { freq: number; delay: number; dur: number }[] =
       rarity === 'unique'
         ? [
-            { freq: 523.25, delay: 0.0, dur: 0.35 },  // C5
-            { freq: 659.25, delay: 0.08, dur: 0.35 }, // E5
-            { freq: 783.99, delay: 0.16, dur: 0.4 },  // G5
-            { freq: 987.77, delay: 0.25, dur: 0.5 },  // B5
-            { freq: 1174.66, delay: 0.35, dur: 0.65 }, // D6
-            { freq: 1567.98, delay: 0.47, dur: 1.55 }  // G6 (soaring climax)
+            { freq: 392.0, delay: 0.0, dur: 0.16 },   // G4 pickup
+            { freq: 523.25, delay: 0.1, dur: 0.34 },  // C5
+            { freq: 659.25, delay: 0.2, dur: 0.36 },  // E5
+            { freq: 783.99, delay: 0.31, dur: 0.42 }, // G5
+            { freq: 987.77, delay: 0.43, dur: 0.52 }, // B5
+            { freq: 1174.66, delay: 0.56, dur: 0.65 }, // D6
+            { freq: 1567.98, delay: 0.72, dur: 2.15 }  // G6 soaring anime climax
           ]
-        : rarity === 'legendary' || rarity === 'epic'
+        : rarity === 'legendary'
           ? [
-              { freq: 440.0, delay: 0.0, dur: 0.3 },   // A4
-              { freq: 587.33, delay: 0.08, dur: 0.32 }, // D5
-              { freq: 739.99, delay: 0.16, dur: 0.38 }, // F#5
-              { freq: 880.0, delay: 0.25, dur: 0.48 },  // A5
-              { freq: 1174.66, delay: 0.36, dur: 1.35 } // D6
+              { freq: 440.0, delay: 0.0, dur: 0.28 },   // A4
+              { freq: 587.33, delay: 0.09, dur: 0.32 }, // D5
+              { freq: 739.99, delay: 0.18, dur: 0.38 }, // F#5
+              { freq: 880.0, delay: 0.28, dur: 0.48 },  // A5
+              { freq: 1174.66, delay: 0.40, dur: 0.58 }, // D6
+              { freq: 1479.98, delay: 0.54, dur: 1.8 }  // F#6 heroic climax
             ]
-          : rarity === 'rare'
+          : rarity === 'epic'
             ? [
-                { freq: 523.25, delay: 0.0, dur: 0.28 }, // C5
-                { freq: 659.25, delay: 0.08, dur: 0.3 }, // E5
-                { freq: 783.99, delay: 0.17, dur: 0.35 }, // G5
-                { freq: 1046.5, delay: 0.27, dur: 1.05 }  // C6
+                { freq: 440.0, delay: 0.0, dur: 0.3 },   // A4
+                { freq: 587.33, delay: 0.08, dur: 0.32 }, // D5
+                { freq: 739.99, delay: 0.16, dur: 0.38 }, // F#5
+                { freq: 880.0, delay: 0.25, dur: 0.48 },  // A5
+                { freq: 1174.66, delay: 0.36, dur: 1.6 } // D6
               ]
-            : [
-                { freq: 523.25, delay: 0.0, dur: 0.26 }, // C5
-                { freq: 659.25, delay: 0.09, dur: 0.3 }, // E5
-                { freq: 783.99, delay: 0.19, dur: 0.9 }  // G5
-              ];
+            : rarity === 'rare'
+              ? [
+                  { freq: 523.25, delay: 0.0, dur: 0.28 }, // C5
+                  { freq: 659.25, delay: 0.08, dur: 0.3 }, // E5
+                  { freq: 783.99, delay: 0.17, dur: 0.35 }, // G5
+                  { freq: 1046.5, delay: 0.27, dur: 1.25 }  // C6
+                ]
+              : [
+                  { freq: 523.25, delay: 0.0, dur: 0.26 }, // C5
+                  { freq: 659.25, delay: 0.09, dur: 0.3 }, // E5
+                  { freq: 783.99, delay: 0.19, dur: 1.0 }  // G5
+                ];
 
     melody.forEach(({ freq, delay, dur }, idx) => {
       const startAt = now + delay;

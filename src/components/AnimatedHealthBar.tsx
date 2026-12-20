@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { formatGameNumber } from '../utils/numberFormat';
 
 interface AnimatedHealthBarProps {
   currentHp: number;
@@ -71,7 +72,7 @@ export const AnimatedHealthBar: React.FC<AnimatedHealthBarProps> = ({
           {isInfinite ? (
             <>INF <span className="text-slate-400">/</span> INF</>
           ) : (
-            <>{displayedHp} <span className="text-slate-400">/</span> {safeMax}</>
+            <>{formatGameNumber(displayedHp)} <span className="text-slate-400">/</span> {formatGameNumber(safeMax)}</>
           )}
         </span>
         <span className="text-[9px] font-mono text-slate-400">

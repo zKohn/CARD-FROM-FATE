@@ -139,7 +139,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     if (
       contract.action.type === 'remove_card' ||
       contract.action.type === 'duplicate_card' ||
-      contract.action.type === 'change_card_suit'
+      contract.action.type === 'change_card_suit' ||
+      contract.action.type === 'shrine_sacrifice_duplicate'
     ) {
       if (contract.action.type === 'remove_card' && fullDeck.length <= 20) return;
       if (contract.action.type === 'change_card_suit') {
@@ -157,8 +158,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     if (!pendingDeckContract) return null;
     const isRemove = pendingDeckContract.action.type === 'remove_card';
     const isSuit = pendingDeckContract.action.type === 'change_card_suit';
-    const maxAllowedByDeck = isRemove ? Math.max(0, fullDeck.length - 20) : 3;
-    const maxSelectable = Math.min(3, maxAllowedByDeck);
+    const isShrineDup = pendingDeckContract.action.type === 'shrine_sacrifice_duplicate';
+    const maxAllowedByDeck = isRemove ? Math.max(0, fullDeck.length - 20) : isShrineDup ? 2 : 3;
+    const maxSelectable = Math.min(isShrineDup ? 2 : 3, maxAllowedByDeck);
 
     const toggleCard = (id: string) => {
       setSelectedDeckCardIds((prev) => {
@@ -199,7 +201,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                 {pendingDeckContract.name.toUpperCase()} (${pendingDeckContract.costCoins})
               </h3>
               <p className="ui-label text-slate-300">
-                SELECIONE ATÉ {maxSelectable} CARTA(S): {selectedDeckCardIds.length}/{maxSelectable}
+                {isShrineDup
+                  ? `ESCOLHA ATÉ 2 CARTAS PARA DUPLICAR (-25% HP ATUAL): ${selectedDeckCardIds.length}/${maxSelectable}`
+                  : `SELECIONE ATÉ ${maxSelectable} CARTA(S): ${selectedDeckCardIds.length}/${maxSelectable}`}
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">

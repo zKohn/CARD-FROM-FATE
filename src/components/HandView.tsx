@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { BossModifier, Card } from '../types';
+import { BossModifier, Card, CardSkinId } from '../types';
 import { CardView } from './CardView';
 import { sounds } from '../audio/soundSystem';
 import { isCardSilencedByModifier } from '../utils/combatModifiers';
@@ -18,6 +18,8 @@ interface HandViewProps {
   faceDownCardIds?: string[];
   forcedCardId?: string | null;
   compact?: boolean;
+  cardSkin?: CardSkinId;
+  discardingCardIds?: string[];
 }
 
 interface LiveDragState {
@@ -41,7 +43,9 @@ export const HandView: React.FC<HandViewProps> = ({
   bossModifier,
   faceDownCardIds,
   forcedCardId = null,
-  compact = false
+  compact = false,
+  cardSkin = 'classic',
+  discardingCardIds = []
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const prevRectsRef = useRef<Map<string, { left: number; top: number }>>(new Map());
@@ -264,6 +268,7 @@ export const HandView: React.FC<HandViewProps> = ({
         const compactOverlapClass = '';
 
         const isThisBeingDragged = liveDrag?.cardId === card.id;
+        const isBeingDiscarded = discardingCardIds.includes(card.id);
 
         // Deslocamento suave das outras cartas para abrir espaço (GPU transform contínuo)
         let shiftX = 0;
@@ -309,9 +314,11 @@ export const HandView: React.FC<HandViewProps> = ({
               }
             }}
             className={`relative overflow-visible select-none touch-none will-change-transform ${compactOverlapClass} ${
-              isThisBeingDragged
-                ? 'z-50 cursor-grabbing'
-                : 'cursor-grab hover:z-20'
+              isBeingDiscarded
+                ? 'animate-card-discard pointer-events-none z-40'
+                : isThisBeingDragged
+                  ? 'z-50 cursor-grabbing'
+                  : 'cursor-grab hover:z-20'
             }`}
           >
             {/* Camada do leque da mão com abertura fluida de espaço */}
@@ -344,6 +351,7 @@ export const HandView: React.FC<HandViewProps> = ({
                 }
                 isFaceDown={Boolean(faceDownCardIds?.includes(card.id))}
                 isForced={forcedCardId === card.id}
+                cardSkin={cardSkin}
               />
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { DUNGEONS } from './dungeons';
 import { GRIMOIRES } from './equipment';
-import { GrimoireItem } from '../types';
+import { GrimoireItem, MageRank, TournamentDifficulty } from '../types';
+import { TOURNAMENT_DIFFICULTIES } from './tournamentMages';
 
 export type MissionTabType = 'simples' | 'especial' | 'completas';
 
@@ -12,6 +13,9 @@ export interface MissionDefinition {
   targetCount: number;
   description: string;
   dungeonId?: string;
+  requiresRank?: MageRank;
+  requiresTournamentUnlock?: boolean;
+  tournamentDifficulty?: TournamentDifficulty;
   maxHandsAllowed?: number;
   requiresNoFairies?: boolean;
   requiresNoContracts?: boolean;
@@ -19,29 +23,25 @@ export interface MissionDefinition {
   rewardGrimoireId?: string;
 }
 
-// Vincula todos os 20 grimórios desbloqueáveis a missões especiais (a partir da dificuldade Fácil, priorizando desafios maiores e respeitando tema elemental)
+// Vincula todos os 16 grimórios desbloqueáveis a missões especiais (a partir de Raro, priorizando desafios maiores e respeitando tema elemental)
 const GRIMOIRE_REWARD_BY_MISSION: Record<string, string> = {
   // Élfico
   'no-fairies-dungeon-raizes-facil': 'gr-rar-elfico',
   'clear-dungeon-raizes-medio': 'gr-epi-elfico',
   'low-hands-dungeon-bosque-elfico-dificil': 'gr-leg-elfico',
-  'no-fairies-dungeon-bosque-elfico-dificil': 'gr-uni-elfico',
-  'no-fairies-dungeon-pinaculo-expert': 'gr-uni-quartz',
+  'no-fairies-dungeon-pinaculo-expert': 'gr-uni-elfico',
   // Sombrio (somente expedições temáticas de Sombras / Cripta / Sepulcro / Kairo)
-  'clear-dungeon-cripta-subterranea': 'gr-com-sombrio',
-  'no-contracts-dungeon-cripta-subterranea-medio': 'gr-rar-sombrio',
+  'clear-dungeon-cripta-subterranea': 'gr-rar-sombrio',
   'clear-dungeon-sepulcro-dificil': 'gr-epi-sombrio',
   'no-fairies-dungeon-laboratorio-kairo': 'gr-leg-sombrio',
   'no-fairies-dungeon-sepulcro-expert': 'gr-uni-sombrio',
   // Luz / Iluminado (somente expedições da Dimensão Espiritual / Anjos / Assembleia Divina)
-  'clear-dungeon-fenda-espectros': 'gr-com-iluminado',
-  'no-contracts-dungeon-fenda-espectros': 'gr-rar-iluminado',
+  'clear-dungeon-fenda-espectros': 'gr-rar-iluminado',
   'low-hands-dungeon-fenda-espectros-expert': 'gr-epi-aurora',
   'clear-dungeon-cupula-celestial-expert': 'gr-leg-iluminado',
   'no-fairies-dungeon-cupula-celestial': 'gr-uni-iluminado',
   // Vazio (somente expedições com entidades do Vazio / Observadores / Vórtice)
-  'clear-dungeon-laboratorio-kairo-expert': 'gr-com-vazio',
-  'no-contracts-dungeon-sepulcro-expert': 'gr-rar-vazio',
+  'clear-dungeon-laboratorio-kairo-expert': 'gr-rar-vazio',
   'clear-dungeon-vortice-vazio': 'gr-epi-vazio',
   'no-contracts-dungeon-vortice-vazio': 'gr-leg-vazio',
   'no-fairies-dungeon-vortice-vazio-supremo': 'gr-uni-kohn'
@@ -166,6 +166,57 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
       maxHandsAllowed: maxHands,
       rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.25) / 10)),
       rewardGrimoireId: GRIMOIRE_REWARD_BY_MISSION[id]
+    };
+  }),
+
+  // 5. Missões da Torre Infinita (Endless Mode)
+  {
+    id: 'endless-floor-3',
+    title: 'Ascensão Infinita: Andar 3',
+    kind: 'especial' as const,
+    repeatable: false,
+    targetCount: 1,
+    description: 'Supere o Guardião do Andar 3 na Batalha Infinita (Torre Infinita).',
+    rewardXp: 20
+  },
+  {
+    id: 'endless-floor-6',
+    title: 'Ascensão Infinita: Andar 6',
+    kind: 'especial' as const,
+    repeatable: false,
+    targetCount: 1,
+    description: 'Supere o Guardião do Andar 6 na Batalha Infinita (Torre Infinita).',
+    rewardXp: 35
+  },
+  {
+    id: 'endless-floor-10',
+    title: 'Ascensão Infinita: Andar 10',
+    kind: 'especial' as const,
+    repeatable: false,
+    targetCount: 1,
+    description: 'Supere o Guardião do Andar 10 na Batalha Infinita (Torre Infinita).',
+    rewardXp: 60
+  },
+
+  // 6. Missões do Torneio de Magia (liberadas após concluir qualquer expedição de nível Médio)
+  ...TOURNAMENT_DIFFICULTIES.map((t) => {
+    const xpMap: Record<TournamentDifficulty, number> = {
+      facil: 25,
+      medio: 35,
+      dificil: 50,
+      expert: 70,
+      supremo: 100
+    };
+    return {
+      id: `tournament-win-${t.id}`,
+      title: `Torneio de Magia: ${t.label}`,
+      kind: 'especial' as const,
+      repeatable: false,
+      targetCount: 1,
+      description: `Vença a Grande Final do Torneio de Magia na dificuldade ${t.label} e conquiste o título "${t.rewardTitle}".`,
+      requiresTournamentUnlock: true,
+      tournamentDifficulty: t.id,
+      rewardXp: xpMap[t.id]
     };
   })
 ];

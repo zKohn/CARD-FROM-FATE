@@ -1,4 +1,4 @@
-import { EquipmentRarity } from '../types';
+import { CardSkinId, EquipmentRarity, TournamentDifficulty } from '../types';
 
 export interface RarityStyle {
   name: string; // 'Comum' | 'Raro' | 'Épico' | 'Lendário' | 'Único'
@@ -91,16 +91,140 @@ export function getItemFullTypeLabel(categoryOrType: string, rarity: EquipmentRa
 export function getChestAnimationDurations(rarity: EquipmentRarity): { openingDurationSec: number; revealDurationSec: number } {
   switch (rarity) {
     case 'unique':
-      return { openingDurationSec: 4.0, revealDurationSec: 3.0 }; // 4.0s abertura, 3.0s surgimento
+      return { openingDurationSec: 5.0, revealDurationSec: 4.0 }; // 5.0s abertura, 4.0s surgimento épico
     case 'legendary':
-      return { openingDurationSec: 3.2, revealDurationSec: 2.6 }; // 3.2s abertura, 2.6s surgimento
+      return { openingDurationSec: 4.1, revealDurationSec: 3.4 }; // 4.1s abertura, 3.4s surgimento
     case 'epic':
-      return { openingDurationSec: 2.8, revealDurationSec: 2.4 }; // 2.8s abertura, 2.4s surgimento
+      return { openingDurationSec: 3.3, revealDurationSec: 3.0 }; // 3.3s abertura, 3.0s surgimento
     case 'rare':
-      return { openingDurationSec: 2.5, revealDurationSec: 2.2 }; // 2.5s abertura, 2.2s surgimento
+      return { openingDurationSec: 2.6, revealDurationSec: 2.6 }; // 2.6s abertura, 2.6s surgimento
     case 'common':
     default:
-      return { openingDurationSec: 2.0, revealDurationSec: 2.0 }; // 2.0s abertura, 2.0s surgimento
+      return { openingDurationSec: 2.0, revealDurationSec: 2.2 }; // 2.0s abertura, 2.2s surgimento
   }
+}
+
+export interface CardSkinDefinition {
+  id: CardSkinId;
+  name: string;
+  description: string;
+  unlockLabel: string;
+  surfaceClass: string;
+  borderClass: string;
+  deckBackClass: string;
+  deckBorderClass: string;
+  deckEmblemClass: string;
+  faceDownStroke: string;
+}
+
+export const CARD_SKINS: CardSkinDefinition[] = [
+  {
+    id: 'classic',
+    name: 'Clássico da Academia',
+    description: 'Frente em marfim claro com verso índigo e ornamentos dourados.',
+    unlockLabel: 'Disponível desde o início',
+    surfaceClass: 'bg-white',
+    borderClass: 'border-slate-300 hover:border-slate-400',
+    deckBackClass: 'bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950',
+    deckBorderClass: 'border-amber-400',
+    deckEmblemClass: 'text-amber-300 border-amber-400/80',
+    faceDownStroke: '#818cf8'
+  },
+  {
+    id: 'gilded_royal',
+    name: 'Ouro Imperial',
+    description: 'Pergaminho aquecido com bordas douradas forjadas para mestres.',
+    unlockLabel: 'Vença qualquer expedição Expert ou Supremo',
+    surfaceClass: 'bg-amber-50',
+    borderClass: 'border-amber-500/80 hover:border-amber-400',
+    deckBackClass: 'bg-gradient-to-b from-amber-950 via-stone-900 to-slate-950',
+    deckBorderClass: 'border-amber-300',
+    deckEmblemClass: 'text-amber-200 border-amber-300/90',
+    faceDownStroke: '#fbbf24'
+  },
+  {
+    id: 'blood_eclipse',
+    name: 'Eclipse Carmesim',
+    description: 'Acabamento rubi-obsidiana dos sobreviventes do cerco das Sombras.',
+    unlockLabel: 'Vença Sepulcro das Sombras (Expert) ou Escape do Anjo Alban (Expert)',
+    surfaceClass: 'bg-rose-50',
+    borderClass: 'border-rose-500/80 hover:border-rose-400',
+    deckBackClass: 'bg-gradient-to-b from-rose-950 via-slate-950 to-purple-950',
+    deckBorderClass: 'border-rose-400',
+    deckEmblemClass: 'text-rose-300 border-rose-400/80',
+    faceDownStroke: '#fb7185'
+  },
+  {
+    id: 'void_obsidian',
+    name: 'Obsidiana do Vazio',
+    description: 'Moldura violeta-abissal banhada pela energia da Singularidade.',
+    unlockLabel: 'Vença O Vórtice do Vazio Abissal (Expert ou Supremo)',
+    surfaceClass: 'bg-indigo-50',
+    borderClass: 'border-indigo-500/80 hover:border-violet-400',
+    deckBackClass: 'bg-gradient-to-b from-violet-950 via-indigo-950 to-slate-950',
+    deckBorderClass: 'border-violet-400',
+    deckEmblemClass: 'text-violet-300 border-violet-400/80',
+    faceDownStroke: '#a78bfa'
+  },
+  {
+    id: 'celestial_ivory',
+    name: 'Marfim Celestial',
+    description: 'Revestimento sacro dourado concedido pela Assembleia Divina.',
+    unlockLabel: 'Vença A Assembleia Divina (Expert ou Supremo)',
+    surfaceClass: 'bg-yellow-50',
+    borderClass: 'border-yellow-500/90 hover:border-amber-300',
+    deckBackClass: 'bg-gradient-to-b from-stone-900 via-amber-900 to-yellow-950',
+    deckBorderClass: 'border-yellow-300',
+    deckEmblemClass: 'text-yellow-200 border-yellow-300/90',
+    faceDownStroke: '#fde047'
+  },
+  {
+    id: 'tournament_champion',
+    name: 'Coroa do Coliseu Arcano',
+    description: 'Acabamento esmeralda-dourado exclusivo dos soberanos do Torneio Supremo.',
+    unlockLabel: 'Vença o Torneio de Magia na dificuldade Supremo',
+    surfaceClass: 'bg-emerald-50',
+    borderClass: 'border-emerald-500/90 hover:border-amber-300',
+    deckBackClass: 'bg-gradient-to-b from-emerald-950 via-teal-950 to-slate-950',
+    deckBorderClass: 'border-amber-300',
+    deckEmblemClass: 'text-amber-300 border-emerald-400/90',
+    faceDownStroke: '#34d399'
+  }
+];
+
+export function isCardSkinUnlocked(
+  skinId: CardSkinId,
+  clearedDungeonIds: string[],
+  clearedTournamentDifficulties: TournamentDifficulty[] = []
+): boolean {
+  switch (skinId) {
+    case 'classic':
+      return true;
+    case 'gilded_royal':
+      return clearedDungeonIds.some((id) => id.includes('expert') || id.includes('supremo'));
+    case 'blood_eclipse':
+      return (
+        clearedDungeonIds.includes('dungeon-sepulcro-expert') ||
+        clearedDungeonIds.includes('dungeon-fenda-espectros-expert')
+      );
+    case 'void_obsidian':
+      return (
+        clearedDungeonIds.includes('dungeon-vortice-vazio') ||
+        clearedDungeonIds.includes('dungeon-vortice-vazio-supremo')
+      );
+    case 'celestial_ivory':
+      return (
+        clearedDungeonIds.includes('dungeon-cupula-celestial') ||
+        clearedDungeonIds.includes('dungeon-cupula-celestial-expert')
+      );
+    case 'tournament_champion':
+      return clearedTournamentDifficulties.includes('supremo');
+    default:
+      return false;
+  }
+}
+
+export function getCardSkinStyle(skinId: CardSkinId = 'classic'): CardSkinDefinition {
+  return CARD_SKINS.find((s) => s.id === skinId) || CARD_SKINS[0];
 }
 

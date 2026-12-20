@@ -138,10 +138,7 @@ const GUARDIAN_SPECIES_POOL: GuardianSpecies[] = [
   { key: 'draconiano', name: 'Draconiano', beingForm: 'Humanoide', beingPower: 'Lutador', dimension: 'humana', avatarIcon: '🦎', dialogue: 'Mostre sua força diante do sangue dracônico!', biomes: ['vulcano', 'dracon', 'fogo', 'montanha'] },
   { key: 'dragao', name: 'Dragão', beingForm: 'Fera', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🐉', dialogue: '*Chamas ancestrais rugem em sua garganta!*', biomes: ['vulcano', 'dracon', 'fogo', 'montanha'] },
   { key: 'elfo', name: 'Elfo', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🧝', dialogue: 'A floresta não tolerará sua intrusão.', biomes: ['elfo', 'ilusion', 'bosque', 'floresta'] },
-  { key: 'javali', name: 'Javali', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐗', dialogue: 'GRRRHH!', biomes: ['flora', 'bosque', 'raiz', 'selva', 'floresta', 'pantano', 'laboratorio'] },
-  { key: 'lobo', name: 'Lobo', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐺', dialogue: 'Auuuu!', biomes: ['flora', 'bosque', 'floresta', 'montanha', 'salteador'] },
-  { key: 'urso', name: 'Urso', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐻', dialogue: 'ROOOAR!', biomes: ['flora', 'bosque', 'floresta', 'montanha'] },
-  { key: 'tigre', name: 'Tigre', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐯', dialogue: 'Grrrr...', biomes: ['flora', 'bosque', 'selva', 'floresta'] },
+  { key: 'javali', name: 'Javali', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐗', dialogue: 'GRRRHH!', biomes: ['flora', 'bosque', 'raiz', 'selva', 'floresta', 'pantano', 'laboratorio', 'montanha', 'salteador'] },
   { key: 'serpente', name: 'Serpente', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐍', dialogue: 'Ssssss!', biomes: ['agua', 'mar', 'costa', 'cripta', 'pantano', 'flora'] },
   { key: 'enguia', name: 'Enguia', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '⚡', dialogue: '*Faíscas percorrem a água escura!*', biomes: ['agua', 'mar', 'costa', 'cripta'] },
   { key: 'tubarao', name: 'Tubarão', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🦈', dialogue: '*Mandíbulas colossais cortam as correntes!*', biomes: ['agua', 'mar', 'costa'] },
@@ -236,8 +233,8 @@ export function getMonsterForFloorAndStage(
   const species = pool[stageNumber === 1 ? idx1 : idx2];
 
   const isPhase1 = stageNumber === 1;
-  const hp = Math.max(isPhase1 ? 500 : 720, Math.round(boss.maxHp * (isPhase1 ? 0.60 : 0.80)));
-  const dmg = Math.max(isPhase1 ? 22 : 28, Math.round(boss.baseDamage * (isPhase1 ? 0.65 : 0.85)));
+  const hp = Math.max(isPhase1 ? 340 : 480, Math.round(boss.maxHp * (isPhase1 ? 0.62 : 0.82)));
+  const dmg = Math.max(isPhase1 ? 28 : 34, Math.round(boss.baseDamage * (isPhase1 ? 0.82 : 0.92)));
   const agi = Math.max(isPhase1 ? 75 : 80, Math.round(boss.agility * (isPhase1 ? 0.9 : 0.95)));
   const heavyDmg = Math.round(dmg * 1.25);
 

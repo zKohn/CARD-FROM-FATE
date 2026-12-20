@@ -13,6 +13,7 @@ interface AvatarMageProps {
   config?: AvatarConfig;
   grimoireRarity?: EquipmentRarity;
   showEnergyAura?: boolean;
+  reactiveExpression?: AvatarConfig['expression'];
 }
 
 export const AvatarMage: React.FC<AvatarMageProps> = ({
@@ -22,8 +23,11 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
   isRecoiling = false,
   config,
   grimoireRarity,
-  showEnergyAura
+  showEnergyAura,
+  reactiveExpression
 }) => {
+  const effectiveConfig =
+    config && reactiveExpression ? { ...config, expression: reactiveExpression } : config;
   // REGRA DE ENERGIA KI: Aparece com Grimório Épico+ OU sempre que o jogador estiver Ascendido em Joker
   const isEpicOrHigher =
     grimoireRarity === 'epic' ||
@@ -125,7 +129,7 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
         {/* Pixel Art Mage Avatar */}
         <div className="flex-1 flex items-center justify-center filter drop-shadow select-none transform group-hover:scale-105 transition-transform">
           <AnimePortrait
-            config={config}
+            config={effectiveConfig}
             size={pixelSizeMap[size]}
             formOverlay={form}
             isBurstActive={isBurstActive}

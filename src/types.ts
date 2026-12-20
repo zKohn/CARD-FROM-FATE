@@ -337,7 +337,10 @@ export interface ContractItem {
       | 'positional_card_dmg_growth' // Cartas pontuadas do Naipe Posicional X aumentam +Y Dano base permanente
       | 'remove_card' // Remove 1 carta escolhida do baralho
       | 'duplicate_card' // Duplica 1 carta escolhida do baralho
-      | 'change_card_suit'; // Altera o naipe de 1 carta escolhida do baralho
+      | 'change_card_suit' // Altera o naipe de 1 carta escolhida do baralho
+      | 'shrine_sacrifice_duplicate' // Sacrifica 25% HP atual para duplicar até 2 cartas escolhidas
+      | 'blood_arcane_power' // Reduz Vida Máxima em 20% por +20 Dano Base e +3 Burst Base
+      | 'blood_fairy_slot'; // Sacrifica 25% HP atual por +1 Slot de Fada, +1 Mão e +1 Descarte
     targetSlot?: 1 | 2 | 3 | 4;
     amount?: number;
     statBonus?: {
@@ -352,6 +355,36 @@ export interface ContractItem {
     sacrificeType?: 'lose_hp' | 'lose_hp_pct' | 'destroy_random_fairy' | 'lose_discards' | 'none';
     sacrificeAmount?: number;
   };
+}
+
+// =========================================================================
+// SKINS DE CARTA & ESTATÍSTICAS DE CARREIRA
+// =========================================================================
+
+export type GameMode = 'expedition' | 'endless' | 'tournament';
+
+export type TournamentDifficulty = 'facil' | 'medio' | 'dificil' | 'expert' | 'supremo';
+
+export type CardSkinId =
+  | 'classic'
+  | 'gilded_royal'
+  | 'blood_eclipse'
+  | 'void_obsidian'
+  | 'celestial_ivory'
+  | 'tournament_champion';
+
+export interface CareerStats {
+  maxSingleHit: number;
+  totalDamageDealt: number;
+  totalEnemiesDefeated: number;
+  totalExpeditionsWon: number;
+  currentWinStreak: number;
+  bestWinStreak: number;
+  perfectRunsNoFairies: number;
+  perfectRunsNoContracts: number;
+  handsPlayedByCategory: Partial<Record<PokerHandCategory, number>>;
+  bestEndlessFloor?: number;
+  tournamentsWon?: number;
 }
 
 // =========================================================================
@@ -474,11 +507,16 @@ export interface BossModifier {
 }
 
 export interface EnemyIntent {
-  type: 'attack' | 'heavy_attack' | 'multi_attack' | 'defend' | 'heal' | 'buff' | 'drain';
+  type: 'attack' | 'heavy_attack' | 'multi_attack' | 'defend' | 'heal' | 'buff' | 'drain' | 'spell_cast';
   value: number;
   hits?: number;
   shieldValue?: number;
   healValue?: number;
+  damageImprove?: number;
+  spellId?: number;
+  spellSuit?: CardSuit;
+  spellHandCategory?: PokerHandCategory;
+  isSpecialSpell?: boolean;
   name: string;
   description: string;
 }
@@ -581,4 +619,10 @@ export interface ActiveDungeonState {
   totalFloors: number;
   clearedFloors: number;
   isDungeonActive: boolean;
+  mode?: GameMode;
+  tournamentDifficulty?: TournamentDifficulty;
+  endlessOriginDungeonId?: string;
+  customTitle?: string;
+  customLocation?: string;
+  customFloorName?: string;
 }

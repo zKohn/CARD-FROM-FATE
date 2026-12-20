@@ -91,7 +91,11 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
       ? 'all'
       : activeSuitTab;
 
-  const filteredPokerHands = POKER_HAND_EXAMPLES.filter((item) => {
+  const allowedPokerHands = POKER_HAND_EXAMPLES.filter(
+    (item) => !equippedGrimoire || isHandAllowedByGrimoire(item.category, equippedGrimoire)
+  );
+
+  const filteredPokerHands = allowedPokerHands.filter((item) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -216,7 +220,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
               }`}
             >
               <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>MÃOS ({POKER_HAND_EXAMPLES.length})</span>
+              <span>MÃOS ({allowedPokerHands.length})</span>
             </button>
             {themeSuits.map((suitKey) => {
               const def = SUIT_DEFINITIONS[suitKey];
@@ -261,44 +265,28 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
           }`}
         >
           {currentSuitTab === 'poker_hands'
-            ? filteredPokerHands.map((item, idx) => {
-                const allowedNow = !equippedGrimoire || isHandAllowedByGrimoire(item.category, equippedGrimoire);
-                return (
-                  <div
-                    key={item.category}
-                    className={`bg-slate-900/85 border rounded-none p-3 shadow-md flex flex-col justify-between gap-2 ${
-                      allowedNow ? 'border-emerald-600/50' : 'border-slate-800 opacity-80'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-pixel text-[10px] text-emerald-400 font-bold">#{idx + 1}</span>
-                          <h3 className="font-header font-black text-base text-amber-300">{item.category}</h3>
-                        </div>
-                        <p className="text-xs text-slate-200 font-body mt-1 leading-snug">{item.summary}</p>
+            ? filteredPokerHands.map((item, idx) => (
+                <div
+                  key={item.category}
+                  className="bg-slate-900/85 border border-emerald-600/50 rounded-none p-3 shadow-md flex flex-col justify-between gap-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-pixel text-[10px] text-emerald-400 font-bold">#{idx + 1}</span>
+                        <h3 className="font-header font-black text-base text-amber-300">{item.category}</h3>
                       </div>
-                      {equippedGrimoire && (
-                        <span
-                          className={`font-pixel text-[9px] px-1.5 py-0.5 border shrink-0 ${
-                            allowedNow
-                              ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                              : 'bg-slate-950 border-slate-700 text-slate-400'
-                          }`}
-                        >
-                          {allowedNow ? 'LIBERADA' : 'BLOQ.'}
-                        </span>
-                      )}
+                      <p className="text-xs text-slate-200 font-body mt-1 leading-snug">{item.summary}</p>
                     </div>
-
-                    <PokerHandExampleStrip cards={item.cards} compact={isMobileLandscape} />
-
-                    <p className="text-[11px] text-cyan-300/90 font-body border-t border-slate-800/80 pt-1.5">
-                      💡 {item.tip}
-                    </p>
                   </div>
-                );
-              })
+
+                  <PokerHandExampleStrip cards={item.cards} compact={isMobileLandscape} />
+
+                  <p className="text-[11px] text-cyan-300/90 font-body border-t border-slate-800/80 pt-1.5">
+                    💡 {item.tip}
+                  </p>
+                </div>
+              ))
             : displayedSpells.map((s) => (
             <div
               key={s.id}

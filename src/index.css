@@ -1231,24 +1231,56 @@ body {
 @keyframes baseStatBannerPop {
   0% {
     opacity: 0;
-    transform: translateY(16px) scale(0.88);
+    transform: translateY(14px) scale(0.92);
   }
-  18% {
+  10% {
     opacity: 1;
-    transform: translateY(0) scale(1.04);
+    transform: translateY(0) scale(1.02);
   }
-  82% {
+  86% {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateY(-10px) scale(0.96);
+    transform: translateY(-8px) scale(0.97);
   }
 }
 
 .animate-base-stat-banner {
-  animation: baseStatBannerPop 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: baseStatBannerPop 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ruleNoticePop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  8% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  86% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.animate-rule-notice {
+  animation: ruleNoticePop 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Bloco padronizado para textos de regras, pactos, contratos e grimórios */
+.ui-rule-block {
+  background-color: rgba(2, 6, 23, 0.95);
+  border: 2px solid rgba(251, 191, 36, 0.8);
+  color: rgb(241, 245, 249);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.9);
+  border-radius: 0;
 }
 
 @keyframes cardEtchPulse {
@@ -1334,11 +1366,47 @@ textarea:focus-visible,
   box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.3);
 }
 
+@keyframes deckRiffle {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-6px) rotate(-4deg) scale(1.04);
+  }
+  65% {
+    transform: translateY(-2px) rotate(3deg) scale(1.02);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-deck-riffle {
+  animation: deckRiffle 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardFlyDiscard {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(42px, 56px) rotate(18deg) scale(0.76);
+  }
+}
+
+.animate-card-discard {
+  animation: cardFlyDiscard 230ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-pulse-glow,
   .animate-mystic-aura,
-  .animate-counter-spin {
+  .animate-counter-spin,
+  .animate-deck-riffle,
+  .animate-card-discard {
     animation: none !important;
   }
 }

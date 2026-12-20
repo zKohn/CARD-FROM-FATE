@@ -8,6 +8,7 @@ import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { getAscendedFormVisuals } from '../utils/combatHelpers';
 import { getItemFullTypeLabel, getRarityStyle } from '../utils/equipmentStyle';
 import { sounds } from '../audio/soundSystem';
+import { formatGameNumber } from '../utils/numberFormat';
 import {
   Heart,
   Shield,
@@ -65,9 +66,10 @@ interface PlayerSidebarProps {
   baseBurstGain?: number;
   shieldBump?: boolean;
   healBump?: boolean;
-  floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean }[];
+  floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[];
   compact?: boolean;
   isTrainingMode?: boolean;
+  isVictory?: boolean;
 }
 
 /**
@@ -162,9 +164,19 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   healBump: propHealBump = false,
   floatingTexts = [],
   compact = false,
-  isTrainingMode = false
+  isTrainingMode = false,
+  isVictory = false
 }) => {
+  const reactiveExpression = isPlayerRecoiling
+    ? 'surprised'
+    : isVictory || propHealBump
+      ? 'smiling'
+      : isScoringSequence || player.isBurstActive
+        ? 'fierce'
+        : undefined;
   const playerFloatingTexts = floatingTexts.filter((t) => !t.isEnemy);
+  const playerStatFloatingTexts = playerFloatingTexts.filter((t) => t.kind !== 'rule');
+  const playerRuleFloatingTexts = playerFloatingTexts.filter((t) => t.kind === 'rule');
   const ascendedVisuals = getAscendedFormVisuals(player.form);
 
   const damageFx = useStatBump(activeDamage, isScoringSequence, () => sounds.playDamageAdd());
@@ -187,8 +199,23 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
     <aside
       className={`${
         compact ? 'w-[19.25rem] shrink-0 p-2' : 'w-full lg:w-72 xl:w-80 p-3'
-      } h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden scrollbar-thin z-20 ${ascendedVisuals.sidebarEdgeClass}`}
+      } relative h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden scrollbar-thin z-20 ${ascendedVisuals.sidebarEdgeClass}`}
     >
+      {/* Avisos padronizados de pactos, grimórios e regras (fora do overflow-hidden para leitura completa) */}
+      {playerRuleFloatingTexts.length > 0 && (
+        <div className="pointer-events-none absolute top-2 left-2 right-2 z-[60] flex flex-col gap-1.5">
+          {playerRuleFloatingTexts.map((ft) => (
+            <div
+              key={ft.id}
+              className="ui-rule-block animate-rule-notice px-2.5 py-1.5 text-center"
+            >
+              <span className={`ui-label block leading-snug break-words ${ft.color}`}>
+                {ft.text}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       {/* Top Header: Logo & Stage */}
       <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
         <div className={`flex items-center justify-between border-b border-slate-800 ${compact ? 'pb-1' : 'pb-2'}`}>
@@ -242,10 +269,10 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           )}
           {/* Floating Numbers Target for the Player */}
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center">
-            {playerFloatingTexts.map((ft) => (
+            {playerStatFloatingTexts.map((ft) => (
               <span
                 key={ft.id}
-                className={`font-pixel font-black animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${compact ? 'text-[9px]' : 'text-xs sm:text-sm'} ${ft.color}`}
+                className={`ui-num animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${ft.color}`}
               >
                 {ft.text}
               </span>
@@ -265,6 +292,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 isRecoiling={isPlayerRecoiling}
                 config={player.avatarConfig}
                 grimoireRarity={player.equippedGrimoire?.rarity}
+                reactiveExpression={reactiveExpression}
               />
             </div>
             <div className="flex-1 min-w-0">
@@ -307,7 +335,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <span className="flex items-center gap-1">
                   <Shield className="w-3 h-3 text-cyan-400 shrink-0" /> {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
                 </span>
-                <span className="ui-num text-cyan-300">+{player.shield}</span>
+                <span className="ui-num text-cyan-300">+{formatGameNumber(player.shield)}</span>
               </div>
             )}
 
@@ -404,7 +432,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <div key={baseDamageGain > 0 ? `base-dmg-${baseDamageGain}` : damageFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
                   <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-blue-950 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_12px_rgba(59,130,246,0.9)] flex items-center gap-1">
                     <Swords className="w-2.5 h-2.5" />
-                    +{baseDamageGain > 0 ? `${baseDamageGain} BASE` : damageFx.delta}
+                    +{baseDamageGain > 0 ? `${formatGameNumber(baseDamageGain)} BASE` : formatGameNumber(damageFx.delta)}
                   </span>
                 </div>
               )}
@@ -424,7 +452,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <span>DANO</span>
               </div>
               <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
-                {activeDamage !== undefined ? activeDamage : 0}
+                {activeDamage !== undefined ? formatGameNumber(activeDamage) : 0}
               </span>
             </div>
 
@@ -450,7 +478,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <div key={baseBurstGain > 0 ? `base-burst-${baseBurstGain}` : burstFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
                   <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-rose-950 text-amber-300 border-2 border-amber-400 shadow-[0_0_12px_rgba(244,63,94,0.95)] flex items-center gap-1">
                     <Zap className="w-2.5 h-2.5 text-amber-400" />
-                    +{baseBurstGain > 0 ? `${baseBurstGain} BASE` : burstFx.delta! % 1 === 0 ? burstFx.delta : burstFx.delta!.toFixed(1)}
+                    +{baseBurstGain > 0 ? `${formatGameNumber(baseBurstGain)} BASE` : formatGameNumber(burstFx.delta)}
                   </span>
                 </div>
               )}
@@ -460,9 +488,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <span>BURST</span>
               </div>
               <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
-                {activeBurst !== undefined
-                  ? `x${Number(activeBurst) % 1 === 0 ? Number(activeBurst) : Number(activeBurst).toFixed(1)}`
-                  : 'x1'}
+                {activeBurst !== undefined ? `x${formatGameNumber(activeBurst)}` : 'x1'}
               </span>
             </div>
 
@@ -499,7 +525,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <span>VIDA</span>
                 </div>
                 <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
-                  +{activeHeal}
+                  +{formatGameNumber(activeHeal)}
                 </span>
               </div>
             ) : (
@@ -527,7 +553,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <div key={shieldFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
                     <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-cyan-950 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.9)] flex items-center gap-1">
                       <Shield className="w-2.5 h-2.5" />
-                      +{shieldFx.delta}
+                      +{formatGameNumber(shieldFx.delta)}
                     </span>
                   </div>
                 )}
@@ -537,7 +563,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   <span>ESCUDO</span>
                 </div>
                 <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
-                  +{activeShield}
+                  +{formatGameNumber(activeShield)}
                 </span>
               </div>
             ) : (
@@ -564,7 +590,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           <div
             role="button"
             tabIndex={0}
-            aria-label={`Abrir grimório ativo: ${player.equippedGrimoire?.name || 'Grimório Comum Élfico'}`}
+            aria-label={`Abrir grimório ativo: ${player.equippedGrimoire?.name || 'Grimório Élfico Comum'}`}
             onClick={onOpenGrimoire}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -585,7 +611,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               <ArcaneIcon id={player.equippedGrimoire?.id} type="grimoire" size="md" />
               <div className="flex-1 min-w-0">
                 <span className="block text-xs font-header font-bold text-slate-100 leading-snug break-words">
-                  {player.equippedGrimoire?.name || 'Grimório Comum Élfico'}
+                  {player.equippedGrimoire?.name || 'Grimório Élfico Comum'}
                 </span>
                 {(() => {
                   const grRarity = player.equippedGrimoire?.rarity || 'common';

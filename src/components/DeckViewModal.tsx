@@ -6,8 +6,9 @@ import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { getContractById } from '../data/equipment';
 import { formatPositionalDescription } from '../utils/positionalSuits';
 import { sounds } from '../audio/soundSystem';
+import { formatGameNumber } from '../utils/numberFormat';
 import { X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
-import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
 
 interface DeckViewModalProps {
   isOpen: boolean;
@@ -18,7 +19,7 @@ interface DeckViewModalProps {
   discardPile: Card[];
   deckTheme?: string;
   adventureState?: AdventureRunState;
-  initialTab?: 'deck' | 'summary';
+  initialTab?: 'deck' | 'summary' | 'contracts';
 }
 
 type StatusFilter = 'all' | 'available' | 'played';
@@ -38,15 +39,17 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   adventureState,
   initialTab = 'deck'
 }) => {
-  const isMobileLandscape = useIsMobileLandscape();
-  const [activeDeckTab, setActiveDeckTab] = useState<'deck' | 'summary'>(initialTab);
+  const isMobileLandscape = useMobileLandscape();
+  const normalizeTab = (t: 'deck' | 'summary' | 'contracts'): 'deck' | 'contracts' =>
+    t === 'deck' ? 'deck' : 'contracts';
+  const [activeDeckTab, setActiveDeckTab] = useState<'deck' | 'contracts'>(() => normalizeTab(initialTab));
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [suitFilter, setSuitFilter] = useState<'all' | CardSuit>('all');
   const [rankOrder, setRankOrder] = useState<RankOrder>('desc');
 
   useEffect(() => {
     if (isOpen) {
-      setActiveDeckTab(initialTab);
+      setActiveDeckTab(normalizeTab(initialTab));
     }
   }, [isOpen, initialTab]);
 
@@ -173,62 +176,82 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
           </button>
         </div>
 
-        {/* Dashboard de Estatísticas */}
-        <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1 p-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
-          <div className={`bg-slate-950 border border-slate-800 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[10px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
-            <span className={`font-header font-black text-slate-100 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? totalCount : `${totalCount} Cartas`}</span>
-          </div>
-
-          <div className={`bg-slate-950 border border-blue-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[10px] text-blue-400 block uppercase">{isMobileLandscape ? 'MONTE' : 'NO MONTE (COMPRA)'}</span>
-            <span className={`font-header font-black text-blue-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inDeckCount : `${inDeckCount} Cartas`}</span>
-          </div>
-
-          <div className={`bg-slate-950 border border-emerald-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[10px] text-emerald-400 block uppercase">{isMobileLandscape ? 'MÃO' : 'NA MÃO ATUAL'}</span>
-            <span className={`font-header font-black text-emerald-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inHandCount : `${inHandCount} Cartas`}</span>
-          </div>
-
-          <div className={`bg-slate-950 border border-rose-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-            <span className="font-pixel text-[10px] text-rose-400 block uppercase">{isMobileLandscape ? 'JOGADAS' : 'JÁ JOGADAS / DESCARTE'}</span>
-            <span className={`font-header font-black text-rose-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? playedCount : `${playedCount} Cartas`}</span>
-          </div>
-        </div>
-
-        {/* Barra de Filtros e Ordenação */}
-        <div className={`${isMobileLandscape ? 'p-1.5 gap-1' : 'p-2 sm:p-3 gap-2.5'} bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between shrink-0`}>
-          {/* Filtros de Status + Aba Resumo da Run */}
-          <div className="flex items-center gap-1 flex-wrap">
-            {adventureState && (
-              <button
-                onClick={() => {
-                  sounds.playCardHover();
-                  setActiveDeckTab((prev) => (prev === 'summary' ? 'deck' : 'summary'));
-                }}
-                className={`ui-label ${isMobileLandscape ? 'px-2 py-1' : 'px-3 py-1.5'} border transition-all cursor-pointer ${
-                  activeDeckTab === 'summary'
-                    ? 'bg-emerald-500 text-slate-950 border-emerald-200 font-black'
-                    : 'bg-slate-900 text-emerald-300 border-emerald-600/60 hover:border-emerald-400'
-                }`}
-              >
-                RESUMO DA RUN
-              </button>
-            )}
+        {/* Abas Principais: Cartas vs Contratos */}
+        {adventureState && (
+          <div className={`flex items-center gap-1.5 border-b border-slate-800 bg-slate-950/90 shrink-0 ${isMobileLandscape ? 'px-2 py-1' : 'px-3 sm:px-4 py-2'}`}>
             <button
+              type="button"
               onClick={() => {
                 sounds.playCardHover();
                 setActiveDeckTab('deck');
-                setStatusFilter('all');
               }}
-              className={`font-pixel ${isMobileLandscape ? 'text-[10px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer ${
-                statusFilter === 'all'
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-[0_0_15px_rgba(251,191,36,0.5)]'
+              className={`ui-label ${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} border transition-all cursor-pointer ${
+                activeDeckTab === 'deck'
+                  ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
               }`}
             >
-              TODAS ({totalCount})
+              CARTAS ({totalCount})
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playCardHover();
+                setActiveDeckTab('contracts');
+              }}
+              className={`ui-label ${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} border transition-all cursor-pointer ${
+                activeDeckTab === 'contracts'
+                  ? 'bg-purple-500 text-white border-purple-300 font-black'
+                  : 'bg-slate-900 text-purple-200 border-purple-700/60 hover:border-purple-400'
+              }`}
+            >
+              CONTRATOS ({adventureState.contractsSigned?.length || 0})
+            </button>
+          </div>
+        )}
+
+        {/* Dashboard de Estatísticas e Filtros (apenas na aba Cartas) */}
+        {activeDeckTab === 'deck' && (
+          <>
+            <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1 p-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
+              <div className={`bg-slate-950 border border-slate-800 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+                <span className="font-pixel text-[10px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
+                <span className={`font-header font-black text-slate-100 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? totalCount : `${totalCount} Cartas`}</span>
+              </div>
+
+              <div className={`bg-slate-950 border border-blue-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+                <span className="font-pixel text-[10px] text-blue-400 block uppercase">{isMobileLandscape ? 'MONTE' : 'NO MONTE (COMPRA)'}</span>
+                <span className={`font-header font-black text-blue-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inDeckCount : `${inDeckCount} Cartas`}</span>
+              </div>
+
+              <div className={`bg-slate-950 border border-emerald-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+                <span className="font-pixel text-[10px] text-emerald-400 block uppercase">{isMobileLandscape ? 'MÃO' : 'NA MÃO ATUAL'}</span>
+                <span className={`font-header font-black text-emerald-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inHandCount : `${inHandCount} Cartas`}</span>
+              </div>
+
+              <div className={`bg-slate-950 border border-rose-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
+                <span className="font-pixel text-[10px] text-rose-400 block uppercase">{isMobileLandscape ? 'JOGADAS' : 'JÁ JOGADAS / DESCARTE'}</span>
+                <span className={`font-header font-black text-rose-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? playedCount : `${playedCount} Cartas`}</span>
+              </div>
+            </div>
+
+            {/* Barra de Filtros e Ordenação */}
+            <div className={`${isMobileLandscape ? 'p-1.5 gap-1' : 'p-2 sm:p-3 gap-2.5'} bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between shrink-0`}>
+              {/* Filtros de Status */}
+              <div className="flex items-center gap-1 flex-wrap">
+                <button
+                  onClick={() => {
+                    sounds.playCardHover();
+                    setStatusFilter('all');
+                  }}
+                  className={`font-pixel ${isMobileLandscape ? 'text-[10px] px-2 py-1' : 'text-[9px] px-3 py-1.5'} border transition-all cursor-pointer ${
+                    statusFilter === 'all'
+                      ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-[0_0_15px_rgba(251,191,36,0.5)]'
+                      : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                  }`}
+                >
+                  TODAS ({totalCount})
+                </button>
 
             <button
               onClick={() => {
@@ -335,18 +358,20 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
             </div>
           </div>
         </div>
+          </>
+        )}
 
-        {/* TABELA / MATRIZ OU RESUMO DA RUN */}
-        {activeDeckTab === 'summary' && adventureState ? (
+        {/* TABELA / MATRIZ OU ABA CONTRATOS */}
+        {activeDeckTab === 'contracts' && adventureState ? (
           <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin p-4 bg-slate-950/95 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
               <div className="game-well p-2.5 text-center">
                 <span className="ui-label text-slate-400 block">DANO PERM.</span>
-                <span className="ui-num text-cyan-300">+{adventureState.permanentRunDmg || 0}</span>
+                <span className="ui-num text-cyan-300">+{formatGameNumber(adventureState.permanentRunDmg || 0)}</span>
               </div>
               <div className="game-well p-2.5 text-center">
                 <span className="ui-label text-slate-400 block">BURST PERM.</span>
-                <span className="ui-num text-rose-300">+{adventureState.permanentRunBurst || 0}</span>
+                <span className="ui-num text-rose-300">+{formatGameNumber(adventureState.permanentRunBurst || 0)}</span>
               </div>
               <div className="game-well p-2.5 text-center">
                 <span className="ui-label text-slate-400 block">ESCUDO INICIAL</span>

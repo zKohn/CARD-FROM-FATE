@@ -1,11 +1,37 @@
 import { FormType } from '../types';
 
+export type CreatureForm =
+  | 'humanoid'
+  | 'plant'
+  | 'boar'
+  | 'serpent'
+  | 'eel'
+  | 'shark'
+  | 'turtle'
+  | 'dragon'
+  | 'abyssal_tentacle'
+  | 'chimera'
+  | 'automaton'
+  | 'guardian_beast'
+  | 'wraith'
+  | 'observer'
+  | 'void_reaper'
+  | 'scarecrow'
+  | 'goblin'
+  | 'ogre'
+  | 'giant'
+  | 'beastman'
+  | 'triton'
+  | 'draconian';
+
 export interface AvatarConfig {
   id: string;
   name: string;
   title?: string;
   race: 'Elfo' | 'Humano' | 'Draconiano' | 'Monstro' | 'Espiritual';
   gender?: 'masculino' | 'feminino' | 'neutro';
+  creatureForm?: CreatureForm;
+  creatureVariant?: string;
   // Tons de pele
   skinColor: string; // Ex: '#fde68a'
   skinShadow: string; // Ex: '#d97706'
@@ -298,6 +324,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-goblin-grak',
     name: 'Grak, o Chefe Goblin',
     race: 'Monstro',
+    creatureForm: 'humanoid',
+    creatureVariant: 'chief',
     skinColor: '#22c55e',
     skinShadow: '#15803d',
     hairStyle: 'short_neat',
@@ -316,6 +344,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-tritao-thalassor',
     name: 'Thalassor, o Inflexível',
     race: 'Monstro',
+    creatureForm: 'humanoid',
+    creatureVariant: 'commander',
     skinColor: '#0284c7',
     skinShadow: '#075985',
     hairStyle: 'flowing_elf',
@@ -334,6 +364,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-draconiano-magmus',
     name: 'Magmus, o Punho de Magma',
     race: 'Draconiano',
+    creatureForm: 'humanoid',
+    creatureVariant: 'magmus',
     skinColor: '#b91c1c',
     skinShadow: '#7f1d1d',
     hairStyle: 'horns_crest',
@@ -352,6 +384,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-draconiano-pyra',
     name: 'Pyra, a Forja Viva',
     race: 'Draconiano',
+    creatureForm: 'humanoid',
+    creatureVariant: 'pyra',
     skinColor: '#dc2626',
     skinShadow: '#991b1b',
     hairStyle: 'spiky',
@@ -370,8 +404,10 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-draconiano-igneous',
     name: 'Igneous, o Gênio da Ignição',
     race: 'Draconiano',
-    skinColor: '#0c0a09',
-    skinShadow: '#000000',
+    creatureForm: 'humanoid',
+    creatureVariant: 'igneous',
+    skinColor: '#1c1917',
+    skinShadow: '#090706',
     hairStyle: 'horns_crest',
     hairColor: '#ef4444',
     hairHighlight: '#fbbf24',
@@ -383,11 +419,33 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     accessoryColor: '#f59e0b',
     elementAura: 'fire'
   },
+  // 5b. Volcano (Draconiano do Conselho)
+  'm-volcano-draconiano': {
+    id: 'm-volcano-draconiano',
+    name: 'Volcano, o Fogo do Vulcão',
+    race: 'Draconiano',
+    creatureForm: 'humanoid',
+    creatureVariant: 'volcano',
+    skinColor: '#ea580c',
+    skinShadow: '#9a3412',
+    hairStyle: 'horns_crest',
+    hairColor: '#7c2d12',
+    hairHighlight: '#fde047',
+    eyeColor: '#fef08a',
+    robeStyle: 'draconic',
+    robeColor: '#451a03',
+    robeTrimColor: '#fbbf24',
+    accessory: 'horns',
+    accessoryColor: '#1c1917',
+    elementAura: 'fire'
+  },
   // 6. Ro, o Olho das Sombras
   'm-observador-ro': {
     id: 'm-observador-ro',
     name: 'Ro, o Olho das Sombras',
     race: 'Monstro',
+    creatureForm: 'observer',
+    creatureVariant: 'apocalypse_ro',
     skinColor: '#1e1b4b',
     skinShadow: '#0f172a',
     hairStyle: 'hooded_shadow',
@@ -397,9 +455,9 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     robeStyle: 'shadow_cowl',
     robeColor: '#020617',
     robeTrimColor: '#d946ef',
-    accessory: 'mask',
-    accessoryColor: '#a855f7',
-    elementAura: 'shadow'
+    accessory: 'observer_eyes',
+    accessoryColor: '#f43f5e',
+    elementAura: 'void'
   },
   // 7. Silas, o Patrulheiro Traidor
   'm-boss-silas-espinhos': {
@@ -442,6 +500,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-boss-naiade-corrompida',
     name: 'Náiade',
     race: 'Espiritual',
+    creatureForm: 'humanoid',
+    creatureVariant: 'mermaid',
     skinColor: '#06b6d4',
     skinShadow: '#0e7490',
     hairStyle: 'flowing_elf',
@@ -460,6 +520,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-boss-gorthak-patriarca',
     name: 'Gor’thak, o Patriarca',
     race: 'Monstro',
+    creatureForm: 'ogre',
+    creatureVariant: 'magma_patriarch',
     skinColor: '#78716c',
     skinShadow: '#44403c',
     hairStyle: 'horns_crest',
@@ -478,6 +540,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-boss-thalassor-comandante',
     name: 'Thalassor, o Comandante',
     race: 'Monstro',
+    creatureForm: 'humanoid',
+    creatureVariant: 'commander',
     skinColor: '#0284c7',
     skinShadow: '#0369a1',
     hairStyle: 'spiky',
@@ -569,8 +633,10 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-boss-devorador-dimensoes',
     name: 'Devorador de Dimensões',
     race: 'Monstro',
-    skinColor: '#020617',
-    skinShadow: '#000000',
+    creatureForm: 'abyssal_tentacle',
+    creatureVariant: 'devourer',
+    skinColor: '#0f0a1e',
+    skinShadow: '#04020a',
     hairStyle: 'hooded_shadow',
     hairColor: '#475569',
     hairHighlight: '#94a3b8',
@@ -581,6 +647,99 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     accessory: 'mask',
     accessoryColor: '#881337',
     elementAura: 'void'
+  },
+  // 15b. Observador da Singularidade Suprema
+  'm-boss-observador-singularidade': {
+    id: 'm-boss-observador-singularidade',
+    name: 'Observador',
+    race: 'Monstro',
+    creatureForm: 'observer',
+    creatureVariant: 'singularity',
+    skinColor: '#0f0a1e',
+    skinShadow: '#04020a',
+    hairStyle: 'hooded_shadow',
+    hairColor: '#1e1b4b',
+    hairHighlight: '#c084fc',
+    eyeColor: '#c084fc',
+    robeStyle: 'shadow_cowl',
+    robeColor: '#05020d',
+    robeTrimColor: '#a855f7',
+    accessory: 'observer_eyes',
+    accessoryColor: '#c084fc',
+    elementAura: 'void'
+  },
+  // 15c. Laboratório de Kairo Sensen (criaturas específicas)
+  'm-kairo-homunculo': {
+    id: 'm-kairo-homunculo',
+    name: 'Humano',
+    race: 'Humano',
+    creatureForm: 'humanoid',
+    skinColor: '#cbd5e1',
+    skinShadow: '#64748b',
+    hairStyle: 'bald_runes',
+    hairColor: '#475569',
+    hairHighlight: '#94a3b8',
+    expression: 'mysterious',
+    eyeColor: '#22d3ee',
+    robeStyle: 'ethereal',
+    robeColor: '#1e1b4b',
+    robeTrimColor: '#22d3ee',
+    accessory: 'arcane_visor',
+    accessoryColor: '#22d3ee',
+    elementAura: 'void'
+  },
+  'm-kairo-automato': {
+    id: 'm-kairo-automato',
+    name: 'Homem-Fera',
+    race: 'Monstro',
+    creatureForm: 'automaton',
+    skinColor: '#64748b',
+    skinShadow: '#334155',
+    hairStyle: 'short_neat',
+    hairColor: '#475569',
+    hairHighlight: '#94a3b8',
+    eyeColor: '#22d3ee',
+    robeStyle: 'armored',
+    robeColor: '#334155',
+    robeTrimColor: '#f59e0b',
+    accessory: 'none',
+    elementAura: 'void'
+  },
+  'm-kairo-quimera-trimorfa': {
+    id: 'm-kairo-quimera-trimorfa',
+    name: 'Rastejante Abissal',
+    race: 'Monstro',
+    creatureForm: 'chimera',
+    skinColor: '#5b21b6',
+    skinShadow: '#2e1065',
+    hairStyle: 'wild_mane',
+    hairColor: '#7c3aed',
+    hairHighlight: '#22d3ee',
+    eyeColor: '#f43f5e',
+    robeStyle: 'draconic',
+    robeColor: '#1e1b4b',
+    robeTrimColor: '#22d3ee',
+    accessory: 'none',
+    elementAura: 'void'
+  },
+  // 15d. Espantalho (Modo Treino)
+  'm-training-scarecrow': {
+    id: 'm-training-scarecrow',
+    name: 'Espantalho',
+    race: 'Monstro',
+    creatureForm: 'scarecrow',
+    skinColor: '#d97706',
+    skinShadow: '#92400e',
+    hairStyle: 'short_neat',
+    hairColor: '#fde047',
+    hairHighlight: '#fef9c3',
+    eyeColor: '#22d3ee',
+    robeStyle: 'nomad_vest',
+    robeColor: '#78350f',
+    robeTrimColor: '#22d3ee',
+    accessory: 'pointed_hat',
+    accessoryColor: '#334155',
+    elementAura: 'air'
   },
   // 16. Serafim, o Supremo
   'm-boss-serafim-supremo': {
@@ -763,6 +922,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     id: 'm-boss-ro-splus',
     name: 'Ro, o Olho do Apocalipse',
     race: 'Monstro',
+    creatureForm: 'observer',
+    creatureVariant: 'apocalypse_ro',
     skinColor: '#3b0764',
     skinShadow: '#1e0536',
     hairStyle: 'hooded_shadow',
@@ -772,8 +933,8 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
     robeStyle: 'shadow_cowl',
     robeColor: '#09090b',
     robeTrimColor: '#d946ef',
-    accessory: 'hood',
-    accessoryColor: '#1e0536',
+    accessory: 'observer_eyes',
+    accessoryColor: '#f43f5e',
     elementAura: 'void'
   }
 };
@@ -798,6 +959,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-draconiano': {
     race: 'Draconiano',
+    creatureForm: 'humanoid',
     skinColor: '#dc2626',
     skinShadow: '#7f1d1d',
     hairStyle: 'horns_crest',
@@ -813,6 +975,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-dragao': {
     race: 'Draconiano',
+    creatureForm: 'dragon',
     skinColor: '#b91c1c',
     skinShadow: '#7f1d1d',
     hairStyle: 'horns_crest',
@@ -843,6 +1006,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-feras-natureza': {
     race: 'Monstro',
+    creatureForm: 'boar',
     skinColor: '#78350f',
     skinShadow: '#451a03',
     hairStyle: 'wild_mane',
@@ -858,6 +1022,8 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-plantas-magicas': {
     race: 'Monstro',
+    creatureForm: 'plant',
+    creatureVariant: 'thorn_blossom',
     skinColor: '#22c55e',
     skinShadow: '#15803d',
     hairStyle: 'wild_mane',
@@ -873,6 +1039,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-goblin': {
     race: 'Monstro',
+    creatureForm: 'humanoid',
     skinColor: '#4ade80',
     skinShadow: '#16a34a',
     hairStyle: 'short_neat',
@@ -888,6 +1055,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-homens-fera': {
     race: 'Monstro',
+    creatureForm: 'humanoid',
     skinColor: '#92400e',
     skinShadow: '#451a03',
     hairStyle: 'wild_mane',
@@ -902,6 +1070,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-tritao-sereia': {
     race: 'Monstro',
+    creatureForm: 'humanoid',
     skinColor: '#0284c7',
     skinShadow: '#0369a1',
     hairStyle: 'flowing_elf',
@@ -917,6 +1086,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-gigante': {
     race: 'Monstro',
+    creatureForm: 'giant',
     skinColor: '#94a3b8',
     skinShadow: '#475569',
     hairStyle: 'bald_runes',
@@ -931,6 +1101,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-ogro': {
     race: 'Monstro',
+    creatureForm: 'ogre',
     skinColor: '#78716c',
     skinShadow: '#44403c',
     hairStyle: 'horns_crest',
@@ -946,6 +1117,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-observador': {
     race: 'Monstro',
+    creatureForm: 'observer',
     skinColor: '#0f0a1e',
     skinShadow: '#05030a',
     hairStyle: 'hooded_shadow',
@@ -961,8 +1133,9 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-rastejante-abissal': {
     race: 'Monstro',
-    skinColor: '#020617',
-    skinShadow: '#000000',
+    creatureForm: 'abyssal_tentacle',
+    skinColor: '#0f0a1e',
+    skinShadow: '#05030a',
     hairStyle: 'hooded_shadow',
     hairColor: '#1e1b4b',
     hairHighlight: '#a855f7',
@@ -976,6 +1149,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-ceifador-vazio': {
     race: 'Monstro',
+    creatureForm: 'void_reaper',
     skinColor: '#3b0764',
     skinShadow: '#1e1b4b',
     hairStyle: 'hooded_shadow',
@@ -991,6 +1165,8 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-espectro-alma': {
     race: 'Espiritual',
+    creatureForm: 'wraith',
+    creatureVariant: 'shadow',
     skinColor: '#475569',
     skinShadow: '#1e293b',
     hairStyle: 'hooded_shadow',
@@ -1006,6 +1182,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   },
   'race-besta-guardia': {
     race: 'Espiritual',
+    creatureForm: 'guardian_beast',
     skinColor: '#fef3c7',
     skinShadow: '#fde68a',
     hairStyle: 'wild_mane',
@@ -1078,7 +1255,7 @@ function applyPunctualVariation(base: Omit<AvatarConfig, 'id' | 'name'>, id: str
   };
 }
 
-function resolveSpeciesId(id: string, name: string): string {
+export function resolveSpeciesId(id: string, name: string): string {
   const lower = `${id} ${name}`.toLowerCase();
   if (lower.includes('observador') || lower.includes('singularidade')) return 'race-observador';
   if (lower.includes('rastejante') || lower.includes('quimera') || lower.includes('tentaculo') || lower.includes('devorador')) return 'race-rastejante-abissal';
@@ -1101,15 +1278,156 @@ function resolveSpeciesId(id: string, name: string): string {
   return 'race-feras-natureza';
 }
 
+function normalizeMonsterId(rawId: string): string {
+  return rawId.replace(/-(facil|medio|dificil|expert|supremo)$/, '');
+}
+
+function resolveCanonicalPreset(id: string): AvatarConfig | null {
+  const norm = normalizeMonsterId(id);
+  if (MONSTER_AVATAR_PRESETS[id]) return MONSTER_AVATAR_PRESETS[id];
+  if (MONSTER_AVATAR_PRESETS[norm]) return MONSTER_AVATAR_PRESETS[norm];
+
+  // Aliases canônicos de chefes e variantes por dificuldade
+  if (norm.startsWith('m-boss-grak') || norm.startsWith('m-grak-')) {
+    const isKing = norm.includes('-a') || norm.includes('rei');
+    const isDestroyer = norm.includes('destruidor');
+    return {
+      ...MONSTER_AVATAR_PRESETS['m-goblin-grak'],
+      id,
+      creatureVariant: isKing ? 'king' : isDestroyer ? 'destroyer' : norm.includes('-c') ? 'desalmado' : 'chief',
+      skinColor: isKing ? '#15803d' : isDestroyer ? '#4d7c0f' : '#22c55e'
+    };
+  }
+  if (norm.startsWith('m-boss-thalassor-comandante')) return { ...MONSTER_AVATAR_PRESETS['m-boss-thalassor-comandante'], id };
+  if (norm.startsWith('m-boss-thalassor')) return { ...MONSTER_AVATAR_PRESETS['m-tritao-thalassor'], id };
+  if (norm.startsWith('m-boss-magmus') || norm.startsWith('m-magmus-')) return { ...MONSTER_AVATAR_PRESETS['m-draconiano-magmus'], id };
+  if (norm.startsWith('m-boss-pyra') || norm.startsWith('m-pyra-')) return { ...MONSTER_AVATAR_PRESETS['m-draconiano-pyra'], id };
+  if (norm.startsWith('m-boss-igneous')) return { ...MONSTER_AVATAR_PRESETS['m-draconiano-igneous'], id };
+  if (norm.startsWith('m-volcano-')) return { ...MONSTER_AVATAR_PRESETS['m-volcano-draconiano'], id };
+  if (norm.startsWith('m-boss-silas-espinhos')) return { ...MONSTER_AVATAR_PRESETS['m-boss-silas-espinhos'], id };
+  if (norm.startsWith('m-boss-boris-ladroes')) return { ...MONSTER_AVATAR_PRESETS['m-boss-boris-ladroes'], id };
+  if (norm.startsWith('m-boss-naiade-corrompida')) return { ...MONSTER_AVATAR_PRESETS['m-boss-naiade-corrompida'], id };
+  if (norm.startsWith('m-boss-gorthak-patriarca')) return { ...MONSTER_AVATAR_PRESETS['m-boss-gorthak-patriarca'], id };
+  if (norm.startsWith('m-boss-elenari-sacerdotisa')) return { ...MONSTER_AVATAR_PRESETS['m-boss-elenari-sacerdotisa'], id };
+  if (norm.startsWith('m-boss-alban-anjo-caido')) return { ...MONSTER_AVATAR_PRESETS['m-boss-alban-anjo-caido'], id };
+  if (norm.startsWith('m-boss-kairo-sensen-master')) return { ...MONSTER_AVATAR_PRESETS['m-boss-kairo-sensen-master'], id };
+  if (norm.startsWith('m-boss-serafim-supremo')) return { ...MONSTER_AVATAR_PRESETS['m-boss-serafim-supremo'], id };
+  if (norm.startsWith('m-albatraz-sensen')) return { ...MONSTER_AVATAR_PRESETS['m-albatraz-sensen'], id };
+  if (norm.startsWith('m-kerubim-ministro')) return { ...MONSTER_AVATAR_PRESETS['m-kerubim-ministro'], id };
+  if (norm.startsWith('m-arthur-juiz')) return { ...MONSTER_AVATAR_PRESETS['m-arthur-juiz'], id };
+  if (norm.startsWith('m-boss-observador-singularidade')) return { ...MONSTER_AVATAR_PRESETS['m-boss-observador-singularidade'], id };
+  return null;
+}
+
+function resolveCreatureOverride(id: string, name: string): Partial<AvatarConfig> | null {
+  const lower = `${id} ${name}`.toLowerCase();
+  if (lower.includes('espantalho') || lower.includes('scarecrow')) {
+    return { creatureForm: 'scarecrow', skinColor: '#d97706', skinShadow: '#92400e', eyeColor: '#22d3ee', robeTrimColor: '#22d3ee' };
+  }
+  if (lower.includes('javali')) {
+    return { creatureForm: 'boar', skinColor: '#78350f', skinShadow: '#451a03', hairColor: '#292524', eyeColor: '#f59e0b', robeTrimColor: '#a3e635' };
+  }
+  if (lower.includes('serpente')) {
+    return { creatureForm: 'serpent', skinColor: '#0d9488', skinShadow: '#115e59', eyeColor: '#fde047', robeTrimColor: '#38bdf8' };
+  }
+  if (lower.includes('enguia')) {
+    return { creatureForm: 'eel', skinColor: '#0284c7', skinShadow: '#0c4a6e', eyeColor: '#fef08a', robeTrimColor: '#22d3ee' };
+  }
+  if (lower.includes('tubar')) {
+    return { creatureForm: 'shark', skinColor: '#475569', skinShadow: '#1e293b', eyeColor: '#38bdf8', robeTrimColor: '#0284c7' };
+  }
+  if (lower.includes('automato')) {
+    return { creatureForm: 'automaton', skinColor: '#64748b', skinShadow: '#334155', eyeColor: '#22d3ee', robeTrimColor: '#f59e0b' };
+  }
+  if (lower.includes('quimera')) {
+    return { creatureForm: 'chimera', skinColor: '#5b21b6', skinShadow: '#2e1065', eyeColor: '#f43f5e', robeTrimColor: '#22d3ee' };
+  }
+  if (lower.includes('espirito-goblin') || (lower.includes('espírito') && lower.includes('goblin'))) {
+    return {
+      creatureForm: 'humanoid',
+      creatureVariant: 'spectral',
+      skinColor: '#38bdf8',
+      skinShadow: '#0284c7',
+      hairColor: '#0369a1',
+      hairHighlight: '#7dd3fc',
+      eyeColor: '#e0f2fe',
+      robeColor: '#0c4a6e',
+      robeTrimColor: '#38bdf8',
+      elementAura: 'shadow'
+    };
+  }
+  if (lower.includes('espirito-gigante') || (lower.includes('espírito') && lower.includes('gigante'))) {
+    return { creatureForm: 'giant', creatureVariant: 'spectral', skinColor: '#38bdf8', skinShadow: '#0e7490', eyeColor: '#ffffff' };
+  }
+  if (lower.includes('espectro-chamas-azuis')) {
+    return { creatureForm: 'wraith', creatureVariant: 'blue_flame', skinColor: '#0c4a6e', eyeColor: '#38bdf8', robeTrimColor: '#38bdf8' };
+  }
+  if (lower.includes('espectro-marinheiro')) {
+    return { creatureForm: 'wraith', creatureVariant: 'drowned', skinColor: '#083344', eyeColor: '#2dd4bf', robeTrimColor: '#2dd4bf' };
+  }
+  if (lower.includes('espectro')) {
+    return { creatureForm: 'wraith', creatureVariant: 'shadow', skinColor: '#1e1b4b', eyeColor: '#c084fc', robeTrimColor: '#c084fc' };
+  }
+  if (lower.includes('planta') || lower.includes('rastejador') || lower.includes('flora')) {
+    const variant = lower.includes('bestial') ? 'ancient_treant' : lower.includes('rastejador') ? 'vine_snapper' : 'thorn_blossom';
+    return { creatureForm: 'plant', creatureVariant: variant, skinColor: '#16a34a', skinShadow: '#14532d', eyeColor: '#fde047', robeTrimColor: '#a3e635' };
+  }
+  if (lower.includes('feiticeira-mares') || lower.includes('sereia')) {
+    return {
+      creatureForm: 'humanoid',
+      creatureVariant: 'mermaid',
+      gender: 'feminino',
+      skinColor: '#06b6d4',
+      skinShadow: '#0e7490',
+      hairStyle: 'flowing_elf',
+      hairColor: '#0891b2',
+      hairHighlight: '#67e8f9',
+      eyeColor: '#fef08a',
+      robeStyle: 'ethereal',
+      robeColor: '#0c4a6e',
+      robeTrimColor: '#38bdf8',
+      accessory: 'circlet',
+      accessoryColor: '#38bdf8'
+    };
+  }
+  if (lower.includes('ladroes-alquimista')) {
+    return {
+      creatureForm: 'humanoid',
+      creatureVariant: 'alchemist',
+      skinColor: '#92400e',
+      skinShadow: '#451a03',
+      eyeColor: '#34d399',
+      robeStyle: 'scholar_coat',
+      robeColor: '#1e293b',
+      robeTrimColor: '#34d399',
+      accessory: 'goggles',
+      accessoryColor: '#f59e0b'
+    };
+  }
+  if (lower.includes('tentaculo') || lower.includes('devorador') || lower.includes('rastejante')) {
+    return { creatureForm: 'abyssal_tentacle', skinColor: '#0f0a1e', skinShadow: '#04020a', eyeColor: '#e879f9', robeTrimColor: '#a855f7' };
+  }
+  if (lower.includes('arauto-eclipse') || lower.includes('comandante-legiao') || lower.includes('ceifador')) {
+    return { creatureForm: 'void_reaper', skinColor: '#1e1b4b', skinShadow: '#05020d', eyeColor: '#f43f5e', robeTrimColor: '#a855f7' };
+  }
+  if (lower.includes('arcanjo-balanca') || lower.includes('besta guardiã') || lower.includes('besta guardia')) {
+    return { creatureForm: 'guardian_beast', skinColor: '#fef3c7', skinShadow: '#fde68a', eyeColor: '#38bdf8', robeTrimColor: '#fbbf24' };
+  }
+  return null;
+}
+
 export function getMonsterAvatarConfig(id: string, name: string): AvatarConfig {
-  if (MONSTER_AVATAR_PRESETS[id]) {
-    return MONSTER_AVATAR_PRESETS[id];
+  const preset = resolveCanonicalPreset(id);
+  if (preset) {
+    return { ...preset, name: name || preset.name };
   }
   const speciesId = resolveSpeciesId(id, name);
   const base = SPECIES_BASE_AVATARS[speciesId] || SPECIES_BASE_AVATARS['race-humano'];
+  const override = resolveCreatureOverride(id, name);
   return {
     id,
     name,
-    ...applyPunctualVariation(base, id)
+    ...applyPunctualVariation(base, id),
+    ...(override || {})
   };
 }

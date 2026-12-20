@@ -31,10 +31,10 @@ function makeDungeon(
     floorRewardXp: item.xp,
     monster: {
       ...item.monster,
-      maxHp: Math.max(250, Math.round(item.monster.maxHp * 0.68)),
-      baseDamage: Math.max(12, Math.round(item.monster.baseDamage * 0.82)),
+      maxHp: Math.max(320, Math.round(item.monster.maxHp * 0.64)),
+      baseDamage: Math.max(34, Math.round(item.monster.baseDamage * 1.38)),
       stage: idx + 1,
-      hp: Math.max(250, Math.round(item.monster.maxHp * 0.68)),
+      hp: Math.max(320, Math.round(item.monster.maxHp * 0.64)),
       actionGauge: 0
     }
   }));
@@ -102,10 +102,10 @@ function makeDifficultyVariant(
             : floor.monster.powerLevel,
         maxHp: Math.max(400, Math.round(floor.monster.maxHp * opts.hpMult)),
         hp: Math.max(400, Math.round(floor.monster.maxHp * opts.hpMult)),
-        baseDamage: Math.max(10, Math.round(floor.monster.baseDamage * opts.dmgMult)),
+        baseDamage: Math.max(34, Math.round(floor.monster.baseDamage * opts.dmgMult)),
         currentIntent: {
           ...floor.monster.currentIntent,
-          value: Math.max(10, Math.round(floor.monster.currentIntent.value * opts.dmgMult))
+          value: Math.max(34, Math.round(floor.monster.currentIntent.value * opts.dmgMult))
         }
       }
     }))
@@ -1540,13 +1540,13 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
       },
       {
         "name": "O Fosso do Sentinela Abissal",
-        "description": "Uma tartaruga quelônia gigante com couraça de safira guarda a antecâmara do comando.",
+        "description": "Um tubarão abissal gigante com escamas de safira ronda a antecâmara do comando.",
         "gems": 75,
         "xp": 140,
         "monster": {
-          "id": "m-costa-quelonio-safira",
+          "id": "m-costa-tubarao-safira",
           "name": "Tubarão",
-          "title": "Quimera dos Oceanos (Profissional, C)",
+          "title": "Predador dos Oceanos (Profissional, C)",
           "powerLevel": "C",
           "beingForm": "Fera",
           "beingPower": "Não-usuário",
@@ -1556,15 +1556,15 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
           "agility": 90,
           "floorRole": "strong",
           "roleLabel": "Defensor de Elite",
-          "loreDescription": "Besta quimérica treinada pela guarnição de Thalassor com casca incrustada de cristais de gelo perene.",
+          "loreDescription": "Tubarão colossal treinado pela guarnição de Thalassor com barbatanas endurecidas por cristais de gelo perene.",
           "element": "crystal",
-          "dialogue": "*UUUUUMPH! A enorme carapaça reflete a luz das tochas com brilho azul cobalto!*",
-          "avatarIcon": "🐢",
+          "dialogue": "*Mandíbulas serrilhadas cortam a correnteza com um brilho azul cobalto!*",
+          "avatarIcon": "🦈",
           "currentIntent": {
             "type": "heavy_attack",
             "value": 125,
-            "name": "Impacto de Casco Titânico",
-            "description": "Gira seu casco esmagador causando 75 de dano massivo."
+            "name": "Mordida Abissal",
+            "description": "Investe com suas mandíbulas serrilhadas causando dano massivo."
           }
         }
       },

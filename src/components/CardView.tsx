@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Card, CardSuit } from '../types';
+import { Card, CardSkinId, CardSuit } from '../types';
 import { sounds } from '../audio/soundSystem';
 import { SUIT_DEFINITIONS } from '../utils/deck';
+import { getCardSkinStyle } from '../utils/equipmentStyle';
 import { SuitIcon, SuitCardFrame } from './SuitIcon';
 
 interface CardViewProps {
@@ -17,6 +18,7 @@ interface CardViewProps {
   isSilenced?: boolean;
   isFaceDown?: boolean;
   isForced?: boolean;
+  cardSkin?: CardSkinId;
 }
 
 export const CardView: React.FC<CardViewProps> = ({
@@ -30,9 +32,11 @@ export const CardView: React.FC<CardViewProps> = ({
   compact = false,
   isSilenced = false,
   isFaceDown = false,
-  isForced = false
+  isForced = false,
+  cardSkin = 'classic'
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const skin = getCardSkinStyle(cardSkin);
 
   const handleMouseLeave = () => {
     setIsHovered(false);
@@ -160,12 +164,12 @@ export const CardView: React.FC<CardViewProps> = ({
         }}
         className={`relative ${
           compact ? 'w-[5.2rem] h-[7.4rem] p-1' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
-        } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex items-center justify-center border-2 overflow-visible bg-slate-950 ${
+        } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex items-center justify-center border-2 overflow-visible ${skin.deckBackClass} ${
           isForced
             ? 'border-amber-400 ring-4 ring-violet-400/80 shadow-[0_0_24px_rgba(251,191,36,0.75)] z-30'
             : isSelected
               ? 'border-indigo-400 ring-4 ring-indigo-400/80 shadow-[0_0_24px_rgba(129,140,248,0.65)] z-30'
-              : 'border-indigo-400/70 hover:border-indigo-300 shadow-lg'
+              : `${skin.deckBorderClass} shadow-lg`
         }`}
       >
         {isForced && (
@@ -189,10 +193,10 @@ export const CardView: React.FC<CardViewProps> = ({
             <div className="w-1.5 h-1.5 bg-slate-950 border-r border-b border-indigo-400/80 transform rotate-45 -mt-0.5" />
           </div>
         )}
-        <svg viewBox="0 0 80 112" className="w-full h-full opacity-45 pointer-events-none" aria-hidden="true">
-          <rect x="4" y="4" width="72" height="104" fill="none" stroke="#818cf8" strokeWidth="1.5" />
-          <polygon points="40,14 68,56 40,98 12,56" fill="none" stroke="#6366f1" strokeWidth="1.5" />
-          <circle cx="40" cy="56" r="16" fill="none" stroke="#a5b4fc" strokeWidth="1.2" strokeDasharray="3 3" />
+        <svg viewBox="0 0 80 112" className="w-full h-full opacity-55 pointer-events-none" aria-hidden="true">
+          <rect x="4" y="4" width="72" height="104" fill="none" stroke={skin.faceDownStroke} strokeWidth="1.5" />
+          <polygon points="40,14 68,56 40,98 12,56" fill="none" stroke={skin.faceDownStroke} strokeWidth="1.5" />
+          <circle cx="40" cy="56" r="16" fill="none" stroke={skin.faceDownStroke} strokeWidth="1.2" strokeDasharray="3 3" />
         </svg>
         <span className="absolute ui-title text-indigo-200/90 pointer-events-none">?</span>
       </div>
@@ -244,7 +248,7 @@ export const CardView: React.FC<CardViewProps> = ({
       className={`relative ${
         compact ? 'w-[5.2rem] h-[7.4rem] p-1' : 'w-20 sm:w-24 h-28 sm:h-34 p-2'
       } rounded-none select-none cursor-pointer transition-transform duration-200 ease-out flex flex-col justify-between border-2 overflow-visible ${
-        isSilenced ? 'bg-slate-200 opacity-75 saturate-50' : 'bg-white'
+        isSilenced ? 'bg-slate-200 opacity-75 saturate-50' : skin.surfaceClass
       } ${
         disabled ? 'cursor-default' : 'hover:shadow-2xl'
       } ${
@@ -252,7 +256,7 @@ export const CardView: React.FC<CardViewProps> = ({
           ? 'border-amber-400 ring-4 ring-violet-400/80 shadow-[0_0_24px_rgba(251,191,36,0.75)] z-30'
           : isSelected
             ? `${suitTheme.glowClass} z-30`
-            : 'border-slate-300 hover:border-slate-400 shadow-md'
+            : `${skin.borderClass} shadow-md`
       }`}
     >
       {/* Lock badge when forced-selected by boss modifier */}

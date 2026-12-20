@@ -4,6 +4,9 @@ import { getDungeonById, isDungeonUnlocked, sortDungeonsWithSequencedVariants } 
 import { DungeonDefinition, ActiveDungeonState, MageRank } from '../types';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { sounds } from '../audio/soundSystem';
+import { ExpeditionBackdrop } from './ExpeditionBackdrop';
+import { AnimePortrait } from './AnimePortrait';
+import { getMonsterAvatarConfig } from '../data/avatars';
 import {
   Castle,
   X,
@@ -226,18 +229,27 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                   )}
                 </div>
 
-                {/* Emblem + Title */}
-                <div className="flex flex-col items-center text-center py-2 border-y border-slate-800/80">
-                  <div className={`game-well ${isMobileLandscape ? 'w-14 h-14 text-3xl' : 'w-20 h-20 text-4xl'} flex items-center justify-center border border-amber-500/60 mb-2.5`}>
-                    {selectedDungeon.icon}
+                {/* Banner Panorâmico + Title */}
+                <div className={`relative overflow-hidden border border-amber-500/60 flex flex-col items-center justify-end text-center px-3 py-3 ${isMobileLandscape ? 'min-h-[100px]' : 'min-h-[126px]'}`}>
+                  <ExpeditionBackdrop
+                    dungeonId={selectedDungeon.id}
+                    difficulty={selectedDungeon.difficulty}
+                    floorNumber={selectedDungeon.totalFloors}
+                    embedded
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/48 to-slate-950/28 pointer-events-none"
+                  />
+                  <div className="relative z-10 flex flex-col items-center">
+                    <h2 className="ui-title text-amber-300 leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                      {currentGroup.name}
+                    </h2>
+                    <p className="ui-body text-slate-200 flex items-center justify-center gap-1 mt-1 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+                      <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>{selectedDungeon.location}</span>
+                    </p>
                   </div>
-                  <h2 className="ui-title text-amber-300 leading-tight">
-                    {currentGroup.name}
-                  </h2>
-                  <p className="ui-body text-slate-400 flex items-center justify-center gap-1 mt-1">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span>{selectedDungeon.location}</span>
-                  </p>
                 </div>
 
                 {/* Grouped Difficulties Selector */}
@@ -443,6 +455,13 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                           <span className="game-well w-7 h-7 flex items-center justify-center ui-num text-amber-300 shrink-0">
                             {floor.floorNumber}
                           </span>
+                          <div className="w-9 h-9 bg-slate-900 border border-slate-700 shrink-0 overflow-hidden flex items-center justify-center">
+                            <AnimePortrait
+                              config={getMonsterAvatarConfig(floor.monster.id, floor.monster.name)}
+                              size="sm"
+                              showEnergyAura={false}
+                            />
+                          </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <span title={bossCrown.title}>{bossCrown.icon}</span>

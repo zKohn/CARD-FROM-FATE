@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CharacterState, GrimoireItem } from '../types';
+import { CardSkinId, CareerStats, CharacterState, GrimoireItem, TournamentDifficulty } from '../types';
 import { AvatarConfig } from '../data/avatars';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { AvatarMage } from './AvatarMage';
@@ -9,10 +9,12 @@ import { sounds } from '../audio/soundSystem';
 import { ArcaneIcon } from './ArcaneIcon';
 import { GrimoireSlot } from './InventorySlot';
 import { SuitIcon } from './SuitIcon';
-import { RARITY_STYLES } from '../utils/equipmentStyle';
+import { CARD_SKINS, getItemFullTypeLabel, isCardSkinUnlocked, RARITY_STYLES } from '../utils/equipmentStyle';
+import { exportUserDataJson, importUserDataJson } from '../utils/storage';
+import { formatGameNumber } from '../utils/numberFormat';
 import { getGrimoireSuitBadge } from '../utils/deck';
 import { getGrimoireStats } from '../utils/combatHelpers';
-import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   ArrowLeft,
   BookOpen,
@@ -20,7 +22,11 @@ import {
   Check,
   RotateCcw,
   Unlock,
-  Lock
+  Lock,
+  Trophy,
+  Download,
+  Upload,
+  Copy
 } from 'lucide-react';
 
 interface CharacterScreenProps {
@@ -31,7 +37,130 @@ interface CharacterScreenProps {
   onSelectTitle?: (title: string) => void;
   onResetProgress?: () => void;
   onUnlockAll?: () => void;
+  clearedDungeonIds?: string[];
+  clearedTournamentDifficulties?: TournamentDifficulty[];
+  careerStats?: CareerStats;
+  activeCardSkin?: CardSkinId;
+  onSelectCardSkin?: (skinId: CardSkinId) => void;
 }
+
+const getGrimoireThemeIconSuit = (theme: GrimoireItem['deckTheme']): 'ELFICO' | 'S' | 'L' | 'V' => {
+  switch (theme) {
+    case 'sombrio':
+      return 'S';
+    case 'iluminado':
+      return 'L';
+    case 'vazio':
+      return 'V';
+    case 'elfico':
+    default:
+      return 'ELFICO';
+  }
+};
+
+const INNATE_SUIT_RULE_TEXT: Partial<Record<GrimoireItem['deckTheme'], string>> = {
+  sombrio:
+    'Pacto do Eco Sombrio: Todas as mãos jogadas do Naipe Sombra aumentam permanentemente em +1 o Burst base dos feitiços.',
+  vazio:
+    'Pacto do Eco do Vazio: Todas as mãos jogadas do Naipe Vazio aumentam permanentemente em +1 o Burst base dos feitiços.',
+  iluminado:
+    'Pacto da Centelha Luminosa: Todas as cartas jogadas e pontuadas do Naipe Luz aumentam permanentemente em +1 o Dano base dos feitiços.'
+};
+
+interface GrimoireDetailsCardProps {
+  grimoire: GrimoireItem;
+  isEquipped: boolean;
+  onClose?: () => void;
+  className?: string;
+}
+
+const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
+  grimoire,
+  isEquipped,
+  onClose,
+  className = ''
+}) => {
+  const rarityStyle = RARITY_STYLES[grimoire.rarity] || RARITY_STYLES.common;
+  const suitData = getGrimoireSuitBadge(grimoire);
+  const stats = getGrimoireStats(grimoire);
+  const innateRule = INNATE_SUIT_RULE_TEXT[grimoire.deckTheme];
+
+  return (
+    <div
+      className={`game-bevel w-full max-w-md border-2 ${rarityStyle.border} p-4 space-y-3 ${className}`}
+    >
+      <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2 bg-slate-950 border border-amber-500/60 shrink-0">
+            <ArcaneIcon id={grimoire.id} type="grimoire" size="lg" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="ui-title text-amber-300 leading-snug">{grimoire.name}</h3>
+            <div className="flex items-center gap-1.5 ui-label mt-1 flex-wrap">
+              <span className={`px-1.5 py-0.5 border ${rarityStyle.bg} ${rarityStyle.border}`}>
+                {getItemFullTypeLabel('grimoire', grimoire.rarity).toUpperCase()}
+              </span>
+              <span className={`font-bold flex items-center gap-1 ${suitData.color}`}>
+                <SuitIcon suit={getGrimoireThemeIconSuit(grimoire.deckTheme)} size={12} />
+                <span>{suitData.name}</span>
+              </span>
+              {isEquipped && (
+                <span className="ui-label bg-amber-400 text-slate-950 px-1.5 py-0.5 font-black">
+                  EQUIPADO
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-2.5 py-1 bg-slate-900 border border-slate-700 hover:border-rose-400 text-slate-300 ui-label cursor-pointer shrink-0"
+          >
+            FECHAR
+          </button>
+        )}
+      </div>
+
+      <p className="ui-body text-slate-200 bg-slate-950/75 border border-slate-800 p-2.5">
+        {grimoire.description}
+      </p>
+
+      {innateRule && (
+        <div className="p-2 bg-purple-950/50 border border-purple-500/60 text-purple-200 ui-body">
+          <span className="ui-label text-purple-300 block">REGRA DO NAIPE (CONTRATO INATO):</span>
+          {innateRule}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+          <span className="ui-label text-slate-400">MÃO MÁX:</span>
+          <span className="ui-num text-amber-300">{grimoire.maxHandAllowed}</span>
+        </div>
+        <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+          <span className="ui-label text-slate-400">JOKERS:</span>
+          <span className="ui-num text-purple-300">+{grimoire.jokersAdded}</span>
+        </div>
+        <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+          <span className="ui-label text-slate-400">MÃOS:</span>
+          <span className="ui-num text-cyan-300">{stats.maxSpells}</span>
+        </div>
+        <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+          <span className="ui-label text-slate-400">DESCARTES:</span>
+          <span className="ui-num text-teal-300">{stats.discards}</span>
+        </div>
+      </div>
+
+      {grimoire.lore && (
+        <p className="ui-body text-slate-400 italic border-t border-slate-800 pt-2">
+          "{grimoire.lore}"
+        </p>
+      )}
+    </div>
+  );
+};
 
 export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   player,
@@ -40,12 +169,22 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   onUpdateCharacter,
   onSelectTitle,
   onResetProgress,
-  onUnlockAll
+  onUnlockAll,
+  clearedDungeonIds = [],
+  clearedTournamentDifficulties = [],
+  careerStats,
+  activeCardSkin = 'classic',
+  onSelectCardSkin
 }) => {
-  const isMobileLandscape = useIsMobileLandscape();
+  const isMobileLandscape = useMobileLandscape();
+  const [rightTab, setRightTab] = useState<'grimoires' | 'career'>('grimoires');
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const [isGrimoireDetailsOpen, setIsGrimoireDetailsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [backupFeedback, setBackupFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const importFileInputRef = useRef<HTMLInputElement>(null);
   const equipped = player.equippedGrimoire || GRIMOIRES[0];
   const [selectedGrimoire, setSelectedGrimoire] = useState<GrimoireItem>(equipped);
   const [isDragOverEquip, setIsDragOverEquip] = useState(false);
@@ -60,8 +199,6 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   const activeInspectorGrimoire = hoveredGrimoire?.item || selectedGrimoire || equipped;
   const inspectorRarityStyle = RARITY_STYLES[activeInspectorGrimoire.rarity] || RARITY_STYLES.common;
   const inspectorSuitData = getGrimoireSuitBadge(activeInspectorGrimoire);
-  const inspectorStats = getGrimoireStats(activeInspectorGrimoire);
-  const hoveredStats = hoveredGrimoire ? getGrimoireStats(hoveredGrimoire.item) : null;
 
   // Drag and Drop para Equipar (Eliminação Total de Glitch e Fricção de Cursor)
   const dragCounter = useRef(0);
@@ -133,23 +270,31 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
   // Cálculo Dinâmico de Posição Responsiva do Tooltip (Proteção Total Contra Cortes)
   const calculateTooltipPosition = (rect: DOMRect): React.CSSProperties => {
-    const tooltipWidth = Math.min(320, typeof window !== 'undefined' ? window.innerWidth - 32 : 320);
-    const tooltipHeight = 240;
     const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const margin = 12;
+    const gap = 12;
+    const tooltipWidth = Math.min(416, viewportWidth - margin * 2);
+    const tooltipHeight = 390;
 
-    const centerX = rect.left + rect.width / 2;
-    const left = Math.max(16, Math.min(viewportWidth - tooltipWidth - 16, centerX - tooltipWidth / 2));
-
-    // Se houver espaço abaixo do card, posiciona abaixo; senão, posiciona acima
-    let top = rect.bottom + 8;
-    if (top + tooltipHeight > viewportHeight - 16) {
-      top = Math.max(16, rect.top - tooltipHeight - 8);
+    // Prioriza à esquerda do slot (a grade de grimórios fica na coluna direita)
+    let left: number;
+    if (rect.left - tooltipWidth - gap >= margin) {
+      left = rect.left - tooltipWidth - gap;
+    } else if (rect.right + tooltipWidth + gap <= viewportWidth - margin) {
+      left = rect.right + gap;
+    } else {
+      const centerX = rect.left + rect.width / 2;
+      left = Math.max(margin, Math.min(viewportWidth - tooltipWidth - margin, centerX - tooltipWidth / 2));
     }
+
+    const centeredTop = rect.top + rect.height / 2 - tooltipHeight / 2;
+    const top = Math.max(margin, Math.min(viewportHeight - tooltipHeight - margin, centeredTop));
 
     return {
       left: `${left}px`,
-      top: `${top}px`
+      top: `${top}px`,
+      width: `${tooltipWidth}px`
     };
   };
 
@@ -289,24 +434,13 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
                   <div className="flex items-center gap-1.5 ui-label mt-1 flex-wrap">
                     <span className={`font-bold flex items-center gap-1 ${inspectorSuitData.color}`}>
-                      <SuitIcon
-                        suit={
-                          activeInspectorGrimoire.deckTheme === 'elfico'
-                            ? 'ELFICO'
-                            : activeInspectorGrimoire.deckTheme === 'sombrio'
-                              ? 'S'
-                              : activeInspectorGrimoire.deckTheme === 'iluminado'
-                                ? 'L'
-                                : 'V'
-                        }
-                        size={12}
-                      />
+                      <SuitIcon suit={getGrimoireThemeIconSuit(activeInspectorGrimoire.deckTheme)} size={12} />
                       <span>{inspectorSuitData.name}</span>
                     </span>
                     <span
                       className={`ui-label px-1.5 py-0.5 rounded-none border ${inspectorRarityStyle.bg} ${inspectorRarityStyle.border}`}
                     >
-                      {inspectorRarityStyle.name.toUpperCase()}
+                      {getItemFullTypeLabel('grimoire', activeInspectorGrimoire.rarity).toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -325,36 +459,318 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
         {/* RIGHT COLUMN: MODERN INVENTORY GRID (ICON TILES + DRAG TO EQUIP) */}
         <div className={`${isMobileLandscape ? 'col-span-7 p-2 min-h-0 overflow-hidden' : 'md:col-span-7 p-3 sm:p-4 md:overflow-hidden'} flex flex-col justify-between bg-slate-900/60 border-2 border-slate-800 rounded-none shadow-2xl`}>
-          {/* Inventory Header */}
+          {/* Inventory Header with Tabs */}
           <div className={`flex items-center justify-between border-b border-slate-800 shrink-0 ${isMobileLandscape ? 'pb-1.5' : 'pb-3'}`}>
-            <div className="flex items-center gap-2">
-              <div className={`${isMobileLandscape ? 'px-2.5 py-1' : 'px-4 py-2'} rounded-none ui-subtitle bg-amber-400 text-slate-950 border-2 border-amber-300 shadow-md flex items-center gap-1.5`}>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playCardSelect();
+                  setRightTab('grimoires');
+                }}
+                className={`${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} rounded-none ui-label border-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  rightTab === 'grimoires'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md'
+                    : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/60'
+                }`}
+              >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>{isMobileLandscape ? `GRIMÓRIOS (${player.grimoireInventory?.length || GRIMOIRES.length})` : `BIBLIOTECA DE GRIMÓRIOS (${player.grimoireInventory?.length || GRIMOIRES.length})`}</span>
-              </div>
+                <span>GRIMÓRIOS ({player.grimoireInventory?.length || GRIMOIRES.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playCardSelect();
+                  setRightTab('career');
+                }}
+                className={`${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} rounded-none ui-label border-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  rightTab === 'career'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md'
+                    : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/60'
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>CARREIRA & SKINS</span>
+              </button>
             </div>
           </div>
 
-          {/* Grid Area: 5 colunas x 4 linhas pré-definidas (Élfico, Sombrio, Vazio, Luz) */}
+          {rightTab === 'career' ? (
+            <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-4 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
+              {/* Estatísticas de Carreira */}
+              <div className="space-y-2">
+                <span className="ui-label text-amber-300 uppercase block">
+                  Estatísticas de Carreira
+                </span>
+                {(() => {
+                  const handEntries = Object.entries(careerStats?.handsPlayedByCategory || {});
+                  const topHand = handEntries.sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
+                  const statItems = [
+                    { label: 'Maior Golpe', value: formatGameNumber(careerStats?.maxSingleHit || 0), color: 'text-amber-300' },
+                    { label: 'Dano Total', value: formatGameNumber(careerStats?.totalDamageDealt || 0), color: 'text-cyan-300' },
+                    { label: 'Expedições Vencidas', value: String(careerStats?.totalExpeditionsWon || 0), color: 'text-emerald-300' },
+                    { label: 'Inimigos Derrotados', value: String(careerStats?.totalEnemiesDefeated || 0), color: 'text-rose-300' },
+                    { label: 'Sequência Atual', value: String(careerStats?.currentWinStreak || 0), color: 'text-sky-300' },
+                    { label: 'Melhor Sequência', value: String(careerStats?.bestWinStreak || 0), color: 'text-amber-200' },
+                    { label: 'Runs Sem Fadas', value: String(careerStats?.perfectRunsNoFairies || 0), color: 'text-purple-300' },
+                    { label: 'Runs Sem Contratos', value: String(careerStats?.perfectRunsNoContracts || 0), color: 'text-indigo-300' },
+                    { label: 'Recorde Torre Infinita', value: (careerStats?.bestEndlessFloor || 0) > 0 ? `Andar ${careerStats?.bestEndlessFloor}` : '—', color: 'text-violet-300' },
+                    { label: 'Torneios Vencidos', value: String(careerStats?.tournamentsWon || 0), color: 'text-amber-300' },
+                    { label: 'Mão Mais Jogada', value: topHand ? `${topHand[0]} (${topHand[1]})` : '—', color: 'text-slate-100' }
+                  ];
+                  return (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {statItems.map((item) => (
+                        <div key={item.label} className="game-well p-2.5 border border-slate-800">
+                          <span className="ui-label text-slate-400 block truncate">{item.label}</span>
+                          <span className={`ui-num block mt-0.5 truncate ${item.color}`}>{item.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Coleção de Skins de Carta */}
+              <div className="space-y-2">
+                <span className="ui-label text-amber-300 uppercase block">
+                  Skins de Carta & Baralho
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {CARD_SKINS.map((skin) => {
+                    const unlocked = isCardSkinUnlocked(skin.id, clearedDungeonIds, clearedTournamentDifficulties);
+                    const isActive = activeCardSkin === skin.id;
+                    return (
+                      <button
+                        key={skin.id}
+                        type="button"
+                        disabled={!unlocked}
+                        onClick={() => {
+                          if (!unlocked || !onSelectCardSkin) return;
+                          sounds.playEquip();
+                          onSelectCardSkin(skin.id);
+                        }}
+                        className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
+                          isActive
+                            ? 'bg-amber-950/50 border-amber-400 cursor-pointer'
+                            : unlocked
+                              ? 'bg-slate-950/80 border-slate-700 hover:border-amber-400/70 cursor-pointer'
+                              : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
+                        }`}
+                      >
+                        <div className={`w-10 h-14 shrink-0 border-2 ${skin.deckBackClass} ${skin.deckBorderClass} flex items-center justify-center`}>
+                          <span className={`text-sm ${skin.deckEmblemClass.split(' ')[0]}`}>✦</span>
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="ui-subtitle text-slate-100 truncate">{skin.name}</span>
+                            {isActive ? (
+                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                            ) : !unlocked ? (
+                              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            ) : null}
+                          </div>
+                          <span className="ui-body text-slate-300 block leading-snug">{skin.description}</span>
+                          <span className={`ui-label block ${unlocked ? 'text-emerald-300' : 'text-amber-300'}`}>
+                            {isActive ? 'EQUIPADA' : unlocked ? 'DISPONÍVEL' : skin.unlockLabel}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Backup & Portabilidade do Save */}
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <span className="ui-label text-amber-300 uppercase block">
+                  Backup &amp; Portabilidade do Save
+                </span>
+                <p className="ui-body text-slate-300 leading-snug">
+                  Exporte seu progresso local para trocar de aparelho ou guardar uma cópia de segurança.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      const json = exportUserDataJson();
+                      const blob = new Blob([json], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'card-from-fate-save.json';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      setBackupFeedback({ ok: true, text: 'Arquivo card-from-fate-save.json baixado!' });
+                    }}
+                    className="px-3 py-1.5 bg-sky-950 hover:bg-sky-900 border border-sky-400 text-sky-100 ui-label flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>EXPORTAR SAVE (.JSON)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      sounds.playClick();
+                      try {
+                        await navigator.clipboard.writeText(exportUserDataJson());
+                        setBackupFeedback({ ok: true, text: 'Código de backup copiado para a área de transferência!' });
+                      } catch {
+                        setBackupFeedback({ ok: false, text: 'Não foi possível copiar automaticamente. Use Exportar Save (.JSON).' });
+                      }
+                    }}
+                    className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-600 hover:border-amber-400 text-slate-100 ui-label flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>COPIAR CÓDIGO</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playCardSelect();
+                      setIsImportOpen((prev) => !prev);
+                      setBackupFeedback(null);
+                    }}
+                    className="px-3 py-1.5 bg-emerald-950 hover:bg-emerald-900 border border-emerald-400 text-emerald-100 ui-label flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>IMPORTAR SAVE</span>
+                  </button>
+                </div>
+
+                {isImportOpen && (
+                  <div className="game-well p-3 border border-slate-700 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="ui-label text-slate-300">Cole o código JSON ou carregue o arquivo:</span>
+                      <input
+                        ref={importFileInputRef}
+                        type="file"
+                        accept=".json,application/json"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          try {
+                            const content = await file.text();
+                            setImportText(content);
+                            const res = importUserDataJson(content);
+                            if (res.ok) {
+                              setBackupFeedback({ ok: true, text: 'Save importado com sucesso! Recarregando...' });
+                              window.setTimeout(() => window.location.reload(), 650);
+                            } else {
+                              setBackupFeedback({ ok: false, text: res.error });
+                            }
+                          } catch {
+                            setBackupFeedback({ ok: false, text: 'Falha ao ler o arquivo selecionado.' });
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => importFileInputRef.current?.click()}
+                        className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-600 text-amber-300 ui-label cursor-pointer"
+                      >
+                        Carregar arquivo .json
+                      </button>
+                    </div>
+
+                    <textarea
+                      value={importText}
+                      onChange={(e) => setImportText(e.target.value)}
+                      placeholder='{"game":"Card From Fate", ...}'
+                      rows={3}
+                      className="w-full p-2 bg-slate-950 border border-slate-700 text-slate-100 ui-body font-mono focus:outline-none focus:border-amber-400"
+                    />
+
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsImportOpen(false);
+                          setImportText('');
+                        }}
+                        className="px-3 py-1 bg-slate-900 border border-slate-700 text-slate-300 ui-label cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const res = importUserDataJson(importText);
+                          if (res.ok) {
+                            setBackupFeedback({ ok: true, text: 'Save restaurado com sucesso! Recarregando...' });
+                            window.setTimeout(() => window.location.reload(), 650);
+                          } else {
+                            setBackupFeedback({ ok: false, text: res.error });
+                          }
+                        }}
+                        className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-slate-950 border border-emerald-300 ui-label font-black cursor-pointer"
+                      >
+                        RESTAURAR BACKUP
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {backupFeedback && (
+                  <p className={`ui-body font-semibold ${backupFeedback.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+                    {backupFeedback.text}
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
+          /* Grid Area: 5 colunas x 4 linhas pré-definidas (Élfico, Sombrio, Vazio, Luz) */
           <div className={`flex-1 min-h-0 overflow-y-auto px-1 scrollbar-thin ${isMobileLandscape ? 'py-1.5' : 'py-2.5'}`}>
             <div className={`grid grid-cols-5 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} items-start content-start`}>
               {(() => {
                 const owned = player.grimoireInventory?.length ? player.grimoireInventory : GRIMOIRES;
                 const ownedById = new Map(owned.map((g) => [g.id, g]));
-                const fixedIds = [
-                  // 1. Élfico
+                const fixedIds: (string | null)[] = [
+                  // 1. Élfico (Comum, Raro, Épico, Lendário, Único)
                   'gr-com-elfico', 'gr-rar-elfico', 'gr-epi-elfico', 'gr-leg-elfico', 'gr-uni-elfico',
-                  // 2. Sombrio
-                  'gr-com-sombrio', 'gr-rar-sombrio', 'gr-epi-sombrio', 'gr-leg-sombrio', 'gr-uni-sombrio',
-                  // 3. Vazio
-                  'gr-com-vazio', 'gr-rar-vazio', 'gr-epi-vazio', 'gr-leg-vazio', 'gr-uni-kohn',
-                  // 4. Luz
-                  'gr-com-iluminado', 'gr-rar-iluminado', 'gr-epi-aurora', 'gr-leg-iluminado', 'gr-uni-iluminado'
+                  // 2. Sombrio (a partir de Raro)
+                  null, 'gr-rar-sombrio', 'gr-epi-sombrio', 'gr-leg-sombrio', 'gr-uni-sombrio',
+                  // 3. Vazio (a partir de Raro)
+                  null, 'gr-rar-vazio', 'gr-epi-vazio', 'gr-leg-vazio', 'gr-uni-kohn',
+                  // 4. Iluminado (a partir de Raro)
+                  null, 'gr-rar-iluminado', 'gr-epi-aurora', 'gr-leg-iluminado', 'gr-uni-iluminado'
                 ];
                 const extraOwned = owned.filter((g) => !fixedIds.includes(g.id));
+                const renderOwnedGrimoireSlot = (g: GrimoireItem) => (
+                  <GrimoireSlot
+                    key={g.id}
+                    grimoire={g}
+                    isEquipped={equipped.id === g.id}
+                    isSelected={selectedGrimoire.id === g.id}
+                    onSelect={() => setSelectedGrimoire(g)}
+                    onDoubleClick={() => {
+                      sounds.playEquip();
+                      setSelectedGrimoire(g);
+                      onEquipGrimoire(g);
+                    }}
+                    onHover={(item, rect) => {
+                      setHoveredGrimoire(item && rect ? { item, rect } : null);
+                    }}
+                  />
+                );
 
                 return [
-                  ...fixedIds.map((id) => {
+                  ...fixedIds.map((id, idx) => {
+                    if (id === null) {
+                      return (
+                        <div
+                          key={`spacer-${idx}`}
+                          aria-hidden="true"
+                          className="w-full h-28 sm:h-32 rounded-none border border-dashed border-slate-800/40 bg-slate-950/15"
+                        />
+                      );
+                    }
                     const g = ownedById.get(id);
                     if (!g) {
                       const def = GRIMOIRES.find((item) => item.id === id);
@@ -362,65 +778,31 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                       return (
                         <div
                           key={id}
-                          title={def ? `${def.name} (Bloqueado)` : 'Bloqueado'}
-                          className={`w-full h-28 sm:h-32 rounded-none p-2 border-2 border-dashed ${rarityStyle.border} bg-slate-950/40 opacity-45 flex flex-col items-center justify-center gap-1 text-center select-none`}
+                          onMouseEnter={(e) => {
+                            if (def) setHoveredGrimoire({ item: def, rect: e.currentTarget.getBoundingClientRect() });
+                          }}
+                          onMouseLeave={() => setHoveredGrimoire(null)}
+                          title={def ? `${def.name} — ${getItemFullTypeLabel('grimoire', def.rarity)} (Bloqueado)` : 'Bloqueado'}
+                          className={`w-full h-28 sm:h-32 rounded-none p-2 border-2 border-dashed ${rarityStyle.border} bg-slate-950/40 opacity-50 flex flex-col items-center justify-center gap-1 text-center select-none`}
                         >
                           <Lock className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                          <span className={`ui-label ${rarityStyle.text} leading-tight`}>
+                            {rarityStyle.name.toUpperCase()}
+                          </span>
                           <span className="text-[9px] font-pixel text-slate-400 line-clamp-2 leading-tight">
                             {def?.name || 'Bloqueado'}
                           </span>
                         </div>
                       );
                     }
-                    const isEquipped = equipped.id === g.id;
-                    const isSelected = selectedGrimoire.id === g.id;
-                    return (
-                      <GrimoireSlot
-                        key={g.id}
-                        grimoire={g}
-                        isEquipped={isEquipped}
-                        isSelected={isSelected}
-                        onSelect={() => setSelectedGrimoire(g)}
-                        onDoubleClick={() => {
-                          sounds.playEquip();
-                          setSelectedGrimoire(g);
-                          onEquipGrimoire(g);
-                        }}
-                        onHover={(item, rect) => {
-                          if (item && rect) {
-                            setHoveredGrimoire({ item, rect });
-                          } else {
-                            setHoveredGrimoire(null);
-                          }
-                        }}
-                      />
-                    );
+                    return renderOwnedGrimoireSlot(g);
                   }),
-                  ...extraOwned.map((g) => (
-                    <GrimoireSlot
-                      key={g.id}
-                      grimoire={g}
-                      isEquipped={equipped.id === g.id}
-                      isSelected={selectedGrimoire.id === g.id}
-                      onSelect={() => setSelectedGrimoire(g)}
-                      onDoubleClick={() => {
-                        sounds.playEquip();
-                        setSelectedGrimoire(g);
-                        onEquipGrimoire(g);
-                      }}
-                      onHover={(item, rect) => {
-                        if (item && rect) {
-                          setHoveredGrimoire({ item, rect });
-                        } else {
-                          setHoveredGrimoire(null);
-                        }
-                      }}
-                    />
-                  ))
+                  ...extraOwned.map(renderOwnedGrimoireSlot)
                 ];
               })()}
             </div>
           </div>
+          )}
 
           {/* Bottom Bar: Clean Controls, Reset & Close/Save Button */}
           <div className={`${isMobileLandscape ? 'pt-1.5 gap-1.5 flex-nowrap' : 'pt-3 gap-2 flex-wrap'} border-t border-slate-800 flex items-center justify-between shrink-0`}>
@@ -435,7 +817,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                   type="button"
                   onClick={onUnlockAll}
                   className={`${isMobileLandscape ? 'px-2 py-1 text-[9px]' : 'px-2.5 py-1 text-[9px]'} rounded-none bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/80 text-emerald-300 hover:text-white font-pixel flex items-center gap-1 cursor-pointer transition-colors`}
-                  title="Desbloquear todas as masmorras, 25 grimórios, patente Mago Superior e títulos"
+                  title="Desbloquear todas as masmorras, todos os grimórios, patente Mago Superior e títulos"
                 >
                   <Unlock className="w-3 h-3" aria-hidden="true" />
                   <span>{isMobileLandscape ? 'LIBERAR' : 'LIBERAR TUDO'}</span>
@@ -484,64 +866,21 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
         </div>
       </div>
 
-      {/* FLOATING RESPONSIVE TOOLTIP PARA GRIMÓRIOS (RENDERIZADO NO ROOT - NUNCA CORTA) */}
-      {hoveredGrimoire && hoveredStats && (
+      {/* Card completo reutilizado no Hover (tooltip flutuante) e no Clique (modal) */}
+      {hoveredGrimoire && (
         <div
           style={calculateTooltipPosition(hoveredGrimoire.rect)}
-          className="fixed z-[100] w-72 sm:w-80 max-w-[calc(100vw-32px)] p-3.5 rounded-none bg-slate-950/98 border-2 border-amber-500/80 shadow-[0_10px_40px_rgba(0,0,0,0.95)] backdrop-blur-xl pointer-events-none animate-scale-in"
+          className="fixed z-[100] pointer-events-none"
         >
-          <div className="flex items-start justify-between border-b border-slate-800 pb-2 mb-2">
-            <div className="flex items-center gap-2">
-              <ArcaneIcon id={hoveredGrimoire.item.id} type="grimoire" size="sm" />
-              <div>
-                <h4 className="ui-subtitle text-amber-300 leading-tight">
-                  {hoveredGrimoire.item.name}
-                </h4>
-                <div className="flex items-center gap-1.5 ui-label mt-1 flex-wrap">
-                  <span
-                    className={`px-1.5 py-0.5 rounded-none border ${
-                      (RARITY_STYLES[hoveredGrimoire.item.rarity] || RARITY_STYLES.common).bg
-                    } ${(RARITY_STYLES[hoveredGrimoire.item.rarity] || RARITY_STYLES.common).border}`}
-                  >
-                    {(RARITY_STYLES[hoveredGrimoire.item.rarity] || RARITY_STYLES.common).name.toUpperCase()}
-                  </span>
-                  <span className="text-slate-400">•</span>
-                  <span className="text-emerald-400 font-bold">
-                    BARALHO: {hoveredGrimoire.item.deckTheme.toUpperCase()}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {equipped.id === hoveredGrimoire.item.id && (
-              <span className="ui-label bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-none font-black shrink-0">
-                EQUIPADO
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5">
-            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 ui-label">MÃO MÁX:</span>
-              <span className="text-amber-300 ui-num">{hoveredGrimoire.item.maxHandAllowed}</span>
-            </div>
-            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 ui-label">JOKERS:</span>
-              <span className="text-purple-300 ui-num">+{hoveredGrimoire.item.jokersAdded}</span>
-            </div>
-            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 ui-label">MÃOS:</span>
-              <span className="text-cyan-300 ui-num">{hoveredStats.maxSpells}</span>
-            </div>
-            <div className="p-1.5 rounded-none bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 ui-label">DESCARTES:</span>
-              <span className="text-teal-300 ui-num">{hoveredStats.discards}</span>
-            </div>
-          </div>
+          <GrimoireDetailsCard
+            grimoire={hoveredGrimoire.item}
+            isEquipped={equipped.id === hoveredGrimoire.item.id}
+            className="shadow-[0_10px_40px_rgba(0,0,0,0.95)] backdrop-blur-xl animate-scale-in"
+          />
         </div>
       )}
 
-      {/* Modal de Detalhes Completos do Grimório (ao clicar no grimório selecionado) */}
+      {/* Modal de Detalhes Completos do Grimório (mesmo card ao clicar no grimório selecionado) */}
       {isGrimoireDetailsOpen && (
         <div
           role="dialog"
@@ -549,89 +888,13 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           onClick={() => setIsGrimoireDetailsOpen(false)}
           className="fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 animate-fade-in"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`game-bevel w-full max-w-md border-2 ${inspectorRarityStyle.border} p-4 space-y-3 max-h-[90dvh] overflow-y-auto overflow-x-hidden scrollbar-thin`}
-          >
-            <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2 bg-slate-950 border border-amber-500/60 shrink-0">
-                  <ArcaneIcon id={activeInspectorGrimoire.id} type="grimoire" size="lg" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="ui-title text-amber-300 leading-snug">{activeInspectorGrimoire.name}</h3>
-                  <div className="flex items-center gap-1.5 ui-label mt-1 flex-wrap">
-                    <span className={`px-1.5 py-0.5 border ${inspectorRarityStyle.bg} ${inspectorRarityStyle.border}`}>
-                      {inspectorRarityStyle.name.toUpperCase()}
-                    </span>
-                    <span className={`font-bold flex items-center gap-1 ${inspectorSuitData.color}`}>
-                      <SuitIcon
-                        suit={
-                          activeInspectorGrimoire.deckTheme === 'elfico'
-                            ? 'ELFICO'
-                            : activeInspectorGrimoire.deckTheme === 'sombrio'
-                              ? 'S'
-                              : activeInspectorGrimoire.deckTheme === 'iluminado'
-                                ? 'L'
-                                : 'V'
-                        }
-                        size={12}
-                      />
-                      <span>{inspectorSuitData.name}</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsGrimoireDetailsOpen(false)}
-                className="px-2.5 py-1 bg-slate-900 border border-slate-700 hover:border-rose-400 text-slate-300 ui-label cursor-pointer shrink-0"
-              >
-                FECHAR
-              </button>
-            </div>
-
-            <p className="ui-body text-slate-200 bg-slate-950/75 border border-slate-800 p-2.5">
-              {activeInspectorGrimoire.description}
-            </p>
-
-            {(activeInspectorGrimoire.deckTheme === 'sombrio' ||
-              activeInspectorGrimoire.deckTheme === 'vazio' ||
-              activeInspectorGrimoire.deckTheme === 'iluminado') && (
-              <div className="p-2 bg-purple-950/50 border border-purple-500/60 text-purple-200 ui-body">
-                <span className="ui-label text-purple-300 block">REGRA DO NAIPE (CONTRATO INATO):</span>
-                {activeInspectorGrimoire.deckTheme === 'sombrio'
-                  ? 'Pacto do Eco Sombrio: Todas as mãos jogadas do Naipe Sombra aumentam permanentemente em +1 o Burst base dos feitiços.'
-                  : activeInspectorGrimoire.deckTheme === 'vazio'
-                    ? 'Pacto do Eco do Vazio: Todas as mãos jogadas do Naipe Vazio aumentam permanentemente em +1 o Burst base dos feitiços.'
-                    : 'Pacto da Centelha Luminosa: Todas as cartas jogadas e pontuadas do Naipe Luz aumentam permanentemente em +1 o Dano base dos feitiços.'}
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                <span className="ui-label text-slate-400">MÃO MÁX:</span>
-                <span className="ui-num text-amber-300">{activeInspectorGrimoire.maxHandAllowed}</span>
-              </div>
-              <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                <span className="ui-label text-slate-400">JOKERS:</span>
-                <span className="ui-num text-purple-300">+{activeInspectorGrimoire.jokersAdded}</span>
-              </div>
-              <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                <span className="ui-label text-slate-400">MÃOS:</span>
-                <span className="ui-num text-cyan-300">{inspectorStats.maxSpells}</span>
-              </div>
-              <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                <span className="ui-label text-slate-400">DESCARTES:</span>
-                <span className="ui-num text-teal-300">{inspectorStats.discards}</span>
-              </div>
-            </div>
-
-            {activeInspectorGrimoire.lore && (
-              <p className="ui-body text-slate-400 italic border-t border-slate-800 pt-2">
-                "{activeInspectorGrimoire.lore}"
-              </p>
-            )}
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md">
+            <GrimoireDetailsCard
+              grimoire={activeInspectorGrimoire}
+              isEquipped={equipped.id === activeInspectorGrimoire.id}
+              onClose={() => setIsGrimoireDetailsOpen(false)}
+              className="max-h-[90dvh] overflow-y-auto overflow-x-hidden scrollbar-thin"
+            />
           </div>
         </div>
       )}

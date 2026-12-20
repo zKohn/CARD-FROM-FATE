@@ -1,15 +1,21 @@
 import {
   ActiveDungeonState,
   AdventureRunState,
+  BeingDimension,
   Card,
+  CardSkinId,
+  CareerStats,
   Enemy,
   FormType,
   GrimoireItem,
-  MageRank
+  MageRank,
+  PokerHandCategory,
+  TournamentDifficulty
 } from '../types';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import { GRIMOIRES, getGrimoireById } from '../data/equipment';
 import { DUNGEONS } from '../data/dungeons';
+import { WORLD_RACES } from '../data/worldRaces';
 import { MAGE_RANKS } from '../data/mageRanks';
 
 const STORAGE_KEYS = {
@@ -22,6 +28,18 @@ const STORAGE_KEYS = {
   devFullUnlock: 'card_from_fate_dev_unlock_v1',
   missions: 'card_from_fate_missions_v1'
 } as const;
+
+export const SAVE_SCHEMA_VERSION = 2;
+
+const VALID_TOURNAMENT_DIFFICULTIES: TournamentDifficulty[] = ['facil', 'medio', 'dificil', 'expert', 'supremo'];
+
+export const ALL_TOURNAMENT_TITLES: string[] = [
+  'Campeão do Coliseu (Fácil)',
+  'Duelista de Prata (Médio)',
+  'Arquimago da Arena (Difícil)',
+  'Soberano do Coliseu (Expert)',
+  'Lenda Suprema do Torneio'
+];
 
 export const ALL_DUNGEON_IDS: string[] = DUNGEONS.map((d) => d.id);
 export const ALL_DUNGEON_TITLES: string[] = Array.from(
@@ -76,6 +94,20 @@ export interface SavedActiveRun {
   isAdventureShopOpen: boolean;
 }
 
+export const DEFAULT_CAREER_STATS: CareerStats = {
+  maxSingleHit: 0,
+  totalDamageDealt: 0,
+  totalEnemiesDefeated: 0,
+  totalExpeditionsWon: 0,
+  currentWinStreak: 0,
+  bestWinStreak: 0,
+  perfectRunsNoFairies: 0,
+  perfectRunsNoContracts: 0,
+  handsPlayedByCategory: {},
+  bestEndlessFloor: 0,
+  tournamentsWon: 0
+};
+
 export interface SavedAccountState {
   manaGems: number;
   mageXp: number;
@@ -84,6 +116,12 @@ export interface SavedAccountState {
   grimoireInventory: GrimoireItem[];
   unlockedTitles?: string[];
   activeTitle?: string;
+  careerStats?: CareerStats;
+  discoveredMonsterIds?: string[];
+  discoveredHandCategories?: PokerHandCategory[];
+  claimedBestiaryDimensions?: BeingDimension[];
+  activeCardSkin?: CardSkinId;
+  clearedTournamentDifficulties?: TournamentDifficulty[];
 }
 
 export interface SavedMageProfile {
@@ -158,8 +196,22 @@ export function unlockAllAccountProgress(preferredEquippedId?: string): SavedAcc
     mageRank: 'SUPERIOR',
     equippedGrimoire,
     grimoireInventory: [...GRIMOIRES],
-    unlockedTitles: [...ALL_DUNGEON_TITLES],
-    activeTitle
+    unlockedTitles: Array.from(new Set([...ALL_DUNGEON_TITLES, ...ALL_TOURNAMENT_TITLES])),
+    activeTitle,
+    clearedTournamentDifficulties: [...VALID_TOURNAMENT_DIFFICULTIES],
+    discoveredMonsterIds: WORLD_RACES.map((r) => r.id),
+    discoveredHandCategories: [
+      'Carta Alta',
+      'Par',
+      'Dois Pares',
+      'Trinca',
+      'Sequência',
+      'Flush',
+      'Full House',
+      'Quadra',
+      'Straight Flush',
+      'Royal Flush'
+    ]
   };
 
   saveAccountState(unlockedAccount);
@@ -192,6 +244,12 @@ export function loadAccountState(): SavedAccountState {
     grimoireInventoryIds?: unknown;
     unlockedTitles?: unknown;
     activeTitle?: unknown;
+    careerStats?: Partial<CareerStats>;
+    discoveredMonsterIds?: unknown;
+    discoveredHandCategories?: unknown;
+    claimedBestiaryDimensions?: unknown;
+    activeCardSkin?: unknown;
+    clearedTournamentDifficulties?: unknown;
   }>(STORAGE_KEYS.account);
 
   const manaGems =
@@ -209,8 +267,10 @@ export function loadAccountState(): SavedAccountState {
       ? (parsed.mageRank as MageRank)
       : 'APRENDIZ';
 
+  const migrateGrimoireId = (id: string): string => (id === 'gr-uni-quartz' ? 'gr-uni-elfico' : id);
+
   const invIds = Array.isArray(parsed?.grimoireInventoryIds)
-    ? parsed!.grimoireInventoryIds.filter((id): id is string => typeof id === 'string')
+    ? parsed!.grimoireInventoryIds.filter((id): id is string => typeof id === 'string').map(migrateGrimoireId)
     : [];
 
   const invMap = new Map<string, GrimoireItem>();
@@ -222,13 +282,50 @@ export function loadAccountState(): SavedAccountState {
   const grimoireInventory = Array.from(invMap.values());
 
   const equippedCandidate =
-    typeof parsed?.equippedGrimoireId === 'string' ? invMap.get(parsed.equippedGrimoireId) : undefined;
+    typeof parsed?.equippedGrimoireId === 'string'
+      ? invMap.get(migrateGrimoireId(parsed.equippedGrimoireId))
+      : undefined;
   const equippedGrimoire = equippedCandidate || starter;
 
   const unlockedTitles = Array.isArray(parsed?.unlockedTitles)
     ? parsed.unlockedTitles.filter((t): t is string => typeof t === 'string')
     : [];
   const activeTitle = typeof parsed?.activeTitle === 'string' ? parsed.activeTitle : '';
+
+  const rawStats = parsed?.careerStats;
+  const careerStats: CareerStats = {
+    maxSingleHit: typeof rawStats?.maxSingleHit === 'number' && Number.isFinite(rawStats.maxSingleHit) ? rawStats.maxSingleHit : 0,
+    totalDamageDealt: typeof rawStats?.totalDamageDealt === 'number' && Number.isFinite(rawStats.totalDamageDealt) ? rawStats.totalDamageDealt : 0,
+    totalEnemiesDefeated: typeof rawStats?.totalEnemiesDefeated === 'number' && Number.isFinite(rawStats.totalEnemiesDefeated) ? rawStats.totalEnemiesDefeated : 0,
+    totalExpeditionsWon: typeof rawStats?.totalExpeditionsWon === 'number' && Number.isFinite(rawStats.totalExpeditionsWon) ? rawStats.totalExpeditionsWon : 0,
+    currentWinStreak: typeof rawStats?.currentWinStreak === 'number' && Number.isFinite(rawStats.currentWinStreak) ? rawStats.currentWinStreak : 0,
+    bestWinStreak: typeof rawStats?.bestWinStreak === 'number' && Number.isFinite(rawStats.bestWinStreak) ? rawStats.bestWinStreak : 0,
+    perfectRunsNoFairies: typeof rawStats?.perfectRunsNoFairies === 'number' && Number.isFinite(rawStats.perfectRunsNoFairies) ? rawStats.perfectRunsNoFairies : 0,
+    perfectRunsNoContracts: typeof rawStats?.perfectRunsNoContracts === 'number' && Number.isFinite(rawStats.perfectRunsNoContracts) ? rawStats.perfectRunsNoContracts : 0,
+    handsPlayedByCategory: rawStats?.handsPlayedByCategory && typeof rawStats.handsPlayedByCategory === 'object' ? rawStats.handsPlayedByCategory : {},
+    bestEndlessFloor: typeof rawStats?.bestEndlessFloor === 'number' && Number.isFinite(rawStats.bestEndlessFloor) ? rawStats.bestEndlessFloor : 0,
+    tournamentsWon: typeof rawStats?.tournamentsWon === 'number' && Number.isFinite(rawStats.tournamentsWon) ? rawStats.tournamentsWon : 0
+  };
+
+  const discoveredMonsterIds = Array.isArray(parsed?.discoveredMonsterIds)
+    ? parsed.discoveredMonsterIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  const discoveredHandCategories = Array.isArray(parsed?.discoveredHandCategories)
+    ? (parsed.discoveredHandCategories.filter((h): h is string => typeof h === 'string') as PokerHandCategory[])
+    : [];
+  const claimedBestiaryDimensions = Array.isArray(parsed?.claimedBestiaryDimensions)
+    ? parsed.claimedBestiaryDimensions.filter((d): d is BeingDimension => d === 'humana' || d === 'vazio' || d === 'espiritual')
+    : [];
+  const validSkins: CardSkinId[] = ['classic', 'gilded_royal', 'blood_eclipse', 'void_obsidian', 'celestial_ivory', 'tournament_champion'];
+  const activeCardSkin: CardSkinId =
+    typeof parsed?.activeCardSkin === 'string' && validSkins.includes(parsed.activeCardSkin as CardSkinId)
+      ? (parsed.activeCardSkin as CardSkinId)
+      : 'classic';
+  const clearedTournamentDifficulties: TournamentDifficulty[] = Array.isArray(parsed?.clearedTournamentDifficulties)
+    ? parsed.clearedTournamentDifficulties.filter((d): d is TournamentDifficulty =>
+        typeof d === 'string' && VALID_TOURNAMENT_DIFFICULTIES.includes(d as TournamentDifficulty)
+      )
+    : [];
 
   return {
     manaGems,
@@ -237,19 +334,32 @@ export function loadAccountState(): SavedAccountState {
     equippedGrimoire,
     grimoireInventory,
     unlockedTitles,
-    activeTitle
+    activeTitle,
+    careerStats,
+    discoveredMonsterIds,
+    discoveredHandCategories,
+    claimedBestiaryDimensions,
+    activeCardSkin,
+    clearedTournamentDifficulties
   };
 }
 
 export function saveAccountState(account: SavedAccountState): void {
   safeWriteJson(STORAGE_KEYS.account, {
+    schemaVersion: SAVE_SCHEMA_VERSION,
     manaGems: account.manaGems,
     mageXp: account.mageXp,
     mageRank: account.mageRank,
     equippedGrimoireId: account.equippedGrimoire.id,
     grimoireInventoryIds: account.grimoireInventory.map((g) => g.id),
     unlockedTitles: account.unlockedTitles || [],
-    activeTitle: account.activeTitle || ''
+    activeTitle: account.activeTitle || '',
+    careerStats: account.careerStats || DEFAULT_CAREER_STATS,
+    discoveredMonsterIds: account.discoveredMonsterIds || [],
+    discoveredHandCategories: account.discoveredHandCategories || [],
+    claimedBestiaryDimensions: account.claimedBestiaryDimensions || [],
+    activeCardSkin: account.activeCardSkin || 'classic',
+    clearedTournamentDifficulties: account.clearedTournamentDifficulties || []
   });
 }
 
@@ -370,6 +480,7 @@ export function getStoredDataInventory(): StoredDataItemSummary[] {
 
 export function exportUserDataJson(): string {
   const payload = {
+    schemaVersion: SAVE_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     game: 'Card From Fate',
     profile: safeReadJson(STORAGE_KEYS.customMage),
@@ -381,6 +492,55 @@ export function exportUserDataJson(): string {
     missions: safeReadJson(STORAGE_KEYS.missions)
   };
   return JSON.stringify(payload, null, 2);
+}
+
+export function importUserDataJson(rawJson: string): { ok: true } | { ok: false; error: string } {
+  if (!rawJson || typeof rawJson !== 'string' || !rawJson.trim()) {
+    return { ok: false, error: 'Cole o código de backup ou selecione um arquivo .json válido.' };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return { ok: false, error: 'Formato JSON inválido. Verifique se o texto foi copiado por completo.' };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, error: 'Estrutura de backup inválida.' };
+  }
+
+  const data = parsed as Record<string, unknown>;
+  const hasValidIdentity = data.game === 'Card From Fate';
+  const hasValidAccount = Boolean(data.account && typeof data.account === 'object' && !Array.isArray(data.account));
+  const hasValidProfile = Boolean(data.profile && typeof data.profile === 'object' && !Array.isArray(data.profile));
+
+  if (!hasValidIdentity && !hasValidAccount && !hasValidProfile) {
+    return { ok: false, error: 'Este arquivo não parece ser um backup válido de Card From Fate.' };
+  }
+
+  if (hasValidProfile) {
+    safeWriteJson(STORAGE_KEYS.customMage, data.profile);
+  }
+  if (hasValidAccount) {
+    safeWriteJson(STORAGE_KEYS.account, data.account);
+  }
+  if (Array.isArray(data.clearedDungeons)) {
+    safeWriteJson(STORAGE_KEYS.clearedDungeons, data.clearedDungeons);
+  }
+  if (data.preferences && typeof data.preferences === 'object' && !Array.isArray(data.preferences)) {
+    safeWriteJson(STORAGE_KEYS.prefs, data.preferences);
+  }
+  if (data.missions && typeof data.missions === 'object' && !Array.isArray(data.missions)) {
+    safeWriteJson(STORAGE_KEYS.missions, data.missions);
+  }
+  if (data.legalConsent && typeof data.legalConsent === 'object' && !Array.isArray(data.legalConsent)) {
+    safeWriteJson(STORAGE_KEYS.legalConsent, data.legalConsent);
+  }
+
+  // Limpa a batalha ativa anterior para evitar conflito de estado após restaurar o backup
+  clearActiveRun();
+  return { ok: true };
 }
 
 export interface SavedMissionsState {

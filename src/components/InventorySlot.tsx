@@ -89,7 +89,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
             <span>{suitData.code}</span>
           </div>
 
-          {/* Equipped Crown / Checkmark Badge */}
+          {/* Equipped Crown / Checkmark Badge ou Nível do Grimório */}
           {isEquipped ? (
             <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-none bg-amber-400 text-slate-950 font-pixel text-[10px] font-black shadow-md animate-pulse">
               <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -97,9 +97,11 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
             </span>
           ) : (
             <span
-              className={`w-2.5 h-2.5 rounded-none border shadow-sm ${rarityStyle.bg} ${rarityStyle.border}`}
-              title={rarityStyle.name}
-            />
+              className={`px-1 py-0.5 rounded-none border text-[9px] font-pixel font-bold leading-none ${rarityStyle.bg} ${rarityStyle.border}`}
+              title={`Grimório ${rarityStyle.name}`}
+            >
+              {rarityStyle.name.toUpperCase()}
+            </span>
           )}
         </div>
 
@@ -108,8 +110,13 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
           <ArcaneIcon id={grimoire.id} type="grimoire" size="md" />
         </div>
 
-        {/* Bottom Label: Full Responsive Name Sem Reticências */}
+        {/* Bottom Label: Nível quando equipado + Full Responsive Name Sem Reticências */}
         <div className="w-full text-center z-10 px-1 mt-auto">
+          {isEquipped && (
+            <span className={`block text-[9px] font-pixel font-bold leading-none mb-0.5 ${rarityStyle.text}`}>
+              {rarityStyle.name.toUpperCase()}
+            </span>
+          )}
           <span className="text-[10px] sm:text-[11px] font-header font-bold text-slate-200 block leading-tight line-clamp-2 group-hover:text-amber-300 transition-colors break-words">
             {grimoire.name}
           </span>

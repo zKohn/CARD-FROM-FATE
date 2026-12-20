@@ -8,9 +8,10 @@ import {
   getMissionRewardGrimoire
 } from '../data/missions';
 import { getDungeonById, isDungeonUnlocked } from '../utils/dungeonEngine';
+import { isTournamentUnlocked } from '../utils/gameModesEngine';
 import { MageRank } from '../types';
-import { MAGE_RANKS } from '../data/mageRanks';
-import { RARITY_STYLES } from '../utils/equipmentStyle';
+import { MAGE_RANKS, RANK_ORDER } from '../data/mageRanks';
+import { getItemFullTypeLabel, RARITY_STYLES } from '../utils/equipmentStyle';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { ArcaneIcon } from './ArcaneIcon';
 import { sounds } from '../audio/soundSystem';
@@ -28,6 +29,7 @@ interface MissionsModalProps {
   playerXp?: number;
   nextRankXp?: number;
   onClaimMission: (mission: MissionDefinition) => void;
+  onClaimAllMissions?: (missions: MissionDefinition[]) => void;
 }
 
 export const MissionsModal: React.FC<MissionsModalProps> = ({
@@ -41,12 +43,23 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   playerRank,
   playerXp = 0,
   nextRankXp = 120,
-  onClaimMission
+  onClaimMission,
+  onClaimAllMissions
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const [activeTab, setActiveTab] = useState<MissionTabType>('simples');
   const [selectedId, setSelectedId] = useState<string>(SIMPLE_MISSIONS[0]?.id || '');
   const [xpPopFx, setXpPopFx] = useState<{ key: number; amount: number } | null>(null);
+  const [xpBarGlow, setXpBarGlow] = useState(false);
+
+  useEffect(() => {
+    if (!xpPopFx) return;
+    const t = window.setTimeout(() => {
+      setXpPopFx(null);
+      setXpBarGlow(false);
+    }, 1700);
+    return () => window.clearTimeout(t);
+  }, [xpPopFx]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -67,6 +80,12 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
     () =>
       SPECIAL_MISSIONS.filter((m) => {
         if (claimedSet.has(m.id)) return false;
+        if (m.requiresTournamentUnlock && !isTournamentUnlocked(clearedDungeonIds)) {
+          return false;
+        }
+        if (m.requiresRank && RANK_ORDER.indexOf(playerRank) < RANK_ORDER.indexOf(m.requiresRank)) {
+          return false;
+        }
         if (!m.dungeonId) return true;
         const dungeon = getDungeonById(m.dungeonId);
         if (!dungeon) return false;
@@ -112,6 +131,10 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   const readySimpleCount = SIMPLE_MISSIONS.filter((m) => (progressById[m.id] || 0) >= m.targetCount).length;
   const readySpecialCount = unlockedSpecialMissions.filter((m) => completedSet.has(m.id)).length;
   const readyToClaimCount = readySimpleCount + readySpecialCount;
+  const allReadyMissions = [
+    ...SIMPLE_MISSIONS.filter((m) => (progressById[m.id] || 0) >= m.targetCount),
+    ...unlockedSpecialMissions.filter((m) => completedSet.has(m.id) && !claimedSet.has(m.id))
+  ];
 
   if (!isOpen) return null;
 
@@ -119,6 +142,46 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
     m.kind === 'simples'
       ? (progressById[m.id] || 0) >= m.targetCount
       : completedSet.has(m.id) && !claimedSet.has(m.id);
+
+  const claimMission = (mission: MissionDefinition) => {
+    if (!isMissionReady(mission)) return;
+    if (mission.kind === 'especial' && claimedSet.has(mission.id)) return;
+
+    sounds.playVictory();
+    setXpPopFx({ key: Date.now(), amount: mission.rewardXp });
+    setXpBarGlow(true);
+    onClaimMission(mission);
+
+    // Após concluir uma missão, vai automaticamente para a próxima concluída/pronta para resgatar
+    const stillReadyAfterClaim = (m: MissionDefinition) => {
+      if (m.id === mission.id) {
+        if (m.kind === 'simples') {
+          return (progressById[m.id] || 0) - m.targetCount >= m.targetCount;
+        }
+        return false;
+      }
+      return isMissionReady(m);
+    };
+
+    const nextInCurrentSimple = sortedSimpleMissions.find(stillReadyAfterClaim);
+    const nextInCurrentSpecial = unlockedSpecialMissions.find(stillReadyAfterClaim);
+
+    if (activeTab === 'simples') {
+      if (nextInCurrentSimple) {
+        setSelectedId(nextInCurrentSimple.id);
+      } else if (nextInCurrentSpecial) {
+        setActiveTab('especial');
+        setSelectedId(nextInCurrentSpecial.id);
+      }
+    } else if (activeTab === 'especial') {
+      if (nextInCurrentSpecial) {
+        setSelectedId(nextInCurrentSpecial.id);
+      } else if (nextInCurrentSimple) {
+        setActiveTab('simples');
+        setSelectedId(nextInCurrentSimple.id);
+      }
+    }
+  };
 
   const getMissionProgress = (m: MissionDefinition) => {
     if (m.kind === 'simples') {
@@ -172,6 +235,21 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     {readyToClaimCount} PARA RESGATAR
                   </span>
                 )}
+                {allReadyMissions.length > 1 && onClaimAllMissions && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playVictory();
+                      const totalXp = allReadyMissions.reduce((acc, m) => acc + m.rewardXp, 0);
+                      setXpPopFx({ key: Date.now(), amount: totalXp });
+                      setXpBarGlow(true);
+                      onClaimAllMissions(allReadyMissions);
+                    }}
+                    className="px-2.5 py-0.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-200 ui-label uppercase cursor-pointer transition-colors"
+                  >
+                    RESGATAR TODAS ({allReadyMissions.length})
+                  </button>
+                )}
               </div>
               {!isMobileLandscape && (
                 <p className="ui-body text-slate-400">
@@ -204,21 +282,25 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
               {xpPopFx && (
                 <span
                   key={xpPopFx.key}
-                  className="ui-num text-emerald-300 bg-emerald-950/95 border border-emerald-400 px-2 py-0.5 animate-stat-float shadow-lg"
+                  className="ui-num text-emerald-200 bg-emerald-950/95 border-2 border-emerald-400 px-2.5 py-0.5 shadow-[0_0_16px_rgba(52,211,153,0.75)] animate-bounce"
                 >
                   +{xpPopFx.amount} XP!
                 </span>
               )}
-              <span className="ui-num text-slate-300">
+              <span className={`ui-num transition-colors duration-300 ${xpBarGlow ? 'text-emerald-300 scale-105' : 'text-slate-300'}`}>
                 {playerXp} / {nextRankXp} XP
               </span>
             </div>
           </div>
-          <div className="w-full h-2.5 bg-slate-950 border border-slate-800 overflow-hidden">
+          <div className={`w-full h-3 bg-slate-950 border overflow-hidden transition-all duration-300 ${xpBarGlow ? 'border-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.55)]' : 'border-slate-800'}`}>
             <div
-              className="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-700 ease-out"
+              className={`h-full bg-gradient-to-r from-amber-500 via-yellow-300 to-emerald-400 transition-all duration-700 ease-out relative ${xpBarGlow ? 'brightness-125' : ''}`}
               style={{ width: `${Math.min(100, Math.round((playerXp / Math.max(1, nextRankXp)) * 100))}%` }}
-            />
+            >
+              {xpBarGlow && (
+                <div className="absolute inset-0 bg-white/35 animate-pulse" />
+              )}
+            </div>
           </div>
         </div>
 
@@ -267,14 +349,22 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                   <button
                     key={m.id}
                     type="button"
+                    title={ready && !claimed ? 'Clique 2x para resgatar recompensa' : undefined}
                     onClick={() => {
                       sounds.playCardSelect();
                       setSelectedId(m.id);
                     }}
+                    onDoubleClick={() => {
+                      if (ready && !claimed) {
+                        claimMission(m);
+                      }
+                    }}
                     className={`w-full text-left p-2.5 border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
                         ? 'bg-amber-950/50 border-amber-400 text-amber-200'
-                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-200'
+                        : ready && !claimed
+                          ? 'bg-amber-950/25 border-amber-500/60 hover:border-amber-300 text-amber-100'
+                          : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-200'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -365,9 +455,14 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                       <div className={`p-2.5 bg-slate-950/95 border-2 ${rewardGrimoireStyle.border} flex items-center gap-3`}>
                         <ArcaneIcon id={rewardGrimoire.id} type="grimoire" size="md" />
                         <div className="min-w-0 flex-1">
-                          <span className="ui-label text-amber-400 uppercase block">
-                            NOVO GRIMÓRIO DESBLOQUEADO
-                          </span>
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="ui-label text-amber-400 uppercase block">
+                              NOVO GRIMÓRIO DESBLOQUEADO
+                            </span>
+                            <span className={`ui-label px-1.5 py-0.5 border ${rewardGrimoireStyle.bg} ${rewardGrimoireStyle.border}`}>
+                              {getItemFullTypeLabel('grimoire', rewardGrimoire.rarity).toUpperCase()}
+                            </span>
+                          </div>
                           <span className="ui-subtitle text-slate-100 block truncate">
                             {rewardGrimoire.name}
                           </span>
@@ -385,11 +480,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                 <button
                   type="button"
                   disabled={!isSelectedReady || isSelectedClaimed}
-                  onClick={() => {
-                    sounds.playVictory();
-                    setXpPopFx({ key: Date.now(), amount: selectedMission.rewardXp });
-                    onClaimMission(selectedMission);
-                  }}
+                  onClick={() => claimMission(selectedMission)}
                   className={`w-full py-3 ui-subtitle uppercase tracking-wider border-2 transition-all ${
                     isSelectedClaimed
                       ? 'bg-emerald-950/70 border-emerald-700 text-emerald-300 cursor-default'

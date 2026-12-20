@@ -12,10 +12,13 @@ import {
   GrimoireItem,
   MageRank,
   PokerHandCategory,
-  Spell
+  Spell,
+  TournamentDifficulty
 } from '../types';
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById, generateDungeonIntent, isDungeonUnlocked } from '../utils/dungeonEngine';
+import { generateTournamentSpellIntent } from '../utils/gameModesEngine';
+import { getTournamentDifficultyInfo } from '../data/tournamentMages';
 import { MAGE_RANKS, getNextRank } from '../data/mageRanks';
 import { getContractById, rollDungeonCompletionLoot } from '../data/equipment';
 import { AttackFXState } from '../components/AttackProjectileFX';
@@ -34,6 +37,7 @@ import { applyPermanentCardMutations, getFormPassives } from '../utils/combatHel
 import { evaluateBossHandConstraint, isCardSilencedByModifier } from '../utils/combatModifiers';
 import { clearActiveRun } from '../utils/storage';
 import { sounds } from '../audio/soundSystem';
+import { formatGameNumber } from '../utils/numberFormat';
 
 export interface CardPopupBadge {
   text: string;
@@ -90,10 +94,14 @@ interface UseBattleFlowOptions {
   isTrainingMode?: boolean;
   onTrainingDamage?: (damage: number) => void;
   onTrainingResetTurn?: () => void;
-  onHandPlayed?: () => void;
+  onHandPlayed?: (category: PokerHandCategory) => void;
+  onPlayerDamageDealt?: (damage: number) => void;
   onJokerTransformed?: (form: FormType) => void;
-  onStageVictory?: () => void;
+  onStageVictory?: (defeatedEnemy: Enemy) => void;
   onDungeonCompleted?: (dungeonId: string) => void;
+  onEndlessFloorCleared?: (floorNumber: number) => void;
+  onTournamentCompleted?: (difficulty: TournamentDifficulty) => void;
+  onTournamentHeal?: (amount: number) => void;
   disabledFairySlot?: number | null;
 }
 
@@ -146,9 +154,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     onTrainingResetTurn,
     disabledFairySlot = null,
     onHandPlayed,
+    onPlayerDamageDealt,
     onJokerTransformed,
     onStageVictory,
-    onDungeonCompleted
+    onDungeonCompleted,
+    onEndlessFloorCleared,
+    onTournamentCompleted,
+    onTournamentHeal
   } = opts;
 
   const [turnCount, setTurnCount] = useState(1);
@@ -198,7 +210,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   const [isPlayerRecoiling, setIsPlayerRecoiling] = useState(false);
   const [screenShakeType, setScreenShakeType] = useState<'none' | 'epic' | 'cataclysm'>('none');
   const [floatingTexts, setFloatingTexts] = useState<
-    { id: string; text: string; color: string; isEnemy: boolean }[]
+    { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[]
   >([]);
 
   const speedRef = useRef<1 | 2>(combatSpeed);
@@ -216,12 +228,26 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setTimeout(resolve, Math.round(ms * (speedRef.current === 2 ? 0.42 : 1)))
     );
 
-  const addFloatingText = (text: string, color: string, isEnemy: boolean) => {
+  const addFloatingText = (
+    text: string,
+    color: string,
+    isEnemy: boolean,
+    kind?: 'stat' | 'rule'
+  ) => {
+    const resolvedKind: 'stat' | 'rule' =
+      kind ??
+      (text.length > 26 ||
+      /regra|grim[oó]|pacto|contrato|presa|bloquead|vampirismo|singularidade|baluarte|n[eé]ctar|mem[oó]ria|ascens[aã]o|coringa|reduzida|estilha[cç]ada|absorveu|quebrou|permanente|primeiro golpe/i.test(
+        text
+      )
+        ? 'rule'
+        : 'stat');
+    const durationMs = resolvedKind === 'rule' ? 3600 : 1400;
     const id = `ft-${Date.now()}-${Math.random()}`;
-    setFloatingTexts((prev) => [...prev, { id, text, color, isEnemy }]);
+    setFloatingTexts((prev) => [...prev, { id, text, color, isEnemy, kind: resolvedKind }]);
     setTimeout(() => {
       setFloatingTexts((prev) => prev.filter((item) => item.id !== id));
-    }, 1300);
+    }, durationMs);
   };
 
   const triggerScreenShake = (isOverkill: boolean = false) => {
@@ -264,11 +290,19 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let chestTier: 'apprentice' | 'noble' | 'ancestral' | 'battle_loot' = 'battle_loot';
     let chestName = `Baú de Espólio: ${enemy.name}`;
 
+    const currentMode = activeDungeon?.mode || 'expedition';
     const currentStage = (activeDungeon?.currentStage || 1) as 1 | 2 | 3;
     const currentFloor = activeDungeon?.currentFloor || 1;
     const totalFloors = activeDungeon?.totalFloors || 4;
     const isFloorBoss = currentStage === 3;
-    const isDungeonFinalBoss = isFloorBoss && currentFloor >= totalFloors;
+    const isTournamentMode = currentMode === 'tournament';
+    const isEndlessMode = currentMode === 'endless';
+    const isDungeonFinalBoss = isEndlessMode
+      ? false
+      : isTournamentMode
+        ? currentFloor >= 6
+        : isFloorBoss && currentFloor >= totalFloors;
+    let tournamentHealGain = 0;
 
     const baseCoins = currentStage === 1 ? 3 : currentStage === 2 ? 4 : 5;
     const handsBonus = Math.max(0, player.spellsLeft);
@@ -298,36 +332,54 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     if (isDungeonActive) {
-      const dungeon = getDungeonById(activeDungeon.dungeonId);
-      const floor = dungeon?.floors.find((f) => f.floorNumber === currentFloor);
-
-      if (isFloorBoss) {
-        if (isDungeonFinalBoss && dungeon) {
-          unlockedTitle = dungeon.completionReward.title || null;
-          chestTier = dungeon.completionReward.guaranteedChestTier;
-          chestName = `Tesouro Conquistado: ${dungeon.name}`;
+      if (isEndlessMode) {
+        setNewlyUnlockedDungeons([]);
+        if (isFloorBoss) {
+          onEndlessFloorCleared?.(currentFloor);
+        }
+      } else if (isTournamentMode) {
+        setNewlyUnlockedDungeons([]);
+        const tDiff = activeDungeon.tournamentDifficulty || 'facil';
+        if (isDungeonFinalBoss) {
+          const info = getTournamentDifficultyInfo(tDiff);
+          unlockedTitle = info.rewardTitle;
           clearActiveRun();
+          onTournamentCompleted?.(tDiff);
+        } else {
+          tournamentHealGain = Math.max(1, Math.round(player.maxHp * 0.25));
+          onTournamentHeal?.(tournamentHealGain);
+        }
+      } else {
+        const dungeon = getDungeonById(activeDungeon.dungeonId);
 
-          const previouslyUnlockedIds = new Set(
-            DUNGEONS.filter((d) => isDungeonUnlocked(d, clearedDungeonIds, player.mageRank).unlocked).map((d) => d.id)
-          );
-          const updatedClearedIds = clearedDungeonIds.includes(dungeon.id)
-            ? clearedDungeonIds
-            : [...clearedDungeonIds, dungeon.id];
+        if (isFloorBoss) {
+          if (isDungeonFinalBoss && dungeon) {
+            unlockedTitle = dungeon.completionReward.title || null;
+            chestTier = dungeon.completionReward.guaranteedChestTier;
+            chestName = `Tesouro Conquistado: ${dungeon.name}`;
+            clearActiveRun();
 
-          const newlyUnlocked = DUNGEONS.filter(
-            (d) => !previouslyUnlockedIds.has(d.id) && isDungeonUnlocked(d, updatedClearedIds, player.mageRank).unlocked
-          );
-          setNewlyUnlockedDungeons(newlyUnlocked);
-          setClearedDungeonIds(updatedClearedIds);
-          onDungeonCompleted?.(dungeon.id);
+            const previouslyUnlockedIds = new Set(
+              DUNGEONS.filter((d) => isDungeonUnlocked(d, clearedDungeonIds, player.mageRank).unlocked).map((d) => d.id)
+            );
+            const updatedClearedIds = clearedDungeonIds.includes(dungeon.id)
+              ? clearedDungeonIds
+              : [...clearedDungeonIds, dungeon.id];
+
+            const newlyUnlocked = DUNGEONS.filter(
+              (d) => !previouslyUnlockedIds.has(d.id) && isDungeonUnlocked(d, updatedClearedIds, player.mageRank).unlocked
+            );
+            setNewlyUnlockedDungeons(newlyUnlocked);
+            setClearedDungeonIds(updatedClearedIds);
+            onDungeonCompleted?.(dungeon.id);
+          } else {
+            setNewlyUnlockedDungeons([]);
+          }
         } else {
           setNewlyUnlockedDungeons([]);
         }
-      } else {
-        setNewlyUnlockedDungeons([]);
       }
-      onStageVictory?.();
+      onStageVictory?.(enemy);
     }
 
     setLastGemsGained(earnedGems);
@@ -370,7 +422,14 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
 
       const nextMaxHp = prev.maxHp + shieldToConvert;
-      const nextHp = prev.hp + shieldToConvert;
+      const hasOverheal = nextFairies.some(
+        (f, idx, arr) => resolveEffectiveFairy(f, idx, arr).effect?.allowOverheal
+      );
+      const healedBase = prev.hp + shieldToConvert + tournamentHealGain;
+      const nextHp =
+        tournamentHealGain > 0 && !hasOverheal
+          ? Math.min(nextMaxHp, healedBase)
+          : healedBase;
       playerHpRef.current = nextHp;
 
       const nextUnlockedTitles = unlockedTitle
@@ -487,7 +546,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       });
     }
 
-    onHandPlayed?.();
+    onHandPlayed?.(resolvedCategory);
     setScoringMeta({
       spellName: resolvedSpell.name,
       handCategory: resolvedCategory,
@@ -573,7 +632,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     // Calcula acréscimo base pós-ataque vindo dos Contratos Posicionais (Sombra, Vazio, Luz)
-    const activeDeckTheme = player.equippedGrimoire?.deckTheme || 'elfico';
+    const activeDeckTheme = playerRef.current.equippedGrimoire?.deckTheme || player.equippedGrimoire?.deckTheme || 'elfico';
     const signedContracts = playerRef.current.adventureState.contractsSigned || [];
     let postAttackDmgGain = 0;
     let postAttackBurstGain = 0;
@@ -761,6 +820,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         if (st.fairySlotIndex !== undefined) {
           const slotIdx = st.fairySlotIndex;
           setActiveScoringFairySlot(slotIdx);
+          if (updatedFairies.length > 9) {
+            await waitCombat(180);
+          }
           sounds.playComboChime(false);
 
           if (st.addedDamage && st.addedDamage > 0) {
@@ -836,6 +898,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const fSteps = fairyEval.steps.filter((s) => s.fairySlotIndex === slotIdx && !s.cardId);
       if (fSteps.length > 0) {
         setActiveScoringFairySlot(slotIdx);
+        if (updatedFairies.length > 9) {
+          await waitCombat(180);
+        }
         sounds.playComboChime(false);
 
         for (const st of fSteps) {
@@ -1260,6 +1325,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }
 
         const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
+        onPlayerDamageDealt?.(totalIncoming);
         let blockedByEnemyShield = 0;
 
         setEnemy((prev) => {
@@ -1277,15 +1343,23 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         });
 
         if (attackFX.comboName) {
-          addFloatingText(`💥 ${attackFX.comboName.toUpperCase()}: -${totalIncoming}`, 'text-red-400 font-black text-sm sm:text-base', true);
+          addFloatingText(`💥 ${attackFX.comboName.toUpperCase()}: -${formatGameNumber(totalIncoming)}`, 'text-red-400 font-black text-sm sm:text-base', true);
         }
         if (blockedByEnemyShield > 0) {
           addFloatingText(`🛡️ INIMIGO BLOQUEOU ${blockedByEnemyShield}`, 'text-cyan-300 font-bold', true);
         }
       }
     } else if (attackFX.type === 'enemy_to_player') {
-      sounds.playAnimeShockwaveImpact('neutral', false);
-      triggerScreenShake(false);
+      const enemySoundElement =
+        attackFX.element === 'S'
+          ? 'shadow'
+          : attackFX.element === 'L'
+            ? 'light'
+            : attackFX.element === 'V'
+              ? 'void'
+              : 'neutral';
+      sounds.playAnimeShockwaveImpact(enemySoundElement, Boolean(attackFX.isSpecialSpell));
+      triggerScreenShake(Boolean(attackFX.isSpecialSpell));
       setIsPlayerRecoiling(true);
       setTimeout(() => setIsPlayerRecoiling(false), 600);
 
@@ -1315,7 +1389,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setTurnCount(nextTurn);
     setEnemy((prev) => ({
       ...prev,
-      currentIntent: generateDungeonIntent(prev as DungeonMonster, nextTurn)
+      currentIntent:
+        activeDungeon?.mode === 'tournament'
+          ? generateTournamentSpellIntent(
+              prev as DungeonMonster,
+              activeDungeon.tournamentDifficulty || 'facil',
+              activeDungeon.currentFloor || 1,
+              nextTurn
+            )
+          : generateDungeonIntent(prev as DungeonMonster, nextTurn)
     }));
 
     if (playerHpRef.current <= 0 || (playerSpellsLeftRef.current <= 0 && enemyHpRef.current > 0)) {
@@ -1341,6 +1423,58 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     setIsCombatBusy(true);
     const intent = enemy.currentIntent;
+
+    // Intenção de Feitiço Real (Magos NPCs do Torneio de Magia)
+    if (intent.type === 'spell_cast') {
+      const shortName = enemy.name.split(',')[0].toUpperCase();
+      addFloatingText(
+        `${shortName} CONJUROU: ${intent.name.toUpperCase()}${intent.spellHandCategory ? ` (${intent.spellHandCategory})` : ''}!`,
+        'text-amber-300 font-black',
+        true,
+        'rule'
+      );
+
+      const shieldGain = intent.shieldValue || 0;
+      const healRaw = intent.healValue || 0;
+      const actualHeal = healRaw > 0 && enemy.hp < enemy.maxHp ? Math.min(healRaw, enemy.maxHp - enemy.hp) : 0;
+      const dmgImprove = intent.damageImprove || 0;
+
+      if (shieldGain > 0 || actualHeal > 0 || dmgImprove > 0) {
+        if (shieldGain > 0) sounds.playShieldAdd();
+        if (actualHeal > 0) sounds.playLifeAdd();
+        setEnemy((prev) => {
+          const nextHp = actualHeal > 0 ? Math.min(prev.maxHp, prev.hp + actualHeal) : prev.hp;
+          enemyHpRef.current = nextHp;
+          return {
+            ...prev,
+            hp: nextHp,
+            shield: (prev.shield || 0) + shieldGain,
+            baseDamage: prev.baseDamage + dmgImprove
+          };
+        });
+        if (shieldGain > 0) {
+          addFloatingText(`+${shieldGain} ESCUDO!`, 'text-cyan-300 font-black', true);
+        }
+        if (actualHeal > 0) {
+          addFloatingText(`+${actualHeal} VIDA!`, 'text-emerald-300 font-black', true);
+        }
+        if (dmgImprove > 0) {
+          addFloatingText(`+${dmgImprove} DANO PERMANENTE!`, 'text-purple-300 font-black', true);
+        }
+      }
+
+      setAttackFX({
+        isActive: true,
+        type: 'enemy_to_player',
+        element: intent.spellSuit || 'wild',
+        comboName: intent.name,
+        isSpecialSpell: Boolean(intent.isSpecialSpell),
+        damage: intent.value,
+        targetMaxHp: player.maxHp,
+        targetCurrentHp: player.hp
+      });
+      return;
+    }
 
     // Intenção de Cura
     if (intent.type === 'heal') {
@@ -1420,8 +1554,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           sounds.playDamageAdd(1.45);
           addFloatingText(`☀️ +${pendingGrowth.dmgGain} DANO BASE PERMANENTE!`, 'text-cyan-300 font-black', false);
         }
+        const growthBannerId = `growth-${Date.now()}`;
         setBaseStatUpgradeFx({
-          id: `growth-${Date.now()}`,
+          id: growthBannerId,
           dmgGain: pendingGrowth.dmgGain,
           burstGain: pendingGrowth.burstGain,
           totalPermDmg: nextPermDmg,
@@ -1429,9 +1564,10 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           sources: pendingGrowth.sources,
           suit: pendingGrowth.suit
         });
-        await waitCombat(1200);
-        setBaseStatUpgradeFx(null);
-        await waitCombat(160);
+        setTimeout(() => {
+          setBaseStatUpgradeFx((prev) => (prev?.id === growthBannerId ? null : prev));
+        }, 2850);
+        await waitCombat(450);
       }
 
       if (isTrainingMode) {

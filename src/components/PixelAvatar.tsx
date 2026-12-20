@@ -1,6 +1,7 @@
 import React from 'react';
 import { AvatarConfig } from '../data/avatars';
 import { FormType, EquipmentRarity } from '../types';
+import { adjustColor, CreaturePortraitLayers } from './CreaturePortraitLayers';
 
 export interface PixelAvatarProps {
   config?: AvatarConfig;
@@ -13,24 +14,6 @@ export interface PixelAvatarProps {
   showEnergyAura?: boolean;
   overrideAccessory?: AvatarConfig['accessory'];
   maskEquipPhase?: 'remove_old' | 'equip_mask';
-}
-
-// Utilitário de iluminação matemática para sombreamento de alta fidelidade
-function adjustColor(hex: string, percent: number): string {
-  if (!hex || typeof hex !== 'string') return '#888888';
-  let c = hex.replace('#', '');
-  if (c.length === 3) {
-    c = c.split('').map((x) => x + x).join('');
-  }
-  const num = parseInt(c, 16);
-  if (isNaN(num)) return hex;
-  let r = (num >> 16) + Math.round(255 * (percent / 100));
-  let g = ((num >> 8) & 0x00ff) + Math.round(255 * (percent / 100));
-  let b = (num & 0x0000ff) + Math.round(255 * (percent / 100));
-  r = Math.min(255, Math.max(0, r));
-  g = Math.min(255, Math.max(0, g));
-  b = Math.min(255, Math.max(0, b));
-  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
 
 export const PixelAvatar: React.FC<PixelAvatarProps> = ({
@@ -366,6 +349,13 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           </g>
         )}
 
+        {/* ============================================================== */}
+        {/* FORMA DEDICADA DE CRIATURA/VILÃO (plantas, feras, monstros...) */}
+        {/* ============================================================== */}
+        {cfg.creatureForm && cfg.creatureForm !== 'humanoid' ? (
+          <CreaturePortraitLayers cfg={cfg} />
+        ) : (
+          <>
         {/* ============================================================== */}
         {/* CAMADA 1: CABELO TRASEIRO (Back Hair / Desce Atrás dos Ombros) */}
         {/* ============================================================== */}
@@ -2571,6 +2561,8 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           </g>
         )}
         </g>
+          </>
+        )}
       </svg>
     </div>
   );

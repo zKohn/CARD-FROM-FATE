@@ -9,26 +9,37 @@ import { SuitIcon } from './SuitIcon';
 interface OpponentCornerProps {
   enemy: Enemy;
   isRecoiling?: boolean;
+  isAttacking?: boolean;
   isScreenShaking?: boolean;
   currentFloor?: number;
   totalFloors?: number;
   currentStage?: 1 | 2 | 3;
-  floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean }[];
+  stageLabelOverride?: string;
+  floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[];
   compact?: boolean;
 }
 
 export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   enemy,
   isRecoiling = false,
+  isAttacking = false,
   isScreenShaking = false,
   currentFloor,
   totalFloors,
   currentStage,
+  stageLabelOverride,
   floatingTexts = [],
   compact = false
 }) => {
   const enemyFloatingTexts = floatingTexts.filter((t) => t.isEnemy);
-  const avatarConfig = enemy.avatarConfig || getMonsterAvatarConfig(enemy.id, enemy.name);
+  const enemyStatFloatingTexts = enemyFloatingTexts.filter((t) => t.kind !== 'rule');
+  const enemyRuleFloatingTexts = enemyFloatingTexts.filter((t) => t.kind === 'rule');
+  const rawAvatarConfig = enemy.avatarConfig || getMonsterAvatarConfig(enemy.id, enemy.name);
+  const isHumanoidAvatar = !rawAvatarConfig.creatureForm || rawAvatarConfig.creatureForm === 'humanoid';
+  const avatarConfig =
+    isHumanoidAvatar && (isRecoiling || isAttacking)
+      ? { ...rawAvatarConfig, expression: (isRecoiling ? 'surprised' : 'fierce') as typeof rawAvatarConfig.expression }
+      : rawAvatarConfig;
 
   const getBossCrown = () => {
     const role = (enemy as { floorRole?: string }).floorRole;
@@ -51,6 +62,21 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
 
   return (
     <div className="relative select-none flex flex-col items-end">
+      {/* Avisos padronizados de regras e conjurações do oponente (abaixo do card para não colidir com o lançador) */}
+      {enemyRuleFloatingTexts.length > 0 && (
+        <div className="pointer-events-none absolute top-full right-0 mt-2 z-[60] flex flex-col items-end gap-1.5 max-w-[280px] sm:max-w-xs">
+          {enemyRuleFloatingTexts.map((ft) => (
+            <div
+              key={ft.id}
+              className="ui-rule-block animate-rule-notice px-2.5 py-1.5 text-right"
+            >
+              <span className={`ui-label block leading-snug break-words ${ft.color}`}>
+                {ft.text}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
       {/* Main Arcade Opponent Tile - Topo Direito */}
       <div
         id="opponent-target-corner"
@@ -62,7 +88,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
       >
         {/* Floating Numbers Target for the Opponent */}
         <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center">
-          {enemyFloatingTexts.map((ft) => (
+          {enemyStatFloatingTexts.map((ft) => (
             <span
               key={ft.id}
               className={`ui-num animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${ft.color}`}
@@ -112,11 +138,15 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             {/* Subtitle: Rank & Floor/Stage */}
             <div className={`ui-label text-slate-400 flex items-center justify-between ${compact ? 'mt-0.5' : 'mt-1'}`}>
               <span>RANK {enemy.powerLevel || 'F'}</span>
-              {currentFloor && currentStage && (
-                <span className="ui-num text-amber-300">
-                  A{currentFloor}{totalFloors ? `/${totalFloors}` : ''} • F{currentStage}/3
+              {stageLabelOverride ? (
+                <span className="ui-num text-amber-300 truncate max-w-[140px]">
+                  {stageLabelOverride}
                 </span>
-              )}
+              ) : currentFloor && currentStage ? (
+                <span className="ui-num text-amber-300">
+                  A{currentFloor}{totalFloors && totalFloors < 999 ? `/${totalFloors}` : ''} • F{currentStage}/3
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -143,11 +173,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
         {/* Active Boss/Elite Rule Modifier */}
         {enemy.modifier && (
           <div
-            className={`${compact ? 'mt-1 p-1' : 'mt-2 p-1.5'} ${
-              enemy.modifier.isUniqueFinal
-                ? 'bg-amber-950/75 border border-amber-400/80 text-amber-100'
-                : 'bg-purple-950/70 border border-purple-400/70 text-purple-100'
-            }`}
+            className={`ui-rule-block ${compact ? 'mt-1 p-1.5' : 'mt-2 p-2'}`}
             title={enemy.modifier.description}
           >
             <div
@@ -160,7 +186,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
                 {enemy.modifier.name.toUpperCase()}
               </span>
               {enemy.modifier.silencedSuit && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-rose-950 border border-rose-400 text-rose-200 shrink-0">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-900 border border-amber-400/70 text-rose-300 shrink-0">
                   <SuitIcon suit={enemy.modifier.silencedSuit} size={11} />
                   <span>SELADO</span>
                 </span>
@@ -172,37 +198,70 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
 
         {/* Telegraphed Next Intent (Intenção Variada Clara) */}
         {enemy.currentIntent && (
-          <div
-            className={`${compact ? 'mt-1 pt-1' : 'mt-2 pt-1.5'} border-t border-slate-800/80 flex items-center justify-between ui-label gap-1.5`}
-            title={enemy.currentIntent.description}
-          >
-            <span className="text-slate-400 flex items-center gap-1 shrink-0">
-              <Swords className="w-3 h-3 text-rose-400" /> AÇÃO:
-            </span>
-            <span className="ui-num truncate text-right">
-              {enemy.currentIntent.type === 'multi_attack' && (
-                <span className="text-orange-300">
-                  ⚔️ {enemy.currentIntent.hits || 2}x {enemy.currentIntent.value} DMG
+          enemy.currentIntent.type === 'spell_cast' ? (
+            <div
+              className={`${compact ? 'mt-1 pt-1 space-y-0.5' : 'mt-2 pt-1.5 space-y-1'} border-t border-slate-800/80`}
+              title={enemy.currentIntent.description}
+            >
+              <div className="flex items-center justify-between gap-1.5 ui-label">
+                <span className="flex items-center gap-1 min-w-0 text-amber-200">
+                  {enemy.currentIntent.spellSuit && (
+                    <SuitIcon suit={enemy.currentIntent.spellSuit} size={12} />
+                  )}
+                  <span className="truncate">{enemy.currentIntent.name}</span>
                 </span>
-              )}
-              {enemy.currentIntent.type === 'defend' && (
-                <span className="text-cyan-300">
-                  🛡️ +{enemy.currentIntent.shieldValue || 0}
-                  {enemy.currentIntent.value > 0 ? ` • ⚔️ ${enemy.currentIntent.value}` : ' ESCUDO'}
-                </span>
-              )}
-              {enemy.currentIntent.type === 'heal' && (
-                <span className="text-emerald-300">
-                  💚 +{enemy.currentIntent.healValue || 0} CURA
-                </span>
-              )}
-              {(enemy.currentIntent.type === 'attack' || enemy.currentIntent.type === 'heavy_attack' || enemy.currentIntent.type === 'buff' || enemy.currentIntent.type === 'drain') && (
-                <span className={enemy.currentIntent.type === 'heavy_attack' ? 'text-amber-300' : 'text-rose-300'}>
-                  {enemy.currentIntent.type === 'heavy_attack' ? '💥' : '⚔️'} {enemy.currentIntent.value} DMG
-                </span>
-              )}
-            </span>
-          </div>
+                {!compact && enemy.currentIntent.spellHandCategory && (
+                  <span className="text-slate-400 shrink-0">
+                    {enemy.currentIntent.spellHandCategory}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 ui-num">
+                <span className="text-rose-300">{enemy.currentIntent.value} DMG</span>
+                {(enemy.currentIntent.shieldValue || 0) > 0 && (
+                  <span className="text-cyan-300">+{enemy.currentIntent.shieldValue} ESC</span>
+                )}
+                {(enemy.currentIntent.healValue || 0) > 0 && (
+                  <span className="text-emerald-300">+{enemy.currentIntent.healValue} CURA</span>
+                )}
+                {(enemy.currentIntent.damageImprove || 0) > 0 && (
+                  <span className="text-purple-300">+{enemy.currentIntent.damageImprove} PERM</span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div
+              className={`${compact ? 'mt-1 pt-1' : 'mt-2 pt-1.5'} border-t border-slate-800/80 flex items-center justify-between ui-label gap-1.5`}
+              title={enemy.currentIntent.description}
+            >
+              <span className="text-slate-400 flex items-center gap-1 shrink-0">
+                <Swords className="w-3 h-3 text-rose-400" /> AÇÃO:
+              </span>
+              <span className="ui-num truncate text-right">
+                {enemy.currentIntent.type === 'multi_attack' && (
+                  <span className="text-orange-300">
+                    {enemy.currentIntent.hits || 2}x {enemy.currentIntent.value} DMG
+                  </span>
+                )}
+                {enemy.currentIntent.type === 'defend' && (
+                  <span className="text-cyan-300">
+                    +{enemy.currentIntent.shieldValue || 0}
+                    {enemy.currentIntent.value > 0 ? ` • ${enemy.currentIntent.value}` : ' ESCUDO'}
+                  </span>
+                )}
+                {enemy.currentIntent.type === 'heal' && (
+                  <span className="text-emerald-300">
+                    +{enemy.currentIntent.healValue || 0} CURA
+                  </span>
+                )}
+                {(enemy.currentIntent.type === 'attack' || enemy.currentIntent.type === 'heavy_attack' || enemy.currentIntent.type === 'buff' || enemy.currentIntent.type === 'drain') && (
+                  <span className={enemy.currentIntent.type === 'heavy_attack' ? 'text-amber-300' : 'text-rose-300'}>
+                    {enemy.currentIntent.value} DMG
+                  </span>
+                )}
+              </span>
+            </div>
+          )
         )}
       </div>
     </div>

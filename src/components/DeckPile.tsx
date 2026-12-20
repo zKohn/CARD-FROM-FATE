@@ -1,11 +1,14 @@
 import React from 'react';
-import { DeckTheme } from '../types';
+import { CardSkinId, DeckTheme } from '../types';
+import { getCardSkinStyle } from '../utils/equipmentStyle';
 
 interface DeckPileProps {
   deckRef: React.RefObject<HTMLDivElement>;
   deckCount: number;
   totalDeckSize?: number;
   deckTheme?: DeckTheme;
+  cardSkin?: CardSkinId;
+  shufflePulseKey?: number;
   onClick?: () => void;
   disabled?: boolean;
   compact?: boolean;
@@ -16,10 +19,13 @@ export const DeckPile: React.FC<DeckPileProps> = ({
   deckCount,
   totalDeckSize = 52,
   deckTheme = 'elfico',
+  cardSkin = 'classic',
+  shufflePulseKey = 0,
   onClick,
   disabled = false,
   compact = false
 }) => {
+  const skin = getCardSkinStyle(cardSkin);
   return (
     <div
       ref={deckRef}
@@ -49,27 +55,30 @@ export const DeckPile: React.FC<DeckPileProps> = ({
       <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 bg-slate-800 border-2 border-slate-600/80 rounded-none pointer-events-none" />
 
       {/* Top Card Back Face */}
-      <div className={`relative w-full h-full bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-400 ${compact ? 'p-1' : 'p-1.5'} flex flex-col justify-between items-center rounded-none shadow-[0_0_20px_rgba(0,0,0,0.8)] overflow-hidden group-hover:border-amber-300 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.5)]`}>
+      <div
+        key={shufflePulseKey}
+        className={`relative w-full h-full ${skin.deckBackClass} border-2 ${skin.deckBorderClass} ${shufflePulseKey > 0 ? 'animate-deck-riffle' : ''} ${compact ? 'p-1' : 'p-1.5'} flex flex-col justify-between items-center rounded-none shadow-[0_0_20px_rgba(0,0,0,0.8)] overflow-hidden group-hover:brightness-110 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.5)]`}
+      >
         {/* Ornate Gold Inner Frame */}
         <div className="absolute inset-1 border border-amber-500/40 pointer-events-none" />
         <div className="absolute inset-2 border border-dashed border-amber-500/20 pointer-events-none" />
 
         {/* Top: Header Label */}
         <div className="z-10 w-full text-center pt-0.5">
-          <span className={`font-pixel text-amber-300 font-bold block uppercase drop-shadow ${compact ? 'text-[0.65rem] tracking-tight' : 'text-[10px] tracking-widest'}`}>
+          <span className="ui-label text-amber-300 font-bold block uppercase drop-shadow">
             BARALHO
           </span>
         </div>
 
         {/* Center: Arcane Card Back Emblem */}
         <div className="z-10 my-auto flex flex-col items-center justify-center">
-          <div className={`${compact ? 'w-6 h-6' : 'w-9 h-9'} rounded-none border border-amber-400/80 bg-slate-950/90 flex items-center justify-center shadow-inner relative group-hover:rotate-45 transition-transform duration-500`}>
-            <span className={`${compact ? 'text-xs' : 'text-base'} text-amber-300 filter drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]`}>
+          <div className={`${compact ? 'w-6 h-6' : 'w-9 h-9'} rounded-none border bg-slate-950/90 flex items-center justify-center shadow-inner relative group-hover:rotate-45 transition-transform duration-500 ${skin.deckEmblemClass}`}>
+            <span className={`${compact ? 'text-xs' : 'text-base'} filter drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]`}>
               ✦
             </span>
           </div>
           {!compact && (
-            <span className="text-[10px] font-pixel text-indigo-300 uppercase tracking-tighter mt-1 opacity-70">
+            <span className="ui-label text-indigo-200 uppercase mt-1 opacity-80">
               {deckTheme}
             </span>
           )}

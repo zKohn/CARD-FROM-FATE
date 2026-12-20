@@ -20,6 +20,7 @@ interface FairiesBarProps {
   coins?: number;
   onReorderFairies?: (newFairies: FairyItem[]) => void;
   disabledFairySlot?: number | null;
+  combatSpeed?: 1 | 2;
   compact?: boolean;
 }
 
@@ -50,6 +51,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   coins = 0,
   onReorderFairies,
   disabledFairySlot = null,
+  combatSpeed = 1,
   compact = false
 }) => {
   const [liveDrag, setLiveDrag] = useState<{
@@ -94,7 +96,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   const hasActivePopups = Object.keys(fairyPopups).length > 0;
 
   useEffect(() => {
-    if (activeTooltipIndex === null && !hasActivePopups) return;
+    if (activeTooltipIndex === null && !hasActivePopups && activeScoringFairySlot === null) return;
     const onRelayout = () => forceLayoutTick((t) => t + 1);
     window.addEventListener('resize', onRelayout);
     window.addEventListener('scroll', onRelayout, true);
@@ -102,7 +104,46 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
       window.removeEventListener('resize', onRelayout);
       window.removeEventListener('scroll', onRelayout, true);
     };
-  }, [activeTooltipIndex, hasActivePopups]);
+  }, [activeTooltipIndex, hasActivePopups, activeScoringFairySlot]);
+
+  // Rola suavemente a barra horizontal para manter a fada em ativação dentro da área visível
+  // com duração adaptada à velocidade de combate (1X / 2X)
+  useEffect(() => {
+    if (activeScoringFairySlot === null) return;
+    const container = scrollContainerRef.current;
+    const slotEl = slotRefs.current[activeScoringFairySlot];
+    if (!container || !slotEl) return;
+    if (container.scrollWidth <= container.clientWidth + 2) return;
+
+    const cRect = container.getBoundingClientRect();
+    const sRect = slotEl.getBoundingClientRect();
+    const margin = 12;
+    if (sRect.left < cRect.left + margin || sRect.right > cRect.right - margin) {
+      const startLeft = container.scrollLeft;
+      const offsetWithinContainer = sRect.left - cRect.left;
+      const rawTarget = startLeft + offsetWithinContainer - (cRect.width / 2 - sRect.width / 2);
+      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+      const targetLeft = Math.max(0, Math.min(maxScroll, rawTarget));
+      const delta = targetLeft - startLeft;
+      if (Math.abs(delta) < 2) return;
+
+      const durationMs = combatSpeed === 2 ? 95 : 220;
+      const startTime = performance.now();
+      let rafId = 0;
+
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        container.scrollLeft = startLeft + delta * eased;
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        }
+      };
+
+      rafId = requestAnimationFrame(step);
+      return () => cancelAnimationFrame(rafId);
+    }
+  }, [activeScoringFairySlot, combatSpeed]);
 
   const handleMoveFairy = (fromIndex: number, toIndex: number) => {
     if (!onReorderFairies || toIndex < 0 || toIndex >= fairies.length || fromIndex === toIndex) return;

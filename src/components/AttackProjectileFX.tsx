@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { CardSuit } from '../types';
 import { sounds } from '../audio/soundSystem';
+import { formatGameNumber } from '../utils/numberFormat';
 
 export interface AttackFXState {
   isActive: boolean;
@@ -1219,10 +1220,10 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
             <div className="flex items-baseline gap-2 bg-slate-950/98 border-2 border-white px-4 py-1.5 shadow-[0_0_30px_rgba(0,0,0,0.95)] whitespace-nowrap">
               <span className="font-pixel text-xs text-slate-300 font-bold">DANO:</span>
               <span className="font-header font-black text-2xl sm:text-4xl text-rose-400 drop-shadow-[0_2px_8px_rgba(244,63,94,1)]">
-                -{rollingDamage}
+                -{formatGameNumber(rollingDamage)}
               </span>
               <span className="font-pixel text-[10px] text-amber-300 font-bold ml-1">
-                [{currentDPS} DMG/S]
+                [{formatGameNumber(currentDPS)} DMG/S]
               </span>
             </div>
 

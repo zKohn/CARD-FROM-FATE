@@ -23,7 +23,7 @@ interface UseRunEconomyOptions {
   setHand: React.Dispatch<React.SetStateAction<Card[]>>;
   setDiscardPile: React.Dispatch<React.SetStateAction<Card[]>>;
   setSelectedCardIds: React.Dispatch<React.SetStateAction<string[]>>;
-  addFloatingText: (text: string, color: string, isEnemy: boolean) => void;
+  addFloatingText: (text: string, color: string, isEnemy: boolean, kind?: 'stat' | 'rule') => void;
 }
 
 /**
@@ -192,8 +192,9 @@ export function useRunEconomy({
       setDiscardPile((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
       sounds.playDiscard();
       addFloatingText(`🗑️ ${targetCardIds.length} CARTA(S) REMOVIDA(S) DO BARALHO!`, 'text-rose-300 font-bold', false);
-    } else if (actionType === 'duplicate_card') {
-      const originals = fullDeck.filter((c) => targetIdSet.has(c.id));
+    } else if (actionType === 'duplicate_card' || actionType === 'shrine_sacrifice_duplicate') {
+      const limit = actionType === 'shrine_sacrifice_duplicate' ? 2 : 3;
+      const originals = fullDeck.filter((c) => targetIdSet.has(c.id)).slice(0, limit);
       if (originals.length === 0) return;
       const now = Date.now();
       const clones: Card[] = originals.map((orig, idx) => ({
@@ -203,7 +204,14 @@ export function useRunEconomy({
       setFullDeck((prev) => [...prev, ...clones]);
       setDeck((prev) => shuffleDeck([...prev, ...clones]));
       sounds.playComboChime(true);
-      addFloatingText(`✨ ${clones.length} CARTA(S) DUPLICADA(S) NO BARALHO!`, 'text-cyan-300 font-bold', false);
+      addFloatingText(
+        actionType === 'shrine_sacrifice_duplicate'
+          ? `⛩️ SANTUÁRIO: -25% HP • ${clones.length} CARTA(S) DUPLICADA(S)!`
+          : `✨ ${clones.length} CARTA(S) DUPLICADA(S) NO BARALHO!`,
+        actionType === 'shrine_sacrifice_duplicate' ? 'text-amber-300 font-bold' : 'text-cyan-300 font-bold',
+        false,
+        'rule'
+      );
     } else if (actionType === 'change_card_suit') {
       if (targetCardIds.length === 0 || !options?.newSuit) return;
       const newSuit = options.newSuit;
@@ -422,6 +430,23 @@ export function useRunEconomy({
         nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 3;
         nextMaxDiscards += 3;
         nextDiscardsLeft += 3;
+      } else if (actionType === 'shrine_sacrifice_duplicate') {
+        nextHp = Math.max(1, Math.floor(nextHp * 0.75));
+      } else if (actionType === 'blood_arcane_power') {
+        nextMaxHp = Math.max(100, Math.floor(nextMaxHp * 0.8));
+        nextHp = Math.min(nextHp, nextMaxHp);
+        nextAdv.permanentRunDmg = (nextAdv.permanentRunDmg || 0) + 20;
+        nextAdv.permanentRunBurst = (nextAdv.permanentRunBurst || 0) + 3;
+      } else if (actionType === 'blood_fairy_slot') {
+        nextHp = Math.max(1, Math.floor(nextHp * 0.75));
+        nextAdv.maxFairies = (nextAdv.maxFairies || 5) + 1;
+        nextAdv.extraHandsBonus = (nextAdv.extraHandsBonus || 0) + 1;
+        nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 1;
+        nextMaxSpells += 1;
+        nextSpellsLeft += 1;
+        nextMaxDiscards += 1;
+        nextDiscardsLeft += 1;
+        playerSpellsLeftRef.current = nextSpellsLeft;
       } else if (actionType === 'positional_hand_burst_growth' || actionType === 'positional_card_dmg_growth') {
         sounds.playComboChime(false);
       }
@@ -443,8 +468,13 @@ export function useRunEconomy({
       };
     });
 
-    if (suitExtinctMsg) addFloatingText(suitExtinctMsg, 'text-amber-300 font-black', false);
-    addFloatingText(`📜 CONTRATO ASSINADO: ${contract.name}!`, 'text-purple-300 font-black', false);
+    if (suitExtinctMsg) addFloatingText(suitExtinctMsg, 'text-amber-300 font-black', false, 'rule');
+    if (actionType === 'blood_arcane_power') {
+      addFloatingText('🩸 -20% VIDA MÁX • +20 DANO BASE & +3 BURST BASE!', 'text-rose-300 font-bold', false, 'rule');
+    } else if (actionType === 'blood_fairy_slot') {
+      addFloatingText('⚔️ -25% HP • +1 SLOT FADA, +1 MÃO & +1 DESCARTE!', 'text-amber-300 font-bold', false, 'rule');
+    }
+    addFloatingText(`📜 CONTRATO ASSINADO: ${contract.name}!`, 'text-purple-300 font-black', false, 'rule');
   };
 
   return {

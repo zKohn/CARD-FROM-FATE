@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { DungeonDifficulty } from '../types';
 import {
   DIFFICULTY_INTENSITY,
@@ -6,16 +6,56 @@ import {
   ExpeditionPalette,
   ExpeditionSceneKey,
   getExpeditionShaderTint,
+  getFloorWeatherProfile,
   resolveExpeditionSceneKey
 } from '../data/expeditionScenes';
+import { SceneAtmosphereCanvas } from './SceneAtmosphereCanvas';
 
 export { getExpeditionShaderTint, resolveExpeditionSceneKey };
+
+function renderSharedDefs(uid: string, pal: ExpeditionPalette) {
+  return (
+    <defs>
+      <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={pal.skyTop} stopOpacity="0.96" />
+        <stop offset="56%" stopColor={pal.skyMid} stopOpacity="0.62" />
+        <stop offset="100%" stopColor={pal.silhouetteNear} stopOpacity="0.96" />
+      </linearGradient>
+      <linearGradient id={`${uid}-haze`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={pal.fogColor} stopOpacity="0" />
+        <stop offset="52%" stopColor={pal.fogColor} stopOpacity="0.95" />
+        <stop offset="100%" stopColor={pal.silhouetteNear} stopOpacity="0.88" />
+      </linearGradient>
+      <linearGradient id={`${uid}-ground`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={pal.silhouetteMid} />
+        <stop offset="45%" stopColor={pal.silhouetteNear} />
+        <stop offset="100%" stopColor="#02040a" />
+      </linearGradient>
+      <radialGradient id={`${uid}-glow`} cx="50%" cy="46%" r="50%">
+        <stop offset="0%" stopColor={pal.accent} stopOpacity="0.48" />
+        <stop offset="55%" stopColor={pal.secondaryAccent} stopOpacity="0.14" />
+        <stop offset="100%" stopColor={pal.accent} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={`${uid}-fire`} cx="50%" cy="62%" r="48%">
+        <stop offset="0%" stopColor="#fde047" stopOpacity="0.68" />
+        <stop offset="40%" stopColor="#f97316" stopOpacity="0.34" />
+        <stop offset="100%" stopColor="#dc2626" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id={`${uid}-water`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={pal.accent} stopOpacity="0.38" />
+        <stop offset="30%" stopColor={pal.silhouetteFar} stopOpacity="0.85" />
+        <stop offset="100%" stopColor="#020612" stopOpacity="0.96" />
+      </linearGradient>
+    </defs>
+  );
+}
 
 function renderSceneArtwork(
   scene: ExpeditionSceneKey,
   pal: ExpeditionPalette,
   fxLevel: 1 | 2 | 3,
   floorNumber: number,
+  uid: string,
   dungeonId?: string | null
 ) {
   const far = pal.silhouetteFar;
@@ -23,77 +63,131 @@ function renderSceneArtwork(
   const near = pal.silhouetteNear;
   const accent = pal.accent;
   const sec = pal.secondaryAccent;
+  const rim = pal.rimLight;
+  const defs = renderSharedDefs(uid, pal);
 
   switch (scene) {
     case 'bosque_espinhos':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Copa distante de árvores retorcidas */}
-          <path d="M0,600 L0,295 L48,330 L96,215 L154,320 L228,255 L290,340 L375,285 L445,380 L535,345 L615,390 L705,335 L785,375 L870,270 L945,340 L1020,245 L1095,335 L1155,250 L1200,305 L1200,600 Z" fill={far} opacity="0.78" />
-          {/* Acampamento distante de Silas no último andar / fácil */}
-          {(floorNumber >= 3 || fxLevel >= 2) && (
-            <g opacity="0.7">
-              <polygon points="905,438 938,390 972,438" fill={mid} />
-              <line x1="938" y1="390" x2="938" y2="438" stroke={sec} strokeWidth="1.5" opacity="0.45" />
-              <circle cx="885" cy="432" r="4" fill="#f59e0b" className="animate-scene-pulse" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Lua / clareira filtrando feixes de luz pela copa */}
+          <g fill={rim} opacity="0.08">
+            <polygon points="340,0 470,0 320,600 180,600" />
+            <polygon points="640,0 790,0 690,600 540,600" />
+          </g>
+          {/* Copa distante de Eldoria */}
+          <path d="M0,600 L0,285 L55,320 L102,205 L160,315 L230,248 L295,335 L380,275 L455,375 L540,330 L620,382 L710,328 L790,368 L875,260 L950,330 L1025,235 L1100,325 L1160,242 L1200,295 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.14" strokeWidth="1.5" />
+          <rect y="280" width="1200" height="320" fill={`url(#${uid}-haze)`} />
+          {/* F1: Poças venenosas; F2: Trilha rasgada e troncos marcados; F3: Acampamento do Desertor Silas */}
+          {floorNumber >= 3 && (
+            <g>
+              {/* Tendas e estandartes rasgados de Aethelgard */}
+              <polygon points="845,468 915,365 985,468" fill={mid} stroke={rim} strokeOpacity="0.3" strokeWidth="1.5" />
+              <polygon points="892,468 915,412 938,468" fill={near} />
+              <polygon points="995,472 1048,395 1102,472" fill={mid} stroke={rim} strokeOpacity="0.22" strokeWidth="1.5" />
+              {/* Estandarte */}
+              <line x1="808" y1="320" x2="808" y2="472" stroke={near} strokeWidth="5" />
+              <polygon points="808,325 848,342 832,374 848,396 808,384" fill="#7f1d1d" stroke="#fbbf24" strokeOpacity="0.45" strokeWidth="1" />
+              {/* Alvo de flecha de Silas */}
+              <circle cx="290" cy="432" r="22" fill="#451a03" stroke="#d97706" strokeWidth="2.5" />
+              <circle cx="290" cy="432" r="13" fill="none" stroke="#f8fafc" strokeWidth="2" opacity="0.65" />
+              <circle cx="290" cy="432" r="5" fill="#ef4444" />
+              <line x1="286" y1="448" x2="276" y2="478" stroke={near} strokeWidth="4" />
+              <line x1="296" y1="448" x2="306" y2="478" stroke={near} strokeWidth="4" />
+              {/* Fogueira acesa */}
+              <ellipse cx="758" cy="465" rx="68" ry="28" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+              <path d="M746,466 Q758,426 770,466 Q762,456 758,442 Q753,456 746,466 Z" fill="#f97316" className="animate-scene-pulse" />
             </g>
           )}
-          {/* Camada intermediária de troncos */}
-          <path d="M0,600 L0,385 Q180,340 360,420 T740,400 T1200,380 L1200,600 Z" fill={mid} opacity="0.82" />
-          {/* Vinhas com espinhos curvos nas bordas */}
-          <g fill="none" stroke={near} strokeWidth="14" opacity="0.9">
-            <path d="M0,40 Q120,165 55,295 Q15,390 120,520" />
-            <path d="M1200,50 Q1070,175 1140,305 Q1185,400 1075,525" />
+          {floorNumber === 2 && (
+            <g opacity="0.88">
+              {/* Troncos abatidos e marcas de presas do javali */}
+              <path d="M210,488 L430,455 L438,478 L216,512 Z" fill={mid} stroke={rim} strokeOpacity="0.18" strokeWidth="1.5" />
+              <path d="M780,470 L980,445 L985,468 L788,494 Z" fill={mid} stroke={rim} strokeOpacity="0.18" strokeWidth="1.5" />
+              <g stroke={sec} strokeWidth="2" opacity="0.42">
+                <line x1="305" y1="468" x2="335" y2="486" />
+                <line x1="322" y1="464" x2="352" y2="482" />
+                <line x1="339" y1="460" x2="369" y2="478" />
+              </g>
+            </g>
+          )}
+          {/* Camada intermediária de morros */}
+          <path d="M0,600 L0,432 Q195,382 390,448 T780,428 T1200,410 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          {/* Poça venenosa na clareira F1 */}
+          {floorNumber <= 1 && (
+            <g>
+              <ellipse cx="600" cy="528" rx="220" ry="30" fill={accent} opacity="0.18" className="animate-scene-pulse" />
+              <ellipse cx="600" cy="528" rx="145" ry="18" fill={sec} opacity="0.22" />
+            </g>
+          )}
+          {/* Moldura de galhos e espinhos afiados em primeiro plano */}
+          <g fill="none" stroke={near} strokeWidth="16" strokeLinecap="round">
+            <path d="M0,25 Q138,165 56,295 Q10,398 135,540" />
+            <path d="M1200,32 Q1058,172 1142,302 Q1190,408 1068,542" />
           </g>
-          {/* Silhuetas de plantas carnívoras / bulbos venenosos */}
-          <g fill={near} opacity="0.92">
-            <path d="M110,600 Q118,520 155,475 Q182,455 198,482 Q168,500 150,510 Q142,545 148,600 Z" />
-            <path d="M1085,600 Q1075,525 1038,482 Q1010,462 996,490 Q1025,505 1044,515 Q1054,550 1048,600 Z" />
+          <g fill={near}>
+            <polygon points="72,118 112,108 86,144" />
+            <polygon points="62,258 104,242 74,282" />
+            <polygon points="1128,125 1088,112 1114,152" />
+            <polygon points="1138,268 1094,254 1124,294" />
           </g>
-          <circle cx="176" cy="472" r="4" fill={sec} opacity="0.65" className="animate-scene-pulse" />
-          <circle cx="1018" cy="478" r="4" fill={sec} opacity="0.65" className="animate-scene-pulse" />
-          {/* Névoa e esporos venenosos flutuantes */}
-          <g className="animate-scene-float">
-            <circle cx="190" cy="285" r="3" fill={accent} opacity="0.55" />
-            <circle cx="295" cy="220" r="2.2" fill={sec} opacity="0.45" />
-            <circle cx="430" cy="315" r="2.5" fill={accent} opacity="0.4" />
-            <circle cx="780" cy="275" r="2.8" fill={accent} opacity="0.45" />
-            <circle cx="940" cy="210" r="2.4" fill={sec} opacity="0.5" />
-            <circle cx="1035" cy="305" r="3" fill={accent} opacity="0.5" />
+          {/* Silhuetas de plantas carnívoras espinhosas */}
+          <g fill={near} stroke={accent} strokeOpacity="0.26" strokeWidth="1.4">
+            <path d="M108,600 Q116,515 158,468 Q186,448 205,478 Q172,498 152,510 Q144,548 152,600 Z" />
+            <path d="M1092,600 Q1082,518 1042,474 Q1014,454 996,484 Q1028,504 1048,516 Q1058,552 1050,600 Z" />
           </g>
+          <circle cx="179" cy="466" r="4.5" fill={sec} opacity="0.72" className="animate-scene-pulse" />
+          <circle cx="1020" cy="472" r="4.5" fill={sec} opacity="0.72" className="animate-scene-pulse" />
         </svg>
       );
 
     case 'acampamento_ladroes':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Escarpas rochosas das Colinas da Fenda */}
-          <path d="M0,600 L0,280 L110,245 L215,345 L335,280 L465,375 L610,330 L745,380 L875,275 L1005,340 L1120,235 L1200,275 L1200,600 Z" fill={far} opacity="0.82" />
-          {/* Torre de vigia de madeira */}
-          <g stroke={near} strokeWidth="6" fill="none" opacity="0.85">
-            <line x1="168" y1="210" x2="148" y2="490" />
-            <line x1="222" y1="210" x2="242" y2="490" />
-            <line x1="158" y1="340" x2="232" y2="340" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Escarpas das Colinas da Fenda */}
+          <path d="M0,600 L0,275 L112,238 L220,342 L342,272 L475,370 L615,322 L750,375 L882,268 L1012,332 L1125,228 L1200,268 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.16" strokeWidth="1.5" />
+          <rect y="260" width="1200" height="340" fill={`url(#${uid}-haze)`} />
+          {/* F1: Paliçada e Torre de Vigia */}
+          <g opacity={floorNumber >= 2 ? 0.72 : 0.94}>
+            <g stroke={near} strokeWidth="7" fill="none">
+              <line x1="168" y1="204" x2="146" y2="495" />
+              <line x1="226" y1="204" x2="248" y2="495" />
+              <line x1="158" y1="335" x2="238" y2="335" />
+              <line x1="162" y1="265" x2="232" y2="265" />
+            </g>
+            <rect x="142" y="186" width="110" height="24" fill={near} stroke={rim} strokeOpacity="0.25" strokeWidth="1.2" />
+            <polygon points="134,186 197,140 260,186" fill={mid} stroke={accent} strokeOpacity="0.28" strokeWidth="1.2" />
+            {/* Lanterna na torre */}
+            <circle cx="197" cy="222" r="18" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+            <circle cx="197" cy="222" r="4" fill="#fde047" />
           </g>
-          <rect x="148" y="192" width="94" height="22" fill={near} opacity="0.9" />
-          {/* Colinas médias */}
-          <path d="M0,600 L0,415 Q260,355 520,425 T1200,395 L1200,600 Z" fill={mid} opacity="0.88" />
-          {/* Tendas pontudas com estandartes */}
-          <polygon points="85,535 190,375 295,535" fill={near} opacity="0.94" />
-          <polygon points="905,535 1010,370 1115,535" fill={near} opacity="0.94" />
-          <line x1="190" y1="350" x2="190" y2="535" stroke={accent} strokeWidth="2" opacity="0.4" />
-          <line x1="1010" y1="345" x2="1010" y2="535" stroke={accent} strokeWidth="2" opacity="0.4" />
-          {/* Caixotes de cristais de mana azul vazando brilho */}
-          <rect x="315" y="492" width="52" height="36" fill={near} stroke={sec} strokeWidth="1.5" strokeOpacity="0.5" />
-          <polygon points="326,492 336,468 346,492" fill={sec} opacity="0.55" className="animate-scene-pulse" />
-          <polygon points="344,492 356,462 366,492" fill={sec} opacity="0.45" className="animate-scene-pulse" />
-          {/* Fogueira e brasas */}
-          <ellipse cx="600" cy="508" rx="115" ry="20" fill={accent} opacity="0.2" className="animate-scene-pulse" />
-          <g className="animate-scene-float">
-            <circle cx="555" cy="405" r="2.2" fill={accent} opacity="0.65" />
-            <circle cx="588" cy="350" r="2.8" fill={accent} opacity="0.72" />
-            <circle cx="622" cy="388" r="2" fill={accent} opacity="0.6" />
-            <circle cx="650" cy="325" r="2.4" fill={accent} opacity="0.65" />
+          {/* Colinas médias + paliçada de toras */}
+          <path d="M0,600 L0,415 Q260,355 520,425 T1200,395 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          {/* F2: Tenda de transmutação & alambiques; F3: Pavilhão Central de Bóris */}
+          {floorNumber >= 3 ? (
+            <g>
+              <polygon points="440,515 600,318 760,515" fill={mid} stroke={accent} strokeOpacity="0.45" strokeWidth="2" />
+              <polygon points="555,515 600,408 645,515" fill="#050304" />
+              <ellipse cx="600" cy="482" rx="145" ry="42" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+            </g>
+          ) : (
+            <g>
+              <polygon points="82,535 190,370 298,535" fill={near} stroke={rim} strokeOpacity="0.2" strokeWidth="1.2" />
+              <polygon points="902,535 1010,364 1118,535" fill={near} stroke={sec} strokeOpacity={floorNumber === 2 ? 0.55 : 0.22} strokeWidth="1.6" />
+              <ellipse cx="600" cy="512" rx="140" ry="38" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+            </g>
+          )}
+          {/* Caixotes de cristais de mana azul saqueados */}
+          <g>
+            <rect x="312" y="486" width="58" height="40" fill={near} stroke={sec} strokeWidth="1.5" strokeOpacity="0.58" />
+            <polygon points="322,486 334,452 346,486" fill={sec} opacity="0.65" className="animate-scene-pulse" />
+            <polygon points="342,486 355,446 368,486" fill={sec} opacity="0.52" className="animate-scene-pulse" />
+            <rect x="838" y="488" width="52" height="38" fill={near} stroke={sec} strokeWidth="1.5" strokeOpacity="0.5" />
+            <polygon points="850,488 862,458 874,488" fill={sec} opacity="0.58" className="animate-scene-pulse" />
           </g>
         </svg>
       );
@@ -101,139 +195,165 @@ function renderSceneArtwork(
     case 'raizes':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Abóbada rochosa da caverna com estalactites */}
-          <path d="M0,0 L1200,0 L1200,195 L1120,140 L1065,205 L990,115 L895,180 L790,95 L705,155 L600,68 L495,155 L405,95 L305,180 L215,115 L135,205 L80,140 L0,195 Z" fill={near} opacity="0.82" />
-          {/* Fundo da galeria */}
-          <path d="M0,600 L0,365 Q280,295 600,375 Q920,295 1200,365 L1200,600 Z" fill={far} opacity="0.72" />
-          {/* Raízes gigantes entrelaçadas descendo das paredes */}
-          <g fill="none" stroke={near} opacity="0.9">
-            <path d="M95,0 Q145,175 78,325 Q45,420 125,570" strokeWidth="26" />
-            <path d="M185,0 Q150,130 225,250 Q260,315 210,415" strokeWidth="14" />
-            <path d="M1105,0 Q1055,175 1122,325 Q1155,420 1075,570" strokeWidth="26" />
-            <path d="M1015,0 Q1050,130 975,250 Q940,315 990,415" strokeWidth="14" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* F1: Luz externa da entrada da caverna */}
+          {floorNumber === 1 && (
+            <ellipse cx="600" cy="240" rx="190" ry="155" fill={rim} opacity="0.14" />
+          )}
+          {/* Abóbada rochosa com estalactites */}
+          <path d="M0,0 L1200,0 L1200,198 L1120,136 L1065,205 L990,112 L895,180 L790,92 L705,155 L600,66 L495,155 L405,92 L305,180 L215,112 L135,205 L80,136 L0,198 Z" fill={near} />
+          {/* Galeria profunda */}
+          <path d="M0,600 L0,355 Q280,285 600,368 Q920,285 1200,355 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.12" strokeWidth="1.5" />
+          {/* F4-F5: Árvore-coração corrompida colossal ao centro */}
+          {floorNumber >= 4 && (
+            <g>
+              <circle cx="600" cy="340" r="145" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+              <path d="M552,520 Q568,385 520,260 L548,255 Q588,330 600,220 Q612,330 652,255 L680,260 Q632,385 648,520 Z" fill={mid} stroke={accent} strokeOpacity="0.45" strokeWidth="2" />
+              <circle cx="600" cy="340" r="24" fill={sec} opacity="0.6" className="animate-scene-pulse" />
+            </g>
+          )}
+          {/* Raízes gigantes entrelaçadas descendo */}
+          <g fill="none" stroke={near} strokeLinecap="round">
+            <path d="M90,0 Q148,180 76,330 Q42,425 130,575" strokeWidth="28" />
+            <path d="M188,0 Q148,132 228,255 Q264,322 208,425" strokeWidth="16" />
+            <path d="M1110,0 Q1052,180 1124,330 Q1158,425 1070,575" strokeWidth="28" />
+            <path d="M1012,0 Q1052,132 972,255 Q936,322 992,425" strokeWidth="16" />
           </g>
-          {/* Veias corrompidas em dificuldades médias/difíceis */}
-          {fxLevel >= 2 && (
-            <g fill="none" stroke={sec} strokeWidth="2" opacity="0.38" className="animate-scene-pulse">
-              <path d="M95,90 Q130,190 88,310" />
-              <path d="M1105,90 Q1070,190 1112,310" />
+          {/* Veias brilhantes corrompidas */}
+          {(fxLevel >= 2 || floorNumber >= 2) && (
+            <g fill="none" stroke={accent} strokeWidth="2.2" opacity="0.48" className="animate-scene-pulse">
+              <path d="M92,85 Q134,195 84,320 Q62,390 118,505" />
+              <path d="M1108,85 Q1066,195 1116,320 Q1138,390 1082,505" />
+            </g>
+          )}
+          {/* F3: Totens e tochas do ninho goblin */}
+          {floorNumber === 3 && (
+            <g>
+              <rect x="330" y="388" width="12" height="104" fill={near} />
+              <circle cx="336" cy="382" r="36" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+              <rect x="858" y="388" width="12" height="104" fill={near} />
+              <circle cx="864" cy="382" r="36" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
             </g>
           )}
           {/* Solo musgoso e cogumelos bioluminescentes */}
-          <path d="M0,600 L0,470 Q320,420 600,485 Q880,420 1200,470 L1200,600 Z" fill={mid} opacity="0.92" />
+          <path d="M0,600 L0,468 Q320,418 600,486 Q880,418 1200,468 L1200,600 Z" fill={`url(#${uid}-ground)`} />
           {[
-            [155, 472, 18], [218, 488, 12], [982, 482, 14], [1048, 466, 20]
+            [155, 472, 22], [220, 488, 14], [980, 482, 16], [1048, 464, 24]
           ].map(([cx, cy, r], i) => (
             <g key={i}>
-              <rect x={cx - 3} y={cy} width="6" height="26" fill={near} />
-              <path d={`M ${cx - r},${cy} A ${r},${r * 0.7} 0 0,1 ${cx + r},${cy} Z`} fill={accent} opacity="0.48" className="animate-scene-pulse" />
+              <rect x={cx - 4} y={cy} width="8" height="30" fill={near} />
+              <path d={`M ${cx - r},${cy} A ${r},${r * 0.72} 0 0,1 ${cx + r},${cy} Z`} fill={accent} opacity="0.56" className="animate-scene-pulse" />
             </g>
           ))}
-          <g className="animate-scene-float">
-            <circle cx="290" cy="310" r="2.8" fill={accent} opacity="0.52" />
-            <circle cx="465" cy="250" r="2.2" fill={accent} opacity="0.42" />
-            <circle cx="745" cy="270" r="2.5" fill={accent} opacity="0.45" />
-            <circle cx="910" cy="300" r="3" fill={accent} opacity="0.55" />
-          </g>
         </svg>
       );
 
     case 'cripta':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Arcos monumentais do aqueduto */}
-          <path d="M0,600 L0,165 L1200,165 L1200,600 L1085,600 L1085,340 A85,110 0 0,0 915,340 L915,600 L790,600 L790,340 A95,120 0 0,0 600,340 L600,600 L600,340 A95,120 0 0,0 410,340 L410,600 L285,600 L285,340 A85,110 0 0,0 115,340 L115,600 Z" fill={far} opacity="0.68" />
-          {/* Comporta de ferro (Eclusa Antiga) no centro-fundo */}
-          <g stroke={mid} strokeWidth="6" opacity="0.72">
-            <line x1="510" y1="220" x2="510" y2="475" />
-            <line x1="555" y1="205" x2="555" y2="475" />
-            <line x1="645" y1="205" x2="645" y2="475" />
-            <line x1="690" y1="220" x2="690" y2="475" />
-            <line x1="465" y1="300" x2="735" y2="300" />
-            <line x1="465" y1="390" x2="735" y2="390" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Abóbada e arcos monumentais do aqueduto */}
+          <path d="M0,600 L0,152 L1200,152 L1200,600 L1085,600 L1085,335 A85,110 0 0,0 915,335 L915,600 L790,600 L790,335 A95,120 0 0,0 600,335 L600,600 L600,335 A95,120 0 0,0 410,335 L410,600 L285,600 L285,335 A85,110 0 0,0 115,335 L115,600 Z" fill={far} stroke={rim} strokeOpacity="0.18" strokeWidth="1.5" />
+          {/* F2: Eclusa Antiga (comporta de ferro + faíscas das enguias) */}
+          <g stroke={mid} strokeWidth="7" opacity={floorNumber >= 2 ? 0.92 : 0.68}>
+            <line x1="505" y1="210" x2="505" y2="476" />
+            <line x1="552" y1="196" x2="552" y2="476" />
+            <line x1="648" y1="196" x2="648" y2="476" />
+            <line x1="695" y1="210" x2="695" y2="476" />
+            <line x1="462" y1="295" x2="738" y2="295" />
+            <line x1="462" y1="388" x2="738" y2="388" />
           </g>
-          {/* Filetes d'água escorrendo */}
-          <g stroke={accent} strokeWidth="2.5" opacity="0.28" className="animate-scene-pulse">
-            <line x1="168" y1="220" x2="168" y2="472" />
-            <line x1="1032" y1="220" x2="1032" y2="472" />
-          </g>
-          {/* Espelho d'água */}
-          <rect x="0" y="472" width="1200" height="128" fill={near} opacity="0.78" />
-          <line x1="0" y1="472" x2="1200" y2="472" stroke={accent} strokeWidth="2" opacity="0.4" />
-          <line x1="145" y1="504" x2="355" y2="504" stroke={sec} strokeWidth="1.5" opacity="0.25" />
-          <line x1="845" y1="516" x2="1055" y2="516" stroke={sec} strokeWidth="1.5" opacity="0.25" />
-          {/* Centelhas elétricas das enguias no modo médio */}
-          {fxLevel >= 2 && (
-            <polyline points="560,468 580,446 572,430 598,408" fill="none" stroke={accent} strokeWidth="2" opacity="0.55" className="animate-scene-pulse" />
+          {/* F3: Câmara do Espelho D'Água com halo turquesa */}
+          {floorNumber >= 3 && (
+            <ellipse cx="600" cy="472" rx="340" ry="60" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
           )}
+          {/* Espelho d'água reflexivo */}
+          <rect x="0" y="472" width="1200" height="128" fill={`url(#${uid}-water)`} />
+          <line x1="0" y1="472" x2="1200" y2="472" stroke={accent} strokeWidth="2.2" opacity="0.52" />
+          <g stroke={sec} strokeWidth="1.6" opacity="0.32">
+            <line x1="120" y1="500" x2="360" y2="500" />
+            <line x1="480" y1="518" x2="720" y2="518" />
+            <line x1="840" y1="506" x2="1080" y2="506" />
+          </g>
         </svg>
       );
 
     case 'mare':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Feixes de luz subaquática */}
-          <g fill={accent} opacity="0.09" className="animate-scene-pulse">
-            <polygon points="180,0 295,0 135,600 20,600" />
-            <polygon points="535,0 675,0 620,600 470,600" />
-            <polygon points="905,0 1020,0 1165,600 1045,600" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Cáusticas e feixes de luz subaquática */}
+          <g fill={accent} opacity="0.11" className="animate-scene-pulse">
+            <polygon points="165,0 305,0 135,600 10,600" />
+            <polygon points="525,0 685,0 625,600 465,600" />
+            <polygon points="895,0 1030,0 1175,600 1045,600" />
           </g>
-          {/* Vórtice abissal central em difícil */}
-          {fxLevel >= 2 && (
-            <g fill="none" stroke={accent} opacity="0.26" className="animate-scene-spin">
-              <ellipse cx="600" cy="260" rx="180" ry="52" strokeWidth="2" strokeDasharray="14 10" />
-              <ellipse cx="600" cy="260" rx="115" ry="34" strokeWidth="1.5" />
+          {/* Vórtice abissal nos andares finais */}
+          {(fxLevel >= 2 || floorNumber >= 4) && (
+            <g fill="none" stroke={accent} opacity="0.32" className="animate-scene-spin">
+              <ellipse cx="600" cy="245" rx="205" ry="58" strokeWidth="2.2" strokeDasharray="16 10" />
+              <ellipse cx="600" cy="245" rx="130" ry="38" strokeWidth="1.6" />
             </g>
           )}
-          {/* Cidade portuária submersa + farol inclinado */}
-          <g fill={far} opacity="0.72">
-            <polygon points="155,445 190,260 225,260 250,445" />
-            <rect x="182" y="232" width="46" height="28" />
-            <rect x="285" y="340" width="75" height="125" />
-            <polygon points="278,340 322,300 368,340" />
-            <rect x="855" y="355" width="82" height="115" />
-            <polygon points="848,355 896,310 946,355" />
+          {/* Farol inclinado e cidade portuária submersa */}
+          <g fill={far} stroke={rim} strokeOpacity="0.16" strokeWidth="1.2">
+            <polygon points="148,450 186,248 228,248 258,450" />
+            <rect x="178" y="218" width="52" height="30" />
+            <circle cx="204" cy="233" r="14" fill={accent} opacity="0.45" className="animate-scene-pulse" />
+            <rect x="285" y="338" width="76" height="128" />
+            <polygon points="276,338 323,296 372,338" />
+            <rect x="850" y="348" width="84" height="120" />
+            <polygon points="842,348 892,302 942,348" />
           </g>
-          {/* Corais ramificados e estacas quebradas de docas */}
-          <g stroke={mid} strokeWidth="10" fill="none" strokeLinecap="round" opacity="0.88">
-            <path d="M90,600 L90,455 M90,515 L55,470 M90,490 L132,452" />
-            <path d="M1110,600 L1110,448 M1110,505 L1068,465 M1110,485 L1148,448" />
+          {/* F3+: Colunas do Templo da Água Salgada */}
+          {floorNumber >= 3 && (
+            <g fill={mid} stroke={accent} strokeOpacity="0.26" strokeWidth="1.4">
+              <rect x="405" y="210" width="32" height="270" />
+              <rect x="763" y="210" width="32" height="270" />
+              <polygon points="392,210 808,210 788,184 412,184" />
+            </g>
+          )}
+          {/* Corais ramificados em primeiro plano */}
+          <g stroke={near} strokeWidth="13" fill="none" strokeLinecap="round">
+            <path d="M88,600 L88,448 M88,512 L48,465 M88,486 L136,446" />
+            <path d="M1112,600 L1112,442 M1112,502 L1066,462 M1112,482 L1154,442" />
           </g>
-          <path d="M0,600 L0,470 Q240,432 480,478 T960,468 L1200,482 L1200,600 Z" fill={near} opacity="0.86" />
-          {/* Bolhas ascendentes */}
-          <g fill="none" stroke={sec} strokeWidth="1.5" className="animate-scene-float">
-            <circle cx="245" cy="340" r="6" opacity="0.45" />
-            <circle cx="310" cy="240" r="4" opacity="0.4" />
-            <circle cx="885" cy="320" r="5" opacity="0.45" />
-            <circle cx="965" cy="220" r="7" opacity="0.38" />
-          </g>
+          <path d="M0,600 L0,472 Q240,432 480,478 T960,468 L1200,482 L1200,600 Z" fill={`url(#${uid}-ground)`} />
         </svg>
       );
 
     case 'ravina_ogros':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
           {/* Colunas prismáticas de basalto */}
-          <g fill={far} opacity="0.82">
-            <rect x="40" y="180" width="75" height="420" />
-            <rect x="115" y="240" width="60" height="360" />
-            <rect x="175" y="310" width="68" height="290" />
-            <rect x="960" y="300" width="70" height="300" />
-            <rect x="1030" y="220" width="65" height="380" />
-            <rect x="1095" y="160" width="85" height="440" />
+          <g fill={far} stroke={rim} strokeOpacity="0.14" strokeWidth="1.4">
+            <rect x="28" y="160" width="82" height="440" />
+            <rect x="110" y="230" width="66" height="370" />
+            <rect x="176" y="305" width="72" height="295" />
+            <rect x="952" y="295" width="72" height="305" />
+            <rect x="1024" y="210" width="68" height="390" />
+            <rect x="1092" y="148" width="88" height="452" />
           </g>
-          {/* Pedregulhos suspensos no ar (Terraço das Pedras Voadoras) */}
-          <g fill={mid} stroke={accent} strokeWidth="1.2" strokeOpacity="0.32" className="animate-scene-float">
-            <polygon points="275,205 320,180 355,212 332,248 286,238" />
-            <polygon points="845,220 895,195 925,232 898,262 852,248" />
-            <polygon points="440,145 468,132 486,154 462,170" />
+          {/* Pedregulhos levitando (Terraço das Pedras Voadoras) */}
+          <g fill={mid} stroke={accent} strokeWidth="1.4" strokeOpacity="0.4" className="animate-scene-float">
+            <polygon points="268,200 322,170 362,208 336,248 282,238" />
+            <polygon points="840,215 898,188 932,228 902,262 850,248" />
+            <polygon points="435,140 472,124 494,152 464,172" />
           </g>
-          {/* Silhueta do trono de basalto / forja ao centro */}
-          <path d="M0,600 L0,440 L310,475 L465,450 L540,395 L660,395 L735,450 L890,475 L1200,440 L1200,600 Z" fill={near} opacity="0.92" />
-          {/* Fissuras de magma petrificado */}
-          <g fill="none" stroke={accent} strokeWidth="3" opacity="0.58" className="animate-scene-pulse">
-            <polyline points="460,600 505,535 555,552 600,492 645,548 700,525 745,600" />
-            <polyline points="595,495 580,455 618,430" strokeWidth="2" />
+          {/* F3: Bigorna / Forja dos Martelos; F4: Trono de Magma Petrificado */}
+          {floorNumber >= 3 && (
+            <ellipse cx="600" cy="495" rx="220" ry="70" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          )}
+          <path d="M0,600 L0,438 L310,476 L465,448 L535,388 L665,388 L735,448 L890,476 L1200,438 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          {/* Fissuras de magma */}
+          <g fill="none" stroke={accent} strokeWidth="3.2" opacity={floorNumber >= 3 ? 0.85 : 0.54} className="animate-scene-pulse">
+            <polyline points="455,600 502,530 555,550 600,486 648,546 702,522 748,600" />
+            <polyline points="596,492 578,448 618,422" strokeWidth="2.2" />
           </g>
         </svg>
       );
@@ -241,106 +361,116 @@ function renderSceneArtwork(
     case 'refugio_costa':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Nuvens de tempestade carregadas */}
+          <ellipse cx="340" cy="95" rx="260" ry="72" fill={near} opacity="0.58" />
+          <ellipse cx="860" cy="82" rx="290" ry="82" fill={near} opacity="0.62" />
           {/* Navios piratas ao horizonte tempestuoso */}
-          <g fill={far} opacity="0.72">
-            <path d="M295,412 L385,412 L370,432 L308,432 Z" />
-            <polygon points="338,410 338,342 375,382" />
-            <path d="M830,418 L925,418 L908,438 L845,438 Z" />
-            <polygon points="876,416 876,348 838,388" />
+          <g fill={far} stroke={rim} strokeOpacity="0.18" strokeWidth="1.2">
+            <path d="M290,412 L392,412 L374,436 L306,436 Z" />
+            <polygon points="338,410 338,334 382,380" />
+            <path d="M822,418 L928,418 L908,440 L842,440 Z" />
+            <polygon points="874,416 874,340 830,384" />
           </g>
-          {/* Relâmpago distante sobre o mar em difícil */}
-          {fxLevel >= 2 && (
-            <polyline points="720,0 695,95 730,115 685,235" fill="none" stroke={sec} strokeWidth="2.5" opacity="0.38" className="animate-scene-pulse" />
-          )}
           {/* Muralhas e ameias do Forte de Safira */}
-          <path d="M0,600 L0,250 L48,250 L48,220 L88,220 L88,250 L128,250 L128,220 L172,220 L172,330 L260,360 L260,600 Z" fill={near} opacity="0.92" />
-          <path d="M1200,600 L1200,250 L1152,250 L1152,220 L1112,220 L1112,250 L1072,250 L1072,220 L1028,220 L1028,330 L940,360 L940,600 Z" fill={near} opacity="0.92" />
+          <path d="M0,600 L0,242 L48,242 L48,210 L90,210 L90,242 L132,242 L132,210 L178,210 L178,325 L268,358 L268,600 Z" fill={near} stroke={accent} strokeOpacity="0.22" strokeWidth="1.4" />
+          <path d="M1200,600 L1200,242 L1152,242 L1152,210 L1110,210 L1110,242 L1068,242 L1068,210 L1022,210 L1022,325 L932,358 L932,600 Z" fill={near} stroke={accent} strokeOpacity="0.22" strokeWidth="1.4" />
           {/* Tridente de Safira monumental ao fundo */}
-          <g fill="none" stroke={accent} strokeWidth="4" opacity="0.32">
-            <line x1="600" y1="165" x2="600" y2="410" />
-            <path d="M555,215 L555,270 Q600,300 645,270 L645,215" />
+          <g fill="none" stroke={accent} strokeWidth="5" opacity={floorNumber >= 4 ? 0.62 : 0.34}>
+            <line x1="600" y1="158" x2="600" y2="415" />
+            <path d="M550,210 L550,272 Q600,305 650,272 L650,210" />
           </g>
-          {/* Ondas quebrando na costa */}
-          <path d="M0,600 L0,455 Q200,425 400,462 T800,452 T1200,468 L1200,600 Z" fill={mid} opacity="0.86" />
-          <path d="M0,492 Q260,468 520,502 T1040,488 L1200,500" fill="none" stroke={sec} strokeWidth="2" opacity="0.35" />
+          {/* Ondas quebrando */}
+          <path d="M0,600 L0,455 Q200,420 400,462 T800,450 T1200,468 L1200,600 Z" fill={`url(#${uid}-water)`} />
+          <path d="M0,492 Q260,462 520,502 T1040,486 L1200,500" fill="none" stroke={sec} strokeWidth="2.4" opacity="0.46" />
         </svg>
       );
 
     case 'pinaculo':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Pluma de cinzas / supernova vulcânica */}
-          <ellipse cx="600" cy="115" rx={fxLevel >= 3 ? 380 : 250} ry="95" fill={accent} opacity={fxLevel >= 3 ? 0.24 : 0.14} className="animate-scene-pulse" />
-          {/* Montanhas Dracônicas + Vulcão */}
-          <path d="M0,600 L0,310 L145,380 L285,220 L410,335 L520,160 L600,192 L680,160 L790,335 L915,220 L1055,380 L1200,310 L1200,600 Z" fill={far} opacity="0.86" />
-          {/* Rios de lava descendo pelas encostas */}
-          <g fill="none" stroke={sec} strokeWidth="4" opacity="0.58" className="animate-scene-pulse">
-            <path d="M555,180 Q510,300 450,425 Q410,500 385,600" />
-            <path d="M645,180 Q690,300 755,420 Q795,500 825,600" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Erupção / supernova vulcânica */}
+          <ellipse cx="600" cy="128" rx={fxLevel >= 3 ? 420 : 280} ry="118" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          {/* Montanhas dracônicas e cratera central */}
+          <path d="M0,600 L0,305 L145,375 L285,212 L410,330 L520,152 L600,186 L680,152 L790,330 L915,212 L1055,375 L1200,305 L1200,600 Z" fill={far} stroke={accent} strokeOpacity="0.24" strokeWidth="1.6" />
+          {/* Rios de lava incandescentes */}
+          <g fill="none" stroke={sec} strokeWidth="5.5" opacity="0.72" className="animate-scene-pulse">
+            <path d="M555,176 Q508,298 446,425 Q405,500 378,600" />
+            <path d="M645,176 Q692,298 758,420 Q798,500 828,600" />
           </g>
+          {/* F2: Costelas dracônicas gigantes */}
+          {floorNumber === 2 && (
+            <g fill="none" stroke="#e7e5e4" strokeWidth="4" opacity="0.28">
+              <path d="M360,470 Q340,390 390,355" />
+              <path d="M402,468 Q384,392 432,362" />
+              <path d="M840,470 Q860,390 810,355" />
+              <path d="M798,468 Q816,392 768,362" />
+            </g>
+          )}
           {/* Portões Gênesis em obsidiana */}
-          <path d="M0,600 L0,430 L185,430 L185,235 L255,165 L270,430 L930,430 L945,165 L1015,235 L1015,430 L1200,430 L1200,600 Z" fill={near} opacity="0.88" />
-          {/* Chuva de brasas */}
-          <g className="animate-scene-float">
-            <circle cx="290" cy="260" r="2.8" fill={sec} opacity="0.7" />
-            <circle cx="440" cy="195" r="2.4" fill={accent} opacity="0.65" />
-            <circle cx="600" cy="280" r="3.2" fill={sec} opacity="0.72" />
-            <circle cx="760" cy="210" r="2.4" fill={accent} opacity="0.65" />
-            <circle cx="910" cy="270" r="2.8" fill={sec} opacity="0.68" />
-          </g>
+          <path d="M0,600 L0,430 L185,430 L185,228 L258,158 L275,430 L925,430 L942,158 L1015,228 L1015,430 L1200,430 L1200,600 Z" fill={near} stroke={sec} strokeOpacity="0.26" strokeWidth="1.8" />
+          {/* Halo de fogo na base */}
+          <ellipse cx="600" cy="545" rx="460" ry="62" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
         </svg>
       );
 
     case 'bosque_elfico':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Halo espiritual entre árvores */}
-          <circle cx="600" cy="215" r="155" fill="none" stroke={accent} strokeWidth="1.5" strokeDasharray="8 12" opacity="0.32" className="animate-scene-spin" />
-          {/* Troncos esguios prateados com arcos élficos */}
-          <g fill={far} opacity="0.8">
-            <rect x="65" y="0" width="52" height="600" />
-            <rect x="210" y="0" width="38" height="600" />
-            <rect x="952" y="0" width="38" height="600" />
-            <rect x="1083" y="0" width="52" height="600" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Halo espiritual entre as árvores sagradas */}
+          <circle cx="600" cy="215" r="168" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <circle cx="600" cy="215" r="158" fill="none" stroke={accent} strokeWidth="1.8" strokeDasharray="10 12" opacity="0.42" className="animate-scene-spin" />
+          {/* Troncos prateados monumentais e arcos élficos */}
+          <g fill={far} stroke={rim} strokeOpacity="0.22" strokeWidth="1.5">
+            <rect x="60" y="0" width="56" height="600" />
+            <rect x="208" y="0" width="40" height="600" />
+            <rect x="952" y="0" width="40" height="600" />
+            <rect x="1084" y="0" width="56" height="600" />
           </g>
-          <path d="M117,225 Q600,35 1083,225" fill="none" stroke={accent} strokeWidth="2.5" opacity="0.28" />
+          <path d="M116,225 Q600,28 1084,225" fill="none" stroke={sec} strokeWidth="2.8" opacity="0.38" />
           {/* Círculo de menires élficos com runas acesas */}
-          <g fill={mid} stroke={accent} strokeWidth="1.5" strokeOpacity="0.45">
-            <polygon points="270,540 282,365 308,350 326,540" />
-            <polygon points="874,540 892,350 918,365 930,540" />
+          <g fill={mid} stroke={accent} strokeWidth="1.8" strokeOpacity="0.55">
+            <polygon points="268,540 282,360 310,342 330,540" />
+            <polygon points="870,540 890,342 918,360 932,540" />
           </g>
           {/* Espelhos esmeralda flutuantes */}
-          <g className="animate-scene-float" fill={accent} fillOpacity="0.16" stroke={sec} strokeWidth="1.4" strokeOpacity="0.55">
-            <polygon points="365,245 385,205 405,245 385,285" />
-            <polygon points="795,255 815,215 835,255 815,295" />
+          <g className="animate-scene-float" fill={accent} fillOpacity="0.2" stroke={sec} strokeWidth="1.6" strokeOpacity="0.65">
+            <polygon points="362,245 385,200 408,245 385,290" />
+            <polygon points="792,255 815,210 838,255 815,300" />
+            {floorNumber >= 2 && <polygon points="582,195 600,160 618,195 600,230" />}
           </g>
-          <path d="M0,600 L0,490 Q320,445 600,498 Q880,445 1200,490 L1200,600 Z" fill={near} opacity="0.88" />
+          <path d="M0,600 L0,490 Q320,442 600,498 Q880,442 1200,490 L1200,600 Z" fill={`url(#${uid}-ground)`} />
         </svg>
       );
 
     case 'fenda_espectros':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Fenda Espiritual irregular rasgando o céu */}
-          <polygon points="590,0 612,0 645,145 612,240 638,345 600,445 568,325 588,225 552,135" fill={accent} opacity="0.32" className="animate-scene-pulse" />
-          <polyline points="601,0 595,120 614,225 594,325 600,430" fill="none" stroke="#ffffff" strokeWidth="2.5" opacity="0.55" />
-          {/* Correntes quebradas (300 anos de prisão de Alban) */}
-          <g stroke={sec} strokeWidth="3" strokeDasharray="8 6" fill="none" opacity="0.48">
-            <path d="M552,135 Q450,220 390,320" />
-            <path d="M645,145 Q750,225 810,325" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Fenda Espiritual rasgando o céu sobre o Deserto Norte */}
+          <ellipse cx="600" cy="210" rx="185" ry="220" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <polygon points="586,0 616,0 652,145 616,242 642,348 600,450 564,328 584,225 546,135" fill={accent} opacity="0.38" className="animate-scene-pulse" />
+          <polyline points="601,0 594,120 616,228 592,328 600,435" fill="none" stroke="#ffffff" strokeWidth="2.8" opacity="0.7" />
+          {/* Correntes quebradas dos 300 anos de prisão de Alban */}
+          <g stroke={sec} strokeWidth="3.2" strokeDasharray="9 6" fill="none" opacity="0.56">
+            <path d="M548,136 Q442,220 380,326" />
+            <path d="M648,146 Q758,226 820,330" />
           </g>
           {/* Paredões do Grande Cânion do Norte */}
-          <path d="M0,600 L0,210 L135,275 L235,380 L0,460 Z" fill={mid} opacity="0.86" />
-          <path d="M1200,600 L1200,205 L1065,275 L965,380 L1200,460 Z" fill={mid} opacity="0.86" />
-          {/* Dunas do Deserto Norte */}
-          <path d="M0,600 L0,430 Q260,365 520,440 T1040,405 L1200,425 L1200,600 Z" fill={far} opacity="0.88" />
-          <path d="M0,600 L0,492 Q340,448 640,508 T1200,480 L1200,600 Z" fill={near} opacity="0.92" />
-          {/* Penas / Almas ascendentes */}
-          <g className="animate-scene-float" fill={accent} opacity="0.52">
-            <ellipse cx="470" cy="300" rx="3" ry="8" transform="rotate(-22 470 300)" />
-            <ellipse cx="735" cy="270" rx="3" ry="8" transform="rotate(20 735 270)" />
-            <ellipse cx="530" cy="220" rx="2.5" ry="6" transform="rotate(-12 530 220)" />
-          </g>
+          <path d="M0,600 L0,198 L142,272 L242,380 L0,468 Z" fill={mid} stroke={rim} strokeOpacity="0.16" strokeWidth="1.4" />
+          <path d="M1200,600 L1200,194 L1058,272 L958,380 L1200,468 Z" fill={mid} stroke={rim} strokeOpacity="0.16" strokeWidth="1.4" />
+          {/* Dunas e Planície de Sal */}
+          <path d="M0,600 L0,432 Q260,362 520,440 T1040,404 L1200,424 L1200,600 Z" fill={floorNumber === 3 ? '#334155' : far} opacity="0.88" />
+          <path d="M0,600 L0,492 Q340,448 640,508 T1200,480 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          {floorNumber === 3 && (
+            <rect x="0" y="518" width="1200" height="82" fill="#e2e8f0" opacity="0.1" />
+          )}
         </svg>
       );
 
@@ -348,26 +478,23 @@ function renderSceneArtwork(
       const isRoExpert = dungeonId === 'dungeon-sepulcro-expert' || fxLevel >= 3;
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Lua Eclipsada (Ryone: anel dourado) / Olho do Apocalipse (Ro: íris violeta) */}
-          <circle cx="600" cy="185" r="98" fill={isRoExpert ? accent : sec} opacity="0.2" className="animate-scene-pulse" />
-          <circle cx="600" cy="185" r="68" fill={near} stroke={isRoExpert ? accent : sec} strokeWidth="3" opacity="0.85" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Incêndio apocalíptico do cerco atrás da Capital */}
+          <ellipse cx="600" cy="490" rx="520" ry="135" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          {/* Eclipse Dourado (Ryone) / Olho do Apocalipse violeta (Ro) */}
+          <circle cx="600" cy="180" r="118" fill={isRoExpert ? accent : sec} opacity="0.24" className="animate-scene-pulse" />
+          <circle cx="600" cy="180" r="72" fill={near} stroke={isRoExpert ? accent : sec} strokeWidth="3.5" opacity="0.92" />
           {isRoExpert && (
-            <ellipse cx="600" cy="185" rx="14" ry="42" fill={accent} opacity="0.6" className="animate-scene-pulse" />
+            <ellipse cx="600" cy="180" rx="15" ry="46" fill="#f43f5e" opacity="0.72" className="animate-scene-pulse" />
           )}
           {/* Silhueta gótica da Capital do Reino */}
-          <path d="M0,600 L0,295 L42,295 L68,145 L94,295 L165,295 L195,185 L225,295 L325,355 L420,310 L515,365 L685,365 L780,310 L875,355 L975,295 L1005,185 L1035,295 L1106,295 L1132,145 L1158,295 L1200,295 L1200,600 Z" fill={far} opacity="0.86" />
+          <path d="M0,600 L0,295 L42,295 L68,142 L94,295 L165,295 L195,180 L225,295 L325,355 L420,308 L515,365 L685,365 L780,308 L875,355 L975,295 L1005,180 L1035,295 L1106,295 L1132,142 L1158,295 L1200,295 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.18" strokeWidth="1.4" />
           {/* Colunas e estandartes rasgados da Sala do Rei Mago */}
-          <rect x="62" y="95" width="46" height="505" fill={near} opacity="0.92" />
-          <rect x="1092" y="95" width="46" height="505" fill={near} opacity="0.92" />
-          <polygon points="108,135 152,135 152,320 130,285 108,335" fill={mid} opacity="0.85" />
-          <polygon points="1048,135 1092,135 1092,335 1070,285 1048,320" fill={mid} opacity="0.85" />
-          {/* Brasas do cerco à Capital */}
-          <g className="animate-scene-float">
-            <circle cx="240" cy="320" r="2.2" fill="#f97316" opacity="0.58" />
-            <circle cx="400" cy="275" r="2" fill={accent} opacity="0.5" />
-            <circle cx="810" cy="265" r="2.4" fill={accent} opacity="0.5" />
-            <circle cx="960" cy="325" r="2.6" fill="#f97316" opacity="0.58" />
-          </g>
+          <rect x="60" y="92" width="48" height="508" fill={near} />
+          <rect x="1092" y="92" width="48" height="508" fill={near} />
+          <polygon points="108,132 156,132 156,332 132,292 108,342" fill={mid} stroke={sec} strokeOpacity="0.34" strokeWidth="1.2" />
+          <polygon points="1044,132 1092,132 1092,342 1068,292 1044,332" fill={mid} stroke={sec} strokeOpacity="0.34" strokeWidth="1.2" />
         </svg>
       );
     }
@@ -375,63 +502,62 @@ function renderSceneArtwork(
     case 'laboratorio_kairo':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
           {/* Círculo de transmutação hexagonal girando ao fundo */}
-          <g fill="none" stroke={accent} opacity="0.28" className="animate-scene-spin">
-            <circle cx="600" cy="275" r="192" strokeWidth="1.8" />
-            <circle cx="600" cy="275" r="154" strokeWidth="1.5" strokeDasharray="10 8" />
-            <polygon points="600,85 765,370 435,370" strokeWidth="1.5" />
-            <polygon points="600,465 765,180 435,180" strokeWidth="1.5" />
+          <g fill="none" stroke={accent} opacity="0.36" className="animate-scene-spin">
+            <circle cx="600" cy="272" r="196" strokeWidth="2" />
+            <circle cx="600" cy="272" r="158" strokeWidth="1.6" strokeDasharray="12 8" />
+            <polygon points="600,82 768,368 432,368" strokeWidth="1.6" />
+            <polygon points="600,462 768,176 432,176" strokeWidth="1.6" />
           </g>
           {/* Cilindros de contenção de vidro rachados */}
           <g>
-            <rect x="85" y="135" width="82" height="365" fill={far} stroke={sec} strokeWidth="2" strokeOpacity="0.45" />
-            <rect x="93" y="250" width="66" height="242" fill={sec} opacity="0.14" className="animate-scene-pulse" />
-            <polyline points="118,175 135,235 122,290 144,340" fill="none" stroke="#ffffff" strokeWidth="1.4" opacity="0.4" />
-            <rect x="1033" y="135" width="82" height="365" fill={far} stroke={sec} strokeWidth="2" strokeOpacity="0.45" />
-            <rect x="1041" y="220" width="66" height="272" fill={accent} opacity="0.14" className="animate-scene-pulse" />
-            <polyline points="1078,195 1062,250 1074,310" fill="none" stroke="#ffffff" strokeWidth="1.4" opacity="0.4" />
+            <rect x="82" y="130" width="88" height="370" fill={far} stroke={sec} strokeWidth="2.2" strokeOpacity="0.52" />
+            <rect x="92" y="242" width="68" height="250" fill={sec} opacity="0.18" className="animate-scene-pulse" />
+            <polyline points="116,172 136,232 122,290 146,342" fill="none" stroke="#ffffff" strokeWidth="1.6" opacity="0.45" />
+            <rect x="1030" y="130" width="88" height="370" fill={far} stroke={sec} strokeWidth="2.2" strokeOpacity="0.52" />
+            <rect x="1040" y="218" width="68" height="274" fill={accent} opacity="0.18" className="animate-scene-pulse" />
+            <polyline points="1078,192 1062,250 1076,312" fill="none" stroke="#ffffff" strokeWidth="1.6" opacity="0.45" />
           </g>
-          {/* Dutos arcanos no teto e base */}
-          <path d="M0,45 Q300,95 600,40 T1200,45" fill="none" stroke={mid} strokeWidth="18" opacity="0.88" />
-          <path d="M0,600 L0,492 L1200,492 L1200,600 Z" fill={near} opacity="0.9" />
-          <g fill={sec} opacity="0.5" className="animate-scene-float">
-            <circle cx="126" cy="330" r="4" />
-            <circle cx="138" cy="285" r="3" />
-            <circle cx="1074" cy="315" r="4" />
-            <circle cx="1062" cy="260" r="3" />
-          </g>
+          {/* Dutos arcanos superiores e piso metálico */}
+          <path d="M0,44 Q300,98 600,38 T1200,44" fill="none" stroke={mid} strokeWidth="20" />
+          <path d="M0,600 L0,492 L1200,492 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          <line x1="0" y1="492" x2="1200" y2="492" stroke={sec} strokeWidth="1.8" opacity="0.4" />
         </svg>
       );
 
     case 'vortice_vazio':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          {/* Campo estelar de estrelas mortas */}
-          <g fill="#e2e8f0" opacity="0.38">
-            <circle cx="145" cy="95" r="1.5" />
-            <circle cx="290" cy="145" r="2" />
-            <circle cx="435" cy="70" r="1.5" />
-            <circle cx="775" cy="82" r="2" />
-            <circle cx="920" cy="155" r="1.5" />
-            <circle cx="1065" cy="105" r="2" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Estrelas mortas */}
+          <g fill="#e2e8f0" opacity="0.48">
+            <circle cx="145" cy="95" r="1.6" />
+            <circle cx="290" cy="145" r="2.2" />
+            <circle cx="435" cy="70" r="1.6" />
+            <circle cx="775" cy="82" r="2.2" />
+            <circle cx="920" cy="155" r="1.6" />
+            <circle cx="1065" cy="105" r="2.2" />
           </g>
           {/* Disco de acreção e anéis gravitacionais */}
           <g fill="none" className="animate-scene-spin">
-            <ellipse cx="600" cy="245" rx="370" ry="96" stroke={accent} strokeWidth="2.5" opacity="0.34" />
-            <ellipse cx="600" cy="245" rx="265" ry="68" stroke={sec} strokeWidth="1.8" strokeDasharray="12 10" opacity="0.36" />
+            <ellipse cx="600" cy="242" rx="390" ry="102" stroke={accent} strokeWidth="2.8" opacity="0.4" />
+            <ellipse cx="600" cy="242" rx="278" ry="72" stroke={sec} strokeWidth="2" strokeDasharray="14 10" opacity="0.44" />
           </g>
           {/* Olho da Singularidade Suprema */}
-          <circle cx="600" cy="245" r="96" fill={accent} opacity="0.24" className="animate-scene-pulse" />
-          <circle cx="600" cy="245" r="70" fill="#020108" stroke={accent} strokeWidth="2.5" opacity="0.92" />
-          {/* Tentáculos de matéria escura nas bordas */}
-          <g fill="none" stroke={near} strokeWidth="22" strokeLinecap="round" opacity="0.9">
-            <path d="M0,560 Q140,420 95,285 Q65,195 155,140" />
-            <path d="M1200,560 Q1060,420 1105,285 Q1135,195 1045,140" />
+          <circle cx="600" cy="242" r="118" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <circle cx="600" cy="242" r="72" fill="#020108" stroke={accent} strokeWidth="2.8" />
+          {/* Tentáculos de matéria escura */}
+          <g fill="none" stroke={near} strokeWidth="24" strokeLinecap="round">
+            <path d="M0,565 Q148,418 96,282 Q64,192 158,136" />
+            <path d="M1200,565 Q1052,418 1104,282 Q1136,192 1042,136" />
           </g>
-          {/* Plataformas de antimatéria flutuantes */}
-          <g fill={mid} stroke={accent} strokeWidth="1.4" strokeOpacity="0.4" className="animate-scene-float">
-            <polygon points="180,430 265,412 292,438 205,462" />
-            <polygon points="908,438 935,412 1020,430 995,462" />
+          {/* Obeliscos/plataformas de antimatéria */}
+          <g fill={mid} stroke={accent} strokeWidth="1.6" strokeOpacity="0.48" className="animate-scene-float">
+            <polygon points="175,430 268,410 296,438 202,464" />
+            <polygon points="904,438 932,410 1025,430 998,464" />
           </g>
         </svg>
       );
@@ -439,43 +565,182 @@ function renderSceneArtwork(
     case 'cupula_celestial':
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
           {/* Feixes de luz divina */}
-          <g fill={sec} opacity="0.1" className="animate-scene-pulse">
-            <polygon points="550,0 650,0 810,600 390,600" />
-            <polygon points="290,0 355,0 230,600 120,600" />
-            <polygon points="845,0 910,0 1080,600 970,600" />
+          <g fill={sec} opacity="0.14" className="animate-scene-pulse">
+            <polygon points="540,0 660,0 840,600 360,600" />
+            <polygon points="280,0 355,0 230,600 110,600" />
+            <polygon points="845,0 920,0 1090,600 970,600" />
           </g>
-          {/* Anéis concêntricos / roda querubínica */}
-          <g fill="none" stroke={accent} opacity="0.38" className="animate-scene-spin">
-            <circle cx="600" cy="180" r="152" strokeWidth="2.2" />
-            <circle cx="600" cy="180" r="118" strokeWidth="1.5" strokeDasharray="6 8" />
+          {/* Roda querubínica dourada */}
+          <g fill="none" stroke={accent} opacity="0.44" className="animate-scene-spin">
+            <circle cx="600" cy="182" r="158" strokeWidth="2.4" />
+            <circle cx="600" cy="182" r="122" strokeWidth="1.6" strokeDasharray="8 8" />
           </g>
-          {/* Balança estilizada no alto */}
-          <g stroke={sec} strokeWidth="2" fill="none" opacity="0.42">
-            <line x1="525" y1="180" x2="675" y2="180" />
-            <line x1="600" y1="145" x2="600" y2="215" />
+          {/* Balança do Éter */}
+          <g stroke={sec} strokeWidth="2.4" fill="none" opacity="0.54">
+            <line x1="518" y1="182" x2="682" y2="182" />
+            <line x1="600" y1="142" x2="600" y2="224" />
+            <circle cx="518" cy="198" r="14" />
+            <circle cx="682" cy="198" r="14" />
           </g>
           {/* Colunata celestial de mármore dourado */}
-          <g fill={far} stroke={accent} strokeWidth="1.2" strokeOpacity="0.3">
-            <rect x="65" y="120" width="48" height="480" />
-            <rect x="172" y="175" width="34" height="425" />
-            <rect x="994" y="175" width="34" height="425" />
-            <rect x="1087" y="120" width="48" height="480" />
+          <g fill={far} stroke={accent} strokeWidth="1.4" strokeOpacity="0.38">
+            <rect x="62" y="112" width="52" height="488" />
+            <rect x="170" y="170" width="38" height="430" />
+            <rect x="992" y="170" width="38" height="430" />
+            <rect x="1086" y="112" width="52" height="488" />
           </g>
-          {/* Escadaria ao Trono Supremo + nuvens luminosas */}
-          <path d="M0,600 L0,498 Q260,468 470,505 L470,478 L730,478 L730,505 Q940,468 1200,498 L1200,600 Z" fill={near} opacity="0.88" />
+          {/* Escadaria ao Trono Supremo */}
+          <path d="M0,600 L0,498 Q260,468 470,505 L470,476 L730,476 L730,505 Q940,468 1200,498 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+        </svg>
+      );
+
+    case 'sanctum_home':
+      return (
+        <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Anel celestial suave atrás da Cidadela */}
+          <circle cx="600" cy="210" r="220" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <g fill="none" stroke={accent} opacity="0.22" className="animate-scene-spin">
+            <circle cx="600" cy="210" r="196" strokeWidth="1.5" strokeDasharray="10 14" />
+            <circle cx="600" cy="210" r="158" strokeWidth="1.2" />
+          </g>
+          {/* Montanhas distantes */}
+          <path d="M0,600 L0,360 L190,295 L370,380 L600,320 L830,380 L1010,295 L1200,360 L1200,600 Z" fill={far} opacity="0.72" />
+          {/* Cidadela Arcana de Eldoria */}
+          <path d="M0,600 L0,430 L120,430 L145,280 L170,430 L270,430 L295,320 L320,430 L470,430 L500,260 L540,260 L540,188 L600,122 L660,188 L660,260 L700,260 L730,430 L880,430 L905,320 L930,430 L1030,430 L1055,280 L1080,430 L1200,430 L1200,600 Z" fill={mid} stroke={rim} strokeOpacity="0.2" strokeWidth="1.4" />
+          {/* Janelas iluminadas */}
+          <g fill={accent} opacity="0.58">
+            <rect x="594" y="210" width="12" height="32" rx="6" />
+            <rect x="556" y="295" width="9" height="22" rx="4" />
+            <rect x="635" y="295" width="9" height="22" rx="4" />
+            <rect x="142" y="340" width="7" height="18" />
+            <rect x="1052" y="340" width="7" height="18" />
+          </g>
+          <path d="M0,600 L0,492 Q320,455 600,488 Q880,455 1200,492 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+        </svg>
+      );
+
+    case 'sanctum_perfil':
+      return (
+        <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Arcos góticos da Grande Biblioteca dos Grimórios */}
+          <path d="M0,600 L0,115 L1200,115 L1200,600 L1065,600 L1065,305 A110,145 0 0,0 845,305 L845,600 L725,600 L725,290 A125,165 0 0,0 475,290 L475,600 L355,600 L355,305 A110,145 0 0,0 135,305 L135,600 Z" fill={far} stroke={rim} strokeOpacity="0.16" strokeWidth="1.4" />
+          {/* Estantes altas nas laterais */}
+          <g fill={mid} stroke={accent} strokeOpacity="0.18" strokeWidth="1">
+            <rect x="20" y="160" width="95" height="390" />
+            <rect x="1085" y="160" width="95" height="390" />
+          </g>
+          {/* Lanternas pendentes douradas */}
+          <g>
+            <line x1="245" y1="0" x2="245" y2="195" stroke={near} strokeWidth="2.5" />
+            <circle cx="245" cy="204" r="32" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+            <circle cx="245" cy="204" r="5" fill="#fde047" />
+            <line x1="955" y1="0" x2="955" y2="195" stroke={near} strokeWidth="2.5" />
+            <circle cx="955" cy="204" r="32" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+            <circle cx="955" cy="204" r="5" fill="#fde047" />
+          </g>
+          {/* Halo rúnico do pedestal */}
+          <circle cx="600" cy="300" r="160" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <path d="M0,600 L0,502 L1200,502 L1200,600 Z" fill={`url(#${uid}-ground)`} />
         </svg>
       );
 
     case 'treino':
+    case 'torre_infinita':
+      return (
+        <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Anéis abissais concêntricos girando atrás da torre */}
+          <g fill="none" stroke={accent} opacity="0.26" className="animate-scene-spin">
+            <circle cx="600" cy="230" r="210" strokeWidth="2.5" strokeDasharray="18 14" />
+            <circle cx="600" cy="230" r="145" strokeWidth="1.8" strokeDasharray="10 8" stroke={sec} />
+          </g>
+          {/* Montanhas flutuantes distantes */}
+          <polygon points="110,295 215,245 270,310 180,350" fill={far} stroke={rim} strokeOpacity="0.2" strokeWidth="1.5" />
+          <polygon points="940,260 1045,212 1105,280 998,322" fill={far} stroke={rim} strokeOpacity="0.2" strokeWidth="1.5" />
+          {/* Silhueta monumental da Torre Infinita em espiral */}
+          <g fill={mid} stroke={accent} strokeOpacity="0.34" strokeWidth="1.6">
+            <path d="M518,600 L536,122 L572,62 L600,20 L628,62 L664,122 L682,600 Z" />
+            <rect x="478" y="390" width="244" height="22" rx="2" fill={near} />
+            <rect x="498" y="290" width="204" height="18" rx="2" fill={near} />
+            <rect x="518" y="195" width="164" height="16" rx="2" fill={near} />
+          </g>
+          {/* Janelas rúnicas iluminadas */}
+          <g fill={sec} opacity="0.72" className="animate-scene-pulse">
+            <rect x="593" y="130" width="14" height="32" rx="7" />
+            <rect x="592" y="226" width="16" height="36" rx="8" fill={accent} />
+            <rect x="590" y="324" width="20" height="40" rx="10" />
+            <rect x="588" y="426" width="24" height="48" rx="12" fill={accent} />
+          </g>
+          <path d="M0,600 L0,492 Q300,458 600,478 T1200,486 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          <line x1="0" y1="490" x2="1200" y2="490" stroke={accent} strokeOpacity="0.24" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'arena_torneio':
+      return (
+        <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Feixes solares do Coliseu */}
+          <g fill={rim} opacity="0.09">
+            <polygon points="410,0 560,0 480,600 290,600" />
+            <polygon points="640,0 790,0 910,600 720,600" />
+          </g>
+          {/* Arquibancada monumental com arcos */}
+          <path d="M0,600 L0,255 Q600,190 1200,255 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.24" strokeWidth="2" />
+          <g fill={near} opacity="0.82">
+            {[110, 230, 350, 470, 590, 710, 830, 950, 1070].map((x) => (
+              <path key={x} d={`M${x - 32},430 L${x - 32},340 Q${x},302 ${x + 32},340 L${x + 32},430 Z`} />
+            ))}
+          </g>
+          {/* Estandartes dourados e esmeralda */}
+          <g stroke={near} strokeWidth="4">
+            <line x1="170" y1="220" x2="170" y2="440" />
+            <line x1="1030" y1="220" x2="1030" y2="440" />
+          </g>
+          <polygon points="170,224 218,236 202,298 218,340 170,326" fill="#065f46" stroke={accent} strokeWidth="2" />
+          <polygon points="1030,224 982,236 998,298 982,340 1030,326" fill="#78350f" stroke={accent} strokeWidth="2" />
+          {/* Braseiros / Tochas de duelo */}
+          <g fill={mid} stroke={accent} strokeOpacity="0.5" strokeWidth="1.5">
+            <rect x="278" y="395" width="24" height="90" />
+            <rect x="898" y="395" width="24" height="90" />
+          </g>
+          <ellipse cx="290" cy="382" rx="46" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          <ellipse cx="910" cy="382" rx="46" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          {/* Piso da arena */}
+          <path d="M0,600 L0,470 Q600,432 1200,470 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          <ellipse cx="600" cy="520" rx="410" ry="34" fill="none" stroke={accent} strokeOpacity="0.34" strokeWidth="2.5" strokeDasharray="16 10" />
+        </svg>
+      );
+
     default:
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
-          <g fill="none" stroke={accent} opacity="0.22" className="animate-scene-spin">
-            <circle cx="600" cy="290" r="185" strokeWidth="1.8" strokeDasharray="12 10" />
-            <circle cx="600" cy="290" r="122" strokeWidth="1.4" />
+          {defs}
+          <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
+          {/* Círculo rúnico de treino */}
+          <g fill="none" stroke={accent} opacity="0.28" className="animate-scene-spin">
+            <circle cx="600" cy="288" r="192" strokeWidth="2" strokeDasharray="14 10" />
+            <circle cx="600" cy="288" r="128" strokeWidth="1.5" />
+            <polygon points="600,118 756,374 444,374" strokeWidth="1.2" />
           </g>
-          <path d="M0,600 L0,475 L1200,475 L1200,600 Z" fill={far} opacity="0.72" />
+          {/* Pilares de lanterna da Academia */}
+          <g fill={mid} stroke={accent} strokeOpacity="0.25" strokeWidth="1.4">
+            <rect x="148" y="250" width="28" height="240" />
+            <rect x="1024" y="250" width="28" height="240" />
+          </g>
+          <circle cx="162" cy="242" r="24" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <circle cx="1038" cy="242" r="24" fill={`url(#${uid}-glow)`} className="animate-scene-pulse" />
+          <path d="M0,600 L0,478 L1200,478 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          <line x1="0" y1="478" x2="1200" y2="478" stroke={accent} strokeWidth="1.5" opacity="0.32" />
         </svg>
       );
   }
@@ -485,23 +750,31 @@ interface ExpeditionBackdropProps {
   dungeonId?: string | null;
   difficulty?: DungeonDifficulty;
   floorNumber?: number;
+  floorName?: string;
   isTrainingMode?: boolean;
+  sceneOverride?: ExpeditionSceneKey;
+  embedded?: boolean;
 }
 
 export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
   dungeonId,
   difficulty = 'iniciante',
   floorNumber = 1,
-  isTrainingMode = false
+  isTrainingMode = false,
+  sceneOverride,
+  embedded = false
 }) => {
-  const sceneKey = resolveExpeditionSceneKey(dungeonId, isTrainingMode);
+  const reactId = useId();
+  const uid = reactId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const sceneKey = sceneOverride || resolveExpeditionSceneKey(dungeonId, isTrainingMode);
   const pal = EXPEDITION_PALETTES[sceneKey];
   const intensity = DIFFICULTY_INTENSITY[difficulty] || DIFFICULTY_INTENSITY.iniciante;
+  const weatherProfile = getFloorWeatherProfile(sceneKey, floorNumber, intensity.fxLevel, dungeonId);
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none"
+      className={`${embedded ? 'absolute' : 'fixed'} inset-0 z-0 pointer-events-none overflow-hidden select-none`}
     >
       {/* Gradiente atmosférico de horizonte */}
       <div className="absolute inset-0" style={{ background: pal.horizon }} />
@@ -512,10 +785,13 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
         style={{ background: pal.glow, opacity: intensity.glowOpacity }}
       />
 
-      {/* Ilustração vetorial multicamadas exclusiva de cada expedição */}
+      {/* Ilustração vetorial multicamadas exclusiva de cada expedição/andar */}
       <div className="absolute inset-0 opacity-95">
-        {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, dungeonId)}
+        {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, uid, dungeonId)}
       </div>
+
+      {/* Camada de clima e efeitos dinâmicos em Canvas2D */}
+      <SceneAtmosphereCanvas profile={weatherProfile} embedded={embedded} />
 
       {/* Vinheta de profundidade mais intensa em dificuldades maiores */}
       <div
@@ -561,7 +837,7 @@ export const ExpeditionLocationPlaque: React.FC<ExpeditionLocationPlaqueProps> =
     ? 'Arena de Treino • Espaço Arcano'
     : location || 'Dimensão Humana';
   const displayFloor = isTrainingMode
-    ? 'Campo do Espantalho Rúnico'
+    ? 'Campo do Espantalho'
     : floorName || '';
   const floorMeta =
     !isTrainingMode && floorNumber && totalFloors

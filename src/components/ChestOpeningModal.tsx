@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import confetti from 'canvas-confetti';
-import { GrimoireItem, MageRank } from '../types';
+import { EquipmentRarity, GrimoireItem, MageRank } from '../types';
 import { sounds } from '../audio/soundSystem';
 import { canEquipRarity } from '../data/mageRanks';
 import { ArcaneIcon } from './ArcaneIcon';
@@ -37,6 +37,98 @@ interface ChestOpeningModalProps {
 
 type ChestPhase = 'ready' | 'opening' | 'revealed';
 
+const ArcaneChestSvg: React.FC<{ rarity: EquipmentRarity; phase: ChestPhase; className?: string }> = ({
+  rarity,
+  phase,
+  className = ''
+}) => {
+  const reactId = useId();
+  const uid = reactId.replace(/[^a-zA-Z0-9_-]/g, '');
+
+  const pal =
+    rarity === 'unique'
+      ? { body: '#1e1038', bodyDark: '#0d061c', trim: '#facc15', trimDark: '#b45309', gem: '#c084fc', glow: '#facc15' }
+      : rarity === 'legendary'
+        ? { body: '#4c0519', bodyDark: '#2a040e', trim: '#fbbf24', trimDark: '#92400e', gem: '#fb7185', glow: '#f97316' }
+        : rarity === 'epic'
+          ? { body: '#1e1b4b', bodyDark: '#0f0e2a', trim: '#c084fc', trimDark: '#6b21a8', gem: '#38bdf8', glow: '#a855f7' }
+          : rarity === 'rare'
+            ? { body: '#064e3b', bodyDark: '#022c22', trim: '#cbd5e1', trimDark: '#64748b', gem: '#34d399', glow: '#10b981' }
+            : { body: '#78350f', bodyDark: '#451a03', trim: '#94a3b8', trimDark: '#475569', gem: '#fbbf24', glow: '#e2e8f0' };
+
+  const lidTransform =
+    phase === 'revealed'
+      ? 'translateY(-22px) rotate(-18deg)'
+      : phase === 'opening'
+        ? 'translateY(-7px) rotate(-5deg)'
+        : 'translateY(0px) rotate(0deg)';
+
+  return (
+    <svg viewBox="0 0 160 140" className={className} role="img" aria-label="Baú Arcano">
+      <defs>
+        <linearGradient id={`${uid}-wood`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={pal.body} />
+          <stop offset="100%" stopColor={pal.bodyDark} />
+        </linearGradient>
+        <linearGradient id={`${uid}-trim`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={pal.trim} />
+          <stop offset="100%" stopColor={pal.trimDark} />
+        </linearGradient>
+        <radialGradient id={`${uid}-beam`} cx="50%" cy="62%" r="55%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="45%" stopColor={pal.glow} stopOpacity="0.7" />
+          <stop offset="100%" stopColor={pal.glow} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Sombra de apoio */}
+      <ellipse cx="80" cy="126" rx="58" ry="9" fill="#020617" opacity="0.65" />
+
+      {/* Feixe de luz escapando de dentro ao abrir */}
+      {phase !== 'ready' && (
+        <polygon
+          points="28,62 132,62 154,6 6,6"
+          fill={`url(#${uid}-beam)`}
+          opacity={phase === 'revealed' ? 0.92 : 0.72}
+        />
+      )}
+
+      {/* Corpo inferior do baú */}
+      <rect x="20" y="60" width="120" height="62" rx="4" fill={`url(#${uid}-wood)`} stroke={`url(#${uid}-trim)`} strokeWidth="4" />
+      {/* Faixas verticais reforçadas */}
+      <rect x="34" y="60" width="12" height="62" fill={`url(#${uid}-trim)`} />
+      <rect x="114" y="60" width="12" height="62" fill={`url(#${uid}-trim)`} />
+      <rect x="20" y="110" width="120" height="10" fill={`url(#${uid}-trim)`} opacity="0.9" />
+
+      {/* Brilho interno na borda */}
+      {phase !== 'ready' && (
+        <rect x="24" y="58" width="112" height="8" rx="2" fill="#fef08a" opacity={phase === 'revealed' ? 0.95 : 0.78} />
+      )}
+
+      {/* Tampa articulada */}
+      <g
+        style={{
+          transformOrigin: '24px 60px',
+          transform: lidTransform,
+          transition: 'transform 520ms cubic-bezier(0.16, 1, 0.3, 1)'
+        }}
+      >
+        <path d="M18,60 Q18,22 80,22 Q142,22 142,60 Z" fill={`url(#${uid}-wood)`} stroke={`url(#${uid}-trim)`} strokeWidth="4" />
+        <rect x="34" y="25" width="12" height="35" fill={`url(#${uid}-trim)`} />
+        <rect x="114" y="25" width="12" height="35" fill={`url(#${uid}-trim)`} />
+        <line x1="18" y1="60" x2="142" y2="60" stroke={`url(#${uid}-trim)`} strokeWidth="5" />
+        {/* Runa/emblema superior */}
+        <polygon points="80,31 90,42 80,53 70,42" fill={pal.gem} stroke="#0f172a" strokeWidth="1.5" />
+      </g>
+
+      {/* Fechadura rúnica central */}
+      <rect x="68" y="58" width="24" height="28" rx="3" fill={`url(#${uid}-trim)`} stroke="#020617" strokeWidth="2" />
+      <circle cx="80" cy="70" r="5.5" fill={phase === 'opening' ? '#fef08a' : pal.gem} />
+      <polygon points="77,73 83,73 82,81 78,81" fill="#020617" />
+    </svg>
+  );
+};
+
 export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
   isOpen,
   chestTier,
@@ -54,6 +146,14 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
 
   const animationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const confettiTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearAllTimers = () => {
+    if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
+    if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
+    confettiTimersRef.current.forEach((t) => clearTimeout(t));
+    confettiTimersRef.current = [];
+  };
 
   // Reset when opening modal with new item
   useEffect(() => {
@@ -62,9 +162,9 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
       setIsEquipped(false);
       setOpeningProgress(0);
     } else {
-      if (animationTimerRef.current) clearTimeout(animationTimerRef.current);
-      if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
+      clearAllTimers();
     }
+    return () => clearAllTimers();
   }, [isOpen, item]);
 
   if (!isOpen || !item) return null;
@@ -147,22 +247,80 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
         onClaimItem(item);
       }
 
-      // Launch Confetti in matching rarity colors
+      // Launch multi-wave confetti bursts scaled by rarity
       const confettiColors =
         rarity === 'unique'
-          ? ['#9333ea', '#c084fc', '#facc15']
+          ? ['#9333ea', '#c084fc', '#facc15', '#fde047', '#ffffff']
           : rarity === 'legendary'
-          ? ['#e11d48', '#fb7185', '#f59e0b']
+          ? ['#e11d48', '#fb7185', '#f59e0b', '#fde047']
+          : rarity === 'epic'
+          ? ['#6366f1', '#a855f7', '#38bdf8']
           : rarity === 'rare'
           ? ['#10b981', '#34d399', '#38bdf8']
           : ['#94a3b8', '#cbd5e1', '#e2e8f0'];
 
+      const baseParticles =
+        rarity === 'unique' ? 140 : rarity === 'legendary' ? 110 : rarity === 'epic' ? 85 : rarity === 'rare' ? 65 : 45;
+
       confetti({
-        particleCount: rarity === 'unique' ? 120 : rarity === 'legendary' ? 90 : 60,
-        spread: 80,
-        origin: { y: 0.55 },
+        particleCount: baseParticles,
+        spread: rarity === 'unique' ? 105 : 85,
+        origin: { y: 0.52 },
         colors: confettiColors
       });
+
+      if (rarity === 'epic' || rarity === 'legendary' || rarity === 'unique') {
+        const wave2 = setTimeout(() => {
+          confetti({
+            particleCount: Math.round(baseParticles * 0.65),
+            angle: 60,
+            spread: 65,
+            origin: { x: 0.08, y: 0.62 },
+            colors: confettiColors
+          });
+          confetti({
+            particleCount: Math.round(baseParticles * 0.65),
+            angle: 120,
+            spread: 65,
+            origin: { x: 0.92, y: 0.62 },
+            colors: confettiColors
+          });
+        }, 550);
+        confettiTimersRef.current.push(wave2);
+      }
+
+      if (rarity === 'legendary' || rarity === 'unique') {
+        const wave3 = setTimeout(() => {
+          confetti({
+            particleCount: rarity === 'unique' ? 110 : 75,
+            spread: 110,
+            startVelocity: 38,
+            origin: { x: 0.5, y: 0.42 },
+            colors: confettiColors
+          });
+        }, 1250);
+        confettiTimersRef.current.push(wave3);
+      }
+
+      if (rarity === 'unique') {
+        const wave4 = setTimeout(() => {
+          confetti({
+            particleCount: 95,
+            angle: 65,
+            spread: 75,
+            origin: { x: 0.15, y: 0.45 },
+            colors: confettiColors
+          });
+          confetti({
+            particleCount: 95,
+            angle: 115,
+            spread: 75,
+            origin: { x: 0.85, y: 0.45 },
+            colors: confettiColors
+          });
+        }, 2100);
+        confettiTimersRef.current.push(wave4);
+      }
     }, durationMs);
   };
 
@@ -229,36 +387,44 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
                   : 'hover:scale-110 active:scale-95'
               }`}
             >
-              {/* Beams of light leaking from chest during opening */}
-              {phase === 'opening' && (
+              {/* Beams of light leaking from chest (idle aura for epic+, dual spinning beams while opening) */}
+              {(phase === 'opening' || rarity === 'epic' || rarity === 'legendary' || rarity === 'unique') && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div
-                    className={`${isMobileLandscape ? 'w-40 h-40' : 'w-72 h-72'} rounded-full animate-spin blur-xl opacity-80`}
+                    className={`${
+                      isMobileLandscape
+                        ? phase === 'opening' ? 'w-44 h-44' : 'w-32 h-32'
+                        : phase === 'opening' ? 'w-80 h-80' : 'w-56 h-56'
+                    } rounded-full animate-spin blur-xl ${phase === 'opening' ? 'opacity-90' : 'opacity-45'}`}
                     style={{
+                      animationDuration: phase === 'opening' ? '2.2s' : '8s',
                       background: `conic-gradient(from 0deg, transparent, ${rarityStyle.hex}, transparent, ${rarityStyle.hex}, transparent)`
                     }}
                   />
+                  {phase === 'opening' && (
+                    <div
+                      className={`${isMobileLandscape ? 'w-36 h-36' : 'w-64 h-64'} rounded-full animate-spin blur-md opacity-70 absolute`}
+                      style={{
+                        animationDuration: '1.6s',
+                        animationDirection: 'reverse',
+                        background: `conic-gradient(from 45deg, transparent, #fde047, transparent, ${rarityStyle.hex}, transparent)`
+                      }}
+                    />
+                  )}
                 </div>
               )}
 
-              {/* Chest Icon */}
+              {/* Baú SVG Vetorial Animado (sem emoji) */}
               <div
                 className={`${
                   isMobileLandscape
-                    ? 'w-24 h-24 rounded-2xl text-5xl'
-                    : 'w-36 h-36 sm:w-44 sm:h-44 rounded-3xl text-6xl sm:text-7xl'
-                } bg-slate-900 border-4 flex items-center justify-center shadow-2xl relative z-10 transition-all ${
-                  chestVisual.border
-                } ${chestVisual.glow}`}
+                    ? 'w-28 h-24 rounded-2xl p-1.5'
+                    : 'w-44 h-36 sm:w-52 sm:h-44 rounded-3xl p-2'
+                } bg-slate-900/90 border-2 flex items-center justify-center shadow-2xl relative z-10 transition-all ${
+                  phase === 'ready' ? 'animate-bounce' : ''
+                } ${chestVisual.border} ${chestVisual.glow}`}
               >
-                <span>{chestVisual.icon}</span>
-
-                {/* Keyhole Glow */}
-                <div
-                  className={`absolute ${isMobileLandscape ? 'bottom-3 w-3.5 h-5' : 'bottom-6 w-5 h-7'} rounded-full border border-white/60 ${
-                    phase === 'opening' ? 'bg-amber-300 animate-ping' : 'bg-slate-950/80'
-                  }`}
-                />
+                <ArcaneChestSvg rarity={rarity} phase={phase} className="w-full h-full drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)]" />
               </div>
             </div>
 
@@ -271,14 +437,10 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
               }`}
             >
               <div className={isMobileLandscape ? '' : 'mb-6'}>
-                <span className="font-pixel text-[10px] text-amber-400 uppercase tracking-widest block mb-1">
+                <span className="ui-label text-amber-400 uppercase tracking-widest block mb-1">
                   ★ RECOMPENSA ARCANA ★
                 </span>
-                <h2
-                  className={`${
-                    isMobileLandscape ? 'text-lg leading-tight' : 'text-2xl sm:text-3xl'
-                  } font-black font-header text-slate-100 drop-shadow-lg`}
-                >
+                <h2 className="ui-title text-slate-100 drop-shadow-lg">
                   {chestVisual.name}
                 </h2>
               </div>
@@ -289,9 +451,9 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
                     onClick={handleStartOpening}
                     className={`arcade-btn w-full ${
                       isMobileLandscape ? 'py-2.5 px-4 text-xs' : 'py-3.5 px-6 text-sm'
-                    } rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 shadow-xl cursor-pointer animate-pulse`}
+                    } rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-300 to-orange-500 hover:brightness-115 hover:scale-[1.03] active:scale-95 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-200 shadow-[0_0_28px_rgba(251,191,36,0.65)] cursor-pointer transition-all animate-pulse`}
                   >
-                    CLIQUE PARA ABRIR O BAÚ!
+                    ABRIR BAÚ!
                   </button>
                 ) : (
                   <div className="w-full flex flex-col items-center gap-2">

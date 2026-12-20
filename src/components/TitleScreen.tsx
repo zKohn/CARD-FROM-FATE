@@ -1,8 +1,9 @@
 import React from 'react';
-import { MageRank, ActiveDungeonState } from '../types';
+import { MageRank, ActiveDungeonState, TournamentDifficulty } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById } from '../utils/dungeonEngine';
+import { isTournamentUnlocked } from '../utils/gameModesEngine';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   Swords,
@@ -17,12 +18,17 @@ import {
   ExternalLink,
   GraduationCap,
   Target,
-  ScrollText
+  ScrollText,
+  Trophy,
+  Infinity as InfinityIcon,
+  Lock
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
 interface TitleScreenProps {
   onOpenDungeons: () => void;
+  onOpenTournament: () => void;
+  onStartEndless: () => void;
   onOpenCharacter: () => void;
   onOpenGrimoire: () => void;
   onOpenGuide: () => void;
@@ -34,6 +40,9 @@ interface TitleScreenProps {
   onContinueDungeon?: () => void;
   activeDungeon: ActiveDungeonState | null;
   playerRank: MageRank;
+  bestEndlessFloor?: number;
+  clearedDungeonIds?: string[];
+  clearedTournamentDifficulties?: TournamentDifficulty[];
   soundEnabled: boolean;
   onToggleSound: () => void;
   musicEnabled?: boolean;
@@ -42,6 +51,8 @@ interface TitleScreenProps {
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenDungeons,
+  onOpenTournament,
+  onStartEndless,
   onOpenCharacter,
   onOpenGrimoire,
   onOpenGuide,
@@ -53,6 +64,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onContinueDungeon,
   activeDungeon,
   playerRank,
+  bestEndlessFloor = 0,
+  clearedDungeonIds = [],
+  clearedTournamentDifficulties = [],
   soundEnabled,
   onToggleSound,
   musicEnabled = true,
@@ -60,7 +74,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
-  const activeDungeonDef = activeDungeon ? getDungeonById(activeDungeon.dungeonId) : null;
+  const activeDungeonDef = activeDungeon && activeDungeon.mode !== 'endless' && activeDungeon.mode !== 'tournament'
+    ? getDungeonById(activeDungeon.dungeonId)
+    : null;
+  const activeRunTitle =
+    activeDungeon?.customTitle || activeDungeonDef?.name || null;
+  const activeRunLabel =
+    activeDungeon?.mode === 'endless'
+      ? `TORRE INFINITA • ANDAR ${activeDungeon.currentFloor} • F${activeDungeon.currentStage || 1}/3`
+      : activeDungeon?.mode === 'tournament'
+        ? `TORNEIO ATIVO • ${activeDungeon.customFloorName || `R${activeDungeon.currentFloor}/6`}`
+        : activeDungeon
+          ? `EXPEDIÇÃO ATIVA • A${activeDungeon.currentFloor}/${activeDungeon.totalFloors} • F${activeDungeon.currentStage || 1}/3`
+          : '';
+  const tournamentUnlocked = isTournamentUnlocked(clearedDungeonIds);
 
   return (
     <div className={`w-full h-full flex flex-col justify-between ${isMobileLandscape ? 'p-2.5' : 'p-3 sm:p-6'} bg-slate-950/35 text-slate-100 select-none overflow-y-auto overflow-x-hidden scrollbar-thin relative z-10 animate-fade-in`}>
@@ -160,8 +187,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
 
         {/* Tier 1: Ação Principal (One-Click to Game) */}
-        <div className={`w-full ${isMobileLandscape ? 'my-1.5' : 'mb-3.5'}`}>
-          {activeDungeon && activeDungeonDef ? (
+        <div className={`w-full ${isMobileLandscape ? 'my-1.5' : 'mb-2.5'}`}>
+          {activeDungeon && activeRunTitle ? (
             <div className="flex flex-col sm:flex-row gap-2 w-full">
               <button
                 onClick={onContinueDungeon || onOpenDungeons}
@@ -172,11 +199,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     <Castle className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="ui-label text-amber-400 uppercase tabular-nums block">
-                      EXPEDIÇÃO ATIVA • A{activeDungeon.currentFloor}/{activeDungeon.totalFloors} • F{activeDungeon.currentStage || 1}/3
+                    <span className="ui-label text-amber-400 uppercase tabular-nums block truncate">
+                      {activeRunLabel}
                     </span>
                     <h2 className="ui-title text-slate-100 truncate">
-                      {activeDungeonDef.name}
+                      {activeRunTitle}
                     </h2>
                   </div>
                 </div>
@@ -221,6 +248,53 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
             </button>
           )}
+        </div>
+
+        {/* Modos Especiais: Batalha Infinita & Torneio de Magia */}
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${isMobileLandscape ? 'gap-2 mb-1.5' : 'gap-2.5 mb-2.5'} w-full`}>
+          <button
+            onClick={onStartEndless}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-violet-400 hover:border-violet-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <InfinityIcon className="w-5 h-5 text-violet-300 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="ui-subtitle text-slate-100 group-hover:text-violet-300 transition-colors leading-tight truncate">
+                  BATALHA INFINITA
+                </h2>
+                <p className="ui-body text-slate-400 leading-tight truncate">
+                  {bestEndlessFloor > 0 ? `Recorde: Andar ${bestEndlessFloor}` : 'Escala Infinita • Bazar'}
+                </p>
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={onOpenTournament}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 ${
+              tournamentUnlocked
+                ? 'border-l-amber-300 hover:border-amber-200'
+                : 'border-l-slate-600 opacity-80'
+            } text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              {tournamentUnlocked ? (
+                <Trophy className="w-5 h-5 text-amber-300 shrink-0" aria-hidden="true" />
+              ) : (
+                <Lock className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
+              )}
+              <div className="min-w-0">
+                <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate">
+                  TORNEIO DE MAGIA
+                </h2>
+                <p className="ui-body text-slate-400 leading-tight truncate">
+                  {tournamentUnlocked
+                    ? `6 Fases • ${clearedTournamentDifficulties.length}/5 vencidos`
+                    : 'Requer missão de nível Médio'}
+                </p>
+              </div>
+            </div>
+          </button>
         </div>
 
         {/* Tier 2: Modos & Progressão (Grade 2x2 organizada: Missões, Treino, Perfil, Feitiços) */}

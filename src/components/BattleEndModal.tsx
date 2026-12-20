@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { sounds } from '../audio/soundSystem';
-import { GrimoireItem, MageRank, DungeonDefinition } from '../types';
+import { GrimoireItem, MageRank, DungeonDefinition, GameMode } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
+import { TOURNAMENT_ROUND_NAMES } from '../data/tournamentMages';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { getRarityStyle, getItemFullTypeLabel } from '../utils/equipmentStyle';
 import { ArcaneIcon } from './ArcaneIcon';
@@ -20,7 +21,9 @@ import {
   Coins,
   ShoppingBag,
   Crown,
-  Gift
+  Gift,
+  Heart,
+  Infinity as InfinityIcon
 } from 'lucide-react';
 
 interface BattleEndModalProps {
@@ -52,6 +55,12 @@ interface BattleEndModalProps {
   };
   // Dungeon specific properties
   isDungeon?: boolean;
+  gameMode?: GameMode;
+  tournamentRoundName?: string;
+  tournamentHealAmount?: number;
+  tournamentRewardTitle?: string;
+  unlockedCardSkinName?: string;
+  onContinueEndless?: () => void;
   dungeonName?: string;
   currentFloor?: number;
   totalFloors?: number;
@@ -100,6 +109,12 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   manaGemsGained = 0,
   coinsBreakdown,
   isDungeon = true,
+  gameMode = 'expedition',
+  tournamentRoundName,
+  tournamentHealAmount = 0,
+  tournamentRewardTitle,
+  unlockedCardSkinName,
+  onContinueEndless,
   defeatReason = null,
   dungeonName,
   currentFloor = 1,
@@ -114,7 +129,10 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   guaranteedChestTier
 }) => {
   const isMobileLandscape = useMobileLandscape();
-  const isFloorCleared = status === 'victory' && currentStage === 3 && !isDungeonBoss;
+  const isTournamentMode = gameMode === 'tournament';
+  const isEndlessMode = gameMode === 'endless';
+  const isTournamentChampion = isTournamentMode && isDungeonBoss;
+  const isFloorCleared = status === 'victory' && !isTournamentMode && currentStage === 3 && !isDungeonBoss;
   const [floorAnimDone, setFloorAnimDone] = React.useState(true);
 
   useEffect(() => {
@@ -166,8 +184,19 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   let modalDesc = '';
 
   if (status === 'victory') {
-    if (isDungeonBoss) {
-      modalTitle = 'EXPEDIÇÃO CONCLUÍDA! 👑';
+    if (isTournamentMode) {
+      if (isTournamentChampion) {
+        modalTitle = 'CAMPEÃO DO TORNEIO DE MAGIA!';
+        modalDesc = `Você superou ${monsterName} na Grande Final de ${dungeonName || 'Torneio'} e gravou seu nome no Coliseu Arcano!`;
+      } else {
+        modalTitle = `${(tournamentRoundName || `Rodada ${currentFloor}`).toUpperCase()} VENCIDA!`;
+        modalDesc = `Excelente duelo contra ${monsterName}! Recupere fôlego no Bazar antes da próxima chave do torneio.`;
+      }
+    } else if (isEndlessMode) {
+      modalTitle = `TORRE INFINITA • ANDAR ${currentFloor} (FASE ${currentStage}/3) SUPERADA!`;
+      modalDesc = `Você derrotou ${monsterName}! Visite o Bazar e continue subindo a espiral infinita.`;
+    } else if (isDungeonBoss) {
+      modalTitle = 'EXPEDIÇÃO CONCLUÍDA!';
       modalDesc = `Parabéns, nobre Conjurador! Você triunfou perante ${monsterName} e purificou completamente os ${totalFloors} Andares de ${dungeonName || 'Masmorra'}!`;
     } else if (currentStage === 1) {
       modalTitle = `ANDAR ${currentFloor} • FASE 1/3 (DESAFIO MENOR) VENCIDA!`;
@@ -180,8 +209,12 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
       modalDesc = `Você derrotou o Chefe ${monsterName}! O caminho para o Bazar e Andar ${currentFloor + 1} de ${dungeonName || 'Masmorra'} está livre.`;
     }
   } else {
-    modalTitle = 'DERROTADO NAS PROFUNDEZAS!';
-    modalDesc = `Sua expedição foi interrompida perante ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3) de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
+    modalTitle = isTournamentMode ? 'ELIMINADO DO TORNEIO!' : 'DERROTADO NAS PROFUNDEZAS!';
+    modalDesc = isTournamentMode
+      ? `Seu caminho no Coliseu terminou diante de ${monsterName} (${tournamentRoundName || `Rodada ${currentFloor}/6`}).`
+      : isEndlessMode
+        ? `Sua ascensão na Torre Infinita parou diante de ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3).`
+        : `Sua expedição foi interrompida perante ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3) de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
   }
 
   return (
@@ -293,8 +326,64 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           </div>
         )}
 
+        {/* Progresso do Chaveamento do Torneio (6 Fases) */}
+        {status === 'victory' && isTournamentMode && (
+          <div className="w-full mb-3 p-3 bg-slate-950/85 border border-amber-500/60 space-y-2">
+            <div className="flex items-center justify-between ui-label text-amber-300">
+              <span>CHAVEAMENTO DO TORNEIO</span>
+              <span className="ui-num">{currentFloor}/6</span>
+            </div>
+            <div className="grid grid-cols-6 gap-1">
+              {TOURNAMENT_ROUND_NAMES.map((rName, i) => {
+                const rNum = i + 1;
+                const done = rNum <= currentFloor;
+                const next = rNum === currentFloor + 1;
+                return (
+                  <div
+                    key={rName}
+                    title={rName}
+                    className={`py-1 px-0.5 text-center border ui-label ${
+                      done
+                        ? 'bg-emerald-700/80 border-emerald-400 text-white'
+                        : next
+                          ? 'bg-amber-500/90 border-amber-200 text-slate-950 animate-pulse'
+                          : 'bg-slate-900 border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    {done ? '✓' : rNum}
+                  </div>
+                );
+              })}
+            </div>
+            {!isTournamentChampion && tournamentHealAmount > 0 && (
+              <div className="flex items-center justify-center gap-1.5 bg-emerald-950/70 border border-emerald-500/60 py-1.5 px-2 ui-label text-emerald-200">
+                <Heart className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>+{tournamentHealAmount} HP recuperados (+25%)</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Recompensa de Título e Skin do Torneio */}
+        {status === 'victory' && isTournamentChampion && (tournamentRewardTitle || unlockedCardSkinName) && (
+          <div className="w-full mb-3 p-2.5 bg-amber-950/50 border border-amber-400/70 space-y-1">
+            {tournamentRewardTitle && (
+              <div className="flex items-center justify-center gap-2 ui-label text-amber-200">
+                <Award className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <span>TÍTULO: <strong className="text-yellow-300">{tournamentRewardTitle}</strong></span>
+              </div>
+            )}
+            {unlockedCardSkinName && (
+              <div className="flex items-center justify-center gap-2 ui-label text-emerald-200">
+                <Sparkles className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+                <span>SKIN DESBLOQUEADA: <strong>{unlockedCardSkinName}</strong></span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Title Achievement Badge (Se for chefe final e tiver título) */}
-        {status === 'victory' && isDungeonBoss && dungeonRewardTitle && (
+        {status === 'victory' && !isTournamentMode && !isEndlessMode && isDungeonBoss && dungeonRewardTitle && (
           <div className="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center gap-2 text-amber-200 text-xs font-pixel shadow-md animate-pulse">
             <Award className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="text-amber-400/90">NOVO TÍTULO ARCANO:</span>
@@ -493,18 +582,29 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full">
           {status === 'victory' ? (
             isDungeonBoss ? (
-              // Ao concluir a masmorra inteira (Chefe Final Conquistado)
+              // Ao concluir a masmorra inteira ou a Grande Final do Torneio
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full">
                 <button
                   onClick={onExitDungeon}
                   className={`arcade-btn w-full ${
-                    isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-4 px-6 text-sm'
-                  } rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-yellow-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.5)] transform hover:scale-[1.01] transition-all`}
+                    isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-5 text-sm'
+                  } rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-yellow-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(245,158,11,0.5)] transition-all`}
                 >
                   <Trophy className="w-5 h-5 text-slate-950" />
-                  <span>CONCLUIR EXPEDIÇÃO & RESGATAR RECOMPENSAS</span>
+                  <span>{isTournamentChampion ? 'ENCERRAR TORNEIO' : 'CONCLUIR EXPEDIÇÃO'}</span>
                   <CheckCircle className="w-5 h-5 text-slate-950" />
                 </button>
+                {!isTournamentMode && !isEndlessMode && onContinueEndless && (
+                  <button
+                    onClick={onContinueEndless}
+                    className={`arcade-btn w-full sm:w-auto ${
+                      isMobileLandscape ? 'py-2 px-4' : 'py-3.5 px-4'
+                    } rounded-2xl bg-violet-950 hover:bg-violet-900 text-violet-100 font-header font-black text-xs uppercase border-2 border-violet-400 flex items-center justify-center gap-1.5 cursor-pointer shrink-0`}
+                  >
+                    <InfinityIcon className="w-4 h-4 text-violet-300" />
+                    <span>CONTINUAR NA TORRE INFINITA</span>
+                  </button>
+                )}
                 {onOpenEquipment && (
                   <button
                     onClick={onOpenEquipment}
@@ -527,11 +627,13 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>
-                    {isFloorCleared
-                      ? floorAnimDone
-                        ? 'PRÓXIMO ANDAR'
-                        : 'AVANÇANDO ANDAR...'
-                      : 'IR PARA O BAZAR DA AVENTURA (LOJA)'}
+                    {isEndlessMode
+                      ? 'IR PARA O BAZAR & PRÓXIMA FASE'
+                      : isFloorCleared
+                        ? floorAnimDone
+                          ? 'PRÓXIMO ANDAR'
+                          : 'AVANÇANDO ANDAR...'
+                        : 'IR PARA O BAZAR DA AVENTURA (LOJA)'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>

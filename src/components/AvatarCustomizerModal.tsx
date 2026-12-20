@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
-import { useIsMobileLandscape } from '../hooks/useIsMobileLandscape';
+import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   X,
   Check,
@@ -37,7 +37,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   currentTitle = '',
   onSave
 }) => {
-  const isMobileLandscape = useIsMobileLandscape();
+  const isMobileLandscape = useMobileLandscape();
   const [name, setName] = useState(currentName || 'Mago de Fogo e Éter');
   const [selectedTitle, setSelectedTitle] = useState(currentTitle || '');
   const [config, setConfig] = useState<AvatarConfig>(

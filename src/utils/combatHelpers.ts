@@ -21,9 +21,6 @@ export function getRankStats(rank: MageRank): RankCombatStats {
 }
 
 export function getGrimoireStats(grimoire: GrimoireItem): { discards: number; maxSpells: number } {
-  if (grimoire.id === 'gr-uni-quartz') {
-    return { maxSpells: 5, discards: 4 };
-  }
   switch (grimoire.rarity) {
     case 'unique':
       return { maxSpells: 5, discards: 3 };

@@ -12,6 +12,7 @@ import {
 import {
   exportUserDataJson,
   getStoredDataInventory,
+  importUserDataJson,
   loadLegalConsent,
   StoredDataItemSummary
 } from '../utils/storage';
@@ -27,6 +28,7 @@ import {
   Scale,
   Shield,
   Trash2,
+  Upload,
   UserCheck,
   X
 } from 'lucide-react';
@@ -66,6 +68,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   const [inventory, setInventory] = useState<StoredDataItemSummary[]>([]);
   const [confirmErase, setConfirmErase] = useState(false);
   const [erasedDone, setErasedDone] = useState(false);
+  const [importFeedback, setImportFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Formulário LGPD com minimização estrita de dados
   const [reqType, setReqType] = useState<LgpdRequestType>('access');
@@ -291,6 +295,37 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                       <Download className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Exportar JSON</span>
                     </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".json,application/json"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        try {
+                          const text = await file.text();
+                          const res = importUserDataJson(text);
+                          if (res.ok) {
+                            setImportFeedback({ ok: true, text: 'Backup restaurado! Recarregando o jogo...' });
+                            window.setTimeout(() => window.location.reload(), 650);
+                          } else {
+                            setImportFeedback({ ok: false, text: res.error });
+                          }
+                        } catch {
+                          setImportFeedback({ ok: false, text: 'Não foi possível ler o arquivo selecionado.' });
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-400 text-emerald-100 text-xs font-header font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Importar Backup (.JSON)</span>
+                    </button>
                     {!confirmErase ? (
                       <button
                         type="button"
@@ -320,6 +355,12 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                     )}
                   </div>
                 </div>
+
+                {importFeedback && (
+                  <p className={`text-xs font-body font-bold ${importFeedback.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+                    {importFeedback.text}
+                  </p>
+                )}
 
                 {erasedDone && (
                   <p className="text-xs text-emerald-300 font-body font-bold flex items-center gap-1.5">
