@@ -366,7 +366,6 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
         const ra = RARITY_ORDER[a.rarity || 'common'] ?? 99;
         const rb = RARITY_ORDER[b.rarity || 'common'] ?? 99;
         if (ra !== rb) return ra - rb;
-        if (a.costGems !== b.costGems) return a.costGems - b.costGems;
         return a.name.localeCompare(b.name, 'pt-BR');
       }),
     [query]

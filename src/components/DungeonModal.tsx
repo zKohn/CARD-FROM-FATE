@@ -229,18 +229,76 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                   )}
                 </div>
 
-                {/* Banner Panorâmico + Title */}
-                <div className={`relative overflow-hidden border border-amber-500/60 flex flex-col items-center justify-end text-center px-3 py-3 ${isMobileLandscape ? 'min-h-[100px]' : 'min-h-[126px]'}`}>
-                  <ExpeditionBackdrop
-                    dungeonId={selectedDungeon.id}
-                    difficulty={selectedDungeon.difficulty}
-                    floorNumber={selectedDungeon.totalFloors}
-                    embedded
-                  />
+                {/* Banner Panorâmico Clicável + Title */}
+                <button
+                  type="button"
+                  disabled={!isActive && !selectedUnlockStatus.unlocked}
+                  onClick={() => {
+                    sounds.playClick();
+                    if (isActive) {
+                      onContinueDungeon();
+                    } else if (selectedUnlockStatus.unlocked) {
+                      onStartDungeon(selectedDungeon.id);
+                    }
+                  }}
+                  title={
+                    isActive
+                      ? `Continuar expedição (Andar ${activeDungeon?.currentFloor}/${selectedDungeon.totalFloors})`
+                      : selectedUnlockStatus.unlocked
+                        ? `Clique para iniciar ${currentGroup.name} (${DIFF_LABELS[selectedDungeon.difficulty]})`
+                        : selectedUnlockStatus.reason
+                  }
+                  aria-label={
+                    isActive
+                      ? `Continuar ${currentGroup.name}`
+                      : selectedUnlockStatus.unlocked
+                        ? `Iniciar ${currentGroup.name} (${DIFF_LABELS[selectedDungeon.difficulty]})`
+                        : `${currentGroup.name} bloqueada`
+                  }
+                  className={`group relative w-full overflow-hidden border-2 flex flex-col items-center justify-end text-center px-3 py-3 transition-all ${
+                    isMobileLandscape ? 'min-h-[100px]' : 'min-h-[126px]'
+                  } ${
+                    isActive || selectedUnlockStatus.unlocked
+                      ? 'border-amber-500/70 hover:border-amber-300 hover:shadow-[0_0_24px_rgba(251,191,36,0.38)] cursor-pointer'
+                      : 'border-slate-700/80 opacity-80 cursor-not-allowed'
+                  }`}
+                >
+                  <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
+                    <ExpeditionBackdrop
+                      dungeonId={selectedDungeon.id}
+                      difficulty={selectedDungeon.difficulty}
+                      floorNumber={selectedDungeon.totalFloors}
+                      embedded
+                    />
+                  </div>
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/48 to-slate-950/28 pointer-events-none"
                   />
+                  <span
+                    className={`absolute top-2 right-2 z-10 px-2 py-0.5 ui-label border flex items-center gap-1 transition-colors ${
+                      isActive || selectedUnlockStatus.unlocked
+                        ? 'bg-slate-950/85 border-amber-400/80 text-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950'
+                        : 'bg-slate-950/85 border-slate-600 text-slate-400'
+                    }`}
+                  >
+                    {isActive ? (
+                      <>
+                        <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                        <span>CONTINUAR</span>
+                      </>
+                    ) : selectedUnlockStatus.unlocked ? (
+                      <>
+                        <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                        <span>INICIAR</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="w-3 h-3" aria-hidden="true" />
+                        <span>BLOQUEADA</span>
+                      </>
+                    )}
+                  </span>
                   <div className="relative z-10 flex flex-col items-center">
                     <h2 className="ui-title text-amber-300 leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
                       {currentGroup.name}
@@ -250,7 +308,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                       <span>{selectedDungeon.location}</span>
                     </p>
                   </div>
-                </div>
+                </button>
 
                 {/* Grouped Difficulties Selector */}
                 <div>

@@ -20,7 +20,7 @@ import { getDungeonById, generateDungeonIntent, isDungeonUnlocked } from '../uti
 import { generateTournamentSpellIntent } from '../utils/gameModesEngine';
 import { getTournamentDifficultyInfo } from '../data/tournamentMages';
 import { MAGE_RANKS, getNextRank } from '../data/mageRanks';
-import { getContractById, rollDungeonCompletionLoot } from '../data/equipment';
+import { getContractById } from '../data/equipment';
 import { AttackFXState } from '../components/AttackProjectileFX';
 import { SUIT_NAME_MAP } from '../utils/deck';
 import { isCardInPositionalSlot, resolvePositionalSuit } from '../utils/positionalSuits';
@@ -78,7 +78,6 @@ interface UseBattleFlowOptions {
   setLastBattleLoot: React.Dispatch<React.SetStateAction<GrimoireItem | null>>;
   setIsBattleLootEquipped: React.Dispatch<React.SetStateAction<boolean>>;
   setGainedXp: React.Dispatch<React.SetStateAction<number>>;
-  setLastGemsGained: React.Dispatch<React.SetStateAction<number>>;
   setDidRankUp: React.Dispatch<React.SetStateAction<boolean>>;
   setNewRankUnlocked: React.Dispatch<React.SetStateAction<MageRank | null>>;
   setNewlyUnlockedDungeons: React.Dispatch<React.SetStateAction<DungeonDefinition[]>>;
@@ -144,7 +143,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setLastBattleLoot,
     setIsBattleLootEquipped,
     setGainedXp,
-    setLastGemsGained,
     setDidRankUp,
     setNewRankUnlocked,
     setNewlyUnlockedDungeons,
@@ -282,7 +280,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
   const handleVictoryRewards = () => {
     const isDungeonActive = activeDungeon?.isDungeonActive;
-    let earnedGems = 0;
     let earnedXp = 0;
     let earnedCoins = 0;
     let unlockedTitle: string | null = null;
@@ -382,7 +379,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       onStageVictory?.(enemy);
     }
 
-    setLastGemsGained(earnedGems);
     setGainedXp(earnedXp);
     setLastBattleLoot(loot);
     setIsBattleLootEquipped(false);
@@ -441,7 +437,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         maxHp: nextMaxHp,
         hp: nextHp,
         shield: shieldToConvert > 0 ? 0 : prev.shield,
-        manaGems: prev.manaGems,
         mageXp: nextXp,
         mageRank: currentRank,
         nextRankXp: nextRankThreshold,
@@ -1677,8 +1672,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setPlayer((prev) => ({
         ...prev,
         form: formTarget,
-        hasTransformed: true,
-        agility: 100
+        hasTransformed: true
       }));
       addFloatingText(`🃏 ASCENSÃO: ${formTarget}!`, 'text-purple-300 font-black', false);
       onJokerTransformed?.(formTarget);

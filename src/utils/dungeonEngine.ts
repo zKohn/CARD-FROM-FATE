@@ -235,7 +235,6 @@ export function getMonsterForFloorAndStage(
   const isPhase1 = stageNumber === 1;
   const hp = Math.max(isPhase1 ? 340 : 480, Math.round(boss.maxHp * (isPhase1 ? 0.62 : 0.82)));
   const dmg = Math.max(isPhase1 ? 28 : 34, Math.round(boss.baseDamage * (isPhase1 ? 0.82 : 0.92)));
-  const agi = Math.max(isPhase1 ? 75 : 80, Math.round(boss.agility * (isPhase1 ? 0.9 : 0.95)));
   const heavyDmg = Math.round(dmg * 1.25);
 
   return {
@@ -252,7 +251,6 @@ export function getMonsterForFloorAndStage(
     maxHp: hp,
     hp,
     baseDamage: dmg,
-    agility: agi,
     floorRole: isPhase1 ? 'initial' : 'strong',
     roleLabel: isPhase1 ? 'Desafio Menor' : 'Desafio Maior',
     dialogue: species.dialogue,

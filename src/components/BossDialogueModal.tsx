@@ -113,7 +113,11 @@ export const BossDialogueModal: React.FC<BossDialogueModalProps> = ({
             isMobileLandscape ? 'w-16 h-16' : 'w-24 h-24 sm:w-28 sm:h-28'
           } bg-slate-900 border-2 border-amber-400/70 shrink-0 overflow-hidden flex items-center justify-center shadow-xl self-start sm:self-end`}
         >
-          <AnimePortrait config={portraitConfig} size={isMobileLandscape ? 'md' : 'lg'} />
+          <AnimePortrait
+            config={portraitConfig}
+            size={isMobileLandscape ? 'md' : 'lg'}
+            combatAnim={isTyping ? 'talking' : 'idle'}
+          />
         </div>
 
         {/* Caixa de Diálogo */}

@@ -14,6 +14,7 @@ export interface PixelAvatarProps {
   showEnergyAura?: boolean;
   overrideAccessory?: AvatarConfig['accessory'];
   maskEquipPhase?: 'remove_old' | 'equip_mask';
+  combatAnim?: 'idle' | 'casting' | 'hit' | 'talking';
 }
 
 export const PixelAvatar: React.FC<PixelAvatarProps> = ({
@@ -26,7 +27,8 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   grimoireRarity,
   showEnergyAura,
   overrideAccessory,
-  maskEquipPhase
+  maskEquipPhase,
+  combatAnim = 'idle'
 }) => {
   // Config padrão com fallback completo
   const cfg: AvatarConfig = config || {
@@ -254,7 +256,13 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   return (
     <div
       className={`relative inline-block select-none ${sizeClasses} ${className} ${
-        isRecoiling ? 'animate-recoil ring-2 ring-rose-500' : ''
+        isRecoiling || combatAnim === 'hit'
+          ? 'animate-portrait-hit ring-2 ring-rose-500'
+          : combatAnim === 'casting'
+            ? 'animate-portrait-cast'
+            : combatAnim === 'talking'
+              ? 'animate-portrait-talk'
+              : ''
       }`}
     >
       {/* Halo de Ki Extravagante Dragon Ball ao redor da caixa (apenas Épico+) */}
@@ -1460,6 +1468,57 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
               <rect x="58" y="111" width="6" height="6" rx="1" fill={trimLight} stroke={trimShadow} strokeWidth="1" />
             </g>
           )}
+
+          {/* 11. SOBERANO DO VAZIO (DESBLOQUEÁVEL) */}
+          {cfg.robeStyle === 'void_sovereign' && (
+            <g id="garment-void-sovereign">
+              <path d="M 4,128 C 10,106 24,96 42,96 L 86,96 C 104,96 118,106 124,128 Z" fill="#090717" stroke="#6366f1" strokeWidth="1.7" />
+              <path d="M 22,100 L 42,92 L 50,108 L 30,118 Z" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.2" />
+              <path d="M 106,100 L 86,92 L 78,108 L 98,118 Z" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.2" />
+              <path d="M 44,102 L 64,116 L 84,102 L 88,128 L 40,128 Z" fill={robeBase} stroke="#818cf8" strokeWidth="1.3" />
+              <circle cx="64" cy="117" r="4.5" fill="#020617" stroke="#c4b5fd" strokeWidth="1.5" />
+              <circle cx="64" cy="117" r="2" fill="#818cf8" />
+              <path d="M 52,124 L 64,120 L 76,124" fill="none" stroke="#a5b4fc" strokeWidth="1.2" strokeLinecap="round" />
+            </g>
+          )}
+
+          {/* 12. CAMPEÃO DO COLISEU (DESBLOQUEÁVEL) */}
+          {cfg.robeStyle === 'colosseum_champion' && (
+            <g id="garment-colosseum-champion">
+              <path d="M 8,128 C 12,108 26,99 44,99 L 84,99 C 102,99 116,108 120,128 Z" fill="#7f1d1d" stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 22,102 C 30,96 42,96 46,108 C 36,112 24,110 22,102 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.3" />
+              <path d="M 106,102 C 98,96 86,96 82,108 C 92,112 104,110 106,102 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.3" />
+              <path d="M 38,104 L 90,104 L 84,128 L 44,128 Z" fill={robeBase} stroke="#fbbf24" strokeWidth="1.6" />
+              <path d="M 46,104 L 64,128 L 82,104" fill="none" stroke="#fde68a" strokeWidth="2.4" />
+              <polygon points="64,108 69,116 64,123 59,116" fill="#fef08a" stroke="#92400e" strokeWidth="1.1" />
+            </g>
+          )}
+
+          {/* 13. MANTO DA FÊNIX (DESBLOQUEÁVEL) */}
+          {cfg.robeStyle === 'phoenix_mantle' && (
+            <g id="garment-phoenix-mantle">
+              <path d="M 4,128 C 8,104 20,96 36,100 L 92,100 C 108,96 120,104 124,128 Z" fill="#9a3412" stroke="#431407" strokeWidth="1.6" />
+              <path d="M 16,106 L 34,98 L 40,114 L 18,124 Z" fill="#f97316" stroke="#fde047" strokeWidth="1.1" />
+              <path d="M 112,106 L 94,98 L 88,114 L 110,124 Z" fill="#f97316" stroke="#fde047" strokeWidth="1.1" />
+              <path d="M 40,102 L 64,118 L 88,102 L 94,128 L 34,128 Z" fill={robeBase} stroke="#fbbf24" strokeWidth="1.4" />
+              <path d="M 52,106 L 64,122 L 76,106" fill="#fef08a" stroke="#ea580c" strokeWidth="1.2" />
+              <circle cx="64" cy="116" r="3.4" fill="#fff7ed" stroke="#f97316" strokeWidth="1.3" />
+            </g>
+          )}
+
+          {/* 14. ORÁCULO ASTRAL (DESBLOQUEÁVEL) */}
+          {cfg.robeStyle === 'astral_oracle' && (
+            <g id="garment-astral-oracle">
+              <path d="M 6,128 C 12,106 26,98 44,98 L 84,98 C 102,98 116,106 122,128 Z" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
+              <path d="M 38,98 Q 64,116 90,98 L 96,128 L 32,128 Z" fill={robeBase} stroke="#bae6fd" strokeWidth="1.4" />
+              <circle cx="64" cy="112" r="5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.2" />
+              <path d="M 48,122 Q 64,114 80,122" fill="none" stroke="#7dd3fc" strokeWidth="1.3" />
+              <circle cx="30" cy="112" r="1.5" fill="#fef08a" />
+              <circle cx="98" cy="112" r="1.5" fill="#fef08a" />
+              <circle cx="44" cy="122" r="1.3" fill="#bae6fd" />
+              <circle cx="84" cy="122" r="1.3" fill="#bae6fd" />
+            </g>
+          )}
         </g>
 
         {/* ============================================================== */}
@@ -2558,6 +2617,67 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             {/* Tentáculos/chifres de energia do vazio nos ombros */}
             <path d="M 22,108 C 16,92 22,78 14,64" fill="none" stroke="#a855f7" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
             <path d="M 106,108 C 112,92 106,78 114,64" fill="none" stroke="#a855f7" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
+          </g>
+        )}
+
+        {/* 13. CRISTA DA FÊNIX (DESBLOQUEÁVEL) */}
+        {effectiveAccessory === 'phoenix_crest' && (
+          <g id="layer-acc-phoenix-crest">
+            <path d="M 38,34 C 34,18 42,8 50,18 C 56,4 64,2 64,2 C 64,2 72,4 78,18 C 86,8 94,18 90,34" fill="#f97316" stroke="#fde047" strokeWidth="1.4" />
+            <path d="M 46,34 C 46,20 56,12 64,8 C 72,12 82,20 82,34" fill="#ef4444" stroke="#fef08a" strokeWidth="1.1" />
+            <polygon points="64,18 69,28 64,34 59,28" fill="#fef08a" stroke="#ea580c" strokeWidth="1.1" />
+            <path d="M 36,36 Q 64,26 92,36" fill="none" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* 14. LOUROS DO COLISEU (DESBLOQUEÁVEL) */}
+        {effectiveAccessory === 'colosseum_laurel' && (
+          <g id="layer-acc-colosseum-laurel">
+            <path d="M 32,48 C 28,34 36,22 50,18" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
+            <path d="M 96,48 C 100,34 92,22 78,18" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
+            {[
+              [31, 44, -30], [31, 35, -15], [36, 27, 15], [44, 21, 35],
+              [97, 44, 30], [97, 35, 15], [92, 27, -15], [84, 21, -35]
+            ].map(([cx, cy, rot], i) => (
+              <ellipse
+                key={i}
+                cx={cx}
+                cy={cy}
+                rx="5.5"
+                ry="2.6"
+                transform={`rotate(${rot} ${cx} ${cy})`}
+                fill={i % 2 === 0 ? '#fde047' : '#f59e0b'}
+                stroke="#92400e"
+                strokeWidth="0.9"
+              />
+            ))}
+            <polygon points="64,12 68,19 64,24 60,19" fill="#fef9c3" stroke="#b45309" strokeWidth="1" />
+          </g>
+        )}
+
+        {/* 15. COROA DO VAZIO (DESBLOQUEÁVEL) */}
+        {effectiveAccessory === 'void_crown' && (
+          <g id="layer-acc-void-crown">
+            <polygon points="36,34 40,14 52,26 64,6 76,26 88,14 92,34" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.6" />
+            <polygon points="44,32 48,20 56,28 64,14 72,28 80,20 84,32" fill="#312e81" opacity="0.9" />
+            <circle cx="64" cy="14" r="3" fill="#c4b5fd" stroke="#ffffff" strokeWidth="0.8" />
+            <circle cx="40" cy="15" r="2" fill="#818cf8" />
+            <circle cx="88" cy="15" r="2" fill="#818cf8" />
+            <path d="M 36,34 Q 64,28 92,34" fill="none" stroke="#a5b4fc" strokeWidth="1.8" />
+          </g>
+        )}
+
+        {/* 16. VÉU ASTRAL (DESBLOQUEÁVEL) */}
+        {effectiveAccessory === 'astral_veil' && (
+          <g id="layer-acc-astral-veil">
+            <path d="M 28,50 C 26,24 44,12 64,12 C 84,12 102,24 100,50" fill="none" stroke="#7dd3fc" strokeWidth="2.6" opacity="0.85" />
+            <path d="M 32,48 Q 64,26 96,48" fill="#0284c7" opacity="0.22" />
+            <path d="M 38,34 Q 64,22 90,34" fill="none" stroke="#e0f2fe" strokeWidth="1.8" />
+            <circle cx="64" cy="24" r="3.2" fill="#e0f2fe" stroke="#38bdf8" strokeWidth="1.2" />
+            <circle cx="42" cy="30" r="1.8" fill="#fef08a" />
+            <circle cx="86" cy="30" r="1.8" fill="#fef08a" />
+            <line x1="28" y1="50" x2="26" y2="68" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="2 2" opacity="0.7" />
+            <line x1="100" y1="50" x2="102" y2="68" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="2 2" opacity="0.7" />
           </g>
         )}
         </g>

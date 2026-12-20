@@ -258,8 +258,6 @@ export function generateTournamentOpponent(
     shield: 0,
     modifier,
     baseDamage,
-    agility: 85 + clampedRound * 3,
-    actionGauge: 0,
     element: pickedMage.element,
     dialogue: pickedMage.dialogue,
     avatarIcon: '⚔️',
@@ -364,8 +362,6 @@ export function generateEndlessEncounter(
       shield: 0,
       modifier,
       baseDamage,
-      agility: Math.min(130, 82 + safeFloor * 2),
-      actionGauge: 0,
       powerLevel,
       currentIntent: picked.boss.currentIntent
     };
@@ -397,8 +393,6 @@ export function generateEndlessEncounter(
     shield: 0,
     modifier,
     baseDamage,
-    agility: Math.min(125, 78 + safeFloor * 2),
-    actionGauge: 0,
     element: picked.element,
     dialogue: picked.line,
     avatarIcon: picked.icon,

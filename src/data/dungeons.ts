@@ -12,9 +12,9 @@ const DIFFICULTY_TITLES: Record<DungeonDifficulty, string> = {
 interface CompactFloorInput {
   name: string;
   description: string;
-  gems: number;
+  gems?: number;
   xp: number;
-  monster: Omit<DungeonMonster, 'stage' | 'hp' | 'actionGauge'>;
+  monster: Omit<DungeonMonster, 'stage' | 'hp'> & { agility?: number };
 }
 
 function makeDungeon(
@@ -23,21 +23,22 @@ function makeDungeon(
     floors: CompactFloorInput[];
   }
 ): DungeonDefinition {
-  const floors: DungeonFloor[] = spec.floors.map((item, idx) => ({
-    floorNumber: idx + 1,
-    name: item.name,
-    description: item.description,
-    floorRewardGems: item.gems,
-    floorRewardXp: item.xp,
-    monster: {
-      ...item.monster,
-      maxHp: Math.max(320, Math.round(item.monster.maxHp * 0.64)),
-      baseDamage: Math.max(34, Math.round(item.monster.baseDamage * 1.38)),
-      stage: idx + 1,
-      hp: Math.max(320, Math.round(item.monster.maxHp * 0.64)),
-      actionGauge: 0
-    }
-  }));
+  const floors: DungeonFloor[] = spec.floors.map((item, idx) => {
+    const { agility: _unusedAgility, ...cleanMonster } = item.monster;
+    return {
+      floorNumber: idx + 1,
+      name: item.name,
+      description: item.description,
+      floorRewardXp: item.xp,
+      monster: {
+        ...cleanMonster,
+        maxHp: Math.max(320, Math.round(item.monster.maxHp * 0.64)),
+        baseDamage: Math.max(34, Math.round(item.monster.baseDamage * 1.38)),
+        stage: idx + 1,
+        hp: Math.max(320, Math.round(item.monster.maxHp * 0.64))
+      }
+    };
+  });
 
   return {
     ...spec,
@@ -65,7 +66,6 @@ function makeDifficultyVariant(
     throw new Error(`Base dungeon missing for variant ${opts.id}`);
   }
   const xpMult = opts.xpMult ?? opts.hpMult;
-  const gemsMult = opts.gemsMult ?? opts.hpMult;
   const diffLabel = `${DIFFICULTY_TITLES[opts.difficulty]} (${source.totalFloors} Andares)`;
   const prefix = source.subtitle.split('—')[0].trim();
 
@@ -80,7 +80,6 @@ function makeDifficultyVariant(
     unlockRequirement: opts.unlockRequirement,
     completionReward: {
       ...source.completionReward,
-      gems: Math.round(source.completionReward.gems * gemsMult),
       xp: Math.round(source.completionReward.xp * xpMult),
       guaranteedChestTier:
         opts.difficulty === 'expert' || opts.difficulty === 'supremo'
@@ -91,7 +90,6 @@ function makeDifficultyVariant(
     },
     floors: source.floors.map((floor) => ({
       ...floor,
-      floorRewardGems: Math.round(floor.floorRewardGems * gemsMult),
       floorRewardXp: Math.round(floor.floorRewardXp * xpMult),
       monster: {
         ...floor.monster,

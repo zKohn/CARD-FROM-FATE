@@ -1,6 +1,7 @@
 import React from 'react';
-import { FormType, EquipmentRarity } from '../types';
+import { FormType, EquipmentRarity, PortraitFrameId } from '../types';
 import { AvatarConfig } from '../data/avatars';
+import { getPortraitFrameStyle } from '../data/cosmeticsAndEasterEggs';
 import { AnimePortrait } from './AnimePortrait';
 import { getAscendedFormVisuals } from '../utils/combatHelpers';
 
@@ -14,6 +15,8 @@ interface AvatarMageProps {
   grimoireRarity?: EquipmentRarity;
   showEnergyAura?: boolean;
   reactiveExpression?: AvatarConfig['expression'];
+  combatAnim?: 'idle' | 'casting' | 'hit' | 'talking';
+  portraitFrame?: PortraitFrameId;
 }
 
 export const AvatarMage: React.FC<AvatarMageProps> = ({
@@ -24,8 +27,11 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
   config,
   grimoireRarity,
   showEnergyAura,
-  reactiveExpression
+  reactiveExpression,
+  combatAnim = 'idle',
+  portraitFrame = 'classic'
 }) => {
+  const frameStyle = getPortraitFrameStyle(portraitFrame);
   const effectiveConfig =
     config && reactiveExpression ? { ...config, expression: reactiveExpression } : config;
   // REGRA DE ENERGIA KI: Aparece com Grimório Épico+ OU sempre que o jogador estiver Ascendido em Joker
@@ -116,14 +122,24 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
 
       {/* Main Avatar Box with Pixel Art */}
       <div
-        className={`${containerSizes} rounded-2xl ${current.bg} border-2 ${current.border} ${current.aura} ${
+        className={`${containerSizes} rounded-2xl ${current.bg} border-2 ${
+          portraitFrame !== 'classic'
+            ? `${frameStyle.borderClass} ${frameStyle.glowClass} ${frameStyle.animated ? 'animate-frame-shimmer' : ''}`
+            : `${current.border} ${current.aura}`
+        } ${
           isRecoiling ? 'animate-recoil ring-4 ring-rose-500' : ''
         } flex flex-col items-center justify-between p-1 relative overflow-hidden transition-all duration-300 shadow-xl`}
       >
-        {visuals.isAscended && (
+        {(visuals.isAscended || portraitFrame !== 'classic') && (
           <>
-            <span aria-hidden="true" className={`absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 ${visuals.avatarFrameClass} pointer-events-none z-20`} />
-            <span aria-hidden="true" className={`absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 ${visuals.avatarFrameClass} pointer-events-none z-20`} />
+            <span aria-hidden="true" className={`absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 ${portraitFrame !== 'classic' ? frameStyle.cornerClass : visuals.avatarFrameClass} pointer-events-none z-20`} />
+            <span aria-hidden="true" className={`absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 ${portraitFrame !== 'classic' ? frameStyle.cornerClass : visuals.avatarFrameClass} pointer-events-none z-20`} />
+            {portraitFrame !== 'classic' && (
+              <>
+                <span aria-hidden="true" className={`absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 ${frameStyle.cornerClass} pointer-events-none z-20`} />
+                <span aria-hidden="true" className={`absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 ${frameStyle.cornerClass} pointer-events-none z-20`} />
+              </>
+            )}
           </>
         )}
         {/* Pixel Art Mage Avatar */}
@@ -135,6 +151,7 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
             isBurstActive={isBurstActive}
             grimoireRarity={grimoireRarity}
             showEnergyAura={showEnergyAura}
+            combatAnim={isRecoiling ? 'hit' : combatAnim}
           />
         </div>
 

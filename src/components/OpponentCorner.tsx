@@ -109,7 +109,12 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             }`}
           >
             {avatarConfig ? (
-              <AnimePortrait config={avatarConfig} size={compact ? 'sm' : 'md'} className="transform scale-100" />
+              <AnimePortrait
+                config={avatarConfig}
+                size={compact ? 'sm' : 'md'}
+                className="transform scale-100"
+                combatAnim={isRecoiling ? 'hit' : isAttacking ? 'casting' : 'idle'}
+              />
             ) : (
               <span role="img" aria-label={`Ícone de ${enemy.name}`} className={compact ? 'text-xl' : 'text-3xl'}>
                 {enemy.avatarIcon || '👹'}

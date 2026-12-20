@@ -93,7 +93,11 @@ export interface AvatarConfig {
     | 'royal_cloak'
     | 'celestial_wings'
     | 'scholar_coat'
-    | 'nomad_vest';
+    | 'nomad_vest'
+    | 'void_sovereign'
+    | 'colosseum_champion'
+    | 'phoenix_mantle'
+    | 'astral_oracle';
   robeColor: string;
   robeTrimColor: string;
   // Acessórios
@@ -113,6 +117,10 @@ export interface AvatarConfig {
     | 'arcane_monocle'
     | 'botanical_crown'
     | 'observer_eyes'
+    | 'phoenix_crest'
+    | 'colosseum_laurel'
+    | 'void_crown'
+    | 'astral_veil'
     | 'none';
   accessoryColor?: string;
   // Aura elemental (partículas flutuantes)

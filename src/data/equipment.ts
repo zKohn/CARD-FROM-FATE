@@ -1,4 +1,4 @@
-import { GrimoireItem, FairyItem, ContractItem, FairySpecialEffect, DungeonDifficulty } from '../types';
+import { GrimoireItem, FairyItem, ContractItem, FairySpecialEffect } from '../types';
 import { FAIRIES_CATALOG } from './fairies';
 
 // =========================================================================
@@ -985,52 +985,3 @@ export function getFairyById(id: string): FairyItem | undefined {
 export function getContractById(id: string): ContractItem | undefined {
   return CONTRACTS.find((c) => c.id === id);
 }
-
-// Rola espólio de grimório pós batalha com base no andar / nível de perigo
-export function rollGrimoireLoot(floorOrTier: number): GrimoireItem {
-  if (floorOrTier >= 5) {
-    const pool = GRIMOIRES.filter((g) => g.rarity === 'legendary' || g.rarity === 'unique');
-    return pool[Math.floor(Math.random() * pool.length)] || GRIMOIRES[GRIMOIRES.length - 1];
-  } else if (floorOrTier >= 3) {
-    const pool = GRIMOIRES.filter((g) => g.rarity === 'epic' || g.rarity === 'rare');
-    return pool[Math.floor(Math.random() * pool.length)] || GRIMOIRES[3];
-  } else {
-    const pool = GRIMOIRES.filter((g) => g.rarity === 'common' || g.rarity === 'rare');
-    return pool[Math.floor(Math.random() * pool.length)] || GRIMOIRES[0];
-  }
-}
-
-
-const DUNGEON_LOOT_RULES: Partial<
-  Record<DungeonDifficulty, { preferredId?: string; rarities: GrimoireItem['rarity'][] }>
-> = {
-  facil: { preferredId: 'gr-rar-elfico', rarities: ['rare'] },
-  medio: { preferredId: 'gr-epi-elfico', rarities: ['epic'] },
-  dificil: { preferredId: 'gr-leg-elfico', rarities: ['legendary'] },
-  expert: { rarities: ['unique', 'legendary'] },
-  supremo: { rarities: ['unique', 'legendary'] }
-};
-
-export function rollDungeonCompletionLoot(
-  difficulty: DungeonDifficulty,
-  playerInventory: GrimoireItem[] = []
-): GrimoireItem | null {
-  const rule = DUNGEON_LOOT_RULES[difficulty];
-  if (!rule) return null;
-
-  const ownedIds = new Set(playerInventory.map((g) => g.id));
-  if (rule.preferredId && !ownedIds.has(rule.preferredId)) {
-    const preferred = getGrimoireById(rule.preferredId);
-    if (preferred) return preferred;
-  }
-
-  const unownedPool = GRIMOIRES.filter((g) => rule.rarities.includes(g.rarity) && !ownedIds.has(g.id));
-  if (unownedPool.length > 0) {
-    return unownedPool[Math.floor(Math.random() * unownedPool.length)];
-  }
-
-  const fallbackPool = GRIMOIRES.filter((g) => g.rarity === rule.rarities[0]);
-  return fallbackPool[Math.floor(Math.random() * fallbackPool.length)] || null;
-}
-
-export const EQUIPMENT_ITEMS = GRIMOIRES;

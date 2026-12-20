@@ -32,14 +32,24 @@ import {
   isTournamentDifficultyUnlocked,
   isTournamentUnlocked
 } from '../src/utils/gameModesEngine';
-import { isCardSkinUnlocked } from '../src/utils/equipmentStyle';
+import { CARD_SKINS, isCardSkinUnlocked } from '../src/utils/equipmentStyle';
+import {
+  CAST_STYLES,
+  PORTRAIT_FRAMES,
+  SCENE_EASTER_EGGS,
+  UNLOCKABLE_ACCESSORIES,
+  UNLOCKABLE_ROBES
+} from '../src/data/cosmeticsAndEasterEggs';
 import {
   SAVE_SCHEMA_VERSION,
   exportUserDataJson,
   importUserDataJson,
   loadAccountState,
-  saveAccountState
+  loadMageProfile,
+  saveAccountState,
+  saveMageProfile
 } from '../src/utils/storage';
+import { DEFAULT_MAGE_AVATAR } from '../src/data/avatars';
 import { Card } from '../src/types';
 
 let failures = 0;
@@ -55,7 +65,6 @@ function check(label: string, cond: boolean, detail?: string): void {
 // 1. Save Export / Import + schemaVersion
 mockLocalStorage.clear();
 saveAccountState({
-  manaGems: 321,
   mageXp: 700,
   mageRank: 'COMPLETO',
   equippedGrimoire: GRIMOIRES[0],
@@ -76,7 +85,10 @@ saveAccountState({
     tournamentsWon: 1
   },
   clearedTournamentDifficulties: ['facil', 'medio'],
-  activeCardSkin: 'classic'
+  activeCardSkin: 'colosseum_gold',
+  activePortraitFrame: 'arcane_gold',
+  activeCastStyle: 'runic_nova',
+  discoveredEasterEggs: ['egg-colosseum-banner']
 });
 
 const exported = exportUserDataJson();
@@ -101,6 +113,8 @@ check(
   restored.clearedTournamentDifficulties?.includes('facil') === true &&
     restored.clearedTournamentDifficulties?.includes('medio') === true
 );
+check('Backup restaura activePortraitFrame e activeCastStyle', restored.activePortraitFrame === 'arcane_gold' && restored.activeCastStyle === 'runic_nova');
+check('Backup restaura discoveredEasterEggs', restored.discoveredEasterEggs?.includes('egg-colosseum-banner') === true);
 
 // 2. Desbloqueio de Torneio e Skin
 check('Torneio bloqueado sem expedição Média', !isTournamentUnlocked([]));
@@ -282,6 +296,20 @@ check(
 
 const easyR1Opp = generateTournamentOpponent('facil', 1, 'elfico', 'qa-easy').monster;
 check('Balanceamento Fácil R1 justo (<= 60 DMG)', easyR1Opp.currentIntent.value <= 60, `dmg=${easyR1Opp.currentIntent.value}`);
+
+// 5. Cosméticos, Easter Eggs e sanitização da Máscara de Joker
+check('Catálogo possui 10 Skins de Carta', CARD_SKINS.length === 10, `count=${CARD_SKINS.length}`);
+check('Catálogo possui 8 Easter Eggs de cenário', SCENE_EASTER_EGGS.length === 8, `count=${SCENE_EASTER_EGGS.length}`);
+check('Catálogo possui 4 Vestimentas desbloqueáveis', UNLOCKABLE_ROBES.length === 4, `count=${UNLOCKABLE_ROBES.length}`);
+check('Catálogo possui 4 Acessórios desbloqueáveis', UNLOCKABLE_ACCESSORIES.length === 4, `count=${UNLOCKABLE_ACCESSORIES.length}`);
+check('Catálogo possui 5 Molduras de Retrato', PORTRAIT_FRAMES.length === 5, `count=${PORTRAIT_FRAMES.length}`);
+check('Catálogo possui 5 Estilos de Conjuração', CAST_STYLES.length === 5, `count=${CAST_STYLES.length}`);
+check('Skin colosseum_gold bloqueada sem Easter Egg', !isCardSkinUnlocked('colosseum_gold', [], [], []));
+check('Skin colosseum_gold liberada com egg-colosseum-banner', isCardSkinUnlocked('colosseum_gold', [], [], ['egg-colosseum-banner']));
+
+saveMageProfile('Mago Teste', { ...DEFAULT_MAGE_AVATAR, accessory: 'mask' });
+const sanitizedProfile = loadMageProfile();
+check('Sanitização remove Máscara de Joker do perfil salvo', sanitizedProfile.avatarConfig.accessory === 'none', `acc=${sanitizedProfile.avatarConfig.accessory}`);
 
 if (failures > 0) {
   console.error(`\nTotal de falhas: ${failures}`);

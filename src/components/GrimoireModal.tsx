@@ -27,7 +27,6 @@ interface GrimoireModalProps {
   isOpen: boolean;
   onClose: () => void;
   hand: Card[];
-  queuedCardIds?: string[];
   onSelectComboCards: (cardIds: string[]) => void;
   equippedGrimoire?: GrimoireItem;
 }
@@ -36,7 +35,6 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
   isOpen,
   onClose,
   hand,
-  queuedCardIds = [],
   equippedGrimoire
 }) => {
   const isMobileLandscape = useMobileLandscape();

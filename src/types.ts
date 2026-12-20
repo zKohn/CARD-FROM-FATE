@@ -110,7 +110,7 @@ export interface GrimoireItem {
   maxSpells: number; // Mãos permitidas por ciclo/andar (ex: 4, 5, 5, 6, 7)
   discards: number; // Descartes máximos (ex: 3, 4, 4, 5, 5)
   jokersAdded: number; // 0 (comum/raro), 4 (épico), 6 (lendário), 8 (único)
-  costGems: number;
+  costGems?: number;
 }
 
 // =========================================================================
@@ -184,8 +184,6 @@ export interface FairyEvaluationContext {
   playerCoins: number;
   deckCards?: Card[];
   heldCards?: Card[];
-  playerSpeed?: number;
-  enemySpeed?: number;
   handsPlayedInCombat?: number;
   handsPlayedInCurrentCombat?: string[];
   handsPlayedByCategory?: Record<string, number>;
@@ -289,9 +287,7 @@ export interface FairyItem {
     targetRanks?: number[];
   };
 
-  // Bônus utilitários adicionais (Dano e Burst foram excluídos para manter regras puras das fadas)
-  bonusSpeed?: number; // Aumento imediato de Agilidade/ATB (ex: +15%)
-  bonusConfusion?: number; // Aumento de confusão no oponente (ex: +20%)
+  // Bônus utilitários adicionais
   bonusShield?: number; // Escudo ganho
   bonusGold?: number; // Ouro gerado
 }
@@ -371,7 +367,25 @@ export type CardSkinId =
   | 'blood_eclipse'
   | 'void_obsidian'
   | 'celestial_ivory'
-  | 'tournament_champion';
+  | 'tournament_champion'
+  | 'abyssal_rune'
+  | 'colosseum_gold'
+  | 'emerald_sanctuary'
+  | 'phoenix_forge';
+
+export type PortraitFrameId =
+  | 'classic'
+  | 'arcane_gold'
+  | 'void_rift'
+  | 'colosseum_glory'
+  | 'celestial_halo';
+
+export type CastStyleId =
+  | 'standard'
+  | 'runic_nova'
+  | 'meteor_impact'
+  | 'eclipse_pulse'
+  | 'solar_zenith';
 
 export interface CareerStats {
   maxSingleHit: number;
@@ -402,15 +416,12 @@ export interface AdventureRunState {
   contractsSigned: string[]; // IDs de contratos assinados
   permanentRunDmg: number;
   permanentRunBurst?: number;
-  permanentRunSpeed: number;
-  permanentRunConfusion: number;
   bonusDiscards?: number;
   firstHandDmgBonus?: number; // Bônus de dano no primeiro feitiço de cada combate
   initialShieldBonus?: number; // Escudo concedido no início de cada combate
   extraHandsBonus?: number; // Mãos adicionais por combate concedidas por contratos ou fadas
   allowDuplicateFairies?: boolean; // Permite sortear e comprar fadas duplicadas na aventura
   allPurchasedFairiesHidden?: boolean; // Fadas compradas viram Hidden automaticamente
-  innateGrimoireContractId?: string; // Legado: contrato inato antigo
   innateThemeContractId?: string; // Contrato épico posicional concedido pelos Grimórios Sombrio, Vazio e Iluminado
   specialCards?: Card[]; // Cartas especiais (Foil, Holo, Poly) obtidas exclusivamente por Contratos
   handsPlayedByCategory?: Record<string, number>; // Contagem de mãos por categoria na aventura
@@ -432,8 +443,6 @@ export interface CharacterState {
   maxDiscards: number;
   maxSpells: number; // Mãos permitidas pelo Grimório
   spellsLeft: number; // Mãos restantes no turno/andar
-  agility: number; // Base 100 + Grimório + Fadas + Contratos
-  actionGauge: number; // 0 a 100%
   mageRank: MageRank;
   mageXp: number;
   nextRankXp: number;
@@ -447,8 +456,6 @@ export interface CharacterState {
   burstCharge: number;
   isBurstActive: boolean;
   burstTurnsLeft: number;
-  manaGems: number; // Gemas persistentes de conta
-  relics: string[];
   clearedDungeonIds?: string[];
   unlockedTitles?: string[];
   activeTitle?: string;
@@ -531,8 +538,6 @@ export interface Enemy {
   shield?: number;
   modifier?: BossModifier;
   baseDamage: number;
-  agility: number; // ATB
-  actionGauge: number; // 0 a 100%
   currentIntent: EnemyIntent;
   element: 'fire' | 'dark' | 'crystal' | 'void' | 'chaos' | 'light' | 'water' | 'earth' | 'air';
   dialogue: string;
@@ -542,15 +547,6 @@ export interface Enemy {
   beingForm?: BeingForm;
   beingPower?: BeingPower;
   dimension?: BeingDimension;
-}
-
-export interface RelicItem {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  cost: number;
-  rarity: 'common' | 'rare' | 'legendary';
 }
 
 export interface AnimeCutInInfo {
@@ -585,7 +581,7 @@ export interface DungeonFloor {
   name: string;
   description: string;
   monster: DungeonMonster;
-  floorRewardGems: number;
+  floorRewardGems?: number;
   floorRewardXp: number;
 }
 
@@ -603,7 +599,7 @@ export interface DungeonDefinition {
   totalFloors: number;
   floors: DungeonFloor[];
   completionReward: {
-    gems: number;
+    gems?: number;
     xp: number;
     guaranteedChestTier: 'apprentice' | 'noble' | 'ancestral';
     title: string;

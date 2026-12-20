@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { CardSuit } from '../types';
+import { CardSuit, CastStyleId } from '../types';
+import { getCastStyleMeta } from '../data/cosmeticsAndEasterEggs';
 import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
 
@@ -22,6 +23,7 @@ interface AttackProjectileFXProps {
   onTickDamage?: (currentDamage: number) => void;
   onScreenShakeContinuous?: (active: boolean, isOverkill?: boolean) => void;
   compact?: boolean;
+  castStyle?: CastStyleId;
 }
 
 interface HitSpark {
@@ -64,8 +66,11 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   onComplete,
   onTickDamage,
   onScreenShakeContinuous,
-  compact = false
+  compact = false,
+  castStyle = 'standard'
 }) => {
+  const activeCastStyle: CastStyleId = fxState?.type === 'player_to_enemy' ? castStyle : 'standard';
+  const castStyleMeta = getCastStyleMeta(activeCastStyle);
   const [phase, setPhase] = useState<FXPhase>('done');
   const [travelProgress, setTravelProgress] = useState(0);
   const [rollingDamage, setRollingDamage] = useState(0);
@@ -942,6 +947,50 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
             style={{ animationDuration: '0.9s' }}
           />
 
+          {/* Camada exclusiva do Estilo de Conjuração desbloqueável */}
+          {activeCastStyle !== 'standard' && (
+            <>
+              <div
+                aria-hidden="true"
+                className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full opacity-55 blur-xl animate-pulse pointer-events-none"
+                style={{
+                  background: `radial-gradient(circle, ${theme.coreGlow} 0%, ${castStyleMeta.accentColor}44 45%, transparent 72%)`
+                }}
+              />
+              {activeCastStyle === 'runic_nova' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border-4 border-dashed animate-spin pointer-events-none"
+                  style={{ borderColor: castStyleMeta.accentColor, animationDuration: '2.4s' }}
+                />
+              )}
+              {activeCastStyle === 'meteor_impact' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute w-44 h-44 sm:w-60 sm:h-60 rotate-45 border-2 animate-ping pointer-events-none"
+                  style={{ borderColor: castStyleMeta.accentColor, animationDuration: '1.05s' }}
+                />
+              )}
+              {activeCastStyle === 'eclipse_pulse' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-slate-950/65 border-2 pointer-events-none animate-pulse"
+                  style={{ borderColor: castStyleMeta.accentColor, boxShadow: `0 0 38px ${castStyleMeta.accentColor}` }}
+                />
+              )}
+              {activeCastStyle === 'solar_zenith' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute w-60 h-60 sm:w-76 sm:h-76 rounded-full border-2 animate-spin pointer-events-none"
+                  style={{
+                    borderColor: `${castStyleMeta.accentColor} #ffffff transparent #ffffff`,
+                    animationDuration: '1.8s'
+                  }}
+                />
+              )}
+            </>
+          )}
+
           {/* 3. Mandala Sagrada Rúnica Externa (Giro Arcano no Sentido Horário) */}
           <svg
             viewBox="0 0 200 200"
@@ -1276,6 +1325,41 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               style={{ animationDuration: `${climaxDuration}ms` }}
               className={`w-56 h-56 sm:w-72 sm:h-72 rounded-full ${theme.blastColor} animate-impact-expand opacity-95`}
             />
+
+            {/* Clímax exclusivo do Estilo de Conjuração desbloqueável */}
+            {activeCastStyle !== 'standard' && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border-4 animate-shockwave-expand pointer-events-none opacity-85"
+                  style={{
+                    borderColor: castStyleMeta.accentColor,
+                    boxShadow: `0 0 50px ${castStyleMeta.accentColor}`
+                  }}
+                />
+                {(activeCastStyle === 'solar_zenith' || activeCastStyle === 'runic_nova') && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-80 h-5 rotate-0 rounded-full blur-[1px] animate-pulse pointer-events-none"
+                    style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #ffffff, ${castStyleMeta.accentColor}, transparent)` }}
+                  />
+                )}
+                {activeCastStyle === 'eclipse_pulse' && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-40 h-40 rounded-full bg-slate-950/75 border-4 pointer-events-none animate-ping"
+                    style={{ borderColor: castStyleMeta.accentColor, animationDuration: '0.85s' }}
+                  />
+                )}
+                {activeCastStyle === 'meteor_impact' && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-64 h-64 rotate-45 border-4 pointer-events-none animate-shockwave-expand"
+                    style={{ borderColor: castStyleMeta.accentColor }}
+                  />
+                )}
+              </>
+            )}
 
             {/* Clarão Cruzado em X */}
             <div className="absolute inset-0 flex items-center justify-center">

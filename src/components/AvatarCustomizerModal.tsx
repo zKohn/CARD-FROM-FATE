@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
+import {
+  CosmeticUnlockContext,
+  UNLOCKABLE_ACCESSORIES,
+  UNLOCKABLE_ROBES
+} from '../data/cosmeticsAndEasterEggs';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
@@ -25,6 +30,7 @@ interface AvatarCustomizerModalProps {
   currentConfig?: AvatarConfig;
   unlockedTitles?: string[];
   currentTitle?: string;
+  unlockContext?: CosmeticUnlockContext;
   onSave: (name: string, config: AvatarConfig, title?: string) => void;
 }
 
@@ -35,14 +41,24 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   currentConfig,
   unlockedTitles = [],
   currentTitle = '',
+  unlockContext,
   onSave
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const [name, setName] = useState(currentName || 'Mago de Fogo e Éter');
   const [selectedTitle, setSelectedTitle] = useState(currentTitle || '');
-  const [config, setConfig] = useState<AvatarConfig>(
-    currentConfig || DEFAULT_MAGE_AVATAR
-  );
+  const [config, setConfig] = useState<AvatarConfig>(() => {
+    const base = currentConfig || DEFAULT_MAGE_AVATAR;
+    return base.accessory === 'mask' ? { ...base, accessory: 'none' } : base;
+  });
+
+  const ctx: CosmeticUnlockContext = unlockContext || {
+    clearedDungeonIds: [],
+    clearedTournamentDifficulties: [],
+    discoveredEasterEggs: [],
+    bestEndlessFloor: 0,
+    playerRank: 'APRENDIZ'
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -134,7 +150,12 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Preto Ônix', color: '#09090b' }
   ];
 
-  const robeStyleOptions: { id: AvatarConfig['robeStyle']; label: string }[] = [
+  const robeStyleOptions: {
+    id: AvatarConfig['robeStyle'];
+    label: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
     { id: 'archmage', label: 'Manto de Arquimago' },
     { id: 'apprentice', label: 'Túnica de Aprendiz' },
     { id: 'ethereal', label: 'Vestes Etéreas' },
@@ -144,7 +165,13 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'royal_cloak', label: 'Manto Real Imperial' },
     { id: 'celestial_wings', label: 'Vestes Celestiais Aladas' },
     { id: 'scholar_coat', label: 'Sobretudo da Academia' },
-    { id: 'nomad_vest', label: 'Colete de Andarilho' }
+    { id: 'nomad_vest', label: 'Colete de Andarilho' },
+    ...UNLOCKABLE_ROBES.map((rb) => ({
+      id: rb.id,
+      label: rb.label,
+      locked: !rb.isUnlocked(ctx),
+      unlockHint: rb.unlockLabel
+    }))
   ];
 
   const robeColorOptions = [
@@ -158,19 +185,38 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Basalto', color: '#451a03', trim: '#f97316' }
   ];
 
-  const accessoryOptions: { id: AvatarConfig['accessory']; label: string }[] = [
+  const accessoryOptions: {
+    id: AvatarConfig['accessory'];
+    label: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
     { id: 'none', label: 'Nenhum' },
     { id: 'pointed_hat', label: 'Chapéu Grande de Arquimago' },
     { id: 'circlet', label: 'Tiara' },
     { id: 'goggles', label: 'Óculos de Alquimista' },
     { id: 'eyepatch', label: 'Tapa-Olho Arcano' },
     { id: 'hood', label: 'Capuz Obscuro' },
-    { id: 'mask', label: 'Máscara do Coringa' },
+    {
+      id: 'mask',
+      label: 'Máscara do Coringa',
+      locked: true,
+      unlockHint: 'Exclusivo da Transformação Joker em batalha'
+    },
     { id: 'arcane_visor', label: 'Óculos Sombreado' },
     { id: 'round_glasses', label: 'Óculos Redondo' },
     { id: 'halo', label: 'Auréola Celestial' },
-    { id: 'arcane_monocle', label: 'Monóculo Rúnico' }
+    { id: 'arcane_monocle', label: 'Monóculo Rúnico' },
+    ...UNLOCKABLE_ACCESSORIES.map((acc) => ({
+      id: acc.id,
+      label: acc.label,
+      locked: !acc.isUnlocked(ctx),
+      unlockHint: acc.unlockLabel
+    }))
   ];
+
+  const unlockedRobeOptions = robeStyleOptions.filter((r) => !r.locked);
+  const unlockedAccessoryOptions = accessoryOptions.filter((a) => !a.locked);
 
   const energyOptions: {
     id: AvatarConfig['elementAura'];
@@ -220,9 +266,9 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     const randomHair = hairStyleOptions[Math.floor(Math.random() * hairStyleOptions.length)];
     const randomHairColor = hairColorOptions[Math.floor(Math.random() * hairColorOptions.length)];
     const randomEye = eyeColorOptions[Math.floor(Math.random() * eyeColorOptions.length)];
-    const randomRobe = robeStyleOptions[Math.floor(Math.random() * robeStyleOptions.length)];
+    const randomRobe = unlockedRobeOptions[Math.floor(Math.random() * unlockedRobeOptions.length)];
     const randomRobeColor = robeColorOptions[Math.floor(Math.random() * robeColorOptions.length)];
-    const randomAcc = accessoryOptions[Math.floor(Math.random() * accessoryOptions.length)];
+    const randomAcc = unlockedAccessoryOptions[Math.floor(Math.random() * unlockedAccessoryOptions.length)];
     const randomAura = unlockedEnergyOptions[Math.floor(Math.random() * unlockedEnergyOptions.length)];
     const randomExpr = expressionOptions[Math.floor(Math.random() * expressionOptions.length)];
 
@@ -557,17 +603,23 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                       <button
                         key={rb.id}
                         type="button"
+                        disabled={Boolean(rb.locked)}
+                        title={rb.locked ? rb.unlockHint : rb.label}
                         onClick={() => {
+                          if (rb.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, robeStyle: rb.id }));
                         }}
-                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer ${
-                          config.robeStyle === rb.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all flex items-center justify-between gap-1.5 ${
+                          rb.locked
+                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                            : config.robeStyle === rb.id
+                              ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold cursor-pointer'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 cursor-pointer'
                         }`}
                       >
-                        {rb.label}
+                        <span className="truncate">{rb.label}</span>
+                        {rb.locked && <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                       </button>
                     ))}
                   </div>
@@ -583,17 +635,23 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                       <button
                         key={acc.id}
                         type="button"
+                        disabled={Boolean(acc.locked)}
+                        title={acc.locked ? acc.unlockHint : acc.label}
                         onClick={() => {
+                          if (acc.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, accessory: acc.id }));
                         }}
-                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer ${
-                          config.accessory === acc.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all flex items-center justify-between gap-1.5 ${
+                          acc.locked
+                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                            : config.accessory === acc.id
+                              ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold cursor-pointer'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 cursor-pointer'
                         }`}
                       >
-                        {acc.label}
+                        <span className="truncate">{acc.label}</span>
+                        {acc.locked && <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                       </button>
                     ))}
                   </div>

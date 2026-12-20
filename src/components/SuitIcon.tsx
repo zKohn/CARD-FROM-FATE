@@ -186,7 +186,7 @@ export const SuitCardFrame: React.FC<SuitCardFrameProps> = ({ suit, compact = fa
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 w-full h-full z-0"
     >
-      {/* Linha perimetral sutil afastada do centro */}
+      {/* Linha perimetral sutil afastada do centro + marcas nobres de borda */}
       <rect
         x="3.5"
         y="3.5"
@@ -199,6 +199,19 @@ export const SuitCardFrame: React.FC<SuitCardFrameProps> = ({ suit, compact = fa
         strokeOpacity={strokeOpacity * 0.65}
         strokeDasharray={suit === 'V' ? '6 3 2 3' : suit === 'S' ? '10 3' : undefined}
       />
+      <rect
+        x="6.5"
+        y="6.5"
+        width="87"
+        height="127"
+        rx="2.5"
+        fill="none"
+        stroke={stroke}
+        strokeWidth="0.5"
+        strokeOpacity={strokeOpacity * 0.28}
+      />
+      <line x1="36" y1="3.5" x2="64" y2="3.5" stroke={stroke} strokeWidth="1.6" strokeOpacity={strokeOpacity * 0.85} />
+      <line x1="36" y1="136.5" x2="64" y2="136.5" stroke={stroke} strokeWidth="1.6" strokeOpacity={strokeOpacity * 0.85} />
 
       {suit === 'F' && (
         <g stroke={stroke} strokeWidth={sw} strokeOpacity={strokeOpacity} fill="none" strokeLinecap="round">

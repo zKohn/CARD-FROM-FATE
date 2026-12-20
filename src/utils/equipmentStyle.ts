@@ -189,13 +189,62 @@ export const CARD_SKINS: CardSkinDefinition[] = [
     deckBorderClass: 'border-amber-300',
     deckEmblemClass: 'text-amber-300 border-emerald-400/90',
     faceDownStroke: '#34d399'
+  },
+  {
+    id: 'abyssal_rune',
+    name: 'Runa do Abismo Antigo',
+    description: 'Carta de ardósia cósmica riscada com runas violetas do Vórtice.',
+    unlockLabel: 'Segredo: Olho Oculto da Singularidade',
+    surfaceClass: 'bg-violet-50',
+    borderClass: 'border-violet-600/90 hover:border-fuchsia-300',
+    deckBackClass: 'bg-gradient-to-b from-slate-950 via-purple-950 to-indigo-950',
+    deckBorderClass: 'border-fuchsia-400',
+    deckEmblemClass: 'text-fuchsia-300 border-violet-400/90',
+    faceDownStroke: '#c084fc'
+  },
+  {
+    id: 'colosseum_gold',
+    name: 'Brasão da Arquibancada',
+    description: 'Edição comemorativa em bronze e ouro do Coliseu Arcano.',
+    unlockLabel: 'Segredo: Estandarte Oculto da Arquibancada',
+    surfaceClass: 'bg-orange-50',
+    borderClass: 'border-amber-600/90 hover:border-yellow-300',
+    deckBackClass: 'bg-gradient-to-b from-amber-950 via-emerald-950 to-slate-950',
+    deckBorderClass: 'border-amber-400',
+    deckEmblemClass: 'text-amber-200 border-amber-400/90',
+    faceDownStroke: '#f59e0b'
+  },
+  {
+    id: 'emerald_sanctuary',
+    name: 'Folha de Eldoria',
+    description: 'Superfície botânica clara adornada com veios esmeralda élficos.',
+    unlockLabel: 'Segredo: Runa Viva de Eldoria',
+    surfaceClass: 'bg-lime-50',
+    borderClass: 'border-emerald-600/85 hover:border-lime-300',
+    deckBackClass: 'bg-gradient-to-b from-emerald-950 via-green-950 to-slate-950',
+    deckBorderClass: 'border-emerald-400',
+    deckEmblemClass: 'text-lime-200 border-emerald-300/90',
+    faceDownStroke: '#4ade80'
+  },
+  {
+    id: 'phoenix_forge',
+    name: 'Brasa do Pináculo',
+    description: 'Pergaminho incandescente marcado pela chama azul da forja.',
+    unlockLabel: 'Segredo: Chama Azul da Forja',
+    surfaceClass: 'bg-sky-50',
+    borderClass: 'border-orange-500/90 hover:border-sky-300',
+    deckBackClass: 'bg-gradient-to-b from-orange-950 via-red-950 to-slate-950',
+    deckBorderClass: 'border-sky-400',
+    deckEmblemClass: 'text-sky-200 border-orange-400/90',
+    faceDownStroke: '#38bdf8'
   }
 ];
 
 export function isCardSkinUnlocked(
   skinId: CardSkinId,
   clearedDungeonIds: string[],
-  clearedTournamentDifficulties: TournamentDifficulty[] = []
+  clearedTournamentDifficulties: TournamentDifficulty[] = [],
+  discoveredEasterEggs: string[] = []
 ): boolean {
   switch (skinId) {
     case 'classic':
@@ -219,6 +268,14 @@ export function isCardSkinUnlocked(
       );
     case 'tournament_champion':
       return clearedTournamentDifficulties.includes('supremo');
+    case 'abyssal_rune':
+      return discoveredEasterEggs.includes('egg-void-eye');
+    case 'colosseum_gold':
+      return discoveredEasterEggs.includes('egg-colosseum-banner');
+    case 'emerald_sanctuary':
+      return discoveredEasterEggs.includes('egg-eldoria-rune');
+    case 'phoenix_forge':
+      return discoveredEasterEggs.includes('egg-pinaculo-flame');
     default:
       return false;
   }

@@ -29,12 +29,9 @@ import {
 interface BattleEndModalProps {
   status: 'victory' | 'defeat' | null;
   defeatReason?: 'hp_zero' | 'no_hands' | 'no_cards' | null;
-  stageNumber?: number;
   currentStage?: 1 | 2 | 3;
-  isLastStage?: boolean;
   monsterName: string;
   onNextStage: () => void;
-  onRetry?: () => void;
   // Mage Progression & Equipment Loot
   gainedXp?: number;
   didRankUp?: boolean;
@@ -46,7 +43,6 @@ interface BattleEndModalProps {
   isItemEquipped?: boolean;
   onEquipDroppedItem?: (item: GrimoireItem) => void;
   onOpenEquipment?: () => void;
-  manaGemsGained?: number;
   coinsBreakdown?: {
     base: number;
     handsBonus: number;
@@ -90,12 +86,9 @@ const getChestTierName = (tier?: string) => {
 
 export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   status,
-  stageNumber = 1,
   currentStage = 1,
-  isLastStage = false,
   monsterName,
   onNextStage,
-  onRetry,
   gainedXp: _gainedXp = 0,
   didRankUp = false,
   newRank = null,
@@ -106,7 +99,6 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   isItemEquipped = false,
   onEquipDroppedItem,
   onOpenEquipment,
-  manaGemsGained = 0,
   coinsBreakdown,
   isDungeon = true,
   gameMode = 'expedition',

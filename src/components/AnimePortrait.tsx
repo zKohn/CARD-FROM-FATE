@@ -15,6 +15,7 @@ export interface AnimePortraitProps {
   showEnergyAura?: boolean;
   overrideAccessory?: AvatarConfig['accessory'];
   maskEquipPhase?: 'remove_old' | 'equip_mask';
+  combatAnim?: 'idle' | 'casting' | 'hit' | 'talking';
 }
 
 const SIZE_CLASSES: Record<NonNullable<AnimePortraitProps['size']>, string> = {

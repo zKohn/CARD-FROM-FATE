@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import {
   Card,
   CardSkinId,
+  CastStyleId,
   CardSuit,
   CareerStats,
   BeingDimension,
@@ -16,8 +17,19 @@ import {
   DungeonDefinition,
   FairyItem,
   PokerHandCategory,
+  PortraitFrameId,
   TournamentDifficulty
 } from './types';
+import {
+  CAST_STYLES,
+  CosmeticUnlockContext,
+  PORTRAIT_FRAMES,
+  UNLOCKABLE_ACCESSORIES,
+  UNLOCKABLE_ROBES,
+  getEasterEggById
+} from './data/cosmeticsAndEasterEggs';
+import { CARD_SKINS, isCardSkinUnlocked } from './utils/equipmentStyle';
+import { AchievementToast, AchievementToastItem } from './components/AchievementToast';
 import { DUNGEONS } from './data/dungeons';
 import { getDungeonById, generateDungeonIntent, getMonsterForFloorAndStage } from './utils/dungeonEngine';
 import { generateEndlessEncounter, generateTournamentOpponent } from './utils/gameModesEngine';
@@ -119,12 +131,9 @@ const createEmptyAdventureState = (): AdventureRunState => ({
   fairies: [],
   maxFairies: 5,
   contractsSigned: [] as string[],
-  innateGrimoireContractId: undefined,
   innateThemeContractId: undefined,
   permanentRunDmg: 0,
   permanentRunBurst: 0,
-  permanentRunSpeed: 0,
-  permanentRunConfusion: 0,
   bonusDiscards: 0,
   firstHandDmgBonus: 0,
   initialShieldBonus: 0,
@@ -162,32 +171,7 @@ export function syncAdventureWithGrimoire(
     fairies: [...(adv.fairies || [])]
   };
 
-  // 1. Limpa eventual contrato inato legado (Natureza, Sombra/todas Hidden, Salvação, Vazio)
-  const legacyInnateIds = ['contract-natureza', 'contract-sombra', 'contract-salvacao', 'contract-vazio'];
-  const prevInnate =
-    nextAdv.innateGrimoireContractId ||
-    nextAdv.contractsSigned.find((cid) => legacyInnateIds.includes(cid) && nextAdv.innateGrimoireContractId !== undefined);
-  if (prevInnate) {
-    const idx = nextAdv.contractsSigned.indexOf(prevInnate);
-    if (idx !== -1) {
-      nextAdv.contractsSigned.splice(idx, 1);
-    }
-    if (prevInnate === 'contract-natureza') {
-      nextAdv.extraHandsBonus = Math.max(0, (nextAdv.extraHandsBonus || 0) - 3);
-      nextAdv.bonusDiscards = Math.max(0, (nextAdv.bonusDiscards || 0) - 2);
-      nextAdv.initialShieldBonus = Math.max(0, (nextAdv.initialShieldBonus || 0) - 600);
-    } else if (prevInnate === 'contract-sombra') {
-      nextAdv.extraHandsBonus = Math.max(0, (nextAdv.extraHandsBonus || 0) - 1);
-    } else if (prevInnate === 'contract-salvacao') {
-      nextAdv.extraHandsBonus = Math.max(0, (nextAdv.extraHandsBonus || 0) - 3);
-    } else if (prevInnate === 'contract-vazio') {
-      nextAdv.initialShieldBonus = Math.max(0, (nextAdv.initialShieldBonus || 0) - 100);
-      nextAdv.bonusDiscards = Math.max(0, (nextAdv.bonusDiscards || 0) - 3);
-    }
-  }
-  nextAdv.innateGrimoireContractId = undefined;
-
-  // 2. Contrato épico posicional inato claro dos Grimórios Sombrio, Vazio e Iluminado
+  // 1. Contrato épico posicional inato claro dos Grimórios Sombrio, Vazio e Iluminado
   const prevThemeInnate = nextAdv.innateThemeContractId;
   if (prevThemeInnate) {
     const tIdx = nextAdv.contractsSigned.indexOf(prevThemeInnate);
@@ -210,10 +194,6 @@ export function syncAdventureWithGrimoire(
   // allPurchasedFairiesHidden SÓ fica true se 'contract-sombra' tiver sido comprado no Bazar!
   const hasActiveShadowContract = nextAdv.contractsSigned.includes('contract-sombra');
   nextAdv.allPurchasedFairiesHidden = hasActiveShadowContract;
-
-  if (prevInnate === 'contract-sombra' && !hasActiveShadowContract && nextAdv.fairies.length <= 5) {
-    nextAdv.fairies = nextAdv.fairies.map((f) => ({ ...f, specialEffect: 'none' }));
-  }
 
   // Garante maxFairies consistente com as fadas hidden reais
   const hiddenCount = nextAdv.fairies.filter((f) => f.specialEffect === 'hidden').length;
@@ -266,7 +246,6 @@ export const App: React.FC = () => {
   const [lastBattleLoot, setLastBattleLoot] = useState<GrimoireItem | null>(null);
   const [isBattleLootEquipped, setIsBattleLootEquipped] = useState(false);
   const [gainedXp, setGainedXp] = useState(0);
-  const [lastGemsGained, setLastGemsGained] = useState(0);
   const [didRankUp, setDidRankUp] = useState(false);
   const [newRankUnlocked, setNewRankUnlocked] = useState<MageRank | null>(null);
   const [newlyUnlockedDungeons, setNewlyUnlockedDungeons] = useState<DungeonDefinition[]>([]);
@@ -307,6 +286,43 @@ export const App: React.FC = () => {
   const [activeCardSkin, setActiveCardSkin] = useState<CardSkinId>(
     () => initialAccountRef.current.activeCardSkin || 'classic'
   );
+  const [activePortraitFrame, setActivePortraitFrame] = useState<PortraitFrameId>(
+    () => initialAccountRef.current.activePortraitFrame || 'classic'
+  );
+  const [activeCastStyle, setActiveCastStyle] = useState<CastStyleId>(
+    () => initialAccountRef.current.activeCastStyle || 'standard'
+  );
+  const [discoveredEasterEggs, setDiscoveredEasterEggs] = useState<string[]>(
+    () => initialAccountRef.current.discoveredEasterEggs || []
+  );
+  const [achievementQueue, setAchievementQueue] = useState<AchievementToastItem[]>([]);
+  const lastPlayedToastIdRef = useRef<string | null>(null);
+  const missionsStateRef = useRef(missionsState);
+  missionsStateRef.current = missionsState;
+  const unlockedCosmeticsRef = useRef<Set<string> | null>(null);
+  const suppressCosmeticToastsRef = useRef(false);
+  const enqueueAchievement = useCallback((item: Omit<AchievementToastItem, 'id'> & { dedupeKey?: string }) => {
+    const id = item.dedupeKey || `${item.category}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setAchievementQueue((prev) => {
+      if (item.dedupeKey && prev.some((p) => p.id === item.dedupeKey)) return prev;
+      return [...prev, { id, category: item.category, badgeLabel: item.badgeLabel, title: item.title, subtitle: item.subtitle, accent: item.accent }];
+    });
+  }, []);
+  const activeToastId = achievementQueue[0]?.id || null;
+  useEffect(() => {
+    if (!activeToastId) {
+      lastPlayedToastIdRef.current = null;
+      return;
+    }
+    if (lastPlayedToastIdRef.current !== activeToastId) {
+      lastPlayedToastIdRef.current = activeToastId;
+      sounds.playChestUnlock();
+    }
+    const timer = window.setTimeout(() => {
+      setAchievementQueue((prev) => prev.slice(1));
+    }, 4200);
+    return () => window.clearTimeout(timer);
+  }, [activeToastId]);
   const [clearedTournamentDifficulties, setClearedTournamentDifficulties] = useState<TournamentDifficulty[]>(
     () => initialAccountRef.current.clearedTournamentDifficulties || []
   );
@@ -347,8 +363,6 @@ export const App: React.FC = () => {
       maxDiscards: startDiscards,
       maxSpells: gStats.maxSpells,
       spellsLeft: gStats.maxSpells,
-      agility: 100,
-      actionGauge: 100,
       mageRank: account.mageRank,
       mageXp: account.mageXp,
       nextRankXp: MAGE_RANKS[account.mageRank].xpNeeded,
@@ -359,9 +373,7 @@ export const App: React.FC = () => {
       adventureState: createEmptyAdventureState(),
       burstCharge: 0,
       isBurstActive: false,
-      burstTurnsLeft: 0,
-      manaGems: account.manaGems,
-      relics: []
+      burstTurnsLeft: 0
     };
 
     if (savedRun) {
@@ -392,7 +404,6 @@ export const App: React.FC = () => {
   // Persistência de conta e preferências
   useEffect(() => {
     saveAccountState({
-      manaGems: player.manaGems,
       mageXp: player.mageXp,
       mageRank: player.mageRank,
       equippedGrimoire: player.equippedGrimoire,
@@ -404,10 +415,12 @@ export const App: React.FC = () => {
       discoveredHandCategories,
       claimedBestiaryDimensions,
       activeCardSkin,
+      activePortraitFrame,
+      activeCastStyle,
+      discoveredEasterEggs,
       clearedTournamentDifficulties
     });
   }, [
-    player.manaGems,
     player.mageXp,
     player.mageRank,
     player.equippedGrimoire,
@@ -419,7 +432,77 @@ export const App: React.FC = () => {
     discoveredHandCategories,
     claimedBestiaryDimensions,
     activeCardSkin,
+    activePortraitFrame,
+    activeCastStyle,
+    discoveredEasterEggs,
     clearedTournamentDifficulties
+  ]);
+
+  // Detecta cosméticos desbloqueados automaticamente e exibe card estilo Steam
+  useEffect(() => {
+    const ctx: CosmeticUnlockContext = {
+      clearedDungeonIds,
+      clearedTournamentDifficulties,
+      discoveredEasterEggs,
+      bestEndlessFloor: careerStats.bestEndlessFloor || 0,
+      playerRank: player.mageRank
+    };
+
+    const currentUnlocked: Array<{ key: string; name: string; kind: string }> = [];
+    for (const skin of CARD_SKINS) {
+      if (isCardSkinUnlocked(skin.id, clearedDungeonIds, clearedTournamentDifficulties, discoveredEasterEggs)) {
+        currentUnlocked.push({ key: `skin:${skin.id}`, name: skin.name, kind: 'Skin de Carta' });
+      }
+    }
+    for (const frame of PORTRAIT_FRAMES) {
+      if (frame.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `frame:${frame.id}`, name: frame.name, kind: 'Moldura de Retrato' });
+      }
+    }
+    for (const style of CAST_STYLES) {
+      if (style.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `cast:${style.id}`, name: style.name, kind: 'Estilo de Conjuração' });
+      }
+    }
+    for (const robe of UNLOCKABLE_ROBES) {
+      if (robe.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `robe:${robe.id}`, name: robe.label, kind: 'Manto' });
+      }
+    }
+    for (const acc of UNLOCKABLE_ACCESSORIES) {
+      if (acc.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `acc:${acc.id}`, name: acc.label, kind: 'Acessório' });
+      }
+    }
+
+    const nextSet = new Set(currentUnlocked.map((c) => c.key));
+    if (unlockedCosmeticsRef.current === null || suppressCosmeticToastsRef.current) {
+      unlockedCosmeticsRef.current = nextSet;
+      suppressCosmeticToastsRef.current = false;
+      return;
+    }
+
+    const prevSet = unlockedCosmeticsRef.current;
+    for (const item of currentUnlocked) {
+      if (!prevSet.has(item.key)) {
+        enqueueAchievement({
+          dedupeKey: `cosmetic-${item.key}`,
+          category: 'cosmetic',
+          badgeLabel: 'COSMÉTICO LIBERADO',
+          title: item.name,
+          subtitle: `${item.kind} disponível no Perfil`,
+          accent: 'purple'
+        });
+      }
+    }
+    unlockedCosmeticsRef.current = nextSet;
+  }, [
+    clearedDungeonIds,
+    clearedTournamentDifficulties,
+    discoveredEasterEggs,
+    careerStats.bestEndlessFloor,
+    player.mageRank,
+    enqueueAchievement
   ]);
 
   useEffect(() => {
@@ -457,7 +540,7 @@ export const App: React.FC = () => {
     if (isTrainingMode || currentScreen !== 'battle') return;
     if (player.adventureState.fairies.length > 0) missionRunRef.current.usedFairies = true;
     const purchasedContracts = player.adventureState.contractsSigned.filter(
-      (id) => id !== player.adventureState.innateGrimoireContractId && id !== player.adventureState.innateThemeContractId
+      (id) => id !== player.adventureState.innateThemeContractId
     );
     if (purchasedContracts.length > 0) missionRunRef.current.usedContracts = true;
   }, [
@@ -465,20 +548,39 @@ export const App: React.FC = () => {
     currentScreen,
     player.adventureState.fairies.length,
     player.adventureState.contractsSigned,
-    player.adventureState.innateGrimoireContractId,
     player.adventureState.innateThemeContractId
   ]);
 
   const markMissionsCompleted = useCallback((ids: string[]) => {
     if (ids.length === 0) return;
+    const prevCompleted = missionsStateRef.current.completedMissionIds;
+    const newlyCompleted = Array.from(new Set(ids)).filter((id) => !prevCompleted.includes(id));
+    if (newlyCompleted.length === 0) return;
+
     setMissionsState((prev) => {
-      const nextCompleted = Array.from(new Set([...prev.completedMissionIds, ...ids]));
+      const nextCompleted = Array.from(new Set([...prev.completedMissionIds, ...newlyCompleted]));
       if (nextCompleted.length === prev.completedMissionIds.length) return prev;
       return { ...prev, completedMissionIds: nextCompleted };
     });
-  }, []);
+
+    for (const id of newlyCompleted) {
+      const mission = MISSIONS.find((m) => m.id === id);
+      if (!mission) continue;
+      enqueueAchievement({
+        dedupeKey: `mission-${mission.id}`,
+        category: 'mission',
+        badgeLabel: 'MISSÃO CONCLUÍDA',
+        title: mission.title,
+        subtitle: `Resgate em Missões (+${mission.rewardXp} XP${mission.rewardGrimoireId ? ' + Grimório' : ''})`,
+        accent: 'emerald'
+      });
+    }
+  }, [enqueueAchievement]);
 
   const incrementSimpleProgress = useCallback((missionId: string, delta: number = 1) => {
+    const prevCount = missionsStateRef.current.progressById[missionId] || 0;
+    const nextCount = prevCount + delta;
+    const simpleDef = SIMPLE_MISSIONS.find((m) => m.id === missionId);
     setMissionsState((prev) => ({
       ...prev,
       progressById: {
@@ -486,7 +588,17 @@ export const App: React.FC = () => {
         [missionId]: (prev.progressById[missionId] || 0) + delta
       }
     }));
-  }, []);
+    if (simpleDef && prevCount < simpleDef.targetCount && nextCount >= simpleDef.targetCount) {
+      enqueueAchievement({
+        dedupeKey: `simple-${simpleDef.id}-${Math.floor(nextCount / simpleDef.targetCount)}`,
+        category: 'mission',
+        badgeLabel: 'MISSÃO CONCLUÍDA',
+        title: simpleDef.title,
+        subtitle: `Meta atingida (${simpleDef.targetCount}/${simpleDef.targetCount}) • Resgate em Missões`,
+        accent: 'emerald'
+      });
+    }
+  }, [enqueueAchievement]);
 
   const handleClaimMission = useCallback((mission: MissionDefinition) => {
     setMissionsState((prev) => {
@@ -897,7 +1009,6 @@ export const App: React.FC = () => {
     setLastBattleLoot,
     setIsBattleLootEquipped,
     setGainedXp,
-    setLastGemsGained,
     setDidRankUp,
     setNewRankUnlocked,
     setNewlyUnlockedDungeons,
@@ -984,6 +1095,18 @@ export const App: React.FC = () => {
         toComplete.push(lowHandsMission.id);
       }
       markMissionsCompleted(toComplete);
+      const dungeonObj = getDungeonById(dungeonId);
+      const dungeonTitle = dungeonObj?.completionReward?.title;
+      if (dungeonTitle && !playerRef.current.unlockedTitles?.includes(dungeonTitle)) {
+        enqueueAchievement({
+          dedupeKey: `title-${dungeonTitle}`,
+          category: 'title',
+          badgeLabel: 'TÍTULO CONQUISTADO',
+          title: dungeonTitle,
+          subtitle: `Concedido por vencer ${dungeonObj?.name || 'a expedição'}`,
+          accent: 'amber'
+        });
+      }
       setCareerStats((prev) => {
         const nextStreak = prev.currentWinStreak + 1;
         return {
@@ -1026,6 +1149,16 @@ export const App: React.FC = () => {
         unlockedTitles: Array.from(new Set([...(prev.unlockedTitles || []), info.rewardTitle])),
         activeTitle: prev.activeTitle || info.rewardTitle
       }));
+      if (!playerRef.current.unlockedTitles?.includes(info.rewardTitle)) {
+        enqueueAchievement({
+          dedupeKey: `title-${info.rewardTitle}`,
+          category: 'title',
+          badgeLabel: 'TÍTULO CONQUISTADO',
+          title: info.rewardTitle,
+          subtitle: `Campeão do Torneio (${info.label})`,
+          accent: 'amber'
+        });
+      }
       markMissionsCompleted([`tournament-win-${difficulty}`]);
     }
   });
@@ -1219,8 +1352,6 @@ export const App: React.FC = () => {
       maxHp: 999999999,
       hp: 999999999,
       baseDamage: 0,
-      agility: 0,
-      actionGauge: 0,
       element: 'crystal',
       dialogue: 'Acerte quantos combos quiser — minha vida é infinita!',
       avatarIcon: '🎯',
@@ -1294,199 +1425,40 @@ export const App: React.FC = () => {
     setCurrentScreen('title');
   }, [resetCombatUiState, setTurnCount]);
 
-  // Inicializa um andar e fase de Masmorra (3 fases por andar)
-  const startDungeonFloor = useCallback((dungeonId: string, floorNumber: number, stageNumber: 1 | 2 | 3 = 1) => {
-    const dungeon = getDungeonById(dungeonId);
-    if (!dungeon) return;
-    const floor = dungeon.floors.find((f) => f.floorNumber === floorNumber);
-    if (!floor) return;
-
-    const isNewAdventure = floorNumber === 1 && stageNumber === 1;
-    const currentPlayer = playerRef.current;
-    const prevAdv = currentPlayer.adventureState;
-    const gStats = getGrimoireStats(currentPlayer.equippedGrimoire);
-    const rankStats = getRankStats(currentPlayer.mageRank);
-    const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
-
-    const runSeed = `${dungeonId}:${currentPlayer.clearedDungeonIds?.length || 0}`;
-    const floorMonster = getMonsterForFloorAndStage(floor, stageNumber, dungeon.theme, runSeed);
-    const rolledModifier = rollBossModifier(floorMonster.floorRole, activeTheme, floorNumber, {
-      isFinalFloor: floorNumber === dungeon.totalFloors,
-      dungeonId
-    });
-
-    setActiveDungeon({
+  // Inicializador compartilhado de combate (Expedição, Torre Infinita e Torneio)
+  const initializeCombatEncounter = useCallback((params: {
+    dungeonId: string;
+    floorNumber: number;
+    stageNumber: 1 | 2 | 3;
+    isNewRun: boolean;
+    activeDungeonState: ActiveDungeonState;
+    enemyState: Enemy;
+    bossDialogue: BossDialogueEntry | null;
+  }) => {
+    const {
       dungeonId,
-      difficulty: dungeon.difficulty,
-      currentFloor: floorNumber,
-      totalFloors: dungeon.totalFloors,
-      clearedFloors: floorNumber - 1,
-      isDungeonActive: true,
-      currentStage: stageNumber
-    });
-
-    setEnemy({
-      ...floorMonster,
-      hp: floorMonster.maxHp,
-      shield: 0,
-      modifier: rolledModifier,
-      actionGauge: 0,
-      currentIntent: generateDungeonIntent(floorMonster, 1)
-    });
-
-    const grimoire = currentPlayer.equippedGrimoire;
-    const startMaxHpBase = 300 + rankStats.bonusMaxHp;
-
-    const { updatedFairies: rolledRoundFairies, logs: mimicRoundLogs } = isNewAdventure
-      ? { updatedFairies: [], logs: [] as string[] }
-      : rollMimicFairies(prevAdv.fairies || [], FAIRIES_CATALOG);
-
-    const rawAdvState: AdventureRunState = isNewAdventure
-      ? {
-        ...createEmptyAdventureState(),
-        isActive: true,
-        dungeonId,
-        floorNumber: 1,
-        currentStage: 1 as const
-      }
-      : {
-        ...prevAdv,
-        fairies: rolledRoundFairies,
-        floorNumber,
-        currentStage: stageNumber,
-        handsPlayedInCurrentCombat: []
-      };
-
-    const { nextAdv: nextAdventureState, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(
-      rawAdvState,
-      grimoire
-    );
-    const startMaxHp = startMaxHpBase + bonusMaxHpFromGrimoire;
-
-    const activeFairies = nextAdventureState.fairies;
-    const rawStartDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdventureState.bonusDiscards || 0);
-    const startDiscards = rolledModifier?.zeroDiscards ? 0 : rawStartDiscards;
-    const baseMaxHp = isNewAdventure ? startMaxHp : (currentPlayer.maxHp || startMaxHp);
-    const hasOverhealFairy = activeFairies.some(
-      (f, idx) => resolveEffectiveFairy(f, idx, activeFairies).effect?.allowOverheal
-    );
-    const currentHp =
-      isNewAdventure || currentPlayer.hp <= 0
-        ? baseMaxHp
-        : Math.max(1, hasOverhealFairy ? currentPlayer.hp : Math.min(currentPlayer.hp, baseMaxHp));
-    const currentMaxHp = hasOverhealFairy ? Math.max(baseMaxHp, currentHp) : baseMaxHp;
-    const currentShield =
-      isNewAdventure || currentPlayer.hp <= 0
-        ? (nextAdventureState.initialShieldBonus || 0)
-        : (currentPlayer.shield || 0) + (nextAdventureState.initialShieldBonus || 0);
-    const totalMaxSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdventureState.extraHandsBonus || 0);
-
-    playerHpRef.current = currentHp;
-    playerSpellsLeftRef.current = totalMaxSpells;
-
-    setPlayer((prev) => ({
-      ...prev,
-      hp: currentHp,
-      maxHp: currentMaxHp,
-      baseDamage: 0,
-      shield: currentShield,
-      agility: 100,
-      actionGauge: 100,
-      form: 'BASIC',
-      hasTransformed: false,
-      discardsLeft: startDiscards,
-      maxDiscards: startDiscards,
-      maxSpells: totalMaxSpells,
-      spellsLeft: totalMaxSpells,
-      burstCharge: 0,
-      isBurstActive: false,
-      burstTurnsLeft: 0,
-      adventureState: nextAdventureState
-    }));
-
-    const runFullDeck = isNewAdventure
-      ? createDeck52(activeTheme, currentPlayer.equippedGrimoire.jokersAdded)
-      : shuffleDeck(fullDeckRef.current);
-
-    const maxHandSize = getEffectiveMaxHandSize(getPlayerMaxHandSize(activeFairies), rolledModifier);
-    const { drawn, newDeck } = drawCards(runFullDeck, [], maxHandSize);
-    const initialHand = sortCardsHelper(drawn, sortMode);
-
-    setFullDeck([...runFullDeck]);
-    setDeck(newDeck);
-    setDiscardPile([]);
-    setHand(initialHand);
-    setJokerHandSuit(rollRandomDeckSuit(activeTheme));
-    const initialFaceDown = rollFaceDownIdsForDrawn(drawn, rolledModifier, 'initial');
-    setFaceDownCardIds(initialFaceDown);
-    const initialForced = pickRandomForcedId(initialHand, rolledModifier);
-    setForcedCardId(initialForced);
-    setSelectedCardIds(initialForced ? [initialForced] : []);
-    const initialDisabledSlot = pickRandomDisabledSlot(activeFairies, rolledModifier);
-    setDisabledFairySlot(initialDisabledSlot);
-    setNewlyUnlockedDungeons([]);
-    resetCombatUiState(1);
-    setActiveBossDialogue(
-      resolveBossIntroDialogue(
-        { ...floorMonster, modifier: rolledModifier },
-        {
-          mode: 'expedition',
-          isFinalFloor: floorNumber === dungeon.totalFloors,
-          floorNumber,
-          dungeonName: dungeon.name
-        }
-      )
-    );
-    setCurrentScreen('battle');
-
-    for (const log of mimicRoundLogs) {
-      addFloatingText(log, 'text-purple-300 font-bold', false);
-    }
-    if (rolledModifier) {
-      addFloatingText(`${rolledModifier.icon} ${rolledModifier.name.toUpperCase()}!`, 'text-purple-300 font-bold', true, 'rule');
-    }
-  }, [sortMode]);
-
-  const startEndlessFloor = useCallback((floorNumber: number, stageNumber: 1 | 2 | 3 = 1, preserveRunState = false) => {
-    const isNewRun = !preserveRunState && floorNumber === 1 && stageNumber === 1;
-    const currentPlayer = playerRef.current;
-    const prevAdv = currentPlayer.adventureState;
-    const gStats = getGrimoireStats(currentPlayer.equippedGrimoire);
-    const rankStats = getRankStats(currentPlayer.mageRank);
-    const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
-
-    const { monster, modifier, difficulty, location, floorName } = generateEndlessEncounter(
       floorNumber,
       stageNumber,
-      activeTheme,
-      `endless:${currentPlayer.name}`
-    );
-
-    setIsTrainingMode(false);
-    setLastTournamentHeal(0);
-    setActiveDungeon({
-      dungeonId: 'endless-tower',
-      difficulty,
-      currentFloor: floorNumber,
-      currentStage: stageNumber,
-      totalFloors: 999,
-      clearedFloors: floorNumber - 1,
-      isDungeonActive: true,
-      mode: 'endless',
-      customTitle: 'Torre Infinita',
-      customLocation: location,
-      customFloorName: floorName
-    });
-
-    setEnemy({
-      ...monster,
-      hp: monster.maxHp,
-      shield: 0,
-      modifier,
-      actionGauge: 0
-    });
-
+      isNewRun,
+      activeDungeonState,
+      enemyState,
+      bossDialogue
+    } = params;
+    const currentPlayer = playerRef.current;
+    const prevAdv = currentPlayer.adventureState;
     const grimoire = currentPlayer.equippedGrimoire;
+    const gStats = getGrimoireStats(grimoire);
+    const rankStats = getRankStats(currentPlayer.mageRank);
+    const activeTheme = grimoire.deckTheme || 'elfico';
+    const modifier = enemyState.modifier;
+
+    setActiveDungeon(activeDungeonState);
+    setEnemy({
+      ...enemyState,
+      hp: enemyState.maxHp,
+      shield: 0
+    });
+
     const startMaxHpBase = 300 + rankStats.bonusMaxHp;
     const { updatedFairies: rolledRoundFairies, logs: mimicRoundLogs } = isNewRun
       ? { updatedFairies: [], logs: [] as string[] }
@@ -1496,14 +1468,14 @@ export const App: React.FC = () => {
       ? {
           ...createEmptyAdventureState(),
           isActive: true,
-          dungeonId: 'endless-tower',
+          dungeonId,
           floorNumber: 1,
-          currentStage: 1
+          currentStage: stageNumber
         }
       : {
           ...prevAdv,
           isActive: true,
-          dungeonId: 'endless-tower',
+          dungeonId,
           fairies: rolledRoundFairies,
           floorNumber,
           currentStage: stageNumber,
@@ -1539,8 +1511,6 @@ export const App: React.FC = () => {
       maxHp: currentMaxHp,
       baseDamage: 0,
       shield: currentShield,
-      agility: 100,
-      actionGauge: 100,
       form: 'BASIC',
       hasTransformed: false,
       discardsLeft: startDiscards,
@@ -1572,16 +1542,7 @@ export const App: React.FC = () => {
     setDisabledFairySlot(pickRandomDisabledSlot(activeFairies, modifier));
     setNewlyUnlockedDungeons([]);
     resetCombatUiState(1);
-    setActiveBossDialogue(
-      resolveBossIntroDialogue(
-        { ...monster, modifier },
-        {
-          mode: 'endless',
-          isFinalFloor: false,
-          floorNumber
-        }
-      )
-    );
+    setActiveBossDialogue(bossDialogue);
     setCurrentScreen('battle');
 
     for (const log of mimicRoundLogs) {
@@ -1590,7 +1551,103 @@ export const App: React.FC = () => {
     if (modifier) {
       addFloatingText(`${modifier.icon} ${modifier.name.toUpperCase()}!`, 'text-purple-300 font-bold', true, 'rule');
     }
-  }, [sortMode]);
+  }, [sortMode, resetCombatUiState]);
+
+  // Inicializa um andar e fase de Masmorra (3 fases por andar)
+  const startDungeonFloor = useCallback((dungeonId: string, floorNumber: number, stageNumber: 1 | 2 | 3 = 1) => {
+    const dungeon = getDungeonById(dungeonId);
+    if (!dungeon) return;
+    const floor = dungeon.floors.find((f) => f.floorNumber === floorNumber);
+    if (!floor) return;
+
+    const currentPlayer = playerRef.current;
+    const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
+    const runSeed = `${dungeonId}:${currentPlayer.clearedDungeonIds?.length || 0}`;
+    const floorMonster = getMonsterForFloorAndStage(floor, stageNumber, dungeon.theme, runSeed);
+    const rolledModifier = rollBossModifier(floorMonster.floorRole, activeTheme, floorNumber, {
+      isFinalFloor: floorNumber === dungeon.totalFloors,
+      dungeonId
+    });
+
+    initializeCombatEncounter({
+      dungeonId,
+      floorNumber,
+      stageNumber,
+      isNewRun: floorNumber === 1 && stageNumber === 1,
+      activeDungeonState: {
+        dungeonId,
+        difficulty: dungeon.difficulty,
+        currentFloor: floorNumber,
+        totalFloors: dungeon.totalFloors,
+        clearedFloors: floorNumber - 1,
+        isDungeonActive: true,
+        currentStage: stageNumber
+      },
+      enemyState: {
+        ...floorMonster,
+        hp: floorMonster.maxHp,
+        shield: 0,
+        modifier: rolledModifier,
+        currentIntent: generateDungeonIntent(floorMonster, 1)
+      },
+      bossDialogue: resolveBossIntroDialogue(
+        { ...floorMonster, modifier: rolledModifier },
+        {
+          mode: 'expedition',
+          isFinalFloor: floorNumber === dungeon.totalFloors,
+          floorNumber,
+          dungeonName: dungeon.name
+        }
+      )
+    });
+  }, [initializeCombatEncounter]);
+
+  const startEndlessFloor = useCallback((floorNumber: number, stageNumber: 1 | 2 | 3 = 1, preserveRunState = false) => {
+    const currentPlayer = playerRef.current;
+    const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
+    const { monster, modifier, difficulty, location, floorName } = generateEndlessEncounter(
+      floorNumber,
+      stageNumber,
+      activeTheme,
+      `endless:${currentPlayer.name}`
+    );
+
+    setIsTrainingMode(false);
+    setLastTournamentHeal(0);
+    initializeCombatEncounter({
+      dungeonId: 'endless-tower',
+      floorNumber,
+      stageNumber,
+      isNewRun: !preserveRunState && floorNumber === 1 && stageNumber === 1,
+      activeDungeonState: {
+        dungeonId: 'endless-tower',
+        difficulty,
+        currentFloor: floorNumber,
+        currentStage: stageNumber,
+        totalFloors: 999,
+        clearedFloors: floorNumber - 1,
+        isDungeonActive: true,
+        mode: 'endless',
+        customTitle: 'Torre Infinita',
+        customLocation: location,
+        customFloorName: floorName
+      },
+      enemyState: {
+        ...monster,
+        hp: monster.maxHp,
+        shield: 0,
+        modifier
+      },
+      bossDialogue: resolveBossIntroDialogue(
+        { ...monster, modifier },
+        {
+          mode: 'endless',
+          isFinalFloor: false,
+          floorNumber
+        }
+      )
+    });
+  }, [initializeCombatEncounter]);
 
   const handleContinueToEndlessFromExpedition = () => {
     const prevFloor = activeDungeon?.totalFloors || 1;
@@ -1616,14 +1673,9 @@ export const App: React.FC = () => {
   };
 
   const startTournamentRound = useCallback((difficulty: TournamentDifficulty, roundNumber: number) => {
-    const isNewTournament = roundNumber === 1;
     const currentPlayer = playerRef.current;
-    const prevAdv = currentPlayer.adventureState;
-    const gStats = getGrimoireStats(currentPlayer.equippedGrimoire);
-    const rankStats = getRankStats(currentPlayer.mageRank);
     const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
     const info = getTournamentDifficultyInfo(difficulty);
-
     const { monster, modifier, roundName, location } = generateTournamentOpponent(
       difficulty,
       roundNumber,
@@ -1634,117 +1686,32 @@ export const App: React.FC = () => {
     setIsTrainingMode(false);
     setIsTournamentModalOpen(false);
     setLastTournamentHeal(0);
-    setActiveDungeon({
+    initializeCombatEncounter({
       dungeonId: `tournament-${difficulty}`,
-      difficulty: difficulty === 'facil' ? 'facil' : difficulty === 'medio' ? 'medio' : difficulty === 'dificil' ? 'dificil' : difficulty === 'expert' ? 'expert' : 'supremo',
-      currentFloor: roundNumber,
-      currentStage: 3,
-      totalFloors: 6,
-      clearedFloors: roundNumber - 1,
-      isDungeonActive: true,
-      mode: 'tournament',
-      tournamentDifficulty: difficulty,
-      customTitle: `Torneio de Magia (${info.label})`,
-      customLocation: location,
-      customFloorName: roundName
-    });
-
-    setEnemy({
-      ...monster,
-      hp: monster.maxHp,
-      shield: 0,
-      modifier,
-      actionGauge: 0
-    });
-
-    const grimoire = currentPlayer.equippedGrimoire;
-    const startMaxHpBase = 300 + rankStats.bonusMaxHp;
-    const { updatedFairies: rolledRoundFairies, logs: mimicRoundLogs } = isNewTournament
-      ? { updatedFairies: [], logs: [] as string[] }
-      : rollMimicFairies(prevAdv.fairies || [], FAIRIES_CATALOG);
-
-    const rawAdvState: AdventureRunState = isNewTournament
-      ? {
-          ...createEmptyAdventureState(),
-          isActive: true,
-          dungeonId: `tournament-${difficulty}`,
-          floorNumber: 1,
-          currentStage: 3
-        }
-      : {
-          ...prevAdv,
-          isActive: true,
-          dungeonId: `tournament-${difficulty}`,
-          fairies: rolledRoundFairies,
-          floorNumber: roundNumber,
-          currentStage: 3,
-          handsPlayedInCurrentCombat: []
-        };
-
-    const { nextAdv: nextAdventureState, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(rawAdvState, grimoire);
-    const startMaxHp = startMaxHpBase + bonusMaxHpFromGrimoire;
-    const activeFairies = nextAdventureState.fairies;
-    const rawStartDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdventureState.bonusDiscards || 0);
-    const startDiscards = modifier?.zeroDiscards ? 0 : rawStartDiscards;
-    const baseMaxHp = isNewTournament ? startMaxHp : (currentPlayer.maxHp || startMaxHp);
-    const hasOverhealFairy = activeFairies.some(
-      (f, idx) => resolveEffectiveFairy(f, idx, activeFairies).effect?.allowOverheal
-    );
-    const currentHp =
-      isNewTournament || currentPlayer.hp <= 0
-        ? baseMaxHp
-        : Math.max(1, hasOverhealFairy ? currentPlayer.hp : Math.min(currentPlayer.hp, baseMaxHp));
-    const currentMaxHp = hasOverhealFairy ? Math.max(baseMaxHp, currentHp) : baseMaxHp;
-    const currentShield =
-      isNewTournament || currentPlayer.hp <= 0
-        ? (nextAdventureState.initialShieldBonus || 0)
-        : (currentPlayer.shield || 0) + (nextAdventureState.initialShieldBonus || 0);
-    const totalMaxSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdventureState.extraHandsBonus || 0);
-
-    playerHpRef.current = currentHp;
-    playerSpellsLeftRef.current = totalMaxSpells;
-
-    setPlayer((prev) => ({
-      ...prev,
-      hp: currentHp,
-      maxHp: currentMaxHp,
-      baseDamage: 0,
-      shield: currentShield,
-      agility: 100,
-      actionGauge: 100,
-      form: 'BASIC',
-      hasTransformed: false,
-      discardsLeft: startDiscards,
-      maxDiscards: startDiscards,
-      maxSpells: totalMaxSpells,
-      spellsLeft: totalMaxSpells,
-      burstCharge: 0,
-      isBurstActive: false,
-      burstTurnsLeft: 0,
-      adventureState: nextAdventureState
-    }));
-
-    const runFullDeck = isNewTournament
-      ? createDeck52(activeTheme, grimoire.jokersAdded)
-      : shuffleDeck(fullDeckRef.current);
-    const maxHandSize = getEffectiveMaxHandSize(getPlayerMaxHandSize(activeFairies), modifier);
-    const { drawn, newDeck } = drawCards(runFullDeck, [], maxHandSize);
-    const initialHand = sortCardsHelper(drawn, sortMode);
-
-    setFullDeck([...runFullDeck]);
-    setDeck(newDeck);
-    setDiscardPile([]);
-    setHand(initialHand);
-    setJokerHandSuit(rollRandomDeckSuit(activeTheme));
-    setFaceDownCardIds(rollFaceDownIdsForDrawn(drawn, modifier, 'initial'));
-    const initialForced = pickRandomForcedId(initialHand, modifier);
-    setForcedCardId(initialForced);
-    setSelectedCardIds(initialForced ? [initialForced] : []);
-    setDisabledFairySlot(pickRandomDisabledSlot(activeFairies, modifier));
-    setNewlyUnlockedDungeons([]);
-    resetCombatUiState(1);
-    setActiveBossDialogue(
-      resolveBossIntroDialogue(
+      floorNumber: roundNumber,
+      stageNumber: 3,
+      isNewRun: roundNumber === 1,
+      activeDungeonState: {
+        dungeonId: `tournament-${difficulty}`,
+        difficulty: difficulty === 'facil' ? 'facil' : difficulty === 'medio' ? 'medio' : difficulty === 'dificil' ? 'dificil' : difficulty === 'expert' ? 'expert' : 'supremo',
+        currentFloor: roundNumber,
+        currentStage: 3,
+        totalFloors: 6,
+        clearedFloors: roundNumber - 1,
+        isDungeonActive: true,
+        mode: 'tournament',
+        tournamentDifficulty: difficulty,
+        customTitle: `Torneio de Magia (${info.label})`,
+        customLocation: location,
+        customFloorName: roundName
+      },
+      enemyState: {
+        ...monster,
+        hp: monster.maxHp,
+        shield: 0,
+        modifier
+      },
+      bossDialogue: resolveBossIntroDialogue(
         { ...monster, modifier },
         {
           mode: 'tournament',
@@ -1753,16 +1720,8 @@ export const App: React.FC = () => {
           roundName
         }
       )
-    );
-    setCurrentScreen('battle');
-
-    for (const log of mimicRoundLogs) {
-      addFloatingText(log, 'text-purple-300 font-bold', false);
-    }
-    if (modifier) {
-      addFloatingText(`${modifier.icon} ${modifier.name.toUpperCase()}!`, 'text-purple-300 font-bold', true, 'rule');
-    }
-  }, [sortMode]);
+    });
+  }, [initializeCombatEncounter]);
 
   const handleStartDungeon = (dungeonId: string) => {
     missionRunRef.current = { usedFairies: false, usedContracts: false, handsPlayed: 0 };
@@ -1834,6 +1793,8 @@ export const App: React.FC = () => {
   };
 
   const handleResetProgress = (includePreferencesAndConsent = false) => {
+    suppressCosmeticToastsRef.current = true;
+    setAchievementQueue([]);
     clearAllSavedProgress(includePreferencesAndConsent);
     const profile = loadMageProfile();
     const starter = GRIMOIRES[0];
@@ -1853,6 +1814,9 @@ export const App: React.FC = () => {
     setClearedTournamentDifficulties([]);
     setActiveBossDialogue(null);
     setActiveCardSkin('classic');
+    setActivePortraitFrame('classic');
+    setActiveCastStyle('standard');
+    setDiscoveredEasterEggs([]);
     setPlayer({
       name: profile.name,
       race: (profile.avatarConfig.race as CharacterState['race']) || 'Elfo',
@@ -1868,8 +1832,6 @@ export const App: React.FC = () => {
       maxDiscards: gStats.discards,
       maxSpells: gStats.maxSpells,
       spellsLeft: gStats.maxSpells,
-      agility: 100,
-      actionGauge: 100,
       mageRank: 'APRENDIZ',
       mageXp: 0,
       nextRankXp: MAGE_RANKS.APRENDIZ.xpNeeded,
@@ -1880,15 +1842,15 @@ export const App: React.FC = () => {
       adventureState: createEmptyAdventureState(),
       burstCharge: 0,
       isBurstActive: false,
-      burstTurnsLeft: 0,
-      manaGems: 40,
-      relics: []
+      burstTurnsLeft: 0
     });
     setCurrentScreen('title');
     addFloatingText('Progresso da conta resetado!', 'text-amber-300 font-bold', false);
   };
 
   const handleUnlockAllProgress = () => {
+    suppressCosmeticToastsRef.current = true;
+    setAchievementQueue([]);
     const unlocked = unlockAllAccountProgress(player.equippedGrimoire?.id);
     const gStats = getGrimoireStats(unlocked.equippedGrimoire);
     const rankStats = getRankStats(unlocked.mageRank);
@@ -1899,6 +1861,9 @@ export const App: React.FC = () => {
     }
     if (unlocked.discoveredMonsterIds) setDiscoveredMonsterIds(unlocked.discoveredMonsterIds);
     if (unlocked.discoveredHandCategories) setDiscoveredHandCategories(unlocked.discoveredHandCategories);
+    if (unlocked.discoveredEasterEggs) setDiscoveredEasterEggs(unlocked.discoveredEasterEggs);
+    if (unlocked.activePortraitFrame) setActivePortraitFrame(unlocked.activePortraitFrame);
+    if (unlocked.activeCastStyle) setActiveCastStyle(unlocked.activeCastStyle);
     setPlayer((prev) => ({
       ...prev,
       maxHp: nextMaxHp,
@@ -1906,7 +1871,6 @@ export const App: React.FC = () => {
       mageRank: unlocked.mageRank,
       mageXp: unlocked.mageXp,
       nextRankXp: MAGE_RANKS[unlocked.mageRank].xpNeeded,
-      manaGems: unlocked.manaGems,
       equippedGrimoire: unlocked.equippedGrimoire,
       deckTheme: unlocked.equippedGrimoire.deckTheme,
       grimoireInventory: unlocked.grimoireInventory,
@@ -1961,7 +1925,6 @@ export const App: React.FC = () => {
         discardsLeft: calculatedDiscards,
         maxSpells: calculatedSpells,
         spellsLeft: calculatedSpells,
-        agility: 100,
         adventureState: syncedAdv
       };
     });
@@ -2019,6 +1982,29 @@ export const App: React.FC = () => {
     sounds.playCardSelect();
     setHand((prevHand) => sortCardsHelper(prevHand, sortBy));
   };
+
+  const handleDiscoverEasterEgg = useCallback((eggId: string) => {
+    const egg = getEasterEggById(eggId);
+    if (!egg) return;
+    setDiscoveredEasterEggs((prev) => {
+      if (prev.includes(eggId)) return prev;
+      setPlayer((p) => ({
+        ...p,
+        unlockedTitles: p.unlockedTitles?.includes(egg.achievementTitle)
+          ? p.unlockedTitles
+          : [...(p.unlockedTitles || []), egg.achievementTitle]
+      }));
+      enqueueAchievement({
+        dedupeKey: `secret-${egg.id}`,
+        category: 'secret',
+        badgeLabel: 'SEGREDO DESCOBERTO',
+        title: egg.achievementTitle,
+        subtitle: `${egg.name} • ${egg.rewardSummary}`,
+        accent: 'amber'
+      });
+      return [...prev, eggId];
+    });
+  }, [enqueueAchievement]);
 
   const handleToggleCard = (cardId: string) => {
     if (isCombatBusy || !isPlayerTurn) return;
@@ -2202,14 +2188,22 @@ export const App: React.FC = () => {
             floorNumber={activeDungeon?.currentFloor || 1}
             floorName={activeDungeon?.customFloorName || activeFloorObj?.name}
             isTrainingMode={isTrainingMode}
+            discoveredEasterEggs={discoveredEasterEggs}
+            onDiscoverEasterEgg={handleDiscoverEasterEgg}
           />
         );
       })() : (
         <ExpeditionBackdrop
           sceneOverride={currentScreen === 'character' ? 'sanctum_perfil' : 'sanctum_home'}
           difficulty="medio"
+          discoveredEasterEggs={discoveredEasterEggs}
+          onDiscoverEasterEgg={handleDiscoverEasterEgg}
         />
       )}
+      <AchievementToast
+        item={achievementQueue[0] || null}
+        queueRemaining={Math.max(0, achievementQueue.length - 1)}
+      />
       <AnimeCutIn
         info={activeCutIn}
         avatarConfig={player.avatarConfig}
@@ -2254,6 +2248,7 @@ export const App: React.FC = () => {
         onImpact={handleAttackImpact}
         onComplete={handleAttackComplete}
         compact={isMobileLandscape}
+        castStyle={activeCastStyle}
         onTickDamage={(currentDamage) => {
           if (attackFX?.type === 'player_to_enemy') {
             const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
@@ -2318,6 +2313,11 @@ export const App: React.FC = () => {
           careerStats={careerStats}
           activeCardSkin={activeCardSkin}
           onSelectCardSkin={setActiveCardSkin}
+          discoveredEasterEggs={discoveredEasterEggs}
+          activePortraitFrame={activePortraitFrame}
+          onSelectPortraitFrame={setActivePortraitFrame}
+          activeCastStyle={activeCastStyle}
+          onSelectCastStyle={setActiveCastStyle}
         />
       )}
 
@@ -2395,6 +2395,8 @@ export const App: React.FC = () => {
             turnCount={turnCount}
             maxTurns={player.maxSpells || 4}
             isPlayerRecoiling={isPlayerRecoiling}
+            isCasting={isScoringSequence || attackFX?.type === 'player_to_enemy'}
+            portraitFrame={activePortraitFrame}
             isVictory={battleEndStatus === 'victory'}
             activeDamage={isScoringSequence ? scoringDisplayDamage : spellDmgPreview}
             activeBurst={isScoringSequence ? scoringDisplayBurst : spellBurstPreview}
@@ -2637,7 +2639,6 @@ export const App: React.FC = () => {
                     hand={hand}
                     selectedCardIds={selectedCardIds}
                     scoringCardIds={scoringCardIds}
-                    queuedCardMap={{}}
                     onToggleCard={handleToggleCard}
                     disabled={isCombatBusy || !isPlayerTurn || isScoringSequence}
                     onReorderHand={setHand}
@@ -2785,7 +2786,6 @@ export const App: React.FC = () => {
         isOpen={isGrimoireOpen}
         onClose={() => setIsGrimoireOpen(false)}
         hand={hand}
-        queuedCardIds={[]}
         onSelectComboCards={(cardIds) => {
           setSelectedCardIds(cardIds);
         }}
@@ -2822,7 +2822,6 @@ export const App: React.FC = () => {
           setPreviousScreen('battle');
           setCurrentScreen('character');
         }}
-        manaGemsGained={lastGemsGained}
         coinsBreakdown={lastCoinsBreakdown || undefined}
         isDungeon={true}
         gameMode={activeDungeon?.mode || 'expedition'}

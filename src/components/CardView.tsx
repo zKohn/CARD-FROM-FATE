@@ -9,7 +9,6 @@ interface CardViewProps {
   card: Card;
   isSelected: boolean;
   selectionOrder: number | null;
-  queuedComboOrder?: number | null;
   onClick?: () => void;
   disabled?: boolean;
   isScoring?: boolean;
@@ -304,6 +303,14 @@ export const CardView: React.FC<CardViewProps> = ({
 
       {/* Moldura vetorial perimetral do naipe (mantém o centro da carta limpo) */}
       <SuitCardFrame suit={card.suit} compact={compact} />
+
+      {/* Acabamento metálico sutil de borda para cartas Nobres (J, Q, K, A) */}
+      {card.order >= 11 && !isSilenced && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[2px] border border-amber-400/50 bg-gradient-to-b from-amber-300/12 via-transparent to-amber-500/10 z-[1]"
+        />
+      )}
 
       {/* Reflexos holográficos/foil via gradientes CSS (mix-blend-overlay / color-dodge) */}
       <div

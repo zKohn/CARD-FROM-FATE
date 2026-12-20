@@ -463,7 +463,6 @@ export function useRunEconomy({
         spellsLeft: nextSpellsLeft,
         shield: nextShield,
         baseDamage: 0,
-        agility: 100,
         adventureState: nextAdv
       };
     });

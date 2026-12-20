@@ -5,11 +5,13 @@ import {
   Card,
   CardSkinId,
   CareerStats,
+  CastStyleId,
   Enemy,
   FormType,
   GrimoireItem,
   MageRank,
   PokerHandCategory,
+  PortraitFrameId,
   TournamentDifficulty
 } from '../types';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
@@ -17,6 +19,7 @@ import { GRIMOIRES, getGrimoireById } from '../data/equipment';
 import { DUNGEONS } from '../data/dungeons';
 import { WORLD_RACES } from '../data/worldRaces';
 import { MAGE_RANKS } from '../data/mageRanks';
+import { SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
 
 const STORAGE_KEYS = {
   customMage: 'card_from_fate_custom_mage',
@@ -109,7 +112,6 @@ export const DEFAULT_CAREER_STATS: CareerStats = {
 };
 
 export interface SavedAccountState {
-  manaGems: number;
   mageXp: number;
   mageRank: MageRank;
   equippedGrimoire: GrimoireItem;
@@ -121,6 +123,9 @@ export interface SavedAccountState {
   discoveredHandCategories?: PokerHandCategory[];
   claimedBestiaryDimensions?: BeingDimension[];
   activeCardSkin?: CardSkinId;
+  activePortraitFrame?: PortraitFrameId;
+  activeCastStyle?: CastStyleId;
+  discoveredEasterEggs?: string[];
   clearedTournamentDifficulties?: TournamentDifficulty[];
 }
 
@@ -165,6 +170,9 @@ export function loadMageProfile(): SavedMageProfile {
   } else if (typeof rawAura === 'string' && rawAura.startsWith('joker_')) {
     avatarConfig = { ...avatarConfig, elementAura: 'none' };
   }
+  if (avatarConfig.accessory === 'mask') {
+    avatarConfig = { ...avatarConfig, accessory: 'none' };
+  }
   return { name, avatarConfig };
 }
 
@@ -191,14 +199,20 @@ export function unlockAllAccountProgress(preferredEquippedId?: string): SavedAcc
       : ALL_DUNGEON_TITLES[0] || '';
 
   const unlockedAccount: SavedAccountState = {
-    manaGems: 99999,
     mageXp: MAGE_RANKS.SUPERIOR.xpNeeded,
     mageRank: 'SUPERIOR',
     equippedGrimoire,
     grimoireInventory: [...GRIMOIRES],
-    unlockedTitles: Array.from(new Set([...ALL_DUNGEON_TITLES, ...ALL_TOURNAMENT_TITLES])),
+    unlockedTitles: Array.from(
+      new Set([
+        ...ALL_DUNGEON_TITLES,
+        ...ALL_TOURNAMENT_TITLES,
+        ...SCENE_EASTER_EGGS.map((e) => e.achievementTitle)
+      ])
+    ),
     activeTitle,
     clearedTournamentDifficulties: [...VALID_TOURNAMENT_DIFFICULTIES],
+    discoveredEasterEggs: SCENE_EASTER_EGGS.map((e) => e.id),
     discoveredMonsterIds: WORLD_RACES.map((r) => r.id),
     discoveredHandCategories: [
       'Carta Alta',
@@ -220,10 +234,6 @@ export function unlockAllAccountProgress(preferredEquippedId?: string): SavedAcc
   return unlockedAccount;
 }
 
-export function ensureDevFullUnlockOnce(): boolean {
-  return false;
-}
-
 export function loadClearedDungeonIds(): string[] {
   const parsed = safeReadJson<unknown>(STORAGE_KEYS.clearedDungeons);
   if (!Array.isArray(parsed)) return [];
@@ -237,7 +247,6 @@ export function saveClearedDungeonIds(ids: string[]): void {
 export function loadAccountState(): SavedAccountState {
   const starter = GRIMOIRES[0];
   const parsed = safeReadJson<{
-    manaGems?: unknown;
     mageXp?: unknown;
     mageRank?: unknown;
     equippedGrimoireId?: unknown;
@@ -249,13 +258,11 @@ export function loadAccountState(): SavedAccountState {
     discoveredHandCategories?: unknown;
     claimedBestiaryDimensions?: unknown;
     activeCardSkin?: unknown;
+    activePortraitFrame?: unknown;
+    activeCastStyle?: unknown;
+    discoveredEasterEggs?: unknown;
     clearedTournamentDifficulties?: unknown;
   }>(STORAGE_KEYS.account);
-
-  const manaGems =
-    typeof parsed?.manaGems === 'number' && Number.isFinite(parsed.manaGems) && parsed.manaGems >= 0
-      ? Math.floor(parsed.manaGems)
-      : 40;
 
   const mageXp =
     typeof parsed?.mageXp === 'number' && Number.isFinite(parsed.mageXp) && parsed.mageXp >= 0
@@ -316,11 +323,35 @@ export function loadAccountState(): SavedAccountState {
   const claimedBestiaryDimensions = Array.isArray(parsed?.claimedBestiaryDimensions)
     ? parsed.claimedBestiaryDimensions.filter((d): d is BeingDimension => d === 'humana' || d === 'vazio' || d === 'espiritual')
     : [];
-  const validSkins: CardSkinId[] = ['classic', 'gilded_royal', 'blood_eclipse', 'void_obsidian', 'celestial_ivory', 'tournament_champion'];
+  const validSkins: CardSkinId[] = [
+    'classic',
+    'gilded_royal',
+    'blood_eclipse',
+    'void_obsidian',
+    'celestial_ivory',
+    'tournament_champion',
+    'abyssal_rune',
+    'colosseum_gold',
+    'emerald_sanctuary',
+    'phoenix_forge'
+  ];
   const activeCardSkin: CardSkinId =
     typeof parsed?.activeCardSkin === 'string' && validSkins.includes(parsed.activeCardSkin as CardSkinId)
       ? (parsed.activeCardSkin as CardSkinId)
       : 'classic';
+  const validFrames: PortraitFrameId[] = ['classic', 'arcane_gold', 'void_rift', 'colosseum_glory', 'celestial_halo'];
+  const activePortraitFrame: PortraitFrameId =
+    typeof parsed?.activePortraitFrame === 'string' && validFrames.includes(parsed.activePortraitFrame as PortraitFrameId)
+      ? (parsed.activePortraitFrame as PortraitFrameId)
+      : 'classic';
+  const validCastStyles: CastStyleId[] = ['standard', 'runic_nova', 'meteor_impact', 'eclipse_pulse', 'solar_zenith'];
+  const activeCastStyle: CastStyleId =
+    typeof parsed?.activeCastStyle === 'string' && validCastStyles.includes(parsed.activeCastStyle as CastStyleId)
+      ? (parsed.activeCastStyle as CastStyleId)
+      : 'standard';
+  const discoveredEasterEggs = Array.isArray(parsed?.discoveredEasterEggs)
+    ? parsed.discoveredEasterEggs.filter((id): id is string => typeof id === 'string')
+    : [];
   const clearedTournamentDifficulties: TournamentDifficulty[] = Array.isArray(parsed?.clearedTournamentDifficulties)
     ? parsed.clearedTournamentDifficulties.filter((d): d is TournamentDifficulty =>
         typeof d === 'string' && VALID_TOURNAMENT_DIFFICULTIES.includes(d as TournamentDifficulty)
@@ -328,7 +359,6 @@ export function loadAccountState(): SavedAccountState {
     : [];
 
   return {
-    manaGems,
     mageXp,
     mageRank,
     equippedGrimoire,
@@ -340,6 +370,9 @@ export function loadAccountState(): SavedAccountState {
     discoveredHandCategories,
     claimedBestiaryDimensions,
     activeCardSkin,
+    activePortraitFrame,
+    activeCastStyle,
+    discoveredEasterEggs,
     clearedTournamentDifficulties
   };
 }
@@ -347,7 +380,6 @@ export function loadAccountState(): SavedAccountState {
 export function saveAccountState(account: SavedAccountState): void {
   safeWriteJson(STORAGE_KEYS.account, {
     schemaVersion: SAVE_SCHEMA_VERSION,
-    manaGems: account.manaGems,
     mageXp: account.mageXp,
     mageRank: account.mageRank,
     equippedGrimoireId: account.equippedGrimoire.id,
@@ -359,6 +391,9 @@ export function saveAccountState(account: SavedAccountState): void {
     discoveredHandCategories: account.discoveredHandCategories || [],
     claimedBestiaryDimensions: account.claimedBestiaryDimensions || [],
     activeCardSkin: account.activeCardSkin || 'classic',
+    activePortraitFrame: account.activePortraitFrame || 'classic',
+    activeCastStyle: account.activeCastStyle || 'standard',
+    discoveredEasterEggs: account.discoveredEasterEggs || [],
     clearedTournamentDifficulties: account.clearedTournamentDifficulties || []
   });
 }

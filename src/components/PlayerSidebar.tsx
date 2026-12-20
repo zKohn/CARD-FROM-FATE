@@ -1,5 +1,5 @@
 import React from 'react';
-import { CharacterState, CardSuit } from '../types';
+import { CharacterState, CardSuit, PortraitFrameId } from '../types';
 import { AvatarMage } from './AvatarMage';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { ArcaneIcon } from './ArcaneIcon';
@@ -70,6 +70,8 @@ interface PlayerSidebarProps {
   compact?: boolean;
   isTrainingMode?: boolean;
   isVictory?: boolean;
+  isCasting?: boolean;
+  portraitFrame?: PortraitFrameId;
 }
 
 /**
@@ -165,7 +167,9 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   floatingTexts = [],
   compact = false,
   isTrainingMode = false,
-  isVictory = false
+  isVictory = false,
+  isCasting = false,
+  portraitFrame = 'classic'
 }) => {
   const reactiveExpression = isPlayerRecoiling
     ? 'surprised'
@@ -293,6 +297,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 config={player.avatarConfig}
                 grimoireRarity={player.equippedGrimoire?.rarity}
                 reactiveExpression={reactiveExpression}
+                combatAnim={isPlayerRecoiling ? 'hit' : isCasting ? 'casting' : 'idle'}
+                portraitFrame={portraitFrame}
               />
             </div>
             <div className="flex-1 min-w-0">

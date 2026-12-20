@@ -5,7 +5,7 @@ export type ArcaneIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 interface ArcaneIconProps {
   id?: string;
-  type?: 'grimoire' | 'relic' | 'fairy' | 'contract' | 'element' | 'rank';
+  type?: 'grimoire' | 'fairy' | 'contract' | 'element' | 'rank';
   rarity?: string;
   elementSuit?: string;
   size?: ArcaneIconSize;
@@ -31,9 +31,7 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
 }) => {
   const sizeObj = SIZE_MAP[size] || SIZE_MAP.md;
   const iconLabel =
-    type === 'relic'
-      ? `Ícone da relíquia ${id || 'arcana'}`
-      : type === 'contract'
+    type === 'contract'
       ? `Ícone do contrato ${id || 'arcano'}`
       : `Ícone do grimório ${id || 'arcano'}`;
 
@@ -76,74 +74,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
           </svg>
         );
 
-      // 2. Tomo dos Fundamentos de Pedra (Terra E - Basalto, runas tectônicas)
-      case 'gr-com-pedra':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Stone Book Base */}
-            <rect x="8" y="14" width="48" height="42" rx="2" fill="#1c1917" />
-            <rect x="10" y="12" width="44" height="42" rx="2" fill="#292524" />
-            <rect x="14" y="16" width="38" height="34" fill="#44403c" />
-            {/* Granite Pages Edge */}
-            <rect x="46" y="16" width="5" height="34" fill="#a8a29e" opacity="0.9" />
-            {/* Rough Stone Fissures */}
-            <path d="M18 20 L24 28 L20 38 L25 46" stroke="#1c1917" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M38 18 L34 26 L40 34" stroke="#1c1917" strokeWidth="1.5" strokeLinecap="round" />
-            {/* Moss Accents */}
-            <rect x="14" y="44" width="6" height="4" fill="#15803d" />
-            <rect x="36" y="18" width="5" height="3" fill="#15803d" />
-            {/* Center Rune: Tectonic Emerald Gem */}
-            <polygon points="30,22 40,33 30,44 20,33" fill="#0f172a" stroke="#78716c" strokeWidth="2" />
-            <polygon points="30,25 37,33 30,41 23,33" fill="#059669" />
-            <polygon points="30,28 34,33 30,38 26,33" fill="#34d399" />
-            <circle cx="28" cy="31" r="1.5" fill="#ffffff" />
-          </svg>
-        );
-
-      // 3. Grimório do Fogo Crescente (Fogo F - Couro carmesim e magma)
-      case 'gr-rar-chamas':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            <rect x="8" y="14" width="48" height="42" rx="3" fill="#450a0a" />
-            <rect x="10" y="12" width="44" height="42" rx="3" fill="#7f1d1d" />
-            <rect x="14" y="16" width="38" height="34" fill="#991b1b" />
-            {/* Charred Gold Edges */}
-            <rect x="46" y="16" width="5" height="34" fill="#fed7aa" opacity="0.85" />
-            {/* Molten Corner Mounts */}
-            <path d="M12 14 H20 V18 H16 V22 H12 Z" fill="#f97316" />
-            <path d="M12 52 H20 V48 H16 V44 H12 Z" fill="#f97316" />
-            <path d="M48 14 H40 V18 H44 V22 H48 Z" fill="#f97316" />
-            <path d="M48 52 H40 V48 H44 V44 H48 Z" fill="#f97316" />
-            {/* Central Flame Sigil */}
-            <circle cx="30" cy="33" r="12" fill="#450a0a" stroke="#ea580c" strokeWidth="1.5" />
-            {/* Flame Silhouette */}
-            <path d="M30 22 C32 26 36 29 36 34 C36 37.5 33.3 40 30 40 C26.7 40 24 37.5 24 34 C24 30 27 28 28 26 C28.5 28 29.5 29 31 29 C29.5 26 29.5 24 30 22 Z" fill="#ef4444" />
-            <path d="M30 27 C31.5 29 33 31 33 34 C33 36 31.7 38 30 38 C28.3 38 27 36 27 34 C27 32 29 30 30 27 Z" fill="#facc15" />
-            <circle cx="30" cy="35" r="2" fill="#ffffff" />
-          </svg>
-        );
-
-      // 4. Tomo das Correntes Aéreas (Ar A - Seda celestial ciano e penas)
-      case 'gr-rar-vento':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            <rect x="8" y="14" width="48" height="42" rx="3" fill="#082f49" />
-            <rect x="10" y="12" width="44" height="42" rx="3" fill="#0369a1" />
-            <rect x="14" y="16" width="38" height="34" fill="#0ea5e9" />
-            <rect x="46" y="16" width="5" height="34" fill="#f0f9ff" opacity="0.9" />
-            {/* Silver Feather Corners */}
-            <path d="M12 14 C16 16 18 19 18 24 H12 Z" fill="#e0f2fe" />
-            <path d="M48 14 C44 16 42 19 42 24 H48 Z" fill="#e0f2fe" />
-            {/* Spiral Zephyr Vortex */}
-            <circle cx="30" cy="33" r="12" fill="#082f49" stroke="#bae6fd" strokeWidth="1.5" />
-            <path d="M24 33 A6 6 0 1 1 33 36 A3 3 0 1 1 31 32" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" fill="none" />
-            <path d="M22 28 Q27 24 32 26" stroke="#38bdf8" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-            <path d="M28 40 Q33 42 38 38" stroke="#38bdf8" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-          </svg>
-        );
-
-      // 5. Tema Sombrio (Sombras S - Éter abissal e olho espectral)
-      case 'gr-com-sombrio':
       case 'gr-rar-sombrio':
       case 'gr-epi-sombrio':
       case 'gr-leg-sombrio':
@@ -170,7 +100,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
         );
 
       // 6. Tema Iluminado (Luz L - Ouro celestial e asas)
-      case 'gr-com-iluminado':
       case 'gr-rar-iluminado':
       case 'gr-epi-aurora':
       case 'gr-leg-iluminado':
@@ -197,7 +126,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
         );
 
       // 7. Tema Vazio (Vazio V - Buraco negro e estrelas)
-      case 'gr-com-vazio':
       case 'gr-rar-vazio':
       case 'gr-epi-vazio':
       case 'gr-leg-vazio':
@@ -244,26 +172,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
             <rect x="32" y="34" width="1" height="2" fill="#581c87" />
           </svg>
         );
-
-      // 10. Compêndio Atômico de Quartz (Único - Cristal geométrico prismático)
-      case 'gr-uni-quartz':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            <rect x="8" y="14" width="48" height="42" rx="3" fill="#082f49" />
-            <rect x="10" y="12" width="44" height="42" rx="3" fill="#0c4a6e" />
-            <rect x="14" y="16" width="38" height="34" fill="#0284c7" />
-            <rect x="46" y="16" width="5" height="34" fill="#e0f2fe" opacity="0.9" />
-            {/* Crystalline Facets */}
-            <polygon points="30,19 41,27 38,41 22,41 19,27" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
-            {/* Quartz Shards */}
-            <polygon points="30,21 39,28 30,36" fill="#38bdf8" opacity="0.9" />
-            <polygon points="30,21 21,28 30,36" fill="#7dd3fc" opacity="0.7" />
-            <polygon points="21,28 24,39 30,36" fill="#0284c7" opacity="0.8" />
-            <polygon points="39,28 36,39 30,36" fill="#bae6fd" opacity="0.9" />
-            <circle cx="30" cy="30" r="2" fill="#ffffff" />
-          </svg>
-        );
-
       // Default Fallback Grimoire Tome
       default:
         return (
@@ -278,132 +186,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
         );
     }
   };
-
-  // Render bespoke Pixel Art SVG for each Relic
-  const renderRelicSVG = () => {
-    switch (id) {
-      // 1. Anel do Vazio
-      case 'relic-void-ring':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Outer Platinum Band */}
-            <circle cx="32" cy="34" r="18" stroke="#cbd5e1" strokeWidth="4.5" fill="none" />
-            <circle cx="32" cy="34" r="18" stroke="#f8fafc" strokeWidth="1.5" strokeDasharray="3 4" fill="none" />
-            {/* Void Gem Claws */}
-            <polygon points="32,14 39,22 25,22" fill="#64748b" />
-            {/* Abyssal Black Gem */}
-            <polygon points="32,16 41,24 32,32 23,24" fill="#090514" stroke="#a855f7" strokeWidth="1.5" />
-            <circle cx="32" cy="24" r="3" fill="#c084fc" />
-            <circle cx="31" cy="23" r="1" fill="#ffffff" />
-          </svg>
-        );
-
-      // 2. Manto das Sombras
-      case 'relic-shadow-cloak':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Spectral Cloak Silhouette */}
-            <path d="M32 14 C22 14 16 26 16 48 C20 44 26 46 32 42 C38 46 44 44 48 48 C48 26 42 14 32 14 Z" fill="#3b0764" stroke="#c084fc" strokeWidth="2" />
-            <path d="M32 18 C26 18 22 26 22 40 C27 38 32 36 32 36 C32 36 37 38 42 40 C42 26 38 18 32 18 Z" fill="#1e1b4b" />
-            {/* Brooch */}
-            <circle cx="32" cy="22" r="3" fill="#a855f7" stroke="#ffffff" strokeWidth="1" />
-          </svg>
-        );
-
-      // 3. Botas do Vento Élfico
-      case 'relic-wind-boots':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Winged Boot */}
-            <path d="M20 18 H32 V36 L46 42 V48 H20 Z" fill="#0284c7" stroke="#bae6fd" strokeWidth="2" />
-            <path d="M22 20 H30 V34 L42 40 V44 H22 Z" fill="#38bdf8" />
-            {/* Wing Feathers */}
-            <path d="M14 22 C18 22 24 20 28 14 C24 18 18 18 14 22 Z" fill="#ffffff" stroke="#bae6fd" strokeWidth="1.5" />
-            <path d="M10 28 C16 28 22 24 26 18 C20 22 14 24 10 28 Z" fill="#ffffff" stroke="#bae6fd" strokeWidth="1.5" />
-          </svg>
-        );
-
-      // 4. Amuleto Solar de Vlad
-      case 'relic-solar-amulet':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Golden Chain */}
-            <path d="M18 12 Q32 24 46 12" stroke="#facc15" strokeWidth="2.5" strokeDasharray="3 2" fill="none" />
-            {/* Sunburst Medallion */}
-            <circle cx="32" cy="36" r="16" fill="#713f12" stroke="#facc15" strokeWidth="2" />
-            {/* Sun Rays */}
-            <line x1="32" y1="17" x2="32" y2="21" stroke="#fde047" strokeWidth="2" />
-            <line x1="32" y1="51" x2="32" y2="55" stroke="#fde047" strokeWidth="2" />
-            <line x1="13" y1="36" x2="17" y2="36" stroke="#fde047" strokeWidth="2" />
-            <line x1="47" y1="36" x2="51" y2="36" stroke="#fde047" strokeWidth="2" />
-            {/* Amber Gem Core */}
-            <circle cx="32" cy="36" r="8" fill="#f59e0b" stroke="#ffffff" strokeWidth="1" />
-            <circle cx="30" cy="34" r="2" fill="#ffffff" />
-          </svg>
-        );
-
-      // 5. Cálice de Sangue Antigo
-      case 'relic-vlad-chalice':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Gothic Goblet */}
-            <path d="M20 18 H44 V28 C44 36 36 40 34 40 V48 H40 V52 H24 V48 H30 V40 C28 40 20 36 20 28 Z" fill="#1e293b" stroke="#dc2626" strokeWidth="2" />
-            {/* Crimson Liquid */}
-            <path d="M22 20 H42 V26 C42 33 35 36 32 36 C29 36 22 33 22 26 Z" fill="#991b1b" />
-            <path d="M24 22 H40 V24 C40 29 34 32 32 32 C30 32 24 29 24 24 Z" fill="#ef4444" />
-            <circle cx="32" cy="27" r="1.5" fill="#fecaca" />
-          </svg>
-        );
-
-      // 6. Dados Viciados da Sorte
-      case 'relic-loaded-dice':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Isometric Dice 1 */}
-            <polygon points="26,16 38,22 26,28 14,22" fill="#f8fafc" stroke="#334155" strokeWidth="1.5" />
-            <polygon points="14,22 26,28 26,42 14,36" fill="#cbd5e1" stroke="#334155" strokeWidth="1.5" />
-            <polygon points="26,28 38,22 38,36 26,42" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
-            {/* Glowing Pips */}
-            <circle cx="26" cy="22" r="1.8" fill="#ef4444" />
-            <circle cx="20" cy="32" r="1.5" fill="#1e293b" />
-            <circle cx="20" cy="37" r="1.5" fill="#1e293b" />
-            <circle cx="32" cy="29" r="1.5" fill="#1e293b" />
-            <circle cx="32" cy="35" r="1.5" fill="#1e293b" />
-            {/* Dice 2 in background */}
-            <polygon points="44,28 54,33 44,38 34,33" fill="#fbbf24" stroke="#78350f" strokeWidth="1" />
-            <polygon points="34,33 44,38 44,48 34,43" fill="#d97706" stroke="#78350f" strokeWidth="1" />
-            <polygon points="44,38 54,33 54,43 44,48" fill="#b45309" stroke="#78350f" strokeWidth="1" />
-          </svg>
-        );
-
-      // 7. Sino das Fadas Espirituais
-      case 'relic-fairy-bell':
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            {/* Crystal Bell */}
-            <path d="M32 14 C24 14 22 24 20 36 C18 42 16 46 14 48 H50 C48 46 46 42 44 36 C42 24 40 14 32 14 Z" fill="#047857" stroke="#6ee7b7" strokeWidth="2" />
-            <path d="M32 18 C26 18 25 26 23 36 C22 40 20 44 18 45 H46 C44 44 42 40 41 36 C39 26 38 18 32 18 Z" fill="#10b981" />
-            {/* Clapper */}
-            <circle cx="32" cy="51" r="3.5" fill="#fbbf24" stroke="#b45309" strokeWidth="1" />
-            {/* Sparkles */}
-            <circle cx="22" cy="28" r="1.5" fill="#ffffff" />
-            <circle cx="42" cy="30" r="1.5" fill="#ffffff" />
-          </svg>
-        );
-
-      // Fallback Relic Ring/Amulet
-      default:
-        return (
-          <svg viewBox="0 0 64 64" role="img" aria-label={iconLabel} className={`${sizeObj.classStr} ${className}`} fill="none">
-            <circle cx="32" cy="32" r="16" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="3" />
-            <circle cx="32" cy="32" r="8" fill="#fbbf24" />
-            <circle cx="30" cy="30" r="2" fill="#ffffff" />
-          </svg>
-        );
-    }
-  };
-
-  // Render modular FairyPortrait (static background + layered/procedural fairy art)
   if (type === 'fairy') {
     return <FairyPortrait fairyId={id} rarity={rarity} size={size} className={className} />;
   }
@@ -428,9 +210,6 @@ export const ArcaneIcon: React.FC<ArcaneIconProps> = ({
     );
   };
 
-  if (type === 'relic') {
-    return renderRelicSVG();
-  }
   if (type === 'contract') {
     return renderContractSVG();
   }

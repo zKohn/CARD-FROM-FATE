@@ -1,6 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CardSkinId, CareerStats, CharacterState, GrimoireItem, TournamentDifficulty } from '../types';
+import { CardSkinId, CareerStats, CastStyleId, CharacterState, GrimoireItem, PortraitFrameId, TournamentDifficulty } from '../types';
 import { AvatarConfig } from '../data/avatars';
+import {
+  CAST_STYLES,
+  CosmeticUnlockContext,
+  PORTRAIT_FRAMES,
+  SCENE_EASTER_EGGS
+} from '../data/cosmeticsAndEasterEggs';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { AvatarMage } from './AvatarMage';
 import { AvatarCustomizerModal } from './AvatarCustomizerModal';
@@ -42,6 +48,11 @@ interface CharacterScreenProps {
   careerStats?: CareerStats;
   activeCardSkin?: CardSkinId;
   onSelectCardSkin?: (skinId: CardSkinId) => void;
+  discoveredEasterEggs?: string[];
+  activePortraitFrame?: PortraitFrameId;
+  onSelectPortraitFrame?: (frameId: PortraitFrameId) => void;
+  activeCastStyle?: CastStyleId;
+  onSelectCastStyle?: (styleId: CastStyleId) => void;
 }
 
 const getGrimoireThemeIconSuit = (theme: GrimoireItem['deckTheme']): 'ELFICO' | 'S' | 'L' | 'V' => {
@@ -174,8 +185,20 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   clearedTournamentDifficulties = [],
   careerStats,
   activeCardSkin = 'classic',
-  onSelectCardSkin
+  onSelectCardSkin,
+  discoveredEasterEggs = [],
+  activePortraitFrame = 'classic',
+  onSelectPortraitFrame,
+  activeCastStyle = 'standard',
+  onSelectCastStyle
 }) => {
+  const unlockContext: CosmeticUnlockContext = {
+    clearedDungeonIds,
+    clearedTournamentDifficulties,
+    discoveredEasterEggs,
+    bestEndlessFloor: careerStats?.bestEndlessFloor || 0,
+    playerRank: player.mageRank
+  };
   const isMobileLandscape = useMobileLandscape();
   const [rightTab, setRightTab] = useState<'grimoires' | 'career'>('grimoires');
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
@@ -382,6 +405,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 size="large"
                 config={player.avatarConfig}
                 grimoireRarity={equipped?.rarity}
+                portraitFrame={activePortraitFrame}
               />
               <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-slate-900 group-hover:bg-amber-500 text-amber-300 group-hover:text-slate-950 border-2 border-amber-400 flex items-center justify-center shadow-lg transition-colors z-20">
                 <Palette className="w-3.5 h-3.5" aria-hidden="true" />
@@ -538,7 +562,12 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {CARD_SKINS.map((skin) => {
-                    const unlocked = isCardSkinUnlocked(skin.id, clearedDungeonIds, clearedTournamentDifficulties);
+                    const unlocked = isCardSkinUnlocked(
+                      skin.id,
+                      clearedDungeonIds,
+                      clearedTournamentDifficulties,
+                      discoveredEasterEggs
+                    );
                     const isActive = activeCardSkin === skin.id;
                     return (
                       <button
@@ -576,6 +605,162 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                           </span>
                         </div>
                       </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Molduras de Retrato */}
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <span className="ui-label text-amber-300 uppercase block">
+                  Molduras de Retrato
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {PORTRAIT_FRAMES.map((frame) => {
+                    const unlocked = frame.isUnlocked(unlockContext);
+                    const isActive = activePortraitFrame === frame.id;
+                    return (
+                      <button
+                        key={frame.id}
+                        type="button"
+                        disabled={!unlocked}
+                        onClick={() => {
+                          if (!unlocked || !onSelectPortraitFrame) return;
+                          sounds.playEquip();
+                          onSelectPortraitFrame(frame.id);
+                        }}
+                        className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
+                          isActive
+                            ? 'bg-amber-950/50 border-amber-400 cursor-pointer'
+                            : unlocked
+                              ? 'bg-slate-950/80 border-slate-700 hover:border-amber-400/70 cursor-pointer'
+                              : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
+                        }`}
+                      >
+                        <div className={`w-10 h-10 shrink-0 rounded-lg bg-slate-900 border-2 relative ${frame.borderClass} ${frame.glowClass} ${frame.animated ? 'animate-frame-shimmer' : ''}`}>
+                          <span aria-hidden="true" className={`absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 ${frame.cornerClass}`} />
+                          <span aria-hidden="true" className={`absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 ${frame.cornerClass}`} />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="ui-subtitle text-slate-100 truncate">{frame.name}</span>
+                            {isActive ? (
+                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                            ) : !unlocked ? (
+                              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            ) : null}
+                          </div>
+                          <span className="ui-body text-slate-300 block leading-snug">{frame.description}</span>
+                          <span className={`ui-label block ${unlocked ? 'text-emerald-300' : 'text-amber-300'}`}>
+                            {isActive ? 'EQUIPADA' : unlocked ? 'DISPONÍVEL' : frame.unlockLabel}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Estilos de Conjuração */}
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <span className="ui-label text-amber-300 uppercase block">
+                  Estilos de Conjuração
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {CAST_STYLES.map((style) => {
+                    const unlocked = style.isUnlocked(unlockContext);
+                    const isActive = activeCastStyle === style.id;
+                    return (
+                      <button
+                        key={style.id}
+                        type="button"
+                        disabled={!unlocked}
+                        onClick={() => {
+                          if (!unlocked || !onSelectCastStyle) return;
+                          sounds.playEquip();
+                          onSelectCastStyle(style.id);
+                        }}
+                        className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
+                          isActive
+                            ? 'bg-amber-950/50 border-amber-400 cursor-pointer'
+                            : unlocked
+                              ? 'bg-slate-950/80 border-slate-700 hover:border-amber-400/70 cursor-pointer'
+                              : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
+                        }`}
+                      >
+                        <div
+                          className="w-10 h-10 shrink-0 rounded-full border-2 flex items-center justify-center bg-slate-950"
+                          style={{ borderColor: style.accentColor, boxShadow: `0 0 12px ${style.accentColor}66` }}
+                        >
+                          <span className="text-sm" style={{ color: style.accentColor }}>✦</span>
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="ui-subtitle text-slate-100 truncate">{style.name}</span>
+                            {isActive ? (
+                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                            ) : !unlocked ? (
+                              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            ) : null}
+                          </div>
+                          <span className="ui-body text-slate-300 block leading-snug">{style.description}</span>
+                          <span className={`ui-label block ${unlocked ? 'text-emerald-300' : 'text-amber-300'}`}>
+                            {isActive ? 'EQUIPADO' : unlocked ? 'DISPONÍVEL' : style.unlockLabel}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Segredos de Cenário (Easter Eggs) */}
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="ui-label text-amber-300 uppercase">
+                    Segredos de Cenário (Easter Eggs)
+                  </span>
+                  <span className="ui-num text-emerald-300">
+                    {discoveredEasterEggs.length}/{SCENE_EASTER_EGGS.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {SCENE_EASTER_EGGS.map((egg) => {
+                    const found = discoveredEasterEggs.includes(egg.id);
+                    return (
+                      <div
+                        key={egg.id}
+                        className={`p-2.5 border ${
+                          found
+                            ? 'bg-emerald-950/25 border-emerald-500/60'
+                            : 'bg-slate-950/50 border-slate-800'
+                        } space-y-1`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`ui-subtitle truncate ${found ? 'text-emerald-200' : 'text-slate-400'}`}>
+                            {found ? egg.name : 'Segredo Oculto'}
+                          </span>
+                          {found ? (
+                            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <Lock className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                          )}
+                        </div>
+                        {found ? (
+                          <>
+                            <span className="ui-label text-amber-300 block">
+                              Título: {egg.achievementTitle}
+                            </span>
+                            <span className="ui-body text-slate-200 block leading-snug">
+                              {egg.rewardSummary}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="ui-body text-slate-400 block leading-snug">
+                            {egg.hint}
+                          </span>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
@@ -725,82 +910,236 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               </div>
             </div>
           ) : (
-          /* Grid Area: 5 colunas x 4 linhas pré-definidas (Élfico, Sombrio, Vazio, Luz) */
-          <div className={`flex-1 min-h-0 overflow-y-auto px-1 scrollbar-thin ${isMobileLandscape ? 'py-1.5' : 'py-2.5'}`}>
-            <div className={`grid grid-cols-5 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} items-start content-start`}>
-              {(() => {
-                const owned = player.grimoireInventory?.length ? player.grimoireInventory : GRIMOIRES;
-                const ownedById = new Map(owned.map((g) => [g.id, g]));
-                const fixedIds: (string | null)[] = [
-                  // 1. Élfico (Comum, Raro, Épico, Lendário, Único)
-                  'gr-com-elfico', 'gr-rar-elfico', 'gr-epi-elfico', 'gr-leg-elfico', 'gr-uni-elfico',
-                  // 2. Sombrio (a partir de Raro)
-                  null, 'gr-rar-sombrio', 'gr-epi-sombrio', 'gr-leg-sombrio', 'gr-uni-sombrio',
-                  // 3. Vazio (a partir de Raro)
-                  null, 'gr-rar-vazio', 'gr-epi-vazio', 'gr-leg-vazio', 'gr-uni-kohn',
-                  // 4. Iluminado (a partir de Raro)
-                  null, 'gr-rar-iluminado', 'gr-epi-aurora', 'gr-leg-iluminado', 'gr-uni-iluminado'
-                ];
-                const extraOwned = owned.filter((g) => !fixedIds.includes(g.id));
-                const renderOwnedGrimoireSlot = (g: GrimoireItem) => (
-                  <GrimoireSlot
-                    key={g.id}
-                    grimoire={g}
-                    isEquipped={equipped.id === g.id}
-                    isSelected={selectedGrimoire.id === g.id}
-                    onSelect={() => setSelectedGrimoire(g)}
-                    onDoubleClick={() => {
-                      sounds.playEquip();
-                      setSelectedGrimoire(g);
-                      onEquipGrimoire(g);
-                    }}
-                    onHover={(item, rect) => {
-                      setHoveredGrimoire(item && rect ? { item, rect } : null);
-                    }}
-                  />
-                );
+          /* Área de Grimórios: Placa Inicial (Comum) + Matriz Simétrica 4x4 por Linhagem */
+          <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-3 ${isMobileLandscape ? 'py-1.5' : 'py-2.5'}`}>
+            {(() => {
+              const owned = player.grimoireInventory?.length ? player.grimoireInventory : GRIMOIRES;
+              const ownedById = new Map(owned.map((g) => [g.id, g]));
+              const starterId = 'gr-com-elfico';
+              const starterGrimoire = ownedById.get(starterId) || GRIMOIRES.find((g) => g.id === starterId);
 
-                return [
-                  ...fixedIds.map((id, idx) => {
-                    if (id === null) {
+              const lineages: {
+                key: string;
+                label: string;
+                suit: 'ELFICO' | 'S' | 'L' | 'V';
+                accentClass: string;
+                ids: string[];
+              }[] = [
+                {
+                  key: 'elfico',
+                  label: 'Linhagem Élfica',
+                  suit: 'ELFICO',
+                  accentClass: 'text-emerald-300 border-emerald-500/40 bg-emerald-950/25',
+                  ids: ['gr-rar-elfico', 'gr-epi-elfico', 'gr-leg-elfico', 'gr-uni-elfico']
+                },
+                {
+                  key: 'sombrio',
+                  label: 'Linhagem Sombria',
+                  suit: 'S',
+                  accentClass: 'text-purple-300 border-purple-500/40 bg-purple-950/25',
+                  ids: ['gr-rar-sombrio', 'gr-epi-sombrio', 'gr-leg-sombrio', 'gr-uni-sombrio']
+                },
+                {
+                  key: 'vazio',
+                  label: 'Linhagem do Vazio',
+                  suit: 'V',
+                  accentClass: 'text-indigo-300 border-indigo-500/40 bg-indigo-950/25',
+                  ids: ['gr-rar-vazio', 'gr-epi-vazio', 'gr-leg-vazio', 'gr-uni-kohn']
+                },
+                {
+                  key: 'iluminado',
+                  label: 'Linhagem Iluminada',
+                  suit: 'L',
+                  accentClass: 'text-amber-300 border-amber-500/40 bg-amber-950/25',
+                  ids: ['gr-rar-iluminado', 'gr-epi-aurora', 'gr-leg-iluminado', 'gr-uni-iluminado']
+                }
+              ];
+
+              const fixedIds = new Set<string>([starterId, ...lineages.flatMap((l) => l.ids)]);
+              const extraOwned = owned.filter((g) => !fixedIds.has(g.id));
+
+              const renderOwnedGrimoireSlot = (g: GrimoireItem) => (
+                <GrimoireSlot
+                  key={g.id}
+                  grimoire={g}
+                  isEquipped={equipped.id === g.id}
+                  isSelected={selectedGrimoire.id === g.id}
+                  onSelect={() => setSelectedGrimoire(g)}
+                  onDoubleClick={() => {
+                    sounds.playEquip();
+                    setSelectedGrimoire(g);
+                    onEquipGrimoire(g);
+                  }}
+                  onHover={(item, rect) => {
+                    setHoveredGrimoire(item && rect ? { item, rect } : null);
+                  }}
+                />
+              );
+
+              const renderLockedSlot = (id: string) => {
+                const def = GRIMOIRES.find((item) => item.id === id);
+                const rarityStyle = RARITY_STYLES[def?.rarity || 'common'] || RARITY_STYLES.common;
+                return (
+                  <div
+                    key={id}
+                    onMouseEnter={(e) => {
+                      if (def) setHoveredGrimoire({ item: def, rect: e.currentTarget.getBoundingClientRect() });
+                    }}
+                    onMouseLeave={() => setHoveredGrimoire(null)}
+                    title={def ? `${def.name} — ${getItemFullTypeLabel('grimoire', def.rarity)} (Bloqueado)` : 'Bloqueado'}
+                    className={`w-full h-28 sm:h-32 rounded-none p-2 border-2 border-dashed ${rarityStyle.border} bg-slate-950/40 opacity-55 flex flex-col items-center justify-center gap-1 text-center select-none`}
+                  >
+                    <Lock className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                    <span className={`ui-label ${rarityStyle.text} leading-tight`}>
+                      {rarityStyle.name.toUpperCase()}
+                    </span>
+                    <span className="ui-label text-slate-400 line-clamp-2 leading-tight">
+                      {def?.name || 'Bloqueado'}
+                    </span>
+                  </div>
+                );
+              };
+
+              const starterEquipped = starterGrimoire ? equipped.id === starterGrimoire.id : false;
+              const starterSelected = starterGrimoire ? selectedGrimoire.id === starterGrimoire.id : false;
+              const starterOwned = ownedById.has(starterId);
+
+              return (
+                <>
+                  {/* Placa dedicada para o único Grimório Comum (Inicial) */}
+                  {starterGrimoire && (
+                    <div className="space-y-1.5">
+                      <span className="ui-label text-slate-400 uppercase block px-0.5">
+                        Grimório Inicial • Comum
+                      </span>
+                      <div
+                        draggable={starterOwned}
+                        onDragStart={(e) => {
+                          if (!starterOwned) return;
+                          setHoveredGrimoire(null);
+                          e.dataTransfer.setData('text/plain', starterGrimoire.id);
+                          e.dataTransfer.effectAllowed = 'move';
+                        }}
+                        onDragEnd={() => setHoveredGrimoire(null)}
+                        onMouseEnter={(e) =>
+                          setHoveredGrimoire({ item: starterGrimoire, rect: e.currentTarget.getBoundingClientRect() })
+                        }
+                        onMouseLeave={() => setHoveredGrimoire(null)}
+                        onClick={() => {
+                          if (!starterOwned) return;
+                          sounds.playCardSelect();
+                          setSelectedGrimoire(starterGrimoire);
+                        }}
+                        onDoubleClick={() => {
+                          if (!starterOwned) return;
+                          sounds.playEquip();
+                          setSelectedGrimoire(starterGrimoire);
+                          onEquipGrimoire(starterGrimoire);
+                        }}
+                        className={`w-full p-2.5 sm:p-3 border-2 flex items-center justify-between gap-3 transition-all select-none ${
+                          starterOwned ? 'cursor-grab active:cursor-grabbing' : 'opacity-55 border-dashed border-slate-600'
+                        } ${
+                          starterEquipped
+                            ? 'bg-gradient-to-r from-indigo-950/95 via-slate-900 to-slate-950 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.35)] ring-1 ring-amber-400/50'
+                            : starterSelected
+                              ? 'bg-slate-900 border-indigo-400 ring-1 ring-indigo-400/40'
+                              : 'bg-slate-950/85 border-slate-600 hover:border-amber-400/70'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-12 h-12 shrink-0 bg-slate-950/90 border border-slate-700 flex items-center justify-center">
+                            <ArcaneIcon id={starterGrimoire.id} type="grimoire" size="md" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="ui-label px-1.5 py-0.5 bg-slate-800 border border-slate-500 text-slate-200">
+                                COMUM • INICIAL
+                              </span>
+                              <span className="ui-label text-emerald-300 flex items-center gap-1">
+                                <SuitIcon suit="ELFICO" size={12} />
+                                <span>ÉLFICO</span>
+                              </span>
+                            </div>
+                            <span className="ui-subtitle text-slate-100 block truncate mt-0.5">
+                              {starterGrimoire.name}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0">
+                          {starterEquipped ? (
+                            <span className="flex items-center gap-1 px-2 py-1 bg-amber-400 text-slate-950 ui-label font-black">
+                              <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              <span>EM USO</span>
+                            </span>
+                          ) : starterOwned ? (
+                            <span className="ui-label text-slate-400">
+                              2x equipar
+                            </span>
+                          ) : (
+                            <Lock className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Cabeçalho das 4 colunas de raridade (zero espaços vazios) */}
+                  <div className="space-y-2.5 pt-1 border-t border-slate-800/80">
+                    <div className={`grid grid-cols-4 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} text-center`}>
+                      <span className="ui-label py-1 border border-emerald-500/40 bg-emerald-950/35 text-emerald-300">
+                        RARO
+                      </span>
+                      <span className="ui-label py-1 border border-sky-500/40 bg-sky-950/35 text-sky-300">
+                        ÉPICO
+                      </span>
+                      <span className="ui-label py-1 border border-rose-500/40 bg-rose-950/35 text-rose-300">
+                        LENDÁRIO
+                      </span>
+                      <span className="ui-label py-1 border border-purple-500/40 bg-purple-950/35 text-purple-300">
+                        ÚNICO
+                      </span>
+                    </div>
+
+                    {/* 4 Linhagens Elementais x 4 Raridades */}
+                    {lineages.map((lineage) => {
+                      const unlockedCount = lineage.ids.filter((id) => ownedById.has(id)).length;
                       return (
-                        <div
-                          key={`spacer-${idx}`}
-                          aria-hidden="true"
-                          className="w-full h-28 sm:h-32 rounded-none border border-dashed border-slate-800/40 bg-slate-950/15"
-                        />
-                      );
-                    }
-                    const g = ownedById.get(id);
-                    if (!g) {
-                      const def = GRIMOIRES.find((item) => item.id === id);
-                      const rarityStyle = RARITY_STYLES[def?.rarity || 'common'] || RARITY_STYLES.common;
-                      return (
-                        <div
-                          key={id}
-                          onMouseEnter={(e) => {
-                            if (def) setHoveredGrimoire({ item: def, rect: e.currentTarget.getBoundingClientRect() });
-                          }}
-                          onMouseLeave={() => setHoveredGrimoire(null)}
-                          title={def ? `${def.name} — ${getItemFullTypeLabel('grimoire', def.rarity)} (Bloqueado)` : 'Bloqueado'}
-                          className={`w-full h-28 sm:h-32 rounded-none p-2 border-2 border-dashed ${rarityStyle.border} bg-slate-950/40 opacity-50 flex flex-col items-center justify-center gap-1 text-center select-none`}
-                        >
-                          <Lock className="w-4 h-4 text-slate-500" aria-hidden="true" />
-                          <span className={`ui-label ${rarityStyle.text} leading-tight`}>
-                            {rarityStyle.name.toUpperCase()}
-                          </span>
-                          <span className="text-[9px] font-pixel text-slate-400 line-clamp-2 leading-tight">
-                            {def?.name || 'Bloqueado'}
-                          </span>
+                        <div key={lineage.key} className="space-y-1.5">
+                          <div className={`flex items-center justify-between px-2 py-1 border ${lineage.accentClass}`}>
+                            <span className="ui-label flex items-center gap-1.5 uppercase">
+                              <SuitIcon suit={lineage.suit} size={13} />
+                              <span>{lineage.label}</span>
+                            </span>
+                            <span className="ui-num text-slate-200">
+                              {unlockedCount}/{lineage.ids.length}
+                            </span>
+                          </div>
+                          <div className={`grid grid-cols-4 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} items-start`}>
+                            {lineage.ids.map((id) => {
+                              const g = ownedById.get(id);
+                              return g ? renderOwnedGrimoireSlot(g) : renderLockedSlot(id);
+                            })}
+                          </div>
                         </div>
                       );
-                    }
-                    return renderOwnedGrimoireSlot(g);
-                  }),
-                  ...extraOwned.map(renderOwnedGrimoireSlot)
-                ];
-              })()}
-            </div>
+                    })}
+                  </div>
+
+                  {/* Grimórios extras inesperados (fallback) */}
+                  {extraOwned.length > 0 && (
+                    <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                      <span className="ui-label text-slate-400 uppercase block">
+                        Outros Grimórios
+                      </span>
+                      <div className={`grid grid-cols-4 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} items-start`}>
+                        {extraOwned.map(renderOwnedGrimoireSlot)}
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
           )}
 
@@ -907,6 +1246,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
         currentConfig={player.avatarConfig}
         unlockedTitles={player.unlockedTitles || []}
         currentTitle={player.activeTitle || ''}
+        unlockContext={unlockContext}
         onSave={(newName, newConfig, newTitle) => {
           if (onUpdateCharacter) {
             onUpdateCharacter(newName, newConfig);

@@ -9,6 +9,7 @@ import {
   getFloorWeatherProfile,
   resolveExpeditionSceneKey
 } from '../data/expeditionScenes';
+import { getEasterEggsForScene, SceneEasterEgg } from '../data/cosmeticsAndEasterEggs';
 import { SceneAtmosphereCanvas } from './SceneAtmosphereCanvas';
 
 export { getExpeditionShaderTint, resolveExpeditionSceneKey };
@@ -657,69 +658,145 @@ function renderSceneArtwork(
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
           {defs}
           <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
-          {/* Anéis abissais concêntricos girando atrás da torre */}
-          <g fill="none" stroke={accent} opacity="0.26" className="animate-scene-spin">
-            <circle cx="600" cy="230" r="210" strokeWidth="2.5" strokeDasharray="18 14" />
-            <circle cx="600" cy="230" r="145" strokeWidth="1.8" strokeDasharray="10 8" stroke={sec} />
+          {/* Anéis abissais elípticos inclinados (efeito 3D) */}
+          <g fill="none" stroke={accent} opacity="0.3">
+            <ellipse cx="600" cy="240" rx="280" ry="72" transform="rotate(-8 600 240)" strokeWidth="2.4" strokeDasharray="20 12" />
+            <ellipse cx="600" cy="240" rx="215" ry="52" transform="rotate(9 600 240)" strokeWidth="1.8" strokeDasharray="12 10" stroke={sec} />
           </g>
-          {/* Montanhas flutuantes distantes */}
-          <polygon points="110,295 215,245 270,310 180,350" fill={far} stroke={rim} strokeOpacity="0.2" strokeWidth="1.5" />
-          <polygon points="940,260 1045,212 1105,280 998,322" fill={far} stroke={rim} strokeOpacity="0.2" strokeWidth="1.5" />
-          {/* Silhueta monumental da Torre Infinita em espiral */}
-          <g fill={mid} stroke={accent} strokeOpacity="0.34" strokeWidth="1.6">
-            <path d="M518,600 L536,122 L572,62 L600,20 L628,62 L664,122 L682,600 Z" />
+          {/* Ilhas/rochas flutuantes com profundidade em camadas */}
+          <g className="animate-scene-float-3d">
+            <polygon points="110,295 215,245 270,310 180,350" fill={far} stroke={rim} strokeOpacity="0.28" strokeWidth="1.6" />
+            <polygon points="180,350 270,310 218,378 154,368" fill={near} opacity="0.88" />
+          </g>
+          <g className="animate-scene-float-3d" style={{ animationDelay: '1.1s' }}>
+            <polygon points="940,260 1045,212 1105,280 998,322" fill={far} stroke={rim} strokeOpacity="0.28" strokeWidth="1.6" />
+            <polygon points="998,322 1105,280 1056,350 976,342" fill={near} opacity="0.88" />
+          </g>
+          {/* Silhueta monumental da Torre Infinita com sombras laterais 3D e escadaria espiral */}
+          <g stroke={accent} strokeOpacity="0.38" strokeWidth="1.6">
+            <path d="M518,600 L536,122 L572,62 L600,20 L628,62 L664,122 L682,600 Z" fill={mid} />
+            <path d="M600,20 L628,62 L664,122 L682,600 L600,600 Z" fill={near} opacity="0.45" />
             <rect x="478" y="390" width="244" height="22" rx="2" fill={near} />
             <rect x="498" y="290" width="204" height="18" rx="2" fill={near} />
             <rect x="518" y="195" width="164" height="16" rx="2" fill={near} />
+            <path d="M516,492 Q600,455 676,412 M522,388 Q600,348 668,308 M528,288 Q600,252 660,214" fill="none" stroke={sec} strokeOpacity="0.5" strokeWidth="2.5" strokeDasharray="8 6" />
           </g>
           {/* Janelas rúnicas iluminadas */}
-          <g fill={sec} opacity="0.72" className="animate-scene-pulse">
+          <g fill={sec} opacity="0.78" className="animate-scene-pulse">
             <rect x="593" y="130" width="14" height="32" rx="7" />
             <rect x="592" y="226" width="16" height="36" rx="8" fill={accent} />
             <rect x="590" y="324" width="20" height="40" rx="10" />
             <rect x="588" y="426" width="24" height="48" rx="12" fill={accent} />
           </g>
+          {/* Piso em perspectiva 3D */}
           <path d="M0,600 L0,492 Q300,458 600,478 T1200,486 L1200,600 Z" fill={`url(#${uid}-ground)`} />
-          <line x1="0" y1="490" x2="1200" y2="490" stroke={accent} strokeOpacity="0.24" strokeWidth="1.5" />
+          <g stroke={accent} strokeOpacity="0.16" strokeWidth="1.2">
+            <line x1="600" y1="478" x2="80" y2="600" />
+            <line x1="600" y1="478" x2="340" y2="600" />
+            <line x1="600" y1="478" x2="860" y2="600" />
+            <line x1="600" y1="478" x2="1120" y2="600" />
+          </g>
+          <line x1="0" y1="490" x2="1200" y2="490" stroke={accent} strokeOpacity="0.28" strokeWidth="1.5" />
         </svg>
       );
 
-    case 'arena_torneio':
+    case 'arena_torneio': {
+      const crowdBack = Array.from({ length: 28 }, (_, i) => 65 + i * 40);
+      const crowdFront = Array.from({ length: 22 }, (_, i) => 85 + i * 49);
+      const crowdColors = ['#b91c1c', '#0284c7', '#059669', '#d97706', '#7c3aed', '#e11d48', '#0d9488'];
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
           {defs}
           <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
-          {/* Feixes solares do Coliseu */}
-          <g fill={rim} opacity="0.09">
-            <polygon points="410,0 560,0 480,600 290,600" />
-            <polygon points="640,0 790,0 910,600 720,600" />
+          {/* Feixes solares volumétricos do Coliseu */}
+          <g fill={rim} opacity="0.11">
+            <polygon points="350,0 520,0 440,600 220,600" />
+            <polygon points="680,0 850,0 980,600 760,600" />
           </g>
-          {/* Arquibancada monumental com arcos */}
-          <path d="M0,600 L0,255 Q600,190 1200,255 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.24" strokeWidth="2" />
-          <g fill={near} opacity="0.82">
+          {/* Arquibancada monumental superior com profundidade */}
+          <path d="M0,600 L0,235 Q600,162 1200,235 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.28" strokeWidth="2.2" />
+          <path d="M0,295 Q600,226 1200,295 L1200,322 Q600,256 0,322 Z" fill={mid} opacity="0.9" />
+          {/* Público animado — Fileira superior */}
+          <g>
+            {crowdBack.map((x, idx) => {
+              const curveY = 278 - Math.sin(((x - 40) / 1120) * Math.PI) * 58;
+              const robe = crowdColors[idx % crowdColors.length];
+              return (
+                <g
+                  key={`cb-${x}`}
+                  className="animate-crowd-cheer"
+                  style={{ animationDelay: `${(idx % 6) * 0.18}s`, animationDuration: `${1.2 + (idx % 3) * 0.25}s` }}
+                >
+                  <circle cx={x} cy={curveY - 9} r="4.8" fill="#cbd5e1" opacity="0.72" />
+                  <path d={`M${x - 8},${curveY + 12} Q${x},${curveY - 3} ${x + 8},${curveY + 12} Z`} fill={robe} opacity="0.78" />
+                  {idx % 4 === 0 && (
+                    <circle cx={x + 6} cy={curveY - 14} r="2.2" fill="#fde047" opacity="0.9" />
+                  )}
+                </g>
+              );
+            })}
+          </g>
+          {/* Arcos clássicos em perspectiva */}
+          <g fill={near} opacity="0.86">
             {[110, 230, 350, 470, 590, 710, 830, 950, 1070].map((x) => (
-              <path key={x} d={`M${x - 32},430 L${x - 32},340 Q${x},302 ${x + 32},340 L${x + 32},430 Z`} />
+              <path key={x} d={`M${x - 32},434 L${x - 32},342 Q${x},302 ${x + 32},342 L${x + 32},434 Z`} />
             ))}
           </g>
-          {/* Estandartes dourados e esmeralda */}
-          <g stroke={near} strokeWidth="4">
-            <line x1="170" y1="220" x2="170" y2="440" />
-            <line x1="1030" y1="220" x2="1030" y2="440" />
+          {/* Público animado — Fileira frontal (mais próximo da arena) */}
+          <g>
+            {crowdFront.map((x, idx) => {
+              const curveY = 440 - Math.sin(((x - 40) / 1120) * Math.PI) * 26;
+              const robe = crowdColors[(idx + 2) % crowdColors.length];
+              return (
+                <g
+                  key={`cf-${x}`}
+                  className="animate-crowd-cheer"
+                  style={{ animationDelay: `${((idx + 2) % 5) * 0.2}s`, animationDuration: `${1.15 + (idx % 4) * 0.18}s` }}
+                >
+                  <circle cx={x} cy={curveY - 12} r="6.2" fill="#fde6d2" opacity="0.82" />
+                  <path d={`M${x - 11},${curveY + 18} Q${x},${curveY - 4} ${x + 11},${curveY + 18} Z`} fill={robe} opacity="0.9" />
+                  {idx % 3 === 0 && (
+                    <line x1={x - 7} y1={curveY + 4} x2={x - 11} y2={curveY - 15} stroke="#fde6d2" strokeWidth="2.4" strokeLinecap="round" />
+                  )}
+                  {idx % 5 === 0 && (
+                    <circle cx={x - 11} cy={curveY - 18} r="3" fill="#fef08a" opacity="0.95" />
+                  )}
+                </g>
+              );
+            })}
           </g>
-          <polygon points="170,224 218,236 202,298 218,340 170,326" fill="#065f46" stroke={accent} strokeWidth="2" />
-          <polygon points="1030,224 982,236 998,298 982,340 1030,326" fill="#78350f" stroke={accent} strokeWidth="2" />
+          {/* Mureta frontal da arena */}
+          <path d="M0,455 Q600,418 1200,455 L1200,478 Q600,440 0,478 Z" fill={mid} stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
+          {/* Estandartes dourados e esmeralda tremulando */}
+          <g stroke={near} strokeWidth="4">
+            <line x1="170" y1="220" x2="170" y2="444" />
+            <line x1="1030" y1="220" x2="1030" y2="444" />
+          </g>
+          <polygon points="170,224 218,236 202,298 218,340 170,326" fill="#065f46" stroke={accent} strokeWidth="2" className="animate-banner-wave" />
+          <polygon points="1030,224 982,236 998,298 982,340 1030,326" fill="#78350f" stroke={accent} strokeWidth="2" className="animate-banner-wave" />
           {/* Braseiros / Tochas de duelo */}
-          <g fill={mid} stroke={accent} strokeOpacity="0.5" strokeWidth="1.5">
+          <g fill={mid} stroke={accent} strokeOpacity="0.55" strokeWidth="1.6">
             <rect x="278" y="395" width="24" height="90" />
             <rect x="898" y="395" width="24" height="90" />
           </g>
-          <ellipse cx="290" cy="382" rx="46" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
-          <ellipse cx="910" cy="382" rx="46" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
-          {/* Piso da arena */}
-          <path d="M0,600 L0,470 Q600,432 1200,470 L1200,600 Z" fill={`url(#${uid}-ground)`} />
-          <ellipse cx="600" cy="520" rx="410" ry="34" fill="none" stroke={accent} strokeOpacity="0.34" strokeWidth="2.5" strokeDasharray="16 10" />
+          <ellipse cx="290" cy="382" rx="48" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          <ellipse cx="910" cy="382" rx="48" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          {/* Piso radial 3D da arena */}
+          <path d="M0,600 L0,472 Q600,432 1200,472 L1200,600 Z" fill={`url(#${uid}-ground)`} />
+          <g stroke={accent} strokeOpacity="0.22" strokeWidth="1.4">
+            <line x1="600" y1="452" x2="120" y2="600" />
+            <line x1="600" y1="452" x2="360" y2="600" />
+            <line x1="600" y1="452" x2="840" y2="600" />
+            <line x1="600" y1="452" x2="1080" y2="600" />
+          </g>
+          <ellipse cx="600" cy="520" rx="415" ry="38" fill="none" stroke={accent} strokeOpacity="0.4" strokeWidth="2.8" strokeDasharray="16 10" />
+          <ellipse cx="600" cy="520" rx="220" ry="20" fill="none" stroke={sec} strokeOpacity="0.32" strokeWidth="1.8" />
+          {/* Reflexo dourado das tochas no piso */}
+          <ellipse cx="290" cy="524" rx="70" ry="14" fill="#fbbf24" opacity="0.14" className="animate-scene-pulse" />
+          <ellipse cx="910" cy="524" rx="70" ry="14" fill="#fbbf24" opacity="0.14" className="animate-scene-pulse" />
         </svg>
       );
+    }
 
     default:
       return (
@@ -746,6 +823,52 @@ function renderSceneArtwork(
   }
 }
 
+function renderEasterEggGlyph(egg: SceneEasterEgg, found: boolean) {
+  const op = found ? 0.25 : 0.9;
+  switch (egg.kind) {
+    case 'banner':
+      return (
+        <g opacity={op}>
+          <polygon points="-8,-12 8,-12 8,8 0,14 -8,8" fill="#065f46" stroke={egg.accent} strokeWidth="1.8" />
+          <polygon points="0,-6 3,1 0,6 -3,1" fill={egg.accent} />
+        </g>
+      );
+    case 'eye':
+      return (
+        <g opacity={op}>
+          <path d="M-12,0 Q0,-9 12,0 Q0,9 -12,0 Z" fill="#1e1b4b" stroke={egg.accent} strokeWidth="1.8" />
+          <circle cx="0" cy="0" r="3.6" fill={egg.accent} />
+          <circle cx="0" cy="0" r="1.4" fill="#090514" />
+        </g>
+      );
+    case 'flame':
+      return (
+        <g opacity={op}>
+          <path d="M0,-13 C6,-5 9,1 9,6 C9,11 5,14 0,14 C-5,14 -9,11 -9,6 C-9,1 -6,-5 0,-13 Z" fill={egg.accent} stroke="#e0f2fe" strokeWidth="1.4" />
+          <circle cx="0" cy="7" r="3" fill="#ffffff" />
+        </g>
+      );
+    case 'pearl':
+      return (
+        <g opacity={op}>
+          <circle cx="0" cy="0" r="8" fill={egg.accent} stroke="#ecfeff" strokeWidth="1.8" />
+          <circle cx="-2.5" cy="-2.5" r="2.2" fill="#ffffff" />
+        </g>
+      );
+    case 'sigil':
+    case 'rune':
+    case 'relic':
+    case 'emblem':
+    default:
+      return (
+        <g opacity={op}>
+          <polygon points="0,-12 10,0 0,12 -10,0" fill="#0f172a" stroke={egg.accent} strokeWidth="2" />
+          <polygon points="0,-6 5,0 0,6 -5,0" fill={egg.accent} />
+        </g>
+      );
+  }
+}
+
 interface ExpeditionBackdropProps {
   dungeonId?: string | null;
   difficulty?: DungeonDifficulty;
@@ -754,6 +877,8 @@ interface ExpeditionBackdropProps {
   isTrainingMode?: boolean;
   sceneOverride?: ExpeditionSceneKey;
   embedded?: boolean;
+  discoveredEasterEggs?: string[];
+  onDiscoverEasterEgg?: (eggId: string) => void;
 }
 
 export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
@@ -762,7 +887,9 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
   floorNumber = 1,
   isTrainingMode = false,
   sceneOverride,
-  embedded = false
+  embedded = false,
+  discoveredEasterEggs = [],
+  onDiscoverEasterEgg
 }) => {
   const reactId = useId();
   const uid = reactId.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -770,37 +897,73 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
   const pal = EXPEDITION_PALETTES[sceneKey];
   const intensity = DIFFICULTY_INTENSITY[difficulty] || DIFFICULTY_INTENSITY.iniciante;
   const weatherProfile = getFloorWeatherProfile(sceneKey, floorNumber, intensity.fxLevel, dungeonId);
+  const sceneEasterEggs = !embedded && onDiscoverEasterEgg ? getEasterEggsForScene(sceneKey) : [];
 
   return (
-    <div
-      aria-hidden="true"
-      className={`${embedded ? 'absolute' : 'fixed'} inset-0 z-0 pointer-events-none overflow-hidden select-none`}
-    >
-      {/* Gradiente atmosférico de horizonte */}
-      <div className="absolute inset-0" style={{ background: pal.horizon }} />
-
-      {/* Glow temático escalado pela dificuldade */}
+    <>
       <div
-        className="absolute inset-0 transition-opacity duration-700"
-        style={{ background: pal.glow, opacity: intensity.glowOpacity }}
-      />
+        aria-hidden="true"
+        className={`${embedded ? 'absolute' : 'fixed'} inset-0 z-0 pointer-events-none overflow-hidden select-none`}
+      >
+        {/* Gradiente atmosférico de horizonte */}
+        <div className="absolute inset-0" style={{ background: pal.horizon }} />
 
-      {/* Ilustração vetorial multicamadas exclusiva de cada expedição/andar */}
-      <div className="absolute inset-0 opacity-95">
-        {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, uid, dungeonId)}
+        {/* Glow temático escalado pela dificuldade */}
+        <div
+          className="absolute inset-0 transition-opacity duration-700"
+          style={{ background: pal.glow, opacity: intensity.glowOpacity }}
+        />
+
+        {/* Ilustração vetorial multicamadas exclusiva de cada expedição/andar */}
+        <div className="absolute inset-0 opacity-95">
+          {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, uid, dungeonId)}
+        </div>
+
+        {/* Camada de clima e efeitos dinâmicos em Canvas2D */}
+        <SceneAtmosphereCanvas profile={weatherProfile} embedded={embedded} />
+
+        {/* Vinheta de profundidade mais intensa em dificuldades maiores */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse at center, transparent 36%, rgba(2,6,23,${intensity.vignetteOpacity}) 100%)`
+          }}
+        />
       </div>
 
-      {/* Camada de clima e efeitos dinâmicos em Canvas2D */}
-      <SceneAtmosphereCanvas profile={weatherProfile} embedded={embedded} />
-
-      {/* Vinheta de profundidade mais intensa em dificuldades maiores */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(ellipse at center, transparent 36%, rgba(2,6,23,${intensity.vignetteOpacity}) 100%)`
-        }}
-      />
-    </div>
+      {/* Camada sutil de Easter Eggs clicáveis (apenas nos hotspots, não bloqueia cartas/HUD) */}
+      {sceneEasterEggs.length > 0 && onDiscoverEasterEgg && (
+        <svg
+          viewBox="0 0 1200 600"
+          preserveAspectRatio="xMidYMax slice"
+          className="fixed inset-0 w-full h-full z-[15] pointer-events-none select-none"
+        >
+          {sceneEasterEggs.map((egg) => {
+            const found = discoveredEasterEggs.includes(egg.id);
+            return (
+              <g
+                key={egg.id}
+                transform={`translate(${egg.svgX} ${egg.svgY})`}
+                role="button"
+                tabIndex={found ? -1 : 0}
+                aria-label={found ? `${egg.name} (descoberto)` : `Segredo oculto: ${egg.name}`}
+                className={`pointer-events-auto cursor-pointer ${found ? '' : 'animate-egg-pulse'}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDiscoverEasterEgg(egg.id);
+                }}
+              >
+                <circle r="22" fill="transparent" />
+                {!found && (
+                  <circle r="15" fill={egg.accent} opacity="0.14" />
+                )}
+                {renderEasterEggGlyph(egg, found)}
+              </g>
+            );
+          })}
+        </svg>
+      )}
+    </>
   );
 };
 

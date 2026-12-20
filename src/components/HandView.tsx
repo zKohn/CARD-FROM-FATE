@@ -8,7 +8,6 @@ interface HandViewProps {
   hand: Card[];
   selectedCardIds: string[];
   scoringCardIds?: string[];
-  queuedCardMap?: Record<string, number>;
   onToggleCard: (cardId: string) => void;
   disabled?: boolean;
   onReorderHand?: (newHand: Card[]) => void;
