@@ -26,6 +26,59 @@ import {
   Infinity as InfinityIcon
 } from 'lucide-react';
 
+export type VisibleFloorStep =
+  | { type: 'floor'; floorNum: number }
+  | { type: 'ellipsis'; id: string }
+  | { type: 'infinity' };
+
+export function buildVisibleFloorSteps(
+  currentFloor: number,
+  totalFloors: number,
+  isEndless: boolean
+): VisibleFloorStep[] {
+  const safeCurrent = Math.max(1, Math.floor(currentFloor));
+  if (isEndless || totalFloors >= 999) {
+    const start = safeCurrent <= 1 ? 1 : safeCurrent - 1;
+    return [
+      { type: 'floor', floorNum: start },
+      { type: 'floor', floorNum: start + 1 },
+      { type: 'floor', floorNum: start + 2 },
+      { type: 'ellipsis', id: 'right' },
+      { type: 'infinity' }
+    ];
+  }
+
+  const safeTotal = Math.max(1, Math.floor(totalFloors));
+  if (safeTotal <= 4) {
+    return Array.from({ length: safeTotal }, (_, i) => ({
+      type: 'floor' as const,
+      floorNum: i + 1
+    }));
+  }
+
+  const start =
+    safeCurrent <= 1
+      ? 1
+      : safeCurrent >= safeTotal - 1
+        ? safeTotal - 2
+        : safeCurrent - 1;
+  const end = start + 2;
+  const steps: VisibleFloorStep[] = [
+    { type: 'floor', floorNum: start },
+    { type: 'floor', floorNum: start + 1 },
+    { type: 'floor', floorNum: end }
+  ];
+
+  if (end < safeTotal) {
+    if (end < safeTotal - 1) {
+      steps.push({ type: 'ellipsis', id: 'right' });
+    }
+    steps.push({ type: 'floor', floorNum: safeTotal });
+  }
+
+  return steps;
+}
+
 interface BattleEndModalProps {
   status: 'victory' | 'defeat' | null;
   defeatReason?: 'hp_zero' | 'no_hands' | 'no_cards' | null;
@@ -277,46 +330,80 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           </div>
         )}
 
-        {/* Animação de Progresso de Andar Superado */}
-        {isFloorCleared && totalFloors > 1 && (
-          <div className="w-full mb-4 p-3 bg-slate-950/85 border border-emerald-500/60">
-            <div className="flex items-center justify-between text-[9px] font-pixel text-emerald-300 mb-2 uppercase">
-              <span>PROGRESSO DA EXPEDIÇÃO</span>
-              <span className="tabular-nums">
-                ANDAR {currentFloor}/{totalFloors} SUPERADO
-              </span>
-            </div>
-            <div className="relative flex items-center justify-between gap-1">
-              <div className="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-1 bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000 ease-out"
-                  style={{
-                    width: `${Math.min(100, (((floorAnimDone ? currentFloor : Math.max(0, currentFloor - 1)) / Math.max(1, totalFloors - 1)) * 100))}%`
-                  }}
-                />
+        {/* Animação de Progresso de Andar Superado (máx. 4 marcadores visíveis) */}
+        {isFloorCleared && totalFloors > 1 && (() => {
+          const visibleSteps = buildVisibleFloorSteps(currentFloor, totalFloors, isEndlessMode);
+          const lastClearedIdx = visibleSteps.reduce((acc, step, idx) => {
+            if (step.type !== 'floor') return acc;
+            const cleared = step.floorNum < currentFloor || (step.floorNum === currentFloor && floorAnimDone);
+            return cleared ? idx : acc;
+          }, -1);
+          const progressPct =
+            lastClearedIdx <= 0
+              ? 0
+              : Math.min(100, (lastClearedIdx / Math.max(1, visibleSteps.length - 1)) * 100);
+
+          return (
+            <div className="w-full mb-4 p-3 bg-slate-950/85 border border-emerald-500/60">
+              <div className="flex items-center justify-between ui-label text-emerald-300 mb-2 uppercase gap-2">
+                <span>PROGRESSO DA EXPEDIÇÃO</span>
+                <span className="ui-num shrink-0">
+                  {isEndlessMode
+                    ? `ANDAR ${currentFloor} SUPERADO • ∞`
+                    : `ANDAR ${currentFloor}/${totalFloors} SUPERADO`}
+                </span>
               </div>
-              {Array.from({ length: totalFloors }, (_, i) => {
-                const floorNum = i + 1;
-                const cleared = floorNum < currentFloor || (floorNum === currentFloor && floorAnimDone);
-                const isNext = floorNum === currentFloor + 1 && floorAnimDone;
-                return (
+              <div className="relative flex items-center justify-between gap-2 max-w-sm mx-auto">
+                <div className="absolute left-3 right-3 top-1/2 -translate-y-1/2 h-1 bg-slate-800 rounded-full overflow-hidden">
                   <div
-                    key={floorNum}
-                    className={`relative z-10 w-7 h-7 flex items-center justify-center font-pixel text-[10px] border-2 transition-all duration-500 ${
-                      cleared
-                        ? 'bg-emerald-600 border-emerald-300 text-white scale-105'
-                        : isNext
-                          ? 'bg-amber-500 border-amber-200 text-slate-950 animate-pulse scale-110'
-                          : 'bg-slate-900 border-slate-700 text-slate-400'
-                    }`}
-                  >
-                    {cleared ? '✓' : floorNum}
-                  </div>
-                );
-              })}
+                    className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000 ease-out"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                {visibleSteps.map((step) => {
+                  if (step.type === 'ellipsis') {
+                    return (
+                      <span
+                        key={`ellipsis-${step.id}`}
+                        aria-hidden="true"
+                        className="relative z-10 px-1.5 py-0.5 bg-slate-950/95 ui-label text-slate-400 tracking-widest select-none"
+                      >
+                        ...
+                      </span>
+                    );
+                  }
+                  if (step.type === 'infinity') {
+                    return (
+                      <div
+                        key="infinity"
+                        title="Torre Infinita"
+                        className="relative z-10 w-8 h-8 flex items-center justify-center ui-num border-2 bg-violet-950/90 border-violet-400/75 text-violet-200"
+                      >
+                        ∞
+                      </div>
+                    );
+                  }
+                  const cleared = step.floorNum < currentFloor || (step.floorNum === currentFloor && floorAnimDone);
+                  const isNext = step.floorNum === currentFloor + 1 && floorAnimDone;
+                  return (
+                    <div
+                      key={step.floorNum}
+                      className={`relative z-10 w-8 h-8 flex items-center justify-center ui-num border-2 transition-all duration-500 ${
+                        cleared
+                          ? 'bg-emerald-600 border-emerald-300 text-white scale-105'
+                          : isNext
+                            ? 'bg-amber-500 border-amber-200 text-slate-950 animate-pulse scale-110'
+                            : 'bg-slate-900 border-slate-700 text-slate-300'
+                      }`}
+                    >
+                      {cleared ? '✓' : step.floorNum}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Progresso do Chaveamento do Torneio (6 Fases) */}
         {status === 'victory' && isTournamentMode && (

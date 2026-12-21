@@ -24,6 +24,7 @@ import {
   TOURNAMENT_ROUND_NAMES
 } from '../src/data/tournamentMages';
 import { resolveBossIntroDialogue } from '../src/data/bossDialogues';
+import { buildVisibleFloorSteps } from '../src/components/BattleEndModal';
 import { findSpellForCards } from '../src/utils/deck';
 import {
   generateEndlessEncounter,
@@ -310,6 +311,86 @@ check('Skin colosseum_gold liberada com egg-colosseum-banner', isCardSkinUnlocke
 saveMageProfile('Mago Teste', { ...DEFAULT_MAGE_AVATAR, accessory: 'mask' });
 const sanitizedProfile = loadMageProfile();
 check('Sanitização remove Máscara de Joker do perfil salvo', sanitizedProfile.avatarConfig.accessory === 'none', `acc=${sanitizedProfile.avatarConfig.accessory}`);
+
+// 6. Progresso de andares (máx. 4 marcadores) e diálogos sem menção a "andar(es)"
+const floorCases: Array<[number, number, boolean, string]> = [
+  [1, 999, true, '1,2,3,...,∞'],
+  [2, 999, true, '1,2,3,...,∞'],
+  [4, 999, true, '3,4,5,...,∞'],
+  [15, 999, true, '14,15,16,...,∞'],
+  [1, 6, false, '1,2,3,...,6'],
+  [2, 6, false, '1,2,3,...,6'],
+  [3, 6, false, '2,3,4,...,6'],
+  [5, 6, false, '4,5,6'],
+  [6, 6, false, '4,5,6'],
+  [1, 3, false, '1,2,3'],
+  [2, 4, false, '1,2,3,4']
+];
+let floorStepsOk = true;
+let floorStepsDetail = '';
+for (const [curr, total, isEnd, expected] of floorCases) {
+  const steps = buildVisibleFloorSteps(curr, total, isEnd);
+  const boxCount = steps.filter((s) => s.type !== 'ellipsis').length;
+  const serialized = steps
+    .map((s) => (s.type === 'floor' ? String(s.floorNum) : s.type === 'infinity' ? '∞' : '...'))
+    .join(',');
+  if (boxCount > 4 || serialized !== expected) {
+    floorStepsOk = false;
+    floorStepsDetail = `(${curr},${total},${isEnd}) -> ${serialized} (esperado ${expected}, boxes=${boxCount})`;
+    break;
+  }
+}
+check('Progresso de andares exibe no máximo 4 marcadores com reticências corretas', floorStepsOk, floorStepsDetail);
+
+const floorWordRe = /\bandar(es)?\b/i;
+let dialogueClean = true;
+let dialogueDetail = '';
+for (const d of DUNGEONS) {
+  for (const f of d.floors) {
+    const isFinal = f.floorNumber === d.totalFloors;
+    const dlg = resolveBossIntroDialogue(f.monster, {
+      mode: 'expedition',
+      isFinalFloor: isFinal,
+      floorNumber: f.floorNumber,
+      dungeonName: d.name
+    });
+    if (dlg) {
+      const hay = [dlg.speakerTitle, ...dlg.lines].join(' | ');
+      if (floorWordRe.test(hay)) {
+        dialogueClean = false;
+        dialogueDetail = `Expedição ${d.id} ${f.monster.name}: ${hay}`;
+      }
+    }
+  }
+}
+for (const fl of [1, 3, 5, 10]) {
+  const enc = generateEndlessEncounter(fl, 3, 'elfico', 'qa-dlg');
+  const dlg = resolveBossIntroDialogue(enc.monster, { mode: 'endless', isFinalFloor: false, floorNumber: fl });
+  if (dlg) {
+    const hay = [dlg.speakerTitle, ...dlg.lines].join(' | ');
+    if (floorWordRe.test(hay)) {
+      dialogueClean = false;
+      dialogueDetail = `Endless ${fl} ${enc.monster.name}: ${hay}`;
+    }
+  }
+}
+for (const diff of TOURNAMENT_DIFFICULTY_ORDER) {
+  const opp = generateTournamentOpponent(diff, 6, 'elfico', 'qa-dlg');
+  const dlg = resolveBossIntroDialogue(opp.monster, {
+    mode: 'tournament',
+    isFinalFloor: true,
+    floorNumber: 6,
+    roundName: opp.roundName
+  });
+  if (dlg) {
+    const hay = [dlg.speakerTitle, ...dlg.lines].join(' | ');
+    if (floorWordRe.test(hay)) {
+      dialogueClean = false;
+      dialogueDetail = `Torneio ${diff} ${opp.monster.name}: ${hay}`;
+    }
+  }
+}
+check('Diálogos de chefes não citam "andar" ou "andares"', dialogueClean, dialogueDetail);
 
 if (failures > 0) {
   console.error(`\nTotal de falhas: ${failures}`);
