@@ -122,7 +122,13 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'wink_smirk', label: 'Piscadela Confiante' },
     { id: 'cheeky_tongue', label: 'Moleque' },
     { id: 'surprised', label: 'Surpreso' },
-    { id: 'kawaii_cute', label: 'Fofo' }
+    { id: 'kawaii_cute', label: 'Fofo' },
+    { id: 'annoyed', label: 'Irritado' },
+    { id: 'sleepy', label: 'Sonolento' },
+    { id: 'cordial', label: 'Cordial' },
+    { id: 'knocked_out', label: 'Eliminado' },
+    { id: 'thinking', label: 'Pensativo' },
+    { id: 'eureka', label: 'Ideia Brilhante' }
   ];
 
   const hairColorOptions = [
@@ -176,9 +182,12 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
   const robeColorOptions = [
     { label: 'Carmesim', color: '#b91c1c', trim: '#fde047' },
+    { label: 'Laranja', color: '#ea580c', trim: '#fed7aa' },
     { label: 'Azul Real', color: '#1d4ed8', trim: '#93c5fd' },
     { label: 'Verde Bosque', color: '#14532d', trim: '#86efac' },
-    { label: 'Manto Negro', color: '#09090b', trim: '#a855f7' },
+    { label: 'Preto Grafite', color: '#27272a', trim: '#a1a1aa' },
+    { label: 'Roxo', color: '#6d28d9', trim: '#d8b4fe' },
+    { label: 'Bege', color: '#d6c3a5', trim: '#7c5e3c' },
     { label: 'Alvo Puro', color: '#e2e8f0', trim: '#b45309' },
     { label: 'Vinho Real', color: '#881337', trim: '#f43f5e' },
     { label: 'Oceânico', color: '#0e7490', trim: '#67e8f9' },
@@ -290,7 +299,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
       robeColor: randomRobeColor.color,
       robeTrimColor: randomRobeColor.trim,
       accessory: randomAcc.id,
-      accessoryColor: randomRobeColor.trim,
+      accessoryColor: randomRobeColor.color,
       elementAura: randomAura.id
     });
   };
@@ -308,7 +317,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
       aria-labelledby="avatar-customizer-modal-title"
       className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-5'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none overflow-y-auto`}
     >
-      <div className={`w-full max-w-5xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col ${isMobileLandscape ? 'max-h-[97dvh] h-[97dvh] overflow-hidden' : 'max-h-[95dvh] md:h-[90dvh] overflow-y-auto md:overflow-hidden scrollbar-thin'} my-auto`}>
+      <div className={`w-full max-w-5xl bg-slate-900 border-2 border-amber-500/80 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.25)] flex flex-col ${isMobileLandscape ? 'max-h-[calc(var(--app-height,100svh)*0.97)] h-[calc(var(--app-height,100svh)*0.97)] overflow-hidden' : 'max-h-[calc(var(--app-height,100svh)*0.95)] md:h-[calc(var(--app-height,100svh)*0.90)] overflow-y-auto md:overflow-hidden scrollbar-thin'} my-auto`}>
         {/* Top Header */}
         <div className={`flex items-center justify-between border-b border-slate-800 bg-slate-950/80 shrink-0 ${isMobileLandscape ? 'px-3 py-1.5' : 'p-4'}`}>
           <div className="flex items-center gap-2">
@@ -410,9 +419,9 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
               </div>
 
               {/* Big Live Avatar Display (>= 40% da seção esquerda, sem bloco de texto interno) */}
-              <div className="flex-1 min-h-[44%] w-full flex items-center justify-center p-2 rounded-2xl bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl">
-                <div className={`${isMobileLandscape ? 'p-2 rounded-xl' : 'p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(251,191,36,0.25)] flex items-center justify-center`}>
-                  <AnimePortrait config={config} size={isMobileLandscape ? 'xl' : '3xl'} showEnergyAura={true} />
+              <div className="flex-1 min-h-[46%] w-full flex items-center justify-center p-2 sm:p-3 rounded-2xl bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl">
+                <div className={`${isMobileLandscape ? 'h-full max-h-[195px] aspect-square p-2 rounded-xl' : 'w-56 h-56 sm:w-64 sm:h-64 p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_28px_rgba(251,191,36,0.28)] flex items-center justify-center`}>
+                  <AnimePortrait config={config} size="3xl" className="!w-full !h-full" showEnergyAura={true} />
                 </div>
               </div>
             </div>
@@ -673,7 +682,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                             ...prev,
                             robeColor: rc.color,
                             robeTrimColor: rc.trim,
-                            accessoryColor: rc.trim
+                            accessoryColor: rc.color
                           }));
                         }}
                         className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${

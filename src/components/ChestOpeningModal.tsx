@@ -353,7 +353,7 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
       }`}
     >
       <div
-        className={`w-full flex flex-col items-center text-center relative max-h-[96dvh] overflow-y-auto scrollbar-thin ${
+        className={`w-full flex flex-col items-center text-center relative max-h-[calc(var(--app-height,100svh)*0.96)] overflow-y-auto scrollbar-thin ${
           isMobileLandscape ? 'max-w-4xl px-1' : 'max-w-xl'
         }`}
       >

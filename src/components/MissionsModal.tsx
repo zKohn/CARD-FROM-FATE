@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   MISSIONS,
   SIMPLE_MISSIONS,
+  LONG_MISSIONS,
   SPECIAL_MISSIONS,
   MissionDefinition,
   MissionTabType,
@@ -76,9 +77,9 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   const completedSet = useMemo(() => new Set(completedMissionIds), [completedMissionIds]);
   const claimedSet = useMemo(() => new Set(claimedMissionIds), [claimedMissionIds]);
 
-  const unlockedSpecialMissions = useMemo(
+  const unlockedLongMissions = useMemo(
     () =>
-      SPECIAL_MISSIONS.filter((m) => {
+      LONG_MISSIONS.filter((m) => {
         if (claimedSet.has(m.id)) return false;
         if (m.requiresTournamentUnlock && !isTournamentUnlocked(clearedDungeonIds)) {
           return false;
@@ -98,6 +99,16 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
     [claimedSet, completedSet, clearedDungeonIds, playerRank]
   );
 
+  const availableSpecialMissions = useMemo(
+    () =>
+      SPECIAL_MISSIONS.filter((m) => !claimedSet.has(m.id)).sort((a, b) => {
+        const aReady = completedSet.has(a.id) ? 0 : 1;
+        const bReady = completedSet.has(b.id) ? 0 : 1;
+        return aReady - bReady;
+      }),
+    [claimedSet, completedSet]
+  );
+
   const sortedSimpleMissions = useMemo(
     () =>
       [...SIMPLE_MISSIONS].sort((a, b) => {
@@ -112,7 +123,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
     () =>
       MISSIONS.filter(
         (m) =>
-          (m.kind === 'especial' && claimedSet.has(m.id)) ||
+          (m.kind !== 'simples' && claimedSet.has(m.id)) ||
           (m.kind === 'simples' && (completedCountById[m.id] || 0) > 0)
       ),
     [claimedSet, completedCountById]
@@ -121,19 +132,23 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   const visibleMissions =
     activeTab === 'simples'
       ? sortedSimpleMissions
-      : activeTab === 'especial'
-        ? unlockedSpecialMissions
-        : completedMissionsList;
+      : activeTab === 'longa'
+        ? unlockedLongMissions
+        : activeTab === 'especial'
+          ? availableSpecialMissions
+          : completedMissionsList;
 
   const selectedMission =
     visibleMissions.find((m) => m.id === selectedId) || visibleMissions[0] || null;
 
   const readySimpleCount = SIMPLE_MISSIONS.filter((m) => (progressById[m.id] || 0) >= m.targetCount).length;
-  const readySpecialCount = unlockedSpecialMissions.filter((m) => completedSet.has(m.id)).length;
-  const readyToClaimCount = readySimpleCount + readySpecialCount;
+  const readyLongCount = unlockedLongMissions.filter((m) => completedSet.has(m.id)).length;
+  const readySpecialCount = availableSpecialMissions.filter((m) => completedSet.has(m.id)).length;
+  const readyToClaimCount = readySimpleCount + readyLongCount + readySpecialCount;
   const allReadyMissions = [
     ...SIMPLE_MISSIONS.filter((m) => (progressById[m.id] || 0) >= m.targetCount),
-    ...unlockedSpecialMissions.filter((m) => completedSet.has(m.id) && !claimedSet.has(m.id))
+    ...unlockedLongMissions.filter((m) => completedSet.has(m.id) && !claimedSet.has(m.id)),
+    ...availableSpecialMissions.filter((m) => completedSet.has(m.id) && !claimedSet.has(m.id))
   ];
 
   if (!isOpen) return null;
@@ -145,7 +160,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
 
   const claimMission = (mission: MissionDefinition) => {
     if (!isMissionReady(mission)) return;
-    if (mission.kind === 'especial' && claimedSet.has(mission.id)) return;
+    if (mission.kind !== 'simples' && claimedSet.has(mission.id)) return;
 
     sounds.playVictory();
     setXpPopFx({ key: Date.now(), amount: mission.rewardXp });
@@ -163,37 +178,43 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
       return isMissionReady(m);
     };
 
-    const nextInCurrentSimple = sortedSimpleMissions.find(stillReadyAfterClaim);
-    const nextInCurrentSpecial = unlockedSpecialMissions.find(stillReadyAfterClaim);
+    const nextSimple = sortedSimpleMissions.find(stillReadyAfterClaim);
+    const nextLong = unlockedLongMissions.find(stillReadyAfterClaim);
+    const nextSpecial = availableSpecialMissions.find(stillReadyAfterClaim);
 
-    if (activeTab === 'simples') {
-      if (nextInCurrentSimple) {
-        setSelectedId(nextInCurrentSimple.id);
-      } else if (nextInCurrentSpecial) {
-        setActiveTab('especial');
-        setSelectedId(nextInCurrentSpecial.id);
-      }
-    } else if (activeTab === 'especial') {
-      if (nextInCurrentSpecial) {
-        setSelectedId(nextInCurrentSpecial.id);
-      } else if (nextInCurrentSimple) {
-        setActiveTab('simples');
-        setSelectedId(nextInCurrentSimple.id);
-      }
+    if (activeTab === 'simples' && nextSimple) {
+      setSelectedId(nextSimple.id);
+    } else if (activeTab === 'longa' && nextLong) {
+      setSelectedId(nextLong.id);
+    } else if (activeTab === 'especial' && nextSpecial) {
+      setSelectedId(nextSpecial.id);
+    } else if (nextSimple) {
+      setActiveTab('simples');
+      setSelectedId(nextSimple.id);
+    } else if (nextLong) {
+      setActiveTab('longa');
+      setSelectedId(nextLong.id);
+    } else if (nextSpecial) {
+      setActiveTab('especial');
+      setSelectedId(nextSpecial.id);
     }
   };
 
   const getMissionProgress = (m: MissionDefinition) => {
-    if (m.kind === 'simples') {
+    if (m.kind === 'simples' || m.targetCount > 1) {
       return Math.min(m.targetCount, progressById[m.id] || 0);
     }
     return completedSet.has(m.id) ? 1 : 0;
   };
 
+  const isMissionMasked = (m: MissionDefinition) =>
+    Boolean(m.isHidden && !completedSet.has(m.id) && !claimedSet.has(m.id));
+
   const isSelectedReady = selectedMission ? isMissionReady(selectedMission) : false;
   const isSelectedClaimed = selectedMission
-    ? selectedMission.kind === 'especial' && claimedSet.has(selectedMission.id)
+    ? selectedMission.kind !== 'simples' && claimedSet.has(selectedMission.id)
     : false;
+  const isSelectedMasked = selectedMission ? isMissionMasked(selectedMission) : false;
   const selectedProgress = selectedMission ? getMissionProgress(selectedMission) : 0;
   const selectedTarget = selectedMission?.targetCount || 1;
   const rewardGrimoire = getMissionRewardGrimoire(selectedMission?.rewardGrimoireId);
@@ -201,7 +222,8 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
 
   const tabs: { id: MissionTabType; label: string; badge?: number }[] = [
     { id: 'simples', label: `Simples (${sortedSimpleMissions.length})`, badge: readySimpleCount },
-    { id: 'especial', label: `Especial (${unlockedSpecialMissions.length})`, badge: readySpecialCount },
+    { id: 'longa', label: `Longas (${unlockedLongMissions.length})`, badge: readyLongCount },
+    { id: 'especial', label: `Especiais (${availableSpecialMissions.length})`, badge: readySpecialCount },
     { id: 'completas', label: `Completas (${completedMissionsList.length})` }
   ];
 
@@ -216,7 +238,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
     >
       <div
         className={`game-bevel w-full max-w-5xl border-2 border-amber-500/80 flex flex-col overflow-hidden ${
-          isMobileLandscape ? 'h-[96dvh] p-2.5' : 'h-[90dvh] max-h-[820px] p-3 sm:p-5'
+          isMobileLandscape ? 'h-[calc(var(--app-height,100svh)*0.96)] p-2.5' : 'h-[calc(var(--app-height,100svh)*0.90)] max-h-[820px] p-3 sm:p-5'
         }`}
       >
         {/* Header estilo DDTank */}
@@ -253,7 +275,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
               </div>
               {!isMobileLandscape && (
                 <p className="ui-body text-slate-400">
-                  Única fonte de XP e Grimórios — conclua missões Simples (repetíveis) e Especiais.
+                  Única fonte de XP e Grimórios — conclua missões Simples, Longas e Especiais ocultas.
                 </p>
               )}
             </div>
@@ -341,7 +363,8 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
             ) : (
               visibleMissions.map((m) => {
                 const ready = isMissionReady(m);
-                const claimed = m.kind === 'especial' && claimedSet.has(m.id);
+                const claimed = m.kind !== 'simples' && claimedSet.has(m.id);
+                const masked = isMissionMasked(m);
                 const prog = getMissionProgress(m);
                 const isSelected = selectedMission?.id === m.id;
                 const timesCompleted = completedCountById[m.id] || 0;
@@ -364,13 +387,16 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                         ? 'bg-amber-950/50 border-amber-400 text-amber-200'
                         : ready && !claimed
                           ? 'bg-amber-950/25 border-amber-500/60 hover:border-amber-300 text-amber-100'
-                          : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-200'
+                          : masked
+                            ? 'bg-purple-950/20 border-purple-800/70 hover:border-purple-500 text-purple-200'
+                            : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-200'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <span className="ui-subtitle block truncate">
-                        {m.title}
-                        {m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}
+                        {masked
+                          ? `??? • ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
+                          : `${m.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
                       </span>
                     </div>
                     <div className="shrink-0">
@@ -384,7 +410,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                         </span>
                       ) : (
                         <span className="ui-num text-slate-400">
-                          {prog}/{m.targetCount}
+                          {masked ? '?/?' : `${prog}/${m.targetCount}`}
                         </span>
                       )}
                     </div>
@@ -399,11 +425,8 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
             <div className="md:col-span-7 game-well p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">
               <div className="space-y-3">
                 <div className="border-b border-slate-800 pb-2.5">
-                  <span className="ui-label text-amber-400 uppercase block mb-1">
-                    {selectedMission.kind === 'simples' ? 'MISSÃO SIMPLES (REPETÍVEL)' : 'MISSÃO ESPECIAL'}
-                  </span>
-                  <h2 className="ui-title text-slate-100">
-                    {selectedMission.title}
+                  <h2 className={`ui-title ${isSelectedMasked ? 'text-purple-200 tracking-wider' : 'text-slate-100'}`}>
+                    {isSelectedMasked ? '???' : selectedMission.title}
                   </h2>
                 </div>
 
@@ -411,8 +434,10 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                   <span className="ui-label text-slate-400 uppercase block mb-1">
                     OBJETIVO
                   </span>
-                  <p className="ui-body text-slate-200">
-                    {selectedMission.description}
+                  <p className={`ui-body ${isSelectedMasked ? 'text-purple-300/90 tracking-widest' : 'text-slate-200'}`}>
+                    {isSelectedMasked
+                      ? `${selectedMission.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ ᚲᛖᚾᚨᛉ ᚷᛖᛒᛟ'} ???`
+                      : selectedMission.description}
                   </p>
                 </div>
 
@@ -421,7 +446,11 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                   <div className="flex items-center justify-between ui-label mb-1.5">
                     <span className="text-slate-400">PROGRESSO</span>
                     <span className={`ui-num ${isSelectedReady || isSelectedClaimed ? 'text-emerald-400' : 'text-amber-300'}`}>
-                      {isSelectedClaimed ? `${selectedTarget} / ${selectedTarget} (CONCLUÍDA)` : `${selectedProgress} / ${selectedTarget}`}
+                      {isSelectedMasked
+                        ? '? / ?'
+                        : isSelectedClaimed
+                          ? `${selectedTarget} / ${selectedTarget} (CONCLUÍDA)`
+                          : `${selectedProgress} / ${selectedTarget}`}
                     </span>
                   </div>
                   <div className="w-full h-2.5 bg-slate-900 border border-slate-800 overflow-hidden">
@@ -450,6 +479,17 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                         +{selectedMission.rewardXp} XP
                       </span>
                     </div>
+
+                    {selectedMission.rewardTitle && (
+                      <div className="p-2 bg-purple-950/30 border border-purple-500/50 flex items-center justify-between gap-2">
+                        <span className="ui-label text-purple-200">
+                          TÍTULO ARCANO
+                        </span>
+                        <span className="ui-label text-amber-300 truncate">
+                          {isSelectedMasked ? '???' : `«${selectedMission.rewardTitle}»`}
+                        </span>
+                      </div>
+                    )}
 
                     {rewardGrimoire && rewardGrimoireStyle && (
                       <div className={`p-2.5 bg-slate-950/95 border-2 ${rewardGrimoireStyle.border} flex items-center gap-3`}>

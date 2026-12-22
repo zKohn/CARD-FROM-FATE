@@ -378,14 +378,18 @@ export type PortraitFrameId =
   | 'arcane_gold'
   | 'void_rift'
   | 'colosseum_glory'
-  | 'celestial_halo';
+  | 'celestial_halo'
+  | 'thorn_emerald'
+  | 'magma_forge';
 
 export type CastStyleId =
   | 'standard'
   | 'runic_nova'
   | 'meteor_impact'
   | 'eclipse_pulse'
-  | 'solar_zenith';
+  | 'solar_zenith'
+  | 'abyssal_vortex'
+  | 'crimson_judgment';
 
 export interface CareerStats {
   maxSingleHit: number;

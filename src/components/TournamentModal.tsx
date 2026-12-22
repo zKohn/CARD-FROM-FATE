@@ -75,7 +75,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
     >
       <div
         className={`game-bevel w-full max-w-5xl border-2 border-amber-500/80 shadow-2xl flex flex-col overflow-hidden ${
-          isMobileLandscape ? 'h-[96dvh]' : 'h-[92dvh] max-h-[820px]'
+          isMobileLandscape ? 'h-[calc(var(--app-height,100svh)*0.96)]' : 'h-[calc(var(--app-height,100svh)*0.92)] max-h-[820px]'
         }`}
       >
         {/* Cabeçalho */}

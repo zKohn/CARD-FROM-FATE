@@ -8,6 +8,7 @@ import { SuitIcon } from './SuitIcon';
 import { formatPositionalDescription } from '../utils/positionalSuits';
 import { getFairyCounterBadge, getMinAllowedCoins } from '../utils/fairiesEngine';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
+import { SavedShopOffer } from '../utils/storage';
 import {
   Coins,
   ArrowRight,
@@ -36,6 +37,15 @@ interface AdventureShopModalProps {
   allowDuplicateFairies?: boolean;
   allPurchasedFairiesHidden?: boolean;
   fullDeck?: Card[];
+  fixedFairies?: FairyItem[];
+  fixedContracts?: ContractItem[];
+  persistedOffer?: SavedShopOffer | null;
+  onOfferStateChange?: (offer: SavedShopOffer | null) => void;
+  academyGuide?: {
+    message: string;
+    canProceed: boolean;
+    proceedLabel?: string;
+  };
 }
 
 export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
@@ -56,7 +66,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   signedContractIds = [],
   allowDuplicateFairies = false,
   allPurchasedFairiesHidden = false,
-  fullDeck = []
+  fullDeck = [],
+  fixedFairies,
+  fixedContracts,
+  persistedOffer = null,
+  onOfferStateChange,
+  academyGuide
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'equipped'>('fairies');
@@ -72,30 +87,83 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   const [purchasedContractIds, setPurchasedContractIds] = useState<string[]>([]);
   const [rerollCount, setRerollCount] = useState(0);
 
-  // Sorteia no máximo 3 fadas ponderadas por raridade (exclui possuídas/compradas se duplicatas não forem permitidas)
-  const refreshFairyOffers = (extraExcludedIds: string[] = purchasedFairyIds) => {
-    setShopFairies(generateShopFairies(currentFairies, 3, allowDuplicateFairies, extraExcludedIds));
+  const persistOffer = (next: {
+    fairies: FairyItem[];
+    contracts: ContractItem[];
+    purchasedFairyIds: string[];
+    purchasedContractIds: string[];
+    rerollCount: number;
+  }) => {
+    if (fixedFairies || fixedContracts) return;
+    onOfferStateChange?.({
+      floor: currentFloor,
+      stage: currentStage,
+      ...next
+    });
   };
 
   // Sorteia até 2 contratos fixos ponderados por tipo (excluindo pactos posicionais já ativos na run)
-  const generateFixedContracts = () => {
+  const buildFixedContracts = () => {
     const uniqueExcluded = signedContractIds.filter((id) =>
       id === 'contract-eco-sombra' || id === 'contract-eco-vazio' || id === 'contract-eco-luz'
     );
-    setShopContracts(generateShopContracts(2, uniqueExcluded));
-    setPurchasedContractIds([]);
+    return generateShopContracts(2, uniqueExcluded);
   };
 
-  // Quando a loja abre, reseta o custo do reroll e gera as 3 fadas e os 2 contratos fixos
+  // Quando a loja abre, restaura a oferta persistida do andar/fase atual ou gera uma nova oferta uma única vez.
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+
+    if (fixedFairies || fixedContracts) {
       setRerollCount(0);
       setPurchasedFairyIds([]);
-      setMobileTab('fairies');
-      refreshFairyOffers([]);
-      generateFixedContracts();
+      setPurchasedContractIds([]);
+      if (fixedFairies) {
+        setShopFairies(fixedFairies);
+        setMobileTab('fairies');
+      } else {
+        setShopFairies(generateShopFairies(currentFairies, 3, allowDuplicateFairies, []));
+        setMobileTab('contracts');
+      }
+      if (fixedContracts) {
+        setShopContracts(fixedContracts);
+      } else {
+        setShopContracts(buildFixedContracts());
+      }
+      return;
     }
-  }, [isOpen, currentFloor, currentStage]);
+
+    if (
+      persistedOffer &&
+      persistedOffer.floor === currentFloor &&
+      persistedOffer.stage === currentStage &&
+      persistedOffer.fairies.length > 0
+    ) {
+      setShopFairies(persistedOffer.fairies);
+      setShopContracts(persistedOffer.contracts);
+      setPurchasedFairyIds(persistedOffer.purchasedFairyIds || []);
+      setPurchasedContractIds(persistedOffer.purchasedContractIds || []);
+      setRerollCount(persistedOffer.rerollCount || 0);
+      setMobileTab('fairies');
+      return;
+    }
+
+    const initialFairies = generateShopFairies(currentFairies, 3, allowDuplicateFairies, []);
+    const initialContracts = buildFixedContracts();
+    setRerollCount(0);
+    setPurchasedFairyIds([]);
+    setPurchasedContractIds([]);
+    setShopFairies(initialFairies);
+    setShopContracts(initialContracts);
+    setMobileTab('fairies');
+    persistOffer({
+      fairies: initialFairies,
+      contracts: initialContracts,
+      purchasedFairyIds: [],
+      purchasedContractIds: [],
+      rerollCount: 0
+    });
+  }, [isOpen, currentFloor, currentStage, fixedFairies, fixedContracts]);
 
   if (!isOpen) return null;
 
@@ -114,8 +182,17 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   const handleReroll = () => {
     if (!canAffordAmount(rerollCost)) return;
     if (onSpendCoins && !onSpendCoins(rerollCost)) return;
-    setRerollCount((prev) => prev + 1);
-    refreshFairyOffers(purchasedFairyIds);
+    const nextRerollCount = rerollCount + 1;
+    const nextFairies = generateShopFairies(currentFairies, 3, allowDuplicateFairies, purchasedFairyIds);
+    setRerollCount(nextRerollCount);
+    setShopFairies(nextFairies);
+    persistOffer({
+      fairies: nextFairies,
+      contracts: shopContracts,
+      purchasedFairyIds,
+      purchasedContractIds,
+      rerollCount: nextRerollCount
+    });
   };
 
   const handlePurchaseFairy = (fairy: FairyItem) => {
@@ -128,9 +205,19 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
     if (!isHiddenFairy && currentFairies.length >= maxFairies) return;
 
+    const nextPurchasedFairyIds = allowDuplicateFairies
+      ? purchasedFairyIds
+      : [...purchasedFairyIds, fairy.id];
     if (!allowDuplicateFairies) {
-      setPurchasedFairyIds((prev) => [...prev, fairy.id]);
+      setPurchasedFairyIds(nextPurchasedFairyIds);
     }
+    persistOffer({
+      fairies: shopFairies,
+      contracts: shopContracts,
+      purchasedFairyIds: nextPurchasedFairyIds,
+      purchasedContractIds,
+      rerollCount
+    });
     onBuyFairy(fairy);
   };
 
@@ -150,7 +237,15 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       setPendingDeckContract(contract);
       return;
     }
-    setPurchasedContractIds((prev) => [...prev, contract.id]);
+    const nextPurchasedContractIds = [...purchasedContractIds, contract.id];
+    setPurchasedContractIds(nextPurchasedContractIds);
+    persistOffer({
+      fairies: shopFairies,
+      contracts: shopContracts,
+      purchasedFairyIds,
+      purchasedContractIds: nextPurchasedContractIds,
+      rerollCount
+    });
     onBuyContract(contract);
   };
 
@@ -176,7 +271,15 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         cardIds: selectedDeckCardIds,
         newSuit: targetSuitForService || undefined
       });
-      setPurchasedContractIds((prev) => [...prev, pendingDeckContract.id]);
+      const nextPurchasedContractIds = [...purchasedContractIds, pendingDeckContract.id];
+      setPurchasedContractIds(nextPurchasedContractIds);
+      persistOffer({
+        fairies: shopFairies,
+        contracts: shopContracts,
+        purchasedFairyIds,
+        purchasedContractIds: nextPurchasedContractIds,
+        rerollCount
+      });
       setSelectedDeckCardIds([]);
       setPendingDeckContract(null);
     };
@@ -193,7 +296,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="game-bevel w-full max-w-4xl max-h-[92dvh] flex flex-col border-2 border-amber-400 p-3 sm:p-4 gap-2.5 overflow-hidden"
+          className="game-bevel w-full max-w-4xl max-h-[calc(var(--app-height,100svh)*0.92)] flex flex-col border-2 border-amber-400 p-3 sm:p-4 gap-2.5 overflow-hidden"
         >
           <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
             <div className="min-w-0">
@@ -291,7 +394,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         aria-label="Bazar da Aventura"
         className="fixed inset-0 z-50 flex items-center justify-center p-1.5 bg-slate-950/95 backdrop-blur-md animate-fade-in select-none"
       >
-        <div className="w-full max-w-5xl h-[96dvh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-2 border-amber-500/90 rounded-xl p-2 flex flex-col shadow-[0_0_40px_rgba(245,158,11,0.25)] relative overflow-hidden">
+        <div className="w-full max-w-5xl h-[calc(var(--app-height,100svh)*0.96)] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-2 border-amber-500/90 rounded-xl p-2 flex flex-col shadow-[0_0_40px_rgba(245,158,11,0.25)] relative overflow-hidden">
           {/* Header Único Compacto: Título | 3 Abas | Ouro + Reroll + Avançar */}
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-1.5 shrink-0">
@@ -347,7 +450,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                 <span className="font-header font-black text-sm leading-none">${coins}</span>
               </div>
 
-              {mobileTab === 'fairies' && (
+              {mobileTab === 'fairies' && !academyGuide && (
                 <button
                   onClick={handleReroll}
                   disabled={!canAffordAmount(rerollCost)}
@@ -364,13 +467,20 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
               <button
                 onClick={onNextFloor}
-                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-header font-black text-[10px] flex items-center gap-1 border border-emerald-200 cursor-pointer shrink-0"
+                disabled={academyGuide ? !academyGuide.canProceed : false}
+                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 font-header font-black text-[10px] flex items-center gap-1 border border-emerald-200 cursor-pointer shrink-0"
               >
-                <span>AVANÇAR</span>
+                <span>{academyGuide?.proceedLabel || 'AVANÇAR'}</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
             </div>
           </div>
+
+          {academyGuide && (
+            <div className="my-1 px-2.5 py-1 bg-emerald-950/60 border border-emerald-400/70 ui-label text-emerald-200 shrink-0 truncate">
+              {academyGuide.message}
+            </div>
+          )}
 
           {/* Conteúdo Único da Aba Ativa (Altura exata sem scroll) */}
           <div className="flex-1 min-h-0 pt-2 overflow-hidden">
@@ -568,7 +678,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/92 backdrop-blur-md animate-fade-in select-none overflow-y-auto"
     >
       {/* ARCADE ARCADE CONSOLE FRAME */}
-      <div className="w-full max-w-6xl max-h-[95dvh] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-4 border-amber-500/90 rounded-3xl p-3 sm:p-5 flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.25)] relative overflow-y-auto my-auto">
+      <div className="w-full max-w-6xl max-h-[calc(var(--app-height,100svh)*0.95)] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-4 border-amber-500/90 rounded-3xl p-3 sm:p-5 flex flex-col shadow-[0_0_60px_rgba(245,158,11,0.25)] relative overflow-y-auto my-auto">
         {/* Subtle Ambient Scanline & Glow */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
 
@@ -610,13 +720,20 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             {/* Next Round Button (Arcano Styled: Big, Bold, Green) */}
             <button
               onClick={onNextFloor}
-              className="arcade-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:brightness-110 text-slate-950 font-header font-black text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.4)] border-2 border-emerald-200 cursor-pointer transition-transform hover:scale-105 active:scale-95"
+              disabled={academyGuide ? !academyGuide.canProceed : false}
+              className="arcade-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 font-header font-black text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.4)] border-2 border-emerald-200 cursor-pointer transition-transform hover:scale-105 active:scale-95"
             >
-              <span>{getDestinationLabel()}</span>
+              <span>{academyGuide?.proceedLabel || getDestinationLabel()}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
+
+        {academyGuide && (
+          <div className="mt-2 px-3 py-2 bg-emerald-950/60 border border-emerald-400/70 ui-body text-emerald-100 shrink-0">
+            <strong className="text-emerald-300">Professora Alice:</strong> {academyGuide.message}
+          </div>
+        )}
 
         {/* EQUIPPED FAIRIES RACK (Arcano JOKERS ROW) */}
         <div className="py-2.5 border-b-2 border-slate-800/80 shrink-0">

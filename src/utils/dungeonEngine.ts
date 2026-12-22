@@ -335,43 +335,98 @@ export function sortDungeonsWithSequencedVariants(dungeons: DungeonDefinition[])
   return groupList.flatMap((g) => g.list);
 }
 
+export const DIFFICULTY_LABELS: Record<DungeonDifficulty, string> = {
+  iniciante: 'Iniciante',
+  facil: 'Fácil',
+  medio: 'Médio',
+  dificil: 'Difícil',
+  expert: 'Expert',
+  supremo: 'Supremo'
+};
+
+export function getPreviousDifficultyVariant(dungeon: DungeonDefinition): DungeonDefinition | null {
+  const baseName = getDungeonBaseName(dungeon.name);
+  const variants = DUNGEONS.filter((d) => getDungeonBaseName(d.name) === baseName).sort(
+    (a, b) => (DIFFICULTY_WEIGHT[a.difficulty] || 0) - (DIFFICULTY_WEIGHT[b.difficulty] || 0)
+  );
+  const idx = variants.findIndex((v) => v.id === dungeon.id);
+  return idx > 0 ? variants[idx - 1] : null;
+}
+
 export function isDungeonUnlocked(
   dungeon: DungeonDefinition,
   clearedDungeonIds: string[] = [],
-  playerRank: MageRank = 'APRENDIZ'
+  _playerRank: MageRank = 'APRENDIZ'
 ): { unlocked: boolean; reason?: string } {
-  if (!dungeon.unlockRequirement) {
+  // 1. Qualquer dificuldade acima da inicial exige vencer a dificuldade imediatamente inferior da mesma expedição.
+  const prevVariant = getPreviousDifficultyVariant(dungeon);
+  if (prevVariant) {
+    if (!clearedDungeonIds.includes(prevVariant.id)) {
+      return {
+        unlocked: false,
+        reason: `Vença "${dungeon.name}" na dificuldade ${DIFFICULTY_LABELS[prevVariant.difficulty]} primeiro.`
+      };
+    }
     return { unlocked: true };
   }
 
-  const req = dungeon.unlockRequirement;
+  // 2. Dificuldade inicial de cada expedição: regra baseada em quantidade de expedições vencidas e/ou dificuldades vencidas.
+  const clearedCount = clearedDungeonIds.length;
+  const countClearedAtLeast = (minDiff: DungeonDifficulty): number =>
+    clearedDungeonIds.filter((id) => {
+      const found = getDungeonById(id);
+      return found ? DIFFICULTY_WEIGHT[found.difficulty] >= DIFFICULTY_WEIGHT[minDiff] : false;
+    }).length;
 
-  // 1. Quantidade mínima de masmorras vencidas
-  if (req.minClearedDungeons !== undefined && clearedDungeonIds.length < req.minClearedDungeons) {
-    return {
-      unlocked: false,
-      reason: req.description || `Requer ${req.minClearedDungeons} aventuras vencidas (${clearedDungeonIds.length}/${req.minClearedDungeons}).`
-    };
+  const baseMinCleared = dungeon.unlockRequirement?.minClearedDungeons ?? 0;
+  let requiredCleared = 0;
+  let requiredDiff: DungeonDifficulty | null = null;
+  let requiredDiffCount = 0;
+
+  switch (dungeon.difficulty) {
+    case 'iniciante':
+      return { unlocked: true };
+    case 'facil':
+      requiredCleared = baseMinCleared;
+      break;
+    case 'medio':
+      requiredCleared = Math.max(2, baseMinCleared);
+      requiredDiff = 'facil';
+      requiredDiffCount = 1;
+      break;
+    case 'dificil':
+      requiredCleared = Math.max(5, baseMinCleared);
+      requiredDiff = 'medio';
+      requiredDiffCount = 2;
+      break;
+    case 'expert':
+      requiredCleared = Math.max(8, baseMinCleared);
+      requiredDiff = 'dificil';
+      requiredDiffCount = 2;
+      break;
+    case 'supremo':
+      requiredCleared = Math.max(10, baseMinCleared);
+      requiredDiff = 'expert';
+      requiredDiffCount = 2;
+      break;
   }
 
-  // 2. Masmorra antecessora obrigatória
-  if (req.requiredDungeonId && !clearedDungeonIds.includes(req.requiredDungeonId)) {
-    return {
-      unlocked: false,
-      reason: req.description || `Requer vencer a masmorra antecessora primeiro.`
-    };
+  const unmet: string[] = [];
+  if (requiredCleared > 0 && clearedCount < requiredCleared) {
+    unmet.push(`${requiredCleared} expedição(ões) vencida(s) (${clearedCount}/${requiredCleared})`);
   }
-
-  // 3. Patente de mago mínima
-  if (req.requiredRank) {
-    const playerRankIdx = RANK_ORDER.indexOf(playerRank);
-    const requiredRankIdx = RANK_ORDER.indexOf(req.requiredRank);
-    if (playerRankIdx < requiredRankIdx) {
-      return {
-        unlocked: false,
-        reason: req.description || `Requer patente mágica de ${req.requiredRank}.`
-      };
+  if (requiredDiff && requiredDiffCount > 0) {
+    const diffCleared = countClearedAtLeast(requiredDiff);
+    if (diffCleared < requiredDiffCount) {
+      unmet.push(`${requiredDiffCount} em ${DIFFICULTY_LABELS[requiredDiff]}+ (${diffCleared}/${requiredDiffCount})`);
     }
+  }
+
+  if (unmet.length > 0) {
+    return {
+      unlocked: false,
+      reason: `Requer: ${unmet.join(' e ')}.`
+    };
   }
 
   return { unlocked: true };

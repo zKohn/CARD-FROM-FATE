@@ -317,7 +317,7 @@ export function getFairyCounterBadge(fairy: FairyItem, ctx?: FairyBadgeContext):
     case 'corredor':
       return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Sequências)`, isCumulative: true };
     case 'cubo':
-      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (4 cartas)`, isCumulative: true };
+      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (4 cartas pontuadas)`, isCumulative: true };
     case 'pequenino':
       return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Cartas 2)`, isCumulative: true };
     case 'fortaleza':
@@ -720,7 +720,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         addedDamage += dmgVal;
       }
     } else if (key === 'cubo') {
-      const dmgVal = (f.accumulatedDamage || 0) + (previewOnHand && cards.length === 4 ? 4 : 0);
+      const dmgVal = (f.accumulatedDamage || 0) + (previewOnHand && activeScoringCards.length === 4 ? 12 : 0);
       if (dmgVal > 0) {
         didTrigger = true;
         addedDamage += dmgVal;
@@ -791,7 +791,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         didTrigger = true;
         addedBurst += f.effect.burstBonus;
       }
-      if (cond.type === 'card_count_exact' && cards.length === 4 && f.effect?.damageBonus) {
+      if (cond.type === 'card_count_exact' && activeScoringCards.length === 4 && f.effect?.damageBonus) {
         didTrigger = true;
         addedDamage += f.effect.damageBonus;
       }
@@ -956,7 +956,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         xBurst *= f.effect.xBurstMultiplier;
       }
       if (f.effect?.multiplyBurstByFourMinusCards) {
-        const factor = Math.max(1, 4 - cards.length);
+        const factor = Math.max(1, 4 - activeScoringCards.length);
         if (factor > 1) xBurst *= factor;
       }
       if (f.accumulatedXBurst && f.accumulatedXBurst > 1) {
@@ -1072,7 +1072,7 @@ export function applyScalingFairiesOnHandPlayed(
       const nextDmg = (f.accumulatedDamage || 0) + 15;
       f.accumulatedDamage = nextDmg;
       logs.push(`🏃 CORREDOR INCANSÁVEL: +15 DANO PERMANENTE! (Total: +${nextDmg})`);
-    } else if (key === 'cubo' && cardsPlayed.length === 4) {
+    } else if (key === 'cubo' && scoringCards.length === 4) {
       const nextDmg = (f.accumulatedDamage || 0) + 12;
       f.accumulatedDamage = nextDmg;
       logs.push(`🧊 CUBO RÚNICO: +12 DANO PERMANENTE! (Total: +${nextDmg})`);

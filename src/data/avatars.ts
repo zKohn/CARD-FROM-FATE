@@ -78,7 +78,13 @@ export interface AvatarConfig {
     | 'wink_smirk'
     | 'cheeky_tongue'
     | 'surprised'
-    | 'kawaii_cute';
+    | 'kawaii_cute'
+    | 'annoyed'
+    | 'sleepy'
+    | 'cordial'
+    | 'knocked_out'
+    | 'thinking'
+    | 'eureka';
   // Olhos
   eyeColor: string;
   eyeSparkle?: boolean;
@@ -97,7 +103,13 @@ export interface AvatarConfig {
     | 'void_sovereign'
     | 'colosseum_champion'
     | 'phoenix_mantle'
-    | 'astral_oracle';
+    | 'astral_oracle'
+    | 'briar_cloak'
+    | 'coast_admiral_coat'
+    | 'volcano_mantle'
+    | 'shadow_order_garb'
+    | 'sensen_alchemist_robe'
+    | 'divine_assembly_vestment';
   robeColor: string;
   robeTrimColor: string;
   // Acessórios
@@ -121,6 +133,16 @@ export interface AvatarConfig {
     | 'colosseum_laurel'
     | 'void_crown'
     | 'astral_veil'
+    | 'thorn_diadem'
+    | 'bandit_bandana'
+    | 'goblin_trophy_crown'
+    | 'siren_comb'
+    | 'tidal_tiara'
+    | 'basalt_horned_band'
+    | 'draconic_crest'
+    | 'elven_leaf_circlet'
+    | 'alban_broken_halo'
+    | 'eclipse_hood_mask'
     | 'none';
   accessoryColor?: string;
   // Aura elemental (partículas flutuantes)

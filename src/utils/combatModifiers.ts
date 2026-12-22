@@ -380,27 +380,32 @@ export function evaluateBossHandConstraint(
   handsPlayedInCurrentCombat: string[] = []
 ): {
   blockedReason: string | null;
+  nullifiedReason: string | null;
   outgoingMultiplier: number;
   warningLabel: string | null;
 } {
   if (!modifier) {
-    return { blockedReason: null, outgoingMultiplier: 1, warningLabel: null };
+    return { blockedReason: null, nullifiedReason: null, outgoingMultiplier: 1, warningLabel: null };
   }
 
   const exactReq = modifier.exactCards ?? (modifier.id === 'must_play_five' ? 5 : undefined);
   if (exactReq && selectedCards.length > 0 && selectedCards.length !== exactReq) {
+    const reason = `Regra do Chefe (${modifier.name}): exige exatamente ${exactReq} cartas — esta mão será jogada SILENCIADA (0 pontos).`;
     return {
-      blockedReason: `Regra do Chefe (${modifier.name}): jogue exatamente ${exactReq} cartas!`,
-      outgoingMultiplier: 1,
-      warningLabel: null
+      blockedReason: null,
+      nullifiedReason: reason,
+      outgoingMultiplier: 0,
+      warningLabel: reason
     };
   }
 
   if (modifier.minCards && selectedCards.length > 0 && selectedCards.length < modifier.minCards) {
+    const reason = `Regra do Chefe (${modifier.name}): exige no mínimo ${modifier.minCards} cartas — esta mão será jogada SILENCIADA (0 pontos).`;
     return {
-      blockedReason: `Regra do Chefe (${modifier.name}): jogue ao menos ${modifier.minCards} cartas!`,
-      outgoingMultiplier: 1,
-      warningLabel: null
+      blockedReason: null,
+      nullifiedReason: reason,
+      outgoingMultiplier: 0,
+      warningLabel: reason
     };
   }
 
@@ -410,10 +415,12 @@ export function evaluateBossHandConstraint(
     handCategory &&
     handCategory !== handsPlayedInCurrentCombat[0]
   ) {
+    const reason = `Regra do Chefe (${modifier.name}): exige "${handsPlayedInCurrentCombat[0]}" — esta mão será jogada SILENCIADA (0 pontos).`;
     return {
-      blockedReason: `Regra do Chefe (${modifier.name}): jogue apenas "${handsPlayedInCurrentCombat[0]}" neste combate!`,
-      outgoingMultiplier: 1,
-      warningLabel: null
+      blockedReason: null,
+      nullifiedReason: reason,
+      outgoingMultiplier: 0,
+      warningLabel: reason
     };
   }
 
@@ -422,10 +429,12 @@ export function evaluateBossHandConstraint(
     handCategory &&
     handsPlayedInCurrentCombat.includes(handCategory)
   ) {
+    const reason = `Regra do Chefe (${modifier.name}): "${handCategory}" já foi conjurada — esta mão será jogada SILENCIADA (0 pontos).`;
     return {
-      blockedReason: `Regra do Chefe (${modifier.name}): "${handCategory}" já foi jogada e está selada!`,
-      outgoingMultiplier: 1,
-      warningLabel: null
+      blockedReason: null,
+      nullifiedReason: reason,
+      outgoingMultiplier: 0,
+      warningLabel: reason
     };
   }
 
@@ -440,6 +449,7 @@ export function evaluateBossHandConstraint(
 
   return {
     blockedReason: null,
+    nullifiedReason: null,
     outgoingMultiplier,
     warningLabel: warnings.length > 0 ? `⚠️ ${modifier.name}: ${warnings.join(' • ')}` : null
   };

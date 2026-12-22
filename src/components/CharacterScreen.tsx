@@ -1232,7 +1232,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               grimoire={activeInspectorGrimoire}
               isEquipped={equipped.id === activeInspectorGrimoire.id}
               onClose={() => setIsGrimoireDetailsOpen(false)}
-              className="max-h-[90dvh] overflow-y-auto overflow-x-hidden scrollbar-thin"
+              className="max-h-[calc(var(--app-height,100svh)*0.90)] overflow-y-auto overflow-x-hidden scrollbar-thin"
             />
           </div>
         </div>

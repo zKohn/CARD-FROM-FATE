@@ -152,7 +152,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
       aria-labelledby="deck-view-modal-title"
       className={`fixed inset-0 z-50 flex items-center justify-center ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} bg-slate-950/85 backdrop-blur-md animate-fade-in select-none`}
     >
-      <div className={`bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[98vw] xl:max-w-7xl w-full ${isMobileLandscape ? 'max-h-[96dvh] h-[96dvh]' : 'max-h-[94dvh]'} flex flex-col rounded-none relative overflow-hidden`}>
+      <div className={`bg-slate-950 border-2 border-amber-400 shadow-[0_0_50px_rgba(0,0,0,0.95)] max-w-[98vw] xl:max-w-7xl w-full ${isMobileLandscape ? 'max-h-[calc(var(--app-height,100svh)*0.96)] h-[calc(var(--app-height,100svh)*0.96)]' : 'max-h-[calc(var(--app-height,100svh)*0.94)]'} flex flex-col rounded-none relative overflow-hidden`}>
         {/* Borda dourada Arcano arcade */}
         <div className="absolute inset-1 border border-amber-500/20 pointer-events-none" />
 

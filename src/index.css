@@ -29,6 +29,22 @@
   --text-primary: #f0e9d8;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  touch-action: manipulation;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -1012,10 +1028,10 @@ body {
   border-color: rgba(15, 23, 42, 0.85);
 }
 
-/* Mobile Landscape & Dynamic Viewport Utilities */
+/* Mobile Landscape & Stable Viewport Utilities */
 .h-dvh-app {
   height: 100vh;
-  height: 100dvh;
+  height: var(--app-height, 100svh);
 }
 
 .safe-area-pad {

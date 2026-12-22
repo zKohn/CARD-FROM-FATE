@@ -144,6 +144,9 @@ export interface UnlockableRobeDef {
   isUnlocked: (ctx: CosmeticUnlockContext) => boolean;
 }
 
+const hasClearedPrefix = (ctx: CosmeticUnlockContext, prefix: string): boolean =>
+  ctx.clearedDungeonIds.some((id) => id.startsWith(prefix));
+
 export const UNLOCKABLE_ROBES: UnlockableRobeDef[] = [
   {
     id: 'void_sovereign',
@@ -168,6 +171,44 @@ export const UNLOCKABLE_ROBES: UnlockableRobeDef[] = [
     label: 'Vestes do Oráculo Astral',
     unlockLabel: 'Alcance o Andar 5 na Torre Infinita ou descubra 4 segredos',
     isUnlocked: (ctx) => ctx.bestEndlessFloor >= 5 || ctx.discoveredEasterEggs.length >= 4
+  },
+  {
+    id: 'briar_cloak',
+    label: 'Capa dos Espinhos de Eldoria',
+    unlockLabel: 'Vença O Bosque dos Espinhos Silenciosos (Fácil)',
+    isUnlocked: (ctx) => ctx.clearedDungeonIds.includes('dungeon-bosque-espinhos-facil')
+  },
+  {
+    id: 'coast_admiral_coat',
+    label: 'Casaco da Aliança da Costa',
+    unlockLabel: 'Vença O Refúgio da Aliança da Costa',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-refugio-costa')
+  },
+  {
+    id: 'volcano_mantle',
+    label: 'Manto da Forja Vulcano',
+    unlockLabel: 'Vença O Pináculo Cinzento (Difícil ou Expert)',
+    isUnlocked: (ctx) =>
+      ctx.clearedDungeonIds.includes('dungeon-pinaculo-dificil') ||
+      ctx.clearedDungeonIds.includes('dungeon-pinaculo-expert')
+  },
+  {
+    id: 'shadow_order_garb',
+    label: 'Traje da Ordem das Sombras',
+    unlockLabel: 'Vença O Sepulcro das Sombras',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-sepulcro')
+  },
+  {
+    id: 'sensen_alchemist_robe',
+    label: 'Sobretudo da Linhagem Sensen',
+    unlockLabel: 'Vença Corrupção do Grande Mestre Kairo Sensen',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-laboratorio-kairo')
+  },
+  {
+    id: 'divine_assembly_vestment',
+    label: 'Paramento da Assembleia Divina',
+    unlockLabel: 'Vença A Assembleia Divina',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-cupula-celestial')
   }
 ];
 
@@ -202,6 +243,66 @@ export const UNLOCKABLE_ACCESSORIES: UnlockableAccessoryDef[] = [
     label: 'Véu Estelar',
     unlockLabel: 'Descubra o Selo do Alfa Oculto (Assembleia Divina)',
     isUnlocked: (ctx) => ctx.discoveredEasterEggs.includes('egg-celestial-sigil')
+  },
+  {
+    id: 'thorn_diadem',
+    label: 'Diadema de Espinhos',
+    unlockLabel: 'Vença O Bosque dos Espinhos Silenciosos',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-bosque-espinhos')
+  },
+  {
+    id: 'bandit_bandana',
+    label: 'Bandana dos Salteadores',
+    unlockLabel: 'Vença O Acampamento dos Ladrões da Fenda',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-acampamento-ladroes')
+  },
+  {
+    id: 'goblin_trophy_crown',
+    label: 'Coroa das Raízes de Grak',
+    unlockLabel: 'Vença Caverna das Raízes Corrompidas',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-raizes')
+  },
+  {
+    id: 'siren_comb',
+    label: 'Pente da Sereia',
+    unlockLabel: 'Vença A Cripta do Rio Subterrâneo',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-cripta-subterranea')
+  },
+  {
+    id: 'tidal_tiara',
+    label: 'Tiara de Maré-Alta',
+    unlockLabel: 'Vença As Ruínas Inundadas de Maré-Alta',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-mare')
+  },
+  {
+    id: 'basalt_horned_band',
+    label: 'Elmo de Basalto',
+    unlockLabel: 'Vença A Ravina dos Ogros da Rocha',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-ravina-ogros')
+  },
+  {
+    id: 'draconic_crest',
+    label: 'Crista Dracônica',
+    unlockLabel: 'Vença O Pináculo Cinzento',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-pinaculo')
+  },
+  {
+    id: 'elven_leaf_circlet',
+    label: 'Tiara dos Elfos Ancestrais',
+    unlockLabel: 'Vença O Bosque Proibido dos Elfos Ancestrais',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-bosque-elfico')
+  },
+  {
+    id: 'alban_broken_halo',
+    label: 'Auréola Partida de Alban',
+    unlockLabel: 'Vença O Escape do Anjo Alban',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-fenda-espectros')
+  },
+  {
+    id: 'eclipse_hood_mask',
+    label: 'Máscara do Eclipse',
+    unlockLabel: 'Vença O Sepulcro das Sombras',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-sepulcro')
   }
 ];
 
@@ -275,6 +376,28 @@ export const PORTRAIT_FRAMES: PortraitFrameDefinition[] = [
     isUnlocked: (ctx) =>
       ctx.discoveredEasterEggs.length >= 5 ||
       ctx.clearedTournamentDifficulties.includes('supremo')
+  },
+  {
+    id: 'thorn_emerald',
+    name: 'Selos de Eldoria',
+    description: 'Borda esmeralda entrelaçada por espinhos arcanos.',
+    unlockLabel: 'Vença ao menos 2 expedições',
+    borderClass: 'border-emerald-400',
+    glowClass: 'shadow-[0_0_20px_rgba(16,185,129,0.65)]',
+    cornerClass: 'border-lime-300',
+    animated: true,
+    isUnlocked: (ctx) => ctx.clearedDungeonIds.length >= 2
+  },
+  {
+    id: 'magma_forge',
+    name: 'Forja Incandescente',
+    description: 'Aro de magma vivo forjado nas Montanhas Dracônicas.',
+    unlockLabel: 'Vença O Pináculo Cinzento',
+    borderClass: 'border-orange-500',
+    glowClass: 'shadow-[0_0_24px_rgba(249,115,22,0.75)]',
+    cornerClass: 'border-amber-200',
+    animated: true,
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-pinaculo')
   }
 ];
 
@@ -327,6 +450,22 @@ export const CAST_STYLES: CastStyleDefinition[] = [
     unlockLabel: 'Descubra o Selo do Alfa Oculto (Assembleia Divina)',
     accentColor: '#fde047',
     isUnlocked: (ctx) => ctx.discoveredEasterEggs.includes('egg-celestial-sigil')
+  },
+  {
+    id: 'abyssal_vortex',
+    name: 'Vórtice do Abismo',
+    description: 'Espiral gravitacional sombria sugando a luz ao conjurar.',
+    unlockLabel: 'Vença O Vórtice do Vazio Abissal',
+    accentColor: '#a855f7',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-vortice-vazio')
+  },
+  {
+    id: 'crimson_judgment',
+    name: 'Sentença de Alban',
+    description: 'Correntes carmesins-douradas estalando em cruz no impacto.',
+    unlockLabel: 'Vença O Escape do Anjo Alban',
+    accentColor: '#fb7185',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-fenda-espectros')
   }
 ];
 

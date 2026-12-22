@@ -183,7 +183,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
     >
       <div
         className={`w-full max-w-5xl bg-slate-900 border-2 border-amber-500/80 shadow-[0_0_50px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden ${
-          isMobileLandscape ? 'h-[96dvh] max-h-[96dvh] rounded-xl' : 'h-[92dvh] max-h-[92dvh] rounded-2xl'
+          isMobileLandscape ? 'h-[calc(var(--app-height,100svh)*0.96)] max-h-[calc(var(--app-height,100svh)*0.96)] rounded-xl' : 'h-[calc(var(--app-height,100svh)*0.92)] max-h-[calc(var(--app-height,100svh)*0.92)] rounded-2xl'
         }`}
       >
         <div

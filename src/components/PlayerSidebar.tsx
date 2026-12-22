@@ -22,7 +22,9 @@ import {
   Castle,
   Home,
   RefreshCw,
-  ScrollText
+  ScrollText,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 
 interface PlayerSidebarProps {
@@ -44,6 +46,8 @@ interface PlayerSidebarProps {
   onToggleSound: () => void;
   musicEnabled?: boolean;
   onToggleMusic?: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   deckCount: number;
   discardCount: number;
   turnCount: number;
@@ -143,6 +147,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   onToggleSound,
   musicEnabled = true,
   onToggleMusic,
+  isFullscreen = false,
+  onToggleFullscreen,
   deckCount,
   discardCount,
   turnCount,
@@ -241,6 +247,22 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                onClick={onToggleFullscreen}
+                aria-pressed={isFullscreen}
+                aria-label={isFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
+                className={`p-1 rounded-lg border transition-colors cursor-pointer ${
+                  isFullscreen
+                    ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                    : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-amber-300'
+                }`}
+                title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
+              >
+                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+              </button>
+            )}
             {onGoToHome && (
               <button
                 onClick={onGoToHome}

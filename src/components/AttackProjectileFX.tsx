@@ -988,6 +988,32 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                   }}
                 />
               )}
+              {activeCastStyle === 'abyssal_vortex' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-[5px] border-dotted animate-spin pointer-events-none"
+                  style={{
+                    borderColor: castStyleMeta.accentColor,
+                    boxShadow: `inset 0 0 36px ${castStyleMeta.accentColor}88`,
+                    animationDuration: '1.3s',
+                    animationDirection: 'reverse'
+                  }}
+                />
+              )}
+              {activeCastStyle === 'crimson_judgment' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-56 h-2 rotate-45 pointer-events-none animate-pulse"
+                    style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #fde68a, ${castStyleMeta.accentColor}, transparent)` }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-56 h-2 -rotate-45 pointer-events-none animate-pulse"
+                    style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #fde68a, ${castStyleMeta.accentColor}, transparent)` }}
+                  />
+                </>
+              )}
             </>
           )}
 
@@ -1357,6 +1383,27 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                     className="absolute w-64 h-64 rotate-45 border-4 pointer-events-none animate-shockwave-expand"
                     style={{ borderColor: castStyleMeta.accentColor }}
                   />
+                )}
+                {activeCastStyle === 'abyssal_vortex' && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute w-56 h-56 rounded-full border-4 border-dashed animate-spin pointer-events-none"
+                    style={{ borderColor: castStyleMeta.accentColor, boxShadow: `0 0 44px ${castStyleMeta.accentColor}` }}
+                  />
+                )}
+                {activeCastStyle === 'crimson_judgment' && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="absolute w-72 h-4 rotate-45 rounded-full pointer-events-none animate-pulse"
+                      style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #fef08a, ${castStyleMeta.accentColor}, transparent)` }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute w-72 h-4 -rotate-45 rounded-full pointer-events-none animate-pulse"
+                      style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #fef08a, ${castStyleMeta.accentColor}, transparent)` }}
+                    />
+                  </>
                 )}
               </>
             )}

@@ -96,8 +96,8 @@ if (!mod) {
   throw new Error('Chefe de andar deveria receber um modificador ativo.');
 }
 const constraintFive = evaluateBossHandConstraint({ id: 'must_play_five', name: 'Ritual', description: '', icon: '✋' }, testCards, 'Par', []);
-if (!constraintFive.blockedReason) {
-  throw new Error('Regra must_play_five deveria bloquear mao com menos de 5 cartas.');
+if (constraintFive.blockedReason !== null || !constraintFive.nullifiedReason || constraintFive.outgoingMultiplier !== 0) {
+  throw new Error('Regra must_play_five deveria anular/silenciar mao com menos de 5 cartas (sem bloquear).');
 }
 const silencedCheck = isCardSilencedByModifier(testCards[0], { id: 'silenced_suit', name: 'Eclipse', description: '', icon: '🌑', silencedSuit: 'W' });
 if (!silencedCheck) {

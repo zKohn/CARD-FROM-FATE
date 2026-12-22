@@ -16,7 +16,15 @@ const mockLocalStorage = {
 
 import { DUNGEONS } from '../src/data/dungeons';
 import { GRIMOIRES } from '../src/data/equipment';
-import { MISSIONS } from '../src/data/missions';
+import {
+  ENDLESS_MILESTONES,
+  LONG_MISSIONS,
+  MISSIONS,
+  SCORE_MILESTONE_DEFS,
+  SIMPLE_MISSIONS,
+  SPECIAL_MISSIONS
+} from '../src/data/missions';
+import { ACADEMY_STAGES } from '../src/data/academyTutorial';
 import { spells } from '../src/data/combos';
 import {
   TOURNAMENT_DIFFICULTIES,
@@ -43,13 +51,20 @@ import {
 } from '../src/data/cosmeticsAndEasterEggs';
 import {
   SAVE_SCHEMA_VERSION,
+  SavedShopOffer,
   exportUserDataJson,
   importUserDataJson,
   loadAccountState,
+  loadActiveRun,
   loadMageProfile,
   saveAccountState,
-  saveMageProfile
+  saveActiveRun,
+  saveMageProfile,
+  clearActiveRun
 } from '../src/utils/storage';
+import { evaluateBossHandConstraint } from '../src/utils/combatModifiers';
+import { isDungeonUnlocked } from '../src/utils/dungeonEngine';
+import { FAIRIES, CONTRACTS } from '../src/data/equipment';
 import { DEFAULT_MAGE_AVATAR } from '../src/data/avatars';
 import { Card } from '../src/types';
 
@@ -89,7 +104,8 @@ saveAccountState({
   activeCardSkin: 'colosseum_gold',
   activePortraitFrame: 'arcane_gold',
   activeCastStyle: 'runic_nova',
-  discoveredEasterEggs: ['egg-colosseum-banner']
+  discoveredEasterEggs: ['egg-colosseum-banner'],
+  tutorialCompletedStages: [1, 3]
 });
 
 const exported = exportUserDataJson();
@@ -116,6 +132,7 @@ check(
 );
 check('Backup restaura activePortraitFrame e activeCastStyle', restored.activePortraitFrame === 'arcane_gold' && restored.activeCastStyle === 'runic_nova');
 check('Backup restaura discoveredEasterEggs', restored.discoveredEasterEggs?.includes('egg-colosseum-banner') === true);
+check('Backup restaura tutorialCompletedStages', JSON.stringify(restored.tutorialCompletedStages) === JSON.stringify([1, 3]));
 
 // 2. Desbloqueio de Torneio e Skin
 check('Torneio bloqueado sem expedição Média', !isTournamentUnlocked([]));
@@ -301,10 +318,19 @@ check('Balanceamento Fácil R1 justo (<= 60 DMG)', easyR1Opp.currentIntent.value
 // 5. Cosméticos, Easter Eggs e sanitização da Máscara de Joker
 check('Catálogo possui 10 Skins de Carta', CARD_SKINS.length === 10, `count=${CARD_SKINS.length}`);
 check('Catálogo possui 8 Easter Eggs de cenário', SCENE_EASTER_EGGS.length === 8, `count=${SCENE_EASTER_EGGS.length}`);
-check('Catálogo possui 4 Vestimentas desbloqueáveis', UNLOCKABLE_ROBES.length === 4, `count=${UNLOCKABLE_ROBES.length}`);
-check('Catálogo possui 4 Acessórios desbloqueáveis', UNLOCKABLE_ACCESSORIES.length === 4, `count=${UNLOCKABLE_ACCESSORIES.length}`);
-check('Catálogo possui 5 Molduras de Retrato', PORTRAIT_FRAMES.length === 5, `count=${PORTRAIT_FRAMES.length}`);
-check('Catálogo possui 5 Estilos de Conjuração', CAST_STYLES.length === 5, `count=${CAST_STYLES.length}`);
+check('Catálogo possui 10 Vestimentas desbloqueáveis', UNLOCKABLE_ROBES.length === 10, `count=${UNLOCKABLE_ROBES.length}`);
+check('Catálogo possui 14 Acessórios desbloqueáveis', UNLOCKABLE_ACCESSORIES.length === 14, `count=${UNLOCKABLE_ACCESSORIES.length}`);
+check('Catálogo possui 7 Molduras de Retrato', PORTRAIT_FRAMES.length === 7, `count=${PORTRAIT_FRAMES.length}`);
+check('Catálogo possui 7 Estilos de Conjuração', CAST_STYLES.length === 7, `count=${CAST_STYLES.length}`);
+const thornDiadem = UNLOCKABLE_ACCESSORIES.find((a) => a.id === 'thorn_diadem');
+check(
+  'Acessório de expedição (Diadema de Espinhos) desbloqueia ao vencer Bosque dos Espinhos',
+  Boolean(
+    thornDiadem &&
+      !thornDiadem.isUnlocked({ clearedDungeonIds: [], clearedTournamentDifficulties: [], discoveredEasterEggs: [], bestEndlessFloor: 0, playerRank: 'APRENDIZ' }) &&
+      thornDiadem.isUnlocked({ clearedDungeonIds: ['dungeon-bosque-espinhos-facil'], clearedTournamentDifficulties: [], discoveredEasterEggs: [], bestEndlessFloor: 0, playerRank: 'APRENDIZ' })
+  )
+);
 check('Skin colosseum_gold bloqueada sem Easter Egg', !isCardSkinUnlocked('colosseum_gold', [], [], []));
 check('Skin colosseum_gold liberada com egg-colosseum-banner', isCardSkinUnlocked('colosseum_gold', [], [], ['egg-colosseum-banner']));
 
@@ -391,6 +417,227 @@ for (const diff of TOURNAMENT_DIFFICULTY_ORDER) {
   }
 }
 check('Diálogos de chefes não citam "andar" ou "andares"', dialogueClean, dialogueDetail);
+
+// 7. Reorganização de Missões (Longas + Especiais ocultas com runas)
+check(
+  'LONG_MISSIONS contém Endless 5/10/15/20 e tutorial',
+  ENDLESS_MILESTONES.map((m) => m.floor).join(',') === '5,10,15,20' &&
+    ENDLESS_MILESTONES.every((m) => LONG_MISSIONS.some((lm) => lm.id === `endless-floor-${m.floor}`)) &&
+    LONG_MISSIONS.some((lm) => lm.id === 'long-tutorial-complete')
+);
+check(
+  'SPECIAL_MISSIONS são todas ocultas com runas ilegíveis',
+  SPECIAL_MISSIONS.length > 0 && SPECIAL_MISSIONS.every((m) => m.isHidden === true && Boolean(m.hiddenRunes))
+);
+check(
+  'SPECIAL_MISSIONS inclui todos os 9 marcos de pontuação (10k..10M)',
+  SCORE_MILESTONE_DEFS.length === 9 &&
+    SCORE_MILESTONE_DEFS.every((s) => SPECIAL_MISSIONS.some((m) => m.id === s.id))
+);
+check(
+  'SPECIAL_MISSIONS inclui Easter eggs + Kairo/Kohn/Serafim com títulos exatos',
+  SCENE_EASTER_EGGS.every((e) => SPECIAL_MISSIONS.some((m) => m.id === `special-egg-${e.id}`)) &&
+    SPECIAL_MISSIONS.some((m) => m.id === 'special-all-easter-eggs') &&
+    SPECIAL_MISSIONS.find((m) => m.id === 'special-kairo-with-kairo')?.rewardTitle === 'Novo Gênio da Luz' &&
+    SPECIAL_MISSIONS.find((m) => m.id === 'special-kairo-with-kohn')?.rewardTitle === 'Novo Kohn Zencard' &&
+    SPECIAL_MISSIONS.some((m) => m.id === 'special-serafim-one-hand-expert') &&
+    SPECIAL_MISSIONS.some((m) => m.id === 'special-serafim-one-hand-supremo')
+);
+
+// 8. Academia de Batalha, missões simples triplicadas e novas especiais
+check('Academia de Batalha possui 4 fases independentes', ACADEMY_STAGES.length === 4);
+check('Fase 3 da Academia oferece exatamente 5 fadas no Bazar', ACADEMY_STAGES[2].bazarFairyIds?.length === 5);
+check('Fase 4 da Academia oferece exatamente 2 contratos no Bazar', ACADEMY_STAGES[3].bazarContractIds?.length === 2);
+check(
+  'SIMPLE_MISSIONS com metas triplicadas + Acordando o Dragão Adormecido (10)',
+  SIMPLE_MISSIONS.find((m) => m.id === 'simple-win-dungeon')?.targetCount === 3 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-cast-spells')?.targetCount === 30 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-defeat-enemies')?.targetCount === 9 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-joker-awakening')?.targetCount === 3 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-discard-cards')?.targetCount === 24 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-wake-dragon')?.targetCount === 10
+);
+check(
+  'long-tutorial-complete concede título Calouro da Academia',
+  LONG_MISSIONS.find((m) => m.id === 'long-tutorial-complete')?.rewardTitle === 'Calouro da Academia'
+);
+check(
+  'Novas 6 missões especiais ocultas presentes com títulos corretos',
+  ['special-lottery-winner', 'special-quad-fours', 'special-three-musketeers', 'special-two-ducks', 'special-circus-clown', 'special-no-aces'].every(
+    (id) => SPECIAL_MISSIONS.some((m) => m.id === id && m.isHidden && Boolean(m.rewardTitle))
+  ) && SPECIAL_MISSIONS.find((m) => m.id === 'special-lottery-winner')?.targetCount === 7
+);
+
+// 9. Regras de Chefe anti-soft-lock (nunca bloqueiam a jogada; anulam/silenciam com 0 pontos)
+const sampleTwoCards: Card[] = [
+  makeCard('sl1', 'W', 'A', 11, 14),
+  makeCard('sl2', 'F', 'K', 10, 13)
+];
+const lockTypeCheck = evaluateBossHandConstraint(
+  { id: 'cadeia_destino', name: 'Cadeia do Destino', description: '', icon: '⛓️', lockFirstHandType: true },
+  sampleTwoCards,
+  'Carta Alta',
+  ['Flush']
+);
+check(
+  'lockFirstHandType não gera soft-lock (permite jogar silenciada com 0 dano)',
+  lockTypeCheck.blockedReason === null &&
+    Boolean(lockTypeCheck.nullifiedReason) &&
+    lockTypeCheck.outgoingMultiplier === 0
+);
+const forbidRepeatCheck = evaluateBossHandConstraint(
+  { id: 'provacao_ilusoes', name: 'Provação das Ilusões', description: '', icon: '🌀', forbidRepeatHands: true },
+  sampleTwoCards,
+  'Par',
+  ['Par']
+);
+check(
+  'forbidRepeatHands não gera soft-lock (permite jogar silenciada com 0 dano)',
+  forbidRepeatCheck.blockedReason === null &&
+    Boolean(forbidRepeatCheck.nullifiedReason) &&
+    forbidRepeatCheck.outgoingMultiplier === 0
+);
+const exactFiveCheck = evaluateBossHandConstraint(
+  { id: 'must_play_five', name: 'Ritual', description: '', icon: '✋' },
+  sampleTwoCards,
+  'Par',
+  []
+);
+check(
+  'must_play_five / exactCards não gera soft-lock (permite jogar silenciada com 0 dano)',
+  exactFiveCheck.blockedReason === null &&
+    Boolean(exactFiveCheck.nullifiedReason) &&
+    exactFiveCheck.outgoingMultiplier === 0
+);
+const minCardsCheck = evaluateBossHandConstraint(
+  { id: 'min_three', name: 'Juramento', description: '', icon: '⚖️', minCards: 3 },
+  sampleTwoCards,
+  'Par',
+  []
+);
+check(
+  'minCards não gera soft-lock (permite jogar silenciada com 0 dano)',
+  minCardsCheck.blockedReason === null &&
+    Boolean(minCardsCheck.nullifiedReason) &&
+    minCardsCheck.outgoingMultiplier === 0
+);
+
+// 10. Hierarquia de pré-requisitos de masmorras (dificuldade imediatamente inferior + iniciais)
+const findD = (id: string) => DUNGEONS.find((d) => d.id === id)!;
+check(
+  'Iniciante liberada desde o início',
+  isDungeonUnlocked(findD('dungeon-bosque-espinhos'), []).unlocked
+);
+check(
+  'Bosque dos Espinhos Fácil exige vencer Bosque dos Espinhos Iniciante',
+  !isDungeonUnlocked(findD('dungeon-bosque-espinhos-facil'), ['dungeon-acampamento-ladroes']).unlocked &&
+    isDungeonUnlocked(findD('dungeon-bosque-espinhos-facil'), ['dungeon-bosque-espinhos']).unlocked
+);
+check(
+  'Pináculo Cinzento Difícil exige Pináculo Médio; Expert exige Difícil',
+  !isDungeonUnlocked(findD('dungeon-pinaculo-dificil'), ['dungeon-raizes-facil', 'dungeon-raizes-medio']).unlocked &&
+    isDungeonUnlocked(findD('dungeon-pinaculo-dificil'), ['dungeon-pinaculo-medio']).unlocked &&
+    !isDungeonUnlocked(findD('dungeon-pinaculo-expert'), ['dungeon-pinaculo-medio']).unlocked &&
+    isDungeonUnlocked(findD('dungeon-pinaculo-expert'), ['dungeon-pinaculo-dificil']).unlocked
+);
+check(
+  'Assembleia Divina Supremo exige vencer Assembleia Divina Expert',
+  !isDungeonUnlocked(findD('dungeon-cupula-celestial'), ['dungeon-vortice-vazio', 'dungeon-vortice-vazio-supremo']).unlocked &&
+    isDungeonUnlocked(findD('dungeon-cupula-celestial'), ['dungeon-cupula-celestial-expert']).unlocked
+);
+check(
+  'Ravina dos Ogros (Médio inicial) exige expedições vencidas e dificuldade Fácil+',
+  !isDungeonUnlocked(findD('dungeon-ravina-ogros'), ['dungeon-bosque-espinhos', 'dungeon-acampamento-ladroes']).unlocked &&
+    isDungeonUnlocked(findD('dungeon-ravina-ogros'), ['dungeon-bosque-espinhos', 'dungeon-bosque-espinhos-facil']).unlocked
+);
+check(
+  'Escape do Anjo Alban (Difícil inicial) exige 5 vencidas incluindo 2 em Médio+',
+  !isDungeonUnlocked(findD('dungeon-fenda-espectros'), [
+    'dungeon-bosque-espinhos',
+    'dungeon-bosque-espinhos-facil',
+    'dungeon-acampamento-ladroes',
+    'dungeon-acampamento-ladroes-facil',
+    'dungeon-raizes-facil'
+  ]).unlocked &&
+    isDungeonUnlocked(findD('dungeon-fenda-espectros'), [
+      'dungeon-bosque-espinhos',
+      'dungeon-bosque-espinhos-facil',
+      'dungeon-raizes-facil',
+      'dungeon-raizes-medio',
+      'dungeon-mare-medio'
+    ]).unlocked
+);
+
+// 11. Persistência das ofertas do Bazar no SavedActiveRun (evita exploit de reload)
+const shopOfferFixture: SavedShopOffer = {
+  floor: 1,
+  stage: 2,
+  fairies: FAIRIES.slice(0, 3),
+  contracts: CONTRACTS.slice(0, 2),
+  purchasedFairyIds: [FAIRIES[0].id],
+  purchasedContractIds: [],
+  rerollCount: 2
+};
+saveActiveRun({
+  activeDungeon: {
+    dungeonId: 'dungeon-bosque-espinhos',
+    difficulty: 'iniciante',
+    currentFloor: 1,
+    currentStage: 2,
+    totalFloors: 2,
+    clearedFloors: 0,
+    isDungeonActive: true
+  },
+  playerCombat: {
+    hp: 300,
+    maxHp: 300,
+    shield: 0,
+    baseDamage: 0,
+    form: 'BASIC',
+    hasTransformed: false,
+    discardsLeft: 3,
+    maxDiscards: 3,
+    maxSpells: 4,
+    spellsLeft: 4,
+    burstCharge: 0,
+    isBurstActive: false,
+    burstTurnsLeft: 0,
+    adventureState: {
+      isActive: true,
+      coins: 12,
+      fairies: [],
+      maxFairies: 5,
+      contractsSigned: [],
+      permanentDmgBonus: 0,
+      permanentBurstBonus: 0,
+      floorNumber: 1,
+      currentStage: 2,
+      handsPlayedByCategory: {},
+      handsPlayedInCurrentCombat: []
+    }
+  },
+  enemy: DUNGEONS[0].floors[0].monster,
+  fullDeck: sampleTwoCards,
+  deck: sampleTwoCards,
+  hand: sampleTwoCards,
+  discardPile: [],
+  turnCount: 1,
+  sortMode: 'rank',
+  isAdventureShopOpen: true,
+  savedShopOffer: shopOfferFixture
+});
+const loadedRunWithShop = loadActiveRun();
+check(
+  'SavedActiveRun persiste savedShopOffer (fadas, contratos, compradas e rerollCount) após reload',
+  loadedRunWithShop?.isAdventureShopOpen === true &&
+    loadedRunWithShop?.savedShopOffer?.floor === 1 &&
+    loadedRunWithShop?.savedShopOffer?.stage === 2 &&
+    loadedRunWithShop?.savedShopOffer?.fairies.length === 3 &&
+    loadedRunWithShop?.savedShopOffer?.contracts.length === 2 &&
+    loadedRunWithShop?.savedShopOffer?.purchasedFairyIds.includes(FAIRIES[0].id) === true &&
+    loadedRunWithShop?.savedShopOffer?.rerollCount === 2
+);
+clearActiveRun();
 
 if (failures > 0) {
   console.error(`\nTotal de falhas: ${failures}`);

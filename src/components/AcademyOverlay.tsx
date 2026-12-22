@@ -1,0 +1,268 @@
+import React from 'react';
+import { ACADEMY_STAGES, AcademyDialogueLine, AcademyStageId } from '../data/academyTutorial';
+import { ANCIENT_MAGE_AVATARS } from '../data/avatars';
+import { AnimePortrait } from './AnimePortrait';
+import { sounds } from '../audio/soundSystem';
+import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, LogOut, Play, X } from 'lucide-react';
+
+interface AcademyPickerModalProps {
+  isOpen: boolean;
+  completedStages: number[];
+  onStartStage: (stageId: AcademyStageId) => void;
+  onClose: () => void;
+}
+
+export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
+  isOpen,
+  completedStages,
+  onStartStage,
+  onClose
+}) => {
+  if (!isOpen) return null;
+  const aliceBase = ANCIENT_MAGE_AVATARS['alice-voltia'];
+  const allDone = ACADEMY_STAGES.every((s) => completedStages.includes(s.id));
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="academy-picker-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-2 sm:p-4 animate-fade-in overflow-hidden select-none"
+    >
+      <div className="game-bevel w-full max-w-4xl max-h-[calc(var(--app-height,100svh)*0.92)] overflow-y-auto overflow-x-hidden scrollbar-thin border-2 border-emerald-400/80 p-3 sm:p-5 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 shrink-0 bg-slate-900 border-2 border-emerald-400/70 overflow-hidden flex items-center justify-center">
+              <AnimePortrait
+                config={{ ...aliceBase, expression: allDone ? 'cordial' : 'wink_smirk' }}
+                size="md"
+                showEnergyAura={false}
+              />
+            </div>
+            <div className="min-w-0">
+              <h1 id="academy-picker-title" className="ui-title text-emerald-300 leading-tight">
+                ACADEMIA DE BATALHA
+              </h1>
+              <p className="ui-body text-slate-300 truncate">
+                Tutorial de Jogos • Professora Alice Voltia ({completedStages.length}/4 fases concluídas)
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Fechar Academia de Batalha"
+            onClick={() => {
+              sounds.playClick();
+              onClose();
+            }}
+            className="w-9 h-9 bg-slate-900 hover:bg-rose-950 border-2 border-slate-700 hover:border-rose-500 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-2.5 bg-emerald-950/35 border border-emerald-500/50 flex flex-wrap items-center justify-between gap-2">
+          <span className="ui-body text-emerald-100 flex items-center gap-2">
+            <GraduationCap className="w-4 h-4 text-emerald-300 shrink-0" />
+            <span>
+              Cada fase é independente e salva seu progresso ao concluir. Complete as 4 para liberar a missão <strong>Calouro da Academia</strong>!
+            </span>
+          </span>
+          {allDone && (
+            <span className="ui-label px-2 py-0.5 bg-emerald-500 text-slate-950 font-black">
+              CONCLUÍDA ✓
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {ACADEMY_STAGES.map((stage) => {
+            const done = completedStages.includes(stage.id);
+            return (
+              <div
+                key={stage.id}
+                className={`p-3 border-2 flex flex-col justify-between gap-2.5 ${
+                  done
+                    ? 'bg-emerald-950/25 border-emerald-500/70'
+                    : 'bg-slate-950/85 border-slate-700 hover:border-emerald-400/60'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="ui-subtitle text-amber-200">{stage.title}</span>
+                    {done && (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-label="Concluída" />
+                    )}
+                  </div>
+                  <p className="ui-body text-slate-300 leading-snug">{stage.summary}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playClick();
+                    onStartStage(stage.id);
+                  }}
+                  className={`arcade-btn w-full py-2 px-3 ui-label font-black uppercase border-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+                    done
+                      ? 'bg-slate-900 hover:bg-emerald-900 border-emerald-500/70 text-emerald-200'
+                      : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-200 text-slate-950'
+                  }`}
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{done ? 'REJOGAR FASE' : 'INICIAR FASE'}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface AcademyDialogueCardProps {
+  line: AcademyDialogueLine;
+  stepIndex: number;
+  totalLines: number;
+  stageTitle: string;
+  onAdvance: () => void;
+  onExit: () => void;
+}
+
+export const AcademyDialogueCard: React.FC<AcademyDialogueCardProps> = ({
+  line,
+  stepIndex,
+  totalLines,
+  stageTitle,
+  onAdvance,
+  onExit
+}) => {
+  const aliceBase = ANCIENT_MAGE_AVATARS['alice-voltia'];
+  const isLast = stepIndex >= totalLines - 1;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onAdvance}
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 backdrop-blur-[1px] p-2 sm:p-5 cursor-pointer select-none animate-fade-in"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="game-bevel w-full max-w-3xl border-2 border-emerald-400/90 bg-slate-950/96 p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3 shadow-[0_0_45px_rgba(0,0,0,0.92)]"
+      >
+        <div className="w-20 h-20 sm:w-24 sm:h-24 bg-slate-900 border-2 border-emerald-400/80 shrink-0 overflow-hidden flex items-center justify-center self-start sm:self-end">
+          <AnimePortrait
+            config={{ ...aliceBase, expression: line.expression }}
+            size="lg"
+            showEnergyAura={false}
+            combatAnim="talking"
+          />
+        </div>
+
+        <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-1">
+            <div className="min-w-0">
+              <span className="ui-subtitle text-emerald-300 block truncate">
+                Professora Alice Voltia
+              </span>
+              <span className="ui-label text-slate-400 block truncate">{stageTitle}</span>
+            </div>
+            <span className="ui-num text-slate-400 shrink-0">
+              {stepIndex + 1}/{totalLines}
+            </span>
+          </div>
+
+          <p className="ui-body text-slate-100 leading-relaxed min-h-[2.75rem]">
+            “{line.text}”
+          </p>
+
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playClick();
+                onExit();
+              }}
+              className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 ui-label cursor-pointer"
+            >
+              SAIR
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playCardSelect();
+                onAdvance();
+              }}
+              className="arcade-btn px-4 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-2 border-emerald-200 ui-label font-black flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>{isLast ? 'VAMOS LÁ!' : 'CONTINUAR'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface AcademyActionRibbonProps {
+  goalLabel: string;
+  instruction: string;
+  expression?: AcademyDialogueLine['expression'];
+  onHint: () => void;
+  onExit: () => void;
+}
+
+export const AcademyActionRibbon: React.FC<AcademyActionRibbonProps> = ({
+  goalLabel,
+  instruction,
+  expression = 'focused',
+  onHint,
+  onExit
+}) => {
+  const aliceBase = ANCIENT_MAGE_AVATARS['alice-voltia'];
+
+  return (
+    <div className="fixed top-2 left-1/2 -translate-x-1/2 z-[45] max-w-xl w-[calc(100vw-1rem)] pointer-events-none">
+      <div className="pointer-events-auto game-bevel bg-slate-950/94 border-2 border-emerald-400/80 px-2.5 py-1.5 flex items-center gap-2 shadow-xl">
+        <div className="w-9 h-9 shrink-0 bg-slate-900 border border-emerald-400/70 overflow-hidden flex items-center justify-center">
+          <AnimePortrait
+            config={{ ...aliceBase, expression }}
+            size="sm"
+            showEnergyAura={false}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <span className="ui-label text-emerald-300 block truncate uppercase">{goalLabel}</span>
+          <span className="ui-body text-slate-200 block truncate">{instruction}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playCardSelect();
+            onHint();
+          }}
+          className="px-2 py-1 bg-amber-950 hover:bg-amber-900 border border-amber-400 text-amber-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+          title="Destacar cartas da lição"
+        >
+          <Lightbulb className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">DICA</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playClick();
+            onExit();
+          }}
+          className="px-2 py-1 bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-300 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+          title="Sair da Academia de Batalha (progresso salvo)"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+};

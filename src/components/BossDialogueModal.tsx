@@ -105,7 +105,7 @@ export const BossDialogueModal: React.FC<BossDialogueModalProps> = ({
         }}
         className={`game-bevel w-full max-w-4xl border-2 border-amber-400/85 bg-slate-950/96 shadow-[0_0_55px_rgba(0,0,0,0.95)] ${
           isMobileLandscape ? 'p-2.5 gap-2.5' : 'p-4 sm:p-5 gap-4'
-        } flex flex-col sm:flex-row items-stretch sm:items-end max-h-[90dvh] overflow-y-auto overflow-x-hidden scrollbar-thin`}
+        } flex flex-col sm:flex-row items-stretch sm:items-end max-h-[calc(var(--app-height,100svh)*0.90)] overflow-y-auto overflow-x-hidden scrollbar-thin`}
       >
         {/* Retrato do Oponente */}
         <div

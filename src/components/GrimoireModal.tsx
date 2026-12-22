@@ -139,7 +139,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
     >
       <div
         className={`w-full max-w-5xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 border-2 border-indigo-500/70 rounded-none flex flex-col shadow-2xl relative overflow-hidden ${
-          isMobileLandscape ? 'h-[96dvh] p-2.5' : 'h-[92dvh] max-h-[850px] p-3 sm:p-6'
+          isMobileLandscape ? 'h-[calc(var(--app-height,100svh)*0.96)] p-2.5' : 'h-[calc(var(--app-height,100svh)*0.92)] max-h-[850px] p-3 sm:p-6'
         }`}
       >
         {/* Glow Top Bar */}

@@ -166,7 +166,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
     >
       <div
         className={`game-bevel w-full max-w-6xl border-2 border-amber-500/80 rounded-none flex flex-col relative overflow-hidden ${
-          isMobileLandscape ? 'h-[96dvh] p-2.5' : 'h-[94dvh] max-h-[880px] p-3 sm:p-5'
+          isMobileLandscape ? 'h-[calc(var(--app-height,100svh)*0.96)] p-2.5' : 'h-[calc(var(--app-height,100svh)*0.94)] max-h-[880px] p-3 sm:p-5'
         }`}
       >
         {/* Header */}

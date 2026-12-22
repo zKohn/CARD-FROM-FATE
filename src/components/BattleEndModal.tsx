@@ -95,7 +95,6 @@ interface BattleEndModalProps {
   droppedItem?: GrimoireItem | null;
   isItemEquipped?: boolean;
   onEquipDroppedItem?: (item: GrimoireItem) => void;
-  onOpenEquipment?: () => void;
   coinsBreakdown?: {
     base: number;
     handsBonus: number;
@@ -151,7 +150,6 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   droppedItem = null,
   isItemEquipped = false,
   onEquipDroppedItem,
-  onOpenEquipment,
   coinsBreakdown,
   isDungeon = true,
   gameMode = 'expedition',
@@ -263,9 +261,9 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-fade-in overflow-hidden">
       <div
-        className={`w-full ${isMobileLandscape ? 'max-w-3xl p-3 rounded-2xl' : 'max-w-lg p-4 sm:p-6 rounded-3xl'} max-h-[94dvh] overflow-y-auto border-2 flex flex-col items-center text-center shadow-2xl relative my-auto ${
+        className={`w-full ${isMobileLandscape ? 'max-w-3xl p-3 rounded-2xl' : 'max-w-lg p-4 sm:p-6 rounded-3xl'} max-h-[calc(var(--app-height,100svh)*0.94)] overflow-y-auto overflow-x-hidden scrollbar-thin border-2 flex flex-col items-center text-center shadow-2xl relative my-auto ${
           status === 'victory'
             ? isDungeonBoss
               ? 'bg-gradient-to-b from-slate-900 via-amber-950/50 to-slate-950 border-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.5)]'
@@ -625,7 +623,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                   <Sparkles className="w-4 h-4 text-emerald-300 animate-spin" />
                   <span>✨ {unlockedDungeons.length} Nova(s) Expedição(ões) Liberada(s)!</span>
                 </div>
-                <div className="grid grid-cols-1 gap-2 max-h-44 overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 gap-2">
                   {unlockedDungeons.map((d) => (
                     <div
                       key={d.id}
@@ -682,17 +680,6 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                   >
                     <InfinityIcon className="w-4 h-4 text-violet-300" />
                     <span>CONTINUAR NA TORRE INFINITA</span>
-                  </button>
-                )}
-                {onOpenEquipment && (
-                  <button
-                    onClick={onOpenEquipment}
-                    className={`arcade-btn w-full sm:w-auto ${
-                      isMobileLandscape ? 'py-2 px-4' : 'py-3 px-4'
-                    } rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-header font-bold text-xs uppercase border border-amber-500/40 flex items-center justify-center gap-1.5 cursor-pointer shrink-0`}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>INVENTÁRIO</span>
                   </button>
                 )}
               </div>

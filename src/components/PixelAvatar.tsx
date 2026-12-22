@@ -52,8 +52,19 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
 
   const expression = cfg.expression || 'heroic';
   const eyeShiftX =
-    expression === 'glance_left' ? -2.4 : expression === 'glance_right' ? 2.4 : expression === 'wink_smirk' ? 1.6 : 0;
-  const eyeShiftY = expression === 'glance_left' || expression === 'glance_right' ? -0.6 : 0;
+    expression === 'glance_left'
+      ? -2.4
+      : expression === 'glance_right' || expression === 'thinking'
+        ? 2.4
+        : expression === 'wink_smirk'
+          ? 1.6
+          : 0;
+  const eyeShiftY =
+    expression === 'glance_left' || expression === 'glance_right'
+      ? -0.6
+      : expression === 'thinking'
+        ? -1.8
+        : 0;
 
   // REGRA DE ENERGIA KI: Só aparece se o grimório equipado for Épico, Lendário ou Superior
   const isEpicOrHigher =
@@ -890,8 +901,107 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </>
           )}
 
+          {expression === 'annoyed' && (
+            <>
+              <path d="M 38,51 L 55,56" stroke={hairOutline} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+              <path d="M 73,56 L 90,51" stroke={hairOutline} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+              {/* Símbolo de irritação anime (💢) */}
+              <g id="expr-anger-mark" transform="translate(96, 38)">
+                <path d="M -5,-5 Q -1,-1 -5,3" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M 5,-5 Q 1,-1 5,3" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M -4,-7 Q 0,-3 4,-7" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M -4,5 Q 0,1 4,5" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+              </g>
+            </>
+          )}
+
+          {expression === 'sleepy' && (
+            <>
+              <path d="M 40,55 C 44,54 50,55 54,56" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <path d="M 74,56 C 78,55 84,54 88,55" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              {/* Letras flutuantes Zzz */}
+              <g id="expr-sleepy-zzz" fill="#93c5fd" fontFamily="monospace" fontWeight="900">
+                <text x="92" y="40" fontSize="9">z</text>
+                <text x="98" y="31" fontSize="11">Z</text>
+                <text x="106" y="21" fontSize="13">Z</text>
+              </g>
+            </>
+          )}
+
+          {expression === 'cordial' && (
+            <>
+              <path d="M 40,51 C 44,48 50,48 54,51" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <path d="M 74,51 C 78,48 84,48 88,51" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <ellipse cx="39" cy="73" rx="4.5" ry="2.2" fill="#fda4af" opacity={0.55} />
+              <ellipse cx="89" cy="73" rx="4.5" ry="2.2" fill="#fda4af" opacity={0.55} />
+            </>
+          )}
+
+          {expression === 'knocked_out' && (
+            <>
+              <path d="M 40,54 L 53,51" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              <path d="M 75,51 L 88,54" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+              {/* Estrelas de tontura */}
+              <g id="expr-ko-stars" fill="#fde047" stroke="#b45309" strokeWidth="0.6">
+                <circle cx="96" cy="36" r="2.2" />
+                <circle cx="104" cy="43" r="1.6" />
+                <path d="M 88,28 A 10 3.5 0 0 1 108,34" fill="none" stroke="#fde047" strokeWidth="1.1" strokeDasharray="3 2" />
+              </g>
+            </>
+          )}
+
+          {expression === 'thinking' && (
+            <>
+              <path d="M 40,53 L 54,52" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
+              <path d="M 74,49 Q 81,46 88,50" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
+              {/* Bolinhas de pensamento */}
+              <g id="expr-thinking-dots" fill="#f8fafc" stroke="#475569" strokeWidth="0.9">
+                <circle cx="94" cy="42" r="2" />
+                <circle cx="100" cy="34" r="3" />
+                <ellipse cx="106" cy="24" rx="6.5" ry="5" />
+              </g>
+            </>
+          )}
+
+          {expression === 'eureka' && (
+            <>
+              <path d="M 39,49 Q 47,45 55,49" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
+              <path d="M 73,49 Q 81,45 89,49" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
+              {/* Lâmpada dourada de ideia brilhante */}
+              <g id="expr-eureka-bulb" transform="translate(100, 24)">
+                <line x1="0" y1="-12" x2="0" y2="-16" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+                <line x1="-9" y1="-7" x2="-12" y2="-10" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="9" y1="-7" x2="12" y2="-10" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="-11" y1="2" x2="-14" y2="2" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
+                <line x1="11" y1="2" x2="14" y2="2" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M -5,5 A 7 7 0 1 1 5,5 L 3.5,9 L -3.5,9 Z" fill="#fef08a" stroke="#d97706" strokeWidth="1.3" />
+                <rect x="-3" y="9" width="6" height="3.2" rx="1" fill="#94a3b8" stroke="#334155" strokeWidth="0.9" />
+              </g>
+            </>
+          )}
+
           {/* OLHOS ANIME EXPRESSIVOS (Com esclera branca pura, íris cel-shading e duplo brilho especular) */}
-          {expression !== 'calm' ? (
+          {expression === 'cordial' ? (
+            <>
+              {/* Olhos felizes ^.^ */}
+              <path d="M 39,66 C 43,57 51,57 55,66" stroke={eyeLash} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+              <path d="M 73,66 C 77,57 85,57 89,66" stroke={eyeLash} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            </>
+          ) : expression === 'sleepy' ? (
+            <>
+              {/* Olhos sonolentos semicerrados */}
+              <path d="M 40,63 C 44,67 50,67 54,63" stroke={eyeLash} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+              <path d="M 40,63 L 54,63" stroke={skinShadow} strokeWidth="1.2" opacity="0.6" />
+              <path d="M 74,63 C 78,67 84,67 88,63" stroke={eyeLash} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+              <path d="M 74,63 L 88,63" stroke={skinShadow} strokeWidth="1.2" opacity="0.6" />
+            </>
+          ) : expression === 'knocked_out' ? (
+            <>
+              {/* Olhos x.x */}
+              <path d="M 41,59 L 53,69 M 53,59 L 41,69" stroke={eyeLash} strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M 75,59 L 87,69 M 87,59 L 75,69" stroke={eyeLash} strokeWidth="2.5" strokeLinecap="round" />
+            </>
+          ) : expression !== 'calm' ? (
             <>
               {/* --- OLHO ESQUERDO (X: 40..54, Y: 58..70) --- */}
               {expression === 'wink_smirk' || expression === 'cheeky_tongue' ? (
@@ -1160,6 +1270,60 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
               fill="none"
             />
           )}
+
+          {expression === 'annoyed' && (
+            <path
+              d="M 52,84 Q 58,82 65,86"
+              stroke={skinOutline}
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'sleepy' && (
+            <ellipse cx="64" cy="86" rx="3.2" ry="3.6" fill="#450a0a" stroke={skinOutline} strokeWidth="1.4" />
+          )}
+
+          {expression === 'cordial' && (
+            <path
+              d="M 54,81 Q 64,92 74,81 Z"
+              fill="#ffffff"
+              stroke={skinOutline}
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+          )}
+
+          {expression === 'knocked_out' && (
+            <path
+              d="M 55,85 Q 59,81 64,85 Q 69,89 73,85"
+              stroke={skinOutline}
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'thinking' && (
+            <path
+              d="M 60,84 Q 64,82 68,85"
+              stroke={skinOutline}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+
+          {expression === 'eureka' && (
+            <path
+              d="M 56,82 Q 64,91 72,82 Z"
+              fill="#fb7185"
+              stroke={skinOutline}
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          )}
         </g>
 
         {/* ============================================================== */}
@@ -1344,65 +1508,65 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           {/* 5. VESTES ETÉREAS (Manto Astral Translúcido com Constelações) */}
           {cfg.robeStyle === 'ethereal' && (
             <g id="garment-ethereal">
-              {/* Tecido Astral Fluido Celeste */}
+              {/* Tecido Astral Fluido */}
               <path
                 d="M 8,128 C 12,110 24,102 46,100 L 54,104 L 74,104 L 82,100 C 104,102 116,110 120,128 Z"
-                fill="#0369a1"
-                stroke="#0284c7"
+                fill={robeBase}
+                stroke={robeOutline}
                 strokeWidth="1.8"
               />
               {/* Véus Translúcidos com Degradê Etéreo */}
               <path
                 d="M 12,128 C 18,106 32,98 48,98 L 64,110 L 80,98 C 96,98 110,106 116,128 Z"
-                fill="#38bdf8"
-                opacity={0.35}
+                fill={robeHighlight}
+                opacity={0.45}
               />
               {/* Fitas Cósmicas Cruzadas com Brilho Estelar */}
-              <path d="M 36,102 C 48,116 64,124 72,128" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" fill="none" />
-              <path d="M 92,102 C 80,116 64,124 56,128" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d="M 36,102 C 48,116 64,124 72,128" stroke={trimLight} strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d="M 92,102 C 80,116 64,124 56,128" stroke={trimLight} strokeWidth="2" strokeLinecap="round" fill="none" />
 
               {/* Estrelas da Constelação Gravadas */}
               <circle cx="64" cy="106" r="3" fill="#ffffff" />
-              <circle cx="64" cy="106" r="5" fill="#38bdf8" opacity={0.5} />
-              <circle cx="48" cy="116" r="1.5" fill="#ffffff" />
-              <circle cx="80" cy="116" r="1.5" fill="#ffffff" />
+              <circle cx="64" cy="106" r="5" fill={robeTrim} opacity={0.45} />
+              <circle cx="48" cy="116" r="1.5" fill={trimLight} />
+              <circle cx="80" cy="116" r="1.5" fill={trimLight} />
             </g>
           )}
 
           {/* 6. TRAJE DAS SOMBRAS (Cowl de Couro com Correias, Fivelas e Bandoleira) */}
           {cfg.robeStyle === 'shadow_cowl' && (
             <g id="garment-shadow-cowl">
-              {/* Colarinho Alto de Couro Negro e Fivelas */}
+              {/* Colarinho Alto e Fivelas */}
               <path
                 d="M 44,94 L 84,94 L 88,106 L 40,106 Z"
-                fill="#18181b"
-                stroke="#3f3f46"
+                fill={robeShadow}
+                stroke={robeOutline}
                 strokeWidth="1.5"
               />
-              {/* Dupla Correia de Couro com Fivelas Metálicas */}
-              <line x1="42" y1="98" x2="86" y2="98" stroke="#71717a" strokeWidth="2" />
-              <rect x="62" y="96" width="4" height="4" fill="#a1a1aa" stroke="#3f3f46" strokeWidth="0.8" />
-              <line x1="42" y1="103" x2="86" y2="103" stroke="#71717a" strokeWidth="2" />
-              <rect x="62" y="101" width="4" height="4" fill="#a1a1aa" stroke="#3f3f46" strokeWidth="0.8" />
+              {/* Dupla Correia com Fivelas Metálicas */}
+              <line x1="42" y1="98" x2="86" y2="98" stroke={robeOutline} strokeWidth="2" />
+              <rect x="62" y="96" width="4" height="4" fill={trimLight} stroke={trimShadow} strokeWidth="0.8" />
+              <line x1="42" y1="103" x2="86" y2="103" stroke={robeOutline} strokeWidth="2" />
+              <rect x="62" y="101" width="4" height="4" fill={trimLight} stroke={trimShadow} strokeWidth="0.8" />
 
-              {/* Colete Tático Furtivo das Sombras */}
+              {/* Colete Tático Furtivo */}
               <path
                 d="M 8,128 C 12,112 24,104 46,104 L 64,108 L 82,104 C 104,104 116,112 120,128 Z"
-                fill="#09090b"
-                stroke="#27272a"
+                fill={robeBase}
+                stroke={robeOutline}
                 strokeWidth="1.8"
               />
               <path
                 d="M 64,108 L 82,104 C 104,104 116,112 120,128 L 86,128 Z"
-                fill="#18181b"
+                fill={robeShadow}
               />
 
               {/* Bandoleira Transversal com Adagas Arcanas */}
-              <path d="M 22,128 L 96,102" stroke="#3f3f46" strokeWidth="4.5" />
-              <path d="M 22,128 L 96,102" stroke="#a855f7" strokeWidth="1" />
+              <path d="M 22,128 L 96,102" stroke={robeOutline} strokeWidth="4.5" />
+              <path d="M 22,128 L 96,102" stroke={robeTrim} strokeWidth="1.2" />
               {/* Empunhaduras de Adagas no Coldre */}
-              <rect x="42" y="114" width="4" height="7" rx="1" fill="#c084fc" stroke="#581c87" strokeWidth="0.8" transform="rotate(-20 42 114)" />
-              <rect x="58" y="108" width="4" height="7" rx="1" fill="#c084fc" stroke="#581c87" strokeWidth="0.8" transform="rotate(-20 58 108)" />
+              <rect x="42" y="114" width="4" height="7" rx="1" fill={trimLight} stroke={trimShadow} strokeWidth="0.8" transform="rotate(-20 42 114)" />
+              <rect x="58" y="108" width="4" height="7" rx="1" fill={trimLight} stroke={trimShadow} strokeWidth="0.8" transform="rotate(-20 58 108)" />
             </g>
           )}
 
@@ -1472,51 +1636,121 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           {/* 11. SOBERANO DO VAZIO (DESBLOQUEÁVEL) */}
           {cfg.robeStyle === 'void_sovereign' && (
             <g id="garment-void-sovereign">
-              <path d="M 4,128 C 10,106 24,96 42,96 L 86,96 C 104,96 118,106 124,128 Z" fill="#090717" stroke="#6366f1" strokeWidth="1.7" />
-              <path d="M 22,100 L 42,92 L 50,108 L 30,118 Z" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.2" />
-              <path d="M 106,100 L 86,92 L 78,108 L 98,118 Z" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.2" />
-              <path d="M 44,102 L 64,116 L 84,102 L 88,128 L 40,128 Z" fill={robeBase} stroke="#818cf8" strokeWidth="1.3" />
-              <circle cx="64" cy="117" r="4.5" fill="#020617" stroke="#c4b5fd" strokeWidth="1.5" />
-              <circle cx="64" cy="117" r="2" fill="#818cf8" />
-              <path d="M 52,124 L 64,120 L 76,124" fill="none" stroke="#a5b4fc" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M 4,128 C 10,106 24,96 42,96 L 86,96 C 104,96 118,106 124,128 Z" fill={robeShadow} stroke={robeTrim} strokeWidth="1.7" />
+              <path d="M 22,100 L 42,92 L 50,108 L 30,118 Z" fill={robeHighlight} stroke={trimLight} strokeWidth="1.2" />
+              <path d="M 106,100 L 86,92 L 78,108 L 98,118 Z" fill={robeHighlight} stroke={trimLight} strokeWidth="1.2" />
+              <path d="M 44,102 L 64,116 L 84,102 L 88,128 L 40,128 Z" fill={robeBase} stroke={robeTrim} strokeWidth="1.3" />
+              <circle cx="64" cy="117" r="4.5" fill={robeOutline} stroke={trimLight} strokeWidth="1.5" />
+              <circle cx="64" cy="117" r="2" fill={robeTrim} />
+              <path d="M 52,124 L 64,120 L 76,124" fill="none" stroke={trimLight} strokeWidth="1.2" strokeLinecap="round" />
             </g>
           )}
 
           {/* 12. CAMPEÃO DO COLISEU (DESBLOQUEÁVEL) */}
           {cfg.robeStyle === 'colosseum_champion' && (
             <g id="garment-colosseum-champion">
-              <path d="M 8,128 C 12,108 26,99 44,99 L 84,99 C 102,99 116,108 120,128 Z" fill="#7f1d1d" stroke={robeOutline} strokeWidth="1.6" />
-              <path d="M 22,102 C 30,96 42,96 46,108 C 36,112 24,110 22,102 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.3" />
-              <path d="M 106,102 C 98,96 86,96 82,108 C 92,112 104,110 106,102 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.3" />
-              <path d="M 38,104 L 90,104 L 84,128 L 44,128 Z" fill={robeBase} stroke="#fbbf24" strokeWidth="1.6" />
-              <path d="M 46,104 L 64,128 L 82,104" fill="none" stroke="#fde68a" strokeWidth="2.4" />
-              <polygon points="64,108 69,116 64,123 59,116" fill="#fef08a" stroke="#92400e" strokeWidth="1.1" />
+              <path d="M 8,128 C 12,108 26,99 44,99 L 84,99 C 102,99 116,108 120,128 Z" fill={robeShadow} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 22,102 C 30,96 42,96 46,108 C 36,112 24,110 22,102 Z" fill={robeTrim} stroke={trimShadow} strokeWidth="1.3" />
+              <path d="M 106,102 C 98,96 86,96 82,108 C 92,112 104,110 106,102 Z" fill={robeTrim} stroke={trimShadow} strokeWidth="1.3" />
+              <path d="M 38,104 L 90,104 L 84,128 L 44,128 Z" fill={robeBase} stroke={robeTrim} strokeWidth="1.6" />
+              <path d="M 46,104 L 64,128 L 82,104" fill="none" stroke={trimLight} strokeWidth="2.4" />
+              <polygon points="64,108 69,116 64,123 59,116" fill={trimLight} stroke={trimShadow} strokeWidth="1.1" />
             </g>
           )}
 
           {/* 13. MANTO DA FÊNIX (DESBLOQUEÁVEL) */}
           {cfg.robeStyle === 'phoenix_mantle' && (
             <g id="garment-phoenix-mantle">
-              <path d="M 4,128 C 8,104 20,96 36,100 L 92,100 C 108,96 120,104 124,128 Z" fill="#9a3412" stroke="#431407" strokeWidth="1.6" />
-              <path d="M 16,106 L 34,98 L 40,114 L 18,124 Z" fill="#f97316" stroke="#fde047" strokeWidth="1.1" />
-              <path d="M 112,106 L 94,98 L 88,114 L 110,124 Z" fill="#f97316" stroke="#fde047" strokeWidth="1.1" />
-              <path d="M 40,102 L 64,118 L 88,102 L 94,128 L 34,128 Z" fill={robeBase} stroke="#fbbf24" strokeWidth="1.4" />
-              <path d="M 52,106 L 64,122 L 76,106" fill="#fef08a" stroke="#ea580c" strokeWidth="1.2" />
-              <circle cx="64" cy="116" r="3.4" fill="#fff7ed" stroke="#f97316" strokeWidth="1.3" />
+              <path d="M 4,128 C 8,104 20,96 36,100 L 92,100 C 108,96 120,104 124,128 Z" fill={robeShadow} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 16,106 L 34,98 L 40,114 L 18,124 Z" fill={robeHighlight} stroke={trimLight} strokeWidth="1.1" />
+              <path d="M 112,106 L 94,98 L 88,114 L 110,124 Z" fill={robeHighlight} stroke={trimLight} strokeWidth="1.1" />
+              <path d="M 40,102 L 64,118 L 88,102 L 94,128 L 34,128 Z" fill={robeBase} stroke={robeTrim} strokeWidth="1.4" />
+              <path d="M 52,106 L 64,122 L 76,106" fill={trimLight} stroke={trimShadow} strokeWidth="1.2" />
+              <circle cx="64" cy="116" r="3.4" fill="#fff7ed" stroke={robeTrim} strokeWidth="1.3" />
             </g>
           )}
 
           {/* 14. ORÁCULO ASTRAL (DESBLOQUEÁVEL) */}
           {cfg.robeStyle === 'astral_oracle' && (
             <g id="garment-astral-oracle">
-              <path d="M 6,128 C 12,106 26,98 44,98 L 84,98 C 102,98 116,106 122,128 Z" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
-              <path d="M 38,98 Q 64,116 90,98 L 96,128 L 32,128 Z" fill={robeBase} stroke="#bae6fd" strokeWidth="1.4" />
-              <circle cx="64" cy="112" r="5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.2" />
-              <path d="M 48,122 Q 64,114 80,122" fill="none" stroke="#7dd3fc" strokeWidth="1.3" />
-              <circle cx="30" cy="112" r="1.5" fill="#fef08a" />
-              <circle cx="98" cy="112" r="1.5" fill="#fef08a" />
-              <circle cx="44" cy="122" r="1.3" fill="#bae6fd" />
-              <circle cx="84" cy="122" r="1.3" fill="#bae6fd" />
+              <path d="M 6,128 C 12,106 26,98 44,98 L 84,98 C 102,98 116,106 122,128 Z" fill={robeShadow} stroke={robeTrim} strokeWidth="1.6" />
+              <path d="M 38,98 Q 64,116 90,98 L 96,128 L 32,128 Z" fill={robeBase} stroke={trimLight} strokeWidth="1.4" />
+              <circle cx="64" cy="112" r="5" fill={trimLight} stroke={trimShadow} strokeWidth="1.2" />
+              <path d="M 48,122 Q 64,114 80,122" fill="none" stroke={robeTrim} strokeWidth="1.3" />
+              <circle cx="30" cy="112" r="1.5" fill={trimLight} />
+              <circle cx="98" cy="112" r="1.5" fill={trimLight} />
+              <circle cx="44" cy="122" r="1.3" fill={trimLight} />
+              <circle cx="84" cy="122" r="1.3" fill={trimLight} />
+            </g>
+          )}
+
+          {/* 15. CAPA DOS ESPINHOS DE ELDORIA (EXPEDIÇÃO) */}
+          {cfg.robeStyle === 'briar_cloak' && (
+            <g id="garment-briar-cloak">
+              <path d="M 6,128 C 10,108 24,98 44,98 L 84,98 C 104,98 118,108 122,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 16,108 L 32,100 L 42,118 L 20,126 Z" fill={robeShadow} stroke={trimShadow} strokeWidth="1.2" />
+              <path d="M 112,108 L 96,100 L 86,118 L 108,126 Z" fill={robeShadow} stroke={trimShadow} strokeWidth="1.2" />
+              <path d="M 42,102 Q 64,114 86,102" fill="none" stroke={robeTrim} strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M 46,112 L 54,106 L 52,118 Z" fill={trimLight} />
+              <path d="M 82,112 L 74,106 L 76,118 Z" fill={trimLight} />
+              <circle cx="64" cy="110" r="3" fill={trimLight} stroke={trimShadow} strokeWidth="1" />
+            </g>
+          )}
+
+          {/* 16. CASACO DA ALIANÇA DA COSTA (EXPEDIÇÃO) */}
+          {cfg.robeStyle === 'coast_admiral_coat' && (
+            <g id="garment-coast-admiral-coat">
+              <path d="M 8,128 C 12,108 26,99 44,99 L 84,99 C 102,99 116,108 120,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 38,99 L 52,128 L 76,128 L 90,99" fill={robeHighlight} opacity="0.35" />
+              <rect x="20" y="99" width="16" height="6" rx="1.5" fill={robeTrim} stroke={trimShadow} strokeWidth="1" />
+              <rect x="92" y="99" width="16" height="6" rx="1.5" fill={robeTrim} stroke={trimShadow} strokeWidth="1" />
+              <path d="M 44,102 L 64,120 L 84,102" fill="none" stroke={trimLight} strokeWidth="2" />
+              <circle cx="52" cy="120" r="2" fill={robeTrim} />
+              <circle cx="76" cy="120" r="2" fill={robeTrim} />
+            </g>
+          )}
+
+          {/* 17. MANTO DA FORJA VULCANO (EXPEDIÇÃO) */}
+          {cfg.robeStyle === 'volcano_mantle' && (
+            <g id="garment-volcano-mantle">
+              <path d="M 4,128 C 10,104 22,96 42,96 L 86,96 C 106,96 118,104 124,128 Z" fill={robeShadow} stroke={robeOutline} strokeWidth="1.7" />
+              <path d="M 36,98 L 64,124 L 92,98 L 96,128 L 32,128 Z" fill={robeBase} stroke={robeTrim} strokeWidth="1.4" />
+              <path d="M 46,102 L 64,118 L 82,102" fill="none" stroke={robeTrim} strokeWidth="2.4" strokeLinecap="round" />
+              <polygon points="64,112 70,120 64,126 58,120" fill={trimLight} stroke={trimShadow} strokeWidth="1.1" />
+            </g>
+          )}
+
+          {/* 18. TRAJE DA ORDEM DAS SOMBRAS (EXPEDIÇÃO) */}
+          {cfg.robeStyle === 'shadow_order_garb' && (
+            <g id="garment-shadow-order-garb">
+              <path d="M 6,128 C 12,108 26,96 46,96 L 82,96 C 102,96 116,108 122,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 40,96 L 64,114 L 88,96 L 84,128 L 44,128 Z" fill={robeShadow} stroke={robeTrim} strokeWidth="1.2" />
+              <path d="M 28,126 L 64,104 L 100,126" fill="none" stroke={robeTrim} strokeWidth="1.8" strokeDasharray="4 2" />
+              <circle cx="64" cy="116" r="4" fill={robeOutline} stroke={trimLight} strokeWidth="1.2" />
+              <circle cx="64" cy="116" r="1.4" fill={trimLight} />
+            </g>
+          )}
+
+          {/* 19. SOBRETUDO DA LINHAGEM SENSEN (EXPEDIÇÃO) */}
+          {cfg.robeStyle === 'sensen_alchemist_robe' && (
+            <g id="garment-sensen-alchemist-robe">
+              <path d="M 8,128 C 12,108 26,100 44,100 L 84,100 C 102,100 116,108 120,128 Z" fill={robeBase} stroke={robeOutline} strokeWidth="1.6" />
+              <path d="M 46,100 L 64,118 L 82,100 L 76,128 L 52,128 Z" fill="#f8fafc" stroke={trimShadow} strokeWidth="1.1" />
+              <path d="M 22,126 L 44,102 L 50,126" fill={robeHighlight} stroke={robeOutline} strokeWidth="1" />
+              <path d="M 106,126 L 84,102 L 78,126" fill={robeHighlight} stroke={robeOutline} strokeWidth="1" />
+              <line x1="64" y1="106" x2="64" y2="128" stroke={robeTrim} strokeWidth="2.2" />
+              <circle cx="64" cy="115" r="3" fill={trimLight} stroke={trimShadow} strokeWidth="1" />
+            </g>
+          )}
+
+          {/* 20. PARAMENTO DA ASSEMBLEIA DIVINA (EXPEDIÇÃO) */}
+          {cfg.robeStyle === 'divine_assembly_vestment' && (
+            <g id="garment-divine-assembly-vestment">
+              <path d="M 6,128 C 12,106 26,98 44,98 L 84,98 C 102,98 116,106 122,128 Z" fill={robeBase} stroke={robeTrim} strokeWidth="1.7" />
+              <path d="M 18,104 L 40,96 L 46,120 L 22,128 Z" fill={robeHighlight} stroke={trimLight} strokeWidth="1.2" />
+              <path d="M 110,104 L 88,96 L 82,120 L 106,128 Z" fill={robeHighlight} stroke={trimLight} strokeWidth="1.2" />
+              <path d="M 48,100 L 64,126 L 80,100" fill="none" stroke={trimLight} strokeWidth="3" strokeLinecap="round" />
+              <polygon points="64,104 69,112 64,120 59,112" fill="#ffffff" stroke={robeTrim} strokeWidth="1.3" />
             </g>
           )}
         </g>
@@ -2400,12 +2634,12 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           <g id="layer-acc-circlet">
             <path
               d="M 38,44 C 50,40 78,40 90,44 L 88,41 C 76,38 52,38 40,41 Z"
-              fill="#fbbf24"
-              stroke="#b45309"
+              fill={accBase}
+              stroke={accOutline}
               strokeWidth="1.2"
             />
-            <circle cx="64" cy="40" r="4" fill="#fbbf24" stroke="#b45309" strokeWidth="1" />
-            <circle cx="64" cy="40" r="2.5" fill={eyeBase} />
+            <circle cx="64" cy="40" r="4" fill={accLight} stroke={accOutline} strokeWidth="1" />
+            <circle cx="64" cy="40" r="2.5" fill={robeTrim} />
             <circle cx="63" cy="39" r="0.8" fill="#ffffff" />
           </g>
         )}
@@ -2413,32 +2647,32 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* 4. ÓCULOS DE ALQUIMISTA / ENGENHARIA */}
         {effectiveAccessory === 'goggles' && (
           <g id="layer-acc-goggles">
-            <path d="M 34,48 L 94,48" stroke="#78350f" strokeWidth="3" />
-            <circle cx="48" cy="48" r="8" fill="#06b6d4" stroke="#ca8a04" strokeWidth="2.5" />
+            <path d="M 34,48 L 94,48" stroke={accShadow} strokeWidth="3" />
+            <circle cx="48" cy="48" r="8" fill="#06b6d4" fillOpacity="0.72" stroke={accBase} strokeWidth="2.5" />
             <path d="M 44,45 L 48,43" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="80" cy="48" r="8" fill="#06b6d4" stroke="#ca8a04" strokeWidth="2.5" />
+            <circle cx="80" cy="48" r="8" fill="#06b6d4" fillOpacity="0.72" stroke={accBase} strokeWidth="2.5" />
             <path d="M 76,45 L 80,43" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M 56,48 L 72,48" stroke="#ca8a04" strokeWidth="2" />
+            <path d="M 56,48 L 72,48" stroke={accBase} strokeWidth="2" />
           </g>
         )}
 
         {/* 5. TAPA-OLHO ARCANO (Substitui cristais flutuantes - Estilo Anime Lendário) */}
         {(effectiveAccessory === 'eyepatch' || effectiveAccessory === 'crystal_crown') && (
           <g id="layer-acc-eyepatch">
-            {/* Correia de Couro Diagonal Atravessando o Rosto */}
-            <path d="M 32,46 L 96,76" stroke="#18181b" strokeWidth="2.5" />
-            <path d="M 32,46 L 96,76" stroke="#3f3f46" strokeWidth="1" />
+            {/* Correia Diagonal Atravessando o Rosto */}
+            <path d="M 32,46 L 96,76" stroke={accShadow} strokeWidth="2.5" />
+            <path d="M 32,46 L 96,76" stroke={accLight} strokeWidth="0.9" />
 
-            {/* Concha do Tapa-Olho de Couro sobre o Olho Direito (Y: 54..70, X: 70..88) */}
+            {/* Concha do Tapa-Olho sobre o Olho Direito */}
             <path
               d="M 68,54 C 76,50 86,52 90,58 C 92,66 88,74 78,74 C 70,74 66,66 68,54 Z"
-              fill="#09090b"
-              stroke="#27272a"
+              fill={accBase}
+              stroke={accOutline}
               strokeWidth="1.8"
             />
-            {/* Runa Dourada Arcana Gravada no Couro */}
-            <polygon points="79,58 83,64 79,70 75,64" fill="#fbbf24" stroke="#b45309" strokeWidth="0.8" />
-            <circle cx="79" cy="64" r="1.5" fill="#fef08a" />
+            {/* Runa Gravada */}
+            <polygon points="79,58 83,64 79,70 75,64" fill={robeTrim} stroke={trimShadow} strokeWidth="0.8" />
+            <circle cx="79" cy="64" r="1.5" fill={trimLight} />
           </g>
         )}
 
@@ -2526,8 +2760,8 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* 8. AURÉOLA CELESTIAL */}
         {effectiveAccessory === 'halo' && (
           <g id="layer-acc-halo">
-            <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke={accBase} strokeWidth="4.5" opacity={0.35} />
-            <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke="#fef08a" strokeWidth="2.2" />
+            <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke={accBase} strokeWidth="4.5" opacity={0.4} />
+            <ellipse cx="64" cy="9" rx="24" ry="5" fill="none" stroke={accLight} strokeWidth="2.2" />
           </g>
         )}
 
@@ -2623,18 +2857,18 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* 13. CRISTA DA FÊNIX (DESBLOQUEÁVEL) */}
         {effectiveAccessory === 'phoenix_crest' && (
           <g id="layer-acc-phoenix-crest">
-            <path d="M 38,34 C 34,18 42,8 50,18 C 56,4 64,2 64,2 C 64,2 72,4 78,18 C 86,8 94,18 90,34" fill="#f97316" stroke="#fde047" strokeWidth="1.4" />
-            <path d="M 46,34 C 46,20 56,12 64,8 C 72,12 82,20 82,34" fill="#ef4444" stroke="#fef08a" strokeWidth="1.1" />
-            <polygon points="64,18 69,28 64,34 59,28" fill="#fef08a" stroke="#ea580c" strokeWidth="1.1" />
-            <path d="M 36,36 Q 64,26 92,36" fill="none" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M 38,34 C 34,18 42,8 50,18 C 56,4 64,2 64,2 C 64,2 72,4 78,18 C 86,8 94,18 90,34" fill={accBase} stroke={accLight} strokeWidth="1.4" />
+            <path d="M 46,34 C 46,20 56,12 64,8 C 72,12 82,20 82,34" fill={accShadow} stroke={trimLight} strokeWidth="1.1" />
+            <polygon points="64,18 69,28 64,34 59,28" fill={robeTrim} stroke={accOutline} strokeWidth="1.1" />
+            <path d="M 36,36 Q 64,26 92,36" fill="none" stroke={accLight} strokeWidth="2.4" strokeLinecap="round" />
           </g>
         )}
 
         {/* 14. LOUROS DO COLISEU (DESBLOQUEÁVEL) */}
         {effectiveAccessory === 'colosseum_laurel' && (
           <g id="layer-acc-colosseum-laurel">
-            <path d="M 32,48 C 28,34 36,22 50,18" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
-            <path d="M 96,48 C 100,34 92,22 78,18" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" />
+            <path d="M 32,48 C 28,34 36,22 50,18" fill="none" stroke={accOutline} strokeWidth="2" strokeLinecap="round" />
+            <path d="M 96,48 C 100,34 92,22 78,18" fill="none" stroke={accOutline} strokeWidth="2" strokeLinecap="round" />
             {[
               [31, 44, -30], [31, 35, -15], [36, 27, 15], [44, 21, 35],
               [97, 44, 30], [97, 35, 15], [92, 27, -15], [84, 21, -35]
@@ -2646,38 +2880,143 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
                 rx="5.5"
                 ry="2.6"
                 transform={`rotate(${rot} ${cx} ${cy})`}
-                fill={i % 2 === 0 ? '#fde047' : '#f59e0b'}
-                stroke="#92400e"
+                fill={i % 2 === 0 ? accLight : accBase}
+                stroke={accOutline}
                 strokeWidth="0.9"
               />
             ))}
-            <polygon points="64,12 68,19 64,24 60,19" fill="#fef9c3" stroke="#b45309" strokeWidth="1" />
+            <polygon points="64,12 68,19 64,24 60,19" fill={robeTrim} stroke={accOutline} strokeWidth="1" />
           </g>
         )}
 
         {/* 15. COROA DO VAZIO (DESBLOQUEÁVEL) */}
         {effectiveAccessory === 'void_crown' && (
           <g id="layer-acc-void-crown">
-            <polygon points="36,34 40,14 52,26 64,6 76,26 88,14 92,34" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.6" />
-            <polygon points="44,32 48,20 56,28 64,14 72,28 80,20 84,32" fill="#312e81" opacity="0.9" />
-            <circle cx="64" cy="14" r="3" fill="#c4b5fd" stroke="#ffffff" strokeWidth="0.8" />
-            <circle cx="40" cy="15" r="2" fill="#818cf8" />
-            <circle cx="88" cy="15" r="2" fill="#818cf8" />
-            <path d="M 36,34 Q 64,28 92,34" fill="none" stroke="#a5b4fc" strokeWidth="1.8" />
+            <polygon points="36,34 40,14 52,26 64,6 76,26 88,14 92,34" fill={accBase} stroke={accLight} strokeWidth="1.6" />
+            <polygon points="44,32 48,20 56,28 64,14 72,28 80,20 84,32" fill={accShadow} opacity="0.9" />
+            <circle cx="64" cy="14" r="3" fill={robeTrim} stroke="#ffffff" strokeWidth="0.8" />
+            <circle cx="40" cy="15" r="2" fill={accLight} />
+            <circle cx="88" cy="15" r="2" fill={accLight} />
+            <path d="M 36,34 Q 64,28 92,34" fill="none" stroke={accLight} strokeWidth="1.8" />
           </g>
         )}
 
         {/* 16. VÉU ASTRAL (DESBLOQUEÁVEL) */}
         {effectiveAccessory === 'astral_veil' && (
           <g id="layer-acc-astral-veil">
-            <path d="M 28,50 C 26,24 44,12 64,12 C 84,12 102,24 100,50" fill="none" stroke="#7dd3fc" strokeWidth="2.6" opacity="0.85" />
-            <path d="M 32,48 Q 64,26 96,48" fill="#0284c7" opacity="0.22" />
-            <path d="M 38,34 Q 64,22 90,34" fill="none" stroke="#e0f2fe" strokeWidth="1.8" />
-            <circle cx="64" cy="24" r="3.2" fill="#e0f2fe" stroke="#38bdf8" strokeWidth="1.2" />
-            <circle cx="42" cy="30" r="1.8" fill="#fef08a" />
-            <circle cx="86" cy="30" r="1.8" fill="#fef08a" />
-            <line x1="28" y1="50" x2="26" y2="68" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="2 2" opacity="0.7" />
-            <line x1="100" y1="50" x2="102" y2="68" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="2 2" opacity="0.7" />
+            <path d="M 28,50 C 26,24 44,12 64,12 C 84,12 102,24 100,50" fill="none" stroke={accLight} strokeWidth="2.6" opacity="0.9" />
+            <path d="M 32,48 Q 64,26 96,48" fill={accBase} opacity="0.28" />
+            <path d="M 38,34 Q 64,22 90,34" fill="none" stroke={accBase} strokeWidth="1.8" />
+            <circle cx="64" cy="24" r="3.2" fill={trimLight} stroke={accBase} strokeWidth="1.2" />
+            <circle cx="42" cy="30" r="1.8" fill={robeTrim} />
+            <circle cx="86" cy="30" r="1.8" fill={robeTrim} />
+            <line x1="28" y1="50" x2="26" y2="68" stroke={accLight} strokeWidth="1.2" strokeDasharray="2 2" opacity="0.8" />
+            <line x1="100" y1="50" x2="102" y2="68" stroke={accLight} strokeWidth="1.2" strokeDasharray="2 2" opacity="0.8" />
+          </g>
+        )}
+
+        {/* 17. DIADEMA DE ESPINHOS (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'thorn_diadem' && (
+          <g id="layer-acc-thorn-diadem">
+            <path d="M 32,38 Q 64,28 96,38" fill="none" stroke={accBase} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 40,34 L 38,20 L 47,31 Z" fill={accLight} stroke={accOutline} strokeWidth="1" />
+            <path d="M 58,31 L 64,14 L 70,31 Z" fill={accLight} stroke={accOutline} strokeWidth="1" />
+            <path d="M 88,34 L 90,20 L 81,31 Z" fill={accLight} stroke={accOutline} strokeWidth="1" />
+            <circle cx="64" cy="30" r="2.6" fill={robeTrim} stroke={accOutline} strokeWidth="0.8" />
+          </g>
+        )}
+
+        {/* 18. BANDANA DOS SALTEADORES (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'bandit_bandana' && (
+          <g id="layer-acc-bandit-bandana">
+            <path d="M 32,46 Q 64,36 96,46 L 94,54 Q 64,45 34,54 Z" fill={accBase} stroke={accOutline} strokeWidth="1.5" />
+            <path d="M 94,49 L 108,54 L 104,61 L 92,53 Z" fill={accShadow} stroke={accOutline} strokeWidth="1.1" />
+            <path d="M 92,51 L 106,66 L 98,68 L 90,54 Z" fill={accBase} stroke={accOutline} strokeWidth="1.1" />
+            <line x1="38" y1="47" x2="90" y2="47" stroke={robeTrim} strokeWidth="1.4" strokeDasharray="4 3" />
+          </g>
+        )}
+
+        {/* 19. COROA DAS RAÍZES DE GRAK (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'goblin_trophy_crown' && (
+          <g id="layer-acc-goblin-trophy-crown">
+            <path d="M 34,36 L 38,16 L 48,28 L 56,12 L 64,26 L 72,12 L 80,28 L 90,16 L 94,36 Z" fill={accBase} stroke={accOutline} strokeWidth="1.5" />
+            <path d="M 34,36 Q 64,30 94,36" fill="none" stroke={robeTrim} strokeWidth="2.4" />
+            <circle cx="56" cy="14" r="2" fill={trimLight} />
+            <circle cx="72" cy="14" r="2" fill={trimLight} />
+            <polygon points="64,22 68,28 64,34 60,28" fill={robeTrim} stroke={accOutline} strokeWidth="0.9" />
+          </g>
+        )}
+
+        {/* 20. PENTE DA SEREIA (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'siren_comb' && (
+          <g id="layer-acc-siren-comb">
+            <path d="M 76,34 C 82,18 96,18 98,32 L 88,42 Z" fill={accBase} stroke={accOutline} strokeWidth="1.3" />
+            <circle cx="88" cy="27" r="3" fill={trimLight} stroke={accOutline} strokeWidth="0.9" />
+            <path d="M 80,35 L 86,23" stroke={accLight} strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M 85,38 L 94,26" stroke={accLight} strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="79" cy="40" r="1.8" fill={robeTrim} />
+          </g>
+        )}
+
+        {/* 21. TIARA DE MARÉ-ALTA (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'tidal_tiara' && (
+          <g id="layer-acc-tidal-tiara">
+            <path d="M 32,42 Q 48,30 64,24 Q 80,30 96,42 L 94,45 Q 64,34 34,45 Z" fill={accBase} stroke={accOutline} strokeWidth="1.4" />
+            <path d="M 52,29 Q 64,14 76,29" fill="none" stroke={accLight} strokeWidth="2.4" strokeLinecap="round" />
+            <polygon points="64,14 68,23 64,31 60,23" fill={robeTrim} stroke={accOutline} strokeWidth="1" />
+            <circle cx="44" cy="36" r="2" fill={trimLight} />
+            <circle cx="84" cy="36" r="2" fill={trimLight} />
+          </g>
+        )}
+
+        {/* 22. ELMO DE BASALTO (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'basalt_horned_band' && (
+          <g id="layer-acc-basalt-horned-band">
+            <path d="M 34,42 L 94,42 L 92,34 L 36,34 Z" fill={accBase} stroke={accOutline} strokeWidth="1.6" />
+            <path d="M 36,36 C 22,30 18,16 26,8 C 28,18 32,26 42,34 Z" fill={accShadow} stroke={accOutline} strokeWidth="1.4" />
+            <path d="M 92,36 C 106,30 110,16 102,8 C 100,18 96,26 86,34 Z" fill={accShadow} stroke={accOutline} strokeWidth="1.4" />
+            <polygon points="64,31 69,38 64,44 59,38" fill={robeTrim} stroke={accOutline} strokeWidth="1" />
+          </g>
+        )}
+
+        {/* 23. CRISTA DRACÔNICA (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'draconic_crest' && (
+          <g id="layer-acc-draconic-crest">
+            <path d="M 42,34 L 34,12 L 50,24 L 64,6 L 78,24 L 94,12 L 86,34 Z" fill={accBase} stroke={accOutline} strokeWidth="1.5" />
+            <path d="M 48,32 L 42,20 L 54,28 L 64,14 L 74,28 L 86,20 L 80,32 Z" fill={accLight} opacity="0.85" />
+            <path d="M 38,34 Q 64,28 90,34" fill="none" stroke={robeTrim} strokeWidth="2" />
+            <circle cx="64" cy="24" r="2.8" fill={robeTrim} stroke={accOutline} strokeWidth="0.9" />
+          </g>
+        )}
+
+        {/* 24. TIARA DOS ELFOS ANCESTRAIS (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'elven_leaf_circlet' && (
+          <g id="layer-acc-elven-leaf-circlet">
+            <path d="M 34,42 Q 64,33 94,42" fill="none" stroke={accBase} strokeWidth="2.2" />
+            <path d="M 34,40 C 24,32 24,20 34,26 C 36,32 36,38 34,40 Z" fill={accLight} stroke={accOutline} strokeWidth="1.1" />
+            <path d="M 94,40 C 104,32 104,20 94,26 C 92,32 92,38 94,40 Z" fill={accLight} stroke={accOutline} strokeWidth="1.1" />
+            <path d="M 52,36 L 64,24 L 76,36" fill="none" stroke={accBase} strokeWidth="1.8" />
+            <circle cx="64" cy="30" r="3" fill={robeTrim} stroke={accOutline} strokeWidth="0.9" />
+          </g>
+        )}
+
+        {/* 25. AURÉOLA PARTIDA DE ALBAN (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'alban_broken_halo' && (
+          <g id="layer-acc-alban-broken-halo">
+            <path d="M 38,14 A 26 6 0 0 1 60,8" fill="none" stroke={accBase} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 70,8 A 26 6 0 0 1 90,14" fill="none" stroke={accBase} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 42,17 A 24 5 0 0 0 86,17" fill="none" stroke={accLight} strokeWidth="1.8" strokeDasharray="6 3" />
+            <polygon points="65,4 67,10 63,12 61,7" fill={robeTrim} />
+          </g>
+        )}
+
+        {/* 26. MÁSCARA DO ECLIPSE (EXPEDIÇÃO) */}
+        {effectiveAccessory === 'eclipse_hood_mask' && (
+          <g id="layer-acc-eclipse-hood-mask">
+            <path d="M 36,62 Q 64,54 92,62 L 88,88 Q 64,96 40,88 Z" fill={accBase} stroke={accOutline} strokeWidth="1.6" />
+            <path d="M 44,68 Q 64,62 84,68" fill="none" stroke={accLight} strokeWidth="1.4" opacity="0.8" />
+            <circle cx="64" cy="76" r="5" fill={accShadow} stroke={robeTrim} strokeWidth="1.3" />
+            <path d="M 64,72 A 4 4 0 1 0 64,80 A 2.6 4 0 1 1 64,72 Z" fill={robeTrim} />
           </g>
         )}
         </g>

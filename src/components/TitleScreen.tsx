@@ -21,7 +21,9 @@ import {
   ScrollText,
   Trophy,
   Infinity as InfinityIcon,
-  Lock
+  Lock,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
@@ -43,10 +45,13 @@ interface TitleScreenProps {
   bestEndlessFloor?: number;
   clearedDungeonIds?: string[];
   clearedTournamentDifficulties?: TournamentDifficulty[];
+  tutorialCompletedStages?: number[];
   soundEnabled: boolean;
   onToggleSound: () => void;
   musicEnabled?: boolean;
   onToggleMusic?: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -67,10 +72,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   bestEndlessFloor = 0,
   clearedDungeonIds = [],
   clearedTournamentDifficulties = [],
+  tutorialCompletedStages = [],
   soundEnabled,
   onToggleSound,
   musicEnabled = true,
-  onToggleMusic
+  onToggleMusic,
+  isFullscreen = false,
+  onToggleFullscreen
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
@@ -112,18 +120,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
             <span className="truncate max-w-[140px]">{rankInfo.title}</span>
           </div>
-
-          {/* Tutorial Button */}
-          <button
-            type="button"
-            onClick={onOpenTutorial}
-            aria-label="Abrir tutorial interativo de batalha"
-            className="px-2.5 py-1 rounded-none border border-emerald-500/80 bg-emerald-950/90 hover:bg-emerald-900/90 text-emerald-300 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
-            title="Tutorial Interativo"
-          >
-            <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>TUTORIAL</span>
-          </button>
 
           {/* Guide Button */}
           <button
@@ -168,6 +164,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               title="Trilha Sonora Adaptativa"
             >
               <Music className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+
+          {/* Fullscreen Toggle */}
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              aria-pressed={isFullscreen}
+              aria-label={isFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
+              className={`p-1.5 rounded-none border text-xs font-header font-bold flex items-center transition-all cursor-pointer ${
+                isFullscreen
+                  ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-amber-300'
+              }`}
+              title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
             </button>
           )}
         </div>
@@ -250,8 +264,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
         </div>
 
-        {/* Modos Especiais: Batalha Infinita & Torneio de Magia */}
-        <div className={`grid grid-cols-1 sm:grid-cols-2 ${isMobileLandscape ? 'gap-2 mb-1.5' : 'gap-2.5 mb-2.5'} w-full`}>
+        {/* Modos Especiais: Batalha Infinita, Torneio de Magia & Academia de Batalha */}
+        <div className={`grid grid-cols-1 sm:grid-cols-3 ${isMobileLandscape ? 'gap-2 mb-1.5' : 'gap-2.5 mb-2.5'} w-full`}>
           <button
             onClick={onStartEndless}
             className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-violet-400 hover:border-violet-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
@@ -291,6 +305,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   {tournamentUnlocked
                     ? `6 Fases • ${clearedTournamentDifficulties.length}/5 vencidos`
                     : 'Requer missão de nível Médio'}
+                </p>
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={onOpenTutorial}
+            className={`game-bevel group ${isMobileLandscape ? 'px-3 py-2' : 'p-3.5'} border-l-4 border-l-emerald-400 hover:border-emerald-300 text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <GraduationCap className="w-5 h-5 text-emerald-300 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="ui-subtitle text-slate-100 group-hover:text-emerald-300 transition-colors leading-tight truncate">
+                  ACADEMIA DE BATALHA
+                </h2>
+                <p className="ui-body text-slate-400 leading-tight truncate">
+                  (Tutorial de Jogos){tutorialCompletedStages.length > 0 ? ` • ${tutorialCompletedStages.length}/4` : ''}
                 </p>
               </div>
             </div>

@@ -93,8 +93,10 @@ interface UseBattleFlowOptions {
   isTrainingMode?: boolean;
   onTrainingDamage?: (damage: number) => void;
   onTrainingResetTurn?: () => void;
-  onHandPlayed?: (category: PokerHandCategory) => void;
+  onHandPlayed?: (category: PokerHandCategory, playedCards: Card[], scoringCards: Card[]) => void;
   onPlayerDamageDealt?: (damage: number) => void;
+  onMaxShakeSpell?: () => void;
+  onBattleDefeat?: (reason: 'hp_zero' | 'no_hands' | 'no_cards') => void;
   onJokerTransformed?: (form: FormType) => void;
   onStageVictory?: (defeatedEnemy: Enemy) => void;
   onDungeonCompleted?: (dungeonId: string) => void;
@@ -153,6 +155,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     disabledFairySlot = null,
     onHandPlayed,
     onPlayerDamageDealt,
+    onMaxShakeSpell,
+    onBattleDefeat,
     onJokerTransformed,
     onStageVictory,
     onDungeonCompleted,
@@ -498,6 +502,71 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const rawCardsToScorePlay = scoringCards && scoringCards.length > 0 ? [...scoringCards] : playedCardsSnapshot;
     const isPureJokerHand = playedCardsSnapshot.every((c) => c.isJokerCard || c.suit === 'JOKER');
 
+    // Se a mão viola uma regra do chefe, permite jogá-la silenciada (0 pontos) para evitar soft-lock.
+    if (bossConstraint.nullifiedReason) {
+      setIsCombatBusy(true);
+      setHand((prev) => prev.filter((c) => !playedIdSet.has(c.id)));
+      setSelectedCardIds([]);
+      setFairyPopups({});
+
+      const silencedPopups: Record<string, { text: string; type: 'damage' | 'burst' | 'xburst' | 'muted' | 'etch' }> = {};
+      for (const c of playedCardsSnapshot) {
+        silencedPopups[c.id] = { text: 'SILENCIADA', type: 'muted' };
+      }
+      setCardPopups(silencedPopups);
+      setPlayedScoringCards([...playedCardsSnapshot]);
+      setScoringMeta({
+        spellName: 'MÃO SILENCIADA',
+        handCategory: resolvedCategory,
+        dominantSuit: resolvedDominantSuit
+      });
+      setIsScoringSequence(true);
+      setScoringDisplayDamage(0);
+      setScoringDisplayBurst(0);
+      setScoringDisplayHeal(0);
+      setScoringDisplayShield(0);
+
+      sounds.playUnequip();
+      addFloatingText(
+        `⛔ ${enemy.modifier?.name.toUpperCase() || 'REGRA DO CHEFE'}: CARTAS SILENCIADAS (0 PONTOS)!`,
+        'text-rose-400 font-black',
+        false,
+        'rule'
+      );
+
+      setPlayer((prev) => {
+        const nextSpellsLeft = Math.max(0, prev.spellsLeft - 1);
+        playerSpellsLeftRef.current = nextSpellsLeft;
+        return {
+          ...prev,
+          spellsLeft: nextSpellsLeft
+        };
+      });
+
+      await waitCombat(850);
+
+      setIsScoringSequence(false);
+      setPlayedScoringCards([]);
+      setScoringMeta(null);
+      setCardPopups({});
+      discardAndRedraw(playedCardsSnapshot);
+
+      if (isTrainingMode) {
+        setTurnCount((t) => t + 1);
+        onTrainingResetTurn?.();
+        setIsPlayerTurn(true);
+        setIsCombatBusy(false);
+        return;
+      }
+
+      setIsPlayerTurn(false);
+      setIsCombatBusy(true);
+      setTimeout(() => {
+        executeEnemyTurn();
+      }, speedRef.current === 2 ? 420 : 850);
+      return;
+    }
+
     setIsCombatBusy(true);
     // Remove imediatamente as cartas jogadas da mão do jogador (permanecem apenas na área de contagem)
     setHand((prev) => prev.filter((c) => !playedIdSet.has(c.id)));
@@ -541,7 +610,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       });
     }
 
-    onHandPlayed?.(resolvedCategory);
+    onHandPlayed?.(resolvedCategory, playedCardsSnapshot, rawCardsToScorePlay);
     setScoringMeta({
       spellName: resolvedSpell.name,
       handCategory: resolvedCategory,
@@ -1106,7 +1175,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const hasShieldToBurstFairy = updatedFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertShieldToBurstSingleCard
     );
-    if (hasShieldToBurstFairy && playedCardsSnapshot.length === 1) {
+    if (hasShieldToBurstFairy && cardsToScorePlay.length === 1) {
       const currentTotalShield = playerRef.current.shield;
       if (currentTotalShield > 0) {
         setPlayer((prev) => ({ ...prev, shield: 0 }));
@@ -1300,6 +1369,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const isOverkill = (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100) * 0.75;
       sounds.playAnimeShockwaveImpact(soundElement, isOverkill);
       triggerScreenShake(isOverkill);
+      if (isOverkill || Boolean(attackFX.isSpecialSpell)) {
+        onMaxShakeSpell?.();
+      }
       setIsEnemyRecoiling(true);
       setTimeout(() => setIsEnemyRecoiling(false), 550);
 
@@ -1401,6 +1473,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setTimeout(() => {
         setIsCombatBusy(false);
         setDefeatReason(reason);
+        onBattleDefeat?.(reason);
         setBattleEndStatus('defeat');
       }, 400);
       return;

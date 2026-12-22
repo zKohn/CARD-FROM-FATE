@@ -2,13 +2,14 @@ import { DUNGEONS } from './dungeons';
 import { GRIMOIRES } from './equipment';
 import { GrimoireItem, MageRank, TournamentDifficulty } from '../types';
 import { TOURNAMENT_DIFFICULTIES } from './tournamentMages';
+import { SCENE_EASTER_EGGS } from './cosmeticsAndEasterEggs';
 
-export type MissionTabType = 'simples' | 'especial' | 'completas';
+export type MissionTabType = 'simples' | 'longa' | 'especial' | 'completas';
 
 export interface MissionDefinition {
   id: string;
   title: string;
-  kind: 'simples' | 'especial';
+  kind: 'simples' | 'longa' | 'especial';
   repeatable?: boolean;
   targetCount: number;
   description: string;
@@ -19,11 +20,16 @@ export interface MissionDefinition {
   maxHandsAllowed?: number;
   requiresNoFairies?: boolean;
   requiresNoContracts?: boolean;
+  isHidden?: boolean;
+  hiddenRunes?: string;
   rewardXp: number;
   rewardGrimoireId?: string;
+  rewardTitle?: string;
+  scoreThreshold?: number;
+  easterEggId?: string;
 }
 
-// Vincula todos os 16 grimórios desbloqueáveis a missões especiais (a partir de Raro, priorizando desafios maiores e respeitando tema elemental)
+// Vincula todos os 16 grimórios desbloqueáveis a missões longas (a partir de Raro, priorizando desafios maiores e respeitando tema elemental)
 const GRIMOIRE_REWARD_BY_MISSION: Record<string, string> = {
   // Élfico
   'no-fairies-dungeon-raizes-facil': 'gr-rar-elfico',
@@ -55,11 +61,11 @@ export function getMissionRewardGrimoire(grimoireId?: string): GrimoireItem | un
 export const SIMPLE_MISSIONS: MissionDefinition[] = [
   {
     id: 'simple-win-dungeon',
-    title: 'Vencer uma Expedição',
+    title: 'Vencer Expedições',
     kind: 'simples',
     repeatable: true,
-    targetCount: 1,
-    description: 'Conclua qualquer expedição derrotando o chefe do último andar.',
+    targetCount: 3,
+    description: 'Conclua 3 expedições derrotando o chefe do último andar.',
     rewardXp: 12
   },
   {
@@ -67,8 +73,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Conjurador Incansável',
     kind: 'simples',
     repeatable: true,
-    targetCount: 10,
-    description: 'Conjure 10 feitiços (mãos de poker) em batalhas de expedição.',
+    targetCount: 30,
+    description: 'Conjure 30 feitiços (mãos de poker) em batalhas de expedição.',
     rewardXp: 8
   },
   {
@@ -76,8 +82,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Caçador das Profundezas',
     kind: 'simples',
     repeatable: true,
-    targetCount: 3,
-    description: 'Derrote 3 oponentes em fases ou andares de expedições.',
+    targetCount: 9,
+    description: 'Derrote 9 oponentes em fases ou andares de expedições.',
     rewardXp: 9
   },
   {
@@ -85,8 +91,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Despertar do Coringa',
     kind: 'simples',
     repeatable: true,
-    targetCount: 1,
-    description: 'Transforme-se em qualquer forma Joker (Elemental, Shadow, Light ou Void) durante um combate.',
+    targetCount: 3,
+    description: 'Transforme-se 3 vezes em qualquer forma Joker (Elemental, Shadow, Light ou Void) durante combates.',
     rewardXp: 14
   },
   {
@@ -94,20 +100,48 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Estrategista das Cartas',
     kind: 'simples',
     repeatable: true,
-    targetCount: 8,
-    description: 'Realize 8 descartes táticos durante batalhas em expedições.',
+    targetCount: 24,
+    description: 'Realize 24 descartes táticos durante batalhas em expedições.',
     rewardXp: 7
+  },
+  {
+    id: 'simple-wake-dragon',
+    title: 'Acordando o Dragão Adormecido',
+    kind: 'simples',
+    repeatable: true,
+    targetCount: 10,
+    description: 'Libere 10 feitiços que causam tremor máximo (cataclismo) ou feitiços especiais mais poderosos.',
+    rewardXp: 18
   }
 ];
 
-export const SPECIAL_MISSIONS: MissionDefinition[] = [
+export const ENDLESS_MILESTONES: ReadonlyArray<{ floor: number; xp: number }> = [
+  { floor: 5, xp: 25 },
+  { floor: 10, xp: 50 },
+  { floor: 15, xp: 80 },
+  { floor: 20, xp: 120 }
+];
+
+export const LONG_MISSIONS: MissionDefinition[] = [
+  // 0. Conclusão da Academia de Batalha (Tutorial de Jogos) pela primeira vez
+  {
+    id: 'long-tutorial-complete',
+    title: 'Concluir a Academia de Batalha',
+    kind: 'longa',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Complete todas as 4 fases da Academia de Batalha com a Professora Alice Voltia.',
+    rewardXp: 35,
+    rewardTitle: 'Calouro da Academia'
+  },
+
   // 1. Vencer cada dungeon específica (desbloqueia os grimórios principais)
   ...DUNGEONS.map((d) => {
     const id = `clear-${d.id}`;
     return {
       id,
       title: `Conquistar: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
-      kind: 'especial' as const,
+      kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
       description: `Vença a expedição ${d.name} (${d.difficultyLabel}) derrotando todos os ${d.totalFloors} andares.`,
@@ -123,7 +157,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     return {
       id,
       title: `Sem Fadas: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
-      kind: 'especial' as const,
+      kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
       description: `Vença ${d.name} (${d.difficultyLabel}) sem usar nenhuma Fada durante toda a expedição.`,
@@ -140,7 +174,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     return {
       id,
       title: `Sem Contratos: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
-      kind: 'especial' as const,
+      kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
       description: `Vença ${d.name} (${d.difficultyLabel}) sem assinar nenhum Contrato durante toda a expedição.`,
@@ -158,7 +192,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     return {
       id,
       title: `Velocidade Arcana: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
-      kind: 'especial' as const,
+      kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
       description: `Vença ${d.name} (${d.difficultyLabel}) usando no máximo ${maxHands} mãos na expedição.`,
@@ -169,34 +203,16 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     };
   }),
 
-  // 5. Missões da Torre Infinita (Endless Mode)
-  {
-    id: 'endless-floor-3',
-    title: 'Ascensão Infinita: Andar 3',
-    kind: 'especial' as const,
+  // 5. Marcos da Torre Infinita (Endless Mode — múltiplos de 5 até 20)
+  ...ENDLESS_MILESTONES.map(({ floor, xp }) => ({
+    id: `endless-floor-${floor}`,
+    title: `Ascensão Infinita: Andar ${floor}`,
+    kind: 'longa' as const,
     repeatable: false,
     targetCount: 1,
-    description: 'Supere o Guardião do Andar 3 na Batalha Infinita (Torre Infinita).',
-    rewardXp: 20
-  },
-  {
-    id: 'endless-floor-6',
-    title: 'Ascensão Infinita: Andar 6',
-    kind: 'especial' as const,
-    repeatable: false,
-    targetCount: 1,
-    description: 'Supere o Guardião do Andar 6 na Batalha Infinita (Torre Infinita).',
-    rewardXp: 35
-  },
-  {
-    id: 'endless-floor-10',
-    title: 'Ascensão Infinita: Andar 10',
-    kind: 'especial' as const,
-    repeatable: false,
-    targetCount: 1,
-    description: 'Supere o Guardião do Andar 10 na Batalha Infinita (Torre Infinita).',
-    rewardXp: 60
-  },
+    description: `Supere pela primeira vez o Guardião do Andar ${floor} na Torre Infinita.`,
+    rewardXp: xp
+  })),
 
   // 6. Missões do Torneio de Magia (liberadas após concluir qualquer expedição de nível Médio)
   ...TOURNAMENT_DIFFICULTIES.map((t) => {
@@ -210,7 +226,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     return {
       id: `tournament-win-${t.id}`,
       title: `Torneio de Magia: ${t.label}`,
-      kind: 'especial' as const,
+      kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
       description: `Vença a Grande Final do Torneio de Magia na dificuldade ${t.label} e conquiste o título "${t.rewardTitle}".`,
@@ -221,4 +237,258 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
   })
 ];
 
-export const MISSIONS: MissionDefinition[] = [...SIMPLE_MISSIONS, ...SPECIAL_MISSIONS];
+const RUNIC_CIPHERS: readonly string[] = [
+  'ᚦᚢᚱᛁᛊᚨᛉ ᚲᛖᚾᚨᛉ ᚷᛖᛒᛟ',
+  'ᚨᚾᛊᚢᛉ ᚱᚨᛁᛞᛟ ᚹᚢᚾᛃᛟ',
+  'ᚺᚨᚷᚨᛚᚨᛉ ᚾᚨᚢᛞᛁᛉ ᛁᛊᚨ',
+  'ᛃᛖᚱᚨ ᛖᛁᚺᚹᚨᛉ ᛈᛖᚱᚦᛟ',
+  'ᚨᛚᚷᛁᛉ ᛊᛟᚹᛁᛚᛟ ᛏᛁᚹᚨᛉ',
+  'ᛒᛖᚱᚲᚨᚾᚨ ᛖᚺᚹᚨᛉ ᛗᚨᚾᚾᚨᛉ',
+  'ᛚᚨᚷᚢᛉ ᛁᛜᚹᚨᛉ ᛞᚨᚷᚨᛉ',
+  'ᛟᚦᚨᛚᚨ ᚠᛖᚺᚢ ᚢᚱᚢᛉ',
+  'ᚲᚨᚢᚾᚨ ᚷᛁᚠᚢ ᚹᛁᚾᛃᛟ',
+  'ᚺᚨᚷᚨᛚ ᛁᛊᚨᛉ ᛃᚨᚱᚨ',
+  'ᛊᛟᚹᛁᛚᛟ ᛏᛖᛁᚹᚨᛉ ᛒᛖᚱᚲᛟ',
+  'ᛖᚺᚹᚨᛉ ᛚᚨᚷᚢᛉ ᛟᚦᛁᛚᚨ'
+];
+
+const pickRunes = (index: number): string => RUNIC_CIPHERS[index % RUNIC_CIPHERS.length];
+
+export const SCORE_MILESTONE_DEFS: ReadonlyArray<{
+  id: string;
+  label: string;
+  threshold: number;
+  xp: number;
+  rewardTitle?: string;
+}> = [
+  { id: 'special-score-10k', label: '10k', threshold: 10_000, xp: 15 },
+  { id: 'special-score-30k', label: '30k', threshold: 30_000, xp: 20 },
+  { id: 'special-score-50k', label: '50k', threshold: 50_000, xp: 25 },
+  { id: 'special-score-100k', label: '100k', threshold: 100_000, xp: 35 },
+  { id: 'special-score-300k', label: '300k', threshold: 300_000, xp: 45 },
+  { id: 'special-score-500k', label: '500k', threshold: 500_000, xp: 60 },
+  { id: 'special-score-1m', label: '1M', threshold: 1_000_000, xp: 80 },
+  { id: 'special-score-5m', label: '5M', threshold: 5_000_000, xp: 110 },
+  { id: 'special-score-10m', label: '10M', threshold: 10_000_000, xp: 150, rewardTitle: 'Cataclismo Arcano' }
+];
+
+export const SPECIAL_MISSIONS: MissionDefinition[] = [
+  // A. Easter Eggs clicáveis de cenário
+  ...SCENE_EASTER_EGGS.map((egg, idx) => ({
+    id: `special-egg-${egg.id}`,
+    title: `Segredo: ${egg.name}`,
+    kind: 'especial' as const,
+    repeatable: false,
+    targetCount: 1,
+    description: `Descubra o segredo clicável "${egg.name}" escondido no cenário.`,
+    isHidden: true,
+    hiddenRunes: pickRunes(idx),
+    easterEggId: egg.id,
+    rewardXp: 20
+  })),
+  {
+    id: 'special-all-easter-eggs',
+    title: 'Mestre dos Segredos Ocultos',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: `Descubra todos os ${SCENE_EASTER_EGGS.length} Easter Eggs clicáveis espalhados pelos cenários do jogo.`,
+    isHidden: true,
+    hiddenRunes: 'ᚦᚢᚱᛁᛊᚨᛉ ᛟᚦᚨᛚᚨ ᛊᛟᚹᛁᛚᛟ ᚨᛚᚷᛁᛉ',
+    rewardXp: 100,
+    rewardTitle: 'Descobridor de Segredos'
+  },
+
+  // B. Condições únicas de combate
+  {
+    id: 'special-kairo-with-kairo',
+    title: 'Espelho da Verdade',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença Kairo Sensen equipado com o Grimório Iluminado de Kairo Sensen.',
+    isHidden: true,
+    hiddenRunes: pickRunes(1),
+    rewardXp: 60,
+    rewardTitle: 'Novo Gênio da Luz'
+  },
+  {
+    id: 'special-kairo-with-kohn',
+    title: 'O Selo Definitivo',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença Kairo Sensen equipado com o Grimório Vazio de Kohn Zencard.',
+    isHidden: true,
+    hiddenRunes: pickRunes(2),
+    rewardXp: 60,
+    rewardTitle: 'Novo Kohn Zencard'
+  },
+  {
+    id: 'special-serafim-one-hand-expert',
+    title: 'Sentença Instantânea (Expert)',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Derrote Serafim na Assembleia Divina (Expert) com uma única mão.',
+    isHidden: true,
+    hiddenRunes: pickRunes(3),
+    rewardXp: 80,
+    rewardTitle: 'Golpe da Aurora'
+  },
+  {
+    id: 'special-serafim-one-hand-supremo',
+    title: 'Sentença Instantânea (Supremo)',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Derrote Serafim na Assembleia Divina (Supremo) com uma única mão.',
+    isHidden: true,
+    hiddenRunes: pickRunes(4),
+    rewardXp: 120,
+    rewardTitle: 'Juiz do Alfa e Ômega'
+  },
+  {
+    id: 'special-alban-with-bia',
+    title: 'Rancor da Noite',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença Alban, o Anjo Caído, equipado com o Grimório Sombrio de Bia Noir.',
+    isHidden: true,
+    hiddenRunes: pickRunes(5),
+    rewardXp: 50,
+    rewardTitle: 'Carcereiro das Sombras'
+  },
+  {
+    id: 'special-alban-with-kohn',
+    title: 'Prisão do Abismo',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença Alban, o Anjo Caído, equipado com o Grimório Vazio de Kohn Zencard.',
+    isHidden: true,
+    hiddenRunes: pickRunes(6),
+    rewardXp: 50,
+    rewardTitle: 'Selo do Arquiteto'
+  },
+  {
+    id: 'special-elenari-with-quartz',
+    title: 'Eco do Bosque Antigo',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença Elenari, Alta Sacerdotisa, equipado com o Grimório Élfico de John Quartz.',
+    isHidden: true,
+    hiddenRunes: pickRunes(7),
+    rewardXp: 45,
+    rewardTitle: 'Herdeiro de John Quartz'
+  },
+  {
+    id: 'special-ryone-with-bia',
+    title: 'Coroa do Eclipse',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença o Sepulcro das Sombras equipado com o Grimório Sombrio de Bia Noir.',
+    isHidden: true,
+    hiddenRunes: pickRunes(8),
+    rewardXp: 55,
+    rewardTitle: 'Soberano do Eclipse'
+  },
+
+  // C. Pontuações em uma única mão pela primeira vez (10k até 10M)
+  ...SCORE_MILESTONE_DEFS.map((m, idx) => ({
+    id: m.id,
+    title: `Golpe Arcano: ${m.label}`,
+    kind: 'especial' as const,
+    repeatable: false,
+    targetCount: 1,
+    description: `Atinja pela primeira vez ${m.label} de dano em uma única mão fora do modo treino.`,
+    isHidden: true,
+    hiddenRunes: pickRunes(idx + 3),
+    scoreThreshold: m.threshold,
+    rewardXp: m.xp,
+    rewardTitle: m.rewardTitle
+  })),
+
+  // D. Combinações curiosas, sorte e condições secretas
+  {
+    id: 'special-lottery-winner',
+    title: 'Vencedor da Loteria',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 7,
+    description: 'Jogue 7 Trincas formadas por cartas de número 7.',
+    isHidden: true,
+    hiddenRunes: pickRunes(2),
+    rewardXp: 77,
+    rewardTitle: 'Vencedor da Loteria'
+  },
+  {
+    id: 'special-quad-fours',
+    title: 'Eixo na Praça',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Jogue uma Quadra formada por cartas de número 4.',
+    isHidden: true,
+    hiddenRunes: pickRunes(4),
+    rewardXp: 40,
+    rewardTitle: 'Eixo na Praça'
+  },
+  {
+    id: 'special-three-musketeers',
+    title: 'Os Três Mosqueteiros',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Jogue uma Trinca formada por cartas de número 3.',
+    isHidden: true,
+    hiddenRunes: pickRunes(6),
+    rewardXp: 35,
+    rewardTitle: 'Os Três Mosqueteiros'
+  },
+  {
+    id: 'special-two-ducks',
+    title: 'Dois Patinhos na Lagoa',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Jogue um Par formado por cartas de número 2.',
+    isHidden: true,
+    hiddenRunes: pickRunes(8),
+    rewardXp: 25,
+    rewardTitle: 'Dois Patinhos na Lagoa'
+  },
+  {
+    id: 'special-circus-clown',
+    title: 'Palhaço de Circo',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Perca uma partida estando com a vida cheia.',
+    isHidden: true,
+    hiddenRunes: pickRunes(10),
+    rewardXp: 30,
+    rewardTitle: 'Palhaço de Circo'
+  },
+  {
+    id: 'special-no-aces',
+    title: 'Sem Ás',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Vença uma expedição inteira sem utilizar nenhuma carta Ás (A).',
+    isHidden: true,
+    hiddenRunes: pickRunes(11),
+    rewardXp: 55,
+    rewardTitle: 'Sem Ás'
+  }
+];
+
+export const MISSIONS: MissionDefinition[] = [
+  ...SIMPLE_MISSIONS,
+  ...LONG_MISSIONS,
+  ...SPECIAL_MISSIONS
+];
