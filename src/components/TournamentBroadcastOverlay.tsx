@@ -15,6 +15,7 @@ import {
   LuckDuckExpression
 } from '../data/tournamentNarration';
 import { getSortedGroupStandings } from '../utils/tournamentBracketEngine';
+import { ANCIENT_MAGE_AVATARS, AvatarConfig } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { sounds } from '../audio/soundSystem';
@@ -39,155 +40,37 @@ interface LuckDuckPortraitProps {
   className?: string;
 }
 
+const LUCK_DUCK_EXPRESSION_MAP: Record<LuckDuckExpression, NonNullable<AvatarConfig['expression']>> = {
+  excited: 'eureka',
+  shocked: 'surprised',
+  smug: 'wink_smirk',
+  cat_love: 'kawaii_cute',
+  book_nerd: 'thinking',
+  sweat: 'annoyed',
+  victory: 'cordial'
+};
+
 /**
- * Retrato SVG original do repórter e comentarista Luck Duck.
+ * Retrato humanoide do repórter e comentarista Luck Duck (mesmo estilo do jogador e NPCs).
  */
 export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
   expression,
   talking = false,
   className = 'w-full h-full'
 }) => {
-  const isShocked = expression === 'shocked';
-  const isExcited = expression === 'excited' || expression === 'victory';
-  const isCatLove = expression === 'cat_love';
-  const isBookNerd = expression === 'book_nerd';
-  const isSweat = expression === 'sweat';
-  const isSmug = expression === 'smug';
+  const luckBase = ANCIENT_MAGE_AVATARS['luck-duck'];
+  const mappedExpression = LUCK_DUCK_EXPRESSION_MAP[expression] || 'cordial';
 
   return (
-    <svg viewBox="0 0 120 120" className={className} role="img" aria-label="Luck Duck">
-      <defs>
-        <radialGradient id="ld-bg" cx="50%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#1e293b" />
-          <stop offset="100%" stopColor="#090d16" />
-        </radialGradient>
-        <linearGradient id="ld-feathers" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fef08a" />
-          <stop offset="100%" stopColor="#eab308" />
-        </linearGradient>
-        <linearGradient id="ld-beak" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fb923c" />
-          <stop offset="100%" stopColor="#ea580c" />
-        </linearGradient>
-      </defs>
-
-      <rect width="120" height="120" fill="url(#ld-bg)" />
-
-      {(isShocked || isExcited) && (
-        <g stroke={isShocked ? '#f43f5e' : '#fbbf24'} strokeWidth="2.5" opacity="0.65">
-          <line x1="12" y1="22" x2="26" y2="32" />
-          <line x1="108" y1="22" x2="94" y2="32" />
-          <line x1="10" y1="54" x2="24" y2="54" />
-          <line x1="110" y1="54" x2="96" y2="54" />
-        </g>
-      )}
-
-      <path d="M22,120 Q28,88 60,84 Q92,88 98,120 Z" fill="#1e3a8a" stroke="#60a5fa" strokeWidth="1.5" />
-      <polygon points="48,88 60,112 72,88" fill="#f8fafc" />
-      <polygon points="50,92 60,97 50,102" fill="#e11d48" />
-      <polygon points="70,92 60,97 70,102" fill="#e11d48" />
-      <circle cx="60" cy="97" r="3.2" fill="#be123c" />
-
-      <ellipse cx="60" cy="64" rx="26" ry="27" fill="url(#ld-feathers)" stroke="#ca8a04" strokeWidth="2" />
-      <path d="M52,38 Q60,29 68,38" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.5" />
-
-      <path d="M24,42 Q60,31 96,42 Q60,47 24,42 Z" fill="#451a03" stroke="#d97706" strokeWidth="1.5" />
-      <path d="M35,40 Q38,16 60,18 Q82,16 85,40 Z" fill="#78350f" stroke="#d97706" strokeWidth="1.8" />
-      <rect x="35" y="34" width="50" height="6" fill="#dc2626" />
-      <rect x="46" y="25" width="28" height="10" rx="1.5" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1" />
-      <text x="60" y="32.5" textAnchor="middle" fontSize="6.5" fontWeight="900" fill="#0f172a" fontFamily="sans-serif">
-        PRESS
-      </text>
-
-      {isCatLove ? (
-        <g fill="#f43f5e">
-          <path d="M44,58 C44,53 50,53 50,57 C50,53 56,53 56,58 C56,63 50,66 50,66 C50,66 44,63 44,58 Z" />
-          <path d="M64,58 C64,53 70,53 70,57 C70,53 76,53 76,58 C76,63 70,66 70,66 C70,66 64,63 64,58 Z" />
-        </g>
-      ) : (
-        <g>
-          <ellipse cx="49" cy="58" rx="6.5" ry={isShocked ? 8.2 : isSmug ? 4.8 : 6.8} fill="#ffffff" stroke="#0f172a" strokeWidth="1.6" />
-          <ellipse cx="71" cy="58" rx="6.5" ry={isShocked ? 8.2 : isSmug ? 5.8 : 6.8} fill="#ffffff" stroke="#0f172a" strokeWidth="1.6" />
-          <circle cx={isSmug ? 51 : 49} cy={isShocked ? 58 : 59} r={isShocked ? 2.2 : 3.2} fill="#0f172a" />
-          <circle cx={isSmug ? 73 : 71} cy={isShocked ? 58 : 59} r={isShocked ? 2.2 : 3.2} fill="#0f172a" />
-          <circle cx="50.2" cy="57" r="1" fill="#ffffff" />
-          <circle cx="72.2" cy="57" r="1" fill="#ffffff" />
-          {(isBookNerd || isSmug || expression === 'excited') && (
-            <g fill="none" stroke="#1e293b" strokeWidth="1.8">
-              <circle cx="49" cy="58" r="9" />
-              <circle cx="71" cy="58" r="9" />
-              <line x1="58" y1="58" x2="62" y2="58" />
-            </g>
-          )}
-        </g>
-      )}
-
-      <g stroke="#78350f" strokeWidth="2.4" strokeLinecap="round">
-        {isShocked ? (
-          <>
-            <line x1="41" y1="45" x2="54" y2="43" />
-            <line x1="66" y1="43" x2="79" y2="45" />
-          </>
-        ) : isSmug ? (
-          <>
-            <line x1="42" y1="50" x2="55" y2="48" />
-            <line x1="66" y1="47" x2="79" y2="49" />
-          </>
-        ) : (
-          <>
-            <line x1="42" y1="48" x2="55" y2="47" />
-            <line x1="65" y1="47" x2="78" y2="48" />
-          </>
-        )}
-      </g>
-
-      <g className={talking ? 'animate-portrait-talk' : ''}>
-        <path
-          d={isShocked || isExcited || talking ? 'M44,71 Q60,64 76,71 Q60,81 44,71 Z' : 'M44,70 Q60,64 76,70 Q60,77 44,70 Z'}
-          fill="url(#ld-beak)"
-          stroke="#9a3412"
-          strokeWidth="1.6"
-        />
-        {(isShocked || isExcited || talking) && (
-          <path d="M49,73 Q60,83 71,73 Q60,76 49,73 Z" fill="#991b1b" />
-        )}
-      </g>
-
-      <g transform="translate(86, 76) rotate(-18)">
-        <rect x="-3" y="8" width="6" height="22" rx="2" fill="#334155" stroke="#0f172a" strokeWidth="1" />
-        <ellipse cx="0" cy="4" rx="7.5" ry="9" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.6" />
-        <line x1="-5" y1="2" x2="5" y2="2" stroke="#64748b" strokeWidth="1" />
-        <line x1="-5" y1="6" x2="5" y2="6" stroke="#64748b" strokeWidth="1" />
-      </g>
-
-      {isSweat && (
-        <path d="M88,46 Q92,53 88,57 Q84,53 88,46 Z" fill="#38bdf8" stroke="#0284c7" strokeWidth="1" />
-      )}
-      {isBookNerd && (
-        <g transform="translate(12, 74) rotate(-10)">
-          <rect x="0" y="0" width="18" height="22" rx="2" fill="#7c2d12" stroke="#fbbf24" strokeWidth="1.4" />
-          <line x1="4" y1="2" x2="4" y2="20" stroke="#fbbf24" strokeWidth="1.2" />
-          <line x1="8" y1="8" x2="15" y2="8" stroke="#fef3c7" strokeWidth="1.2" />
-          <line x1="8" y1="12" x2="15" y2="12" stroke="#fef3c7" strokeWidth="1.2" />
-        </g>
-      )}
-      {isCatLove && (
-        <g transform="translate(11, 70)">
-          <polygon points="4,12 7,2 11,10" fill="#fb923c" stroke="#9a3412" strokeWidth="1" />
-          <polygon points="15,10 19,2 22,12" fill="#fb923c" stroke="#9a3412" strokeWidth="1" />
-          <ellipse cx="13" cy="14" rx="9" ry="7" fill="#fdba74" stroke="#9a3412" strokeWidth="1.2" />
-          <circle cx="10" cy="13" r="1.3" fill="#0f172a" />
-          <circle cx="16" cy="13" r="1.3" fill="#0f172a" />
-          <circle cx="13" cy="15.5" r="1.2" fill="#f43f5e" />
-        </g>
-      )}
-      {expression === 'victory' && (
-        <g fill="#fde047">
-          <polygon points="18,24 20,30 26,30 21,34 23,40 18,36 13,40 15,34 10,30 16,30" />
-          <polygon points="102,22 103.5,26.5 108,26.5 104.5,29.5 106,34 102,31 98,34 99.5,29.5 96,26.5 100.5,26.5" />
-        </g>
-      )}
-    </svg>
+    <div className={`${className} flex items-center justify-center overflow-hidden bg-slate-900`}>
+      <AnimePortrait
+        config={{ ...luckBase, expression: mappedExpression }}
+        size="lg"
+        showEnergyAura={false}
+        combatAnim={talking ? 'talking' : 'idle'}
+        className="!w-full !h-full"
+      />
+    </div>
   );
 };
 

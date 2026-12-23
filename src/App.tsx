@@ -532,6 +532,38 @@ export const App: React.FC = () => {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => initialPrefsRef.current.soundEnabled);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(() => initialPrefsRef.current.musicEnabled ?? true);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2>(() => initialPrefsRef.current.combatSpeed);
+  const [comebackMusicActive, setComebackMusicActive] = useState(false);
+  const comebackMusicTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasLowHpInCombatRef = useRef(false);
+
+  const resetComebackMusic = useCallback(() => {
+    if (comebackMusicTimerRef.current !== null) {
+      clearTimeout(comebackMusicTimerRef.current);
+      comebackMusicTimerRef.current = null;
+    }
+    wasLowHpInCombatRef.current = false;
+    setComebackMusicActive(false);
+  }, []);
+
+  const triggerComebackMusic = useCallback(() => {
+    if (comebackMusicTimerRef.current !== null) {
+      clearTimeout(comebackMusicTimerRef.current);
+    }
+    setComebackMusicActive(true);
+    sounds.playComebackStinger();
+    comebackMusicTimerRef.current = setTimeout(() => {
+      comebackMusicTimerRef.current = null;
+      setComebackMusicActive(false);
+    }, 16000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (comebackMusicTimerRef.current !== null) {
+        clearTimeout(comebackMusicTimerRef.current);
+      }
+    };
+  }, []);
 
   // Player State with validated localStorage persistence + active run hydration
   const [player, setPlayer] = useState<CharacterState>(() => {
@@ -1027,23 +1059,6 @@ export const App: React.FC = () => {
     addFloatingText(`🏆 TÍTULO DESBLOQUEADO: ${titleReward}!`, 'text-amber-300 font-black', false, 'rule');
   }, []);
 
-  useEffect(() => {
-    if (currentScreen === 'title' || currentScreen === 'character') {
-      sounds.setMusicMode('menu');
-    } else if (
-      currentScreen === 'battle' &&
-      activeDungeon &&
-      activeDungeon.currentFloor === activeDungeon.totalFloors &&
-      (activeDungeon.currentStage || 1) === 3
-    ) {
-      sounds.setMusicMode('boss');
-    } else if (currentScreen === 'battle') {
-      sounds.setMusicMode('exploration');
-    } else {
-      sounds.setMusicMode('off');
-    }
-  }, [currentScreen, activeDungeon?.currentFloor, activeDungeon?.totalFloors, activeDungeon?.currentStage]);
-
   // Enemy & Deck States
   const [enemy, setEnemy] = useState<Enemy>(
     () => initialSavedRunRef.current?.enemy || { ...DUNGEONS[0].floors[0].monster }
@@ -1379,6 +1394,7 @@ export const App: React.FC = () => {
       }
     },
     onMaxShakeSpell: () => {
+      triggerComebackMusic();
       if (!isTrainingMode && !academySessionRef.current) {
         incrementSimpleProgress('simple-wake-dragon', 1);
       }
@@ -1405,6 +1421,15 @@ export const App: React.FC = () => {
       }
     },
     onPlayerDamageDealt: (damage) => {
+      if (
+        !academySessionRef.current &&
+        damage > 0 &&
+        enemyStateRef.current.maxHp > 0 &&
+        enemyStateRef.current.maxHp < 999999 &&
+        damage >= enemyStateRef.current.maxHp * 0.35
+      ) {
+        triggerComebackMusic();
+      }
       if (!isTrainingMode && damage > 0) {
         setCareerStats((prev) => ({
           ...prev,
@@ -1445,6 +1470,7 @@ export const App: React.FC = () => {
       }
     },
     onJokerTransformed: () => {
+      triggerComebackMusic();
       if (!isTrainingMode) {
         incrementSimpleProgress('simple-joker-awakening', 1);
       }
@@ -1643,6 +1669,119 @@ export const App: React.FC = () => {
     handleAttackImpact,
     handleAttackComplete
   } = battle;
+
+  // Desbloqueio de AudioContext no primeiro gesto do usuário
+  useEffect(() => {
+    const unlock = () => {
+      sounds.unlockAudio();
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  // Reseta estado de reviravolta ao trocar de combate/tela
+  useEffect(() => {
+    resetComebackMusic();
+  }, [currentScreen, activeDungeon?.dungeonId, activeDungeon?.currentFloor, activeDungeon?.currentStage, enemy.id, resetComebackMusic]);
+
+  // Detecta reviravolta por recuperação de vida (> 45% após cair abaixo de 40%)
+  useEffect(() => {
+    if (currentScreen !== 'battle' || isTrainingMode || academySession || battleEndStatus !== null) return;
+    if (player.maxHp <= 0) return;
+    const ratio = player.hp / player.maxHp;
+    if (ratio < 0.4) {
+      wasLowHpInCombatRef.current = true;
+    } else if (wasLowHpInCombatRef.current && ratio >= 0.45) {
+      wasLowHpInCombatRef.current = false;
+      triggerComebackMusic();
+    }
+  }, [currentScreen, isTrainingMode, academySession, battleEndStatus, player.hp, player.maxHp, triggerComebackMusic]);
+
+  // Orquestra Adaptativa — alterna movimentos sinfônicos conforme contexto
+  useEffect(() => {
+    const isMenuModalOpen =
+      isDungeonModalOpen ||
+      isTournamentModalOpen ||
+      isAdventureShopOpen ||
+      isMissionsOpen ||
+      isGrimoireOpen ||
+      isGuideOpen ||
+      isAcademyPickerOpen ||
+      tournamentBracketIntro !== null;
+
+    if (currentScreen !== 'battle' || isMenuModalOpen) {
+      sounds.setMusicMode('menu');
+      return;
+    }
+
+    if (comebackMusicActive) {
+      sounds.setMusicMode('comeback');
+      return;
+    }
+
+    const isLowHpOrResources =
+      !isTrainingMode &&
+      !academySession &&
+      battleEndStatus === null &&
+      (player.hp < player.maxHp * 0.25 || (player.spellsLeft + player.discardsLeft) <= 3);
+
+    if (isLowHpOrResources) {
+      sounds.setMusicMode('danger');
+      return;
+    }
+
+    const isEnemyNearDefeat =
+      !isTrainingMode &&
+      !academySession &&
+      battleEndStatus === null &&
+      enemy.maxHp > 0 &&
+      enemy.hp > 0 &&
+      enemy.hp / enemy.maxHp <= 0.3;
+
+    if (isEnemyNearDefeat) {
+      sounds.setMusicMode('victory_near');
+      return;
+    }
+
+    const isBossEncounter =
+      Boolean(activeDungeon) &&
+      (activeDungeon?.mode === 'tournament'
+        ? (activeDungeon.currentFloor || 1) >= 8
+        : activeDungeon?.currentFloor === activeDungeon?.totalFloors &&
+          (activeDungeon?.currentStage || 1) === 3);
+
+    sounds.setMusicMode(isBossEncounter ? 'boss' : 'battle');
+  }, [
+    currentScreen,
+    isDungeonModalOpen,
+    isTournamentModalOpen,
+    isAdventureShopOpen,
+    isMissionsOpen,
+    isGrimoireOpen,
+    isGuideOpen,
+    isAcademyPickerOpen,
+    tournamentBracketIntro,
+    comebackMusicActive,
+    isTrainingMode,
+    academySession,
+    battleEndStatus,
+    player.hp,
+    player.maxHp,
+    player.spellsLeft,
+    player.discardsLeft,
+    enemy.hp,
+    enemy.maxHp,
+    activeDungeon?.mode,
+    activeDungeon?.currentFloor,
+    activeDungeon?.totalFloors,
+    activeDungeon?.currentStage
+  ]);
 
   // Hook de Economia / Loja de Aventura
   const economy = useRunEconomy({
@@ -2572,6 +2711,7 @@ export const App: React.FC = () => {
   };
 
   const handleExitDungeon = () => {
+    resetComebackMusic();
     clearActiveRun();
     clearTournamentBroadcast();
     setTournamentBracket(null);
@@ -2657,6 +2797,7 @@ export const App: React.FC = () => {
       isBurstActive: false,
       burstTurnsLeft: 0
     });
+    resetComebackMusic();
     setCurrentScreen('title');
     addFloatingText('Progresso da conta resetado!', 'text-amber-300 font-bold', false);
   };

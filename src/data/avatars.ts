@@ -258,6 +258,27 @@ export const ANCIENT_MAGE_AVATARS: Record<string, AvatarConfig> = {
     accessory: 'mask',
     accessoryColor: '#be123c',
     elementAura: 'joker_shadow'
+  },
+  'luck-duck': {
+    id: 'luck-duck',
+    name: 'Luck Duck',
+    race: 'Humano',
+    gender: 'masculino',
+    creatureForm: 'humanoid',
+    skinColor: '#fde6d2',
+    skinShadow: '#d49a6a',
+    hairStyle: 'side_swept',
+    hairColor: '#d97706',
+    hairHighlight: '#fde047',
+    eyeColor: '#38bdf8',
+    eyeSparkle: true,
+    expression: 'cordial',
+    robeStyle: 'scholar_coat',
+    robeColor: '#1e3a8a',
+    robeTrimColor: '#fbbf24',
+    accessory: 'round_glasses',
+    accessoryColor: '#fbbf24',
+    elementAura: 'air'
   }
 };
 

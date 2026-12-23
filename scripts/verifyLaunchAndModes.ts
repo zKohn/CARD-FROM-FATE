@@ -77,6 +77,7 @@ import { evaluateBossHandConstraint } from '../src/utils/combatModifiers';
 import { isDungeonUnlocked } from '../src/utils/dungeonEngine';
 import { FAIRIES, CONTRACTS } from '../src/data/equipment';
 import { DEFAULT_MAGE_AVATAR } from '../src/data/avatars';
+import { ORCHESTRA_TRACKS, OrchestraTrackId } from '../src/audio/orchestraEngine';
 import { Card } from '../src/types';
 
 let failures = 0;
@@ -796,6 +797,58 @@ check(
   simBracket.phase === 'completed' &&
     simBracket.championId === 'player' &&
     Object.values(simBracket.participants).filter((p) => p.eliminated).length === 31
+);
+
+// 16. Orquestra Sinfônica Procedural (6 movimentos estruturados com início, meio e fim)
+const expectedTrackIds: OrchestraTrackId[] = [
+  'menu',
+  'battle',
+  'boss',
+  'comeback',
+  'victory_near',
+  'danger'
+];
+check(
+  'Orquestra possui os 6 movimentos sinfônicos esperados',
+  expectedTrackIds.every((id) => Boolean(ORCHESTRA_TRACKS[id]))
+);
+const allSectionsValid = expectedTrackIds.every((id) => {
+  const t = ORCHESTRA_TRACKS[id];
+  return (
+    t.sections.intro[0] === 0 &&
+    t.sections.intro[1] < t.sections.middle[0] &&
+    t.sections.middle[1] < t.sections.ending[0] &&
+    t.sections.ending[1] === t.totalSteps - 1 &&
+    t.strings.length === t.totalSteps &&
+    t.brass.length === t.totalSteps &&
+    t.woodwind.length === t.totalSteps &&
+    t.bass.length === t.totalSteps &&
+    t.percussion.length === t.totalSteps
+  );
+});
+check(
+  'Todos os movimentos possuem início, meio e fim cobrindo 0..totalSteps-1 sem lacunas',
+  allSectionsValid
+);
+check(
+  'Música de batalha tem andamento moderado (95..116 BPM) e difere do menu',
+  ORCHESTRA_TRACKS.battle.bpm >= 95 &&
+    ORCHESTRA_TRACKS.battle.bpm <= 116 &&
+    ORCHESTRA_TRACKS.battle.bpm !== ORCHESTRA_TRACKS.menu.bpm &&
+    JSON.stringify(ORCHESTRA_TRACKS.battle.woodwind) !== JSON.stringify(ORCHESTRA_TRACKS.menu.woodwind)
+);
+const comebackPercSet = new Set(ORCHESTRA_TRACKS.comeback.percussion.flat());
+check(
+  'Reviravolta (comeback) contém metais heroicos e percussão épica (caixa, tímpano e prato)',
+  ORCHESTRA_TRACKS.comeback.brass.some((b) => b && b.length > 0) &&
+    comebackPercSet.has('snare') &&
+    (comebackPercSet.has('timpani_low') || comebackPercSet.has('timpani_high')) &&
+    comebackPercSet.has('cymbal')
+);
+check(
+  'Música de perigo/derrota é mais acelerada que a batalha (>= 145 BPM)',
+  ORCHESTRA_TRACKS.danger.bpm > ORCHESTRA_TRACKS.battle.bpm &&
+    ORCHESTRA_TRACKS.danger.bpm >= 145
 );
 
 if (failures > 0) {
