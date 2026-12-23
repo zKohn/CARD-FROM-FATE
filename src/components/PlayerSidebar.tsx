@@ -48,6 +48,7 @@ interface PlayerSidebarProps {
   onToggleMusic?: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  highlightGrimoire?: boolean;
   deckCount: number;
   discardCount: number;
   turnCount: number;
@@ -149,6 +150,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   onToggleMusic,
   isFullscreen = false,
   onToggleFullscreen,
+  highlightGrimoire = false,
   deckCount,
   discardCount,
   turnCount,
@@ -250,6 +252,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {onToggleFullscreen && (
               <button
                 type="button"
+                data-fullscreen-toggle="true"
                 onClick={onToggleFullscreen}
                 aria-pressed={isFullscreen}
                 aria-label={isFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
@@ -626,7 +629,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 onOpenGrimoire();
               }
             }}
-            className="rounded-none border-2 border-amber-600/45 bg-slate-900/75 p-2.5 cursor-pointer hover:border-amber-400 transition-all group shadow-md"
+            className={`rounded-none border-2 p-2.5 cursor-pointer transition-all group shadow-md ${
+              highlightGrimoire
+                ? 'border-emerald-300 bg-emerald-950/60 ring-2 ring-emerald-400/90 animate-pulse shadow-[0_0_24px_rgba(16,185,129,0.75)]'
+                : 'border-amber-600/45 bg-slate-900/75 hover:border-amber-400'
+            }`}
             title="Clique para ver os feitiços permitidos pelo Grimório"
           >
             <div className="flex items-center justify-between mb-1.5">
@@ -664,7 +671,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             type="button"
             onClick={onOpenGrimoire}
             aria-label="Abrir guia de feitiços do grimório"
-            className="py-1 rounded border border-indigo-500/60 bg-indigo-950/70 text-indigo-200 flex items-center justify-center cursor-pointer"
+            className={`py-1 rounded border flex items-center justify-center cursor-pointer ${
+              highlightGrimoire
+                ? 'border-emerald-300 bg-emerald-500 text-slate-950 ring-2 ring-emerald-300 animate-pulse shadow-[0_0_16px_rgba(16,185,129,0.9)]'
+                : 'border-indigo-500/60 bg-indigo-950/70 text-indigo-200'
+            }`}
             title="Guia de Feitiços / Grimório"
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />

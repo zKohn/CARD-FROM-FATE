@@ -331,6 +331,7 @@ export interface ContractItem {
       | 'void_pact' // +100 de escudo a cada rodada e +3 descartes
       | 'positional_hand_burst_growth' // Mãos jogadas do Naipe Posicional X aumentam +Y Burst base permanente
       | 'positional_card_dmg_growth' // Cartas pontuadas do Naipe Posicional X aumentam +Y Dano base permanente
+      | 'positional_shield_to_dmg' // Feitiços do Naipe Posicional X somam o Escudo atual ao Dano no lançamento
       | 'remove_card' // Remove 1 carta escolhida do baralho
       | 'duplicate_card' // Duplica 1 carta escolhida do baralho
       | 'change_card_suit' // Altera o naipe de 1 carta escolhida do baralho
@@ -341,6 +342,7 @@ export interface ContractItem {
     amount?: number;
     statBonus?: {
       damage?: number;
+      burst?: number;
       maxHp?: number;
       shield?: number;
       discards?: number;

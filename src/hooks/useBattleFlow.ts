@@ -103,6 +103,20 @@ interface UseBattleFlowOptions {
   onEndlessFloorCleared?: (floorNumber: number) => void;
   onTournamentCompleted?: (difficulty: TournamentDifficulty) => void;
   onTournamentHeal?: (amount: number) => void;
+  onPlayerSpellResolved?: (info: {
+    spellName: string;
+    handCategory: PokerHandCategory;
+    dominantSuit: CardSuit;
+    damage: number;
+    enemyMaxHp: number;
+    enemyWillDie: boolean;
+    isSpecialSpell: boolean;
+  }) => Promise<void> | void;
+  onEnemyTurnResolved?: (info: {
+    spellName: string;
+    damage: number;
+    playerAlive: boolean;
+  }) => Promise<void> | void;
   disabledFairySlot?: number | null;
 }
 
@@ -162,8 +176,19 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     onDungeonCompleted,
     onEndlessFloorCleared,
     onTournamentCompleted,
-    onTournamentHeal
+    onTournamentHeal,
+    onPlayerSpellResolved,
+    onEnemyTurnResolved
   } = opts;
+
+  const lastCastMetaRef = useRef<{
+    spellName: string;
+    handCategory: PokerHandCategory;
+    dominantSuit: CardSuit;
+    damage: number;
+    enemyMaxHp: number;
+    isSpecialSpell: boolean;
+  } | null>(null);
 
   const [turnCount, setTurnCount] = useState(1);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
@@ -714,17 +739,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       growthSources.push(getContractById('contract-eco-vazio')?.name || 'Pacto do Eco do Vazio');
     }
 
-    const luzCopies = signedContracts.filter((cid) => cid === 'contract-eco-luz').length;
-    if (luzCopies > 0) {
-      const luzScoredCards = cardsToScorePlay.filter(
-        (c) => !isCardSilencedByModifier(c, enemy.modifier) && isCardInPositionalSlot(c, 3, activeDeckTheme)
-      ).length;
-      if (luzScoredCards > 0) {
-        postAttackDmgGain += luzScoredCards * luzCopies;
-        growthSources.push(getContractById('contract-eco-luz')?.name || 'Pacto da Centelha Luminosa');
-      }
-    }
-
     pendingBaseGrowthRef.current =
       postAttackDmgGain > 0 || postAttackBurstGain > 0
         ? {
@@ -818,6 +832,25 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       sounds.playDamageAdd(1.2);
       addFloatingText(`🗡️ +${player.adventureState.firstHandDmgBonus} DANO (PRIMEIRO GOLPE)!`, 'text-amber-300 font-black', false);
       await waitCombat(420);
+    }
+
+    const luzCopiesAtCast = signedContracts.filter((cid) => cid === 'contract-eco-luz').length;
+    if (
+      luzCopiesAtCast > 0 &&
+      resolvedDominantSuit === resolvePositionalSuit(3, activeDeckTheme) &&
+      playerRef.current.shield > 0
+    ) {
+      const lightShieldBonus = playerRef.current.shield * luzCopiesAtCast;
+      currentDamage += lightShieldBonus;
+      setScoringDisplayDamage(currentDamage);
+      sounds.playDamageAdd(1.35);
+      addFloatingText(
+        `☀️ +${formatGameNumber(lightShieldBonus)} DANO (CENTELHA LUMINOSA — ESCUDO)!`,
+        'text-amber-300 font-black',
+        false,
+        'rule'
+      );
+      await waitCombat(450);
     }
 
     // 3. Pontuação Sequencial das Cartas (com popups na própria carta + respeito a Eclipse/Silenciamento)
@@ -1285,6 +1318,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(680);
     }
 
+    lastCastMetaRef.current = {
+      spellName: castDisplayName,
+      handCategory: currentCategory,
+      dominantSuit: spellElement,
+      damage: finalDamage,
+      enemyMaxHp: enemy.maxHp,
+      isSpecialSpell
+    };
+
     setAttackFX({
       isActive: true,
       type: 'player_to_enemy',
@@ -1647,6 +1689,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
 
       const willMonsterDie = enemyHpRef.current <= 0;
+      const resolvedCast = lastCastMetaRef.current;
+      lastCastMetaRef.current = null;
+      if (resolvedCast && onPlayerSpellResolved) {
+        await onPlayerSpellResolved({
+          ...resolvedCast,
+          enemyWillDie: willMonsterDie
+        });
+      }
+
       if (willMonsterDie) {
         setTimeout(() => {
           setIsCombatBusy(false);
@@ -1688,13 +1739,20 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const hits = enemy.currentIntent.type === 'multi_attack' ? (enemy.currentIntent.hits || 2) : 1;
       const waitMultiMs = hits > 1 ? hits * 240 : 0;
 
-      setTimeout(() => {
+      setTimeout(async () => {
         if (enemyHpRef.current <= 0) {
           setTimeout(() => {
             setIsCombatBusy(false);
             handleVictoryRewards();
           }, 350);
           return;
+        }
+        if (onEnemyTurnResolved && playerHpRef.current > 0) {
+          await onEnemyTurnResolved({
+            spellName: completedFX.comboName || enemy.currentIntent.name,
+            damage: completedFX.damage || 0,
+            playerAlive: playerHpRef.current > 0
+          });
         }
         advanceToNextPlayerTurn();
       }, waitMultiMs);

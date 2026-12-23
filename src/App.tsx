@@ -43,7 +43,7 @@ import { FAIRIES_CATALOG } from './data/fairies';
 import { AvatarConfig, resolveSpeciesId } from './data/avatars';
 import { MAGE_RANKS, getNextRank } from './data/mageRanks';
 import { createDeck52, drawCards, findSpellForCards, getDeckThemeForGrimoire, shuffleDeck, SUIT_NAME_MAP } from './utils/deck';
-import { getDeckPositionalSuits } from './utils/positionalSuits';
+import { getDeckPositionalSuits, resolvePositionalSuit } from './utils/positionalSuits';
 import {
   getPlayerMaxHandSize,
   applyScalingFairiesOnDiscard,
@@ -136,6 +136,15 @@ import {
   AcademyDialogueCard,
   AcademyPickerModal
 } from './components/AcademyOverlay';
+import {
+  LuckDuckNarrationCard,
+  TournamentBracketModal
+} from './components/TournamentBroadcastOverlay';
+import {
+  LuckDuckDialogueEntry,
+  TournamentNarrationCategory,
+  pickLuckDuckDialogue
+} from './data/tournamentNarration';
 import { BattleEndModal } from './components/BattleEndModal';
 import { DungeonModal } from './components/DungeonModal';
 import { AdventureShopModal } from './components/AdventureShopModal';
@@ -254,7 +263,8 @@ export const App: React.FC = () => {
   useEffect(() => {
     const cleanupViewport = installMobileFullscreenAndViewportLock();
     const unsubscribeFullscreen = subscribeFullscreenChange(setIsFullscreen);
-    return () => {
+  
+  return () => {
       cleanupViewport();
       unsubscribeFullscreen();
     };
@@ -263,10 +273,109 @@ export const App: React.FC = () => {
   const [isGrimoireOpen, setIsGrimoireOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isAcademyPickerOpen, setIsAcademyPickerOpen] = useState(false);
+  const [tournamentBracketIntro, setTournamentBracketIntro] = useState<{
+    difficulty: TournamentDifficulty;
+    roundNumber: number;
+    roundName: string;
+    opponent: Enemy;
+    headline: string;
+  } | null>(null);
+  const [activeLuckDuck, setActiveLuckDuck] = useState<LuckDuckDialogueEntry | null>(null);
+  const [tournamentCrowdHype, setTournamentCrowdHype] = useState<'normal' | 'cheer' | 'wild'>('normal');
+  const [tournamentNarrationEnabled, setTournamentNarrationEnabled] = useState(true);
+  const tournamentNarrationEnabledRef = useRef(true);
+  tournamentNarrationEnabledRef.current = tournamentNarrationEnabled;
+  const usedLuckDuckIdsRef = useRef<Set<string>>(new Set());
+  const pendingLuckDuckResolveRef = useRef<(() => void) | null>(null);
+  const pendingTournamentBossDialogueRef = useRef<BossDialogueEntry | null>(null);
+  const tournamentJustTransformedRef = useRef(false);
+  const crowdHypeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pulseCrowdHype = useCallback((level: 'ambient' | 'applause' | 'cheer' | 'wild') => {
+    if (crowdHypeTimerRef.current) clearTimeout(crowdHypeTimerRef.current);
+    if (level === 'wild') {
+      sounds.playCrowdRoar();
+      setTournamentCrowdHype('wild');
+      confetti({
+        particleCount: 55,
+        spread: 85,
+        origin: { y: 0.48 },
+        colors: ['#fbbf24', '#f97316', '#f43f5e', '#fef08a']
+      });
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 4500);
+    } else if (level === 'cheer') {
+      sounds.playCrowdCheer();
+      setTournamentCrowdHype('cheer');
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 3200);
+    } else if (level === 'applause') {
+      sounds.playCrowdApplause('normal');
+      setTournamentCrowdHype('cheer');
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 2000);
+    } else {
+      sounds.playCrowdAmbientCheer();
+      setTournamentCrowdHype('normal');
+    }
+  }, []);
+
+  const closeActiveLuckDuck = useCallback(() => {
+    setActiveLuckDuck(null);
+    if (pendingLuckDuckResolveRef.current) {
+      const done = pendingLuckDuckResolveRef.current;
+      pendingLuckDuckResolveRef.current = null;
+      done();
+    }
+  }, []);
+
+  const clearTournamentBroadcast = useCallback(() => {
+    setTournamentBracketIntro(null);
+    pendingTournamentBossDialogueRef.current = null;
+    tournamentJustTransformedRef.current = false;
+    if (crowdHypeTimerRef.current) {
+      clearTimeout(crowdHypeTimerRef.current);
+      crowdHypeTimerRef.current = null;
+    }
+    setTournamentCrowdHype('normal');
+    closeActiveLuckDuck();
+  }, [closeActiveLuckDuck]);
+
+  const showLuckDuckNarration = useCallback(
+    (
+      category: TournamentNarrationCategory,
+      ctx: { enemy: string; spell?: string; damage?: number; round?: string },
+      overrideCrowdLevel?: 'ambient' | 'applause' | 'cheer' | 'wild'
+    ): Promise<void> => {
+      const entry = pickLuckDuckDialogue(
+        category,
+        {
+          player: playerRef.current.name || 'Mago',
+          enemy: ctx.enemy,
+          spell: ctx.spell,
+          damage: ctx.damage !== undefined ? formatGameNumber(ctx.damage) : undefined,
+          round: ctx.round,
+          grimoire: playerRef.current.equippedGrimoire?.name || 'seu Grimório'
+        },
+        usedLuckDuckIdsRef.current
+      );
+      const hype = overrideCrowdLevel || entry.crowdLevel;
+      pulseCrowdHype(hype);
+
+      if (!tournamentNarrationEnabledRef.current) {
+        return Promise.resolve();
+      }
+      return new Promise<void>((resolve) => {
+        if (pendingLuckDuckResolveRef.current) {
+          pendingLuckDuckResolveRef.current();
+        }
+        pendingLuckDuckResolveRef.current = resolve;
+        setActiveLuckDuck({ ...entry, crowdLevel: hype });
+      });
+    },
+    [pulseCrowdHype]
+  );
   const [academySession, setAcademySession] = useState<{
     stageId: AcademyStageId;
     stepIndex: number;
-    phase: 'dialogue' | 'bazar' | 'play';
+    phase: 'dialogue' | 'bazar' | 'play' | 'animating';
     dialogueQueue: AcademyDialogueLine[];
     dialogueIndex: number;
     afterDialogue: 'bazar' | 'play' | 'next_step' | 'finish_stage' | 'retry_step';
@@ -274,6 +383,10 @@ export const App: React.FC = () => {
   } | null>(null);
   const academySessionRef = useRef(academySession);
   academySessionRef.current = academySession;
+  const pendingAcademyPostAttackRef = useRef<(() => void) | null>(null);
+  const academyPostAttackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const academyOpenedGrimoireRef = useRef(false);
+  const handleStartAcademyStageRef = useRef<((stageId: AcademyStageId) => void) | null>(null);
   const academySnapshotRef = useRef<{
     player: CharacterState;
     activeDungeon: ActiveDungeonState | null;
@@ -386,7 +499,8 @@ export const App: React.FC = () => {
     const timer = window.setTimeout(() => {
       setAchievementQueue((prev) => prev.slice(1));
     }, 4200);
-    return () => window.clearTimeout(timer);
+  
+  return () => window.clearTimeout(timer);
   }, [activeToastId]);
   const [clearedTournamentDifficulties, setClearedTournamentDifficulties] = useState<TournamentDifficulty[]>(
     () => initialAccountRef.current.clearedTournamentDifficulties || []
@@ -601,7 +715,8 @@ export const App: React.FC = () => {
       timers.set(target, nextTimer);
     };
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => {
+  
+  return () => {
       window.removeEventListener('scroll', onScroll, { capture: true });
     };
   }, []);
@@ -1027,7 +1142,21 @@ export const App: React.FC = () => {
   const effectiveBaseBurstPreview = enemy.modifier?.halveSpellBase
     ? Math.max(1, Math.floor(rawSpellBurstPreview / 2))
     : rawSpellBurstPreview;
-  const spellDmgPreview = activeSpell && !hasSelectedFaceDown ? effectiveBaseDmgPreview + previewPermDmg : 0;
+  const lightPactCopiesPreview = (player.adventureState.contractsSigned || []).filter(
+    (cid) => cid === 'contract-eco-luz'
+  ).length;
+  const lightShieldDmgPreview =
+    activeSpell &&
+    !hasSelectedFaceDown &&
+    lightPactCopiesPreview > 0 &&
+    player.shield > 0 &&
+    dominantSuit === resolvePositionalSuit(3, player.equippedGrimoire?.deckTheme || 'elfico')
+      ? player.shield * lightPactCopiesPreview
+      : 0;
+  const spellDmgPreview =
+    activeSpell && !hasSelectedFaceDown
+      ? effectiveBaseDmgPreview + previewPermDmg + lightShieldDmgPreview
+      : 0;
   const spellBurstPreview = activeSpell && !hasSelectedFaceDown ? effectiveBaseBurstPreview + previewPermBurst : 1;
   const spellHealPreview = activeSpell && !hasSelectedFaceDown ? Math.max(0, activeSpell.lifeImprove || 0) : 0;
   const spellShieldPreview = activeSpell && !hasSelectedFaceDown ? Math.max(0, activeSpell.shield || 0) : 0;
@@ -1139,6 +1268,15 @@ export const App: React.FC = () => {
           discardsLeft: prev.maxDiscards
         };
       });
+      if (pendingAcademyPostAttackRef.current) {
+        const flush = pendingAcademyPostAttackRef.current;
+        pendingAcademyPostAttackRef.current = null;
+        if (academyPostAttackTimerRef.current) clearTimeout(academyPostAttackTimerRef.current);
+        academyPostAttackTimerRef.current = setTimeout(() => {
+          academyPostAttackTimerRef.current = null;
+          flush();
+        }, 450);
+      }
     },
     onHandPlayed: (category, playedCards, playedScoring) => {
       setJokerHandSuit(rollRandomDeckSuit(playerRef.current.equippedGrimoire?.deckTheme || 'elfico'));
@@ -1152,30 +1290,38 @@ export const App: React.FC = () => {
           const matchesSuit =
             !step.targetSuit ||
             playedCards.filter((c) => c.suit === step.targetSuit).length >= 5;
+          // Oculta a faixa da Academia durante o ataque e só mostra a fala da Alice ao fim do turno.
+          setAcademySession({ ...acSession, phase: 'animating' });
           if (matchesCat && matchesSuit) {
             const isLastStep = acSession.stepIndex >= stage.steps.length - 1;
-            setAcademySession({
+            const nextSession = {
               ...acSession,
-              phase: 'dialogue',
+              phase: 'dialogue' as const,
               dialogueQueue: isLastStep
                 ? [...step.successDialogue, ...stage.outroDialogue]
                 : step.successDialogue,
               dialogueIndex: 0,
-              afterDialogue: isLastStep ? 'finish_stage' : 'next_step'
-            });
+              afterDialogue: (isLastStep ? 'finish_stage' : 'next_step') as 'finish_stage' | 'next_step'
+            };
+            pendingAcademyPostAttackRef.current = () => {
+              setAcademySession(nextSession);
+            };
           } else {
-            setAcademySession({
+            const retrySession = {
               ...acSession,
-              phase: 'dialogue',
+              phase: 'dialogue' as const,
               dialogueQueue: [
                 {
-                  expression: 'annoyed',
+                  expression: 'annoyed' as const,
                   text: `Quase lá! Você lançou ${category}, mas o objetivo agora é ${step.goalLabel}. Vou devolver as cartas certas — tente novamente!`
                 }
               ],
               dialogueIndex: 0,
-              afterDialogue: 'retry_step'
-            });
+              afterDialogue: 'retry_step' as const
+            };
+            pendingAcademyPostAttackRef.current = () => {
+              setAcademySession(retrySession);
+            };
           }
         }
         return;
@@ -1228,6 +1374,12 @@ export const App: React.FC = () => {
       if (!isTrainingMode && !academySessionRef.current && playerRef.current.hp >= playerRef.current.maxHp) {
         markMissionsCompleted(['special-circus-clown']);
       }
+      if (activeDungeon?.mode === 'tournament') {
+        void showLuckDuckNarration('defeat', {
+          enemy: enemy.name,
+          round: activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`
+        });
+      }
     },
     onPlayerDamageDealt: (damage) => {
       if (!isTrainingMode && damage > 0) {
@@ -1263,6 +1415,9 @@ export const App: React.FC = () => {
     onJokerTransformed: () => {
       if (!isTrainingMode) {
         incrementSimpleProgress('simple-joker-awakening', 1);
+      }
+      if (activeDungeon?.mode === 'tournament') {
+        tournamentJustTransformedRef.current = true;
       }
     },
     onDungeonCompleted: (dungeonId) => {
@@ -1367,6 +1522,53 @@ export const App: React.FC = () => {
         });
       }
       markMissionsCompleted([`tournament-win-${difficulty}`]);
+    },
+    onPlayerSpellResolved: async ({ spellName, damage, enemyMaxHp, enemyWillDie, isSpecialSpell }) => {
+      if (activeDungeon?.mode !== 'tournament') return;
+      const isFinalRound = (activeDungeon.currentFloor || 1) >= 6;
+      const roundLabel = activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`;
+      const category: TournamentNarrationCategory =
+        enemyWillDie && isFinalRound
+          ? 'tournament_champion'
+          : enemyWillDie
+            ? 'round_victory'
+            : tournamentJustTransformedRef.current
+              ? 'player_joker_transform'
+              : damage >= enemyMaxHp * 0.45 || isSpecialSpell
+                ? 'player_spell_huge'
+                : damage >= enemyMaxHp * 0.22
+                  ? 'player_spell_elemental'
+                  : 'player_spell_normal';
+      tournamentJustTransformedRef.current = false;
+      const crowdOverride =
+        category === 'tournament_champion' ||
+        category === 'round_victory' ||
+        category === 'player_joker_transform' ||
+        category === 'player_spell_huge'
+          ? 'wild'
+          : category === 'player_spell_elemental'
+            ? 'cheer'
+            : 'applause';
+      await showLuckDuckNarration(
+        category,
+        {
+          enemy: enemy.name,
+          spell: spellName,
+          damage,
+          round: roundLabel
+        },
+        crowdOverride
+      );
+    },
+    onEnemyTurnResolved: async ({ spellName, damage, playerAlive }) => {
+      if (activeDungeon?.mode !== 'tournament' || !playerAlive) return;
+      if (damage < 45 && turnCount % 2 === 0) return;
+      await showLuckDuckNarration('enemy_spell_cast', {
+        enemy: enemy.name,
+        spell: spellName,
+        damage,
+        round: activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`
+      });
     }
   });
 
@@ -1920,6 +2122,27 @@ export const App: React.FC = () => {
     setIsTrainingMode(false);
     setIsTournamentModalOpen(false);
     setLastTournamentHeal(0);
+    clearTournamentBroadcast();
+    const resolvedChampionDialogue = resolveBossIntroDialogue(
+      { ...monster, modifier },
+      {
+        mode: 'tournament',
+        isFinalFloor: roundNumber === 6,
+        floorNumber: roundNumber,
+        roundName
+      }
+    );
+    pendingTournamentBossDialogueRef.current = resolvedChampionDialogue;
+    const introHeadline = pickLuckDuckDialogue(
+      'round_intro',
+      {
+        player: currentPlayer.name || 'Mago',
+        enemy: monster.name,
+        round: roundName,
+        grimoire: currentPlayer.equippedGrimoire?.name || 'seu Grimório'
+      },
+      usedLuckDuckIdsRef.current
+    );
     initializeCombatEncounter({
       dungeonId: `tournament-${difficulty}`,
       floorNumber: roundNumber,
@@ -1945,17 +2168,21 @@ export const App: React.FC = () => {
         shield: 0,
         modifier
       },
-      bossDialogue: resolveBossIntroDialogue(
-        { ...monster, modifier },
-        {
-          mode: 'tournament',
-          isFinalFloor: roundNumber === 6,
-          floorNumber: roundNumber,
-          roundName
-        }
-      )
+      bossDialogue: null
     });
-  }, [initializeCombatEncounter]);
+    setTournamentBracketIntro({
+      difficulty,
+      roundNumber,
+      roundName,
+      opponent: {
+        ...monster,
+        hp: monster.maxHp,
+        shield: 0,
+        modifier
+      },
+      headline: introHeadline.lines[0]?.text || `${currentPlayer.name} enfrenta ${monster.name} em ${roundName}!`
+    });
+  }, [initializeCombatEncounter, clearTournamentBroadcast]);
 
   const handleStartAcademyStage = useCallback((stageId: AcademyStageId) => {
     const stage = ACADEMY_STAGES.find((s) => s.id === stageId);
@@ -2007,6 +2234,12 @@ export const App: React.FC = () => {
       coins: stage.startCoins ?? 0,
       maxFairies: 5
     };
+    if (academyPostAttackTimerRef.current) {
+      clearTimeout(academyPostAttackTimerRef.current);
+      academyPostAttackTimerRef.current = null;
+    }
+    pendingAcademyPostAttackRef.current = null;
+    academyOpenedGrimoireRef.current = false;
     setIsAcademyPickerOpen(false);
     setIsTrainingMode(true);
     setActiveDungeon(null);
@@ -2064,8 +2297,15 @@ export const App: React.FC = () => {
       });
     }
   }, [activeDungeon, enemy, fullDeck, deck, hand, discardPile, turnCount, isTrainingMode, currentScreen, resetCombatUiState]);
+  handleStartAcademyStageRef.current = handleStartAcademyStage;
 
   const handleExitAcademy = useCallback((reopenPicker = true) => {
+    if (academyPostAttackTimerRef.current) {
+      clearTimeout(academyPostAttackTimerRef.current);
+      academyPostAttackTimerRef.current = null;
+    }
+    pendingAcademyPostAttackRef.current = null;
+    academyOpenedGrimoireRef.current = false;
     const snap = academySnapshotRef.current;
     academySnapshotRef.current = null;
     setAcademySession(null);
@@ -2155,17 +2395,19 @@ export const App: React.FC = () => {
       return;
     }
     if (ac.afterDialogue === 'finish_stage') {
-      setTutorialCompletedStages((prev) => {
-        const next = Array.from(new Set([...prev, ac.stageId])).sort((a, b) => a - b);
-        if (ACADEMY_STAGES.every((s) => next.includes(s.id))) {
-          markMissionsCompleted(['long-tutorial-complete']);
-        }
-        return next;
-      });
-      sounds.playVictory();
-      handleExitAcademy(true);
+      const nextCompleted = Array.from(new Set([...tutorialCompletedStages, ac.stageId])).sort((a, b) => a - b);
+      setTutorialCompletedStages(nextCompleted);
+      if (ACADEMY_STAGES.every((s) => nextCompleted.includes(s.id))) {
+        markMissionsCompleted(['long-tutorial-complete']);
+        sounds.playVictory();
+        handleExitAcademy(true);
+      } else {
+        const nextStageId = (ac.stageId + 1) as AcademyStageId;
+        sounds.playComboChime(true);
+        handleStartAcademyStageRef.current?.(nextStageId);
+      }
     }
-  }, [handleExitAcademy, markMissionsCompleted]);
+  }, [handleExitAcademy, markMissionsCompleted, tutorialCompletedStages]);
 
   const handleCompleteAcademyBazar = useCallback(() => {
     const ac = academySessionRef.current;
@@ -2236,6 +2478,7 @@ export const App: React.FC = () => {
 
   const handleExitDungeon = () => {
     clearActiveRun();
+    clearTournamentBroadcast();
     setSavedShopOffer(null);
     setActiveDungeon(null);
     setActiveBossDialogue(null);
@@ -2270,6 +2513,7 @@ export const App: React.FC = () => {
     setClearedDungeonIds([]);
     setActiveDungeon(null);
     setSavedShopOffer(null);
+    clearTournamentBroadcast();
     setMissionsState({
       completedMissionIds: [],
       claimedMissionIds: [],
@@ -2597,6 +2841,8 @@ export const App: React.FC = () => {
     isDungeonModalOpen ||
     isTournamentModalOpen ||
     activeBossDialogue !== null ||
+    tournamentBracketIntro !== null ||
+    activeLuckDuck !== null ||
     isAdventureShopOpen ||
     isGrimoireOpen ||
     isGuideOpen ||
@@ -2639,11 +2885,48 @@ export const App: React.FC = () => {
       ? bossConstraint.blockedReason || (!isAllowedByGrimoire ? notAllowedReason : null) || bossConstraint.warningLabel
       : null;
 
+  const currentAcademyStage = academySession
+    ? ACADEMY_STAGES.find((s) => s.id === academySession.stageId) || null
+    : null;
+  const currentAcademyStep =
+    currentAcademyStage && academySession ? currentAcademyStage.steps[academySession.stepIndex] || null : null;
+  const highlightGrimoireForAcademy = Boolean(
+    currentScreen === 'battle' &&
+      academySession?.phase === 'play' &&
+      currentAcademyStep?.requiresOpenGrimoire
+  );
+
+  const openGrimoireModal = () => {
+    if (highlightGrimoireForAcademy) {
+      academyOpenedGrimoireRef.current = true;
+    }
+    setIsGrimoireOpen(true);
+  };
+
+  const closeGrimoireModal = () => {
+    setIsGrimoireOpen(false);
+    const ac = academySessionRef.current;
+    if (academyOpenedGrimoireRef.current && ac?.phase === 'play') {
+      const stage = ACADEMY_STAGES.find((s) => s.id === ac.stageId);
+      const step = stage?.steps[ac.stepIndex];
+      if (stage && step?.requiresOpenGrimoire) {
+        academyOpenedGrimoireRef.current = false;
+        setAcademySession({
+          ...ac,
+          phase: 'dialogue',
+          dialogueQueue: step.successDialogue,
+          dialogueIndex: 0,
+          afterDialogue: 'next_step'
+        });
+      }
+    }
+  };
+
   return (
     <div
       id="main-content"
       tabIndex={-1}
-      className="h-dvh-app w-screen overflow-hidden flex flex-col lg:flex-row relative bg-slate-950 text-slate-100 select-none"
+      className="h-dvh-app overflow-hidden flex flex-col lg:flex-row relative bg-slate-950 text-slate-100 select-none"
     >
       <a href="#main-content" className="skip-link">
         Pular para o conteúdo principal
@@ -2674,7 +2957,8 @@ export const App: React.FC = () => {
         const activeFloorObj = activeDungeonObj?.floors.find(
           (f) => f.floorNumber === (activeDungeon?.currentFloor || 1)
         );
-        return (
+      
+  return (
           <ExpeditionBackdrop
             dungeonId={activeDungeon?.dungeonId}
             difficulty={activeDungeon?.difficulty || activeDungeonObj?.difficulty || 'iniciante'}
@@ -2683,6 +2967,7 @@ export const App: React.FC = () => {
             isTrainingMode={isTrainingMode}
             discoveredEasterEggs={discoveredEasterEggs}
             onDiscoverEasterEgg={handleDiscoverEasterEgg}
+            crowdHype={activeDungeon?.mode === 'tournament' ? tournamentCrowdHype : 'normal'}
           />
         );
       })() : (
@@ -2865,7 +3150,8 @@ export const App: React.FC = () => {
 
           <PlayerSidebar
             player={player}
-            onOpenGrimoire={() => setIsGrimoireOpen(true)}
+            onOpenGrimoire={openGrimoireModal}
+            highlightGrimoire={highlightGrimoireForAcademy}
             onOpenEquipment={() => {
               setPreviousScreen('battle');
               setCurrentScreen('character');
@@ -2943,7 +3229,7 @@ export const App: React.FC = () => {
           />
 
           <main className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 max-w-6xl mx-auto w-full select-none`}>
-            {isTrainingMode && (
+            {isTrainingMode && !academySession && (
               <div className={`w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 px-2.5 ${isMobileLandscape ? 'py-1 mb-1' : 'py-1.5 mb-2'} rounded-none shrink-0 z-30`}>
                 <div className="flex items-center gap-2 flex-wrap text-[10px] font-pixel">
                   <span className="text-amber-300 font-black flex items-center gap-1">
@@ -3046,7 +3332,8 @@ export const App: React.FC = () => {
                 const activeFloorObj = activeDungeonObj?.floors.find(
                   (f) => f.floorNumber === activeDungeon?.currentFloor
                 );
-                return (
+              
+  return (
                   <ExpeditionLocationPlaque
                     dungeonId={activeDungeon?.dungeonId}
                     difficulty={activeDungeon?.difficulty || activeDungeonObj?.difficulty || 'iniciante'}
@@ -3092,7 +3379,8 @@ export const App: React.FC = () => {
                   {playedScoringCards.map((card) => {
                     const isTriggering = activeScoringCardId === card.id;
                     const cPopup = cardPopups[card.id];
-                    return (
+                  
+  return (
                       <div
                         key={card.id}
                         className={`relative transition-all duration-200 transform overflow-visible ${cPopup?.type === 'etch'
@@ -3292,7 +3580,7 @@ export const App: React.FC = () => {
       {/* Modais */}
       <GrimoireModal
         isOpen={isGrimoireOpen}
-        onClose={() => setIsGrimoireOpen(false)}
+        onClose={closeGrimoireModal}
         hand={hand}
         onSelectComboCards={(cardIds) => {
           setSelectedCardIds(cardIds);
@@ -3399,6 +3687,7 @@ export const App: React.FC = () => {
         }}
         onAbandonTournament={() => {
           clearActiveRun();
+          clearTournamentBroadcast();
           setSavedShopOffer(null);
           setActiveDungeon(null);
           setActiveBossDialogue(null);
@@ -3412,6 +3701,47 @@ export const App: React.FC = () => {
           }));
           addFloatingText('Torneio abandonado.', 'text-rose-400 font-bold', false);
         }}
+      />
+
+      <TournamentBracketModal
+        isOpen={tournamentBracketIntro !== null}
+        difficulty={tournamentBracketIntro?.difficulty || 'facil'}
+        roundNumber={tournamentBracketIntro?.roundNumber || 1}
+        roundName={tournamentBracketIntro?.roundName || ''}
+        playerName={player.name}
+        playerAvatar={player.avatarConfig}
+        opponent={tournamentBracketIntro?.opponent || enemy}
+        headline={tournamentBracketIntro?.headline || ''}
+        onEnterArena={() => {
+          const intro = tournamentBracketIntro;
+          const bossDlg = pendingTournamentBossDialogueRef.current;
+          pendingTournamentBossDialogueRef.current = null;
+          setTournamentBracketIntro(null);
+          if (intro && intro.roundNumber === 6 && bossDlg) {
+            void showLuckDuckNarration('round_intro', {
+              enemy: intro.opponent.name,
+              round: intro.roundName
+            }).then(() => setActiveBossDialogue(bossDlg));
+          } else if (intro) {
+            void showLuckDuckNarration('round_intro', {
+              enemy: intro.opponent.name,
+              round: intro.roundName
+            });
+          }
+        }}
+      />
+
+      <LuckDuckNarrationCard
+        entry={activeLuckDuck}
+        narrationEnabled={tournamentNarrationEnabled}
+        onToggleNarration={() => {
+          setTournamentNarrationEnabled((prev) => {
+            const next = !prev;
+            if (!next) closeActiveLuckDuck();
+            return next;
+          });
+        }}
+        onClose={closeActiveLuckDuck}
       />
 
       <AcademyPickerModal
@@ -3428,7 +3758,8 @@ export const App: React.FC = () => {
         if (academySession.phase === 'dialogue') {
           const line = academySession.dialogueQueue[academySession.dialogueIndex];
           if (!line) return null;
-          return (
+        
+  return (
             <AcademyDialogueCard
               line={line}
               stepIndex={academySession.dialogueIndex}
@@ -3440,13 +3771,16 @@ export const App: React.FC = () => {
           );
         }
         if (academySession.phase === 'play' && step) {
-          return (
+        
+  return (
             <AcademyActionRibbon
               goalLabel={step.goalLabel}
               instruction={step.instruction}
               expression={step.requiresDiscardFirst && !academySession.didDiscardInStep ? 'thinking' : 'cordial'}
               onHint={() => {
-                if (step.requiresDiscardFirst && !academySession.didDiscardInStep && step.discardIds) {
+                if (step.requiresOpenGrimoire) {
+                  openGrimoireModal();
+                } else if (step.requiresDiscardFirst && !academySession.didDiscardInStep && step.discardIds) {
                   setSelectedCardIds(step.discardIds);
                 } else {
                   setSelectedCardIds(step.hintIds.filter((id) => hand.some((c) => c.id === id)));

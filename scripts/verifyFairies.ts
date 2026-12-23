@@ -71,9 +71,7 @@ const result = evaluateFairyPipeline({
   playerFairies: testFairies,
   discardsLeft: 2,
   handsLeft: 4,
-  playerCoins: 50,
-  playerSpeed: 100,
-  enemySpeed: 100
+  playerCoins: 50
 });
 
 console.log(`Resultado da Avaliacao: TotalDamage=${result.totalDamage}, TotalAddBurst=${result.totalAddBurst}, TotalFinalBurst=${result.totalFinalBurst}, TotalScore=${result.totalScore}`);

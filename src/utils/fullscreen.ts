@@ -95,13 +95,15 @@ export function installMobileFullscreenAndViewportLock(): () => void {
   }
 
   const root = document.documentElement;
-  let lastWidth = window.innerWidth;
   let lastIsLandscape = window.innerWidth >= window.innerHeight;
+  let lockedWidth = window.innerWidth;
   let lockedHeight = window.innerHeight;
 
-  const applyViewportHeight = (forceReset = false) => {
+  const applyViewportHeight = (orientationReset = false) => {
     if (!isCoarsePointerDevice()) {
+      root.style.setProperty('--app-width', '100vw');
       root.style.setProperty('--app-height', '100vh');
+      root.style.setProperty('--app-vw', '1vw');
       return;
     }
 
@@ -109,28 +111,45 @@ export function installMobileFullscreenAndViewportLock(): () => void {
     const currentHeight = window.innerHeight;
     const currentIsLandscape = currentWidth >= currentHeight;
     const orientationChanged = currentIsLandscape !== lastIsLandscape;
-    const widthShifted = Math.abs(currentWidth - lastWidth) > 40;
+    let changed = false;
 
-    if (forceReset || orientationChanged || widthShifted || currentHeight > lockedHeight) {
+    // Nunca reduz largura nem altura travadas na mesma orientação (impede encolhimento ao abrir barra de notificações/navegação).
+    if (orientationReset || orientationChanged) {
+      lockedWidth = currentWidth;
       lockedHeight = currentHeight;
-      lastWidth = currentWidth;
       lastIsLandscape = currentIsLandscape;
-      root.style.setProperty('--app-height', `${lockedHeight}px`);
+      changed = true;
+    } else {
+      if (currentWidth > lockedWidth) {
+        lockedWidth = currentWidth;
+        changed = true;
+      }
+      if (currentHeight > lockedHeight) {
+        lockedHeight = currentHeight;
+        changed = true;
+      }
     }
-    // Em celulares, quedas transitórias de altura (ex.: aba de notificações/barra de endereço) são ignoradas.
+
+    if (changed) {
+      root.style.setProperty('--app-width', `${lockedWidth}px`);
+      root.style.setProperty('--app-height', `${lockedHeight}px`);
+      root.style.setProperty('--app-vw', `${lockedWidth / 100}px`);
+    }
   };
 
   applyViewportHeight(true);
 
   const onResize = () => applyViewportHeight(false);
   const onOrientationChange = () => {
-    setTimeout(() => applyViewportHeight(true), 120);
+    setTimeout(() => applyViewportHeight(true), 180);
   };
   const onFullscreenChange = () => {
-    setTimeout(() => applyViewportHeight(true), 80);
+    setTimeout(() => applyViewportHeight(false), 120);
   };
-  const onFirstInteraction = () => {
+  const onUserGesture = (event: Event) => {
     if (!isCoarsePointerDevice() || userOptedOutOfAutoFullscreen || isFullscreenActive()) return;
+    const target = event.target as Element | null;
+    if (target?.closest?.('[data-fullscreen-toggle="true"]')) return;
     enterFullscreen().catch(() => {});
   };
 
@@ -138,13 +157,15 @@ export function installMobileFullscreenAndViewportLock(): () => void {
   window.addEventListener('orientationchange', onOrientationChange);
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
-  document.addEventListener('pointerup', onFirstInteraction, { passive: true });
+  document.addEventListener('click', onUserGesture, true);
+  document.addEventListener('touchend', onUserGesture, { passive: true });
 
   return () => {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onOrientationChange);
     document.removeEventListener('fullscreenchange', onFullscreenChange);
     document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
-    document.removeEventListener('pointerup', onFirstInteraction);
+    document.removeEventListener('click', onUserGesture, true);
+    document.removeEventListener('touchend', onUserGesture);
   };
 }

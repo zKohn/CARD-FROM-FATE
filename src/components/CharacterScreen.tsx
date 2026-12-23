@@ -75,7 +75,7 @@ const INNATE_SUIT_RULE_TEXT: Partial<Record<GrimoireItem['deckTheme'], string>> 
   vazio:
     'Pacto do Eco do Vazio: Todas as mãos jogadas do Naipe Vazio aumentam permanentemente em +1 o Burst base dos feitiços.',
   iluminado:
-    'Pacto da Centelha Luminosa: Todas as cartas jogadas e pontuadas do Naipe Luz aumentam permanentemente em +1 o Dano base dos feitiços.'
+    'Pacto da Centelha Luminosa: Ao conjurar feitiços do Naipe Luz, soma toda a sua quantidade de Escudo atual ao Dano do feitiço no momento do lançamento.'
 };
 
 interface GrimoireDetailsCardProps {

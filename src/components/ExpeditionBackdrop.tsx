@@ -57,7 +57,8 @@ function renderSceneArtwork(
   fxLevel: 1 | 2 | 3,
   floorNumber: number,
   uid: string,
-  dungeonId?: string | null
+  dungeonId?: string | null,
+  crowdHype: 'normal' | 'cheer' | 'wild' = 'normal'
 ) {
   const far = pal.silhouetteFar;
   const mid = pal.silhouetteMid;
@@ -709,7 +710,11 @@ function renderSceneArtwork(
           {defs}
           <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
           {/* Feixes solares volumétricos do Coliseu */}
-          <g fill={rim} opacity="0.11">
+          <g
+            fill={crowdHype === 'wild' ? '#fde047' : rim}
+            opacity={crowdHype === 'wild' ? '0.26' : crowdHype === 'cheer' ? '0.18' : '0.11'}
+            className={crowdHype === 'wild' ? 'animate-pulse' : ''}
+          >
             <polygon points="350,0 520,0 440,600 220,600" />
             <polygon points="680,0 850,0 980,600 760,600" />
           </g>
@@ -724,8 +729,11 @@ function renderSceneArtwork(
               return (
                 <g
                   key={`cb-${x}`}
-                  className="animate-crowd-cheer"
-                  style={{ animationDelay: `${(idx % 6) * 0.18}s`, animationDuration: `${1.2 + (idx % 3) * 0.25}s` }}
+                  className={crowdHype === 'wild' ? 'animate-crowd-wild' : 'animate-crowd-cheer'}
+                  style={{
+                    animationDelay: `${(idx % 6) * (crowdHype === 'wild' ? 0.06 : 0.18)}s`,
+                    animationDuration: `${crowdHype === 'wild' ? 0.34 + (idx % 3) * 0.06 : crowdHype === 'cheer' ? 0.65 + (idx % 3) * 0.12 : 1.2 + (idx % 3) * 0.25}s`
+                  }}
                 >
                   <circle cx={x} cy={curveY - 9} r="4.8" fill="#cbd5e1" opacity="0.72" />
                   <path d={`M${x - 8},${curveY + 12} Q${x},${curveY - 3} ${x + 8},${curveY + 12} Z`} fill={robe} opacity="0.78" />
@@ -750,8 +758,11 @@ function renderSceneArtwork(
               return (
                 <g
                   key={`cf-${x}`}
-                  className="animate-crowd-cheer"
-                  style={{ animationDelay: `${((idx + 2) % 5) * 0.2}s`, animationDuration: `${1.15 + (idx % 4) * 0.18}s` }}
+                  className={crowdHype === 'wild' ? 'animate-crowd-wild' : 'animate-crowd-cheer'}
+                  style={{
+                    animationDelay: `${((idx + 2) % 5) * (crowdHype === 'wild' ? 0.05 : 0.2)}s`,
+                    animationDuration: `${crowdHype === 'wild' ? 0.32 + (idx % 4) * 0.05 : crowdHype === 'cheer' ? 0.62 + (idx % 4) * 0.1 : 1.15 + (idx % 4) * 0.18}s`
+                  }}
                 >
                   <circle cx={x} cy={curveY - 12} r="6.2" fill="#fde6d2" opacity="0.82" />
                   <path d={`M${x - 11},${curveY + 18} Q${x},${curveY - 4} ${x + 11},${curveY + 18} Z`} fill={robe} opacity="0.9" />
@@ -879,6 +890,7 @@ interface ExpeditionBackdropProps {
   embedded?: boolean;
   discoveredEasterEggs?: string[];
   onDiscoverEasterEgg?: (eggId: string) => void;
+  crowdHype?: 'normal' | 'cheer' | 'wild';
 }
 
 export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
@@ -889,7 +901,8 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
   sceneOverride,
   embedded = false,
   discoveredEasterEggs = [],
-  onDiscoverEasterEgg
+  onDiscoverEasterEgg,
+  crowdHype = 'normal'
 }) => {
   const reactId = useId();
   const uid = reactId.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -916,7 +929,7 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
 
         {/* Ilustração vetorial multicamadas exclusiva de cada expedição/andar */}
         <div className="absolute inset-0 opacity-95">
-          {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, uid, dungeonId)}
+          {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, uid, dungeonId, crowdHype)}
         </div>
 
         {/* Camada de clima e efeitos dinâmicos em Canvas2D */}

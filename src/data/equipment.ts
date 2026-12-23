@@ -476,12 +476,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Primeiro Golpe',
     type: 'common',
     icon: '🗡️',
-    description: '+5 de Dano base no primeiro feitiço conjurado em cada combate desta aventura.',
+    description: '+15 de Dano base no primeiro feitiço conjurado em cada combate desta aventura.',
     lore: 'Canaliza o ímpeto dos duelistas arcanos para desferir um impacto inicial vigoroso.',
-    costCoins: 8,
+    costCoins: 7,
     action: {
       type: 'first_hand_dmg',
-      statBonus: { damage: 5 }
+      statBonus: { damage: 15 }
     }
   },
   {
@@ -489,12 +489,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Égide Cristalina',
     type: 'common',
     icon: '🛡️',
-    description: '+10 de Escudo protetor concedido no início de cada combate desta aventura.',
+    description: '+20 de Escudo protetor concedido no início de cada combate desta aventura.',
     lore: 'Uma camada vítrea de mana condensa em volta do mago ao pressentir o perigo.',
-    costCoins: 8,
+    costCoins: 6,
     action: {
       type: 'initial_shield',
-      statBonus: { shield: 10 }
+      statBonus: { shield: 20 }
     }
   },
   {
@@ -502,12 +502,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Contrato de Vitalidade Menor',
     type: 'common',
     icon: '📜',
-    description: 'Ganha +15 de Vida Máxima permanente nesta aventura e restaura 15 de Vida.',
+    description: 'Ganha +40 de Vida Máxima permanente nesta aventura e restaura 40 de Vida.',
     lore: 'Pacto firmado com espíritos guardiões que reforçam a integridade vital do mago.',
-    costCoins: 8,
+    costCoins: 7,
     action: {
       type: 'buff_stats',
-      statBonus: { maxHp: 15 }
+      statBonus: { maxHp: 40 }
     }
   },
   {
@@ -517,7 +517,7 @@ export const CONTRACTS: ContractItem[] = [
     icon: '🌪️',
     description: 'Ganha +1 Descarte máximo permanente nesta aventura.',
     lore: 'Uma runa menor de agilidade gravada na luva arcana.',
-    costCoins: 8,
+    costCoins: 7,
     action: {
       type: 'buff_stats',
       statBonus: { discards: 1 }
@@ -528,12 +528,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Elixir de Restauração Imediata',
     type: 'common',
     icon: '🧪',
-    description: 'Restaura 20 de Vida atual imediatamente (não ultrapassa o limite máximo).',
+    description: 'Restaura 60 de Vida atual imediatamente (não ultrapassa o limite máximo).',
     lore: 'Um tônico revigorante engarrafado por boticários das masmorras.',
-    costCoins: 7,
+    costCoins: 5,
     action: {
       type: 'heal',
-      statBonus: { hp: 20 }
+      statBonus: { hp: 60 }
     }
   },
   {
@@ -556,7 +556,7 @@ export const CONTRACTS: ContractItem[] = [
     icon: '✋',
     description: 'Concede +1 Mão permanente por combate nesta aventura.',
     lore: 'Acelera o fluxo de conjuração do mago para lançar um feitiço adicional a cada turno.',
-    costCoins: 9,
+    costCoins: 8,
     action: {
       type: 'buff_stats',
       statBonus: { maxSpells: 1 }
@@ -567,12 +567,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Renovação Rápida',
     type: 'common',
     icon: '🔄',
-    description: 'Concede +1 Descarte permanente por combate nesta aventura.',
-    lore: 'Permite reciclar cartas indesejadas com mais frequência sem exaurir a mão.',
-    costCoins: 8,
+    description: 'Concede +1 Descarte permanente e +8 de Dano base em todos os feitiços desta aventura.',
+    lore: 'Permite reciclar cartas indesejadas enquanto carrega os próximos golpes com energia extra.',
+    costCoins: 9,
     action: {
       type: 'buff_stats',
-      statBonus: { discards: 1 }
+      statBonus: { discards: 1, damage: 8 }
     }
   },
   {
@@ -582,7 +582,7 @@ export const CONTRACTS: ContractItem[] = [
     icon: '⚡',
     description: 'Concede +1 Mão e +1 Descarte permanentes por combate nesta aventura.',
     lore: 'Equilibra ataque e seleção de cartas para manter combos consistentes em masmorras longas.',
-    costCoins: 10,
+    costCoins: 11,
     action: {
       type: 'buff_stats',
       statBonus: { maxSpells: 1, discards: 1 }
@@ -606,12 +606,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Conjurador Preciso',
     type: 'common',
     icon: '🎯',
-    description: 'Concede +1 Mão permanente e +6 de Dano base em todos os feitiços nesta aventura.',
+    description: 'Concede +1 Mão permanente e +10 de Dano base em todos os feitiços nesta aventura.',
     lore: 'Cada gesto arcano adicional carrega precisão letal contra guardiões resistentes.',
-    costCoins: 10,
+    costCoins: 11,
     action: {
       type: 'buff_stats',
-      statBonus: { maxSpells: 1, damage: 6 }
+      statBonus: { maxSpells: 1, damage: 10 }
     }
   },
   {
@@ -619,12 +619,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Lâmina Rúnica',
     type: 'common',
     icon: '⚔️',
-    description: 'Concede +10 de Dano base permanente em todos os feitiços desta aventura.',
+    description: 'Concede +12 de Dano base permanente em todos os feitiços desta aventura.',
     lore: 'Impregna as cartas elementais com força bruta constante em cada conjuração.',
     costCoins: 8,
     action: {
       type: 'buff_stats',
-      statBonus: { damage: 10 }
+      statBonus: { damage: 12 }
     }
   },
   {
@@ -632,12 +632,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Guarda Arcana',
     type: 'common',
     icon: '🔰',
-    description: 'Concede +1 Descarte permanente e +15 de Escudo inicial em cada combate.',
+    description: 'Concede +1 Descarte permanente e +20 de Escudo inicial em cada combate.',
     lore: 'Ergue uma barreira protetora enquanto reorganiza as cartas na mão.',
     costCoins: 9,
     action: {
       type: 'buff_stats',
-      statBonus: { discards: 1, shield: 15 }
+      statBonus: { discards: 1, shield: 20 }
     }
   },
   {
@@ -645,12 +645,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Bastião Menor',
     type: 'common',
     icon: '🧱',
-    description: 'Concede +25 de Escudo inicial permanente no início de cada combate.',
-    lore: 'Condensa mana defensiva antes do primeiro golpe inimigo.',
-    costCoins: 8,
+    description: 'Concede +40 de Escudo inicial permanente e +20 de Vida Máxima nesta aventura.',
+    lore: 'Condensa mana defensiva antes do primeiro golpe inimigo e reforça o vigor do conjurador.',
+    costCoins: 10,
     action: {
       type: 'buff_stats',
-      statBonus: { shield: 25 }
+      statBonus: { shield: 40, maxHp: 20 }
     }
   },
   {
@@ -658,12 +658,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Fôlego Arcano',
     type: 'common',
     icon: '💚',
-    description: 'Concede +1 Mão permanente, +25 de Vida Máxima e restaura 25 de Vida.',
+    description: 'Concede +1 Mão permanente, +30 de Vida Máxima e restaura 30 de Vida.',
     lore: 'Amplia a resistência física e o fôlego mágico do conjurador.',
-    costCoins: 9,
+    costCoins: 10,
     action: {
       type: 'buff_stats',
-      statBonus: { maxSpells: 1, maxHp: 25 }
+      statBonus: { maxSpells: 1, maxHp: 30 }
     }
   },
   {
@@ -671,12 +671,12 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Ímpeto Elemental',
     type: 'common',
     icon: '🔥',
-    description: '+12 de Dano base no primeiro feitiço conjurado em cada combate desta aventura.',
-    lore: 'Canaliza descarga inicial intensa para abrir vantagem logo no primeiro ataque.',
-    costCoins: 8,
+    description: 'Concede +2 de Burst base permanente em todos os feitiços desta aventura.',
+    lore: 'Acelera permanentemente a ressonância elemental do grimório, elevando o multiplicador de Burst.',
+    costCoins: 9,
     action: {
-      type: 'first_hand_dmg',
-      statBonus: { damage: 12 }
+      type: 'buff_stats',
+      statBonus: { burst: 2 }
     }
   },
   {
@@ -921,11 +921,11 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto da Centelha Luminosa',
     type: 'epic',
     icon: '☀️',
-    description: 'Todas as cartas jogadas e pontuadas do Naipe Posicional 3 aumentam permanentemente em +1 o contador de Dano base dos feitiços nesta aventura.',
-    lore: 'Cada carta consagrada do terceiro fluxo deposita uma centelha permanente no poder base do mago.',
+    description: 'Ao conjurar feitiços do Naipe Posicional 3, soma toda a sua quantidade de Escudo atual ao Dano do feitiço no momento do lançamento.',
+    lore: 'Cada partícula de luz canalizada converte a proteção da barreira ativa em impacto puro no instante da conjuração.',
     costCoins: 25,
     action: {
-      type: 'positional_card_dmg_growth',
+      type: 'positional_shield_to_dmg',
       targetSlot: 3,
       amount: 1
     }

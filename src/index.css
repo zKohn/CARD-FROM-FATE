@@ -30,19 +30,21 @@
 }
 
 html,
-body,
-#root {
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
-html,
 body {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: var(--app-width, 100vw);
+  height: var(--app-height, 100svh);
+  overflow: hidden;
+  overscroll-behavior: none;
   touch-action: manipulation;
+}
+
+#root {
+  width: var(--app-width, 100vw);
+  height: var(--app-height, 100svh);
+  overflow: hidden;
 }
 
 body {
@@ -953,7 +955,7 @@ body {
 /* =================================================== */
 .ui-title {
   font-family: var(--font-header);
-  font-size: clamp(15px, 1.35vw, 19px);
+  font-size: clamp(15px, calc(var(--app-vw, 1vw) * 1.35), 19px);
   line-height: 1.2;
   font-weight: 900;
   letter-spacing: 0.03em;
@@ -961,7 +963,7 @@ body {
 
 .ui-subtitle {
   font-family: var(--font-header);
-  font-size: clamp(13px, 1.1vw, 15px);
+  font-size: clamp(13px, calc(var(--app-vw, 1vw) * 1.1), 15px);
   line-height: 1.25;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -969,14 +971,14 @@ body {
 
 .ui-body {
   font-family: var(--font-sans);
-  font-size: clamp(12px, 1.05vw, 14px);
+  font-size: clamp(12px, calc(var(--app-vw, 1vw) * 1.05), 14px);
   line-height: 1.45;
   font-weight: 500;
 }
 
 .ui-label {
   font-family: var(--font-header);
-  font-size: clamp(11px, 0.92vw, 12px);
+  font-size: clamp(11px, calc(var(--app-vw, 1vw) * 0.92), 12px);
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -984,7 +986,7 @@ body {
 
 .ui-num {
   font-family: var(--font-mono);
-  font-size: clamp(12.5px, 1.1vw, 15px);
+  font-size: clamp(12.5px, calc(var(--app-vw, 1vw) * 1.1), 15px);
   line-height: 1.15;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -1030,6 +1032,7 @@ body {
 
 /* Mobile Landscape & Stable Viewport Utilities */
 .h-dvh-app {
+  width: var(--app-width, 100vw);
   height: 100vh;
   height: var(--app-height, 100svh);
 }
@@ -1573,6 +1576,45 @@ textarea:focus-visible,
   animation: steam-toast-bar 4.2s linear forwards;
 }
 
+@keyframes bracket-pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.95);
+  }
+}
+
+.animate-bracket-pulse {
+  animation: bracket-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes bracket-flow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-bracket-flow {
+  animation: bracket-flow 0.9s ease-in-out infinite;
+}
+
+@keyframes crowd-wild {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.animate-crowd-wild {
+  animation: crowd-wild 0.34s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-pulse-glow,
@@ -1581,6 +1623,9 @@ textarea:focus-visible,
   .animate-deck-riffle,
   .animate-card-discard,
   .animate-crowd-cheer,
+  .animate-crowd-wild,
+  .animate-bracket-pulse,
+  .animate-bracket-flow,
   .animate-banner-wave,
   .animate-scene-float-3d,
   .animate-portrait-cast,

@@ -354,6 +354,9 @@ export function useRunEconomy({
         if (contract.action.statBonus.damage) {
           nextAdv.permanentRunDmg = (nextAdv.permanentRunDmg || 0) + contract.action.statBonus.damage;
         }
+        if (contract.action.statBonus.burst) {
+          nextAdv.permanentRunBurst = (nextAdv.permanentRunBurst || 0) + contract.action.statBonus.burst;
+        }
         if (contract.action.statBonus.shield) {
           nextAdv.initialShieldBonus = (nextAdv.initialShieldBonus || 0) + contract.action.statBonus.shield;
           nextShield += contract.action.statBonus.shield;

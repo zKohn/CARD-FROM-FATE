@@ -24,7 +24,7 @@ import {
   SIMPLE_MISSIONS,
   SPECIAL_MISSIONS
 } from '../src/data/missions';
-import { ACADEMY_STAGES } from '../src/data/academyTutorial';
+import { ACADEMY_STAGES, isAcademyStageUnlocked } from '../src/data/academyTutorial';
 import { spells } from '../src/data/combos';
 import {
   TOURNAMENT_DIFFICULTIES,
@@ -32,6 +32,11 @@ import {
   TOURNAMENT_ROUND_NAMES
 } from '../src/data/tournamentMages';
 import { resolveBossIntroDialogue } from '../src/data/bossDialogues';
+import {
+  TOURNAMENT_NARRATIONS,
+  TournamentNarrationCategory,
+  pickLuckDuckDialogue
+} from '../src/data/tournamentNarration';
 import { buildVisibleFloorSteps } from '../src/components/BattleEndModal';
 import { findSpellForCards } from '../src/utils/deck';
 import {
@@ -638,6 +643,115 @@ check(
     loadedRunWithShop?.savedShopOffer?.rerollCount === 2
 );
 clearActiveRun();
+
+// 12. Academia de Batalha do Leste (sequencial, grimório, bolo só no final da fase 4 e naipes fiéis)
+check(
+  'Academia de Batalha do Leste é sequencial (Fase 1 -> 2 -> 3 -> 4)',
+  isAcademyStageUnlocked(1, []) &&
+    !isAcademyStageUnlocked(2, []) &&
+    isAcademyStageUnlocked(2, [1]) &&
+    !isAcademyStageUnlocked(3, [1]) &&
+    isAcademyStageUnlocked(3, [1, 2]) &&
+    !isAcademyStageUnlocked(4, [1, 2]) &&
+    isAcademyStageUnlocked(4, [1, 2, 3])
+);
+check(
+  'Fase 1 da Academia exige abrir o Grimório',
+  ACADEMY_STAGES[0].steps.some((s) => s.requiresOpenGrimoire === true)
+);
+const carrotCakeInEarlierStages = ACADEMY_STAGES.slice(0, 3).some((st) =>
+  JSON.stringify(st).toLowerCase().includes('bolo de cenoura')
+);
+const carrotCakeInStage4Steps = ACADEMY_STAGES[3].steps.some((s) =>
+  JSON.stringify(s).toLowerCase().includes('bolo de cenoura')
+);
+const carrotCakeInStage4Outro = ACADEMY_STAGES[3].outroDialogue.some((l) =>
+  l.text.toLowerCase().includes('bolo de cenoura')
+);
+check(
+  'Menção a bolo de cenoura aparece exclusivamente no final da Fase 4',
+  !carrotCakeInEarlierStages && !carrotCakeInStage4Steps && carrotCakeInStage4Outro
+);
+const stage2OutroText = ACADEMY_STAGES[1].outroDialogue.map((l) => l.text.toLowerCase()).join(' ');
+check(
+  'Resumo da Fase 2 descreve Fogo (maior Dano e Burst) e Ar (Escudo e cura)',
+  stage2OutroText.includes('maior dano e burst') &&
+    stage2OutroText.includes('escudo') &&
+    stage2OutroText.includes('cura')
+);
+
+// 13. Narração de Luck Duck (Torneio de Magia)
+const uniqueLuckIds = new Set(TOURNAMENT_NARRATIONS.map((n) => n.id));
+check(
+  'Luck Duck possui >= 50 falas únicas',
+  TOURNAMENT_NARRATIONS.length >= 50 && uniqueLuckIds.size === TOURNAMENT_NARRATIONS.length,
+  `total=${TOURNAMENT_NARRATIONS.length}, únicas=${uniqueLuckIds.size}`
+);
+check(
+  'Luck Duck possui falas curtas (1 parte) e multi-parte (>= 2 partes)',
+  TOURNAMENT_NARRATIONS.some((n) => n.lines.length === 1) &&
+    TOURNAMENT_NARRATIONS.some((n) => n.lines.length >= 2)
+);
+const requiredLuckCategories: TournamentNarrationCategory[] = [
+  'round_intro',
+  'player_spell_normal',
+  'player_spell_huge',
+  'player_spell_elemental',
+  'player_joker_transform',
+  'enemy_spell_cast',
+  'round_victory',
+  'tournament_champion',
+  'defeat'
+];
+check(
+  'Luck Duck cobre todas as 9 categorias do Torneio',
+  requiredLuckCategories.every((cat) => TOURNAMENT_NARRATIONS.some((n) => n.category === cat))
+);
+const allLuckText = TOURNAMENT_NARRATIONS.map((n) => n.lines.map((l) => l.text).join(' ')).join(' ').toLowerCase();
+check(
+  'Luck Duck menciona gatos, livros e grimórios',
+  (allLuckText.includes('gato') || allLuckText.includes('bigodes')) &&
+    allLuckText.includes('livro') &&
+    allLuckText.includes('grimório')
+);
+const samplePicked = pickLuckDuckDialogue(
+  'player_spell_huge',
+  {
+    player: 'Kohn',
+    enemy: 'Orin',
+    spell: 'Supernova',
+    damage: '4500',
+    round: 'Grande Final',
+    grimoire: 'Grimório Élfico Comum'
+  },
+  new Set<string>()
+);
+check(
+  'pickLuckDuckDialogue interpola placeholders sem sobrar {token}',
+  samplePicked.lines.every((l) => !/\{[a-z]+\}/i.test(l.text))
+);
+
+// 14. Contratos comuns distintos e Pacto da Centelha Luminosa (Escudo -> Dano)
+const commonContracts = CONTRACTS.filter((c) => c.type === 'common');
+const statKeySig = (c: (typeof CONTRACTS)[number]) =>
+  `${c.action.type}:${Object.keys(c.action.statBonus || {}).sort().join(',')}`;
+let duplicateCommonSignature = '';
+for (let i = 0; i < commonContracts.length; i++) {
+  for (let j = i + 1; j < commonContracts.length; j++) {
+    const a = commonContracts[i];
+    const b = commonContracts[j];
+    if (statKeySig(a) === statKeySig(b) && a.costCoins === b.costCoins && a.action.type !== 'remove_card') {
+      duplicateCommonSignature = `${a.id} vs ${b.id} (${statKeySig(a)} @ $${a.costCoins})`;
+    }
+  }
+}
+check('Nenhum par de contratos comuns repete mesma mecânica e preço', duplicateCommonSignature === '', duplicateCommonSignature);
+const lightPact = CONTRACTS.find((c) => c.id === 'contract-eco-luz');
+check(
+  'contract-eco-luz soma o Escudo atual ao Dano do feitiço no lançamento',
+  lightPact?.action.type === 'positional_shield_to_dmg' &&
+    lightPact.description.toLowerCase().includes('escudo')
+);
 
 if (failures > 0) {
   console.error(`\nTotal de falhas: ${failures}`);

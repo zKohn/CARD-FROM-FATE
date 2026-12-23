@@ -1,9 +1,9 @@
 import React from 'react';
-import { ACADEMY_STAGES, AcademyDialogueLine, AcademyStageId } from '../data/academyTutorial';
+import { ACADEMY_STAGES, AcademyDialogueLine, AcademyStageId, isAcademyStageUnlocked } from '../data/academyTutorial';
 import { ANCIENT_MAGE_AVATARS } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
-import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, LogOut, Play, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, Lock, LogOut, Play, X } from 'lucide-react';
 
 interface AcademyPickerModalProps {
   isOpen: boolean;
@@ -21,6 +21,7 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
   if (!isOpen) return null;
   const aliceBase = ANCIENT_MAGE_AVATARS['alice-voltia'];
   const allDone = ACADEMY_STAGES.every((s) => completedStages.includes(s.id));
+  const nextStage = ACADEMY_STAGES.find((s) => !completedStages.includes(s.id)) || ACADEMY_STAGES[0];
 
   return (
     <div
@@ -41,17 +42,17 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
             </div>
             <div className="min-w-0">
               <h1 id="academy-picker-title" className="ui-title text-emerald-300 leading-tight">
-                ACADEMIA DE BATALHA
+                ACADEMIA DE BATALHA DO LESTE
               </h1>
               <p className="ui-body text-slate-300 truncate">
-                Tutorial de Jogos • Professora Alice Voltia ({completedStages.length}/4 fases concluídas)
+                Professora Alice Voltia ({completedStages.length}/4 fases concluídas)
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            aria-label="Fechar Academia de Batalha"
+            aria-label="Fechar Academia de Batalha do Leste"
             onClick={() => {
               sounds.playClick();
               onClose();
@@ -63,55 +64,85 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
         </div>
 
         <div className="p-2.5 bg-emerald-950/35 border border-emerald-500/50 flex flex-wrap items-center justify-between gap-2">
-          <span className="ui-body text-emerald-100 flex items-center gap-2">
+          <span className="ui-body text-emerald-100 flex items-center gap-2 min-w-0 flex-1">
             <GraduationCap className="w-4 h-4 text-emerald-300 shrink-0" />
             <span>
-              Cada fase é independente e salva seu progresso ao concluir. Complete as 4 para liberar a missão <strong>Calouro da Academia</strong>!
+              Tutorial do jogo: Complete as lições da academia de batalha para aprender a usar suas magias e feitiços.
             </span>
           </span>
-          {allDone && (
-            <span className="ui-label px-2 py-0.5 bg-emerald-500 text-slate-950 font-black">
+          {allDone ? (
+            <span className="ui-label px-2 py-0.5 bg-emerald-500 text-slate-950 font-black shrink-0">
               CONCLUÍDA ✓
             </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playClick();
+                onStartStage(nextStage.id);
+              }}
+              className="arcade-btn px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-200 text-slate-950 ui-label font-black flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>{completedStages.length === 0 ? 'INICIAR FASE 1' : `CONTINUAR — FASE ${nextStage.id}`}</span>
+            </button>
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {ACADEMY_STAGES.map((stage) => {
             const done = completedStages.includes(stage.id);
+            const unlocked = isAcademyStageUnlocked(stage.id, completedStages);
             return (
               <div
                 key={stage.id}
                 className={`p-3 border-2 flex flex-col justify-between gap-2.5 ${
                   done
                     ? 'bg-emerald-950/25 border-emerald-500/70'
-                    : 'bg-slate-950/85 border-slate-700 hover:border-emerald-400/60'
+                    : unlocked
+                      ? 'bg-slate-950/85 border-slate-700 hover:border-emerald-400/60'
+                      : 'bg-slate-950/60 border-slate-800 opacity-65'
                 }`}
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="ui-subtitle text-amber-200">{stage.title}</span>
-                    {done && (
+                    <span className={`ui-subtitle ${unlocked ? 'text-amber-200' : 'text-slate-400'}`}>{stage.title}</span>
+                    {done ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-label="Concluída" />
-                    )}
+                    ) : !unlocked ? (
+                      <Lock className="w-4 h-4 text-slate-500 shrink-0" aria-label="Bloqueada" />
+                    ) : null}
                   </div>
                   <p className="ui-body text-slate-300 leading-snug">{stage.summary}</p>
                 </div>
 
                 <button
                   type="button"
+                  disabled={!unlocked}
                   onClick={() => {
+                    if (!unlocked) return;
                     sounds.playClick();
                     onStartStage(stage.id);
                   }}
-                  className={`arcade-btn w-full py-2 px-3 ui-label font-black uppercase border-2 flex items-center justify-center gap-1.5 cursor-pointer ${
-                    done
-                      ? 'bg-slate-900 hover:bg-emerald-900 border-emerald-500/70 text-emerald-200'
-                      : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-200 text-slate-950'
+                  className={`w-full py-2 px-3 ui-label font-black uppercase border-2 flex items-center justify-center gap-1.5 ${
+                    !unlocked
+                      ? 'bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
+                      : done
+                        ? 'arcade-btn bg-slate-900 hover:bg-emerald-900 border-emerald-500/70 text-emerald-200 cursor-pointer'
+                        : 'arcade-btn bg-emerald-500 hover:bg-emerald-400 border-emerald-200 text-slate-950 cursor-pointer'
                   }`}
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>{done ? 'REJOGAR FASE' : 'INICIAR FASE'}</span>
+                  {!unlocked ? (
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>CONCLUA A FASE {stage.id - 1} PRIMEIRO</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>{done ? 'REJOGAR FASE' : 'INICIAR FASE'}</span>
+                    </>
+                  )}
                 </button>
               </div>
             );

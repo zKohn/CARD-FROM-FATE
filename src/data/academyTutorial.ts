@@ -14,6 +14,7 @@ export interface AcademyCombatStep {
   instruction: string;
   targetCategory?: PokerHandCategory;
   targetSuit?: CardSuit;
+  requiresOpenGrimoire?: boolean;
   requiresDiscardFirst?: boolean;
   discardIds?: string[];
   replacementCards?: Card[];
@@ -39,6 +40,10 @@ export interface AcademyStageDef {
   outroDialogue: AcademyDialogueLine[];
 }
 
+export function isAcademyStageUnlocked(stageId: AcademyStageId, completedStages: number[]): boolean {
+  return stageId === 1 || completedStages.includes(stageId - 1);
+}
+
 const mkCard = (id: string, rank: CardRank, suit: CardSuit): Card => {
   const orderMap: Record<string, number> = { J: 11, Q: 12, K: 13, A: 14 };
   const valMap: Record<string, number> = { J: 10, Q: 10, K: 10, A: 11 };
@@ -56,14 +61,54 @@ const mkCard = (id: string, rank: CardRank, suit: CardSuit): Card => {
 export const ACADEMY_STAGES: AcademyStageDef[] = [
   {
     id: 1,
-    title: 'Fase 1 — Movimentos & Combos',
-    shortTitle: 'Movimentos',
-    summary: 'Aprenda Par, Trinca, Descarte e Full House na arena real com a Professora Alice.',
+    title: 'Fase 1 — Arena, Grimório & Mãos de Pôquer',
+    shortTitle: 'Grimório & Mãos',
+    summary: 'Conheça a tela de batalha, abra o Grimório para consultar os feitiços e aprenda Par, Trinca, Descarte e Full House.',
     steps: [
+      {
+        id: 's1-open-grimoire',
+        goalLabel: 'Abra o GRIMÓRIO (botão destacado à esquerda)',
+        instruction: 'Clique no Grimório Ativo / ícone de livro na barra esquerda para consultar feitiços e mãos de pôquer, depois feche.',
+        requiresOpenGrimoire: true,
+        hand: [
+          mkCard('ac1a-1', '7', 'W'),
+          mkCard('ac1a-2', '7', 'F'),
+          mkCard('ac1a-3', 'K', 'E'),
+          mkCard('ac1a-4', '4', 'A'),
+          mkCard('ac1a-5', '9', 'W'),
+          mkCard('ac1a-6', '2', 'E'),
+          mkCard('ac1a-7', 'J', 'F')
+        ],
+        hintIds: [],
+        introDialogue: [
+          {
+            expression: 'cordial',
+            text: 'Olá, calouro! Seja muito bem-vindo à Academia de Batalha do Leste! Eu sou a Professora Alice Voltia e vou te guiar passo a passo — prometo pegar leve... pelo menos no começo!'
+          },
+          {
+            expression: 'thinking',
+            text: 'Em Card From Fate, seu objetivo é vencer monstros e chefes de expedições combinando cartas em mãos de pôquer. Cada combinação conjura um feitiço cujo dano final multiplica Dano × Burst!'
+          },
+          {
+            expression: 'eureka',
+            text: 'Vamos nos localizar na tela: na esquerda ficam sua Vida, Escudo, Mãos, Descartes e a caixa «Mão Ativa» com o cálculo do feitiço. No topo direito aparece o Oponente e a próxima ação dele.'
+          },
+          {
+            expression: 'cordial',
+            text: 'Aqui embaixo ficam suas cartas, os botões de Jogar, Ordenar e Descartar, e no canto inferior direito está o seu Baralho. Antes de atacar, clique no Grimório (destacado na esquerda) para ver todos os feitiços e mãos de pôquer disponíveis — depois é só fechar!'
+          }
+        ],
+        successDialogue: [
+          {
+            expression: 'kawaii_cute',
+            text: 'Muito bem! Sempre que bater aquela dúvida sobre qual combinação formar ou qual feitiço ela conjura, seu Grimório vai estar ali no canto esquerdo para te salvar!'
+          }
+        ]
+      },
       {
         id: 's1-pair',
         goalLabel: 'Conjure um PAR (7 + 7)',
-        instruction: 'Selecione os dois 7 e clique em JOGAR MÃO.',
+        instruction: 'Clique nos dois 7 abaixo, confira o feitiço na caixa «Mão Ativa» à esquerda e toque em JOGAR MÃO.',
         targetCategory: 'Par',
         hand: [
           mkCard('ac1a-1', '7', 'W'),
@@ -77,25 +122,25 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         hintIds: ['ac1a-1', 'ac1a-2'],
         introDialogue: [
           {
-            expression: 'cordial',
-            text: 'Olá, calouro! Sou a Professora Alice Voltia! Prometo que esta aula vai ser mais gostosa que bolo de cenoura com calda de chocolate — e bem mais explosiva!'
+            expression: 'wink_smirk',
+            text: 'Agora sim, hora de sujar as mãos de magia! Vamos começar pela combinação clássica mais simples: um Par (duas cartas de mesmo número).'
           },
           {
-            expression: 'thinking',
-            text: 'Todo ataque em Card From Fate multiplica Dano × Burst. Vamos começar com o movimento mais simples: forme um Par com os dois 7 e dispare!'
+            expression: 'cordial',
+            text: 'Selecione os dois 7 na sua mão aqui embaixo. Observe a caixa «Mão Ativa» na esquerda mostrando Dano × Burst antes de confirmar em «JOGAR MÃO»!'
           }
         ],
         successDialogue: [
           {
             expression: 'eureka',
-            text: 'Isso aí! Viu como Dano e Burst se multiplicam? Você já pegou o ritmo mais rápido que eu consigo esconder meu bolo dos outros professores!'
+            text: 'Isso aí! Viu como as cartas pontuaram em sequência e o ataque saiu direto no Espantalho? Quanto maior a soma dos valores e o Burst da mão, mais forte fica o golpe!'
           }
         ]
       },
       {
         id: 's1-three',
         goalLabel: 'Conjure uma TRINCA (K + K + K)',
-        instruction: 'Selecione os três Reis (K) e ataque.',
+        instruction: 'Selecione os três Reis (K) abaixo e clique em JOGAR MÃO.',
         targetCategory: 'Trinca',
         hand: [
           mkCard('ac1b-1', 'K', 'W'),
@@ -109,21 +154,25 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         hintIds: ['ac1b-1', 'ac1b-2', 'ac1b-3'],
         introDialogue: [
           {
-            expression: 'wink_smirk',
-            text: 'Quanto mais rara a mão de poker, maior o feitiço! Agora junte os três Reis (K) para lançar uma Trinca de verdade.'
+            expression: 'focused',
+            text: 'Quanto mais rara a mão de pôquer, mais poderoso é o feitiço! Repare na sua mão que agora temos três Reis (K) — e cartas nobres (J, Q, K) valem 10 de Dano cada!'
+          },
+          {
+            expression: 'cordial',
+            text: 'Junte os três Reis (K) para conjurar uma Trinca e sinta a diferença na caixa «Mão Ativa»!'
           }
         ],
         successDialogue: [
           {
             expression: 'kawaii_cute',
-            text: 'Uau! Até o Espantalho quase pediu arrego — e olha que ele já levou surras de anos de aula!'
+            text: 'Uau! Até o Espantalho deu uma balançada forte — e olha que esse coitado aguenta aula há anos sem reclamar!'
           }
         ]
       },
       {
         id: 's1-discard-fullhouse',
         goalLabel: 'DESCARTAR 2 cartas e conjurar FULL HOUSE',
-        instruction: 'Descarte o 4 e o 6 para puxar o terceiro Q, depois jogue Q+Q+Q+9+9.',
+        instruction: 'Selecione o 4 e o 6 e clique em DESCARTAR (abaixo à direita) para puxar o terceiro Q do Baralho. Depois jogue Q+Q+Q+9+9.',
         targetCategory: 'Full House',
         requiresDiscardFirst: true,
         discardIds: ['ac1c-5', 'ac1c-6'],
@@ -144,29 +193,33 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'annoyed',
-            text: 'Ei, não me olhe assim só porque a mão não veio pronta! Magos experientes usam o Descarte para transformar o destino a favor deles.'
+            text: 'Ei, não faça essa carinha só porque a mão não veio pronta! Um verdadeiro mago não chora para a sorte — ele usa o Descarte para moldar o próprio Baralho.'
+          },
+          {
+            expression: 'thinking',
+            text: 'Na barra esquerda você vê quantos Descartes restam na luta. Selecione as cartas 4 e 6 e toque no botão «DESCARTAR» no canto inferior direito para comprar cartas novas do seu Baralho.'
           },
           {
             expression: 'focused',
-            text: 'Primeiro descarte o 4 e o 6! Depois una a Trinca de Damas (Q) com o Par de 9 para soltar um Full House!'
+            text: 'Quando a terceira Dama (Q) chegar, junte a Trinca de Q com o Par de 9 para lançar um poderoso Full House!'
           }
         ],
         successDialogue: [
           {
             expression: 'cordial',
-            text: 'Perfeito! Descartar na hora certa salva expedições inteiras. Você está aprovado com louvor na Fase 1!'
+            text: 'Espetacular! Saber descartar na hora certa transforma qualquer mão difícil em uma vitória brilhante!'
           }
         ]
       }
     ],
     outroDialogue: [
       {
-        expression: 'sleepy',
-        text: 'Aii, nada como um feitiço bem feito... agora eu bem que aceitava uma soneca e uma fatia de bolo de cenoura com chocolate!'
+        expression: 'cordial',
+        text: 'Fase 1 concluída com nota dez! Você já sabe ler a tela, consultar o Grimório, descartar cartas e conjurar mãos de pôquer.'
       },
       {
-        expression: 'cordial',
-        text: 'Mas nada de moleza ainda! Quando quiser, siga para a Fase 2 para conhecer os 4 naipes do Grimório Élfico Comum.'
+        expression: 'wink_smirk',
+        text: 'Sem descanso ainda — vamos direto para a Fase 2 descobrir o que cada um dos 4 naipes do Grimório Élfico faz!'
       }
     ]
   },
@@ -174,13 +227,13 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     id: 2,
     title: 'Fase 2 — Os 4 Naipes Élficos',
     shortTitle: '4 Naipes',
-    summary: 'Use Flush de Água, Terra, Fogo e Ar para sentir cura, escudo, dano e burst.',
+    summary: 'Teste Flush de Água (cura), Terra (escudo pesado), Fogo (maior dano e burst) e Ar (escudo e cura juntos).',
     startHp: 210,
     steps: [
       {
         id: 's2-water',
         goalLabel: 'Conjure FLUSH de ÁGUA (5 cartas 💧)',
-        instruction: 'Selecione as 5 cartas de Água (W) para ver a cura em ação.',
+        instruction: 'Selecione as 5 cartas azuis de Água (W) para curar bastante Vida.',
         targetCategory: 'Flush',
         targetSuit: 'W',
         hand: [
@@ -196,24 +249,24 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'cordial',
-            text: 'Deixei sua vida um pouquinho reduzida de propósito — calma, não vou te nocautear! Quero que veja a magia da Água ao vivo.'
+            text: 'Olha só na barra esquerda: deixei sua Vida um pouquinho abaixo do máximo de propósito — relaxa, é só para a aula ficar prática!'
           },
           {
             expression: 'eureka',
-            text: 'O naipe dominante da sua jogada define o elemento do feitiço! Jogue um Flush de Água (5 cartas W) para recuperar Vida!'
+            text: 'O naipe com mais cartas na sua jogada define o elemento do feitiço (em empate, vale a carta mais à esquerda). Um Flush usa 5 cartas do mesmo naipe! Jogue 5 cartas de Água (W) para receber uma grande cura de Vida!'
           }
         ],
         successDialogue: [
           {
             expression: 'kawaii_cute',
-            text: 'Viu sua barra de HP subindo? Água é a salvação de quem quer sobreviver a expedições longas!'
+            text: 'Viu sua barra verde de Vida subindo lá na esquerda? Água é o naipe mestre em cura — essencial para aguentar expedições compridas!'
           }
         ]
       },
       {
         id: 's2-earth',
         goalLabel: 'Conjure FLUSH de TERRA (5 cartas 🌿)',
-        instruction: 'Selecione as 5 cartas de Terra (E) para erguer seu Escudo Égide.',
+        instruction: 'Selecione as 5 cartas verdes/marrons de Terra (E) para erguer um Escudo pesado.',
         targetCategory: 'Flush',
         targetSuit: 'E',
         hand: [
@@ -229,20 +282,24 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'focused',
-            text: 'Agora é a vez da Terra! Em batalhas duras, segurar um golpe com Escudo Égide vale ouro. Lance um Flush de Terra (5 cartas E)!'
+            text: 'Agora conheça a Terra! Quando um chefe anunciar um ataque forte ali no topo direito, o Escudo é sua melhor defesa: ele absorve o golpe antes de tocar na sua Vida.'
+          },
+          {
+            expression: 'cordial',
+            text: 'Selecione as 5 cartas de Terra (E) e conjure um Flush para erguer uma muralha sólida!'
           }
         ],
         successDialogue: [
           {
             expression: 'wink_smirk',
-            text: 'Muralha firme como casquinha crocante! Escudo absorve o dano antes de encostar na sua Vida.'
+            text: 'Que barreira firme! Repare na barra azul de Escudo logo abaixo da sua Vida na esquerda — você ficou protegido de verdade!'
           }
         ]
       },
       {
         id: 's2-fire',
         goalLabel: 'Conjure FLUSH de FOGO (5 cartas 🔥)',
-        instruction: 'Selecione as 5 cartas de Fogo (F) para sentir o dano puro.',
+        instruction: 'Selecione as 5 cartas vermelhas de Fogo (F) para sentir o maior Dano e Burst.',
         targetCategory: 'Flush',
         targetSuit: 'F',
         hand: [
@@ -258,24 +315,24 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'annoyed',
-            text: 'Cuidado com o Fogo! Um aluno distraído já queimou a cobertura do meu bolo de cenoura com um Flush desses...'
+            text: 'Atenção redobrada com o Fogo! Ele não cura nem gera Escudo, mas não existe nada mais explosivo entre os 4 naipes élficos.'
           },
           {
             expression: 'fierce',
-            text: 'Fogo foca em Dano bruto devastador! Solte um Flush de Fogo (5 cartas F) no Espantalho!'
+            text: 'O Fogo entrega o MAIOR Dano e o MAIOR Burst dentre todos os naipes do Grimório Élfico Comum! Selecione as 5 cartas de Fogo (F) e mande ver no Espantalho!'
           }
         ],
         successDialogue: [
           {
             expression: 'surprised',
-            text: 'Eita! Quase torrou a arena inteira! É assim que se abre buraco na defesa dos chefes.'
+            text: 'Uooou! Que estouro absurdo! Viu como o Burst disparou lá na esquerda? É com Fogo que se derrete a barra de Vida dos chefes!'
           }
         ]
       },
       {
         id: 's2-air',
         goalLabel: 'Conjure FLUSH de AR (5 cartas 🌪)',
-        instruction: 'Selecione as 5 cartas de Ar (A) para disparar o Burst.',
+        instruction: 'Selecione as 5 cartas de Ar (A) para proteger com Escudo e curar Vida ao mesmo tempo.',
         targetCategory: 'Flush',
         targetSuit: 'A',
         hand: [
@@ -291,13 +348,17 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'thinking',
-            text: 'Por último, o Ar! Enquanto o Fogo aumenta o Dano base, o Ar acelera o multiplicador de Burst — deixando qualquer combo gigante!'
+            text: 'Por último, o versátil Ar! Diferente do Fogo (que concentra o maior Dano e Burst), o Ar equilibra ataque com sobrevivência completa.'
+          },
+          {
+            expression: 'cordial',
+            text: 'Ele protege com Escudo E cura sua Vida ao mesmo tempo! Selecione as 5 cartas de Ar (A) e veja os dois bônus subindo juntos!'
           }
         ],
         successDialogue: [
           {
-            expression: 'knocked_out',
-            text: 'Ai... só de olhar essa rajada de Burst meu chapéu rodou! Excelente domínio dos 4 naipes élficos!'
+            expression: 'cordial',
+            text: 'Perfeito! Escudo firme e Vida recuperada numa única jogada! O Ar é ótimo quando você precisa atacar sem baixar a guarda.'
           }
         ]
       }
@@ -305,7 +366,11 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     outroDialogue: [
       {
         expression: 'cordial',
-        text: 'Água cura, Terra protege, Fogo explode em Dano e Ar multiplica o Burst! Você dominou a base do Grimório Élfico Comum.'
+        text: 'Resumindo bem certinho: Água cura bastante, Terra ergue um Escudo pesado, Fogo entrega o maior Dano e Burst entre os quatro, e o Ar protege com Escudo e cura ao mesmo tempo!'
+      },
+      {
+        expression: 'eureka',
+        text: 'Agora que você domina os naipes élficos, siga comigo para a Fase 3 conhecer as Fadas e o Bazar!'
       }
     ]
   },
@@ -326,11 +391,11 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     bazarIntroDialogue: [
       {
         expression: 'eureka',
-        text: 'Chegou a hora das Fadas! Elas são o coração das estratégias mais absurdas do jogo. Dei $60 de Ouro para você ir às compras!'
+        text: 'Entre as lutas de uma expedição você visita o Bazar! É lá que você gasta o Ouro (mostrado no topo esquerdo como $) para fortalecer sua estratégia.'
       },
       {
         expression: 'cordial',
-        text: 'No Bazar real logo à frente, compre todas as 5 Fadas do 1º Naipe Posicional (Água no Grimório Élfico) e clique em Avançar!'
+        text: 'As Fadas são o coração dos combos gigantes em Card From Fate. Deixei $60 de Ouro na sua bolsa — compre todas as 5 Fadas sintonizadas com Água (o 1º naipe do Grimório Élfico) e depois clique em Avançar!'
       }
     ],
     bazarPrompt: 'Compre as 5 fadas de sinergia de Água para ver a corrente completa em combate!',
@@ -338,7 +403,7 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
       {
         id: 's3-synergy-flush',
         goalLabel: 'Conjure FLUSH de ÁGUA com 5 Fadas',
-        instruction: 'Selecione as 5 cartas de Água (W) e veja suas 5 Fadas dispararem em sequência!',
+        instruction: 'Selecione as 5 cartas de Água (W) e observe a barra de Fadas no topo disparando em ordem!',
         targetCategory: 'Flush',
         targetSuit: 'W',
         hand: [
@@ -354,17 +419,17 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'kawaii_cute',
-            text: 'Olha que belezinhas lá em cima na barra! Todas as 5 fadas sintonizadas com Água!'
+            text: 'Olha que belezinhas ali em cima da arena na barra «FADAS (5/5)»! Se quiser ler o efeito de qualquer uma, é só passar o mouse ou tocar sobre ela.'
           },
           {
             expression: 'wink_smirk',
-            text: 'Jogue um Flush de Água agora e observe como cada fada ativa em ordem: +Dano, +Burst, ×Burst e até +Ouro!'
+            text: 'Elas sempre disparam da esquerda para a direita — por isso colocar somas de Burst antes de multiplicadores ×Burst faz o dano disparar! Jogue um Flush de Água e acompanhe a reação em cadeia!'
           }
         ],
         successDialogue: [
           {
             expression: 'eureka',
-            text: 'BOOOM! É por isso que montar fadas que conversam com o mesmo naipe multiplica seu poder em dezenas de vezes!'
+            text: 'BOOOM! Viu como cada fada ligou em sequência com as suas cartas de Água? É assim que você transforma um feitiço simples em um golpe colossal!'
           }
         ]
       }
@@ -372,7 +437,7 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     outroDialogue: [
       {
         expression: 'cordial',
-        text: 'Quando quiser um truque extra, lembre: na batalha você também pode reorganizar a ordem das fadas para otimizar o combo!'
+        text: 'Dica de veterana: durante as lutas você pode arrastar ou mover as fadas para mudar a ordem de ativação. Agora vamos para a lição final: os Contratos!'
       }
     ]
   },
@@ -380,7 +445,7 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     id: 4,
     title: 'Fase 4 — Poder dos Contratos',
     shortTitle: 'Contratos',
-    summary: 'Assine 2 contratos simples no Bazar e teste os bônus permanentes em ação.',
+    summary: 'Assine 2 contratos simples no Bazar e teste os bônus permanentes na batalha final da Academia.',
     startCoins: 60,
     bazarMode: 'contracts',
     bazarContractIds: [
@@ -390,19 +455,19 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     bazarIntroDialogue: [
       {
         expression: 'thinking',
-        text: 'Diferente das fadas, Contratos gravam regras e bônus permanentes na sua expedição inteira — como Escudo inicial e Dano reforçado na primeira mão!'
+        text: 'Diferente das Fadas, Contratos não ocupam nenhum espaço ali no topo! Eles gravam regras e bônus permanentes que valem durante toda a expedição.'
       },
       {
         expression: 'cordial',
-        text: 'Separei $60 de Ouro e 2 Contratos clássicos no Bazar. Assine os dois e volte para sentir a diferença na pele!'
+        text: 'No Bazar à frente separei $60 de Ouro e 2 Contratos clássicos: um dá Escudo inicial e o outro turbina sua primeira mão de cada combate. Assine os dois e clique em Avançar!'
       }
     ],
     bazarPrompt: 'Assine os 2 contratos de exemplo no Bazar para concluir a lição final!',
     steps: [
       {
         id: 's4-contracts-hand',
-        goalLabel: 'Conjure qualquer mão (ex.: FULL HOUSE)',
-        instruction: 'Use o bônus da Primeira Mão! Selecione Q+Q+Q+9+9 e ataque.',
+        goalLabel: 'Conjure FULL HOUSE (Q+Q+Q+9+9)',
+        instruction: 'Repare no Escudo inicial à esquerda e no botão Contratos Ativos abaixo. Selecione Q+Q+Q+9+9 e ataque!',
         targetCategory: 'Full House',
         hand: [
           mkCard('ac4-1', 'Q', 'F'),
@@ -417,17 +482,17 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
         introDialogue: [
           {
             expression: 'eureka',
-            text: 'Reparou no seu Escudo inicial ali na esquerda? Isso veio direto do Pacto da Égide Cristalina!'
+            text: 'Reparou no seu Escudo já cheio ali na barra esquerda? E ali embaixo, no botão roxo «Contratos Ativos», você pode conferir todos os seus pactos e também o seu Baralho completo!'
           },
           {
             expression: 'focused',
-            text: 'E o Pacto do Primeiro Golpe turbina sua primeira conjuração! Lance o Full House e conclua a Academia de Batalha!'
+            text: 'Como esta é sua primeira conjuração da luta, o Pacto do Primeiro Golpe já vai turbinar o dano. Lance o Full House (Q+Q+Q+9+9) para se formar na Academia!'
           }
         ],
         successDialogue: [
           {
             expression: 'cordial',
-            text: 'Maravilha! Escudo garantido e dano turbinado sem ocupar nenhum slot de fada — contratos fecham qualquer build!'
+            text: 'Sensacional! Contratos, Fadas, Naipes, Grimório e Descarte — você agora entende tudo o que precisa para conquistar as expedições!'
           }
         ]
       }
@@ -435,11 +500,11 @@ export const ACADEMY_STAGES: AcademyStageDef[] = [
     outroDialogue: [
       {
         expression: 'kawaii_cute',
-        text: 'Parabéns, meu novo Calouro da Academia! Você completou todas as lições — e eu sobrevivi para comer meu bolo de cenoura com calda de chocolate em paz!'
+        text: 'Parabéns, meu mais novo Calouro da Academia de Batalha do Leste! Agora sim eu mereço uma fatia enorme de bolo de cenoura com calda de chocolate para comemorar a sua formatura!'
       },
       {
         expression: 'cordial',
-        text: 'Não esqueça de resgatar sua missão em Missões → Longas para ganhar seu XP e o título «Calouro da Academia»!'
+        text: 'Quando voltar ao menu principal, abra Missões → Longas para resgatar seu XP e o título «Calouro da Academia». Boa sorte nas expedições — e vê se não queima meu bolo com um Flush de Fogo!'
       }
     ]
   }
