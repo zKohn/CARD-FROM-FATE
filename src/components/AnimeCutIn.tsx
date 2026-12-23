@@ -91,7 +91,7 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({
     schedule(() => setStage('mask_equip'), maskEquipAt);
     schedule(() => {
       setMaskLocked(true);
-      sounds.playComboChime(true);
+      sounds.playJokerMaskSeal();
       onMaskLockedRef.current?.();
     }, maskLockAt);
     schedule(() => setStage('exit'), exitAt);

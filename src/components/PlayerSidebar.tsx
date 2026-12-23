@@ -17,7 +17,6 @@ import {
   BookOpen,
   Volume2,
   VolumeX,
-  Music,
   Sparkles,
   Castle,
   Home,
@@ -42,10 +41,8 @@ interface PlayerSidebarProps {
     totalFloors: number;
     currentStage?: 1 | 2 | 3;
   } | null;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
-  musicEnabled?: boolean;
-  onToggleMusic?: () => void;
+  isAudioMuted: boolean;
+  onOpenAudioMenu: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
   highlightGrimoire?: boolean;
@@ -70,6 +67,7 @@ interface PlayerSidebarProps {
   baseDamageGain?: number;
   baseBurstGain?: number;
   shieldBump?: boolean;
+  isShieldChanneling?: boolean;
   healBump?: boolean;
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[];
   compact?: boolean;
@@ -144,10 +142,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   activeContractsCount = 0,
   onGoToHome,
   activeDungeon,
-  soundEnabled,
-  onToggleSound,
-  musicEnabled = true,
-  onToggleMusic,
+  isAudioMuted,
+  onOpenAudioMenu,
   isFullscreen = false,
   onToggleFullscreen,
   highlightGrimoire = false,
@@ -171,6 +167,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   baseDamageGain = 0,
   baseBurstGain = 0,
   shieldBump: propShieldBump = false,
+  isShieldChanneling = false,
   healBump: propHealBump = false,
   floatingTexts = [],
   compact = false,
@@ -362,11 +359,17 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Shield if present */}
             {player.shield > 0 && (
-              <div className={`flex items-center justify-between ui-label bg-cyan-950/80 border border-cyan-500/80 rounded-none text-cyan-200 whitespace-nowrap ${compact ? 'px-2 py-0.5' : 'px-2 py-1'}`}>
+              <div
+                className={`flex items-center justify-between ui-label rounded-none whitespace-nowrap transition-all duration-200 ${
+                  isShieldChanneling
+                    ? 'bg-amber-950/85 border-2 border-amber-300 ring-2 ring-amber-400/80 shadow-[0_0_16px_rgba(251,191,36,0.8)] scale-[1.03] text-amber-100'
+                    : 'bg-cyan-950/80 border border-cyan-500/80 text-cyan-200'
+                } ${compact ? 'px-2 py-0.5' : 'px-2 py-1'}`}
+              >
                 <span className="flex items-center gap-1">
-                  <Shield className="w-3 h-3 text-cyan-400 shrink-0" /> {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
+                  <Shield className={`w-3 h-3 shrink-0 ${isShieldChanneling ? 'text-amber-300' : 'text-cyan-400'}`} /> {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
                 </span>
-                <span className="ui-num text-cyan-300">+{formatGameNumber(player.shield)}</span>
+                <span className={`ui-num ${isShieldChanneling ? 'text-amber-300' : 'text-cyan-300'}`}>+{formatGameNumber(player.shield)}</span>
               </div>
             )}
 
@@ -703,15 +706,14 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </button>
           <button
             type="button"
-            onClick={onToggleSound}
-            aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? 'Desativar áudio' : 'Ativar áudio'}
+            onClick={onOpenAudioMenu}
+            aria-label="Abrir menu de volumes"
             className={`py-1 rounded border flex items-center justify-center cursor-pointer ${
-              soundEnabled ? 'bg-amber-950 border-amber-500 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300'
+              !isAudioMuted ? 'bg-amber-950 border-amber-500 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300'
             }`}
-            title="Áudio"
+            title="Áudio e Volumes"
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
+            {isAudioMuted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
           </button>
         </div>
       ) : (
@@ -745,38 +747,22 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             )}
           </button>
 
-          {/* Utility: Sound & Music Toggles */}
-          <div className="pt-1 flex gap-1.5">
+          {/* Utility: Unified Audio & Volumes Menu Button */}
+          <div className="pt-1">
             <button
               type="button"
-              onClick={onToggleSound}
-              aria-pressed={soundEnabled}
-              className={`flex-1 py-1 px-2 rounded-lg border text-xs font-header font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                soundEnabled
-                  ? 'bg-amber-950 border-amber-500 text-amber-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-300'
+              onClick={onOpenAudioMenu}
+              aria-label="Abrir menu de volumes"
+              className={`w-full py-1.5 px-2 rounded-lg border ui-label flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                !isAudioMuted
+                  ? 'bg-amber-950 border-amber-500 text-amber-300 hover:bg-amber-900'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
               }`}
-              title="Efeitos Sonoros"
+              title="Áudio e Volumes"
             >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
-              <span>ÁUDIO</span>
+              {isAudioMuted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
+              <span>ÁUDIO &amp; VOLUMES</span>
             </button>
-            {onToggleMusic && (
-              <button
-                type="button"
-                onClick={onToggleMusic}
-                aria-pressed={musicEnabled}
-                aria-label={musicEnabled ? 'Desativar trilha sonora' : 'Ativar trilha sonora'}
-                className={`px-2.5 py-1 rounded-lg border text-xs font-header font-bold flex items-center justify-center transition-all cursor-pointer ${
-                  musicEnabled && soundEnabled
-                    ? 'bg-indigo-950 border-indigo-400 text-indigo-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-400'
-                }`}
-                title="Trilha Sonora Adaptativa"
-              >
-                <Music className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            )}
           </div>
         </div>
       )}

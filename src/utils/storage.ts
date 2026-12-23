@@ -71,6 +71,9 @@ export interface SavedUserPreferences {
   combatSpeed: 1 | 2;
   sortMode?: 'rank' | 'suit';
   musicEnabled?: boolean;
+  masterVolume?: number;
+  sfxVolume?: number;
+  musicVolume?: number;
 }
 
 export interface SavedShopOffer {
@@ -428,11 +431,32 @@ export function saveAccountState(account: SavedAccountState): void {
   });
 }
 
+function clampVolume(value: unknown, fallback: number): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.max(0, Math.min(1, value));
+  }
+  return fallback;
+}
+
 export function loadUserPreferences(): SavedUserPreferences {
   const parsed = safeReadJson<Partial<SavedUserPreferences>>(STORAGE_KEYS.prefs);
+  const masterVolume = clampVolume(
+    parsed?.masterVolume,
+    parsed?.soundEnabled === false && typeof parsed?.sfxVolume !== 'number' ? 0 : 0.8
+  );
+  const sfxVolume = clampVolume(parsed?.sfxVolume, 0.8);
+  const musicVolume = clampVolume(
+    parsed?.musicVolume,
+    parsed?.musicEnabled === false ? 0 : 0.85
+  );
   return {
-    soundEnabled: typeof parsed?.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
-    combatSpeed: parsed?.combatSpeed === 2 ? 2 : 1
+    soundEnabled: masterVolume > 0 && sfxVolume > 0,
+    musicEnabled: masterVolume > 0 && musicVolume > 0,
+    masterVolume,
+    sfxVolume,
+    musicVolume,
+    combatSpeed: parsed?.combatSpeed === 2 ? 2 : 1,
+    sortMode: parsed?.sortMode === 'suit' ? 'suit' : 'rank'
   };
 }
 

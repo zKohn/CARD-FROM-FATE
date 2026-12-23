@@ -1,0 +1,246 @@
+import React, { useEffect, useRef } from 'react';
+import { Music, RotateCcw, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { AudioVolumes, sounds } from '../audio/soundSystem';
+
+interface AudioSettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  volumes: AudioVolumes;
+  onChangeVolumes: (next: AudioVolumes) => void;
+  activeTrack?: { title: string; inspiration: string } | null;
+}
+
+const DEFAULT_AUDIO_VOLUMES: AudioVolumes = {
+  master: 0.8,
+  sfx: 0.8,
+  music: 0.85
+};
+
+export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
+  isOpen,
+  onClose,
+  volumes,
+  onChangeVolumes,
+  activeTrack
+}) => {
+  const prevVolumesRef = useRef<AudioVolumes>({ ...DEFAULT_AUDIO_VOLUMES });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const updateChannel = (key: keyof AudioVolumes, rawPct: number) => {
+    const val = Math.max(0, Math.min(1, rawPct / 100));
+    if (val > 0) prevVolumesRef.current[key] = val;
+    onChangeVolumes({ ...volumes, [key]: val });
+  };
+
+  const toggleMuteChannel = (key: keyof AudioVolumes) => {
+    if (volumes[key] > 0) {
+      prevVolumesRef.current[key] = volumes[key];
+      onChangeVolumes({ ...volumes, [key]: 0 });
+    } else {
+      const restored = prevVolumesRef.current[key] > 0 ? prevVolumesRef.current[key] : DEFAULT_AUDIO_VOLUMES[key];
+      onChangeVolumes({ ...volumes, [key]: restored });
+      if (key !== 'music' && (key === 'master' ? volumes.sfx > 0 : volumes.master > 0)) {
+        setTimeout(() => sounds.playVolumePreview(), 30);
+      }
+    }
+  };
+
+  const handlePreviewSfx = () => {
+    if (volumes.master > 0 && volumes.sfx > 0) {
+      sounds.playVolumePreview();
+    }
+  };
+
+  const masterMuted = volumes.master <= 0;
+  const rows: Array<{
+    key: keyof AudioVolumes;
+    label: string;
+    hint: string;
+    accent: string;
+    trackAccent: string;
+    icon: React.ReactNode;
+    previewOnRelease?: boolean;
+    extra?: React.ReactNode;
+  }> = [
+    {
+      key: 'master',
+      label: 'Volume Geral',
+      hint: 'Controla todos os sons e sinfonias do jogo.',
+      accent: 'text-amber-300',
+      trackAccent: 'accent-amber-400',
+      icon: volumes.master > 0 ? <Volume2 className="w-4 h-4 text-amber-300" aria-hidden="true" /> : <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />,
+      previewOnRelease: true
+    },
+    {
+      key: 'music',
+      label: 'Sinfonias & Música',
+      hint: 'Orquestra adaptativa de menus, batalhas, chefes e clímax.',
+      accent: 'text-indigo-300',
+      trackAccent: 'accent-indigo-400',
+      icon: <Music className={`w-4 h-4 ${volumes.music > 0 && !masterMuted ? 'text-indigo-300' : 'text-slate-400'}`} aria-hidden="true" />,
+      extra: activeTrack ? (
+        <div className="mt-1.5 px-2.5 py-1.5 border border-indigo-500/40 bg-indigo-950/40 flex flex-col gap-0.5">
+          <span className="ui-label text-indigo-200">Tocando agora: {activeTrack.title}</span>
+          <span className="ui-body text-slate-400">{activeTrack.inspiration}</span>
+        </div>
+      ) : null
+    },
+    {
+      key: 'sfx',
+      label: 'Efeitos Sonoros',
+      hint: 'Cartas, feitiços, impactos, interface e torcida.',
+      accent: 'text-emerald-300',
+      trackAccent: 'accent-emerald-400',
+      icon: <Sparkles className={`w-4 h-4 ${volumes.sfx > 0 && !masterMuted ? 'text-emerald-300' : 'text-slate-400'}`} aria-hidden="true" />,
+      previewOnRelease: true
+    }
+  ];
+
+  const isMutedAll = volumes.master <= 0;
+
+  return (
+    <div
+      className="fixed inset-0 z-[75] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="audio-settings-title"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md max-h-[calc(var(--app-height,100svh)*0.88)] overflow-y-auto overflow-x-hidden scrollbar-thin bg-slate-950 border-2 border-amber-500/70 shadow-2xl p-4 sm:p-5 space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 border border-amber-500/60 bg-amber-950/50 flex items-center justify-center shrink-0">
+              {isMutedAll ? (
+                <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-amber-300" aria-hidden="true" />
+              )}
+            </div>
+            <div>
+              <h2 id="audio-settings-title" className="ui-title text-amber-300">
+                Áudio &amp; Volumes
+              </h2>
+              <p className="ui-body text-slate-400">
+                Ajuste sinfonias e efeitos em tempo real.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar menu de volumes"
+            className="p-1.5 border border-slate-700 bg-slate-900 hover:border-amber-400 text-slate-300 hover:text-amber-300 transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Sliders */}
+        <div className="space-y-3">
+          {rows.map((row) => {
+            const pct = Math.round(volumes[row.key] * 100);
+            const muted = pct <= 0 || (row.key !== 'master' && masterMuted);
+            return (
+              <div
+                key={row.key}
+                className="p-3 border border-slate-800 bg-slate-900/70 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleMuteChannel(row.key)}
+                      aria-label={volumes[row.key] > 0 ? `Silenciar ${row.label}` : `Ativar ${row.label}`}
+                      aria-pressed={volumes[row.key] <= 0}
+                      className={`p-1.5 border transition-colors cursor-pointer shrink-0 ${
+                        muted
+                          ? 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'
+                          : 'border-amber-500/50 bg-slate-950 hover:border-amber-400'
+                      }`}
+                    >
+                      {row.icon}
+                    </button>
+                    <div className="min-w-0">
+                      <label htmlFor={`volume-${row.key}`} className={`ui-subtitle block ${muted ? 'text-slate-400' : row.accent}`}>
+                        {row.label}
+                      </label>
+                      <p className="ui-body text-slate-400">{row.hint}</p>
+                    </div>
+                  </div>
+                  <span className={`ui-num shrink-0 min-w-[3.25rem] text-right ${muted ? 'text-slate-500' : 'text-slate-100'}`}>
+                    {pct}%
+                  </span>
+                </div>
+
+                <input
+                  id={`volume-${row.key}`}
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={pct}
+                  onChange={(e) => updateChannel(row.key, Number(e.target.value))}
+                  onPointerUp={row.previewOnRelease ? handlePreviewSfx : undefined}
+                  onKeyUp={row.previewOnRelease ? handlePreviewSfx : undefined}
+                  className={`w-full h-2 bg-slate-800 cursor-pointer ${row.trackAccent}`}
+                />
+
+                {row.extra}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleMuteChannel('master')}
+              className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-rose-500/70 hover:text-rose-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isMutedAll ? 'Ativar Som' : 'Silenciar Tudo'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                prevVolumesRef.current = { ...DEFAULT_AUDIO_VOLUMES };
+                onChangeVolumes({ ...DEFAULT_AUDIO_VOLUMES });
+                setTimeout(() => sounds.playVolumePreview(), 30);
+              }}
+              className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-amber-500/70 hover:text-amber-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Padrão</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-1.5 border border-amber-500 bg-amber-950/90 hover:bg-amber-900 text-amber-200 ui-label transition-colors cursor-pointer"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

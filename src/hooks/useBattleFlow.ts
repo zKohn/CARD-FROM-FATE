@@ -44,6 +44,15 @@ export interface CardPopupBadge {
   type: 'damage' | 'burst' | 'xburst' | 'muted' | 'etch';
 }
 
+export interface ContractScoringPopup {
+  id: string;
+  name: string;
+  icon: string;
+  popupText: string;
+  detailText: string;
+  type: 'damage' | 'burst';
+}
+
 interface UseBattleFlowOptions {
   player: CharacterState;
   playerRef: React.MutableRefObject<CharacterState>;
@@ -205,6 +214,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   const [activeScoringFairySlot, setActiveScoringFairySlot] = useState<number | null>(null);
   const [fairyPopups, setFairyPopups] = useState<Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' }>>({});
   const [cardPopups, setCardPopups] = useState<Record<string, CardPopupBadge>>({});
+  const [contractScoringPopup, setContractScoringPopup] = useState<ContractScoringPopup | null>(null);
   const [playedScoringCards, setPlayedScoringCards] = useState<Card[]>([]);
   const [activeHealAnimation, setActiveHealAnimation] = useState(false);
   const [activeShieldAnimation, setActiveShieldAnimation] = useState(false);
@@ -300,6 +310,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     pendingBaseGrowthRef.current = null;
     setFairyPopups({});
     setCardPopups({});
+    setContractScoringPopup(null);
     setBattleEndStatus(null);
     setDefeatReason(null);
     setAttackFX(null);
@@ -834,25 +845,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(420);
     }
 
-    const luzCopiesAtCast = signedContracts.filter((cid) => cid === 'contract-eco-luz').length;
-    if (
-      luzCopiesAtCast > 0 &&
-      resolvedDominantSuit === resolvePositionalSuit(3, activeDeckTheme) &&
-      playerRef.current.shield > 0
-    ) {
-      const lightShieldBonus = playerRef.current.shield * luzCopiesAtCast;
-      currentDamage += lightShieldBonus;
-      setScoringDisplayDamage(currentDamage);
-      sounds.playDamageAdd(1.35);
-      addFloatingText(
-        `☀️ +${formatGameNumber(lightShieldBonus)} DANO (CENTELHA LUMINOSA — ESCUDO)!`,
-        'text-amber-300 font-black',
-        false,
-        'rule'
-      );
-      await waitCombat(450);
-    }
-
     // 3. Pontuação Sequencial das Cartas (com popups na própria carta + respeito a Eclipse/Silenciamento)
     let currentShieldTrack = resolvedSpell.shield || 0;
     let currentHealTrack = Math.max(0, resolvedSpell.lifeImprove || 0);
@@ -1189,6 +1181,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(360);
     }
 
+    const shieldBeforeCastGain = playerRef.current.shield;
     if (effectiveShield > 0) {
       setScoringDisplayShield(effectiveShield);
       sounds.playShieldAdd();
@@ -1203,6 +1196,38 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setPlayer((prev) => ({ ...prev, shield: prev.shield + effectiveShield }));
       await waitCombat(650);
       setActiveShieldAnimation(false);
+    }
+
+    // Pacto da Centelha Luminosa (Grimório da Luz): contabiliza Escudo -> Dano no lançamento com animação dedicada
+    const luzCopiesAtCast = signedContracts.filter((cid) => cid === 'contract-eco-luz').length;
+    const shieldAtLaunch = shieldBeforeCastGain + Math.max(0, effectiveShield);
+    if (
+      luzCopiesAtCast > 0 &&
+      resolvedDominantSuit === resolvePositionalSuit(3, activeDeckTheme) &&
+      shieldAtLaunch > 0
+    ) {
+      const lightShieldBonus = shieldAtLaunch * luzCopiesAtCast;
+      currentDamage += lightShieldBonus;
+      setScoringDisplayDamage(currentDamage);
+      sounds.playComboChime(false);
+      sounds.playDamageAdd(1.45);
+      setContractScoringPopup({
+        id: 'contract-eco-luz',
+        name: 'Pacto da Centelha Luminosa',
+        icon: '☀️',
+        popupText: `+${formatGameNumber(lightShieldBonus)} DANO`,
+        detailText: `Escudo ${formatGameNumber(shieldAtLaunch)} → Dano`,
+        type: 'damage'
+      });
+      addFloatingText(
+        `☀️ +${formatGameNumber(lightShieldBonus)} DANO (CENTELHA LUMINOSA — ESCUDO)!`,
+        'text-amber-300 font-black',
+        false,
+        'rule'
+      );
+      await waitCombat(680);
+      setContractScoringPopup(null);
+      await waitCombat(160);
     }
 
     const hasShieldToBurstFairy = updatedFairies.some(
@@ -1276,6 +1301,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setScoringMeta(null);
     setFairyPopups({});
     setCardPopups({});
+    setContractScoringPopup(null);
 
     const spellElement = resolvedDominantSuit || 'F';
     const isSpecialSpell =
@@ -1784,6 +1810,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     activeScoringFairySlot,
     fairyPopups,
     cardPopups,
+    contractScoringPopup,
     playedScoringCards,
     activeHealAnimation,
     activeShieldAnimation,

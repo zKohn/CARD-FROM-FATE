@@ -11,7 +11,6 @@ import {
   BookOpen,
   Volume2,
   VolumeX,
-  Music,
   ArrowRight,
   User,
   Shield,
@@ -46,10 +45,8 @@ interface TitleScreenProps {
   clearedDungeonIds?: string[];
   clearedTournamentDifficulties?: TournamentDifficulty[];
   tutorialCompletedStages?: number[];
-  soundEnabled: boolean;
-  onToggleSound: () => void;
-  musicEnabled?: boolean;
-  onToggleMusic?: () => void;
+  isAudioMuted: boolean;
+  onOpenAudioMenu: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }
@@ -73,10 +70,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   clearedDungeonIds = [],
   clearedTournamentDifficulties = [],
   tutorialCompletedStages = [],
-  soundEnabled,
-  onToggleSound,
-  musicEnabled = true,
-  onToggleMusic,
+  isAudioMuted,
+  onOpenAudioMenu,
   isFullscreen = false,
   onToggleFullscreen
 }) => {
@@ -133,39 +128,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <span>GUIA</span>
           </button>
 
-          {/* Sound Toggle */}
+          {/* Audio & Volumes Menu Button */}
           <button
             type="button"
-            onClick={onToggleSound}
-            aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? 'Desativar áudio e efeitos sonoros' : 'Ativar áudio e efeitos sonoros'}
-            className={`p-1.5 rounded-none border text-xs font-header font-bold flex items-center transition-all cursor-pointer ${
-              soundEnabled
-                ? 'bg-amber-950 border-amber-500 text-amber-300'
-                : 'bg-slate-900 border-slate-700 text-slate-300'
+            onClick={onOpenAudioMenu}
+            aria-label="Abrir menu de volumes"
+            className={`px-2 py-1.5 rounded-none border ui-label flex items-center gap-1.5 transition-all cursor-pointer ${
+              !isAudioMuted
+                ? 'bg-amber-950 border-amber-500 text-amber-300 hover:bg-amber-900'
+                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
             }`}
-            title="Áudio e Efeitos Sonoros"
+            title="Áudio e Volumes"
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4" aria-hidden="true" /> : <VolumeX className="w-4 h-4" aria-hidden="true" />}
+            {isAudioMuted ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
           </button>
-
-          {/* Music Toggle */}
-          {onToggleMusic && (
-            <button
-              type="button"
-              onClick={onToggleMusic}
-              aria-pressed={musicEnabled}
-              aria-label={musicEnabled ? 'Desativar trilha sonora' : 'Ativar trilha sonora'}
-              className={`p-1.5 rounded-none border text-xs font-header font-bold flex items-center transition-all cursor-pointer ${
-                musicEnabled && soundEnabled
-                  ? 'bg-indigo-950 border-indigo-400 text-indigo-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
-              }`}
-              title="Trilha Sonora Adaptativa"
-            >
-              <Music className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
 
           {/* Fullscreen Toggle */}
           {onToggleFullscreen && (

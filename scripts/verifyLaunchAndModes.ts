@@ -68,9 +68,11 @@ import {
   loadAccountState,
   loadActiveRun,
   loadMageProfile,
+  loadUserPreferences,
   saveAccountState,
   saveActiveRun,
   saveMageProfile,
+  saveUserPreferences,
   clearActiveRun
 } from '../src/utils/storage';
 import { evaluateBossHandConstraint } from '../src/utils/combatModifiers';
@@ -799,17 +801,18 @@ check(
     Object.values(simBracket.participants).filter((p) => p.eliminated).length === 31
 );
 
-// 16. Orquestra Sinfônica Procedural (6 movimentos estruturados com início, meio e fim)
+// 16. Orquestra Sinfônica Procedural (7 movimentos estruturados com início, meio e fim)
 const expectedTrackIds: OrchestraTrackId[] = [
   'menu',
   'battle',
   'boss',
   'comeback',
+  'joker',
   'victory_near',
   'danger'
 ];
 check(
-  'Orquestra possui os 6 movimentos sinfônicos esperados',
+  'Orquestra possui os 7 movimentos sinfônicos esperados (incluindo Joker)',
   expectedTrackIds.every((id) => Boolean(ORCHESTRA_TRACKS[id]))
 );
 const allSectionsValid = expectedTrackIds.every((id) => {
@@ -823,12 +826,21 @@ const allSectionsValid = expectedTrackIds.every((id) => {
     t.brass.length === t.totalSteps &&
     t.woodwind.length === t.totalSteps &&
     t.bass.length === t.totalSteps &&
-    t.percussion.length === t.totalSteps
+    t.percussion.length === t.totalSteps &&
+    (!t.choir || t.choir.length === t.totalSteps) &&
+    (!t.lead || t.lead.length === t.totalSteps)
   );
 });
 check(
   'Todos os movimentos possuem início, meio e fim cobrindo 0..totalSteps-1 sem lacunas',
   allSectionsValid
+);
+check(
+  'Sinfonia Joker possui andamento épico (>= 125 BPM), metais, coro e lead anime',
+  ORCHESTRA_TRACKS.joker.bpm >= 125 &&
+    ORCHESTRA_TRACKS.joker.brass.some((b) => b && b.length > 0) &&
+    Boolean(ORCHESTRA_TRACKS.joker.choir?.some((c) => c && c.length > 0)) &&
+    Boolean(ORCHESTRA_TRACKS.joker.lead?.some((l) => l !== null))
 );
 check(
   'Música de batalha tem andamento moderado (95..116 BPM) e difere do menu',
@@ -849,6 +861,43 @@ check(
   'Música de perigo/derrota é mais acelerada que a batalha (>= 145 BPM)',
   ORCHESTRA_TRACKS.danger.bpm > ORCHESTRA_TRACKS.battle.bpm &&
     ORCHESTRA_TRACKS.danger.bpm >= 145
+);
+
+// 17. Persistência e migração de volumes independentes (geral, música, efeitos)
+mockLocalStorage.clear();
+saveUserPreferences({
+  soundEnabled: true,
+  musicEnabled: true,
+  masterVolume: 1.5,
+  sfxVolume: -0.2,
+  musicVolume: 0.65,
+  combatSpeed: 2,
+  sortMode: 'suit'
+});
+const loadedPrefs = loadUserPreferences();
+check(
+  'loadUserPreferences persiste volumes e aplica clamp [0..1] + preserva sortMode/combatSpeed',
+  loadedPrefs.masterVolume === 1 &&
+    loadedPrefs.sfxVolume === 0 &&
+    loadedPrefs.musicVolume === 0.65 &&
+    loadedPrefs.soundEnabled === false &&
+    loadedPrefs.musicEnabled === true &&
+    loadedPrefs.combatSpeed === 2 &&
+    loadedPrefs.sortMode === 'suit'
+);
+
+mockLocalStorage.clear();
+mockLocalStorage.setItem(
+  'card_from_fate_prefs_v1',
+  JSON.stringify({ soundEnabled: false, musicEnabled: false, combatSpeed: 1 })
+);
+const migratedLegacyPrefs = loadUserPreferences();
+check(
+  'Migração legada converte soundEnabled:false e musicEnabled:false em volumes 0',
+  migratedLegacyPrefs.masterVolume === 0 &&
+    migratedLegacyPrefs.musicVolume === 0 &&
+    migratedLegacyPrefs.soundEnabled === false &&
+    migratedLegacyPrefs.musicEnabled === false
 );
 
 if (failures > 0) {

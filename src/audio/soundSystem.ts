@@ -1,20 +1,37 @@
 // Web Audio API Procedural Synthesizer & Anime Combat SFX
-import { MusicMode, OrchestraConductor } from './orchestraEngine';
-export type { MusicMode };
+import { MusicMode, OrchestraConductor, OrchestraTrackId } from './orchestraEngine';
+export type { MusicMode, OrchestraTrackId };
+
+export interface AudioVolumes {
+  master: number;
+  sfx: number;
+  music: number;
+}
+
+const clampUnit = (v: number): number => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
 class SoundManager {
   private ctx: AudioContext | null = null;
+  public masterVolume: number = 0.8;
+  public sfxVolume: number = 0.8;
+  public musicVolume: number = 0.85;
   public enabled: boolean = true;
   public musicEnabled: boolean = true;
-  public volume: number = 0.5;
+  public volume: number = 0.8 * 0.8 * 0.75;
   private orchestra: OrchestraConductor;
 
   constructor() {
     this.orchestra = new OrchestraConductor(
       () => this.ctx,
-      () => this.enabled && this.musicEnabled,
-      () => this.volume
+      () => this.masterVolume > 0 && this.musicVolume > 0,
+      () => this.masterVolume * this.musicVolume
     );
+  }
+
+  private syncFlags() {
+    this.enabled = this.masterVolume > 0 && this.sfxVolume > 0;
+    this.musicEnabled = this.masterVolume > 0 && this.musicVolume > 0;
+    this.volume = this.masterVolume * this.sfxVolume * 0.75;
   }
 
   private initCtx() {
@@ -24,7 +41,7 @@ class SoundManager {
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().then(() => {
-        if (this.orchestra.getMode() !== 'off' && this.musicEnabled && this.enabled && !this.orchestra.isRunning()) {
+        if (this.orchestra.getMode() !== 'off' && this.musicEnabled && !this.orchestra.isRunning()) {
           this.orchestra.start();
         }
       }).catch(() => {});
@@ -32,9 +49,9 @@ class SoundManager {
   }
 
   public unlockAudio() {
-    if (!this.enabled && !this.musicEnabled) return;
+    if (this.masterVolume <= 0 || (!this.enabled && !this.musicEnabled)) return;
     this.initCtx();
-    if (this.ctx && this.ctx.state === 'running' && this.orchestra.getMode() !== 'off' && this.musicEnabled && this.enabled && !this.orchestra.isRunning()) {
+    if (this.ctx && this.ctx.state === 'running' && this.orchestra.getMode() !== 'off' && this.musicEnabled && !this.orchestra.isRunning()) {
       this.orchestra.start();
     }
   }
@@ -893,29 +910,26 @@ class SoundManager {
     boomSub.start(boomTime);
     boomSub.stop(boomTime + 1.1);
 
-    // Rugido de plasma / explosão em ruído filtrado sustentado durante a luz central
+    // Rugido de plasma / explosão em ruído rosa filtrado (quente e sem chiado)
     const blastDuration = 2.05;
-    const blastBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * blastDuration), ctx.sampleRate);
-    const blastData = blastBuffer.getChannelData(0);
-    for (let i = 0; i < blastData.length; i++) {
-      const env = Math.exp(-i / (blastData.length * 0.42));
-      blastData[i] = (Math.random() * 2 - 1) * env;
+    const blastBuffer = this.spawnPinkNoiseBuffer(blastDuration);
+    if (blastBuffer) {
+      const blastNoise = ctx.createBufferSource();
+      blastNoise.buffer = blastBuffer;
+      const blastFilter = ctx.createBiquadFilter();
+      blastFilter.type = 'lowpass';
+      blastFilter.Q.setValueAtTime(1.8, boomTime);
+      blastFilter.frequency.setValueAtTime(2400, boomTime);
+      blastFilter.frequency.exponentialRampToValueAtTime(150, boomTime + blastDuration);
+      const blastGain = ctx.createGain();
+      blastGain.gain.setValueAtTime(0.46 * this.volume, boomTime);
+      blastGain.gain.exponentialRampToValueAtTime(0.0001, boomTime + blastDuration);
+      blastNoise.connect(blastFilter);
+      blastFilter.connect(blastGain);
+      blastGain.connect(masterComp);
+      blastNoise.start(boomTime);
+      blastNoise.stop(boomTime + blastDuration);
     }
-    const blastNoise = ctx.createBufferSource();
-    blastNoise.buffer = blastBuffer;
-    const blastFilter = ctx.createBiquadFilter();
-    blastFilter.type = 'lowpass';
-    blastFilter.Q.setValueAtTime(2.5, boomTime);
-    blastFilter.frequency.setValueAtTime(4200, boomTime);
-    blastFilter.frequency.exponentialRampToValueAtTime(160, boomTime + blastDuration);
-    const blastGain = ctx.createGain();
-    blastGain.gain.setValueAtTime(0.55 * this.volume, boomTime);
-    blastGain.gain.exponentialRampToValueAtTime(0.001, boomTime + blastDuration);
-    blastNoise.connect(blastFilter);
-    blastFilter.connect(blastGain);
-    blastGain.connect(masterComp);
-    blastNoise.start(boomTime);
-    blastNoise.stop(boomTime + blastDuration);
 
     // Estalos elétricos estilo aura Super Saiyajin durante toda a luz central (0.62s - 2.65s)
     for (let k = 0; k < 10; k++) {
@@ -978,8 +992,137 @@ class SoundManager {
         gain.connect(masterComp);
 
         osc.start(startT);
-        osc.stop(startT + 1.55);
+        osc.stop(startT + 2.75);
       });
+    });
+
+    // Quintas heroicas de metais + swell coral épico (Dragon Ball / Naruto)
+    const rootFreq = chord[0];
+    const powerFifth = [rootFreq / 2, (rootFreq / 2) * 1.5, rootFreq];
+    const choirBus = ctx.createGain();
+    const choirStart = boomTime + 0.15;
+    const choirEnd = boomTime + 2.8;
+    choirBus.gain.setValueAtTime(0.0001, choirStart);
+    choirBus.gain.linearRampToValueAtTime(0.18 * this.volume, choirStart + 0.42);
+    choirBus.gain.setValueAtTime(0.14 * this.volume, boomTime + 1.85);
+    choirBus.gain.exponentialRampToValueAtTime(0.0001, choirEnd);
+
+    const cF1 = ctx.createBiquadFilter();
+    cF1.type = 'bandpass';
+    cF1.frequency.setValueAtTime(580, choirStart);
+    cF1.Q.setValueAtTime(4.2, choirStart);
+    const cF2 = ctx.createBiquadFilter();
+    cF2.type = 'bandpass';
+    cF2.frequency.setValueAtTime(1160, choirStart);
+    cF2.Q.setValueAtTime(5.2, choirStart);
+    cF1.connect(choirBus);
+    cF2.connect(choirBus);
+    choirBus.connect(masterComp);
+
+    powerFifth.forEach((pf, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(pf * 2, choirStart);
+      osc.detune.setValueAtTime((idx - 1) * 6, choirStart);
+      osc.connect(cF1);
+      osc.connect(cF2);
+      osc.start(choirStart);
+      osc.stop(choirEnd + 0.04);
+
+      const bOsc = ctx.createOscillator();
+      const bLp = ctx.createBiquadFilter();
+      const bGain = ctx.createGain();
+      bOsc.type = 'sawtooth';
+      bOsc.frequency.setValueAtTime(pf, choirStart);
+      bLp.type = 'lowpass';
+      bLp.frequency.setValueAtTime(1350, choirStart);
+      bLp.frequency.exponentialRampToValueAtTime(2200, boomTime + 1.85);
+      bLp.frequency.exponentialRampToValueAtTime(950, choirEnd);
+      bGain.gain.setValueAtTime(0.0001, choirStart);
+      bGain.gain.linearRampToValueAtTime(0.11 * this.volume, choirStart + 0.2);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, choirEnd);
+      bOsc.connect(bLp);
+      bLp.connect(bGain);
+      bGain.connect(masterComp);
+      bOsc.start(choirStart);
+      bOsc.stop(choirEnd + 0.04);
+    });
+
+    // Arpejo ascendente épico atingindo o pico em ~1.85s (revelação dos olhos + título Joker)
+    const arpNotes = [chord[0], chord[1], chord[2], chord[3], chord[4], chord[2] * 2, chord[3] * 2];
+    arpNotes.forEach((freq, idx) => {
+      const t = boomTime + 0.95 + idx * 0.14;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime((idx === arpNotes.length - 1 ? 0.17 : 0.1) * this.volume, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + (idx === arpNotes.length - 1 ? 0.9 : 0.42));
+      osc.connect(gain);
+      gain.connect(masterComp);
+      osc.start(t);
+      osc.stop(t + (idx === arpNotes.length - 1 ? 0.95 : 0.45));
+    });
+  }
+
+  // Selo da Máscara Joker (trava metálica-arcana + acorde cristalino + flash triunfante)
+  playJokerMaskSeal() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // 1. Trava metálica-arcana
+    const lockOsc = ctx.createOscillator();
+    const lockGain = ctx.createGain();
+    lockOsc.type = 'triangle';
+    lockOsc.frequency.setValueAtTime(240, now);
+    lockOsc.frequency.exponentialRampToValueAtTime(72, now + 0.14);
+    lockGain.gain.setValueAtTime(0.0001, now);
+    lockGain.gain.linearRampToValueAtTime(0.32 * this.volume, now + 0.008);
+    lockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    lockOsc.connect(lockGain);
+    lockGain.connect(ctx.destination);
+    lockOsc.start(now);
+    lockOsc.stop(now + 0.25);
+
+    // 2. Carrilhão harmônico cristalino
+    [659.25, 987.77, 1318.5, 1975.5].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + idx * 0.032;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.11 * this.volume, t + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.76);
+    });
+
+    // 3. Flash breve de metais triunfantes
+    [329.63, 493.88, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now + 0.02);
+      osc.detune.setValueAtTime((idx - 1) * 4, now + 0.02);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2100, now + 0.02);
+      gain.gain.setValueAtTime(0.0001, now + 0.02);
+      gain.gain.linearRampToValueAtTime(0.065 * this.volume, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      osc.connect(lp);
+      lp.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + 0.02);
+      osc.stop(now + 0.68);
     });
   }
 
@@ -1448,22 +1591,66 @@ class SoundManager {
     });
   }
 
-  public setMusicEnabled(enabled: boolean) {
-    this.musicEnabled = enabled;
-    if (!enabled || !this.enabled) {
+  public setVolumes(vols: AudioVolumes) {
+    this.masterVolume = clampUnit(vols.master);
+    this.sfxVolume = clampUnit(vols.sfx);
+    this.musicVolume = clampUnit(vols.music);
+    this.syncFlags();
+    this.orchestra.syncVolume();
+    if (!this.musicEnabled) {
       this.orchestra.stop();
-    } else if (this.orchestra.getMode() !== 'off') {
+    } else if (this.orchestra.getMode() !== 'off' && !this.orchestra.isRunning()) {
       this.orchestra.start();
     }
   }
 
+  public getVolumes(): AudioVolumes {
+    return {
+      master: this.masterVolume,
+      sfx: this.sfxVolume,
+      music: this.musicVolume
+    };
+  }
+
+  public getActiveOrchestraTrack(): { id: OrchestraTrackId; title: string; inspiration: string } | null {
+    return this.orchestra.getActiveTrackInfo();
+  }
+
+  public playVolumePreview() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    [523.25, 659.25].forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const start = now + idx * 0.055;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.16 * this.volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+      osc.start(start);
+      osc.stop(start + 0.18);
+    });
+  }
+
+  public setMusicEnabled(enabled: boolean) {
+    this.setVolumes({
+      master: this.masterVolume,
+      sfx: this.sfxVolume,
+      music: enabled ? (this.musicVolume > 0 ? this.musicVolume : 0.85) : 0
+    });
+  }
+
   public setSoundEnabled(enabled: boolean) {
-    this.enabled = enabled;
-    if (!enabled) {
-      this.orchestra.stop();
-    } else if (this.musicEnabled && this.orchestra.getMode() !== 'off') {
-      this.orchestra.start();
-    }
+    this.setVolumes({
+      master: this.masterVolume,
+      sfx: enabled ? (this.sfxVolume > 0 ? this.sfxVolume : 0.8) : 0,
+      music: this.musicVolume
+    });
   }
 
   public setMusicMode(mode: MusicMode) {
@@ -1471,9 +1658,15 @@ class SoundManager {
   }
 
   public playComebackStinger() {
-    if (!this.enabled || !this.musicEnabled) return;
+    if (!this.musicEnabled) return;
     this.initCtx();
     this.orchestra.playEpicComebackStinger();
+  }
+
+  public playJokerAwakeningStinger() {
+    if (!this.musicEnabled) return;
+    this.initCtx();
+    this.orchestra.playJokerAwakeningStinger();
   }
 
   // ===== TORNEIO DE MAGIA: PÚBLICO DO COLISEU & CHAVEAMENTO =====
@@ -1501,15 +1694,200 @@ class SoundManager {
     });
   }
 
-  private spawnNoiseBuffer(durationSec: number): AudioBuffer | null {
+  // Ruído rosa suave (Paul Kellet 3 polos + filtro 1 polo) para eliminar chiado agudo de rádio
+  private spawnPinkNoiseBuffer(durationSec: number): AudioBuffer | null {
     if (!this.ctx) return null;
     const length = Math.max(1, Math.floor(this.ctx.sampleRate * durationSec));
     const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    let smooth = 0;
+    let maxAbs = 0.0001;
     for (let i = 0; i < length; i++) {
-      data[i] = Math.random() * 2 - 1;
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + white * 0.099046;
+      b1 = 0.963 * b1 + white * 0.2965164;
+      b2 = 0.57 * b2 + white * 1.0526913;
+      const pink = b0 + b1 + b2 + white * 0.1848;
+      smooth = 0.65 * smooth + 0.35 * pink;
+      data[i] = smooth;
+      const a = Math.abs(smooth);
+      if (a > maxAbs) maxAbs = a;
+    }
+    const norm = 0.85 / maxAbs;
+    for (let i = 0; i < length; i++) {
+      data[i] *= norm;
     }
     return buffer;
+  }
+
+  // Coro vocal de estádio com banco de 3 formantes paralelos (OO -> AA) + murmúrio quente de arquibancada
+  private playCrowdVocalChorus(opts: {
+    durationSec: number;
+    voiceCount: number;
+    peakGain: number;
+    murmurGain: number;
+    f1: [number, number];
+    f2: [number, number];
+    pitchRise: number;
+  }) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const { durationSec, voiceCount, peakGain, murmurGain, f1, f2, pitchRise } = opts;
+
+    // Barramento do coro com envelope de estádio + modulação orgânica sutil (LFO 5.2 Hz)
+    const chorusBus = ctx.createGain();
+    const masterGain = ctx.createGain();
+    const lfo = ctx.createOscillator();
+    const lfoDepth = ctx.createGain();
+
+    chorusBus.gain.setValueAtTime(1.0, now);
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(5.2, now);
+    lfoDepth.gain.setValueAtTime(0.12, now);
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(chorusBus.gain);
+
+    masterGain.gain.setValueAtTime(0.0001, now);
+    masterGain.gain.linearRampToValueAtTime(peakGain * this.volume, now + Math.min(0.28, durationSec * 0.18));
+    masterGain.gain.setValueAtTime(peakGain * 0.86 * this.volume, now + durationSec * 0.58);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    chorusBus.connect(masterGain);
+    masterGain.connect(ctx.destination);
+    lfo.start(now);
+    lfo.stop(now + durationSec + 0.05);
+
+    // Entrada comum das vozes -> 3 filtros formantes paralelos (F1, F2, F3)
+    const voiceInput = ctx.createGain();
+    voiceInput.gain.setValueAtTime(1 / Math.max(1, Math.sqrt(voiceCount)), now);
+
+    const formantDefs: Array<{ fStart: number; fPeak: number; q: number; gain: number }> = [
+      { fStart: f1[0], fPeak: f1[1], q: 5.5, gain: 1.0 },
+      { fStart: f2[0], fPeak: f2[1], q: 6.5, gain: 0.72 },
+      { fStart: 2300, fPeak: 2550, q: 7.0, gain: 0.22 }
+    ];
+    formantDefs.forEach((fm) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(fm.q, now);
+      bp.frequency.setValueAtTime(fm.fStart, now);
+      bp.frequency.linearRampToValueAtTime(fm.fPeak, now + durationSec * 0.36);
+      bp.frequency.linearRampToValueAtTime(fm.fStart * 1.1, now + durationSec);
+
+      const fg = ctx.createGain();
+      fg.gain.setValueAtTime(fm.gain, now);
+      voiceInput.connect(bp);
+      bp.connect(fg);
+      fg.connect(chorusBus);
+    });
+
+    // Vozes masculinas (grave/barítono), tenores e altos/sopranos desafinadas
+    const ranges: Array<[number, number]> = [
+      [115, 175],
+      [185, 270],
+      [285, 410]
+    ];
+    for (let i = 0; i < voiceCount; i++) {
+      const [minF, maxF] = ranges[i % ranges.length];
+      const baseFreq = minF + Math.random() * (maxF - minF);
+      const onset = Math.random() * Math.min(0.22, durationSec * 0.14);
+      const voiceEnd = now + durationSec - Math.random() * 0.12;
+      if (voiceEnd <= now + onset + 0.1) continue;
+
+      const osc = ctx.createOscillator();
+      osc.type = i % 3 === 0 ? 'triangle' : 'sawtooth';
+      osc.detune.setValueAtTime((Math.random() * 2 - 1) * 18, now + onset);
+      osc.frequency.setValueAtTime(baseFreq, now + onset);
+      osc.frequency.linearRampToValueAtTime(baseFreq * (1 + pitchRise), now + onset + durationSec * 0.38);
+      osc.frequency.linearRampToValueAtTime(baseFreq * (1 + pitchRise * 0.35), voiceEnd);
+
+      const vg = ctx.createGain();
+      vg.gain.setValueAtTime(0.0001, now + onset);
+      vg.gain.linearRampToValueAtTime(0.26, now + onset + 0.16);
+      vg.gain.exponentialRampToValueAtTime(0.0001, voiceEnd);
+
+      osc.connect(vg);
+      vg.connect(voiceInput);
+      osc.start(now + onset);
+      osc.stop(voiceEnd + 0.03);
+    }
+
+    // Murmúrio de ar quente da arquibancada (ruído rosa fortemente filtrado abaixo de 850 Hz)
+    const murmurBuf = this.spawnPinkNoiseBuffer(durationSec);
+    if (murmurBuf) {
+      const src = ctx.createBufferSource();
+      src.buffer = murmurBuf;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(850, now);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(520, now);
+      bp.Q.setValueAtTime(1.8, now);
+
+      const mg = ctx.createGain();
+      mg.gain.setValueAtTime(0.0001, now);
+      mg.gain.linearRampToValueAtTime(murmurGain * this.volume, now + Math.min(0.28, durationSec * 0.22));
+      mg.gain.setValueAtTime(murmurGain * 0.78 * this.volume, now + durationSec * 0.6);
+      mg.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+      src.connect(lp);
+      lp.connect(bp);
+      bp.connect(mg);
+      mg.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + durationSec + 0.04);
+    }
+  }
+
+  // Vibração grave e batidas de pés da arquibancada do Coliseu
+  private playCrowdStompRumble(durationSec: number, intensity: number) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Rumble contínuo suave (62 -> 52 Hz)
+    const rumbleOsc = ctx.createOscillator();
+    const rumbleGain = ctx.createGain();
+    rumbleOsc.type = 'sine';
+    rumbleOsc.frequency.setValueAtTime(62, now);
+    rumbleOsc.frequency.linearRampToValueAtTime(52, now + durationSec);
+
+    rumbleGain.gain.setValueAtTime(0.0001, now);
+    rumbleGain.gain.linearRampToValueAtTime(0.085 * intensity * this.volume, now + 0.22);
+    rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    rumbleOsc.connect(rumbleGain);
+    rumbleGain.connect(ctx.destination);
+    rumbleOsc.start(now);
+    rumbleOsc.stop(now + durationSec + 0.04);
+
+    // 4 a 6 pisadas/bumbos espalhados da arquibancada
+    const stompCount = intensity >= 0.8 ? 6 : 4;
+    for (let i = 0; i < stompCount; i++) {
+      const t = now + 0.08 + i * (durationSec * 0.72 / stompCount) + (Math.random() * 0.05);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const startF = 72 + Math.random() * 24;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(startF, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.09 * intensity * this.volume, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.22);
+    }
   }
 
   playCrowdAmbientCheer() {
@@ -1517,28 +1895,15 @@ class SoundManager {
     this.initCtx();
     if (!this.ctx) return;
 
-    const now = this.ctx.currentTime;
-    const buf = this.spawnNoiseBuffer(1.2);
-    if (!buf) return;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(620, now);
-    filter.Q.setValueAtTime(1.1, now);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.11 * this.volume, now + 0.28);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ctx.destination);
-    src.start(now);
-    src.stop(now + 1.2);
-
+    this.playCrowdVocalChorus({
+      durationSec: 1.35,
+      voiceCount: 8,
+      peakGain: 0.14,
+      murmurGain: 0.045,
+      f1: [360, 520],
+      f2: [780, 1020],
+      pitchRise: 0.06
+    });
     this.playCrowdApplause('normal');
   }
 
@@ -1547,34 +1912,48 @@ class SoundManager {
     this.initCtx();
     if (!this.ctx) return;
 
-    const now = this.ctx.currentTime;
-    const clapCount = intensity === 'loud' ? 22 : 11;
-    const spreadSec = intensity === 'loud' ? 1.45 : 0.9;
-    const baseGain = (intensity === 'loud' ? 0.14 : 0.085) * this.volume;
-    const clapBuf = this.spawnNoiseBuffer(0.055);
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const clapCount = intensity === 'loud' ? 26 : 14;
+    const spreadSec = intensity === 'loud' ? 1.65 : 1.05;
+    const baseGain = (intensity === 'loud' ? 0.12 : 0.075) * this.volume;
+    const clapBuf = this.spawnPinkNoiseBuffer(0.06);
     if (!clapBuf) return;
 
     for (let i = 0; i < clapCount; i++) {
-      const t = now + Math.random() * spreadSec;
-      const src = this.ctx.createBufferSource();
-      src.buffer = clapBuf;
+      // Distribuição em sino (cresce, atinge pico no meio e reduz naturalmente)
+      const u = (Math.random() + Math.random()) * 0.5;
+      const baseTime = now + u * spreadSec;
+      const slapOffsets = Math.random() > 0.45 ? [0, 0.01, 0.019] : [0, 0.01];
+      const clapPeak = baseGain * (0.5 + Math.random() * 0.65);
 
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1150 + Math.random() * 1400, t);
-      filter.Q.setValueAtTime(1.8, t);
+      slapOffsets.forEach((offset, idx) => {
+        const t = baseTime + offset;
+        const src = ctx.createBufferSource();
+        src.buffer = clapBuf;
 
-      const gain = this.ctx.createGain();
-      const peak = baseGain * (0.55 + Math.random() * 0.65);
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(peak, t + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.048);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(950 + Math.random() * 600, t);
+        bp.Q.setValueAtTime(2.4, t);
 
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx.destination);
-      src.start(t);
-      src.stop(t + 0.055);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2600, t);
+
+        const gain = ctx.createGain();
+        const slapPeak = clapPeak * (idx === 0 ? 1.0 : idx === 1 ? 0.68 : 0.42);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(slapPeak, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+
+        src.connect(bp);
+        bp.connect(lp);
+        lp.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(t);
+        src.stop(t + 0.048);
+      });
     }
   }
 
@@ -1583,32 +1962,16 @@ class SoundManager {
     this.initCtx();
     if (!this.ctx) return;
 
-    const now = this.ctx.currentTime;
-    const buf = this.spawnNoiseBuffer(1.55);
-    if (!buf) return;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(520, now);
-    filter.frequency.linearRampToValueAtTime(980, now + 0.45);
-    filter.frequency.linearRampToValueAtTime(720, now + 1.45);
-    filter.Q.setValueAtTime(1.4, now);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.2 * this.volume, now + 0.22);
-    gain.gain.setValueAtTime(0.16 * this.volume, now + 0.85);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.52);
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ctx.destination);
-    src.start(now);
-    src.stop(now + 1.55);
-
+    this.playCrowdVocalChorus({
+      durationSec: 1.75,
+      voiceCount: 12,
+      peakGain: 0.22,
+      murmurGain: 0.06,
+      f1: [400, 660],
+      f2: [850, 1220],
+      pitchRise: 0.12
+    });
+    this.playCrowdStompRumble(1.4, 0.55);
     this.playCrowdApplause('loud');
   }
 
@@ -1617,58 +1980,73 @@ class SoundManager {
     this.initCtx();
     if (!this.ctx) return;
 
-    const now = this.ctx.currentTime;
-    const buf = this.spawnNoiseBuffer(2.35);
-    if (!buf) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
 
-    // Dupla camada de rugido da arquibancada (graves + formante vocal agudo)
-    [
-      { f0: 420, f1: 780, peak: 0.22 },
-      { f0: 880, f1: 1450, peak: 0.14 }
-    ].forEach((layer) => {
-      const src = this.ctx!.createBufferSource();
-      src.buffer = buf;
-      const filter = this.ctx!.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(layer.f0, now);
-      filter.frequency.linearRampToValueAtTime(layer.f1, now + 0.45);
-      filter.frequency.linearRampToValueAtTime(layer.f0 * 1.15, now + 2.2);
-      filter.Q.setValueAtTime(1.0, now);
-
-      const gain = this.ctx!.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(layer.peak * this.volume, now + 0.18);
-      gain.gain.setValueAtTime(layer.peak * 0.82 * this.volume, now + 1.3);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.3);
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx!.destination);
-      src.start(now);
-      src.stop(now + 2.35);
+    // 1. Coro épico de arquibancada (16 vozes com formantes OO->AA)
+    this.playCrowdVocalChorus({
+      durationSec: 2.55,
+      voiceCount: 16,
+      peakGain: 0.30,
+      murmurGain: 0.075,
+      f1: [420, 740],
+      f2: [880, 1320],
+      pitchRise: 0.16
     });
 
-    // Fanfarra rápida do Coliseu + chuva intensa de palmas
-    const fanfare = [523.25, 659.25, 783.99, 1046.5];
-    fanfare.forEach((freq, idx) => {
-      const osc = this.ctx!.createOscillator();
-      const gain = this.ctx!.createGain();
+    // 2. Vibração e pisadas do Coliseu
+    this.playCrowdStompRumble(2.2, 1.0);
+
+    // 3. Dois gritos/whoops distantes sutis de estádio
+    [
+      { f0: 900, f1: 1480, delay: 0.16, dur: 0.65 },
+      { f0: 1060, f1: 1620, delay: 0.42, dur: 0.58 }
+    ].forEach((whoop) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + whoop.delay;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(whoop.f0, t);
+      osc.frequency.exponentialRampToValueAtTime(whoop.f1, t + whoop.dur * 0.52);
+      osc.frequency.exponentialRampToValueAtTime(whoop.f0 * 1.18, t + whoop.dur);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.026 * this.volume, t + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + whoop.dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + whoop.dur + 0.04);
+    });
+
+    // 4. Fanfarra quente de metais do Coliseu (acorde de Dó maior em conjunto)
+    const chord = [261.63, 392.0, 523.25, 659.25, 783.99];
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      const t = now + idx * 0.055;
+
       osc.type = 'sawtooth';
-      const lp = this.ctx!.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1800, now);
-      const t = now + idx * 0.065;
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(0.075 * this.volume, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      osc.detune.setValueAtTime((idx - 2) * 3.5, t);
+
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1900, t);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.055 * this.volume, t + 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+
       osc.connect(lp);
       lp.connect(gain);
-      gain.connect(this.ctx!.destination);
+      gain.connect(ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.58);
+      osc.stop(t + 1.0);
     });
 
+    // 5. Chuva intensa de palmas multi-estalo
     this.playCrowdApplause('loud');
   }
 

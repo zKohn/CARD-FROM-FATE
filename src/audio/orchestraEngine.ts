@@ -8,6 +8,7 @@ export type MusicMode =
   | 'battle'
   | 'boss'
   | 'comeback'
+  | 'joker'
   | 'victory_near'
   | 'danger';
 
@@ -16,6 +17,7 @@ export type OrchestraTrackId =
   | 'battle'
   | 'boss'
   | 'comeback'
+  | 'joker'
   | 'victory_near'
   | 'danger';
 
@@ -45,6 +47,8 @@ export interface OrchestraTrackSpec {
   brass: Array<number[] | null>;
   woodwind: Array<number | null>;
   bass: Array<number | null>;
+  choir?: Array<number[] | null>;
+  lead?: Array<number | null>;
   percussion: PercussionHit[][];
 }
 
@@ -69,7 +73,7 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     stepMs: 920,
     totalSteps: 16,
     masterGain: 0.72,
-    filterCutoff: 1450,
+    filterCutoff: 1650,
     sections: {
       intro: [0, 3],
       middle: [4, 11],
@@ -92,16 +96,16 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     percussion: new Array(16).fill([])
   },
 
-  // 2) BATALHA — ambiente tático em Ré menor (~104 BPM), essência de combate sem frenesi
+  // 2) BATALHA — marcha épica em Ré menor (~106 BPM)
   battle: {
     id: 'battle',
     title: 'Marcha das Runas',
-    inspiration: 'Dvořák (Novo Mundo) & Holst (Marte)',
-    bpm: 104,
-    stepMs: Math.round(60000 / 104),
+    inspiration: 'One Piece (Overtaken) & Naruto (Espírito de Luta) & Dvořák',
+    bpm: 106,
+    stepMs: Math.round(60000 / 106),
     totalSteps: 32,
     masterGain: 0.85,
-    filterCutoff: 1650,
+    filterCutoff: 2200,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
@@ -120,22 +124,29 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.E3, N.G3, N.Bb3], null, [N.A2, N.E3, N.A3], null
     ],
     brass: [
-      // Intro: trompas distantes
-      null, null, null, null, [N.D3, N.A3], null, null, null,
-      // Meio: chamada heroica contida
-      [N.D3, N.F3], null, null, [N.A3],
+      // Intro: passada marcial grave estilo Overtaken
+      [N.D3, N.A3], null, [N.D3, N.F3], null,
+      [N.Bb2, N.F3], null, [N.C3, N.G3], null,
+      // Meio: chamada heroica firme
+      [N.D3, N.F3, N.A3], null, null, [N.A3],
       [N.Bb3], null, [N.C4], null,
-      [N.D4], null, null, [N.A3],
+      [N.D4], null, [N.A3], [N.C4],
       [N.F3, N.C4], null, [N.G3, N.D4], null,
       // Fim: eco marcial
       [N.A3, N.E4], null, [N.F3, N.D4], null,
       null, [N.E3, N.A3], [N.D3, N.A3], null
     ],
     woodwind: [
-      null, N.D4, null, N.F4, null, N.E4, null, N.C4,
-      N.D4, N.F4, N.A4, N.G4, N.F4, N.E4, N.D4, N.C4,
-      N.D4, N.E4, N.F4, N.G4, N.A4, N.G4, N.F4, N.E4,
-      N.F4, N.E4, N.D4, N.Cs4, N.D4, N.A3, N.D4, null
+      null, N.D4, null, N.F4, null, N.G4, null, N.A4,
+      N.D4, N.F4, N.G4, N.A4, N.C5, N.A4, N.G4, N.F4,
+      N.D4, N.F4, N.G4, N.A4, N.D5, N.C5, N.A4, N.G4,
+      N.F4, N.G4, N.A4, N.G4, N.F4, N.D4, N.C4, N.D4
+    ],
+    lead: [
+      null, null, null, null, null, null, null, null,
+      N.D5, null, N.F5, null, N.G5, N.F5, N.D5, N.C5,
+      N.D5, null, N.A4, null, N.C5, N.D5, N.F5, N.E5,
+      N.D5, null, N.C5, N.A4, N.G4, N.A4, N.D5, null
     ],
     bass: [
       N.D2, null, N.D2, null, N.Bb2, null, N.C2, null,
@@ -155,12 +166,12 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
   boss: {
     id: 'boss',
     title: 'Sinfonia do Destino',
-    inspiration: 'Beethoven (5ª Sinfonia) & Mozart (Dies Irae)',
+    inspiration: 'Naruto (Akatsuki / Pain) & Beethoven 5ª & Mozart Dies Irae',
     bpm: 118,
     stepMs: Math.round(60000 / 118),
     totalSteps: 32,
     masterGain: 0.92,
-    filterCutoff: 1900,
+    filterCutoff: 2450,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
@@ -186,6 +197,16 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.Ab3, N.Eb4], null, [N.G3, N.D4], null,
       [N.F3, N.C4], [N.G3, N.D4], [N.C3, N.G3, N.C4], null
     ],
+    choir: [
+      [N.C3, N.G3, N.Eb4], null, null, [N.Ab2, N.Eb3, N.C4],
+      [N.Bb2, N.F3, N.D4], null, null, [N.G2, N.D3, N.B3],
+      [N.C3, N.G3, N.C4], null, [N.Ab2, N.Eb3, N.C4], null,
+      [N.F3, N.Ab3, N.C4], null, [N.G3, N.B3, N.D4], null,
+      [N.C3, N.G3, N.Eb4], null, [N.Eb3, N.Bb3, N.G4], null,
+      [N.F3, N.C4, N.Ab4], null, [N.G3, N.D4, N.B4], null,
+      [N.Ab3, N.Eb4, N.C5], null, [N.G3, N.D4, N.B4], null,
+      [N.F3, N.C4, N.Ab4], null, [N.C3, N.G3, N.C4], null
+    ],
     woodwind: [
       null, null, null, N.Eb5, null, null, null, N.D5,
       N.C5, N.D5, N.Eb5, N.C5, N.Ab4, N.Bb4, N.C5, N.G4,
@@ -210,16 +231,16 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     ]
   },
 
-  // 4) REVIRA-VOLTA / FEITIÇO PODEROSO — fanfarra épica heroica (~128 BPM)
+  // 4) REVIRA-VOLTA / FEITIÇO PODEROSO — fanfarra épica heroica (~130 BPM)
   comeback: {
     id: 'comeback',
     title: 'Alvorada da Reviravolta',
-    inspiration: 'Beethoven (9ª Sinfonia) & Wagner (Cavalgada)',
-    bpm: 128,
-    stepMs: Math.round(60000 / 128),
+    inspiration: 'One Piece (The Very Very Very Strongest) & Naruto & Beethoven 9ª',
+    bpm: 130,
+    stepMs: Math.round(60000 / 130),
     totalSteps: 32,
     masterGain: 0.96,
-    filterCutoff: 2350,
+    filterCutoff: 2850,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
@@ -248,6 +269,22 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.D4, N.Fs4, N.A4], null, [N.G4, N.B4], null,
       [N.A4, N.D5], [N.A4, N.Cs5], [N.D4, N.Fs4, N.A4], null
     ],
+    choir: [
+      [N.D3, N.A3, N.Fs4], null, null, null,
+      [N.A3, N.E4, N.Cs5], null, null, [N.D4, N.Fs4, N.A4],
+      [N.D4, N.Fs4, N.A4], null, [N.A3, N.E4, N.Cs5], null,
+      [N.B3, N.Fs4, N.D5], null, [N.G3, N.D4, N.B4], null,
+      [N.D4, N.Fs4, N.A4], null, [N.E4, N.B4], null,
+      [N.A3, N.E4, N.Cs5], null, [N.A3, N.Cs4, N.E4], null,
+      [N.D4, N.A4, N.Fs5], null, [N.G3, N.D4, N.B4], null,
+      [N.A3, N.D4, N.Fs4], null, [N.D4, N.Fs4, N.A4], null
+    ],
+    lead: [
+      null, null, null, null, N.A4, N.B4, N.Cs5, N.D5,
+      N.Fs5, N.A5, N.G5, N.Fs5, N.E5, N.D5, N.E5, N.Fs5,
+      N.D5, N.Fs5, N.A5, N.B5, N.A5, N.Fs5, N.E5, N.Cs5,
+      N.D5, N.E5, N.Fs5, N.G5, N.A5, N.G5, N.Fs5, N.A5
+    ],
     woodwind: [
       N.A4, N.B4, N.Cs5, N.D5, N.E5, N.Fs5, N.G5, N.A5,
       N.Fs5, N.Fs5, N.G5, N.A5, N.A5, N.G5, N.Fs5, N.E5,
@@ -272,16 +309,94 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     ]
   },
 
-  // 5) PRÓXIMO DA VITÓRIA — brilho em Sol maior motivador (~120 BPM)
+  // 4.5) TRANSFORMAÇÃO JOKER — clímax transcendente estilo anime shonen (~134 BPM)
+  joker: {
+    id: 'joker',
+    title: 'Despertar da Máscara Joker',
+    inspiration: 'Dragon Ball (Instinto Superior / SSJ) & Sinfonia Heroica',
+    bpm: 134,
+    stepMs: Math.round(60000 / 134),
+    totalSteps: 32,
+    masterGain: 0.96,
+    filterCutoff: 3000,
+    sections: {
+      intro: [0, 7],
+      middle: [8, 23],
+      ending: [24, 31]
+    },
+    strings: [
+      // Intro: tensão ascendente elétrica estilo despertar de Ki
+      [N.E3, N.B3], [N.E3, N.B3], [N.F3, N.C4], [N.F3, N.C4],
+      [N.G3, N.D4], [N.A3, N.E4], [N.B3, N.Fs4], [N.B3, N.Eb4, N.Fs4],
+      // Meio: ostinato flamejante em Mi menor -> Sol maior heroico
+      [N.E3, N.G3, N.B3], [N.E3, N.B3], [N.C3, N.G3, N.C4], [N.C3, N.G3],
+      [N.D3, N.A3, N.D4], [N.D3, N.A3], [N.B2, N.Fs3, N.B3], [N.B2, N.Fs3],
+      [N.E3, N.G3, N.B3], [N.G3, N.B3, N.D4], [N.C4, N.E4, N.G4], [N.C4, N.E4],
+      [N.D4, N.Fs4, N.A4], [N.B3, N.Eb4, N.Fs4], [N.E4, N.G4, N.B4], [N.E4, N.B4],
+      // Fim: cadência transcendente pronta para reiniciar o loop
+      [N.C4, N.E4, N.G4], null, [N.D4, N.Fs4, N.A4], null,
+      [N.B3, N.Eb4, N.Fs4], [N.B3, N.E4, N.G4], [N.B3, N.Fs4, N.B4], null
+    ],
+    brass: [
+      [N.E3, N.B3, N.E4], null, [N.F3, N.C4, N.F4], null,
+      [N.G3, N.D4], [N.A3, N.E4], [N.B3, N.Fs4, N.B4], [N.B3, N.Eb4, N.Fs4],
+      [N.E4, N.B4], null, [N.C4, N.G4], null,
+      [N.D4, N.A4], null, [N.B3, N.Fs4], [N.B3, N.Eb4],
+      [N.E4, N.G4, N.B4], null, [N.G4, N.B4], [N.C5],
+      [N.D5], [N.B4], [N.E4, N.B4, N.E5], null,
+      [N.C4, N.G4, N.C5], null, [N.D4, N.A4, N.D5], null,
+      [N.B3, N.Fs4, N.B4], null, [N.E4, N.B4], null
+    ],
+    choir: [
+      [N.E3, N.B3, N.G4], null, [N.F3, N.C4, N.A4], null,
+      [N.G3, N.D4, N.B4], null, [N.B3, N.Fs4, N.Eb5], null,
+      [N.E3, N.B3, N.E4], null, [N.C3, N.G3, N.E4], null,
+      [N.D3, N.A3, N.Fs4], null, [N.B2, N.Fs3, N.Eb4], null,
+      [N.E3, N.G3, N.B3, N.E4], null, [N.C4, N.E4, N.G4], null,
+      [N.D4, N.Fs4, N.A4], null, [N.E4, N.G4, N.B4], null,
+      [N.C4, N.E4, N.G4], null, [N.D4, N.Fs4, N.A4], null,
+      [N.B3, N.Eb4, N.Fs4], null, [N.E3, N.B3, N.E4], null
+    ],
+    lead: [
+      N.B4, null, N.C5, null, N.D5, N.E5, N.Fs5, N.G5,
+      N.E5, N.G5, N.B5, N.A5, N.G5, N.Fs5, N.E5, N.D5,
+      N.E5, N.Fs5, N.G5, N.A5, N.B5, N.A5, N.G5, N.Fs5,
+      N.G5, N.E5, N.D5, N.E5, N.Fs5, N.G5, N.B5, N.A5
+    ],
+    woodwind: [
+      N.E4, N.B4, N.F4, N.C5, N.G4, N.A4, N.B4, N.Eb5,
+      N.E5, N.B4, N.G5, N.E5, N.Fs5, N.D5, N.Eb5, N.B4,
+      N.E5, N.G5, N.C6, N.B5, N.A5, N.Fs5, N.G5, N.E5,
+      N.C5, N.E5, N.D5, N.Fs5, N.Eb5, N.Fs5, N.B4, null
+    ],
+    bass: [
+      N.E2, N.E2, N.F2, N.F2, N.G2, N.A2, N.B2, N.B2,
+      N.E2, N.E2, N.C2, N.C2, N.D2, N.D2, N.B2, N.B2,
+      N.E2, N.G2, N.C3, N.C2, N.D3, N.B2, N.E2, N.E2,
+      N.C2, N.C2, N.D2, N.D2, N.B2, N.B2, N.E2, null
+    ],
+    percussion: [
+      ['timpani_low', 'cymbal'], [], ['timpani_low'], [],
+      ['timpani_high'], ['snare'], ['timpani_high', 'snare'], ['timpani_low', 'cymbal'],
+      ['timpani_low', 'cymbal'], ['snare'], ['timpani_low'], ['snare'],
+      ['timpani_high'], ['snare'], ['timpani_low'], ['snare'],
+      ['timpani_low', 'cymbal'], ['snare'], ['timpani_high'], ['snare'],
+      ['timpani_low'], ['snare'], ['timpani_high', 'cymbal'], ['snare'],
+      ['timpani_low', 'cymbal'], [], ['timpani_high'], ['snare'],
+      ['timpani_low', 'snare'], ['timpani_high'], ['timpani_low', 'cymbal'], []
+    ]
+  },
+
+  // 5) PRÓXIMO DA VITÓRIA — brilho em Sol maior motivador (~122 BPM)
   victory_near: {
     id: 'victory_near',
     title: 'Horizonte da Glória',
-    inspiration: 'Tchaikovsky (1812) & Rossini (Guilherme Tell)',
-    bpm: 120,
-    stepMs: Math.round(60000 / 120),
+    inspiration: 'One Piece (We Are!) & Dragon Ball & Tchaikovsky 1812',
+    bpm: 122,
+    stepMs: Math.round(60000 / 122),
     totalSteps: 32,
     masterGain: 0.9,
-    filterCutoff: 2150,
+    filterCutoff: 2650,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
@@ -306,6 +421,12 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.B4], [N.G4], [N.A4, N.Fs4], null,
       [N.G4, N.B4], null, [N.A4, N.C5], null,
       [N.A4, N.D5], null, [N.G4, N.B4, N.D5], null
+    ],
+    lead: [
+      N.G4, null, N.B4, N.C5, N.D5, null, N.G5, null,
+      N.G5, N.Fs5, N.E5, N.D5, N.E5, N.G5, N.A5, null,
+      N.B5, N.A5, N.G5, N.E5, N.G5, N.A5, N.B5, N.A5,
+      N.G5, N.A5, N.B5, N.C6, N.A5, N.Fs5, N.G5, null
     ],
     woodwind: [
       N.D5, N.G5, N.Fs5, N.G5, N.A5, N.G5, N.Fs5, N.D5,
@@ -335,12 +456,12 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
   danger: {
     id: 'danger',
     title: 'Réquiem do Último Fôlego',
-    inspiration: 'Vivaldi (Verão: Presto) & Verdi (Dies Irae)',
+    inspiration: 'Vivaldi (Verão: Presto) & Verdi (Dies Irae) & Clímax Shonen',
     bpm: 152,
     stepMs: Math.round(60000 / 152),
     totalSteps: 32,
     masterGain: 0.94,
-    filterCutoff: 2100,
+    filterCutoff: 2600,
     staccatoStrings: true,
     sections: {
       intro: [0, 7],
@@ -368,6 +489,13 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.B3, N.D4], null, [N.A3, N.Eb4], null,
       [N.Fs3, N.C4, N.Eb4], null, [N.B3, N.Fs4], null,
       [N.G3, N.E4], [N.F3, N.B3], [N.Eb3, N.A3], [N.B2, N.Fs3]
+    ],
+    choir: [
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      [N.Fs3, N.C4, N.Eb4], null, [N.B2, N.Fs3, N.Eb4], null,
+      [N.E3, N.G3, N.B3], null, [N.Fs3, N.C4, N.Eb4], [N.B2, N.Fs3, N.A3]
     ],
     woodwind: [
       N.E5, N.B4, N.C5, N.B4, N.E5, N.B4, N.C5, N.A4,
@@ -407,6 +535,7 @@ export class OrchestraConductor {
   private noiseBuffer: AudioBuffer | null = null;
   private masterFilter: BiquadFilterNode | null = null;
   private masterBus: GainNode | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
   private boundCtx: AudioContext | null = null;
 
   constructor(
@@ -416,7 +545,7 @@ export class OrchestraConductor {
   ) {}
 
   private ensureBus(ctx: AudioContext): { bus: GainNode; filter: BiquadFilterNode } {
-    if (this.boundCtx !== ctx || !this.masterBus || !this.masterFilter) {
+    if (this.boundCtx !== ctx || !this.masterBus || !this.masterFilter || !this.compressor) {
       this.boundCtx = ctx;
       this.masterFilter = ctx.createBiquadFilter();
       this.masterFilter.type = 'lowpass';
@@ -424,12 +553,34 @@ export class OrchestraConductor {
       this.masterFilter.Q.setValueAtTime(0.65, ctx.currentTime);
 
       this.masterBus = ctx.createGain();
-      this.masterBus.gain.setValueAtTime(0.85, ctx.currentTime);
+      this.masterBus.gain.setValueAtTime(Math.max(0.0001, this.getVolume()), ctx.currentTime);
+
+      this.compressor = ctx.createDynamicsCompressor();
+      this.compressor.threshold.setValueAtTime(-10, ctx.currentTime);
+      this.compressor.knee.setValueAtTime(20, ctx.currentTime);
+      this.compressor.ratio.setValueAtTime(3, ctx.currentTime);
+      this.compressor.attack.setValueAtTime(0.01, ctx.currentTime);
+      this.compressor.release.setValueAtTime(0.18, ctx.currentTime);
 
       this.masterFilter.connect(this.masterBus);
-      this.masterBus.connect(ctx.destination);
+      this.masterBus.connect(this.compressor);
+      this.compressor.connect(ctx.destination);
     }
     return { bus: this.masterBus, filter: this.masterFilter };
+  }
+
+  public syncVolume() {
+    const ctx = this.getCtx();
+    if (!ctx || !this.masterBus || this.boundCtx !== ctx) return;
+    const target = Math.max(0.0001, this.getVolume());
+    this.masterBus.gain.setTargetAtTime(target, ctx.currentTime, 0.035);
+  }
+
+  public getActiveTrackInfo(): { id: OrchestraTrackId; title: string; inspiration: string } | null {
+    const trackId = resolveTrackId(this.currentMode);
+    if (!trackId) return null;
+    const spec = ORCHESTRA_TRACKS[trackId];
+    return { id: spec.id, title: spec.title, inspiration: spec.inspiration };
   }
 
   private ensureNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -493,9 +644,10 @@ export class OrchestraConductor {
     const idx = this.step % track.totalSteps;
     this.step++;
 
-    const { filter } = this.ensureBus(ctx);
+    const { filter, bus } = this.ensureBus(ctx);
     const now = ctx.currentTime;
     filter.frequency.setTargetAtTime(track.filterCutoff, now, 0.08);
+    bus.gain.setTargetAtTime(Math.max(0.0001, this.getVolume()), now, 0.035);
 
     // Dinâmica estrutural por seção (início mais sutil -> meio cheio -> fim cadenciado)
     const sectionGain =
@@ -504,7 +656,7 @@ export class OrchestraConductor {
         : idx <= track.sections.middle[1]
           ? 1.0
           : 0.92;
-    const vol = this.getVolume() * track.masterGain * sectionGain;
+    const vol = track.masterGain * sectionGain;
     const beatSec = track.stepMs / 1000;
 
     const stringChord = track.strings[idx];
@@ -527,14 +679,24 @@ export class OrchestraConductor {
       this.playBass(ctx, filter, bassNote, now, beatSec * 1.45, vol);
     }
 
+    const choirChord = track.choir?.[idx];
+    if (choirChord && choirChord.length > 0) {
+      this.playChoirPad(ctx, filter, choirChord, now, beatSec * 2.2, vol);
+    }
+
+    const leadNote = track.lead?.[idx];
+    if (leadNote) {
+      this.playAnimeLead(ctx, filter, leadNote, now, beatSec * 1.15, vol);
+    }
+
     const percHits = track.percussion[idx];
     if (percHits && percHits.length > 0) {
       percHits.forEach((hit) => {
-        if (hit === 'timpani_low') this.playTimpani(ctx, filter, 82.41, now, vol * 0.9);
-        else if (hit === 'timpani_high') this.playTimpani(ctx, filter, 110.0, now, vol * 0.85);
-        else if (hit === 'heartbeat') this.playTimpani(ctx, filter, 65.41, now, vol * 0.95);
-        else if (hit === 'snare') this.playSnare(ctx, filter, now, vol * 0.55);
-        else if (hit === 'cymbal') this.playCymbal(ctx, filter, now, vol * 0.42);
+        if (hit === 'timpani_low') this.playTimpani(ctx, filter, 82.41, now, vol * 0.55);
+        else if (hit === 'timpani_high') this.playTimpani(ctx, filter, 110.0, now, vol * 0.52);
+        else if (hit === 'heartbeat') this.playTimpani(ctx, filter, 65.41, now, vol * 0.58);
+        else if (hit === 'snare') this.playSnare(ctx, filter, now, vol * 0.34);
+        else if (hit === 'cymbal') this.playCymbal(ctx, filter, now, vol * 0.28);
       });
     }
   }
@@ -543,15 +705,134 @@ export class OrchestraConductor {
     if (!this.canPlay()) return;
     const ctx = this.getCtx();
     if (!ctx || ctx.state !== 'running') return;
-    const { filter } = this.ensureBus(ctx);
+    const { filter, bus } = this.ensureBus(ctx);
     const now = ctx.currentTime;
-    const vol = this.getVolume() * 1.1;
+    bus.gain.setTargetAtTime(Math.max(0.0001, this.getVolume()), now, 0.02);
+    const vol = 1.15;
 
-    this.playTimpani(ctx, filter, 73.42, now, vol * 1.15);
-    this.playCymbal(ctx, filter, now, vol * 0.65);
-    this.playBrass(ctx, filter, [N.D3, N.A3, N.D4], now, 0.42, vol * 1.05);
-    this.playBrass(ctx, filter, [N.Fs4, N.A4, N.D5], now + 0.14, 0.85, vol * 1.2);
-    this.playStrings(ctx, filter, [N.D4, N.Fs4, N.A4, N.D5], now + 0.14, 1.0, vol * 0.9, false);
+    this.playTimpani(ctx, filter, 73.42, now, vol * 0.65);
+    this.playCymbal(ctx, filter, now, vol * 0.35);
+    this.playBrass(ctx, filter, [N.D3, N.A3, N.D4], now, 0.42, vol * 1.15);
+    this.playBrass(ctx, filter, [N.Fs4, N.A4, N.D5], now + 0.14, 0.85, vol * 1.3);
+    this.playStrings(ctx, filter, [N.D4, N.Fs4, N.A4, N.D5], now + 0.14, 1.0, vol * 1.15, false);
+  }
+
+  public playJokerAwakeningStinger() {
+    if (!this.canPlay()) return;
+    const ctx = this.getCtx();
+    if (!ctx || ctx.state !== 'running') return;
+    const { filter, bus } = this.ensureBus(ctx);
+    const now = ctx.currentTime;
+    bus.gain.setTargetAtTime(Math.max(0.0001, this.getVolume()), now, 0.02);
+    const vol = 1.18;
+
+    // Quintas dramáticas estilo Instinto Superior + coro épico + acento sutil de percussão
+    this.playTimpani(ctx, filter, 82.41, now, vol * 0.58);
+    this.playCymbal(ctx, filter, now, vol * 0.34);
+    this.playBrass(ctx, filter, [N.E3, N.B3, N.E4], now, 0.45, vol * 1.2);
+    this.playBrass(ctx, filter, [N.G3, N.D4, N.G4], now + 0.22, 0.42, vol * 1.22);
+    this.playBrass(ctx, filter, [N.B3, N.Fs4, N.B4, N.E5], now + 0.46, 1.35, vol * 1.32);
+    this.playChoirPad(ctx, filter, [N.E3, N.B3, N.E4, N.G4], now + 0.12, 1.65, vol * 1.25);
+    this.playAnimeLead(ctx, filter, N.E5, now + 0.46, 0.9, vol * 1.15);
+    this.playAnimeLead(ctx, filter, N.B5, now + 0.88, 0.85, vol * 1.2);
+  }
+
+  private playChoirPad(
+    ctx: AudioContext,
+    dest: AudioNode,
+    freqs: number[],
+    start: number,
+    duration: number,
+    vol: number
+  ) {
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, start);
+    bus.gain.linearRampToValueAtTime(0.095 * vol, start + 0.14);
+    bus.gain.setValueAtTime(0.08 * vol, start + Math.max(0.16, duration * 0.65));
+    bus.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+    // Banco duplo de formantes vocais (F1: 620 Hz Q=4.5, F2: 1180 Hz Q=5.5)
+    const f1 = ctx.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.setValueAtTime(620, start);
+    f1.Q.setValueAtTime(4.5, start);
+
+    const f2 = ctx.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.frequency.setValueAtTime(1180, start);
+    f2.Q.setValueAtTime(5.5, start);
+
+    const f2Gain = ctx.createGain();
+    f2Gain.gain.setValueAtTime(0.62, start);
+
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.setValueAtTime(1 / Math.max(1, Math.sqrt(freqs.length)), start);
+
+    voiceMix.connect(f1);
+    voiceMix.connect(f2);
+    f1.connect(bus);
+    f2.connect(f2Gain);
+    f2Gain.connect(bus);
+    bus.connect(dest);
+
+    freqs.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.detune.setValueAtTime((i - (freqs.length - 1) / 2) * 7.5, start);
+      osc.connect(voiceMix);
+      osc.start(start);
+      osc.stop(start + duration + 0.05);
+    });
+  }
+
+  private playAnimeLead(
+    ctx: AudioContext,
+    dest: AudioNode,
+    freq: number,
+    start: number,
+    duration: number,
+    vol: number
+  ) {
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.11 * vol, start + 0.032);
+    gain.gain.setValueAtTime(0.088 * vol, start + Math.max(0.05, duration * 0.6));
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    gain.connect(dest);
+
+    const mainOsc = ctx.createOscillator();
+    mainOsc.type = 'triangle';
+    mainOsc.frequency.setValueAtTime(freq, start);
+
+    const harmOsc = ctx.createOscillator();
+    harmOsc.type = 'sine';
+    harmOsc.frequency.setValueAtTime(freq * 2, start);
+    harmOsc.detune.setValueAtTime(4, start);
+    const harmGain = ctx.createGain();
+    harmGain.gain.setValueAtTime(0.28, start);
+
+    // Vibrato expressivo estilo flauta/lead shonen (5.5 Hz)
+    const vib = ctx.createOscillator();
+    const vibDepth = ctx.createGain();
+    vib.type = 'sine';
+    vib.frequency.setValueAtTime(5.5, start);
+    vibDepth.gain.setValueAtTime(Math.max(2.5, freq * 0.006), start);
+    vib.connect(vibDepth);
+    vibDepth.connect(mainOsc.frequency);
+    vibDepth.connect(harmOsc.frequency);
+
+    mainOsc.connect(gain);
+    harmOsc.connect(harmGain);
+    harmGain.connect(gain);
+
+    mainOsc.start(start);
+    harmOsc.start(start);
+    vib.start(start);
+    const stopAt = start + duration + 0.04;
+    mainOsc.stop(stopAt);
+    harmOsc.stop(stopAt);
+    vib.stop(stopAt);
   }
 
   private playStrings(
@@ -563,7 +844,7 @@ export class OrchestraConductor {
     vol: number,
     staccato: boolean
   ) {
-    const perNoteGain = (staccato ? 0.024 : 0.017) * vol / Math.max(1, Math.sqrt(freqs.length));
+    const perNoteGain = (staccato ? 0.145 : 0.125) * vol / Math.max(1, Math.sqrt(freqs.length));
     freqs.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -573,7 +854,7 @@ export class OrchestraConductor {
       osc.detune.setValueAtTime((i - (freqs.length - 1) / 2) * 5.5, start);
 
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(perNoteGain, start + (staccato ? 0.018 : 0.12));
+      gain.gain.linearRampToValueAtTime(perNoteGain, start + (staccato ? 0.015 : 0.085));
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
       osc.connect(gain);
@@ -591,7 +872,7 @@ export class OrchestraConductor {
     duration: number,
     vol: number
   ) {
-    const perNoteGain = (0.026 * vol) / Math.max(1, Math.sqrt(freqs.length));
+    const perNoteGain = (0.155 * vol) / Math.max(1, Math.sqrt(freqs.length));
     freqs.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const localFilter = ctx.createBiquadFilter();
@@ -602,9 +883,9 @@ export class OrchestraConductor {
       osc.detune.setValueAtTime(i % 2 === 0 ? -3 : 3, start);
 
       localFilter.type = 'lowpass';
-      localFilter.frequency.setValueAtTime(freq * 2.2, start);
-      localFilter.frequency.exponentialRampToValueAtTime(freq * 4.2, start + 0.09);
-      localFilter.frequency.exponentialRampToValueAtTime(freq * 1.8, start + duration);
+      localFilter.frequency.setValueAtTime(freq * 2.8, start);
+      localFilter.frequency.exponentialRampToValueAtTime(freq * 5.0, start + 0.09);
+      localFilter.frequency.exponentialRampToValueAtTime(freq * 2.2, start + duration);
 
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.linearRampToValueAtTime(perNoteGain, start + 0.055);
@@ -632,7 +913,7 @@ export class OrchestraConductor {
     osc.type = isMenu ? 'sine' : 'triangle';
     osc.frequency.setValueAtTime(freq, start);
 
-    const peak = (isMenu ? 0.045 : 0.026) * vol;
+    const peak = (isMenu ? 0.16 : 0.135) * vol;
     gain.gain.setValueAtTime(0.0001, start);
     gain.gain.linearRampToValueAtTime(peak, start + (isMenu ? 0.06 : 0.035));
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
@@ -657,7 +938,7 @@ export class OrchestraConductor {
     osc.frequency.setValueAtTime(freq, start);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.055 * vol, start + 0.025);
+    gain.gain.linearRampToValueAtTime(0.135 * vol, start + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
     osc.connect(gain);
@@ -674,7 +955,7 @@ export class OrchestraConductor {
     osc.frequency.exponentialRampToValueAtTime(freq * 0.72, start + 0.24);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.095 * vol, start + 0.008);
+    gain.gain.linearRampToValueAtTime(0.115 * vol, start + 0.014);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
 
     osc.connect(gain);
@@ -688,12 +969,12 @@ export class OrchestraConductor {
     source.buffer = this.ensureNoiseBuffer(ctx);
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(1600, start);
-    bp.Q.setValueAtTime(1.1, start);
+    bp.frequency.setValueAtTime(1450, start);
+    bp.Q.setValueAtTime(1.4, start);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.045 * vol, start + 0.005);
+    gain.gain.linearRampToValueAtTime(0.068 * vol, start + 0.009);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
 
     source.connect(bp);
@@ -712,7 +993,7 @@ export class OrchestraConductor {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.032 * vol, start + 0.012);
+    gain.gain.linearRampToValueAtTime(0.052 * vol, start + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
 
     source.connect(hp);

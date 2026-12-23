@@ -44,7 +44,7 @@ import { FAIRIES_CATALOG } from './data/fairies';
 import { AvatarConfig, resolveSpeciesId } from './data/avatars';
 import { MAGE_RANKS, getNextRank } from './data/mageRanks';
 import { createDeck52, drawCards, findSpellForCards, getDeckThemeForGrimoire, shuffleDeck, SUIT_NAME_MAP } from './utils/deck';
-import { getDeckPositionalSuits, resolvePositionalSuit } from './utils/positionalSuits';
+import { getDeckPositionalSuits } from './utils/positionalSuits';
 import {
   getPlayerMaxHandSize,
   applyScalingFairiesOnDiscard,
@@ -107,7 +107,7 @@ import { useRunEconomy } from './hooks/useRunEconomy';
 import { useBattleFlow } from './hooks/useBattleFlow';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMobileLandscape } from './hooks/useMobileLandscape';
-import { sounds } from './audio/soundSystem';
+import { AudioVolumes, sounds } from './audio/soundSystem';
 import confetti from 'canvas-confetti';
 import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target } from 'lucide-react';
 
@@ -163,6 +163,7 @@ import { DeckViewModal } from './components/DeckViewModal';
 import { AnimePortrait } from './components/AnimePortrait';
 import { SuitIcon } from './components/SuitIcon';
 import { LegalModal, LegalTab } from './components/LegalModal';
+import { AudioSettingsModal } from './components/AudioSettingsModal';
 import { LegalConsentBanner } from './components/LegalConsentBanner';
 
 export type ActiveScreen = 'title' | 'battle' | 'character';
@@ -529,8 +530,14 @@ export const App: React.FC = () => {
   const isDiscardingRef = useRef(false);
 
   // Settings & Combat Speed Preferences
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => initialPrefsRef.current.soundEnabled);
-  const [musicEnabled, setMusicEnabled] = useState<boolean>(() => initialPrefsRef.current.musicEnabled ?? true);
+  const [audioVolumes, setAudioVolumes] = useState<AudioVolumes>(() => ({
+    master: initialPrefsRef.current.masterVolume ?? (initialPrefsRef.current.soundEnabled ? 0.8 : 0),
+    sfx: initialPrefsRef.current.sfxVolume ?? 0.8,
+    music: initialPrefsRef.current.musicVolume ?? (initialPrefsRef.current.musicEnabled === false ? 0 : 0.85)
+  }));
+  const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
+  const isAudioMuted =
+    audioVolumes.master <= 0 || (audioVolumes.sfx <= 0 && audioVolumes.music <= 0);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2>(() => initialPrefsRef.current.combatSpeed);
   const [comebackMusicActive, setComebackMusicActive] = useState(false);
   const comebackMusicTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -545,12 +552,13 @@ export const App: React.FC = () => {
     setComebackMusicActive(false);
   }, []);
 
-  const triggerComebackMusic = useCallback(() => {
+  const triggerComebackMusic = useCallback((isJoker = false) => {
     if (comebackMusicTimerRef.current !== null) {
       clearTimeout(comebackMusicTimerRef.current);
     }
     setComebackMusicActive(true);
-    sounds.playComebackStinger();
+    if (isJoker) sounds.playJokerAwakeningStinger();
+    else sounds.playComebackStinger();
     comebackMusicTimerRef.current = setTimeout(() => {
       comebackMusicTimerRef.current = null;
       setComebackMusicActive(false);
@@ -1106,10 +1114,17 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    sounds.setSoundEnabled(soundEnabled);
-    sounds.setMusicEnabled(musicEnabled);
-    saveUserPreferences({ soundEnabled, combatSpeed, sortMode, musicEnabled });
-  }, [soundEnabled, combatSpeed, sortMode, musicEnabled]);
+    sounds.setVolumes(audioVolumes);
+    saveUserPreferences({
+      soundEnabled: audioVolumes.master > 0 && audioVolumes.sfx > 0,
+      musicEnabled: audioVolumes.master > 0 && audioVolumes.music > 0,
+      masterVolume: audioVolumes.master,
+      sfxVolume: audioVolumes.sfx,
+      musicVolume: audioVolumes.music,
+      combatSpeed,
+      sortMode
+    });
+  }, [audioVolumes, combatSpeed, sortMode]);
 
   // Real-time synchronization refs
   const enemyHpRef = useRef(enemy.hp);
@@ -1170,20 +1185,9 @@ export const App: React.FC = () => {
   const effectiveBaseBurstPreview = enemy.modifier?.halveSpellBase
     ? Math.max(1, Math.floor(rawSpellBurstPreview / 2))
     : rawSpellBurstPreview;
-  const lightPactCopiesPreview = (player.adventureState.contractsSigned || []).filter(
-    (cid) => cid === 'contract-eco-luz'
-  ).length;
-  const lightShieldDmgPreview =
-    activeSpell &&
-    !hasSelectedFaceDown &&
-    lightPactCopiesPreview > 0 &&
-    player.shield > 0 &&
-    dominantSuit === resolvePositionalSuit(3, player.equippedGrimoire?.deckTheme || 'elfico')
-      ? player.shield * lightPactCopiesPreview
-      : 0;
   const spellDmgPreview =
     activeSpell && !hasSelectedFaceDown
-      ? effectiveBaseDmgPreview + previewPermDmg + lightShieldDmgPreview
+      ? effectiveBaseDmgPreview + previewPermDmg
       : 0;
   const spellBurstPreview = activeSpell && !hasSelectedFaceDown ? effectiveBaseBurstPreview + previewPermBurst : 1;
   const spellHealPreview = activeSpell && !hasSelectedFaceDown ? Math.max(0, activeSpell.lifeImprove || 0) : 0;
@@ -1470,7 +1474,7 @@ export const App: React.FC = () => {
       }
     },
     onJokerTransformed: () => {
-      triggerComebackMusic();
+      triggerComebackMusic(true);
       if (!isTrainingMode) {
         incrementSimpleProgress('simple-joker-awakening', 1);
       }
@@ -1650,6 +1654,7 @@ export const App: React.FC = () => {
     activeScoringFairySlot,
     fairyPopups,
     cardPopups,
+    contractScoringPopup,
     playedScoringCards,
     activeHealAnimation,
     activeShieldAnimation,
@@ -1721,7 +1726,7 @@ export const App: React.FC = () => {
     }
 
     if (comebackMusicActive) {
-      sounds.setMusicMode('comeback');
+      sounds.setMusicMode(player.form !== 'BASIC' ? 'joker' : 'comeback');
       return;
     }
 
@@ -1733,6 +1738,11 @@ export const App: React.FC = () => {
 
     if (isLowHpOrResources) {
       sounds.setMusicMode('danger');
+      return;
+    }
+
+    if (player.form !== 'BASIC') {
+      sounds.setMusicMode('joker');
       return;
     }
 
@@ -1773,6 +1783,7 @@ export const App: React.FC = () => {
     battleEndStatus,
     player.hp,
     player.maxHp,
+    player.form,
     player.spellsLeft,
     player.discardsLeft,
     enemy.hp,
@@ -3087,6 +3098,7 @@ export const App: React.FC = () => {
     isGrimoireOpen ||
     isGuideOpen ||
     isDeckModalOpen ||
+    isAudioMenuOpen ||
     legalModalTab !== null ||
     chestModalState.isOpen ||
     battleEndStatus !== null;
@@ -3320,10 +3332,11 @@ export const App: React.FC = () => {
           clearedDungeonIds={clearedDungeonIds}
           clearedTournamentDifficulties={clearedTournamentDifficulties}
           tutorialCompletedStages={tutorialCompletedStages}
-          soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled(!soundEnabled)}
-          musicEnabled={musicEnabled}
-          onToggleMusic={() => setMusicEnabled(prev => !prev)}
+          isAudioMuted={isAudioMuted}
+          onOpenAudioMenu={() => {
+            sounds.unlockAudio();
+            setIsAudioMenuOpen(true);
+          }}
           isFullscreen={isFullscreen}
           onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
         />
@@ -3412,10 +3425,11 @@ export const App: React.FC = () => {
                 }
                 : null
             }
-            soundEnabled={soundEnabled}
-            onToggleSound={() => setSoundEnabled(!soundEnabled)}
-            musicEnabled={musicEnabled}
-            onToggleMusic={() => setMusicEnabled(prev => !prev)}
+            isAudioMuted={isAudioMuted}
+            onOpenAudioMenu={() => {
+              sounds.unlockAudio();
+              setIsAudioMenuOpen(true);
+            }}
             isFullscreen={isFullscreen}
             onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
             onOpenContracts={() => {
@@ -3440,6 +3454,7 @@ export const App: React.FC = () => {
             baseBurstGain={baseStatUpgradeFx?.burstGain || 0}
             healBump={activeHealAnimation}
             shieldBump={activeShieldAnimation}
+            isShieldChanneling={contractScoringPopup?.id === 'contract-eco-luz'}
             selectedCardsCount={selectedCards.length}
             isValidSpell={activeSpell !== null && isAllowedByGrimoire && !bossConstraint.blockedReason}
             themeHandName={
@@ -3664,6 +3679,36 @@ export const App: React.FC = () => {
                     );
                   })}
                 </div>
+
+                {/* Card de Contabilização de Contrato Ativo (ex.: Pacto da Centelha Luminosa) */}
+                {contractScoringPopup && (
+                  <div className={`relative z-50 flex flex-col items-center animate-fade-in ${isMobileLandscape ? 'mt-3' : 'mt-5'}`}>
+                    <div className="relative bg-slate-950/95 border-2 border-amber-400 ring-2 ring-cyan-300/80 shadow-[0_0_28px_rgba(251,191,36,0.75)] px-4 py-2 flex items-center gap-2.5 overflow-visible">
+                      <div className="absolute left-1/2 -translate-x-1/2 -top-7 z-50 whitespace-nowrap animate-stat-float pointer-events-none">
+                        <span
+                          className={`ui-num px-2.5 py-0.5 border-2 shadow-[0_0_20px_rgba(59,130,246,1)] ${
+                            contractScoringPopup.type === 'damage'
+                              ? 'bg-blue-600 text-white border-cyan-200'
+                              : 'bg-rose-600 text-amber-100 border-amber-300'
+                          }`}
+                        >
+                          {contractScoringPopup.popupText}
+                        </span>
+                      </div>
+                      <span className="text-xl leading-none" aria-hidden="true">
+                        {contractScoringPopup.icon}
+                      </span>
+                      <div className="flex flex-col leading-tight">
+                        <span className="ui-subtitle text-amber-300">
+                          {contractScoringPopup.name}
+                        </span>
+                        <span className="ui-label text-cyan-200">
+                          {contractScoringPopup.detailText}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -4389,6 +4434,14 @@ export const App: React.FC = () => {
           handleResetProgress(true);
           setHasAcknowledgedLegal(false);
         }}
+      />
+
+      <AudioSettingsModal
+        isOpen={isAudioMenuOpen}
+        onClose={() => setIsAudioMenuOpen(false)}
+        volumes={audioVolumes}
+        onChangeVolumes={setAudioVolumes}
+        activeTrack={sounds.getActiveOrchestraTrack()}
       />
     </div>
   );
