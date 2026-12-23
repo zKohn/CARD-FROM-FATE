@@ -363,6 +363,64 @@ export type GameMode = 'expedition' | 'endless' | 'tournament';
 
 export type TournamentDifficulty = 'facil' | 'medio' | 'dificil' | 'expert' | 'supremo';
 
+export type TournamentGroupLetter = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+
+export type TournamentPhase = 'groups' | 'oitavas' | 'quartas' | 'semifinal' | 'final' | 'completed' | 'eliminated';
+
+export interface TournamentParticipant {
+  id: string;
+  mageId: string;
+  name: string;
+  shortName: string;
+  title: string;
+  element: Enemy['element'];
+  avatarConfig: AvatarConfig;
+  dialogue: string;
+  isPlayer?: boolean;
+  isChampion?: boolean;
+  signatureModifier?: BossModifier;
+  group: TournamentGroupLetter;
+  wins: number;
+  losses: number;
+  prevWins: number;
+  prevLosses: number;
+  eliminated: boolean;
+  qualifiedRank?: 1 | 2;
+}
+
+export interface TournamentKnockoutMatch {
+  id: string;
+  round: 'oitavas' | 'quartas' | 'semifinal' | 'final';
+  side: 'L' | 'R' | 'C';
+  participantAId: string | null;
+  participantBId: string | null;
+  winnerId: string | null;
+  nextMatchId: string | null;
+  nextSlot: 'A' | 'B' | null;
+}
+
+export interface TournamentTiebreaker {
+  group: TournamentGroupLetter;
+  contenderAId: string;
+  contenderBId: string;
+  winnerId: string;
+  resolved: boolean;
+}
+
+export interface TournamentBracketState {
+  difficulty: TournamentDifficulty;
+  phase: TournamentPhase;
+  currentRoundNumber: number; // 1..6 (Grupos), 7 (Oitavas), 8 (Quartas), 9 (Semifinal), 10 (Final)
+  groupOrder: Record<TournamentGroupLetter, string[]>;
+  participants: Record<string, TournamentParticipant>;
+  knockoutMatches: TournamentKnockoutMatch[];
+  pendingTiebreaker: TournamentTiebreaker | null;
+  justUpdatedRound: boolean;
+  championId: string | null;
+  lastOpponentId: string | null;
+  lastPlayerWon: boolean | null;
+}
+
 export type CardSkinId =
   | 'classic'
   | 'gilded_royal'

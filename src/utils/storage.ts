@@ -14,6 +14,7 @@ import {
   MageRank,
   PokerHandCategory,
   PortraitFrameId,
+  TournamentBracketState,
   TournamentDifficulty
 } from '../types';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
@@ -109,6 +110,7 @@ export interface SavedActiveRun {
   sortMode: 'rank' | 'suit';
   isAdventureShopOpen: boolean;
   savedShopOffer?: SavedShopOffer | null;
+  tournamentBracket?: TournamentBracketState | null;
 }
 
 export const DEFAULT_CAREER_STATS: CareerStats = {

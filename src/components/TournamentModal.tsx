@@ -123,7 +123,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
               <div className="min-w-0">
                 <span className="ui-label text-emerald-300 block">TORNEIO EM ANDAMENTO</span>
                 <p className="ui-subtitle text-slate-100 truncate">
-                  {activeDungeon.customTitle || 'Torneio de Magia'} • {activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`}
+                  {activeDungeon.customTitle || 'Torneio de Magia'} • {activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/10`}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -153,44 +153,43 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
             </div>
           )}
 
-          {/* Chaveamento Visual das 6 Fases */}
+          {/* Chaveamento Visual em 2 Fases */}
           <div className="game-well p-3 border border-slate-800 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="ui-label text-amber-300">CHAVEAMENTO OFICIAL (6 FASES)</span>
+              <span className="ui-label text-amber-300">FORMATO OFICIAL • 2 FASES (32 MAGOS)</span>
               <span className="ui-label text-emerald-300 flex items-center gap-1">
                 <Heart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>+25% HP entre duelos + Bazar</span>
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5">
-              {TOURNAMENT_ROUND_NAMES.map((roundName, idx) => {
-                const roundNum = idx + 1;
-                const isFinal = roundNum === 6;
-                const isSemiOrQuartas = roundNum === 4 || roundNum === 5;
-                return (
-                  <div
-                    key={roundName}
-                    className={`p-2 border text-center flex flex-col items-center justify-center gap-0.5 ${
-                      isFinal
-                        ? 'bg-amber-950/60 border-amber-400 text-amber-200'
-                        : isSemiOrQuartas
-                          ? 'bg-slate-900 border-slate-400/70 text-slate-100'
-                          : 'bg-slate-950 border-slate-800 text-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1">
-                      {isFinal ? (
-                        <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400" aria-hidden="true" />
-                      ) : isSemiOrQuartas ? (
-                        <Crown className="w-3.5 h-3.5 text-slate-200 fill-slate-300" aria-hidden="true" />
-                      ) : null}
-                      <span className="ui-num text-amber-300">{roundNum}</span>
-                    </div>
-                    <span className="ui-label leading-tight">{roundName}</span>
-                  </div>
-                );
-              })}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              {[
+                { label: 'Fase de Grupos', sub: '8 Grupos • 6 Rodadas', crown: 'none' },
+                { label: 'Oitavas de Final', sub: '16 Classificados', crown: 'none' },
+                { label: 'Quartas de Final', sub: '8 Restantes', crown: 'silver' },
+                { label: 'Semifinal', sub: '4 Restantes', crown: 'silver' },
+                { label: 'Grande Final', sub: 'Campeão', crown: 'gold' }
+              ].map((step) => (
+                <div
+                  key={step.label}
+                  className={`p-2 border text-center flex flex-col items-center justify-center gap-0.5 ${
+                    step.crown === 'gold'
+                      ? 'bg-amber-950/60 border-amber-400 text-amber-200'
+                      : step.crown === 'silver'
+                        ? 'bg-slate-900 border-slate-400/70 text-slate-100'
+                        : 'bg-slate-950 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  {step.crown === 'gold' ? (
+                    <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400" aria-hidden="true" />
+                  ) : step.crown === 'silver' ? (
+                    <Crown className="w-3.5 h-3.5 text-slate-200 fill-slate-300" aria-hidden="true" />
+                  ) : null}
+                  <span className="ui-label leading-tight">{step.label}</span>
+                  <span className="ui-body text-slate-400 leading-tight">{step.sub}</span>
+                </div>
+              ))}
             </div>
           </div>
 

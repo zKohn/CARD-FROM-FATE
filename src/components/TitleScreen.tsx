@@ -91,7 +91,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     activeDungeon?.mode === 'endless'
       ? `TORRE INFINITA • ANDAR ${activeDungeon.currentFloor} • F${activeDungeon.currentStage || 1}/3`
       : activeDungeon?.mode === 'tournament'
-        ? `TORNEIO ATIVO • ${activeDungeon.customFloorName || `R${activeDungeon.currentFloor}/6`}`
+        ? `TORNEIO ATIVO • ${activeDungeon.customFloorName || `R${activeDungeon.currentFloor}/10`}`
         : activeDungeon
           ? `EXPEDIÇÃO ATIVA • A${activeDungeon.currentFloor}/${activeDungeon.totalFloors} • F${activeDungeon.currentStage || 1}/3`
           : '';

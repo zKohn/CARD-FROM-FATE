@@ -326,7 +326,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const isDungeonFinalBoss = isEndlessMode
       ? false
       : isTournamentMode
-        ? currentFloor >= 6
+        ? currentFloor >= totalFloors
         : isFloorBoss && currentFloor >= totalFloors;
     let tournamentHealGain = 0;
 
@@ -1511,7 +1511,10 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     if (playerHpRef.current <= 0 || (playerSpellsLeftRef.current <= 0 && enemyHpRef.current > 0)) {
       const reason = playerHpRef.current <= 0 ? 'hp_zero' : 'no_hands';
-      clearActiveRun();
+      const isGroupStageTournament = activeDungeon?.mode === 'tournament' && (activeDungeon.currentFloor || 1) <= 6;
+      if (!isGroupStageTournament) {
+        clearActiveRun();
+      }
       setTimeout(() => {
         setIsCombatBusy(false);
         setDefeatReason(reason);

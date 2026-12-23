@@ -1,9 +1,17 @@
-import { BossModifier, Enemy, PowerLevel, TournamentDifficulty } from '../types';
+import { BossModifier, Enemy, PowerLevel, TournamentDifficulty, TournamentGroupLetter } from '../types';
 import { AvatarConfig } from './avatars';
 
+export const TOURNAMENT_GROUP_LETTERS: readonly TournamentGroupLetter[] = [
+  'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'
+] as const;
+
 export const TOURNAMENT_ROUND_NAMES: readonly string[] = [
-  '32-avos de Final',
-  '16-avos de Final',
+  'Grupo • Rodada 1',
+  'Grupo • Rodada 2',
+  'Grupo • Rodada 3',
+  'Grupo • Rodada 4',
+  'Grupo • Rodada 5',
+  'Grupo • Rodada 6',
   'Oitavas de Final',
   'Quartas de Final',
   'Semifinal',
@@ -476,5 +484,61 @@ export const TOURNAMENT_MAGES: TournamentMage[] = [
     element: 'void',
     avatarConfig: makeAvatar('tour-npc-mordecai', 'Mordecai Sensen', 'Humano', 'masculino', '#e2e8f0', '#94a3b8', 'goatee_mage', '#1e293b', '#64748b', '#a855f7', 'archmage', '#312e81', '#e879f9', 'round_glasses', 'void', 'mysterious'),
     dialogue: 'Estudei os pergaminhos de Will Sensen. Você não está pronto.'
+  },
+  {
+    id: 'tour-npc-kaia',
+    name: 'Kaia Maré-Alta',
+    title: 'Sereia da Guilda Azul',
+    element: 'water',
+    avatarConfig: makeAvatar('tour-npc-kaia', 'Kaia Maré-Alta', 'Elfo', 'feminino', '#e0f2fe', '#7dd3fc', 'long_wavy', '#0284c7', '#bae6fd', '#0ea5e9', 'ethereal', '#0c4a6e', '#38bdf8', 'circlet', 'water', 'smiling'),
+    dialogue: 'As correntes do Coliseu nunca mentem!'
+  },
+  {
+    id: 'tour-npc-torin',
+    name: 'Torin Rocha-Dura',
+    title: 'Sentinela das Minas',
+    element: 'earth',
+    avatarConfig: makeAvatar('tour-npc-torin', 'Torin Rocha-Dura', 'Humano', 'masculino', '#d6b49c', '#9e765a', 'viking_braids', '#78350f', '#b45309', '#f59e0b', 'armored', '#57534e', '#d6d3d1', 'eyepatch', 'earth', 'focused'),
+    dialogue: 'Nenhum feitiço raso rachará minha defesa.'
+  },
+  {
+    id: 'tour-npc-sylvi',
+    name: 'Sylvi Vaga-Lume',
+    title: 'Boticária do Bosque',
+    element: 'light',
+    avatarConfig: makeAvatar('tour-npc-sylvi', 'Sylvi Vaga-Lume', 'Elfo', 'feminino', '#fef3c7', '#eab308', 'braids', '#16a34a', '#bbf7d0', '#facc15', 'nomad_vest', '#14532d', '#fde047', 'botanical_crown', 'light', 'kawaii_cute'),
+    dialogue: 'Trouxe luz pura e poções frescas para o torneio!'
+  },
+  {
+    id: 'tour-npc-zephyr',
+    name: 'Zephyr Vendaval',
+    title: 'Mensageiro dos Céus',
+    element: 'air',
+    avatarConfig: makeAvatar('tour-npc-zephyr', 'Zephyr Vendaval', 'Elfo', 'masculino', '#f1f5f9', '#cbd5e1', 'side_swept', '#0f766e', '#5eead4', '#2dd4bf', 'royal_cloak', '#134e4a', '#99f6e4', 'elf_ears', 'air', 'wink_smirk'),
+    dialogue: 'Antes de você escolher sua mão, eu já venci o turno!'
+  },
+  {
+    id: 'tour-npc-noctis',
+    name: 'Noctis Véu-Frio',
+    title: 'Duelista da Meia-Noite',
+    element: 'dark',
+    avatarConfig: makeAvatar('tour-npc-noctis', 'Noctis Véu-Frio', 'Humano', 'masculino', '#cbd5e1', '#64748b', 'undercut_fade', '#1e1b4b', '#6366f1', '#c084fc', 'shadow_cowl', '#09090b', '#a855f7', 'arcane_monocle', 'shadow', 'calm'),
+    dialogue: 'A noite do Coliseu guarda minhas melhores cartas.'
+  },
+  {
+    id: 'tour-npc-aurora',
+    name: 'Aurora Fênix',
+    title: 'Discípula de Lira',
+    element: 'fire',
+    avatarConfig: makeAvatar('tour-npc-aurora', 'Aurora Fênix', 'Humano', 'feminino', '#fde6d2', '#d49a6a', 'ponytail', '#ea580c', '#fed7aa', '#f43f5e', 'apprentice', '#7f1d1d', '#fde047', 'goggles', 'fire', 'heroic'),
+    dialogue: 'Vim honrar a chama da Academia de Fogo!'
+  },
+  {
+    id: 'tour-npc-vorn',
+    name: 'Vorn Escama-Negra',
+    title: 'Guardião do Vazio',
+    element: 'void',
+    avatarConfig: makeAvatar('tour-npc-vorn', 'Vorn Escama-Negra', 'Draconiano', 'masculino', '#334155', '#0f172a', 'horns_crest', '#4c1d95', '#a78bfa', '#e879f9', 'draconic', '#1e1b4b', '#c084fc', 'horns', 'void', 'fierce'),
+    dialogue: 'As fendas dimensionais também competem neste Coliseu!'
   }
 ];

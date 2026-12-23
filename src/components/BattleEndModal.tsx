@@ -108,6 +108,7 @@ interface BattleEndModalProps {
   tournamentHealAmount?: number;
   tournamentRewardTitle?: string;
   unlockedCardSkinName?: string;
+  canContinueTournamentGroup?: boolean;
   onContinueEndless?: () => void;
   dungeonName?: string;
   currentFloor?: number;
@@ -157,6 +158,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   tournamentHealAmount = 0,
   tournamentRewardTitle,
   unlockedCardSkinName,
+  canContinueTournamentGroup = false,
   onContinueEndless,
   defeatReason = null,
   dungeonName,
@@ -252,12 +254,20 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
       modalDesc = `Você derrotou o Chefe ${monsterName}! O caminho para o Bazar e Andar ${currentFloor + 1} de ${dungeonName || 'Masmorra'} está livre.`;
     }
   } else {
-    modalTitle = isTournamentMode ? 'ELIMINADO DO TORNEIO!' : 'DERROTADO NAS PROFUNDEZAS!';
-    modalDesc = isTournamentMode
-      ? `Seu caminho no Coliseu terminou diante de ${monsterName} (${tournamentRoundName || `Rodada ${currentFloor}/6`}).`
-      : isEndlessMode
-        ? `Sua ascensão na Torre Infinita parou diante de ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3).`
-        : `Sua expedição foi interrompida perante ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3) de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
+    modalTitle =
+      isTournamentMode && canContinueTournamentGroup
+        ? 'DERROTA NA FASE DE GRUPOS'
+        : isTournamentMode
+          ? 'ELIMINADO DO TORNEIO!'
+          : 'DERROTADO NAS PROFUNDEZAS!';
+    modalDesc =
+      isTournamentMode && canContinueTournamentGroup
+        ? `Você perdeu para ${monsterName} (${tournamentRoundName || `Rodada ${currentFloor}/10`}), mas ainda segue vivo na Fase de Grupos! O resultado foi registrado na tabela.`
+        : isTournamentMode
+          ? `Seu caminho no Coliseu terminou diante de ${monsterName} (${tournamentRoundName || `Rodada ${currentFloor}/10`}).`
+          : isEndlessMode
+            ? `Sua ascensão na Torre Infinita parou diante de ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3).`
+            : `Sua expedição foi interrompida perante ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3) de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
   }
 
   return (
@@ -403,36 +413,39 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           );
         })()}
 
-        {/* Progresso do Chaveamento do Torneio (6 Fases) */}
-        {status === 'victory' && isTournamentMode && (
+        {/* Progresso do Chaveamento do Torneio (10 Rodadas: 6 Grupos + 4 Mata-Mata) */}
+        {isTournamentMode && (status === 'victory' || canContinueTournamentGroup) && (
           <div className="w-full mb-3 p-3 bg-slate-950/85 border border-amber-500/60 space-y-2">
             <div className="flex items-center justify-between ui-label text-amber-300">
-              <span>CHAVEAMENTO DO TORNEIO</span>
-              <span className="ui-num">{currentFloor}/6</span>
+              <span>{currentFloor <= 6 ? 'FASE DE GRUPOS' : 'MATA-MATA DO TORNEIO'}</span>
+              <span className="ui-num">{currentFloor}/10</span>
             </div>
-            <div className="grid grid-cols-6 gap-1">
+            <div className="grid grid-cols-5 sm:grid-cols-10 gap-1">
               {TOURNAMENT_ROUND_NAMES.map((rName, i) => {
                 const rNum = i + 1;
-                const done = rNum <= currentFloor;
+                const done = rNum < currentFloor || (rNum === currentFloor && status === 'victory');
+                const lostGroup = rNum === currentFloor && status === 'defeat';
                 const next = rNum === currentFloor + 1;
                 return (
                   <div
                     key={rName}
                     title={rName}
                     className={`py-1 px-0.5 text-center border ui-label ${
-                      done
-                        ? 'bg-emerald-700/80 border-emerald-400 text-white'
-                        : next
-                          ? 'bg-amber-500/90 border-amber-200 text-slate-950 animate-pulse'
-                          : 'bg-slate-900 border-slate-700 text-slate-400'
+                      lostGroup
+                        ? 'bg-rose-800/80 border-rose-400 text-white'
+                        : done
+                          ? 'bg-emerald-700/80 border-emerald-400 text-white'
+                          : next
+                            ? 'bg-amber-500/90 border-amber-200 text-slate-950 animate-pulse'
+                            : 'bg-slate-900 border-slate-700 text-slate-400'
                     }`}
                   >
-                    {done ? '✓' : rNum}
+                    {lostGroup ? '✕' : done ? '✓' : rNum <= 6 ? `G${rNum}` : rNum === 7 ? '8ª' : rNum === 8 ? '4ª' : rNum === 9 ? 'S' : 'F'}
                   </div>
                 );
               })}
             </div>
-            {!isTournamentChampion && tournamentHealAmount > 0 && (
+            {status === 'victory' && !isTournamentChampion && tournamentHealAmount > 0 && (
               <div className="flex items-center justify-center gap-1.5 bg-emerald-950/70 border border-emerald-500/60 py-1.5 px-2 ui-label text-emerald-200">
                 <Heart className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
                 <span>+{tournamentHealAmount} HP recuperados (+25%)</span>
@@ -715,6 +728,15 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 )}
               </>
             )
+          ) : canContinueTournamentGroup && isTournamentMode ? (
+            <button
+              onClick={onAdvanceDungeonFloor || onNextStage}
+              className={`arcade-btn w-full ${isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'} rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>IR PARA O BAZAR &amp; VER TABELA</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           ) : (
             <button
               onClick={onExitDungeon}

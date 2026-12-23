@@ -1712,6 +1712,35 @@ class SoundManager {
 
     this.playCrowdApplause('loud');
   }
+
+  playCoinFlip3s() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    // Cliques metálicos desacelerando ao longo de 3 segundos até o pouso da moeda
+    const offsets = [
+      0.0, 0.12, 0.25, 0.39, 0.55, 0.72, 0.91, 1.12,
+      1.36, 1.62, 1.91, 2.23, 2.58, 2.95
+    ];
+    offsets.forEach((offset, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + offset;
+      const isFinal = idx === offsets.length - 1;
+      osc.type = isFinal ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(isFinal ? 1320 : idx % 2 === 0 ? 1180 : 1480, t);
+      osc.frequency.exponentialRampToValueAtTime(isFinal ? 1760 : 880, t + (isFinal ? 0.32 : 0.06));
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime((isFinal ? 0.22 : 0.11) * this.volume, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + (isFinal ? 0.38 : 0.075));
+      osc.connect(gain);
+      gain.connect(this.ctx!.destination);
+      osc.start(t);
+      osc.stop(t + (isFinal ? 0.4 : 0.08));
+    });
+  }
 }
 
 export const sounds = new SoundManager();

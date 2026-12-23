@@ -29,8 +29,14 @@ import { spells } from '../src/data/combos';
 import {
   TOURNAMENT_DIFFICULTIES,
   TOURNAMENT_DIFFICULTY_ORDER,
+  TOURNAMENT_MAGES,
   TOURNAMENT_ROUND_NAMES
 } from '../src/data/tournamentMages';
+import {
+  createTournamentBracketState,
+  finalizeGroupATiebreaker,
+  recordPlayerMatchAndSimulateRound
+} from '../src/utils/tournamentBracketEngine';
 import { resolveBossIntroDialogue } from '../src/data/bossDialogues';
 import {
   TOURNAMENT_NARRATIONS,
@@ -161,12 +167,13 @@ check('Endless Fase 3 sempre gera Chefe com modificador', e3Boss.monster.floorRo
 check('Endless Fase 3 tem diálogo de chefe', Boolean(resolveBossIntroDialogue(e3Boss.monster, { mode: 'endless', isFinalFloor: false, floorNumber: 3 })));
 check('Endless A5 invoca chefe nomeado/eco', Boolean(resolveBossIntroDialogue(e5Boss.monster, { mode: 'endless', isFinalFloor: false, floorNumber: 5 })));
 
-// 4. Torneio de Magia (5 dificuldades × 6 rodadas = 30 duelos)
+// 4. Torneio de Magia (5 dificuldades × 10 rodadas = 50 duelos, 31 NPCs + jogador = 32)
+check('Catálogo de magos do Torneio possui 31 NPCs pré-definidos', TOURNAMENT_MAGES.length === 31, `total=${TOURNAMENT_MAGES.length}`);
 let tourAllValid = true;
 let tourDetail = '';
 for (const diff of TOURNAMENT_DIFFICULTY_ORDER) {
   const seenNames = new Set<string>();
-  for (let round = 1; round <= 6; round++) {
+  for (let round = 1; round <= 10; round++) {
     const opp = generateTournamentOpponent(diff, round, 'elfico', 'qa-tour');
     if (opp.roundName !== TOURNAMENT_ROUND_NAMES[round - 1]) {
       tourAllValid = false;
@@ -181,7 +188,7 @@ for (const diff of TOURNAMENT_DIFFICULTY_ORDER) {
       tourDetail = `Oponente repetido em ${diff}: ${opp.monster.name}`;
     }
     seenNames.add(opp.monster.name);
-    if (round === 6) {
+    if (round === 10) {
       if (!opp.modifier) {
         tourAllValid = false;
         tourDetail = `Final sem modificador em ${diff}`;
@@ -199,7 +206,7 @@ for (const diff of TOURNAMENT_DIFFICULTY_ORDER) {
     }
   }
 }
-check(`Torneio (${TOURNAMENT_DIFFICULTIES.length} dificuldades × 6 rodadas = 30 duelos) válido`, tourAllValid, tourDetail);
+check(`Torneio (${TOURNAMENT_DIFFICULTIES.length} dificuldades × 10 rodadas = 50 duelos) válido`, tourAllValid, tourDetail);
 
 // 5. Diálogos de 100% dos chefes finais de expedições
 let missingBossDialogues = 0;
@@ -751,6 +758,44 @@ check(
   'contract-eco-luz soma o Escudo atual ao Dano do feitiço no lançamento',
   lightPact?.action.type === 'positional_shield_to_dmg' &&
     lightPact.description.toLowerCase().includes('escudo')
+);
+
+// 15. Torneio em 2 fases (8 grupos × 4, 6 rodadas turno/returno, desempate moeda, mata-mata L/R)
+let simBracket = createTournamentBracketState('facil', 'Teste');
+const allParticipants = Object.values(simBracket.participants);
+check(
+  'Chaveamento inicial cria 32 participantes em 8 grupos de 4 (Jogador em A, Campeão em H)',
+  allParticipants.length === 32 &&
+    Object.values(simBracket.groupOrder).every((g) => g.length === 4) &&
+    simBracket.participants.player.group === 'A' &&
+    simBracket.groupOrder.H.some((id) => simBracket.participants[id].isChampion)
+);
+for (let r = 1; r <= 6; r++) {
+  simBracket = recordPlayerMatchAndSimulateRound(simBracket, true);
+}
+if (simBracket.pendingTiebreaker && !simBracket.pendingTiebreaker.resolved) {
+  simBracket = finalizeGroupATiebreaker(simBracket);
+}
+const afterGroups = Object.values(simBracket.participants);
+const elimAfterGroups = afterGroups.filter((p) => p.eliminated).length;
+const r16Filled = simBracket.knockoutMatches
+  .filter((m) => m.round === 'oitavas')
+  .every((m) => Boolean(m.participantAId && m.participantBId));
+check(
+  'Após 6 rodadas de grupos, todos têm V+D=6, 16 eliminados e Oitavas L/R preenchidas',
+  afterGroups.every((p) => p.wins + p.losses === 6) &&
+    elimAfterGroups === 16 &&
+    r16Filled &&
+    simBracket.phase === 'oitavas'
+);
+for (let k = 0; k < 4; k++) {
+  simBracket = recordPlayerMatchAndSimulateRound(simBracket, true);
+}
+check(
+  'Após vencer Oitavas, Quartas, Semi e Final, Jogador é Campeão e 31 estão eliminados',
+  simBracket.phase === 'completed' &&
+    simBracket.championId === 'player' &&
+    Object.values(simBracket.participants).filter((p) => p.eliminated).length === 31
 );
 
 if (failures > 0) {

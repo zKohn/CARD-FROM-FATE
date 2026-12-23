@@ -1,19 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { Enemy, TournamentDifficulty } from '../types';
-import { TOURNAMENT_ROUND_NAMES, getTournamentDifficultyInfo } from '../data/tournamentMages';
+import {
+  Enemy,
+  TournamentBracketState,
+  TournamentGroupLetter,
+  TournamentKnockoutMatch,
+  TournamentParticipant
+} from '../types';
+import {
+  TOURNAMENT_ROUND_NAMES,
+  getTournamentDifficultyInfo
+} from '../data/tournamentMages';
 import {
   LuckDuckDialogueEntry,
   LuckDuckExpression
 } from '../data/tournamentNarration';
-import { AvatarConfig, getMonsterAvatarConfig } from '../data/avatars';
+import { getSortedGroupStandings } from '../utils/tournamentBracketEngine';
 import { AnimePortrait } from './AnimePortrait';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { sounds } from '../audio/soundSystem';
 import {
   ArrowRight,
-  CheckCircle2,
+  Coins,
   Crown,
   Flame,
+  LogOut,
   Megaphone,
   Mic,
   MicOff,
@@ -63,7 +73,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
 
       <rect width="120" height="120" fill="url(#ld-bg)" />
 
-      {/* Linhas de choque / fundo radiante */}
       {(isShocked || isExcited) && (
         <g stroke={isShocked ? '#f43f5e' : '#fbbf24'} strokeWidth="2.5" opacity="0.65">
           <line x1="12" y1="22" x2="26" y2="32" />
@@ -73,18 +82,15 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
         </g>
       )}
 
-      {/* Terno de repórter & gravata-borboleta */}
       <path d="M22,120 Q28,88 60,84 Q92,88 98,120 Z" fill="#1e3a8a" stroke="#60a5fa" strokeWidth="1.5" />
       <polygon points="48,88 60,112 72,88" fill="#f8fafc" />
       <polygon points="50,92 60,97 50,102" fill="#e11d48" />
       <polygon points="70,92 60,97 70,102" fill="#e11d48" />
       <circle cx="60" cy="97" r="3.2" fill="#be123c" />
 
-      {/* Pescoço e cabeça */}
       <ellipse cx="60" cy="64" rx="26" ry="27" fill="url(#ld-feathers)" stroke="#ca8a04" strokeWidth="2" />
       <path d="M52,38 Q60,29 68,38" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.5" />
 
-      {/* Chapéu fedora PRESS */}
       <path d="M24,42 Q60,31 96,42 Q60,47 24,42 Z" fill="#451a03" stroke="#d97706" strokeWidth="1.5" />
       <path d="M35,40 Q38,16 60,18 Q82,16 85,40 Z" fill="#78350f" stroke="#d97706" strokeWidth="1.8" />
       <rect x="35" y="34" width="50" height="6" fill="#dc2626" />
@@ -93,7 +99,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
         PRESS
       </text>
 
-      {/* Olhos */}
       {isCatLove ? (
         <g fill="#f43f5e">
           <path d="M44,58 C44,53 50,53 50,57 C50,53 56,53 56,58 C56,63 50,66 50,66 C50,66 44,63 44,58 Z" />
@@ -107,7 +112,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
           <circle cx={isSmug ? 73 : 71} cy={isShocked ? 58 : 59} r={isShocked ? 2.2 : 3.2} fill="#0f172a" />
           <circle cx="50.2" cy="57" r="1" fill="#ffffff" />
           <circle cx="72.2" cy="57" r="1" fill="#ffffff" />
-          {/* Óculos redondos */}
           {(isBookNerd || isSmug || expression === 'excited') && (
             <g fill="none" stroke="#1e293b" strokeWidth="1.8">
               <circle cx="49" cy="58" r="9" />
@@ -118,7 +122,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
         </g>
       )}
 
-      {/* Sobrancelhas expressivas */}
       <g stroke="#78350f" strokeWidth="2.4" strokeLinecap="round">
         {isShocked ? (
           <>
@@ -138,7 +141,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
         )}
       </g>
 
-      {/* Bico animado falando */}
       <g className={talking ? 'animate-portrait-talk' : ''}>
         <path
           d={isShocked || isExcited || talking ? 'M44,71 Q60,64 76,71 Q60,81 44,71 Z' : 'M44,70 Q60,64 76,70 Q60,77 44,70 Z'}
@@ -151,7 +153,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
         )}
       </g>
 
-      {/* Microfone de repórter */}
       <g transform="translate(86, 76) rotate(-18)">
         <rect x="-3" y="8" width="6" height="22" rx="2" fill="#334155" stroke="#0f172a" strokeWidth="1" />
         <ellipse cx="0" cy="4" rx="7.5" ry="9" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.6" />
@@ -159,7 +160,6 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
         <line x1="-5" y1="6" x2="5" y2="6" stroke="#64748b" strokeWidth="1" />
       </g>
 
-      {/* Detalhes extras por expressão */}
       {isSweat && (
         <path d="M88,46 Q92,53 88,57 Q84,53 88,46 Z" fill="#38bdf8" stroke="#0284c7" strokeWidth="1" />
       )}
@@ -193,214 +193,437 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
 
 interface TournamentBracketModalProps {
   isOpen: boolean;
-  difficulty: TournamentDifficulty;
-  roundNumber: number;
-  roundName: string;
-  playerName: string;
-  playerAvatar?: AvatarConfig;
-  opponent: Enemy;
+  bracketState: TournamentBracketState | null;
+  opponent: Enemy | null;
   headline: string;
+  onResolveTiebreaker: () => void;
   onEnterArena: () => void;
+  onExitEliminated: () => void;
 }
+
+const LEFT_GROUPS: TournamentGroupLetter[] = ['A', 'B', 'C', 'D'];
+const RIGHT_GROUPS: TournamentGroupLetter[] = ['E', 'F', 'G', 'H'];
 
 export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
   isOpen,
-  difficulty,
-  roundNumber,
-  roundName,
-  playerName,
-  playerAvatar,
+  bracketState,
   opponent,
   headline,
-  onEnterArena
+  onResolveTiebreaker,
+  onEnterArena,
+  onExitEliminated
 }) => {
   const isMobileLandscape = useMobileLandscape();
-  const [revealStep, setRevealStep] = useState(0);
+  // 'holding' (1s esperando com placar antigo) -> 'animating' (0.5s contando) -> 'done'
+  const [tallyPhase, setTallyPhase] = useState<'holding' | 'animating' | 'done'>('done');
+  const [coinActive, setCoinActive] = useState(false);
+
+  const pendingTb = bracketState?.pendingTiebreaker && !bracketState.pendingTiebreaker.resolved
+    ? bracketState.pendingTiebreaker
+    : null;
 
   useEffect(() => {
-    if (!isOpen) return;
-    setRevealStep(0);
+    if (!isOpen || !bracketState) return;
+
+    if (bracketState.justUpdatedRound) {
+      setTallyPhase('holding');
+      sounds.playCrowdAmbientCheer();
+      const t1 = window.setTimeout(() => {
+        setTallyPhase('animating');
+        sounds.playBracketAdvance();
+      }, 1000);
+      const t2 = window.setTimeout(() => {
+        setTallyPhase('done');
+      }, 1500);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
+    }
+
+    setTallyPhase('done');
     sounds.playBracketAdvance();
     sounds.playCrowdAmbientCheer();
-    const t1 = window.setTimeout(() => setRevealStep(1), 160);
-    const t2 = window.setTimeout(() => setRevealStep(2), 460);
+  }, [isOpen, bracketState?.currentRoundNumber, bracketState?.phase, bracketState?.justUpdatedRound]);
+
+  // Sorteio de moeda de 3s para desempate entre 2º e 3º colocados do Grupo A
+  useEffect(() => {
+    if (!isOpen || !pendingTb || tallyPhase !== 'done') {
+      setCoinActive(false);
+      return;
+    }
+    setCoinActive(true);
+    sounds.playCoinFlip3s();
+    const timer = window.setTimeout(() => {
+      setCoinActive(false);
+      onResolveTiebreaker();
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, pendingTb, tallyPhase, onResolveTiebreaker]);
+
+  useEffect(() => {
+    if (!isOpen || !bracketState || coinActive || pendingTb) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        onEnterArena();
+        if (bracketState.phase === 'eliminated') onExitEliminated();
+        else onEnterArena();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.removeEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, bracketState, coinActive, pendingTb, onEnterArena, onExitEliminated]);
+
+  if (!isOpen || !bracketState) return null;
+
+  const info = getTournamentDifficultyInfo(bracketState.difficulty);
+  const roundIdx = Math.max(0, Math.min(TOURNAMENT_ROUND_NAMES.length - 1, bracketState.currentRoundNumber - 1));
+  const roundTitle =
+    bracketState.phase === 'eliminated'
+      ? 'ELIMINADO DO TORNEIO'
+      : bracketState.phase === 'completed'
+        ? 'CAMPEÃO DO COLISEU!'
+        : TOURNAMENT_ROUND_NAMES[roundIdx];
+
+  const showNewValues = tallyPhase !== 'holding';
+  const isAnimatingTally = tallyPhase === 'animating';
+  const getDisplayWins = (p: TournamentParticipant) => (showNewValues ? p.wins : p.prevWins);
+  const getDisplayLosses = (p: TournamentParticipant) => (showNewValues ? p.losses : p.prevLosses);
+
+  const renderMiniPortrait = (p: TournamentParticipant | undefined, sizeCls = 'w-6 h-6') => {
+    if (!p) {
+      return <div className={`${sizeCls} bg-slate-950 border border-slate-800 shrink-0`} />;
+    }
+    return (
+      <div
+        className={`${sizeCls} border shrink-0 overflow-hidden bg-slate-950 ${
+          p.eliminated
+            ? 'grayscale saturate-0 opacity-45 border-slate-700'
+            : p.isPlayer
+              ? 'border-emerald-400'
+              : 'border-amber-500/60'
+        }`}
+      >
+        <AnimePortrait config={p.avatarConfig} size="sm" showEnergyAura={false} />
+      </div>
+    );
+  };
+
+  const renderGroupBox = (letter: TournamentGroupLetter) => {
+    const standings = getSortedGroupStandings(bracketState, letter);
+    return (
+      <div
+        key={letter}
+        className="border border-amber-500/45 bg-slate-950/85 overflow-hidden"
+      >
+        <div className="flex items-center justify-between px-1.5 py-0.5 bg-purple-950/70 border-b border-amber-500/35">
+          <span className="ui-label text-amber-300 font-black">GRUPO {letter}</span>
+          <div className="flex items-center gap-2 ui-label text-slate-300">
+            <span className="w-4 text-center text-emerald-300">V</span>
+            <span className="w-4 text-center text-rose-300">D</span>
+          </div>
+        </div>
+        <div className="divide-y divide-slate-800/80">
+          {standings.map((p, idx) => {
+            const w = getDisplayWins(p);
+            const l = getDisplayLosses(p);
+            const wChanged = isAnimatingTally && p.wins !== p.prevWins;
+            const lChanged = isAnimatingTally && p.losses !== p.prevLosses;
+            const isQual = p.qualifiedRank === 1 || p.qualifiedRank === 2 || (!p.eliminated && bracketState.phase === 'groups' && idx < 2);
+            return (
+              <div
+                key={p.id}
+                className={`flex items-center justify-between gap-1 px-1.5 py-0.5 ${
+                  p.eliminated
+                    ? 'bg-slate-950/60 text-slate-500'
+                    : p.isPlayer
+                      ? 'bg-emerald-950/55 text-emerald-100'
+                      : isQual
+                        ? 'bg-slate-900/80 text-slate-100'
+                        : 'bg-slate-950/80 text-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-1 min-w-0 flex-1">
+                  {renderMiniPortrait(p, 'w-5 h-5')}
+                  <span
+                    className={`ui-label truncate ${
+                      p.eliminated ? 'line-through text-slate-500' : p.isPlayer ? 'text-emerald-300 font-black' : ''
+                    }`}
+                  >
+                    {p.shortName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className={`ui-num w-4 text-center ${p.eliminated ? 'text-slate-600' : 'text-emerald-300'} ${wChanged ? 'animate-wl-pop' : ''}`}>
+                    {w}
+                  </span>
+                  <span className={`ui-num w-4 text-center ${p.eliminated ? 'text-slate-600' : 'text-rose-300'} ${lChanged ? 'animate-wl-pop' : ''}`}>
+                    {l}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderKoMatchBox = (match: TournamentKnockoutMatch | undefined, placeholder: string) => {
+    if (!match) return null;
+    const pA = match.participantAId ? bracketState.participants[match.participantAId] : undefined;
+    const pB = match.participantBId ? bracketState.participants[match.participantBId] : undefined;
+    const isFinal = match.round === 'final';
+    const isActivePlayerMatch =
+      !match.winnerId &&
+      match.round === bracketState.phase &&
+      (match.participantAId === 'player' || match.participantBId === 'player');
+
+    const renderRow = (p: TournamentParticipant | undefined, fallback: string) => {
+      const lost = Boolean(match.winnerId && p && match.winnerId !== p.id) || Boolean(p?.eliminated);
+      const won = Boolean(match.winnerId && p && match.winnerId === p.id);
+      return (
+        <div
+          className={`flex items-center gap-1 px-1 py-0.5 ${
+            lost ? 'opacity-45 grayscale saturate-0' : won ? 'bg-emerald-950/45' : ''
+          }`}
+        >
+          {renderMiniPortrait(p, 'w-5 h-5')}
+          <span
+            className={`ui-label truncate flex-1 ${
+              !p
+                ? 'text-slate-600'
+                : lost
+                  ? 'line-through text-slate-500'
+                  : p.isPlayer
+                    ? 'text-emerald-300 font-black'
+                    : won
+                      ? 'text-amber-200'
+                      : 'text-slate-200'
+            }`}
+          >
+            {p ? p.shortName : fallback}
+          </span>
+          {won && <Crown className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" aria-hidden="true" />}
+        </div>
+      );
     };
-  }, [isOpen, roundNumber, difficulty]);
 
-  if (!isOpen) return null;
+    return (
+      <div
+        className={`border bg-slate-950/90 overflow-hidden ${
+          isActivePlayerMatch
+            ? 'border-amber-300 animate-bracket-pulse'
+            : isFinal
+              ? 'border-amber-400'
+              : 'border-slate-700/90'
+        }`}
+      >
+        <div className="divide-y divide-slate-800/80">
+          {renderRow(pA, placeholder)}
+          {renderRow(pB, placeholder)}
+        </div>
+      </div>
+    );
+  };
 
-  const info = getTournamentDifficultyInfo(difficulty);
-  const opponentPortrait = opponent.avatarConfig || getMonsterAvatarConfig(opponent.id, opponent.name);
+  const ko = (id: string) => bracketState.knockoutMatches.find((m) => m.id === id);
+
+  const tbA = pendingTb ? bracketState.participants[pendingTb.contenderAId] : null;
+  const tbB = pendingTb ? bracketState.participants[pendingTb.contenderBId] : null;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="tournament-bracket-title"
-      className="fixed inset-0 z-[68] flex items-center justify-center bg-slate-950/92 backdrop-blur-md p-2 sm:p-4 animate-fade-in select-none overflow-hidden"
+      className="fixed inset-0 z-[68] flex items-center justify-center bg-slate-950/94 backdrop-blur-md p-1.5 sm:p-3 animate-fade-in select-none overflow-hidden"
     >
       <div
-        className={`game-bevel w-full max-w-4xl max-h-[calc(var(--app-height,100svh)*0.94)] overflow-y-auto overflow-x-hidden scrollbar-thin border-2 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.3)] ${
-          isMobileLandscape ? 'p-2.5 space-y-2' : 'p-4 sm:p-5 space-y-4'
+        className={`game-bevel w-full max-w-[1380px] max-h-[calc(var(--app-height,100svh)*0.96)] overflow-y-auto overflow-x-hidden scrollbar-thin border-2 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.28)] flex flex-col ${
+          isMobileLandscape ? 'p-2 gap-1.5' : 'p-3 sm:p-4 gap-2.5'
         }`}
       >
         {/* Cabeçalho */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/40 pb-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 bg-amber-950 border-2 border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
-              <Trophy className="w-5 h-5" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/40 pb-1.5 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 bg-amber-950 border-2 border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
+              <Trophy className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <span className="ui-label text-amber-400 block truncate">
-                CHAVEAMENTO DO TORNEIO • {info.label.toUpperCase()} (RANK {info.rankBadge})
+                TORNEIO {info.label.toUpperCase()} (RANK {info.rankBadge}) • {bracketState.phase === 'groups' ? `FASE DE GRUPOS (${bracketState.currentRoundNumber}/6)` : 'MATA-MATA'}
               </span>
               <h1 id="tournament-bracket-title" className="ui-title text-slate-100 leading-tight truncate">
-                {roundNumber === 6 ? 'GRANDE FINAL DO COLISEU!' : `AVANÇO: ${roundName.toUpperCase()}`}
+                {roundTitle.toUpperCase()}
               </h1>
             </div>
           </div>
 
-          <span className="ui-label px-2 py-1 bg-rose-950 border border-rose-400 text-rose-200 flex items-center gap-1 shrink-0">
+          <span className="ui-label px-2 py-0.5 bg-rose-950 border border-rose-400 text-rose-200 flex items-center gap-1 shrink-0">
             <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" aria-hidden="true" />
-            <span>AO VIVO</span>
+            <span>{tallyPhase === 'holding' ? 'AGUARDE...' : tallyPhase === 'animating' ? 'COMPUTANDO!' : 'AO VIVO'}</span>
           </span>
         </div>
 
-        {/* Trilha animada de chaveamento (6 fases -> Troféu) */}
-        <div className="game-well p-2.5 sm:p-3 border border-slate-800">
-          <div className="grid grid-cols-6 gap-1 sm:gap-2 items-stretch relative">
-            {TOURNAMENT_ROUND_NAMES.map((name, idx) => {
-              const step = idx + 1;
-              const isCleared = step < roundNumber;
-              const isCurrent = step === roundNumber;
-              const isFinal = step === 6;
-              const isSemiOrQuarter = step === 4 || step === 5;
-              const highlighted = isCurrent && revealStep >= 1;
-              return (
-                <div key={name} className="relative flex flex-col items-center">
-                  {/* Conector animado horizontal */}
-                  {idx > 0 && (
-                    <div
-                      aria-hidden="true"
-                      className={`hidden sm:block absolute top-1/2 -left-2 w-2 h-1 -translate-y-1/2 ${
-                        isCleared
-                          ? 'bg-emerald-400'
-                          : isCurrent
-                            ? 'bg-gradient-to-r from-emerald-400 to-amber-300 animate-bracket-flow'
-                            : 'bg-slate-800'
-                      }`}
-                    />
-                  )}
-                  <div
-                    className={`w-full h-full px-1.5 py-2 border-2 text-center flex flex-col items-center justify-center gap-1 transition-all duration-500 ${
-                      isCleared
-                        ? 'bg-emerald-950/60 border-emerald-400 text-emerald-200'
-                        : highlighted
-                          ? 'bg-amber-950/80 border-amber-300 text-amber-200 animate-bracket-pulse scale-[1.03]'
-                          : isFinal
-                            ? 'bg-slate-950 border-amber-700/60 text-amber-300/75'
-                            : 'bg-slate-950 border-slate-800 text-slate-500'
-                    }`}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      {isCleared ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
-                      ) : isFinal ? (
-                        <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" aria-hidden="true" />
-                      ) : isSemiOrQuarter ? (
-                        <Crown className="w-3.5 h-3.5 text-slate-300 fill-slate-300 shrink-0" aria-hidden="true" />
-                      ) : (
-                        <span className="ui-num text-amber-300">{step}</span>
-                      )}
-                    </div>
-                    <span className="ui-label leading-tight">{name.replace(' de Final', '')}</span>
-                  </div>
-                </div>
-              );
-            })}
+        {/* Grade Unificada estilo Copa: A-D | Oitavas → Quartas → Semi → FINAL ← Semi ← Quartas ← Oitavas | E-H */}
+        <div className="grid grid-cols-1 xl:grid-cols-[155px_1fr_155px] gap-2 items-stretch">
+          {/* Grupos A–D (Esquerda) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-1 gap-1.5">
+            {LEFT_GROUPS.map(renderGroupBox)}
           </div>
-        </div>
 
-        {/* Confronto VS animado */}
-        <div
-          className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 transition-all duration-500 ${
-            revealStep >= 2 ? 'opacity-100 translate-y-0' : 'opacity-65 translate-y-1'
-          }`}
-        >
-          {/* Jogador */}
-          <div className="game-plaque p-2.5 sm:p-3 border-2 border-emerald-400/80 flex items-center gap-2.5 min-w-0">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-slate-950 border-2 border-emerald-400/70 shrink-0 overflow-hidden flex items-center justify-center">
-              {playerAvatar ? (
-                <AnimePortrait config={playerAvatar} size="md" showEnergyAura={false} />
-              ) : (
-                <Swords className="w-6 h-6 text-emerald-300" />
-              )}
+          {/* Mata-Mata Simétrico (Centro) */}
+          <div className="game-well p-2 border border-purple-500/35 grid grid-cols-1 md:grid-cols-[1fr_0.95fr_0.9fr_1fr_0.9fr_0.95fr_1fr] gap-1.5 items-center min-w-0">
+            {/* Oitavas Esquerda */}
+            <div className="space-y-1.5">
+              <span className="ui-label text-amber-300 block text-center">OITAVAS</span>
+              {renderKoMatchBox(ko('r16-L1'), '1ºA / 2ºB')}
+              {renderKoMatchBox(ko('r16-L2'), '1ºC / 2ºD')}
+              {renderKoMatchBox(ko('r16-L3'), '1ºE / 2ºF')}
+              {renderKoMatchBox(ko('r16-L4'), '1ºG / 2ºH')}
             </div>
-            <div className="min-w-0">
-              <span className="ui-label text-emerald-300 block">DESAFIANTE</span>
-              <span className="ui-subtitle text-slate-100 block truncate">{playerName}</span>
+
+            {/* Quartas Esquerda */}
+            <div className="space-y-6">
+              <span className="ui-label text-slate-300 block text-center">QUARTAS</span>
+              {renderKoMatchBox(ko('qf-L1'), 'V.O1 / V.O2')}
+              {renderKoMatchBox(ko('qf-L2'), 'V.O3 / V.O4')}
             </div>
-          </div>
 
-          <div className="flex flex-col items-center justify-center px-1">
-            <span className="ui-title text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.75)]">VS</span>
-            <Swords className="w-4 h-4 text-rose-400 mt-0.5" aria-hidden="true" />
-          </div>
+            {/* Semifinal Esquerda */}
+            <div className="space-y-2">
+              <span className="ui-label text-slate-300 block text-center">SEMI</span>
+              {renderKoMatchBox(ko('sf-L1'), 'V.Q1 / V.Q2')}
+            </div>
 
-          {/* Oponente */}
-          <div className="game-plaque p-2.5 sm:p-3 border-2 border-rose-400/80 flex items-center justify-end gap-2.5 min-w-0 text-right">
-            <div className="min-w-0">
-              <span className="ui-label text-rose-300 block">
-                {roundNumber === 6 ? 'CAMPEÃO ATUAL' : 'ADVERSÁRIO'}
+            {/* FINAL & Troféu (Centro) */}
+            <div className="flex flex-col items-center justify-center gap-2 py-1">
+              <div className="w-full space-y-1">
+                <span className="ui-label text-amber-300 flex items-center justify-center gap-1 font-black">
+                  <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400" aria-hidden="true" />
+                  <span>FINAL</span>
+                </span>
+                {renderKoMatchBox(ko('final'), 'Finalista')}
+              </div>
+              <div className="w-14 h-14 bg-amber-950/50 border-2 border-amber-400/70 flex items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.3)]">
+                <Trophy className="w-8 h-8 text-amber-300" aria-hidden="true" />
+              </div>
+              <span className="ui-label text-slate-400 text-center">
+                COLISEU ARCANO
               </span>
-              <span className="ui-subtitle text-slate-100 block truncate">{opponent.name}</span>
-              <span className="ui-label text-slate-400 block truncate">{opponent.title}</span>
             </div>
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-slate-950 border-2 border-rose-400/70 shrink-0 overflow-hidden flex items-center justify-center">
-              <AnimePortrait config={opponentPortrait} size="md" showEnergyAura={false} />
+
+            {/* Semifinal Direita */}
+            <div className="space-y-2">
+              <span className="ui-label text-slate-300 block text-center">SEMI</span>
+              {renderKoMatchBox(ko('sf-R1'), 'V.Q3 / V.Q4')}
             </div>
+
+            {/* Quartas Direita */}
+            <div className="space-y-6">
+              <span className="ui-label text-slate-300 block text-center">QUARTAS</span>
+              {renderKoMatchBox(ko('qf-R1'), 'V.O5 / V.O6')}
+              {renderKoMatchBox(ko('qf-R2'), 'V.O7 / V.O8')}
+            </div>
+
+            {/* Oitavas Direita */}
+            <div className="space-y-1.5">
+              <span className="ui-label text-amber-300 block text-center">OITAVAS</span>
+              {renderKoMatchBox(ko('r16-R1'), '1ºB / 2ºA')}
+              {renderKoMatchBox(ko('r16-R2'), '1ºD / 2ºC')}
+              {renderKoMatchBox(ko('r16-R3'), '1ºF / 2ºE')}
+              {renderKoMatchBox(ko('r16-R4'), '1ºH / 2ºG')}
+            </div>
+          </div>
+
+          {/* Grupos E–H (Direita) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-1 gap-1.5">
+            {RIGHT_GROUPS.map(renderGroupBox)}
           </div>
         </div>
 
-        {/* Manchete pré-luta de Luck Duck */}
-        <div className="p-2.5 bg-sky-950/45 border border-sky-400/60 flex items-center gap-2.5">
-          <div className="w-11 h-11 shrink-0 border-2 border-amber-400/80 overflow-hidden bg-slate-950">
-            <LuckDuckPortrait expression={roundNumber === 6 ? 'victory' : 'excited'} talking />
+        {/* Rodapé: Manchete Luck Duck + Próximo Duelo + Ação */}
+        <div className="p-2 bg-sky-950/45 border border-sky-400/55 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-10 h-10 shrink-0 border-2 border-amber-400/80 overflow-hidden bg-slate-950">
+              <LuckDuckPortrait expression={bracketState.phase === 'eliminated' ? 'sweat' : 'excited'} talking />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="ui-label text-amber-300 flex items-center gap-1">
+                <Mic className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>
+                  LUCK DUCK{opponent ? ` • PRÓXIMO: VS ${opponent.name.toUpperCase()}` : ''}
+                </span>
+              </span>
+              <p className="ui-body text-slate-100 leading-snug break-words">“{headline}”</p>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <span className="ui-label text-amber-300 flex items-center gap-1">
-              <Mic className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>LUCK DUCK • BOLETIM DO COLISEU</span>
-            </span>
-            <p className="ui-body text-slate-100 leading-snug break-words">“{headline}”</p>
-          </div>
+
+          {bracketState.phase === 'eliminated' ? (
+            <button
+              type="button"
+              disabled={coinActive || Boolean(pendingTb)}
+              onClick={() => {
+                sounds.playClick();
+                onExitEliminated();
+              }}
+              className="arcade-btn px-4 py-2 bg-rose-900 hover:bg-rose-800 text-rose-100 border-2 border-rose-400 ui-label font-black flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>ELIMINADO — SAIR</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={coinActive || Boolean(pendingTb)}
+              onClick={() => {
+                sounds.playClick();
+                onEnterArena();
+              }}
+              className="arcade-btn px-5 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-slate-950 border-2 border-amber-200 ui-subtitle font-black flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>ENTRAR NA ARENA</span>
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playClick();
-              onEnterArena();
-            }}
-            className="arcade-btn w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-200 ui-subtitle font-black flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>ENTRAR NA ARENA</span>
-            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-          </button>
-        </div>
+        {/* Overlay de Desempate por Moeda (3 segundos) */}
+        {pendingTb && tbA && tbB && coinActive && (
+          <div className="fixed inset-0 z-[72] flex items-center justify-center bg-slate-950/88 backdrop-blur-sm p-4">
+            <div className="game-bevel border-2 border-amber-400 p-5 max-w-md w-full text-center space-y-4 shadow-[0_0_55px_rgba(251,191,36,0.45)]">
+              <div className="space-y-1">
+                <span className="ui-label text-amber-300 flex items-center justify-center gap-1.5">
+                  <Coins className="w-4 h-4" aria-hidden="true" />
+                  <span>DESEMPATE • GRUPO {pendingTb.group} (2º × 3º)</span>
+                </span>
+                <h2 className="ui-title text-slate-100">SORTEIO DA MOEDA ARCANO!</h2>
+              </div>
+
+              <div className="flex items-center justify-around gap-3">
+                <div className="flex flex-col items-center gap-1 min-w-0">
+                  {renderMiniPortrait(tbA, 'w-14 h-14')}
+                  <span className="ui-label text-amber-200 truncate">{tbA.shortName}</span>
+                </div>
+
+                <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 border-4 border-yellow-100 flex items-center justify-center shadow-[0_0_30px_rgba(251,191,36,0.85)] animate-coin-flip-3s shrink-0">
+                  <Crown className="w-9 h-9 text-amber-950 fill-amber-900" aria-hidden="true" />
+                </div>
+
+                <div className="flex flex-col items-center gap-1 min-w-0">
+                  {renderMiniPortrait(tbB, 'w-14 h-14')}
+                  <span className="ui-label text-sky-200 truncate">{tbB.shortName}</span>
+                </div>
+              </div>
+
+              <p className="ui-body text-slate-300">
+                A moeda decide quem avança às Oitavas de Final... (3s)
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -508,7 +731,6 @@ export const LuckDuckNarrationCard: React.FC<LuckDuckNarrationCardProps> = ({
           isMobileLandscape ? 'p-2.5 gap-2.5' : 'p-3 sm:p-4 gap-3'
         }`}
       >
-        {/* Retrato Luck Duck */}
         <div
           className={`${
             isMobileLandscape ? 'w-16 h-16' : 'w-20 h-20 sm:w-24 sm:h-24'
@@ -517,7 +739,6 @@ export const LuckDuckNarrationCard: React.FC<LuckDuckNarrationCardProps> = ({
           <LuckDuckPortrait expression={current.expression} talking={isTyping} />
         </div>
 
-        {/* Caixa de diálogo */}
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 pb-1">
             <div className="flex items-center gap-2 min-w-0">

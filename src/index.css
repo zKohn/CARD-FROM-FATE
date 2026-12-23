@@ -1615,6 +1615,48 @@ textarea:focus-visible,
   animation: crowd-wild 0.34s ease-in-out infinite;
 }
 
+@keyframes wl-pop {
+  0% {
+    transform: scale(1);
+    color: #f8fafc;
+  }
+  45% {
+    transform: scale(1.42);
+    color: #fde047;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-wl-pop {
+  animation: wl-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes coin-flip-3s {
+  0% {
+    transform: perspective(600px) rotateY(0deg) translateY(0px) scale(1);
+  }
+  18% {
+    transform: perspective(600px) rotateY(720deg) translateY(-28px) scale(1.12);
+  }
+  45% {
+    transform: perspective(600px) rotateY(1800deg) translateY(-34px) scale(1.16);
+  }
+  75% {
+    transform: perspective(600px) rotateY(2520deg) translateY(-10px) scale(1.06);
+  }
+  100% {
+    transform: perspective(600px) rotateY(2880deg) translateY(0px) scale(1);
+  }
+}
+
+.animate-coin-flip-3s {
+  animation: coin-flip-3s 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-style: preserve-3d;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-pulse-glow,
@@ -1626,6 +1668,8 @@ textarea:focus-visible,
   .animate-crowd-wild,
   .animate-bracket-pulse,
   .animate-bracket-flow,
+  .animate-wl-pop,
+  .animate-coin-flip-3s,
   .animate-banner-wave,
   .animate-scene-float-3d,
   .animate-portrait-cast,

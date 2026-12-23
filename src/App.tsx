@@ -18,6 +18,7 @@ import {
   FairyItem,
   PokerHandCategory,
   PortraitFrameId,
+  TournamentBracketState,
   TournamentDifficulty
 } from './types';
 import {
@@ -145,6 +146,13 @@ import {
   TournamentNarrationCategory,
   pickLuckDuckDialogue
 } from './data/tournamentNarration';
+import {
+  buildTournamentEncounterFromParticipant,
+  createTournamentBracketState,
+  finalizeGroupATiebreaker,
+  getNextPlayerMatch,
+  recordPlayerMatchAndSimulateRound
+} from './utils/tournamentBracketEngine';
 import { BattleEndModal } from './components/BattleEndModal';
 import { DungeonModal } from './components/DungeonModal';
 import { AdventureShopModal } from './components/AdventureShopModal';
@@ -273,11 +281,16 @@ export const App: React.FC = () => {
   const [isGrimoireOpen, setIsGrimoireOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isAcademyPickerOpen, setIsAcademyPickerOpen] = useState(false);
+  const [tournamentBracket, setTournamentBracket] = useState<TournamentBracketState | null>(
+    () => initialSavedRunRef.current?.tournamentBracket || null
+  );
+  const tournamentBracketRef = useRef<TournamentBracketState | null>(tournamentBracket);
+  tournamentBracketRef.current = tournamentBracket;
+  const lastRecordedTournamentRoundRef = useRef<number | null>(null);
   const [tournamentBracketIntro, setTournamentBracketIntro] = useState<{
-    difficulty: TournamentDifficulty;
-    roundNumber: number;
+    opponent: Enemy | null;
     roundName: string;
-    opponent: Enemy;
+    roundNumber: number;
     headline: string;
   } | null>(null);
   const [activeLuckDuck, setActiveLuckDuck] = useState<LuckDuckDialogueEntry | null>(null);
@@ -1375,9 +1388,19 @@ export const App: React.FC = () => {
         markMissionsCompleted(['special-circus-clown']);
       }
       if (activeDungeon?.mode === 'tournament') {
+        const curFloor = activeDungeon.currentFloor || 1;
+        if (
+          curFloor <= 6 &&
+          tournamentBracketRef.current &&
+          lastRecordedTournamentRoundRef.current !== curFloor
+        ) {
+          lastRecordedTournamentRoundRef.current = curFloor;
+          const updated = recordPlayerMatchAndSimulateRound(tournamentBracketRef.current, false);
+          setTournamentBracket(updated);
+        }
         void showLuckDuckNarration('defeat', {
           enemy: enemy.name,
-          round: activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`
+          round: activeDungeon.customFloorName || `Rodada ${curFloor}/10`
         });
       }
     },
@@ -1410,6 +1433,15 @@ export const App: React.FC = () => {
           next.add(defeatedEnemy.id);
           return next.size === prev.length ? prev : Array.from(next);
         });
+        if (
+          activeDungeon?.mode === 'tournament' &&
+          tournamentBracketRef.current &&
+          lastRecordedTournamentRoundRef.current !== (activeDungeon.currentFloor || 1)
+        ) {
+          lastRecordedTournamentRoundRef.current = activeDungeon.currentFloor || 1;
+          const updated = recordPlayerMatchAndSimulateRound(tournamentBracketRef.current, true);
+          setTournamentBracket(updated);
+        }
       }
     },
     onJokerTransformed: () => {
@@ -1525,8 +1557,8 @@ export const App: React.FC = () => {
     },
     onPlayerSpellResolved: async ({ spellName, damage, enemyMaxHp, enemyWillDie, isSpecialSpell }) => {
       if (activeDungeon?.mode !== 'tournament') return;
-      const isFinalRound = (activeDungeon.currentFloor || 1) >= 6;
-      const roundLabel = activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`;
+      const isFinalRound = (activeDungeon.currentFloor || 1) >= 10;
+      const roundLabel = activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/10`;
       const category: TournamentNarrationCategory =
         enemyWillDie && isFinalRound
           ? 'tournament_champion'
@@ -1674,7 +1706,8 @@ export const App: React.FC = () => {
         turnCount,
         sortMode,
         isAdventureShopOpen,
-        savedShopOffer
+        savedShopOffer,
+        tournamentBracket
       });
     }
   }, [
@@ -1689,6 +1722,7 @@ export const App: React.FC = () => {
     sortMode,
     isAdventureShopOpen,
     savedShopOffer,
+    tournamentBracket,
     isScoringSequence,
     isCombatBusy,
     attackFX,
@@ -1744,12 +1778,21 @@ export const App: React.FC = () => {
       if (playerRef.current.hp >= playerRef.current.maxHp) {
         markMissionsCompleted(['special-circus-clown']);
       }
+      const isGroupStageTournament = activeDungeon?.mode === 'tournament' && (activeDungeon.currentFloor || 1) <= 6;
+      if (isGroupStageTournament && tournamentBracketRef.current) {
+        const curFloor = activeDungeon.currentFloor || 1;
+        if (lastRecordedTournamentRoundRef.current !== curFloor) {
+          lastRecordedTournamentRoundRef.current = curFloor;
+          setTournamentBracket(recordPlayerMatchAndSimulateRound(tournamentBracketRef.current, false));
+        }
+      } else {
+        clearActiveRun();
+        setSavedShopOffer(null);
+      }
       setDefeatReason(player.spellsLeft <= 0 ? 'no_hands' : 'no_cards');
-      clearActiveRun();
-      setSavedShopOffer(null);
       setBattleEndStatus('defeat');
     }
-  }, [isTrainingMode, academySession, currentScreen, battleEndStatus, isCombatBusy, isScoringSequence, player.spellsLeft, hand.length, deck.length, enemy.hp, setBattleEndStatus, setDefeatReason, markMissionsCompleted]);
+  }, [isTrainingMode, academySession, activeDungeon, currentScreen, battleEndStatus, isCombatBusy, isScoringSequence, player.spellsLeft, hand.length, deck.length, enemy.hp, setBattleEndStatus, setDefeatReason, markMissionsCompleted]);
 
   const handleStartTraining = useCallback(() => {
     const grimoire = playerRef.current.equippedGrimoire || GRIMOIRES[0];
@@ -2108,81 +2151,125 @@ export const App: React.FC = () => {
     addFloatingText(`∞ Entrando na Torre Infinita (Andar ${nextFloor})!`, 'text-violet-300 font-black', false);
   };
 
-  const startTournamentRound = useCallback((difficulty: TournamentDifficulty, roundNumber: number) => {
+  const openTournamentBracketScreen = useCallback((bracket: TournamentBracketState) => {
+    const nextMatch = getNextPlayerMatch(bracket);
     const currentPlayer = playerRef.current;
-    const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
-    const info = getTournamentDifficultyInfo(difficulty);
-    const { monster, modifier, roundName, location } = generateTournamentOpponent(
-      difficulty,
-      roundNumber,
-      activeTheme,
-      `tour:${currentPlayer.name}`
-    );
-
-    setIsTrainingMode(false);
-    setIsTournamentModalOpen(false);
-    setLastTournamentHeal(0);
-    clearTournamentBroadcast();
-    const resolvedChampionDialogue = resolveBossIntroDialogue(
-      { ...monster, modifier },
-      {
-        mode: 'tournament',
-        isFinalFloor: roundNumber === 6,
-        floorNumber: roundNumber,
-        roundName
-      }
-    );
-    pendingTournamentBossDialogueRef.current = resolvedChampionDialogue;
-    const introHeadline = pickLuckDuckDialogue(
-      'round_intro',
+    const headlineEntry = pickLuckDuckDialogue(
+      bracket.phase === 'eliminated' ? 'defeat' : 'round_intro',
       {
         player: currentPlayer.name || 'Mago',
-        enemy: monster.name,
-        round: roundName,
+        enemy: nextMatch?.opponent.name || 'adversário',
+        round: nextMatch?.roundName || 'Coliseu Arcano',
         grimoire: currentPlayer.equippedGrimoire?.name || 'seu Grimório'
       },
       usedLuckDuckIdsRef.current
     );
-    initializeCombatEncounter({
-      dungeonId: `tournament-${difficulty}`,
-      floorNumber: roundNumber,
-      stageNumber: 3,
-      isNewRun: roundNumber === 1,
-      activeDungeonState: {
-        dungeonId: `tournament-${difficulty}`,
-        difficulty: difficulty === 'facil' ? 'facil' : difficulty === 'medio' ? 'medio' : difficulty === 'dificil' ? 'dificil' : difficulty === 'expert' ? 'expert' : 'supremo',
-        currentFloor: roundNumber,
-        currentStage: 3,
-        totalFloors: 6,
-        clearedFloors: roundNumber - 1,
-        isDungeonActive: true,
-        mode: 'tournament',
-        tournamentDifficulty: difficulty,
-        customTitle: `Torneio de Magia (${info.label})`,
-        customLocation: location,
-        customFloorName: roundName
-      },
-      enemyState: {
-        ...monster,
-        hp: monster.maxHp,
-        shield: 0,
-        modifier
-      },
-      bossDialogue: null
-    });
+
+    const previewOpponent: Enemy | null = nextMatch
+      ? buildTournamentEncounterFromParticipant(
+          bracket.difficulty,
+          nextMatch.opponent,
+          nextMatch.roundNumber,
+          nextMatch.roundName,
+          currentPlayer.equippedGrimoire?.deckTheme || 'elfico'
+        ).monster
+      : null;
+
     setTournamentBracketIntro({
-      difficulty,
-      roundNumber,
-      roundName,
-      opponent: {
-        ...monster,
-        hp: monster.maxHp,
-        shield: 0,
-        modifier
-      },
-      headline: introHeadline.lines[0]?.text || `${currentPlayer.name} enfrenta ${monster.name} em ${roundName}!`
+      opponent: previewOpponent,
+      roundName: nextMatch?.roundName || 'Coliseu Arcano',
+      roundNumber: nextMatch?.roundNumber || bracket.currentRoundNumber,
+      headline:
+        bracket.pendingTiebreaker && !bracket.pendingTiebreaker.resolved
+          ? 'EMPATE NO GRUPO A! A moeda arcana vai decidir quem avança para as Oitavas de Final!'
+          : bracket.phase === 'eliminated'
+            ? 'Fim da campanha neste torneio! A plateia aplaude de pé a sua jornada.'
+            : headlineEntry.lines[0]?.text || `${currentPlayer.name} encara ${nextMatch?.opponent.name || 'seu rival'}!`
     });
-  }, [initializeCombatEncounter, clearTournamentBroadcast]);
+  }, []);
+
+  const launchTournamentMatchFromBracket = useCallback(
+    (bracket: TournamentBracketState, isNewRun = false) => {
+      const nextMatch = getNextPlayerMatch(bracket);
+      if (!nextMatch) {
+        openTournamentBracketScreen(bracket);
+        return;
+      }
+      const currentPlayer = playerRef.current;
+      const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
+      const info = getTournamentDifficultyInfo(bracket.difficulty);
+      const { monster, modifier, roundName, location } = buildTournamentEncounterFromParticipant(
+        bracket.difficulty,
+        nextMatch.opponent,
+        nextMatch.roundNumber,
+        nextMatch.roundName,
+        activeTheme
+      );
+
+      setIsTrainingMode(false);
+      setIsTournamentModalOpen(false);
+      setLastTournamentHeal(0);
+      clearTournamentBroadcast();
+
+      pendingTournamentBossDialogueRef.current = resolveBossIntroDialogue(
+        { ...monster, modifier },
+        {
+          mode: 'tournament',
+          isFinalFloor: nextMatch.isFinal,
+          floorNumber: nextMatch.roundNumber,
+          roundName
+        }
+      );
+
+      initializeCombatEncounter({
+        dungeonId: `tournament-${bracket.difficulty}`,
+        floorNumber: nextMatch.roundNumber,
+        stageNumber: 3,
+        isNewRun,
+        activeDungeonState: {
+          dungeonId: `tournament-${bracket.difficulty}`,
+          difficulty: bracket.difficulty,
+          currentFloor: nextMatch.roundNumber,
+          currentStage: 3,
+          totalFloors: 10,
+          clearedFloors: nextMatch.roundNumber - 1,
+          isDungeonActive: true,
+          mode: 'tournament',
+          tournamentDifficulty: bracket.difficulty,
+          customTitle: `Torneio de Magia (${info.label})`,
+          customLocation: location,
+          customFloorName: roundName
+        },
+        enemyState: {
+          ...monster,
+          hp: monster.maxHp,
+          shield: 0,
+          modifier
+        },
+        bossDialogue: null
+      });
+    },
+    [initializeCombatEncounter, clearTournamentBroadcast, openTournamentBracketScreen]
+  );
+
+  const startTournamentRound = useCallback(
+    (difficulty: TournamentDifficulty) => {
+      const currentPlayer = playerRef.current;
+      lastRecordedTournamentRoundRef.current = null;
+      const bracket = createTournamentBracketState(
+        difficulty,
+        currentPlayer.name || 'Mago',
+        currentPlayer.avatarConfig
+      );
+      setTournamentBracket(bracket);
+      setIsTournamentModalOpen(false);
+      setIsTrainingMode(false);
+      setLastTournamentHeal(0);
+      clearTournamentBroadcast();
+      openTournamentBracketScreen(bracket);
+    },
+    [clearTournamentBroadcast, openTournamentBracketScreen]
+  );
 
   const handleStartAcademyStage = useCallback((stageId: AcademyStageId) => {
     const stage = ACADEMY_STAGES.find((s) => s.id === stageId);
@@ -2437,6 +2524,14 @@ export const App: React.FC = () => {
   };
 
   const handleAdvanceDungeonFloor = () => {
+    if (activeDungeon?.mode === 'tournament' && battleEndStatus === 'defeat') {
+      const recoveredHp = Math.max(1, Math.round(playerRef.current.maxHp * 0.65));
+      playerHpRef.current = recoveredHp;
+      setPlayer((prev) => ({
+        ...prev,
+        hp: Math.max(prev.hp, recoveredHp)
+      }));
+    }
     setBattleEndStatus(null);
     setIsAdventureShopOpen(true);
   };
@@ -2459,8 +2554,8 @@ export const App: React.FC = () => {
     }
 
     if (mode === 'tournament') {
-      if (currFloor < 6 && activeDungeon.tournamentDifficulty) {
-        startTournamentRound(activeDungeon.tournamentDifficulty, currFloor + 1);
+      if (tournamentBracketRef.current) {
+        openTournamentBracketScreen(tournamentBracketRef.current);
       } else {
         handleExitDungeon();
       }
@@ -2479,6 +2574,8 @@ export const App: React.FC = () => {
   const handleExitDungeon = () => {
     clearActiveRun();
     clearTournamentBroadcast();
+    setTournamentBracket(null);
+    lastRecordedTournamentRoundRef.current = null;
     setSavedShopOffer(null);
     setActiveDungeon(null);
     setActiveBossDialogue(null);
@@ -2512,6 +2609,8 @@ export const App: React.FC = () => {
     const gStats = getGrimoireStats(starter);
     setClearedDungeonIds([]);
     setActiveDungeon(null);
+    setTournamentBracket(null);
+    lastRecordedTournamentRoundRef.current = null;
     setSavedShopOffer(null);
     clearTournamentBroadcast();
     setMissionsState({
@@ -3619,6 +3718,9 @@ export const App: React.FC = () => {
         gameMode={activeDungeon?.mode || 'expedition'}
         tournamentRoundName={activeDungeon?.mode === 'tournament' ? activeDungeon.customFloorName : undefined}
         tournamentHealAmount={activeDungeon?.mode === 'tournament' ? lastTournamentHeal : 0}
+        canContinueTournamentGroup={
+          activeDungeon?.mode === 'tournament' && (activeDungeon.currentFloor || 1) <= 6
+        }
         tournamentRewardTitle={
           activeDungeon?.mode === 'tournament' && activeDungeon.tournamentDifficulty
             ? getTournamentDifficultyInfo(activeDungeon.tournamentDifficulty).rewardTitle
@@ -3641,7 +3743,7 @@ export const App: React.FC = () => {
           activeDungeon?.mode === 'endless'
             ? false
             : activeDungeon?.mode === 'tournament'
-              ? (activeDungeon.currentFloor || 1) >= 6
+              ? (activeDungeon.currentFloor || 1) >= 10
               : !!activeDungeon && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors
         }
         onAdvanceDungeonFloor={handleAdvanceDungeonFloor}
@@ -3680,7 +3782,7 @@ export const App: React.FC = () => {
         clearedDungeonIds={clearedDungeonIds}
         clearedTournamentDifficulties={clearedTournamentDifficulties}
         activeDungeon={activeDungeon}
-        onStartTournament={(diff) => startTournamentRound(diff, 1)}
+        onStartTournament={(diff) => startTournamentRound(diff)}
         onContinueTournament={() => {
           setIsTournamentModalOpen(false);
           setCurrentScreen('battle');
@@ -3688,6 +3790,8 @@ export const App: React.FC = () => {
         onAbandonTournament={() => {
           clearActiveRun();
           clearTournamentBroadcast();
+          setTournamentBracket(null);
+          lastRecordedTournamentRoundRef.current = null;
           setSavedShopOffer(null);
           setActiveDungeon(null);
           setActiveBossDialogue(null);
@@ -3705,30 +3809,40 @@ export const App: React.FC = () => {
 
       <TournamentBracketModal
         isOpen={tournamentBracketIntro !== null}
-        difficulty={tournamentBracketIntro?.difficulty || 'facil'}
-        roundNumber={tournamentBracketIntro?.roundNumber || 1}
-        roundName={tournamentBracketIntro?.roundName || ''}
-        playerName={player.name}
-        playerAvatar={player.avatarConfig}
-        opponent={tournamentBracketIntro?.opponent || enemy}
+        bracketState={tournamentBracket}
+        opponent={tournamentBracketIntro?.opponent || null}
         headline={tournamentBracketIntro?.headline || ''}
+        onResolveTiebreaker={() => {
+          if (!tournamentBracketRef.current) return;
+          const resolved = finalizeGroupATiebreaker(tournamentBracketRef.current);
+          setTournamentBracket(resolved);
+          openTournamentBracketScreen(resolved);
+        }}
         onEnterArena={() => {
+          const bracket = tournamentBracketRef.current;
+          if (!bracket) {
+            setTournamentBracketIntro(null);
+            return;
+          }
+          const isFirstMatch = bracket.currentRoundNumber === 1 && !bracket.lastOpponentId;
+          setTournamentBracket((prev) => (prev ? { ...prev, justUpdatedRound: false } : prev));
+          launchTournamentMatchFromBracket(bracket, isFirstMatch);
           const intro = tournamentBracketIntro;
           const bossDlg = pendingTournamentBossDialogueRef.current;
           pendingTournamentBossDialogueRef.current = null;
-          setTournamentBracketIntro(null);
-          if (intro && intro.roundNumber === 6 && bossDlg) {
+          if (intro && intro.roundNumber === 10 && bossDlg) {
             void showLuckDuckNarration('round_intro', {
-              enemy: intro.opponent.name,
+              enemy: intro.opponent?.name || 'Campeão',
               round: intro.roundName
             }).then(() => setActiveBossDialogue(bossDlg));
-          } else if (intro) {
+          } else if (intro && intro.opponent) {
             void showLuckDuckNarration('round_intro', {
               enemy: intro.opponent.name,
               round: intro.roundName
             });
           }
         }}
+        onExitEliminated={handleExitDungeon}
       />
 
       <LuckDuckNarrationCard

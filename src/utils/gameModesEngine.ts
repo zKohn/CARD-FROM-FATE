@@ -106,8 +106,8 @@ function getTournamentAllowedHands(
   difficulty: TournamentDifficulty,
   roundNumber: number
 ): PokerHandCategory[] {
-  const isFinal = roundNumber >= 6;
-  const isLate = roundNumber >= 5;
+  const isFinal = roundNumber >= 10;
+  const isLate = roundNumber >= 8;
   switch (difficulty) {
     case 'facil':
       return isFinal
@@ -138,13 +138,13 @@ export function generateTournamentSpellIntent(
   roundNumber: number,
   turnCount: number
 ): EnemyIntent {
-  const safeRound = Math.max(1, Math.min(6, Math.floor(roundNumber)));
+  const safeRound = Math.max(1, Math.min(10, Math.floor(roundNumber)));
   const safeTurn = Math.max(1, Math.floor(turnCount));
   const primarySuit = ELEMENT_TO_PRIMARY_SUIT[monster.element] || 'W';
   const secondarySuit = SECONDARY_SUIT_BY_PRIMARY[primarySuit] || primarySuit;
 
-  // Em rodadas < 6, a cada 3 turnos o mago alterna para um naipe secundário coerente com seu baralho
-  const useSecondary = safeRound < 6 && safeTurn % 3 === 0;
+  // Em rodadas < 10, a cada 3 turnos o mago alterna para um naipe secundário coerente com seu baralho
+  const useSecondary = safeRound < 10 && safeTurn % 3 === 0;
   const spellSuit: CardSuit = useSecondary ? secondarySuit : primarySuit;
   const suitLabel = SPELL_SUIT_NAME[spellSuit] || 'Água';
 
@@ -213,11 +213,11 @@ export function generateTournamentOpponent(
   roundName: string;
   location: string;
 } {
-  const clampedRound = Math.max(1, Math.min(6, Math.floor(roundNumber)));
+  const clampedRound = Math.max(1, Math.min(10, Math.floor(roundNumber)));
   const info = getTournamentDifficultyInfo(difficulty);
   const roundName = TOURNAMENT_ROUND_NAMES[clampedRound - 1];
-  const isFinal = clampedRound === 6;
-  const isBossRound = clampedRound >= 4;
+  const isFinal = clampedRound === 10;
+  const isBossRound = clampedRound >= 8;
 
   const nonChampions = TOURNAMENT_MAGES.filter((m) => !m.isChampion);
   const otherChampions = TOURNAMENT_CHAMPIONS.filter((c) => c.id !== info.championId);
