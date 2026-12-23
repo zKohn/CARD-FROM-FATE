@@ -862,6 +862,19 @@ check(
   ORCHESTRA_TRACKS.danger.bpm > ORCHESTRA_TRACKS.battle.bpm &&
     ORCHESTRA_TRACKS.danger.bpm >= 145
 );
+const allInspirationsText = expectedTrackIds
+  .map((id) => ORCHESTRA_TRACKS[id].inspiration)
+  .join(' | ');
+check(
+  'Orquestra contém todas as 6 referências (Bleach/Number One, Sorriso Resplandecente, We Are, Concerto No. 2, Mountain King, Winter)',
+  /bleach/i.test(allInspirationsText) &&
+    /number one/i.test(allInspirationsText) &&
+    /sorriso resplandecente/i.test(allInspirationsText) &&
+    /we are/i.test(allInspirationsText) &&
+    /mountain king/i.test(allInspirationsText) &&
+    /concerto no\. 2/i.test(allInspirationsText) &&
+    /winter/i.test(allInspirationsText)
+);
 
 // 17. Persistência e migração de volumes independentes (geral, música, efeitos)
 mockLocalStorage.clear();

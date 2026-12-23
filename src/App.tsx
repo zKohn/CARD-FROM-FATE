@@ -295,7 +295,7 @@ export const App: React.FC = () => {
     headline: string;
   } | null>(null);
   const [activeLuckDuck, setActiveLuckDuck] = useState<LuckDuckDialogueEntry | null>(null);
-  const [tournamentCrowdHype, setTournamentCrowdHype] = useState<'normal' | 'cheer' | 'wild'>('normal');
+  const [tournamentCrowdHype, setTournamentCrowdHype] = useState<'normal' | 'tense' | 'gasp' | 'cheer' | 'wild'>('normal');
   const [tournamentNarrationEnabled, setTournamentNarrationEnabled] = useState(true);
   const tournamentNarrationEnabledRef = useRef(true);
   tournamentNarrationEnabledRef.current = tournamentNarrationEnabled;
@@ -305,26 +305,33 @@ export const App: React.FC = () => {
   const tournamentJustTransformedRef = useRef(false);
   const crowdHypeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const pulseCrowdHype = useCallback((level: 'ambient' | 'applause' | 'cheer' | 'wild') => {
+  const pulseCrowdHype = useCallback((level: 'ambient' | 'tense' | 'gasp' | 'applause' | 'cheer' | 'wild') => {
     if (crowdHypeTimerRef.current) clearTimeout(crowdHypeTimerRef.current);
     if (level === 'wild') {
       sounds.playCrowdRoar();
       setTournamentCrowdHype('wild');
       confetti({
-        particleCount: 55,
-        spread: 85,
-        origin: { y: 0.48 },
+        particleCount: 65,
+        spread: 90,
+        origin: { y: 0.46 },
         colors: ['#fbbf24', '#f97316', '#f43f5e', '#fef08a']
       });
-      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 4500);
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 4800);
     } else if (level === 'cheer') {
       sounds.playCrowdCheer();
       setTournamentCrowdHype('cheer');
-      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 3200);
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 3400);
+    } else if (level === 'gasp') {
+      sounds.playCrowdGasp();
+      setTournamentCrowdHype('gasp');
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 2600);
+    } else if (level === 'tense') {
+      setTournamentCrowdHype('tense');
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 2600);
     } else if (level === 'applause') {
       sounds.playCrowdApplause('normal');
       setTournamentCrowdHype('cheer');
-      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 2000);
+      crowdHypeTimerRef.current = setTimeout(() => setTournamentCrowdHype('normal'), 2200);
     } else {
       sounds.playCrowdAmbientCheer();
       setTournamentCrowdHype('normal');
@@ -356,7 +363,7 @@ export const App: React.FC = () => {
     (
       category: TournamentNarrationCategory,
       ctx: { enemy: string; spell?: string; damage?: number; round?: string },
-      overrideCrowdLevel?: 'ambient' | 'applause' | 'cheer' | 'wild'
+      overrideCrowdLevel?: 'ambient' | 'tense' | 'gasp' | 'applause' | 'cheer' | 'wild'
     ): Promise<void> => {
       const entry = pickLuckDuckDialogue(
         category,
@@ -376,12 +383,14 @@ export const App: React.FC = () => {
       if (!tournamentNarrationEnabledRef.current) {
         return Promise.resolve();
       }
+      const badgeHype: LuckDuckDialogueEntry['crowdLevel'] =
+        hype === 'gasp' || hype === 'tense' ? 'ambient' : hype;
       return new Promise<void>((resolve) => {
         if (pendingLuckDuckResolveRef.current) {
           pendingLuckDuckResolveRef.current();
         }
         pendingLuckDuckResolveRef.current = resolve;
-        setActiveLuckDuck({ ...entry, crowdLevel: hype });
+        setActiveLuckDuck({ ...entry, crowdLevel: badgeHype });
       });
     },
     [pulseCrowdHype]
@@ -542,12 +551,15 @@ export const App: React.FC = () => {
   const [comebackMusicActive, setComebackMusicActive] = useState(false);
   const comebackMusicTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasLowHpInCombatRef = useRef(false);
+  const isSpellCastingRef = useRef(false);
+  const pendingStingerRef = useRef<'comeback' | 'joker' | null>(null);
 
   const resetComebackMusic = useCallback(() => {
     if (comebackMusicTimerRef.current !== null) {
       clearTimeout(comebackMusicTimerRef.current);
       comebackMusicTimerRef.current = null;
     }
+    pendingStingerRef.current = null;
     wasLowHpInCombatRef.current = false;
     setComebackMusicActive(false);
   }, []);
@@ -557,8 +569,13 @@ export const App: React.FC = () => {
       clearTimeout(comebackMusicTimerRef.current);
     }
     setComebackMusicActive(true);
-    if (isJoker) sounds.playJokerAwakeningStinger();
-    else sounds.playComebackStinger();
+    if (isSpellCastingRef.current) {
+      pendingStingerRef.current = isJoker ? 'joker' : 'comeback';
+    } else {
+      pendingStingerRef.current = null;
+      if (isJoker) sounds.playJokerAwakeningStinger();
+      else sounds.playComebackStinger();
+    }
     comebackMusicTimerRef.current = setTimeout(() => {
       comebackMusicTimerRef.current = null;
       setComebackMusicActive(false);
@@ -1313,6 +1330,13 @@ export const App: React.FC = () => {
     onHandPlayed: (category, playedCards, playedScoring) => {
       setJokerHandSuit(rollRandomDeckSuit(playerRef.current.equippedGrimoire?.deckTheme || 'elfico'));
       setDeckShufflePulse((k) => k + 1);
+      if (activeDungeon?.mode === 'tournament') {
+        if (category === 'Quadra' || category === 'Straight Flush' || category === 'Royal Flush') {
+          pulseCrowdHype('wild');
+        } else if (category === 'Flush' || category === 'Full House') {
+          pulseCrowdHype('cheer');
+        }
+      }
       const acSession = academySessionRef.current;
       if (acSession) {
         const stage = ACADEMY_STAGES.find((s) => s.id === acSession.stageId);
@@ -1399,6 +1423,9 @@ export const App: React.FC = () => {
     },
     onMaxShakeSpell: () => {
       triggerComebackMusic();
+      if (activeDungeon?.mode === 'tournament') {
+        pulseCrowdHype('wild');
+      }
       if (!isTrainingMode && !academySessionRef.current) {
         incrementSimpleProgress('simple-wake-dragon', 1);
       }
@@ -1429,10 +1456,17 @@ export const App: React.FC = () => {
         !academySessionRef.current &&
         damage > 0 &&
         enemyStateRef.current.maxHp > 0 &&
-        enemyStateRef.current.maxHp < 999999 &&
-        damage >= enemyStateRef.current.maxHp * 0.35
+        enemyStateRef.current.maxHp < 999999
       ) {
-        triggerComebackMusic();
+        const dmgRatio = damage / enemyStateRef.current.maxHp;
+        if (dmgRatio >= 0.35) {
+          triggerComebackMusic();
+        }
+        if (activeDungeon?.mode === 'tournament') {
+          if (dmgRatio >= 0.28) pulseCrowdHype('wild');
+          else if (dmgRatio >= 0.12) pulseCrowdHype('cheer');
+          else pulseCrowdHype('applause');
+        }
       }
       if (!isTrainingMode && damage > 0) {
         setCareerStats((prev) => ({
@@ -1475,11 +1509,12 @@ export const App: React.FC = () => {
     },
     onJokerTransformed: () => {
       triggerComebackMusic(true);
-      if (!isTrainingMode) {
-        incrementSimpleProgress('simple-joker-awakening', 1);
-      }
       if (activeDungeon?.mode === 'tournament') {
         tournamentJustTransformedRef.current = true;
+        pulseCrowdHype('wild');
+      }
+      if (!isTrainingMode) {
+        incrementSimpleProgress('simple-joker-awakening', 1);
       }
     },
     onDungeonCompleted: (dungeonId) => {
@@ -1596,9 +1631,9 @@ export const App: React.FC = () => {
             ? 'round_victory'
             : tournamentJustTransformedRef.current
               ? 'player_joker_transform'
-              : damage >= enemyMaxHp * 0.45 || isSpecialSpell
+              : damage >= enemyMaxHp * 0.3 || isSpecialSpell
                 ? 'player_spell_huge'
-                : damage >= enemyMaxHp * 0.22
+                : damage >= enemyMaxHp * 0.18
                   ? 'player_spell_elemental'
                   : 'player_spell_normal';
       tournamentJustTransformedRef.current = false;
@@ -1624,13 +1659,24 @@ export const App: React.FC = () => {
     },
     onEnemyTurnResolved: async ({ spellName, damage, playerAlive }) => {
       if (activeDungeon?.mode !== 'tournament' || !playerAlive) return;
+      const enemyCrowdLevel: 'gasp' | 'tense' =
+        playerRef.current.maxHp > 0 && damage >= playerRef.current.maxHp * 0.18
+          ? 'gasp'
+          : 'tense';
+      if (damage > 0) {
+        pulseCrowdHype(enemyCrowdLevel);
+      }
       if (damage < 45 && turnCount % 2 === 0) return;
-      await showLuckDuckNarration('enemy_spell_cast', {
-        enemy: enemy.name,
-        spell: spellName,
-        damage,
-        round: activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`
-      });
+      await showLuckDuckNarration(
+        'enemy_spell_cast',
+        {
+          enemy: enemy.name,
+          spell: spellName,
+          damage,
+          round: activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/6`
+        },
+        enemyCrowdLevel
+      );
     }
   });
 
@@ -1793,6 +1839,21 @@ export const App: React.FC = () => {
     activeDungeon?.totalFloors,
     activeDungeon?.currentStage
   ]);
+
+  // Pausa a orquestra durante a conjuração/animação de feitiços e retoma no mesmo ponto
+  const isSpellCasting =
+    currentScreen === 'battle' &&
+    (isScoringSequence || attackFX !== null || activeCutIn !== null);
+  isSpellCastingRef.current = isSpellCasting;
+  useEffect(() => {
+    sounds.setMusicPaused(isSpellCasting);
+    if (!isSpellCasting && pendingStingerRef.current) {
+      const pending = pendingStingerRef.current;
+      pendingStingerRef.current = null;
+      if (pending === 'joker') sounds.playJokerAwakeningStinger();
+      else sounds.playComebackStinger();
+    }
+  }, [isSpellCasting]);
 
   // Hook de Economia / Loja de Aventura
   const economy = useRunEconomy({
@@ -3219,7 +3280,17 @@ export const App: React.FC = () => {
             isTrainingMode={isTrainingMode}
             discoveredEasterEggs={discoveredEasterEggs}
             onDiscoverEasterEgg={handleDiscoverEasterEgg}
-            crowdHype={activeDungeon?.mode === 'tournament' ? tournamentCrowdHype : 'normal'}
+            crowdHype={
+              activeDungeon?.mode === 'tournament'
+                ? tournamentCrowdHype !== 'normal'
+                  ? tournamentCrowdHype
+                  : player.maxHp > 0 && player.hp < player.maxHp * 0.3
+                    ? 'tense'
+                    : enemy.maxHp > 0 && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.25
+                      ? 'cheer'
+                      : 'normal'
+                : 'normal'
+            }
           />
         );
       })() : (

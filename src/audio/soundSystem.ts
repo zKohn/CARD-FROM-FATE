@@ -1657,6 +1657,10 @@ class SoundManager {
     this.orchestra.setMode(mode);
   }
 
+  public setMusicPaused(paused: boolean) {
+    this.orchestra.setPaused(paused);
+  }
+
   public playComebackStinger() {
     if (!this.musicEnabled) return;
     this.initCtx();
@@ -1957,22 +1961,64 @@ class SoundManager {
     }
   }
 
+  playCrowdGasp() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    // Suspiro coletivo descendente da arquibancada (680 -> 340 Hz, queda de -14% no tom)
+    this.playCrowdVocalChorus({
+      durationSec: 1.05,
+      voiceCount: 12,
+      peakGain: 0.24,
+      murmurGain: 0.06,
+      f1: [680, 340],
+      f2: [1320, 740],
+      pitchRise: -0.14
+    });
+    this.playCrowdStompRumble(0.65, 0.45);
+  }
+
   playCrowdCheer() {
     if (!this.enabled) return;
     this.initCtx();
     if (!this.ctx) return;
 
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Onda dupla energética da plateia + horn breve de estádio
     this.playCrowdVocalChorus({
-      durationSec: 1.75,
-      voiceCount: 12,
-      peakGain: 0.22,
-      murmurGain: 0.06,
-      f1: [400, 660],
-      f2: [850, 1220],
-      pitchRise: 0.12
+      durationSec: 1.95,
+      voiceCount: 14,
+      peakGain: 0.28,
+      murmurGain: 0.07,
+      f1: [420, 720],
+      f2: [900, 1340],
+      pitchRise: 0.14
     });
-    this.playCrowdStompRumble(1.4, 0.55);
+    this.playCrowdStompRumble(1.6, 0.72);
     this.playCrowdApplause('loud');
+
+    // Trompa rápida de incentivo do Coliseu
+    [392.0, 523.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      const t = now + idx * 0.09;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1950, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.048 * this.volume, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+      osc.connect(lp);
+      lp.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.52);
+    });
   }
 
   playCrowdRoar() {
@@ -1983,24 +2029,37 @@ class SoundManager {
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
-    // 1. Coro épico de arquibancada (16 vozes com formantes OO->AA)
+    // 1. Duplo swell explosivo de arquibancada ("OOH -> YEAAAH!", 18 vozes)
     this.playCrowdVocalChorus({
-      durationSec: 2.55,
-      voiceCount: 16,
-      peakGain: 0.30,
-      murmurGain: 0.075,
-      f1: [420, 740],
-      f2: [880, 1320],
-      pitchRise: 0.16
+      durationSec: 2.75,
+      voiceCount: 18,
+      peakGain: 0.36,
+      murmurGain: 0.085,
+      f1: [420, 780],
+      f2: [920, 1420],
+      pitchRise: 0.19
     });
+    setTimeout(() => {
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+      this.playCrowdVocalChorus({
+        durationSec: 1.85,
+        voiceCount: 12,
+        peakGain: 0.25,
+        murmurGain: 0.055,
+        f1: [520, 820],
+        f2: [1080, 1520],
+        pitchRise: 0.15
+      });
+    }, 340);
 
-    // 2. Vibração e pisadas do Coliseu
-    this.playCrowdStompRumble(2.2, 1.0);
+    // 2. Vibração e pisadas intensas do Coliseu
+    this.playCrowdStompRumble(2.4, 1.15);
 
-    // 3. Dois gritos/whoops distantes sutis de estádio
+    // 3. Três gritos/whoops vibrantes de estádio
     [
-      { f0: 900, f1: 1480, delay: 0.16, dur: 0.65 },
-      { f0: 1060, f1: 1620, delay: 0.42, dur: 0.58 }
+      { f0: 880, f1: 1520, delay: 0.12, dur: 0.68 },
+      { f0: 1040, f1: 1680, delay: 0.36, dur: 0.62 },
+      { f0: 960, f1: 1590, delay: 0.64, dur: 0.56 }
     ].forEach((whoop) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -2011,7 +2070,7 @@ class SoundManager {
       osc.frequency.exponentialRampToValueAtTime(whoop.f0 * 1.18, t + whoop.dur);
 
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.026 * this.volume, t + 0.12);
+      gain.gain.linearRampToValueAtTime(0.032 * this.volume, t + 0.11);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + whoop.dur);
 
       osc.connect(gain);
@@ -2020,34 +2079,39 @@ class SoundManager {
       osc.stop(t + whoop.dur + 0.04);
     });
 
-    // 4. Fanfarra quente de metais do Coliseu (acorde de Dó maior em conjunto)
-    const chord = [261.63, 392.0, 523.25, 659.25, 783.99];
+    // 4. Fanfarra épica de metais estilo Bleach / Coliseu
+    const chord = [261.63, 392.0, 523.25, 659.25, 783.99, 1046.5];
     chord.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const lp = ctx.createBiquadFilter();
       const gain = ctx.createGain();
-      const t = now + idx * 0.055;
+      const t = now + idx * 0.048;
 
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, t);
-      osc.detune.setValueAtTime((idx - 2) * 3.5, t);
+      osc.detune.setValueAtTime((idx - 2.5) * 4, t);
 
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1900, t);
+      lp.frequency.setValueAtTime(2200, t);
 
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.055 * this.volume, t + 0.045);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+      gain.gain.linearRampToValueAtTime(0.062 * this.volume, t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
 
       osc.connect(lp);
       lp.connect(gain);
       gain.connect(ctx.destination);
       osc.start(t);
-      osc.stop(t + 1.0);
+      osc.stop(t + 1.1);
     });
 
-    // 5. Chuva intensa de palmas multi-estalo
+    // 5. Chuva densa de palmas multi-estalo
     this.playCrowdApplause('loud');
+    setTimeout(() => {
+      if (this.enabled && this.ctx?.state === 'running') {
+        this.playCrowdApplause('loud');
+      }
+    }, 520);
   }
 
   playCoinFlip3s() {

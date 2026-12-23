@@ -58,7 +58,7 @@ function renderSceneArtwork(
   floorNumber: number,
   uid: string,
   dungeonId?: string | null,
-  crowdHype: 'normal' | 'cheer' | 'wild' = 'normal'
+  crowdHype: 'normal' | 'tense' | 'gasp' | 'cheer' | 'wild' = 'normal'
 ) {
   const far = pal.silhouetteFar;
   const mid = pal.silhouetteMid;
@@ -705,40 +705,63 @@ function renderSceneArtwork(
       const crowdBack = Array.from({ length: 28 }, (_, i) => 65 + i * 40);
       const crowdFront = Array.from({ length: 22 }, (_, i) => 85 + i * 49);
       const crowdColors = ['#b91c1c', '#0284c7', '#059669', '#d97706', '#7c3aed', '#e11d48', '#0d9488'];
+      const isWild = crowdHype === 'wild';
+      const isCheer = crowdHype === 'cheer';
+      const isTense = crowdHype === 'tense' || crowdHype === 'gasp';
+      const isGasp = crowdHype === 'gasp';
+      const spotlightFill = isWild ? '#fde047' : isGasp ? '#fb7185' : isTense ? '#f97316' : isCheer ? '#a7f3d0' : rim;
+      const spotlightOpacity = isWild ? '0.32' : isGasp ? '0.24' : isCheer ? '0.22' : isTense ? '0.16' : '0.11';
       return (
         <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" className="w-full h-full">
           {defs}
           <rect width="1200" height="600" fill={`url(#${uid}-sky)`} />
-          {/* Feixes solares volumétricos do Coliseu */}
+          {/* Feixes solares volumétricos responsivos do Coliseu */}
           <g
-            fill={crowdHype === 'wild' ? '#fde047' : rim}
-            opacity={crowdHype === 'wild' ? '0.26' : crowdHype === 'cheer' ? '0.18' : '0.11'}
-            className={crowdHype === 'wild' ? 'animate-pulse' : ''}
+            fill={spotlightFill}
+            opacity={spotlightOpacity}
+            className={isWild || isGasp ? 'animate-pulse' : ''}
           >
             <polygon points="350,0 520,0 440,600 220,600" />
             <polygon points="680,0 850,0 980,600 760,600" />
+            {(isWild || isCheer) && <polygon points="510,0 690,0 760,600 440,600" opacity="0.45" />}
           </g>
+          {/* Onda energética na arquibancada em momentos épicos */}
+          {isWild && (
+            <path
+              d="M0,255 Q600,175 1200,255 L1200,450 Q600,385 0,450 Z"
+              fill="#fde047"
+              opacity="0.12"
+              className="animate-pulse"
+            />
+          )}
           {/* Arquibancada monumental superior com profundidade */}
-          <path d="M0,600 L0,235 Q600,162 1200,235 L1200,600 Z" fill={far} stroke={rim} strokeOpacity="0.28" strokeWidth="2.2" />
+          <path d="M0,600 L0,235 Q600,162 1200,235 L1200,600 Z" fill={far} stroke={isGasp ? '#fb7185' : rim} strokeOpacity={isWild || isGasp ? '0.45' : '0.28'} strokeWidth="2.2" />
           <path d="M0,295 Q600,226 1200,295 L1200,322 Q600,256 0,322 Z" fill={mid} opacity="0.9" />
           {/* Público animado — Fileira superior */}
           <g>
             {crowdBack.map((x, idx) => {
               const curveY = 278 - Math.sin(((x - 40) / 1120) * Math.PI) * 58;
               const robe = crowdColors[idx % crowdColors.length];
+              const raiseArms = isWild || (isCheer && idx % 2 === 0);
               return (
                 <g
                   key={`cb-${x}`}
-                  className={crowdHype === 'wild' ? 'animate-crowd-wild' : 'animate-crowd-cheer'}
+                  className={isWild || isGasp ? 'animate-crowd-wild' : 'animate-crowd-cheer'}
                   style={{
-                    animationDelay: `${(idx % 6) * (crowdHype === 'wild' ? 0.06 : 0.18)}s`,
-                    animationDuration: `${crowdHype === 'wild' ? 0.34 + (idx % 3) * 0.06 : crowdHype === 'cheer' ? 0.65 + (idx % 3) * 0.12 : 1.2 + (idx % 3) * 0.25}s`
+                    animationDelay: `${(idx % 6) * (isWild ? 0.05 : isGasp ? 0.04 : 0.16)}s`,
+                    animationDuration: `${isWild ? 0.28 + (idx % 3) * 0.05 : isGasp ? 0.36 + (idx % 2) * 0.08 : isCheer ? 0.56 + (idx % 3) * 0.1 : isTense ? 0.85 + (idx % 3) * 0.15 : 1.2 + (idx % 3) * 0.25}s`
                   }}
                 >
-                  <circle cx={x} cy={curveY - 9} r="4.8" fill="#cbd5e1" opacity="0.72" />
-                  <path d={`M${x - 8},${curveY + 12} Q${x},${curveY - 3} ${x + 8},${curveY + 12} Z`} fill={robe} opacity="0.78" />
-                  {idx % 4 === 0 && (
-                    <circle cx={x + 6} cy={curveY - 14} r="2.2" fill="#fde047" opacity="0.9" />
+                  <circle cx={x} cy={curveY - 9} r="4.8" fill={isGasp ? '#fecdd3' : '#cbd5e1'} opacity="0.78" />
+                  <path d={`M${x - 8},${curveY + 12} Q${x},${curveY - 3} ${x + 8},${curveY + 12} Z`} fill={robe} opacity="0.82" />
+                  {raiseArms && (
+                    <>
+                      <line x1={x - 5} y1={curveY + 1} x2={x - 8} y2={curveY - 12} stroke="#fde6d2" strokeWidth="1.8" strokeLinecap="round" />
+                      <line x1={x + 5} y1={curveY + 1} x2={x + 8} y2={curveY - 12} stroke="#fde6d2" strokeWidth="1.8" strokeLinecap="round" />
+                    </>
+                  )}
+                  {(isWild ? idx % 2 === 0 : idx % 4 === 0) && (
+                    <circle cx={x + 6} cy={curveY - 15} r={isWild ? '2.8' : '2.2'} fill={isGasp ? '#fb7185' : '#fde047'} opacity="0.92" />
                   )}
                 </g>
               );
@@ -755,27 +778,46 @@ function renderSceneArtwork(
             {crowdFront.map((x, idx) => {
               const curveY = 440 - Math.sin(((x - 40) / 1120) * Math.PI) * 26;
               const robe = crowdColors[(idx + 2) % crowdColors.length];
+              const raiseBoth = isWild || isCheer;
               return (
                 <g
                   key={`cf-${x}`}
-                  className={crowdHype === 'wild' ? 'animate-crowd-wild' : 'animate-crowd-cheer'}
+                  className={isWild || isGasp ? 'animate-crowd-wild' : 'animate-crowd-cheer'}
                   style={{
-                    animationDelay: `${((idx + 2) % 5) * (crowdHype === 'wild' ? 0.05 : 0.2)}s`,
-                    animationDuration: `${crowdHype === 'wild' ? 0.32 + (idx % 4) * 0.05 : crowdHype === 'cheer' ? 0.62 + (idx % 4) * 0.1 : 1.15 + (idx % 4) * 0.18}s`
+                    animationDelay: `${((idx + 2) % 5) * (isWild ? 0.04 : isGasp ? 0.04 : 0.16)}s`,
+                    animationDuration: `${isWild ? 0.26 + (idx % 4) * 0.04 : isGasp ? 0.34 + (idx % 3) * 0.07 : isCheer ? 0.54 + (idx % 4) * 0.09 : isTense ? 0.8 + (idx % 3) * 0.14 : 1.15 + (idx % 4) * 0.18}s`
                   }}
                 >
-                  <circle cx={x} cy={curveY - 12} r="6.2" fill="#fde6d2" opacity="0.82" />
-                  <path d={`M${x - 11},${curveY + 18} Q${x},${curveY - 4} ${x + 11},${curveY + 18} Z`} fill={robe} opacity="0.9" />
-                  {idx % 3 === 0 && (
-                    <line x1={x - 7} y1={curveY + 4} x2={x - 11} y2={curveY - 15} stroke="#fde6d2" strokeWidth="2.4" strokeLinecap="round" />
+                  <circle cx={x} cy={curveY - 12} r="6.2" fill={isGasp ? '#fecdd3' : '#fde6d2'} opacity="0.88" />
+                  <path d={`M${x - 11},${curveY + 18} Q${x},${curveY - 4} ${x + 11},${curveY + 18} Z`} fill={robe} opacity="0.92" />
+                  {(raiseBoth || idx % 3 === 0) && (
+                    <line x1={x - 7} y1={curveY + 4} x2={x - 12} y2={isWild ? curveY - 21 : curveY - 16} stroke="#fde6d2" strokeWidth="2.4" strokeLinecap="round" />
                   )}
-                  {idx % 5 === 0 && (
-                    <circle cx={x - 11} cy={curveY - 18} r="3" fill="#fef08a" opacity="0.95" />
+                  {raiseBoth && (
+                    <line x1={x + 7} y1={curveY + 4} x2={x + 12} y2={isWild ? curveY - 21 : curveY - 16} stroke="#fde6d2" strokeWidth="2.4" strokeLinecap="round" />
+                  )}
+                  {(isWild ? idx % 2 === 0 : isCheer ? idx % 3 === 0 : idx % 5 === 0) && (
+                    <circle cx={x - 12} cy={isWild ? curveY - 23 : curveY - 18} r={isWild ? '3.8' : '3'} fill={isGasp ? '#fb7185' : '#fef08a'} opacity="0.96" />
                   )}
                 </g>
               );
             })}
           </g>
+          {/* Faíscas flutuantes de torcida quando a arena pega fogo */}
+          {(isWild || isCheer) && (
+            <g className="animate-pulse">
+              {[190, 340, 490, 640, 790, 940, 1060].map((fx, i) => (
+                <circle
+                  key={`spark-${fx}`}
+                  cx={fx}
+                  cy={isWild ? 220 + (i % 3) * 48 : 290 + (i % 2) * 42}
+                  r={isWild ? 3.5 : 2.4}
+                  fill={isWild ? '#fef08a' : '#6ee7b7'}
+                  opacity="0.75"
+                />
+              ))}
+            </g>
+          )}
           {/* Mureta frontal da arena */}
           <path d="M0,455 Q600,418 1200,455 L1200,478 Q600,440 0,478 Z" fill={mid} stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
           {/* Estandartes dourados e esmeralda tremulando */}
@@ -785,13 +827,13 @@ function renderSceneArtwork(
           </g>
           <polygon points="170,224 218,236 202,298 218,340 170,326" fill="#065f46" stroke={accent} strokeWidth="2" className="animate-banner-wave" />
           <polygon points="1030,224 982,236 998,298 982,340 1030,326" fill="#78350f" stroke={accent} strokeWidth="2" className="animate-banner-wave" />
-          {/* Braseiros / Tochas de duelo */}
+          {/* Braseiros / Tochas de duelo (chamas maiores em clímax) */}
           <g fill={mid} stroke={accent} strokeOpacity="0.55" strokeWidth="1.6">
             <rect x="278" y="395" width="24" height="90" />
             <rect x="898" y="395" width="24" height="90" />
           </g>
-          <ellipse cx="290" cy="382" rx="48" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
-          <ellipse cx="910" cy="382" rx="48" ry="30" fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          <ellipse cx="290" cy={isWild ? 366 : 382} rx={isWild ? 64 : isCheer ? 54 : 48} ry={isWild ? 48 : isTense ? 38 : 30} fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
+          <ellipse cx="910" cy={isWild ? 366 : 382} rx={isWild ? 64 : isCheer ? 54 : 48} ry={isWild ? 48 : isTense ? 38 : 30} fill={`url(#${uid}-fire)`} className="animate-scene-pulse" />
           {/* Piso radial 3D da arena */}
           <path d="M0,600 L0,472 Q600,432 1200,472 L1200,600 Z" fill={`url(#${uid}-ground)`} />
           <g stroke={accent} strokeOpacity="0.22" strokeWidth="1.4">
@@ -890,7 +932,7 @@ interface ExpeditionBackdropProps {
   embedded?: boolean;
   discoveredEasterEggs?: string[];
   onDiscoverEasterEgg?: (eggId: string) => void;
-  crowdHype?: 'normal' | 'cheer' | 'wild';
+  crowdHype?: 'normal' | 'tense' | 'gasp' | 'cheer' | 'wild';
 }
 
 export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({

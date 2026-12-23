@@ -54,10 +54,10 @@ export interface OrchestraTrackSpec {
 
 // Notas úteis (Hz)
 const N = {
-  C2: 65.41, D2: 73.42, Eb2: 77.78, E2: 82.41, F2: 87.31, Fs2: 92.5, G2: 98.0, Ab2: 103.83, A2: 110.0, Bb2: 116.54, B2: 123.47,
-  C3: 130.81, Cs3: 138.59, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Ab3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
-  C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
-  C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, A5: 880.0, Bb5: 932.33, B5: 987.77,
+  C2: 65.41, Db2: 69.3, D2: 73.42, Eb2: 77.78, E2: 82.41, F2: 87.31, Fs2: 92.5, G2: 98.0, Ab2: 103.83, A2: 110.0, Bb2: 116.54, B2: 123.47,
+  C3: 130.81, Cs3: 138.59, Db3: 138.59, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Ab3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
+  C4: 261.63, Cs4: 277.18, Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
+  C5: 523.25, Cs5: 554.37, Db5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, A5: 880.0, Bb5: 932.33, B5: 987.77,
   C6: 1046.5
 } as const;
 
@@ -96,128 +96,129 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     percussion: new Array(16).fill([])
   },
 
-  // 2) BATALHA — marcha épica em Ré menor (~106 BPM)
+  // 2) BATALHA — Grieg (Rei da Montanha) & Vivaldi (Verão / Concerto Nº 2 em Sol menor, 108 BPM)
   battle: {
     id: 'battle',
-    title: 'Marcha das Runas',
-    inspiration: 'One Piece (Overtaken) & Naruto (Espírito de Luta) & Dvořák',
-    bpm: 106,
-    stepMs: Math.round(60000 / 106),
+    title: 'Gruta do Rei & Tempestade em Sol Menor',
+    inspiration: 'In the Hall of the Mountain King (Grieg) & The Four Seasons: Concerto No. 2 in G minor (Vivaldi)',
+    bpm: 108,
+    stepMs: Math.round(60000 / 108),
     totalSteps: 32,
-    masterGain: 0.85,
-    filterCutoff: 2200,
+    masterGain: 0.86,
+    filterCutoff: 2300,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
       ending: [24, 31]
     },
     strings: [
-      // Intro: cama tensa em Ré menor
-      [N.D3, N.A3], null, null, null, [N.Bb2, N.F3], null, [N.C3, N.G3], null,
-      // Meio: violinos sustentam tema crescente
-      [N.D3, N.F3, N.A3], null, [N.A3, N.D4], null,
-      [N.Bb2, N.D3, N.G3], null, [N.C3, N.E3, N.G3], null,
-      [N.D3, N.F3, N.A3], null, [N.E3, N.A3, N.C4], null,
-      [N.F3, N.A3, N.C4], null, [N.G3, N.Bb3, N.D4], null,
-      // Fim: cadência sombria preparando reinício do ciclo
-      [N.A3, N.Cs4, N.E4], null, [N.G3, N.Bb3, N.D4], null,
-      [N.E3, N.G3, N.Bb3], null, [N.A2, N.E3, N.A3], null
+      // Intro: motivo sorrateiro de Grieg (G-A-Bb-C-D-Bb-D)
+      [N.G2, N.D3], [N.A2, N.D3], [N.Bb2, N.F3], [N.C3, N.G3],
+      [N.D3, N.G3], [N.Bb2, N.F3], [N.D3, N.A3], [N.Cs3, N.A3],
+      // Meio: tempestade barroca de Vivaldi em Sol menor (arpejos vivos)
+      [N.G3, N.Bb3, N.D4], [N.G3, N.D4], [N.D3, N.Fs3, N.A3], [N.D3, N.A3],
+      [N.Eb3, N.G3, N.Bb3], [N.C3, N.Eb3, N.G3], [N.D3, N.Fs3, N.A3], [N.D3, N.A3],
+      [N.G3, N.Bb3, N.D4], [N.Bb3, N.D4, N.G4], [N.C4, N.Eb4, N.G4], [N.C4, N.G4],
+      [N.A3, N.C4, N.Eb4], [N.D3, N.Fs3, N.A3], [N.G3, N.Bb3, N.D4], [N.D3, N.A3],
+      // Fim: retorno sombrio do Rei da Montanha em Sol menor
+      [N.G3, N.D4], [N.C3, N.Ab3], [N.D3, N.Fs3, N.A3], null,
+      [N.Eb3, N.G3, N.Bb3], [N.Cs3, N.G3, N.Bb3], [N.D3, N.Fs3, N.A3], [N.G2, N.D3]
     ],
     brass: [
-      // Intro: passada marcial grave estilo Overtaken
-      [N.D3, N.A3], null, [N.D3, N.F3], null,
-      [N.Bb2, N.F3], null, [N.C3, N.G3], null,
-      // Meio: chamada heroica firme
-      [N.D3, N.F3, N.A3], null, null, [N.A3],
-      [N.Bb3], null, [N.C4], null,
-      [N.D4], null, [N.A3], [N.C4],
-      [N.F3, N.C4], null, [N.G3, N.D4], null,
-      // Fim: eco marcial
-      [N.A3, N.E4], null, [N.F3, N.D4], null,
-      null, [N.E3, N.A3], [N.D3, N.A3], null
+      // Intro: trompas misteriosas de Grieg
+      [N.G3, N.D4], null, [N.Bb3], null,
+      [N.D4], null, [N.Cs4, N.A3], null,
+      // Meio: golpes marciais barrocos
+      [N.G3, N.D4], null, [N.D3, N.A3], null,
+      [N.Eb3, N.Bb3], null, [N.D3, N.A3], null,
+      [N.G3, N.Bb3, N.D4], null, [N.C4, N.G4], null,
+      [N.Eb4], null, [N.D4], [N.A3],
+      // Fim: eco resolutivo
+      [N.G3, N.D4], null, [N.C4, N.Ab3], null,
+      [N.Bb3, N.D4], null, [N.A3, N.D4], [N.G3, N.D4]
     ],
     woodwind: [
-      null, N.D4, null, N.F4, null, N.G4, null, N.A4,
-      N.D4, N.F4, N.G4, N.A4, N.C5, N.A4, N.G4, N.F4,
-      N.D4, N.F4, N.G4, N.A4, N.D5, N.C5, N.A4, N.G4,
-      N.F4, N.G4, N.A4, N.G4, N.F4, N.D4, N.C4, N.D4
+      N.G4, N.A4, N.Bb4, N.C5, N.D5, N.Bb4, N.D5, N.Cs5,
+      N.G4, N.Bb4, N.D5, N.A4, N.G4, N.C5, N.D5, N.Fs4,
+      N.G4, N.Bb4, N.D5, N.G5, N.Eb5, N.D5, N.C5, N.A4,
+      N.Bb4, N.C5, N.D5, N.Bb4, N.A4, N.Fs4, N.G4, null
     ],
     lead: [
       null, null, null, null, null, null, null, null,
-      N.D5, null, N.F5, null, N.G5, N.F5, N.D5, N.C5,
-      N.D5, null, N.A4, null, N.C5, N.D5, N.F5, N.E5,
-      N.D5, null, N.C5, N.A4, N.G4, N.A4, N.D5, null
+      N.G5, N.Fs5, N.G5, N.D5, N.Eb5, N.D5, N.C5, N.D5,
+      N.G5, N.A5, N.Bb5, N.G5, N.Eb5, N.D5, N.C5, N.D5,
+      N.Bb4, N.D5, N.G5, N.Fs5, N.Eb5, N.D5, N.G5, null
     ],
     bass: [
-      N.D2, null, N.D2, null, N.Bb2, null, N.C2, null,
-      N.D2, null, N.A2, null, N.Bb2, null, N.C2, null,
-      N.D2, null, N.A2, null, N.F2, null, N.G2, null,
-      N.A2, null, N.G2, null, N.E2, null, N.A2, N.D2
+      N.G2, N.A2, N.Bb2, N.C2, N.D2, N.Bb2, N.D2, N.Cs3,
+      N.G2, null, N.D2, null, N.Eb2, N.C2, N.D2, null,
+      N.G2, null, N.C2, null, N.A2, N.D2, N.G2, N.D2,
+      N.G2, N.Ab2, N.D2, null, N.Eb2, N.Cs3, N.D2, N.G2
     ],
     percussion: [
-      ['timpani_low'], [], ['timpani_low'], [], ['timpani_low'], [], ['timpani_high'], [],
+      ['timpani_low'], [], ['timpani_low'], [], ['timpani_high'], [], ['timpani_low'], ['snare'],
       ['timpani_low'], [], ['snare'], [], ['timpani_low'], [], ['timpani_high'], ['snare'],
       ['timpani_low'], [], ['snare'], [], ['timpani_low'], [], ['timpani_high'], [],
       ['timpani_low', 'snare'], [], ['timpani_high'], [], ['timpani_low'], ['snare'], ['timpani_high'], []
     ]
   },
 
-  // 3) CHEFE — motivo do destino autoritário em Dó/Ré menor (~118 BPM)
+  // 3) CHEFE — Clímax do Rei da Montanha & Espada (Bleach Batalha Final, 122 BPM)
   boss: {
     id: 'boss',
-    title: 'Sinfonia do Destino',
-    inspiration: 'Naruto (Akatsuki / Pain) & Beethoven 5ª & Mozart Dies Irae',
-    bpm: 118,
-    stepMs: Math.round(60000 / 118),
+    title: 'Clímax do Rei da Montanha & Espada',
+    inspiration: 'In the Hall of the Mountain King (Clímax) & Bleach (Batalha Final)',
+    bpm: 122,
+    stepMs: Math.round(60000 / 122),
     totalSteps: 32,
-    masterGain: 0.92,
-    filterCutoff: 2450,
+    masterGain: 0.93,
+    filterCutoff: 2550,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
       ending: [24, 31]
     },
     strings: [
-      [N.C3, N.G3], [N.C3, N.G3], [N.C3, N.G3], [N.Ab2, N.Eb3],
-      [N.Bb2, N.F3], [N.Bb2, N.F3], [N.Bb2, N.F3], [N.G2, N.D3],
-      [N.C3, N.Eb3, N.G3], null, [N.Ab2, N.C3, N.Eb3], null,
-      [N.F2, N.Ab2, N.C3], null, [N.G2, N.B2, N.D3], null,
-      [N.C3, N.Eb3, N.G3], [N.D3, N.F3, N.Ab3], [N.Eb3, N.G3, N.Bb3], null,
-      [N.F3, N.Ab3, N.C4], null, [N.G3, N.B3, N.D4], null,
-      [N.Ab3, N.C4, N.Eb4], null, [N.G3, N.B3, N.D4], null,
-      [N.F3, N.Ab3, N.C4], [N.G3, N.B3, N.D4], [N.C3, N.G3, N.C4], null
+      [N.G3, N.D4], [N.A3, N.D4], [N.Bb3, N.F4], [N.C4, N.G4],
+      [N.D4, N.G4], [N.Bb3, N.F4], [N.D4, N.A4], [N.Cs4, N.A4],
+      [N.G3, N.Bb3, N.D4], [N.Ab3, N.C4, N.Eb4], [N.G3, N.Bb3, N.D4], null,
+      [N.F3, N.Ab3, N.C4], [N.G3, N.B3, N.D4], [N.C4, N.Eb4, N.G4], null,
+      [N.G3, N.Bb3, N.D4], [N.G3, N.D4], [N.Cs4, N.E4, N.A4], [N.A3, N.Cs4],
+      [N.C4, N.Eb4, N.Ab4], [N.Ab3, N.C4], [N.D4, N.Fs4, N.A4], null,
+      [N.G3, N.Bb3, N.D4], [N.Ab3, N.C4, N.Eb4], [N.D4, N.Fs4, N.A4], null,
+      [N.Eb4, N.G4, N.Bb4], [N.Cs4, N.G4, N.Bb4], [N.D4, N.Fs4, N.A4], [N.G3, N.D4]
     ],
     brass: [
-      [N.G3, N.G4], [N.G3, N.G4], [N.G3, N.G4], [N.Eb3, N.Eb4],
-      [N.F3, N.F4], [N.F3, N.F4], [N.F3, N.F4], [N.D3, N.D4],
-      [N.C3, N.G3, N.C4], null, [N.Ab2, N.Eb3, N.Ab3], null,
+      [N.G3, N.G4], [N.A3, N.A4], [N.Bb3, N.Bb4], [N.C4, N.C5],
+      [N.D4, N.D5], [N.Bb3, N.Bb4], [N.D4, N.D5], [N.Cs4, N.A4],
+      [N.G3, N.D4, N.G4], null, [N.Ab3, N.Eb4, N.Ab4], null,
       [N.F3, N.C4], null, [N.G3, N.D4], [N.B3],
-      [N.C4, N.Eb4], null, [N.G3, N.Bb3, N.Eb4], null,
-      [N.Ab3, N.C4, N.F4], null, [N.G3, N.B3, N.D4], null,
-      [N.Ab3, N.Eb4], null, [N.G3, N.D4], null,
-      [N.F3, N.C4], [N.G3, N.D4], [N.C3, N.G3, N.C4], null
+      [N.G3, N.D4, N.G4], null, [N.A3, N.E4, N.A4], null,
+      [N.Ab3, N.Eb4, N.Ab4], null, [N.D4, N.A4], null,
+      [N.G3, N.D4], null, [N.Ab3, N.Eb4], null,
+      [N.D4, N.A4], [N.Cs4, N.G4], [N.D4, N.Fs4, N.A4], [N.G3, N.D4, N.G4]
     ],
     choir: [
-      [N.C3, N.G3, N.Eb4], null, null, [N.Ab2, N.Eb3, N.C4],
-      [N.Bb2, N.F3, N.D4], null, null, [N.G2, N.D3, N.B3],
-      [N.C3, N.G3, N.C4], null, [N.Ab2, N.Eb3, N.C4], null,
-      [N.F3, N.Ab3, N.C4], null, [N.G3, N.B3, N.D4], null,
-      [N.C3, N.G3, N.Eb4], null, [N.Eb3, N.Bb3, N.G4], null,
+      [N.G3, N.D4, N.Bb4], null, [N.C4, N.G4], null,
+      [N.D4, N.Bb4], null, [N.Cs4, N.A4], null,
+      [N.G3, N.D4, N.G4], null, [N.Ab3, N.Eb4, N.C5], null,
       [N.F3, N.C4, N.Ab4], null, [N.G3, N.D4, N.B4], null,
-      [N.Ab3, N.Eb4, N.C5], null, [N.G3, N.D4, N.B4], null,
-      [N.F3, N.C4, N.Ab4], null, [N.C3, N.G3, N.C4], null
+      [N.G3, N.Bb3, N.D4], null, [N.A3, N.E4, N.Cs5], null,
+      [N.Ab3, N.Eb4, N.C5], null, [N.D4, N.A4, N.Fs5], null,
+      [N.G3, N.D4, N.Bb4], null, [N.Ab3, N.Eb4, N.C5], null,
+      [N.D4, N.Fs4, N.A4], null, [N.G3, N.D4, N.G4], null
     ],
     woodwind: [
-      null, null, null, N.Eb5, null, null, null, N.D5,
-      N.C5, N.D5, N.Eb5, N.C5, N.Ab4, N.Bb4, N.C5, N.G4,
-      N.Eb5, N.F5, N.G5, N.Eb5, N.F5, N.Eb5, N.D5, N.B4,
-      N.C5, N.Ab4, N.G4, N.B4, N.C5, N.G4, N.C5, null
+      N.G4, N.A4, N.Bb4, N.C5, N.D5, N.Bb4, N.D5, N.Cs5,
+      N.G5, N.Fs5, N.G5, N.Ab5, N.F5, N.Eb5, N.D5, N.B4,
+      N.G5, N.D5, N.E5, N.Cs5, N.Eb5, N.C5, N.D5, N.A4,
+      N.Bb4, N.C5, N.D5, N.Ab4, N.G4, N.Cs5, N.D5, N.G4
     ],
     bass: [
-      N.C2, N.C2, N.C2, N.Ab2, N.Bb2, N.Bb2, N.Bb2, N.G2,
-      N.C2, null, N.Ab2, null, N.F2, null, N.G2, null,
-      N.C2, N.D2, N.Eb2, null, N.F2, null, N.G2, null,
-      N.Ab2, null, N.G2, null, N.F2, N.G2, N.C2, null
+      N.G2, N.A2, N.Bb2, N.C2, N.D2, N.Bb2, N.D2, N.Cs3,
+      N.G2, null, N.Ab2, null, N.F2, null, N.G2, null,
+      N.G2, N.G2, N.A2, N.A2, N.Ab2, N.Ab2, N.D2, null,
+      N.G2, N.Ab2, N.D2, null, N.Eb2, N.Cs3, N.D2, N.G2
     ],
     percussion: [
       ['timpani_low', 'cymbal'], ['timpani_low'], ['timpani_low'], ['timpani_high'],
@@ -231,70 +232,72 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     ]
   },
 
-  // 4) REVIRA-VOLTA / FEITIÇO PODEROSO — fanfarra épica heroica (~130 BPM)
+  // 4) REVIRA-VOLTA / FEITIÇO PODEROSO — Bleach: Number One & Sorriso Resplandecente (132 BPM)
   comeback: {
     id: 'comeback',
-    title: 'Alvorada da Reviravolta',
-    inspiration: 'One Piece (The Very Very Very Strongest) & Naruto & Beethoven 9ª',
-    bpm: 130,
-    stepMs: Math.round(60000 / 130),
+    title: 'Number One — Virada Resplandecente',
+    inspiration: 'Bleach: Number One & Instrumental de Sorriso Resplandecente',
+    bpm: 132,
+    stepMs: Math.round(60000 / 132),
     totalSteps: 32,
     masterGain: 0.96,
-    filterCutoff: 2850,
+    filterCutoff: 2900,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
       ending: [24, 31]
     },
     strings: [
-      // Intro ascendente heroico
-      [N.D3, N.A3], [N.E3, N.B3], [N.Fs3, N.Cs4], [N.G3, N.D4],
-      [N.A3, N.E4], [N.B3, N.Fs4], [N.Cs4, N.A4], [N.D4, N.Fs4, N.A4],
-      // Meio glorioso em Ré maior
+      // Intro: groove marcante de Number One em Lá/Ré
+      [N.A3, N.E4], [N.A3, N.E4], [N.C4, N.G4], [N.D4, N.A4],
+      [N.E4, N.B4], [N.D4, N.A4], [N.C4, N.G4], [N.D4, N.Fs4, N.A4],
+      // Meio: refrão luminoso estilo Sorriso Resplandecente em Ré maior
       [N.D4, N.Fs4, N.A4], null, [N.A3, N.Cs4, N.E4], null,
-      [N.B3, N.D4, N.Fs4], null, [N.G3, N.B3, N.D4], null,
-      [N.D4, N.Fs4, N.A4], null, [N.E4, N.G4, N.B4], null,
-      [N.A3, N.Cs4, N.E4], [N.B3, N.D4, N.G4], [N.Cs4, N.E4, N.A4], null,
-      // Fim triunfante que volta ao ciclo épico
+      [N.B3, N.D4, N.Fs4], null, [N.Fs3, N.A3, N.Cs4], null,
+      [N.G3, N.B3, N.D4], null, [N.D4, N.Fs4, N.A4], null,
+      [N.E3, N.G3, N.B3], [N.Fs3, N.A3, N.D4], [N.G3, N.B3, N.D4], [N.A3, N.Cs4, N.E4],
+      // Fim: cadência épica heroica de retorno
       [N.D4, N.Fs4, N.A4], null, [N.G3, N.B3, N.D4], null,
-      [N.A3, N.D4, N.Fs4], [N.A3, N.Cs4, N.E4], [N.D4, N.Fs4, N.A4], null
+      [N.E3, N.A3, N.B3], [N.A3, N.Cs4, N.E4], [N.D4, N.Fs4, N.A4], null
     ],
     brass: [
-      [N.D3, N.A3], null, [N.D3, N.A3, N.D4], null,
-      [N.E3, N.B3, N.E4], null, [N.A3, N.Cs4, N.E4], [N.D4, N.Fs4],
-      [N.Fs4, N.A4], [N.Fs4], [N.G4], [N.A4],
-      [N.A4], [N.G4], [N.Fs4], [N.E4],
-      [N.D4, N.Fs4], [N.D4], [N.E4], [N.Fs4, N.A4],
-      [N.Fs4], null, [N.E4, N.A4], [N.E4],
+      // Hook rítmico estilo Bleach: Number One
+      [N.A3, N.E4, N.A4], null, [N.A3, N.E4], [N.C4, N.G4],
+      [N.D4, N.A4], null, [N.E4, N.A4], [N.D4, N.Fs4],
+      // Metais brilhantes sustentando o tema
+      [N.Fs4, N.A4], [N.Fs4], [N.E4], [N.Fs4],
+      [N.D4, N.Fs4], null, [N.Cs4, N.A4], null,
+      [N.B3, N.D4], [N.G4], [N.Fs4, N.A4], null,
+      [N.E4, N.G4], null, [N.A4, N.Cs5], [N.A4],
       [N.D4, N.Fs4, N.A4], null, [N.G4, N.B4], null,
       [N.A4, N.D5], [N.A4, N.Cs5], [N.D4, N.Fs4, N.A4], null
     ],
     choir: [
-      [N.D3, N.A3, N.Fs4], null, null, null,
-      [N.A3, N.E4, N.Cs5], null, null, [N.D4, N.Fs4, N.A4],
+      [N.A3, N.E4, N.A4], null, null, [N.C4, N.G4],
+      [N.D4, N.A4], null, [N.E4, N.B4], [N.D4, N.Fs4, N.A4],
       [N.D4, N.Fs4, N.A4], null, [N.A3, N.E4, N.Cs5], null,
-      [N.B3, N.Fs4, N.D5], null, [N.G3, N.D4, N.B4], null,
-      [N.D4, N.Fs4, N.A4], null, [N.E4, N.B4], null,
-      [N.A3, N.E4, N.Cs5], null, [N.A3, N.Cs4, N.E4], null,
+      [N.B3, N.Fs4, N.D5], null, [N.Fs3, N.Cs4, N.A4], null,
+      [N.G3, N.D4, N.B4], null, [N.D4, N.Fs4, N.A4], null,
+      [N.E3, N.B3, N.G4], null, [N.A3, N.Cs4, N.E4], null,
       [N.D4, N.A4, N.Fs5], null, [N.G3, N.D4, N.B4], null,
       [N.A3, N.D4, N.Fs4], null, [N.D4, N.Fs4, N.A4], null
     ],
     lead: [
-      null, null, null, null, N.A4, N.B4, N.Cs5, N.D5,
-      N.Fs5, N.A5, N.G5, N.Fs5, N.E5, N.D5, N.E5, N.Fs5,
-      N.D5, N.Fs5, N.A5, N.B5, N.A5, N.Fs5, N.E5, N.Cs5,
-      N.D5, N.E5, N.Fs5, N.G5, N.A5, N.G5, N.Fs5, N.A5
+      N.A4, N.A4, N.C5, N.D5, N.E5, N.D5, N.C5, N.D5,
+      N.Fs5, N.E5, N.D5, N.E5, N.Fs5, N.A5, N.Fs5, N.E5,
+      N.D5, N.E5, N.Fs5, N.A5, N.G5, N.Fs5, N.E5, N.Cs5,
+      N.D5, N.E5, N.Fs5, N.G5, N.A5, N.G5, N.Fs5, N.D5
     ],
     woodwind: [
-      N.A4, N.B4, N.Cs5, N.D5, N.E5, N.Fs5, N.G5, N.A5,
-      N.Fs5, N.Fs5, N.G5, N.A5, N.A5, N.G5, N.Fs5, N.E5,
-      N.D5, N.D5, N.E5, N.Fs5, N.E5, N.D5, N.Cs5, N.A4,
+      N.A4, N.C5, N.D5, N.E5, N.Fs5, N.G5, N.E5, N.Fs5,
+      N.Fs5, N.A5, N.G5, N.Fs5, N.E5, N.D5, N.Cs5, N.A4,
+      N.B4, N.D5, N.Fs5, N.A5, N.G5, N.E5, N.Fs5, N.A5,
       N.D5, N.Fs5, N.G5, N.B5, N.A5, N.E5, N.Fs5, N.A5
     ],
     bass: [
-      N.D2, N.D2, N.Fs2, N.Fs2, N.G2, N.G2, N.A2, N.A2,
-      N.D2, null, N.A2, null, N.B2, null, N.G2, null,
-      N.D2, null, N.E2, null, N.A2, N.G2, N.A2, null,
+      N.A2, N.A2, N.C3, N.D3, N.E3, N.D3, N.C3, N.D2,
+      N.D2, null, N.A2, null, N.B2, null, N.Fs2, null,
+      N.G2, null, N.D2, null, N.E2, N.Fs2, N.G2, N.A2,
       N.D2, N.Fs2, N.G2, N.B2, N.A2, N.A2, N.D2, null
     ],
     percussion: [
@@ -309,37 +312,34 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     ]
   },
 
-  // 4.5) TRANSFORMAÇÃO JOKER — clímax transcendente estilo anime shonen (~134 BPM)
+  // 4.5) TRANSFORMAÇÃO JOKER — Bleach: Number One (Sinfonia Épica & Final de Batalha, 136 BPM)
   joker: {
     id: 'joker',
-    title: 'Despertar da Máscara Joker',
-    inspiration: 'Dragon Ball (Instinto Superior / SSJ) & Sinfonia Heroica',
-    bpm: 134,
-    stepMs: Math.round(60000 / 134),
+    title: 'Despertar Joker — Number One',
+    inspiration: 'Bleach: Number One (Sinfonia Épica) & Final de Batalha',
+    bpm: 136,
+    stepMs: Math.round(60000 / 136),
     totalSteps: 32,
     masterGain: 0.96,
-    filterCutoff: 3000,
+    filterCutoff: 3050,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
       ending: [24, 31]
     },
     strings: [
-      // Intro: tensão ascendente elétrica estilo despertar de Ki
-      [N.E3, N.B3], [N.E3, N.B3], [N.F3, N.C4], [N.F3, N.C4],
-      [N.G3, N.D4], [N.A3, N.E4], [N.B3, N.Fs4], [N.B3, N.Eb4, N.Fs4],
-      // Meio: ostinato flamejante em Mi menor -> Sol maior heroico
+      [N.E3, N.B3], [N.E3, N.B3], [N.G3, N.D4], [N.A3, N.E4],
+      [N.B3, N.Fs4], [N.A3, N.E4], [N.G3, N.D4], [N.B3, N.Eb4, N.Fs4],
       [N.E3, N.G3, N.B3], [N.E3, N.B3], [N.C3, N.G3, N.C4], [N.C3, N.G3],
       [N.D3, N.A3, N.D4], [N.D3, N.A3], [N.B2, N.Fs3, N.B3], [N.B2, N.Fs3],
       [N.E3, N.G3, N.B3], [N.G3, N.B3, N.D4], [N.C4, N.E4, N.G4], [N.C4, N.E4],
       [N.D4, N.Fs4, N.A4], [N.B3, N.Eb4, N.Fs4], [N.E4, N.G4, N.B4], [N.E4, N.B4],
-      // Fim: cadência transcendente pronta para reiniciar o loop
       [N.C4, N.E4, N.G4], null, [N.D4, N.Fs4, N.A4], null,
       [N.B3, N.Eb4, N.Fs4], [N.B3, N.E4, N.G4], [N.B3, N.Fs4, N.B4], null
     ],
     brass: [
-      [N.E3, N.B3, N.E4], null, [N.F3, N.C4, N.F4], null,
-      [N.G3, N.D4], [N.A3, N.E4], [N.B3, N.Fs4, N.B4], [N.B3, N.Eb4, N.Fs4],
+      [N.E3, N.B3, N.E4], null, [N.G3, N.D4, N.G4], [N.A3, N.E4],
+      [N.B3, N.Fs4, N.B4], null, [N.G3, N.D4], [N.B3, N.Eb4, N.Fs4],
       [N.E4, N.B4], null, [N.C4, N.G4], null,
       [N.D4, N.A4], null, [N.B3, N.Fs4], [N.B3, N.Eb4],
       [N.E4, N.G4, N.B4], null, [N.G4, N.B4], [N.C5],
@@ -348,8 +348,8 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.B3, N.Fs4, N.B4], null, [N.E4, N.B4], null
     ],
     choir: [
-      [N.E3, N.B3, N.G4], null, [N.F3, N.C4, N.A4], null,
-      [N.G3, N.D4, N.B4], null, [N.B3, N.Fs4, N.Eb5], null,
+      [N.E3, N.B3, N.G4], null, [N.G3, N.D4, N.B4], null,
+      [N.A3, N.E4, N.C5], null, [N.B3, N.Fs4, N.Eb5], null,
       [N.E3, N.B3, N.E4], null, [N.C3, N.G3, N.E4], null,
       [N.D3, N.A3, N.Fs4], null, [N.B2, N.Fs3, N.Eb4], null,
       [N.E3, N.G3, N.B3, N.E4], null, [N.C4, N.E4, N.G4], null,
@@ -358,19 +358,19 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.B3, N.Eb4, N.Fs4], null, [N.E3, N.B3, N.E4], null
     ],
     lead: [
-      N.B4, null, N.C5, null, N.D5, N.E5, N.Fs5, N.G5,
+      N.E5, N.E5, N.G5, N.A5, N.B5, N.A5, N.G5, N.Fs5,
       N.E5, N.G5, N.B5, N.A5, N.G5, N.Fs5, N.E5, N.D5,
       N.E5, N.Fs5, N.G5, N.A5, N.B5, N.A5, N.G5, N.Fs5,
       N.G5, N.E5, N.D5, N.E5, N.Fs5, N.G5, N.B5, N.A5
     ],
     woodwind: [
-      N.E4, N.B4, N.F4, N.C5, N.G4, N.A4, N.B4, N.Eb5,
+      N.E4, N.B4, N.G4, N.D5, N.A4, N.E5, N.B4, N.Eb5,
       N.E5, N.B4, N.G5, N.E5, N.Fs5, N.D5, N.Eb5, N.B4,
       N.E5, N.G5, N.C6, N.B5, N.A5, N.Fs5, N.G5, N.E5,
       N.C5, N.E5, N.D5, N.Fs5, N.Eb5, N.Fs5, N.B4, null
     ],
     bass: [
-      N.E2, N.E2, N.F2, N.F2, N.G2, N.A2, N.B2, N.B2,
+      N.E2, N.E2, N.G2, N.A2, N.B2, N.A2, N.G2, N.B2,
       N.E2, N.E2, N.C2, N.C2, N.D2, N.D2, N.B2, N.B2,
       N.E2, N.G2, N.C3, N.C2, N.D3, N.B2, N.E2, N.E2,
       N.C2, N.C2, N.D2, N.D2, N.B2, N.B2, N.E2, null
@@ -387,16 +387,16 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     ]
   },
 
-  // 5) PRÓXIMO DA VITÓRIA — brilho em Sol maior motivador (~122 BPM)
+  // 5) PRÓXIMO DA VITÓRIA — Instrumental de We Are! & Sorriso Resplandecente (Sol maior, 124 BPM)
   victory_near: {
     id: 'victory_near',
-    title: 'Horizonte da Glória',
-    inspiration: 'One Piece (We Are!) & Dragon Ball & Tchaikovsky 1812',
-    bpm: 122,
-    stepMs: Math.round(60000 / 122),
+    title: 'We Are! — Sorriso da Vitória',
+    inspiration: 'Instrumental de We Are! (One Piece) & Instrumental de Sorriso Resplandecente',
+    bpm: 124,
+    stepMs: Math.round(60000 / 124),
     totalSteps: 32,
-    masterGain: 0.9,
-    filterCutoff: 2650,
+    masterGain: 0.91,
+    filterCutoff: 2750,
     sections: {
       intro: [0, 7],
       middle: [8, 23],
@@ -413,9 +413,10 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.D4, N.Fs4, N.A4], null, [N.G3, N.B3, N.D4, N.G4], null
     ],
     brass: [
-      [N.G3, N.D4], null, [N.G3, N.B3], null,
-      [N.A3, N.D4], null, [N.B3, N.G4], null,
-      [N.G4], [N.G4], [N.E4], [N.G4],
+      // Fanfarra de aventura estilo We Are!
+      [N.G3, N.D4], [N.B3], [N.C4, N.G4], null,
+      [N.D4, N.A4], null, [N.G4, N.B4], null,
+      [N.G4, N.B4], [N.G4], [N.E4], [N.G4],
       [N.C5], [N.B4], [N.A4], null,
       [N.B4], [N.G4], [N.A4], [N.C5],
       [N.B4], [N.G4], [N.A4, N.Fs4], null,
@@ -423,7 +424,7 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       [N.A4, N.D5], null, [N.G4, N.B4, N.D5], null
     ],
     lead: [
-      N.G4, null, N.B4, N.C5, N.D5, null, N.G5, null,
+      N.D5, N.G5, N.A5, N.B5, N.A5, N.G5, N.B5, N.G5,
       N.G5, N.Fs5, N.E5, N.D5, N.E5, N.G5, N.A5, null,
       N.B5, N.A5, N.G5, N.E5, N.G5, N.A5, N.B5, N.A5,
       N.G5, N.A5, N.B5, N.C6, N.A5, N.Fs5, N.G5, null
@@ -452,16 +453,16 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
     ]
   },
 
-  // 6) PERIGO / DERROTA IMINENTE — drama e suspense acelerados (~152 BPM)
+  // 6) PERIGO / DERROTA IMINENTE — Vier Jahreszeiten: Winter (Vivaldi, Fá menor acelerado, 154 BPM)
   danger: {
     id: 'danger',
-    title: 'Réquiem do Último Fôlego',
-    inspiration: 'Vivaldi (Verão: Presto) & Verdi (Dies Irae) & Clímax Shonen',
-    bpm: 152,
-    stepMs: Math.round(60000 / 152),
+    title: 'Vier Jahreszeiten — Inverno Implacável',
+    inspiration: 'Vier Jahreszeiten - Winter (Vivaldi) & Concerto No. 2 in G minor',
+    bpm: 154,
+    stepMs: Math.round(60000 / 154),
     totalSteps: 32,
     masterGain: 0.94,
-    filterCutoff: 2600,
+    filterCutoff: 2680,
     staccatoStrings: true,
     sections: {
       intro: [0, 7],
@@ -469,45 +470,46 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
       ending: [24, 31]
     },
     strings: [
-      // Staccato menor tenso com acordes diminutos
-      [N.E3, N.G3, N.B3], [N.E3, N.G3], [N.E3, N.B3], [N.E3, N.G3],
-      [N.F3, N.A3, N.C4], [N.F3, N.A3], [N.Eb3, N.Fs3], [N.Eb3, N.A3],
-      [N.E3, N.G3, N.B3], [N.F3, N.A3, N.C4], [N.Fs3, N.A3, N.C4], [N.G3, N.Bb3, N.Cs4],
-      [N.A3, N.C4, N.Eb4], [N.G3, N.Bb3, N.D4], [N.Fs3, N.A3, N.C4], [N.F3, N.Ab3, N.B3],
-      [N.E3, N.G3, N.B3], [N.E3, N.B3], [N.F3, N.C4], [N.Fs3, N.C4],
-      [N.G3, N.B3, N.E4], [N.F3, N.A3, N.D4], [N.Eb3, N.A3, N.C4], [N.E3, N.G3, N.B3],
-      // Clímax de suspense (sétima diminuta)
-      [N.Fs3, N.A3, N.C4, N.Eb4], [N.Fs3, N.A3, N.C4], [N.B2, N.Eb3, N.Fs3], [N.B2, N.Eb3, N.A3],
-      [N.E3, N.G3, N.B3], [N.F3, N.B3, N.D4], [N.Fs3, N.A3, N.Eb4], [N.B2, N.Fs3, N.A3]
+      // Intro: pulsação congelante em Fá menor (Winter)
+      [N.F3, N.Ab3, N.C4], [N.F3, N.Ab3, N.C4], [N.G3, N.Bb3, N.Db4], [N.G3, N.Bb3, N.Db4],
+      [N.Ab3, N.C4, N.Eb4], [N.C4, N.Eb4, N.G4], [N.Bb3, N.Db4, N.F4], [N.C4, N.E4, N.G4],
+      // Meio: rajadas rápidas menores (Winter + Summer Presto)
+      [N.F3, N.Ab3, N.C4], [N.G3, N.Bb3, N.C4], [N.Ab3, N.C4, N.F4], [N.G3, N.Bb3, N.E4],
+      [N.F3, N.Ab3, N.C4], [N.Eb3, N.G3, N.Bb3], [N.Db3, N.F3, N.Ab3], [N.C3, N.E3, N.G3],
+      [N.G3, N.Bb3, N.D4], [N.A3, N.C4, N.Eb4], [N.Bb3, N.D4, N.G4], [N.A3, N.C4, N.Fs4],
+      [N.G3, N.Bb3, N.D4], [N.F3, N.Ab3, N.C4], [N.E3, N.G3, N.Bb3], [N.C3, N.E3, N.G3],
+      // Fim: clímax diminuto de suspense absoluto
+      [N.Db3, N.F3, N.Ab3, N.B3], [N.C3, N.E3, N.G3, N.Bb3], [N.F3, N.Ab3, N.C4], [N.G3, N.Bb3, N.Db4],
+      [N.Ab3, N.C4, N.Eb4], [N.G3, N.Bb3, N.E4], [N.F3, N.Ab3, N.C4], [N.C3, N.G3, N.C4]
     ],
     brass: [
-      [N.E3, N.B3], null, null, [N.E3],
-      [N.F3, N.C4], null, [N.Eb3, N.A3], null,
-      [N.E3, N.G3], null, [N.Fs3, N.C4], null,
-      [N.G3, N.Cs4], null, [N.A3, N.Eb4], null,
-      [N.B3, N.E4], null, [N.C4, N.F4], null,
-      [N.B3, N.D4], null, [N.A3, N.Eb4], null,
-      [N.Fs3, N.C4, N.Eb4], null, [N.B3, N.Fs4], null,
-      [N.G3, N.E4], [N.F3, N.B3], [N.Eb3, N.A3], [N.B2, N.Fs3]
+      [N.F3, N.C4], null, [N.G3, N.Db4], null,
+      [N.Ab3, N.Eb4], null, [N.C4, N.G4], null,
+      [N.F3, N.Ab3], null, [N.G3, N.C4], null,
+      [N.Ab3, N.F4], null, [N.C4, N.E4], null,
+      [N.G3, N.D4], null, [N.A3, N.Eb4], null,
+      [N.Bb3, N.G4], null, [N.C4, N.G4], null,
+      [N.Db4, N.Ab4], null, [N.C4, N.G4], null,
+      [N.F3, N.C4], [N.E3, N.Bb3], [N.F3, N.C4], [N.C3, N.G3]
     ],
     choir: [
       null, null, null, null, null, null, null, null,
       null, null, null, null, null, null, null, null,
       null, null, null, null, null, null, null, null,
-      [N.Fs3, N.C4, N.Eb4], null, [N.B2, N.Fs3, N.Eb4], null,
-      [N.E3, N.G3, N.B3], null, [N.Fs3, N.C4, N.Eb4], [N.B2, N.Fs3, N.A3]
+      [N.Db3, N.Ab3, N.F4], null, [N.C3, N.G3, N.E4], null,
+      [N.F3, N.C4, N.Ab4], null, [N.C3, N.G3, N.E4], [N.F3, N.C4, N.F4]
     ],
     woodwind: [
-      N.E5, N.B4, N.C5, N.B4, N.E5, N.B4, N.C5, N.A4,
-      N.B4, N.C5, N.Cs5, N.D5, N.Eb5, N.D5, N.C5, N.B4,
-      N.E5, N.Eb5, N.D5, N.C5, N.B4, N.C5, N.D5, N.Eb5,
-      N.E5, N.Eb5, N.C5, N.A4, N.B4, N.F4, N.Eb4, N.B4
+      N.F5, N.C5, N.Ab5, N.C5, N.G5, N.C5, N.Bb5, N.C5,
+      N.F5, N.G5, N.Ab5, N.G5, N.F5, N.Eb5, N.Db5, N.C5,
+      N.G5, N.A5, N.Bb5, N.A5, N.G5, N.F5, N.E5, N.C5,
+      N.F5, N.Eb5, N.Db5, N.C5, N.Bb4, N.C5, N.F5, N.C5
     ],
     bass: [
-      N.E2, N.E2, N.E2, N.E2, N.F2, N.F2, N.Eb2, N.Eb2,
-      N.E2, N.F2, N.Fs2, N.G2, N.A2, N.G2, N.Fs2, N.F2,
-      N.E2, N.E2, N.F2, N.F2, N.G2, N.F2, N.Eb2, N.E2,
-      N.Fs2, N.Fs2, N.B2, N.B2, N.E2, N.F2, N.Fs2, N.B2
+      N.F2, N.F2, N.G2, N.G2, N.Ab2, N.C3, N.Bb2, N.C3,
+      N.F2, N.F2, N.Ab2, N.G2, N.F2, N.Eb2, N.Db2, N.C2,
+      N.G2, N.G2, N.Bb2, N.A2, N.G2, N.F2, N.E2, N.C2,
+      N.Db2, N.C2, N.F2, N.G2, N.Ab2, N.C3, N.F2, N.C2
     ],
     percussion: [
       ['heartbeat', 'timpani_low'], ['heartbeat'], ['timpani_low'], ['snare'],
@@ -532,6 +534,7 @@ export class OrchestraConductor {
   private currentMode: MusicMode = 'off';
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
+  private paused = false;
   private noiseBuffer: AudioBuffer | null = null;
   private masterFilter: BiquadFilterNode | null = null;
   private masterBus: GainNode | null = null;
@@ -572,8 +575,32 @@ export class OrchestraConductor {
   public syncVolume() {
     const ctx = this.getCtx();
     if (!ctx || !this.masterBus || this.boundCtx !== ctx) return;
-    const target = Math.max(0.0001, this.getVolume());
-    this.masterBus.gain.setTargetAtTime(target, ctx.currentTime, 0.035);
+    const target = this.paused ? 0.0001 : Math.max(0.0001, this.getVolume());
+    this.masterBus.gain.setTargetAtTime(target, ctx.currentTime, this.paused ? 0.06 : 0.08);
+  }
+
+  public isPaused(): boolean {
+    return this.paused;
+  }
+
+  public setPaused(paused: boolean) {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    const ctx = this.getCtx();
+    if (paused) {
+      // Pausa mantendo this.step para retomar exatamente do ponto da frase musical
+      this.stop();
+      if (ctx && this.masterBus && this.boundCtx === ctx) {
+        this.masterBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06);
+      }
+    } else {
+      if (ctx && this.masterBus && this.boundCtx === ctx) {
+        this.masterBus.gain.setTargetAtTime(Math.max(0.0001, this.getVolume()), ctx.currentTime, 0.1);
+      }
+      if (this.currentMode !== 'off' && this.canPlay()) {
+        this.start();
+      }
+    }
   }
 
   public getActiveTrackInfo(): { id: OrchestraTrackId; title: string; inspiration: string } | null {
@@ -605,11 +632,11 @@ export class OrchestraConductor {
   }
 
   public setMode(mode: MusicMode) {
-    if (this.currentMode === mode && (mode === 'off' || this.timer !== null)) return;
+    if (this.currentMode === mode && (mode === 'off' || this.paused || this.timer !== null)) return;
     this.currentMode = mode;
     this.step = 0;
     this.stop();
-    if (mode !== 'off' && this.canPlay()) {
+    if (mode !== 'off' && this.canPlay() && !this.paused) {
       this.start();
     }
   }
@@ -623,6 +650,7 @@ export class OrchestraConductor {
 
   public start() {
     this.stop();
+    if (this.paused) return;
     const trackId = resolveTrackId(this.currentMode);
     if (!trackId || !this.canPlay()) return;
 
@@ -634,7 +662,7 @@ export class OrchestraConductor {
   }
 
   private tick() {
-    if (!this.canPlay()) return;
+    if (this.paused || !this.canPlay()) return;
     const trackId = resolveTrackId(this.currentMode);
     if (!trackId) return;
     const ctx = this.getCtx();
