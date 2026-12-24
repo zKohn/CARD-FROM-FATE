@@ -1771,6 +1771,16 @@ export const App: React.FC = () => {
       return;
     }
 
+    if (battleEndStatus === 'defeat') {
+      sounds.setMusicMode('defeat');
+      return;
+    }
+
+    if (battleEndStatus === 'victory') {
+      sounds.setMusicMode('victory_near');
+      return;
+    }
+
     if (comebackMusicActive) {
       sounds.setMusicMode(player.form !== 'BASIC' ? 'joker' : 'comeback');
       return;

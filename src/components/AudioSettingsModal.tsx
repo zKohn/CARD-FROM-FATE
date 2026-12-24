@@ -1,6 +1,17 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Music, RotateCcw, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
-import { AudioVolumes, sounds } from '../audio/soundSystem';
+import { AudioVolumes, OrchestraTrackId, sounds } from '../audio/soundSystem';
+
+const PREVIEW_OPTIONS: Array<{ id: OrchestraTrackId | null; label: string }> = [
+  { id: null, label: 'Auto' },
+  { id: 'battle', label: 'Batalha' },
+  { id: 'boss', label: 'Chefe' },
+  { id: 'comeback', label: 'Virada' },
+  { id: 'joker', label: 'Joker' },
+  { id: 'victory_near', label: 'Vitória' },
+  { id: 'danger', label: 'Perigo' },
+  { id: 'defeat', label: 'Derrota' }
+];
 
 interface AudioSettingsModalProps {
   isOpen: boolean;
@@ -24,9 +35,28 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
   activeTrack
 }) => {
   const prevVolumesRef = useRef<AudioVolumes>({ ...DEFAULT_AUDIO_VOLUMES });
+  const [previewTrack, setPreviewTrack] = useState<OrchestraTrackId | null>(null);
+  const [samplerStatus, setSamplerStatus] = useState(() => sounds.getOrchestraSamplerStatus());
 
   useEffect(() => {
     if (!isOpen) return;
+    const update = () => setSamplerStatus(sounds.getOrchestraSamplerStatus());
+    update();
+    if (sounds.getOrchestraSamplerStatus().coreReady) return;
+    const timer = window.setInterval(() => {
+      const next = sounds.getOrchestraSamplerStatus();
+      setSamplerStatus(next);
+      if (next.coreReady) window.clearInterval(timer);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      sounds.setMusicPreviewTrack(null);
+      setPreviewTrack(null);
+      return;
+    }
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -34,10 +64,15 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      sounds.setMusicPreviewTrack(null);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  const displayedTrack = previewTrack ? sounds.getActiveOrchestraTrack() : activeTrack;
 
   const updateChannel = (key: keyof AudioVolumes, rawPct: number) => {
     const val = Math.max(0, Math.min(1, rawPct / 100));
@@ -91,12 +126,60 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
       accent: 'text-indigo-300',
       trackAccent: 'accent-indigo-400',
       icon: <Music className={`w-4 h-4 ${volumes.music > 0 && !masterMuted ? 'text-indigo-300' : 'text-slate-400'}`} aria-hidden="true" />,
-      extra: activeTrack ? (
-        <div className="mt-1.5 px-2.5 py-1.5 border border-indigo-500/40 bg-indigo-950/40 flex flex-col gap-0.5">
-          <span className="ui-label text-indigo-200">Tocando agora: {activeTrack.title}</span>
-          <span className="ui-body text-slate-400">{activeTrack.inspiration}</span>
+      extra: (
+        <div className="mt-2 space-y-2">
+          {displayedTrack && (
+            <div className="px-2.5 py-1.5 border border-indigo-500/40 bg-indigo-950/40 flex flex-col gap-0.5">
+              <span className="ui-label text-indigo-200">
+                {previewTrack ? 'Prévia: ' : 'Tocando agora: '}
+                {displayedTrack.title}
+              </span>
+              <span className="ui-body text-slate-400">{displayedTrack.inspiration}</span>
+            </div>
+          )}
+          <div className="px-2 py-1 border border-slate-800 bg-slate-950/70">
+            <span
+              className={`ui-label ${
+                samplerStatus.coreReady
+                  ? 'text-emerald-300'
+                  : samplerStatus.loaded > 0
+                    ? 'text-amber-300'
+                    : 'text-slate-400'
+              }`}
+            >
+              {samplerStatus.coreReady
+                ? 'Instrumentos reais ativos • Steinway Grand Piano & Orquestra'
+                : samplerStatus.loaded > 0
+                  ? `Carregando instrumentos reais (${samplerStatus.loaded}/${samplerStatus.total})...`
+                  : 'Inicializando Steinway Grand Piano & Orquestra...'}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {PREVIEW_OPTIONS.map((opt) => {
+              const isSelected = previewTrack === opt.id;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => {
+                    sounds.unlockAudio();
+                    sounds.setMusicPreviewTrack(opt.id);
+                    setPreviewTrack(opt.id);
+                  }}
+                  aria-pressed={isSelected}
+                  className={`px-2 py-1 border ui-label transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-indigo-400 bg-indigo-900/80 text-indigo-100'
+                      : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-indigo-500/60 hover:text-indigo-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      ) : null
+      )
     },
     {
       key: 'sfx',

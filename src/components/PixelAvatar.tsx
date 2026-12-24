@@ -5,7 +5,7 @@ import { adjustColor, CreaturePortraitLayers } from './CreaturePortraitLayers';
 
 export interface PixelAvatarProps {
   config?: AvatarConfig;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'fill';
   className?: string;
   isBurstActive?: boolean;
   formOverlay?: FormType;
@@ -81,7 +81,8 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
     lg: 'w-16 h-16 sm:w-20 sm:h-20',
     xl: 'w-24 h-24 sm:w-28 sm:h-28',
     '2xl': 'w-32 h-32 sm:w-40 sm:h-40',
-    '3xl': 'w-44 h-44 sm:w-52 sm:h-52'
+    '3xl': 'w-44 h-44 sm:w-52 sm:h-52',
+    fill: 'w-full h-full'
   }[size];
 
   const effectiveAccessory: AvatarConfig['accessory'] =

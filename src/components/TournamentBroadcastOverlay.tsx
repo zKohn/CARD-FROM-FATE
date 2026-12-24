@@ -65,10 +65,10 @@ export const LuckDuckPortrait: React.FC<LuckDuckPortraitProps> = ({
     <div className={`${className} flex items-center justify-center overflow-hidden bg-slate-900`}>
       <AnimePortrait
         config={{ ...luckBase, expression: mappedExpression }}
-        size="lg"
+        size="fill"
         showEnergyAura={false}
         combatAnim={talking ? 'talking' : 'idle'}
-        className="!w-full !h-full"
+        className="w-full h-full"
       />
     </div>
   );
@@ -187,7 +187,7 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
               : 'border-amber-500/60'
         }`}
       >
-        <AnimePortrait config={p.avatarConfig} size="sm" showEnergyAura={false} />
+        <AnimePortrait config={p.avatarConfig} size="fill" showEnergyAura={false} />
       </div>
     );
   };

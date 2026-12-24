@@ -41,16 +41,20 @@ class SoundManager {
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().then(() => {
+        this.orchestra.preloadSamples();
         if (this.orchestra.getMode() !== 'off' && this.musicEnabled && !this.orchestra.isRunning()) {
           this.orchestra.start();
         }
       }).catch(() => {});
+    } else {
+      this.orchestra.preloadSamples();
     }
   }
 
   public unlockAudio() {
     if (this.masterVolume <= 0 || (!this.enabled && !this.musicEnabled)) return;
     this.initCtx();
+    this.orchestra.preloadSamples();
     if (this.ctx && this.ctx.state === 'running' && this.orchestra.getMode() !== 'off' && this.musicEnabled && !this.orchestra.isRunning()) {
       this.orchestra.start();
     }
@@ -1614,6 +1618,19 @@ class SoundManager {
 
   public getActiveOrchestraTrack(): { id: OrchestraTrackId; title: string; inspiration: string } | null {
     return this.orchestra.getActiveTrackInfo();
+  }
+
+  public getOrchestraSamplerStatus() {
+    return this.orchestra.getSamplerStatus();
+  }
+
+  public setMusicPreviewTrack(trackId: OrchestraTrackId | null) {
+    if (trackId) this.initCtx();
+    this.orchestra.setPreviewTrack(trackId);
+  }
+
+  public getMusicPreviewTrack(): OrchestraTrackId | null {
+    return this.orchestra.getPreviewTrack();
   }
 
   public playVolumePreview() {

@@ -80,6 +80,7 @@ import { isDungeonUnlocked } from '../src/utils/dungeonEngine';
 import { FAIRIES, CONTRACTS } from '../src/data/equipment';
 import { DEFAULT_MAGE_AVATAR } from '../src/data/avatars';
 import { ORCHESTRA_TRACKS, OrchestraTrackId } from '../src/audio/orchestraEngine';
+import { freqToMidi, volToVelocity } from '../src/audio/orchestraSampler';
 import { Card } from '../src/types';
 
 let failures = 0;
@@ -801,7 +802,7 @@ check(
     Object.values(simBracket.participants).filter((p) => p.eliminated).length === 31
 );
 
-// 16. Orquestra Sinfônica Procedural (7 movimentos estruturados com início, meio e fim)
+// 16. Orquestra Sinfônica Procedural (8 movimentos puros — 1 obra por faixa)
 const expectedTrackIds: OrchestraTrackId[] = [
   'menu',
   'battle',
@@ -809,10 +810,11 @@ const expectedTrackIds: OrchestraTrackId[] = [
   'comeback',
   'joker',
   'victory_near',
-  'danger'
+  'danger',
+  'defeat'
 ];
 check(
-  'Orquestra possui os 7 movimentos sinfônicos esperados (incluindo Joker)',
+  'Orquestra possui os 8 movimentos sinfônicos esperados (incluindo Joker e Derrota)',
   expectedTrackIds.every((id) => Boolean(ORCHESTRA_TRACKS[id]))
 );
 const allSectionsValid = expectedTrackIds.every((id) => {
@@ -828,52 +830,76 @@ const allSectionsValid = expectedTrackIds.every((id) => {
     t.bass.length === t.totalSteps &&
     t.percussion.length === t.totalSteps &&
     (!t.choir || t.choir.length === t.totalSteps) &&
-    (!t.lead || t.lead.length === t.totalSteps)
+    (!t.lead || t.lead.length === t.totalSteps) &&
+    (!t.cellos || t.cellos.length === t.totalSteps) &&
+    (!t.horns || t.horns.length === t.totalSteps) &&
+    (!t.keys || t.keys.length === t.totalSteps) &&
+    (!t.guitar || t.guitar.length === t.totalSteps) &&
+    (!t.bells || t.bells.length === t.totalSteps)
   );
 });
 check(
   'Todos os movimentos possuem início, meio e fim cobrindo 0..totalSteps-1 sem lacunas',
   allSectionsValid
 );
+const battleTrackIds: OrchestraTrackId[] = ['battle', 'boss', 'comeback', 'joker', 'victory_near', 'danger'];
 check(
-  'Sinfonia Joker possui andamento épico (>= 125 BPM), metais, coro e lead anime',
-  ORCHESTRA_TRACKS.joker.bpm >= 125 &&
-    ORCHESTRA_TRACKS.joker.brass.some((b) => b && b.length > 0) &&
-    Boolean(ORCHESTRA_TRACKS.joker.choir?.some((c) => c && c.length > 0)) &&
-    Boolean(ORCHESTRA_TRACKS.joker.lead?.some((l) => l !== null))
+  'Sinfonias de batalha rodam em colcheias reais (64 passos, stepMs <= 300ms)',
+  battleTrackIds.every((id) => ORCHESTRA_TRACKS[id].totalSteps === 64 && ORCHESTRA_TRACKS[id].stepMs <= 300)
+);
+const usedInstrumentLayers = [
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].strings.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].cellos?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].bass.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].horns?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].brass.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].woodwind.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].lead?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].keys?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].guitar?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].choir?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].bells?.some(Boolean)),
+  expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].percussion.some((p) => p.length > 0))
+].filter(Boolean).length;
+check(
+  'Orquestra utiliza pelo menos 8 camadas instrumentais distintas (atual: 12)',
+  usedInstrumentLayers >= 8,
+  `camadas=${usedInstrumentLayers}`
 );
 check(
-  'Música de batalha tem andamento moderado (95..116 BPM) e difere do menu',
-  ORCHESTRA_TRACKS.battle.bpm >= 95 &&
-    ORCHESTRA_TRACKS.battle.bpm <= 116 &&
-    ORCHESTRA_TRACKS.battle.bpm !== ORCHESTRA_TRACKS.menu.bpm &&
-    JSON.stringify(ORCHESTRA_TRACKS.battle.woodwind) !== JSON.stringify(ORCHESTRA_TRACKS.menu.woodwind)
-);
-const comebackPercSet = new Set(ORCHESTRA_TRACKS.comeback.percussion.flat());
-check(
-  'Reviravolta (comeback) contém metais heroicos e percussão épica (caixa, tímpano e prato)',
-  ORCHESTRA_TRACKS.comeback.brass.some((b) => b && b.length > 0) &&
-    comebackPercSet.has('snare') &&
-    (comebackPercSet.has('timpani_low') || comebackPercSet.has('timpani_high')) &&
-    comebackPercSet.has('cymbal')
+  'Mapeamento exato das 7 obras (Dvořák, Verdi, Tchaikovsky Concerto nº 1, Beethoven Sonata ao Luar 3º mov., Holst Júpiter, Vivaldi Concerto No. 2, Beethoven Eroica)',
+  /dvořák|novo mundo/i.test(ORCHESTRA_TRACKS.battle.inspiration) &&
+    /verdi|dies irae/i.test(ORCHESTRA_TRACKS.boss.inspiration) &&
+    /tchaikovsky|concerto para piano/i.test(ORCHESTRA_TRACKS.comeback.inspiration) &&
+    /beethoven|luar|moonlight/i.test(ORCHESTRA_TRACKS.joker.inspiration) &&
+    /holst|júpiter/i.test(ORCHESTRA_TRACKS.victory_near.inspiration) &&
+    /vivaldi|concerto no\. 2/i.test(ORCHESTRA_TRACKS.danger.inspiration) &&
+    /beethoven|eroica|marcha fúnebre/i.test(ORCHESTRA_TRACKS.defeat.inspiration) &&
+    ORCHESTRA_TRACKS.defeat.bpm <= 80 &&
+    ORCHESTRA_TRACKS.defeat.totalSteps === 32
 );
 check(
-  'Música de perigo/derrota é mais acelerada que a batalha (>= 145 BPM)',
-  ORCHESTRA_TRACKS.danger.bpm > ORCHESTRA_TRACKS.battle.bpm &&
-    ORCHESTRA_TRACKS.danger.bpm >= 145
+  'Pelo menos 6 das 8 faixas destacam Piano de Cauda e todas as 6 de batalha têm tímpanos afinados',
+  expectedTrackIds.filter(
+    (id) =>
+      (ORCHESTRA_TRACKS[id].keysMode || 'piano') === 'piano' &&
+      Boolean(ORCHESTRA_TRACKS[id].keys?.some(Boolean))
+  ).length >= 6 &&
+    battleTrackIds.every(
+      (id) =>
+        Array.isArray(ORCHESTRA_TRACKS[id].timpaniTuning) &&
+        ORCHESTRA_TRACKS[id].timpaniTuning!.length === 2
+    )
 );
-const allInspirationsText = expectedTrackIds
-  .map((id) => ORCHESTRA_TRACKS[id].inspiration)
-  .join(' | ');
 check(
-  'Orquestra contém todas as 6 referências (Bleach/Number One, Sorriso Resplandecente, We Are, Concerto No. 2, Mountain King, Winter)',
-  /bleach/i.test(allInspirationsText) &&
-    /number one/i.test(allInspirationsText) &&
-    /sorriso resplandecente/i.test(allInspirationsText) &&
-    /we are/i.test(allInspirationsText) &&
-    /mountain king/i.test(allInspirationsText) &&
-    /concerto no\. 2/i.test(allInspirationsText) &&
-    /winter/i.test(allInspirationsText)
+  'Sampler smplr converte frequências em MIDI e aplica clamp de velocity [16..125]',
+  freqToMidi(440) === 69 &&
+    freqToMidi(261.63) === 60 &&
+    freqToMidi(0) === 60 &&
+    freqToMidi(10000) === 108 &&
+    volToVelocity(0) === 16 &&
+    volToVelocity(5) === 125 &&
+    volToVelocity(1, 90) === 90
 );
 
 // 17. Persistência e migração de volumes independentes (geral, música, efeitos)

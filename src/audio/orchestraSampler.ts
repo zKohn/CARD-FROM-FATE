@@ -1,0 +1,291 @@
+// Banco de Instrumentos Reais via smplr (Steinway SplendidGrandPiano + MusyngKite Soundfonts)
+// Zero dependência de globais do navegador no carregamento do módulo (seguro para import em Node/tsx).
+
+import type { Smplr } from 'smplr';
+
+export type SamplerInstrumentKey =
+  | 'piano'
+  | 'violins'
+  | 'soloViolin'
+  | 'cellos'
+  | 'contrabass'
+  | 'pizzicato'
+  | 'horns'
+  | 'trumpets'
+  | 'choir'
+  | 'harpsichord'
+  | 'flute'
+  | 'bells'
+  | 'timpani';
+
+export interface SamplerStatus {
+  loaded: number;
+  total: number;
+  pianoReady: boolean;
+  coreReady: boolean;
+}
+
+interface InstrumentSpec {
+  kind: 'grand_piano' | 'soundfont';
+  sfInstrument?: string;
+  pan: number;
+  gain: number;
+  volume?: number;
+  decayTime?: number;
+  priority: 'core' | 'secondary';
+}
+
+interface InstrumentSlot {
+  inst: Smplr;
+  ready: boolean;
+}
+
+const INSTRUMENT_SPECS: Record<SamplerInstrumentKey, InstrumentSpec> = {
+  piano: { kind: 'grand_piano', pan: -0.12, gain: 1.05, volume: 112, decayTime: 0.48, priority: 'core' },
+  violins: { kind: 'soundfont', sfInstrument: 'string_ensemble_1', pan: -0.48, gain: 0.86, volume: 102, priority: 'core' },
+  soloViolin: { kind: 'soundfont', sfInstrument: 'violin', pan: -0.22, gain: 0.95, volume: 106, priority: 'core' },
+  cellos: { kind: 'soundfont', sfInstrument: 'cello', pan: 0.3, gain: 0.92, volume: 106, priority: 'core' },
+  contrabass: { kind: 'soundfont', sfInstrument: 'contrabass', pan: 0.45, gain: 1.0, volume: 112, priority: 'core' },
+  horns: { kind: 'soundfont', sfInstrument: 'french_horn', pan: -0.35, gain: 0.92, volume: 104, priority: 'core' },
+  timpani: { kind: 'soundfont', sfInstrument: 'timpani', pan: -0.12, gain: 1.0, volume: 110, priority: 'core' },
+  trumpets: { kind: 'soundfont', sfInstrument: 'trumpet', pan: 0.38, gain: 0.85, volume: 98, priority: 'secondary' },
+  choir: { kind: 'soundfont', sfInstrument: 'choir_aahs', pan: 0.0, gain: 0.84, volume: 96, priority: 'secondary' },
+  harpsichord: { kind: 'soundfont', sfInstrument: 'harpsichord', pan: -0.38, gain: 0.88, volume: 100, priority: 'secondary' },
+  flute: { kind: 'soundfont', sfInstrument: 'flute', pan: -0.2, gain: 0.78, volume: 92, priority: 'secondary' },
+  bells: { kind: 'soundfont', sfInstrument: 'orchestral_harp', pan: -0.35, gain: 0.9, volume: 102, priority: 'secondary' },
+  pizzicato: { kind: 'soundfont', sfInstrument: 'pizzicato_strings', pan: 0.4, gain: 0.95, volume: 108, priority: 'secondary' }
+};
+
+const ALL_KEYS = Object.keys(INSTRUMENT_SPECS) as SamplerInstrumentKey[];
+const CORE_KEYS = ALL_KEYS.filter((k) => INSTRUMENT_SPECS[k].priority === 'core');
+const SECONDARY_KEYS = ALL_KEYS.filter((k) => INSTRUMENT_SPECS[k].priority === 'secondary');
+
+/** Converte frequência (Hz) em nota MIDI limitada à extensão do piano de concerto [21..108]. */
+export function freqToMidi(freq: number): number {
+  if (!Number.isFinite(freq) || freq <= 0) return 60;
+  const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+  return Math.max(21, Math.min(108, midi));
+}
+
+/** Converte escalar de volume em velocity MIDI [16..125] para resposta dinâmica expressiva. */
+export function volToVelocity(vol: number, base = 88): number {
+  if (!Number.isFinite(vol) || !Number.isFinite(base)) return 80;
+  return Math.round(Math.max(16, Math.min(125, vol * base)));
+}
+
+export class OrchestraSamplerBank {
+  private boundCtx: AudioContext | null = null;
+  private boundDest: AudioNode | null = null;
+  private smplrModule: typeof import('smplr') | null = null;
+  private loadingModulePromise: Promise<typeof import('smplr') | null> | null = null;
+  private slots = new Map<SamplerInstrumentKey, InstrumentSlot>();
+  private loadingKeys = new Set<SamplerInstrumentKey>();
+  private disposed = false;
+
+  public ensureBound(ctx: AudioContext, destination: AudioNode): void {
+    if (typeof window === 'undefined') return;
+    if (this.boundCtx === ctx && this.boundDest === destination) return;
+
+    if (this.boundCtx && this.boundCtx !== ctx) {
+      this.disposeAll();
+    }
+
+    this.boundCtx = ctx;
+    this.boundDest = destination;
+    this.disposed = false;
+
+    void this.bootstrap(ctx);
+  }
+
+  private async loadModule(): Promise<typeof import('smplr') | null> {
+    if (this.smplrModule) return this.smplrModule;
+    if (!this.loadingModulePromise) {
+      this.loadingModulePromise = import('smplr')
+        .then((mod) => {
+          this.smplrModule = mod;
+          return mod;
+        })
+        .catch(() => null);
+    }
+    return this.loadingModulePromise;
+  }
+
+  private async bootstrap(ctx: AudioContext): Promise<void> {
+    const mod = await this.loadModule();
+    if (!mod || this.disposed || this.boundCtx !== ctx) return;
+
+    await Promise.allSettled(CORE_KEYS.map((key) => this.loadInstrument(key)));
+    if (this.disposed || this.boundCtx !== ctx) return;
+    await Promise.allSettled(SECONDARY_KEYS.map((key) => this.loadInstrument(key)));
+  }
+
+  private buildChain(ctx: AudioContext, destination: AudioNode, spec: InstrumentSpec): AudioNode {
+    const sectionGain = ctx.createGain();
+    sectionGain.gain.setValueAtTime(spec.gain, ctx.currentTime);
+    if (typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(Math.max(-1, Math.min(1, spec.pan)), ctx.currentTime);
+      sectionGain.connect(panner);
+      panner.connect(destination);
+    } else {
+      sectionGain.connect(destination);
+    }
+    return sectionGain;
+  }
+
+  private async loadInstrument(key: SamplerInstrumentKey): Promise<void> {
+    const ctx = this.boundCtx;
+    const dest = this.boundDest;
+    if (!ctx || !dest || this.disposed) return;
+    if (this.slots.has(key) || this.loadingKeys.has(key)) return;
+
+    const mod = await this.loadModule();
+    if (!mod || this.disposed || this.boundCtx !== ctx) return;
+    if (this.slots.has(key) || this.loadingKeys.has(key)) return;
+
+    this.loadingKeys.add(key);
+    try {
+      const spec = INSTRUMENT_SPECS[key];
+      const outputNode = this.buildChain(ctx, dest, spec);
+      const inst: Smplr =
+        spec.kind === 'grand_piano'
+          ? mod.SplendidGrandPiano(ctx, {
+              destination: outputNode,
+              volume: spec.volume ?? 110,
+              decayTime: spec.decayTime ?? 0.48
+            })
+          : mod.Soundfont(ctx, {
+              kit: 'MusyngKite',
+              instrument: spec.sfInstrument,
+              destination: outputNode,
+              volume: spec.volume ?? 102
+            });
+
+      const slot: InstrumentSlot = { inst, ready: false };
+      this.slots.set(key, slot);
+
+      await inst.ready;
+      if (!this.disposed && this.boundCtx === ctx) {
+        slot.ready = true;
+      }
+    } catch {
+      // Falha de rede/CDN: mantém fallback procedural silenciosamente
+      this.slots.delete(key);
+    } finally {
+      this.loadingKeys.delete(key);
+    }
+  }
+
+  private requestLazy(key: SamplerInstrumentKey): void {
+    if (!this.boundCtx || !this.boundDest || this.slots.has(key) || this.loadingKeys.has(key)) return;
+    void this.loadInstrument(key);
+  }
+
+  public play(
+    key: SamplerInstrumentKey,
+    freq: number,
+    time: number,
+    duration: number,
+    velocity: number
+  ): boolean {
+    const slot = this.slots.get(key);
+    if (!slot || !slot.ready) {
+      this.requestLazy(key);
+      return false;
+    }
+    try {
+      slot.inst.start({
+        note: freqToMidi(freq),
+        time,
+        duration: Math.max(0.08, duration),
+        velocity: Math.round(Math.max(16, Math.min(125, velocity)))
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public playChord(
+    key: SamplerInstrumentKey,
+    freqs: number[],
+    time: number,
+    duration: number,
+    velocity: number,
+    strumSec = 0
+  ): boolean {
+    const slot = this.slots.get(key);
+    if (!slot || !slot.ready) {
+      this.requestLazy(key);
+      return false;
+    }
+    const perNoteVel = Math.max(
+      18,
+      Math.min(125, Math.round(velocity * (freqs.length > 3 ? 0.86 : 0.94)))
+    );
+    const safeDur = Math.max(0.08, duration);
+    let played = false;
+    for (let i = 0; i < freqs.length; i++) {
+      try {
+        slot.inst.start({
+          note: freqToMidi(freqs[i]),
+          time: time + i * strumSec,
+          duration: safeDur,
+          velocity: perNoteVel
+        });
+        played = true;
+      } catch {
+        // Ignora nota isolada em erro transitório de agendamento
+      }
+    }
+    return played;
+  }
+
+  public stopAll(): void {
+    this.slots.forEach((slot) => {
+      try {
+        slot.inst.stop();
+      } catch {
+        // Ignora se o instrumento ainda não iniciou vozes
+      }
+    });
+  }
+
+  private disposeAll(): void {
+    this.disposed = true;
+    this.slots.forEach((slot) => {
+      try {
+        slot.inst.dispose();
+      } catch {
+        // Ignora descarte duplicado
+      }
+    });
+    this.slots.clear();
+    this.loadingKeys.clear();
+  }
+
+  public hasActiveSamples(): boolean {
+    const piano = this.slots.get('piano');
+    if (piano?.ready) return true;
+    let readyCount = 0;
+    this.slots.forEach((slot) => {
+      if (slot.ready) readyCount++;
+    });
+    return readyCount >= 2;
+  }
+
+  public getStatus(): SamplerStatus {
+    let loaded = 0;
+    this.slots.forEach((slot) => {
+      if (slot.ready) loaded++;
+    });
+    const pianoReady = Boolean(this.slots.get('piano')?.ready);
+    const coreLoaded = CORE_KEYS.every((k) => Boolean(this.slots.get(k)?.ready));
+    return {
+      loaded,
+      total: ALL_KEYS.length,
+      pianoReady,
+      coreReady: coreLoaded
+    };
+  }
+}
