@@ -19,6 +19,7 @@ interface HandViewProps {
   compact?: boolean;
   cardSkin?: CardSkinId;
   discardingCardIds?: string[];
+  focusedCardIndex?: number | null;
 }
 
 interface LiveDragState {
@@ -44,7 +45,8 @@ export const HandView: React.FC<HandViewProps> = ({
   forcedCardId = null,
   compact = false,
   cardSkin = 'classic',
-  discardingCardIds = []
+  discardingCardIds = [],
+  focusedCardIndex = null
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const prevRectsRef = useRef<Map<string, { left: number; top: number }>>(new Map());
@@ -317,7 +319,9 @@ export const HandView: React.FC<HandViewProps> = ({
                 ? 'animate-card-discard pointer-events-none z-40'
                 : isThisBeingDragged
                   ? 'z-50 cursor-grabbing'
-                  : 'cursor-grab hover:z-20'
+                  : focusedCardIndex === index
+                    ? 'z-30 cursor-grab ring-2 ring-amber-400 ring-offset-2 ring-offset-slate-950'
+                    : 'cursor-grab hover:z-20'
             }`}
           >
             {/* Camada do leque da mão com abertura fluida de espaço */}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, Suspense, lazy } from 'react';
 import {
   Card,
   CardSkinId,
@@ -6,6 +6,7 @@ import {
   CardSuit,
   CareerStats,
   BeingDimension,
+  ContractItem,
   DeckTheme,
   FormType,
   CharacterState,
@@ -38,7 +39,6 @@ import { generateEndlessEncounter, generateTournamentOpponent } from './utils/ga
 import { getTournamentDifficultyInfo, TOURNAMENT_ROUND_NAMES } from './data/tournamentMages';
 import { BossDialogueEntry, resolveBossIntroDialogue } from './data/bossDialogues';
 import { BossDialogueModal } from './components/BossDialogueModal';
-import { TournamentModal } from './components/TournamentModal';
 import { GRIMOIRES, getContractById } from './data/equipment';
 import { FAIRIES_CATALOG } from './data/fairies';
 import { AvatarConfig, resolveSpeciesId } from './data/avatars';
@@ -73,7 +73,17 @@ import {
   SPECIAL_MISSIONS,
   getMissionRewardGrimoire
 } from './data/missions';
-import { MissionsModal } from './components/MissionsModal';
+import {
+  ACADEMY_PUZZLES,
+  AcademyPuzzleDef,
+  PUZZLE_MASTER_TITLE
+} from './data/academyPuzzles';
+import {
+  getAchievementSummary,
+  syncAchievementsToPlatform
+} from './data/achievementRegistry';
+import type { RunSummaryData } from './components/RunSummaryCard';
+import type { LegalTab } from './components/LegalModal';
 import {
   loadAccountState,
   saveAccountState,
@@ -113,23 +123,20 @@ import {
   shouldTriggerComebackMusic
 } from './audio/AudioEngine';
 import confetti from 'canvas-confetti';
-import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target } from 'lucide-react';
+import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target, Puzzle, Lightbulb, RotateCcw, Trophy } from 'lucide-react';
 
-// Components
+// Components (Eager — core title & battle arena)
 import { BackgroundShader } from './components/BackgroundShader';
 import { formatGameNumber } from './utils/numberFormat';
 import { ExpeditionBackdrop, ExpeditionLocationPlaque } from './components/ExpeditionBackdrop';
 import { getExpeditionShaderTint } from './data/expeditionScenes';
 import { TitleScreen } from './components/TitleScreen';
-import { CharacterScreen } from './components/CharacterScreen';
 import { PlayerSidebar } from './components/PlayerSidebar';
 import { FairiesBar } from './components/FairiesBar';
 import { OpponentCorner } from './components/OpponentCorner';
 import { CardView } from './components/CardView';
 import { HandView } from './components/HandView';
 import { DeckPile } from './components/DeckPile';
-import { GrimoireModal } from './components/GrimoireModal';
-import { GameGuideModal } from './components/GameGuideModal';
 import {
   ACADEMY_STAGES,
   AcademyDialogueLine,
@@ -139,7 +146,8 @@ import {
 import {
   AcademyActionRibbon,
   AcademyDialogueCard,
-  AcademyPickerModal
+  AcademyPickerModal,
+  AcademyPuzzleBanner
 } from './components/AcademyOverlay';
 import {
   LuckDuckNarrationCard,
@@ -157,20 +165,52 @@ import {
   getNextPlayerMatch,
   recordPlayerMatchAndSimulateRound
 } from './utils/tournamentBracketEngine';
-import { BattleEndModal } from './components/BattleEndModal';
-import { DungeonModal } from './components/DungeonModal';
-import { AdventureShopModal } from './components/AdventureShopModal';
-import { ChestOpeningModal } from './components/ChestOpeningModal';
 import { AnimeCutIn } from './components/AnimeCutIn';
 import { AttackProjectileFX } from './components/AttackProjectileFX';
-import { DeckViewModal } from './components/DeckViewModal';
-import { AnimePortrait } from './components/AnimePortrait';
 import { SuitIcon } from './components/SuitIcon';
-import { LegalModal, LegalTab } from './components/LegalModal';
-import { AudioSettingsModal } from './components/AudioSettingsModal';
 import { LegalConsentBanner } from './components/LegalConsentBanner';
-import { VfxDevPanel } from './vfx/VfxDevPanel';
 import { spellVfxEngine } from './vfx/SpellVfxEngine';
+
+// Lazy-loaded Screens & Heavy Modals (Item 11 — Code Splitting no Vite)
+const CharacterScreen = lazy(() =>
+  import('./components/CharacterScreen').then((m) => ({ default: m.CharacterScreen }))
+);
+const GrimoireModal = lazy(() =>
+  import('./components/GrimoireModal').then((m) => ({ default: m.GrimoireModal }))
+);
+const GameGuideModal = lazy(() =>
+  import('./components/GameGuideModal').then((m) => ({ default: m.GameGuideModal }))
+);
+const MissionsModal = lazy(() =>
+  import('./components/MissionsModal').then((m) => ({ default: m.MissionsModal }))
+);
+const TournamentModal = lazy(() =>
+  import('./components/TournamentModal').then((m) => ({ default: m.TournamentModal }))
+);
+const BattleEndModal = lazy(() =>
+  import('./components/BattleEndModal').then((m) => ({ default: m.BattleEndModal }))
+);
+const DungeonModal = lazy(() =>
+  import('./components/DungeonModal').then((m) => ({ default: m.DungeonModal }))
+);
+const AdventureShopModal = lazy(() =>
+  import('./components/AdventureShopModal').then((m) => ({ default: m.AdventureShopModal }))
+);
+const ChestOpeningModal = lazy(() =>
+  import('./components/ChestOpeningModal').then((m) => ({ default: m.ChestOpeningModal }))
+);
+const DeckViewModal = lazy(() =>
+  import('./components/DeckViewModal').then((m) => ({ default: m.DeckViewModal }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((m) => ({ default: m.LegalModal }))
+);
+const AudioSettingsModal = lazy(() =>
+  import('./components/AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal }))
+);
+const VfxDevPanel = lazy(() =>
+  import('./vfx/VfxDevPanel').then((m) => ({ default: m.VfxDevPanel }))
+);
 
 export type ActiveScreen = 'title' | 'battle' | 'character';
 
@@ -537,6 +577,36 @@ export const App: React.FC = () => {
   const [tutorialCompletedStages, setTutorialCompletedStages] = useState<number[]>(
     () => initialAccountRef.current.tutorialCompletedStages || []
   );
+  const [completedPuzzleIds, setCompletedPuzzleIds] = useState<string[]>(
+    () => initialAccountRef.current.completedPuzzleIds || []
+  );
+  const [activePuzzle, setActivePuzzle] = useState<AcademyPuzzleDef | null>(null);
+  const activePuzzleRef = useRef<AcademyPuzzleDef | null>(null);
+  activePuzzleRef.current = activePuzzle;
+  const [showPuzzleHint, setShowPuzzleHint] = useState(false);
+  const puzzleRewardGrantedRef = useRef<string | null>(null);
+  const runTelemetryRef = useRef<{
+    startedAt: number;
+    maxSingleHit: number;
+    totalDamageDealt: number;
+    handsPlayed: number;
+    handsByCategory: Partial<Record<PokerHandCategory, number>>;
+  }>({
+    startedAt: Date.now(),
+    maxSingleHit: 0,
+    totalDamageDealt: 0,
+    handsPlayed: 0,
+    handsByCategory: {}
+  });
+  const resetRunTelemetry = useCallback(() => {
+    runTelemetryRef.current = {
+      startedAt: Date.now(),
+      maxSingleHit: 0,
+      totalDamageDealt: 0,
+      handsPlayed: 0,
+      handsByCategory: {}
+    };
+  }, []);
   const [isTournamentModalOpen, setIsTournamentModalOpen] = useState(false);
   const [activeBossDialogue, setActiveBossDialogue] = useState<BossDialogueEntry | null>(null);
   const [lastTournamentHeal, setLastTournamentHeal] = useState(0);
@@ -684,7 +754,8 @@ export const App: React.FC = () => {
       activeCastStyle,
       discoveredEasterEggs,
       clearedTournamentDifficulties,
-      tutorialCompletedStages
+      tutorialCompletedStages,
+      completedPuzzleIds
     });
   }, [
     player.mageXp,
@@ -702,7 +773,38 @@ export const App: React.FC = () => {
     activeCastStyle,
     discoveredEasterEggs,
     clearedTournamentDifficulties,
-    tutorialCompletedStages
+    tutorialCompletedStages,
+    completedPuzzleIds
+  ]);
+
+  // Sincronização automática do registro unificado de conquistas com bridge Steamworks/Desktop
+  useEffect(() => {
+    const snap = {
+      mageRank: player.mageRank,
+      ownedGrimoireIds: player.grimoireInventory.map((g) => g.id),
+      clearedDungeonIds,
+      clearedTournamentDifficulties,
+      discoveredMonsterIds,
+      discoveredHandCategories,
+      discoveredEasterEggs,
+      completedMissionIds: missionsState.completedMissionIds,
+      tutorialCompletedStages,
+      completedPuzzleIds,
+      careerStats
+    };
+    syncAchievementsToPlatform(getAchievementSummary(snap), snap);
+  }, [
+    player.mageRank,
+    player.grimoireInventory,
+    clearedDungeonIds,
+    clearedTournamentDifficulties,
+    discoveredMonsterIds,
+    discoveredHandCategories,
+    discoveredEasterEggs,
+    missionsState.completedMissionIds,
+    tutorialCompletedStages,
+    completedPuzzleIds,
+    careerStats
   ]);
 
   // Detecta cosméticos desbloqueados automaticamente e exibe card estilo Steam
@@ -1395,8 +1497,11 @@ export const App: React.FC = () => {
         }
         return;
       }
-      if (!isTrainingMode) {
+      if (!isTrainingMode && !activePuzzleRef.current) {
         missionRunRef.current.handsPlayed += 1;
+        runTelemetryRef.current.handsPlayed += 1;
+        runTelemetryRef.current.handsByCategory[category] =
+          (runTelemetryRef.current.handsByCategory[category] || 0) + 1;
         if (playedCards.some((c) => c.rank === 'A')) {
           missionRunRef.current.usedAce = true;
         }
@@ -1443,6 +1548,7 @@ export const App: React.FC = () => {
       }
     },
     onBattleDefeat: () => {
+      if (activePuzzleRef.current) return;
       if (!isTrainingMode && !academySessionRef.current && playerRef.current.hp >= playerRef.current.maxHp) {
         markMissionsCompleted(['special-circus-clown']);
       }
@@ -1493,7 +1599,9 @@ export const App: React.FC = () => {
           else pulseCrowdHype('applause');
         }
       }
-      if (!isTrainingMode && damage > 0) {
+      if (!isTrainingMode && !activePuzzleRef.current && damage > 0) {
+        runTelemetryRef.current.maxSingleHit = Math.max(runTelemetryRef.current.maxSingleHit, damage);
+        runTelemetryRef.current.totalDamageDealt += damage;
         setCareerStats((prev) => ({
           ...prev,
           maxSingleHit: Math.max(prev.maxSingleHit, damage),
@@ -1508,7 +1616,7 @@ export const App: React.FC = () => {
       }
     },
     onStageVictory: (defeatedEnemy) => {
-      if (!isTrainingMode) {
+      if (!isTrainingMode && !activePuzzleRef.current) {
         incrementSimpleProgress('simple-defeat-enemies', 1);
         setCareerStats((prev) => ({
           ...prev,
@@ -1816,6 +1924,15 @@ export const App: React.FC = () => {
       battleEndStatus === null &&
       (player.hp < player.maxHp * 0.25 || (player.spellsLeft + player.discardsLeft) <= 3);
 
+    const isEnemyLowHp =
+      !isTrainingMode &&
+      !academySession &&
+      !activePuzzle &&
+      battleEndStatus === null &&
+      enemy.maxHp > 0 &&
+      enemy.hp > 0 &&
+      enemy.hp < enemy.maxHp * 0.25;
+
     const isBossEncounter =
       Boolean(activeDungeon) &&
       (activeDungeon?.mode === 'tournament'
@@ -1825,10 +1942,12 @@ export const App: React.FC = () => {
 
     const nextMode = resolveAdaptiveCombatMusicMode({
       inBattle: currentScreen === 'battle',
+      isBazarOpen: isAdventureShopOpen,
       isMenuModalOpen,
       battleEndStatus,
       isJokerFormActive: player.form !== 'BASIC',
       comebackMusicActive,
+      isEnemyLowHp,
       isLowHpOrResources,
       isBossEncounter
     });
@@ -1846,7 +1965,10 @@ export const App: React.FC = () => {
     comebackMusicActive,
     isTrainingMode,
     academySession,
+    activePuzzle,
     battleEndStatus,
+    enemy.hp,
+    enemy.maxHp,
     player.hp,
     player.maxHp,
     player.form,
@@ -1887,6 +2009,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (
       !isTrainingMode &&
+      !activePuzzle &&
       activeDungeon?.isDungeonActive &&
       player.hp > 0 &&
       !isScoringSequence &&
@@ -1989,7 +2112,7 @@ export const App: React.FC = () => {
       enemy.hp > 0 &&
       (player.spellsLeft <= 0 || (hand.length === 0 && deck.length === 0))
     ) {
-      if (playerRef.current.hp >= playerRef.current.maxHp) {
+      if (!activePuzzle && playerRef.current.hp >= playerRef.current.maxHp) {
         markMissionsCompleted(['special-circus-clown']);
       }
       const isGroupStageTournament = activeDungeon?.mode === 'tournament' && (activeDungeon.currentFloor || 1) <= 6;
@@ -1999,14 +2122,14 @@ export const App: React.FC = () => {
           lastRecordedTournamentRoundRef.current = curFloor;
           setTournamentBracket(recordPlayerMatchAndSimulateRound(tournamentBracketRef.current, false));
         }
-      } else {
+      } else if (!activePuzzle) {
         clearActiveRun();
         setSavedShopOffer(null);
       }
       setDefeatReason(player.spellsLeft <= 0 ? 'no_hands' : 'no_cards');
       setBattleEndStatus('defeat');
     }
-  }, [isTrainingMode, academySession, activeDungeon, currentScreen, battleEndStatus, isCombatBusy, isScoringSequence, player.spellsLeft, hand.length, deck.length, enemy.hp, setBattleEndStatus, setDefeatReason, markMissionsCompleted]);
+  }, [isTrainingMode, academySession, activePuzzle, activeDungeon, currentScreen, battleEndStatus, isCombatBusy, isScoringSequence, player.spellsLeft, hand.length, deck.length, enemy.hp, setBattleEndStatus, setDefeatReason, markMissionsCompleted]);
 
   const handleStartTraining = useCallback(() => {
     const grimoire = playerRef.current.equippedGrimoire || GRIMOIRES[0];
@@ -2306,6 +2429,9 @@ export const App: React.FC = () => {
 
     setIsTrainingMode(false);
     setLastTournamentHeal(0);
+    if (!preserveRunState && floorNumber === 1 && stageNumber === 1) {
+      resetRunTelemetry();
+    }
     initializeCombatEncounter({
       dungeonId: 'endless-tower',
       floorNumber,
@@ -2479,6 +2605,7 @@ export const App: React.FC = () => {
       setIsTournamentModalOpen(false);
       setIsTrainingMode(false);
       setLastTournamentHeal(0);
+      resetRunTelemetry();
       clearTournamentBroadcast();
       openTournamentBracketScreen(bracket);
     },
@@ -2734,8 +2861,227 @@ export const App: React.FC = () => {
 
   const handleStartDungeon = (dungeonId: string) => {
     missionRunRef.current = { usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 };
+    resetRunTelemetry();
     startDungeonFloor(dungeonId, 1, 1);
   };
+
+  // Modo Desafio Tático da Academia (Item 7 — 8 Puzzles de 1 Turno)
+  const handleStartAcademyPuzzle = useCallback(
+    (puzzle: AcademyPuzzleDef) => {
+      if (!academySnapshotRef.current) {
+        academySnapshotRef.current = {
+          player: playerRef.current,
+          activeDungeon,
+          enemy,
+          fullDeck,
+          deck,
+          hand,
+          discardPile,
+          turnCount,
+          isTrainingMode,
+          screen: currentScreen
+        };
+      }
+      const puzzleGrimoire = GRIMOIRES.find((g) => g.id === puzzle.grimoireId) || GRIMOIRES[0];
+      const puzzleFairies = puzzle.fairyIds
+        .map((id) => FAIRIES_CATALOG.find((f) => f.id === id))
+        .filter((f): f is FairyItem => Boolean(f))
+        .map((f) => ({ ...f, specialEffect: 'none' as const }));
+      const innateContract = INNATE_THEME_CONTRACT_BY_THEME[puzzleGrimoire.deckTheme];
+      const signedContracts = Array.from(
+        new Set([...puzzle.contractIds, ...(innateContract ? [innateContract] : [])])
+      );
+
+      const puzzleEnemy: Enemy = {
+        id: `m-puzzle-${puzzle.enemyAvatarKey}`,
+        name: puzzle.enemyName,
+        title: `Desafio Tático #${puzzle.number} (${puzzle.difficulty})`,
+        stage: 1,
+        powerLevel: 'A',
+        beingForm: 'Monstro',
+        beingPower: 'Manipulador',
+        dimension: 'humana',
+        maxHp: puzzle.enemyHp,
+        hp: puzzle.enemyHp,
+        baseDamage: 0,
+        element: 'crystal',
+        dialogue: puzzle.objective,
+        avatarIcon: '🧩',
+        modifier: puzzle.enemyModifier,
+        currentIntent: {
+          type: 'defend',
+          value: 0,
+          shieldValue: 0,
+          name: 'Prova Tática',
+          description: 'Derrote este alvo em um único turno!'
+        }
+      };
+
+      const freshAdv: AdventureRunState = {
+        ...createEmptyAdventureState(),
+        isActive: true,
+        dungeonId: puzzle.id,
+        fairies: puzzleFairies,
+        maxFairies: Math.max(5, puzzleFairies.length),
+        contractsSigned: signedContracts,
+        innateThemeContractId: innateContract
+      };
+
+      puzzleRewardGrantedRef.current = null;
+      setActivePuzzle(puzzle);
+      setShowPuzzleHint(false);
+      setAcademySession(null);
+      setIsAcademyPickerOpen(false);
+      setIsTrainingMode(false);
+      setActiveDungeon(null);
+      setActiveBossDialogue(null);
+      setIsAdventureShopOpen(false);
+      setEnemy(puzzleEnemy);
+      enemyHpRef.current = puzzleEnemy.maxHp;
+
+      const puzzleMaxHp = Math.max(300, puzzle.playerHp);
+      playerHpRef.current = puzzle.playerHp;
+      playerSpellsLeftRef.current = puzzle.spellsLeft;
+
+      setPlayer((prev) => ({
+        ...prev,
+        equippedGrimoire: puzzleGrimoire,
+        deckTheme: puzzleGrimoire.deckTheme,
+        maxHp: puzzleMaxHp,
+        hp: puzzle.playerHp,
+        shield: puzzle.playerShield,
+        baseDamage: 0,
+        form: 'BASIC',
+        hasTransformed: false,
+        discardsLeft: puzzle.discardsLeft,
+        maxDiscards: puzzle.discardsLeft,
+        maxSpells: puzzle.spellsLeft,
+        spellsLeft: puzzle.spellsLeft,
+        burstCharge: 0,
+        isBurstActive: false,
+        burstTurnsLeft: 0,
+        adventureState: freshAdv
+      }));
+
+      setFullDeck([...puzzle.hand, ...puzzle.drawPile]);
+      setDeck([...puzzle.drawPile]);
+      setDiscardPile([]);
+      setHand([...puzzle.hand]);
+      setSelectedCardIds([]);
+      setFaceDownCardIds([]);
+      setForcedCardId(null);
+      setDisabledFairySlot(null);
+      resetCombatUiState(1);
+      setCurrentScreen('battle');
+    },
+    [activeDungeon, enemy, fullDeck, deck, hand, discardPile, turnCount, isTrainingMode, currentScreen, resetCombatUiState]
+  );
+
+  const handleExitAcademyPuzzle = useCallback(
+    (reopenPicker = true) => {
+      const snap = academySnapshotRef.current;
+      academySnapshotRef.current = null;
+      puzzleRewardGrantedRef.current = null;
+      setActivePuzzle(null);
+      setShowPuzzleHint(false);
+      setIsAdventureShopOpen(false);
+      resetCombatUiState();
+      setFaceDownCardIds([]);
+      setForcedCardId(null);
+      setDisabledFairySlot(null);
+      setSelectedCardIds([]);
+      if (snap) {
+        setPlayer((prev) => ({
+          ...snap.player,
+          mageXp: prev.mageXp,
+          mageRank: prev.mageRank,
+          nextRankXp: prev.nextRankXp,
+          unlockedTitles: prev.unlockedTitles
+        }));
+        playerHpRef.current = snap.player.hp;
+        playerSpellsLeftRef.current = snap.player.spellsLeft;
+        setActiveDungeon(snap.activeDungeon);
+        setEnemy(snap.enemy);
+        enemyHpRef.current = snap.enemy.hp;
+        setFullDeck(snap.fullDeck);
+        setDeck(snap.deck);
+        setHand(snap.hand);
+        setDiscardPile(snap.discardPile);
+        setTurnCount(snap.turnCount);
+        setIsTrainingMode(snap.isTrainingMode);
+        setCurrentScreen('title');
+      } else {
+        setIsTrainingMode(false);
+        setCurrentScreen('title');
+      }
+      if (reopenPicker) {
+        setIsAcademyPickerOpen(true);
+      }
+    },
+    [resetCombatUiState, setTurnCount]
+  );
+
+  // Recompensa e registro ao vencer um Desafio Tático da Academia
+  useEffect(() => {
+    if (!activePuzzle || battleEndStatus !== 'victory') return;
+    if (puzzleRewardGrantedRef.current === activePuzzle.id) return;
+    puzzleRewardGrantedRef.current = activePuzzle.id;
+
+    const alreadySolved = completedPuzzleIds.includes(activePuzzle.id);
+    if (!alreadySolved) {
+      const nextCompleted = [...completedPuzzleIds, activePuzzle.id];
+      setCompletedPuzzleIds(nextCompleted);
+      const completedAll = ACADEMY_PUZZLES.every((p) => nextCompleted.includes(p.id));
+      let leveledUpTo: MageRank | null = null;
+      setPlayer((prev) => {
+        const nextXp = prev.mageXp + activePuzzle.rewardXp;
+        let nextRank = prev.mageRank;
+        let nextThreshold = prev.nextRankXp;
+        while (nextXp >= nextThreshold) {
+          const up = getNextRank(nextRank);
+          if (!up) break;
+          nextRank = up;
+          nextThreshold = MAGE_RANKS[nextRank].xpNeeded;
+        }
+        if (nextRank !== prev.mageRank) leveledUpTo = nextRank;
+        const nextTitles =
+          completedAll && !prev.unlockedTitles?.includes(PUZZLE_MASTER_TITLE)
+            ? [...(prev.unlockedTitles || []), PUZZLE_MASTER_TITLE]
+            : prev.unlockedTitles || [];
+        return {
+          ...prev,
+          mageXp: nextXp,
+          mageRank: nextRank,
+          nextRankXp: nextThreshold,
+          unlockedTitles: nextTitles
+        };
+      });
+      enqueueAchievement({
+        dedupeKey: `puzzle-${activePuzzle.id}`,
+        category: 'mission',
+        badgeLabel: 'DESAFIO TÁTICO VENCIDO',
+        title: `#${activePuzzle.number} • ${activePuzzle.title}`,
+        subtitle: `+${activePuzzle.rewardXp} XP (${nextCompleted.length}/${ACADEMY_PUZZLES.length} desafios)`,
+        accent: 'amber'
+      });
+      if (completedAll) {
+        enqueueAchievement({
+          dedupeKey: `title-${PUZZLE_MASTER_TITLE}`,
+          category: 'title',
+          badgeLabel: 'TÍTULO CONQUISTADO',
+          title: PUZZLE_MASTER_TITLE,
+          subtitle: 'Todos os 8 Desafios Táticos da Academia concluídos!',
+          accent: 'amber'
+        });
+      }
+      if (leveledUpTo) {
+        setRankUpBanner(leveledUpTo);
+        sounds.playRankUp();
+        window.setTimeout(() => setRankUpBanner(null), 3200);
+      }
+      confetti({ particleCount: 75, spread: 70, origin: { y: 0.48 } });
+    }
+  }, [activePuzzle, battleEndStatus, completedPuzzleIds, enqueueAchievement]);
 
   const handleAdvanceDungeonFloor = () => {
     if (activeDungeon?.mode === 'tournament' && battleEndStatus === 'defeat') {
@@ -2840,6 +3186,8 @@ export const App: React.FC = () => {
     setClaimedBestiaryDimensions([]);
     setClearedTournamentDifficulties([]);
     setTutorialCompletedStages([]);
+    setCompletedPuzzleIds([]);
+    setActivePuzzle(null);
     setActiveBossDialogue(null);
     setActiveCardSkin('classic');
     setActivePortraitFrame('classic');
@@ -2892,6 +3240,7 @@ export const App: React.FC = () => {
     if (unlocked.discoveredHandCategories) setDiscoveredHandCategories(unlocked.discoveredHandCategories);
     if (unlocked.discoveredEasterEggs) setDiscoveredEasterEggs(unlocked.discoveredEasterEggs);
     if (unlocked.tutorialCompletedStages) setTutorialCompletedStages(unlocked.tutorialCompletedStages);
+    if (unlocked.completedPuzzleIds) setCompletedPuzzleIds(unlocked.completedPuzzleIds);
     if (unlocked.activePortraitFrame) setActivePortraitFrame(unlocked.activePortraitFrame);
     if (unlocked.activeCastStyle) setActiveCastStyle(unlocked.activeCastStyle);
     setPlayer((prev) => ({
@@ -2914,7 +3263,21 @@ export const App: React.FC = () => {
     addFloatingText('⚡ Conta com 100% desbloqueado!', 'text-amber-300 font-black', false);
   };
 
+  const isGrimoireSwapLocked =
+    !isTrainingMode &&
+    (activeDungeon !== null || academySession !== null || activePuzzle !== null || currentScreen === 'battle');
+
   const handleEquipGrimoire = (grimoire: GrimoireItem) => {
+    if (isGrimoireSwapLocked) {
+      sounds.playUnequip();
+      addFloatingText(
+        'Não é possível trocar de Grimório durante a partida!',
+        'text-rose-400 font-black',
+        false,
+        'rule'
+      );
+      return;
+    }
     const rawAdv = playerRef.current.adventureState;
     const { nextAdv: syncedAdv, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(rawAdv, grimoire);
     const rankStats = getRankStats(playerRef.current.mageRank);
@@ -3168,8 +3531,8 @@ export const App: React.FC = () => {
     chestModalState.isOpen ||
     battleEndStatus !== null;
 
-  // Atalhos de teclado em batalha (Espaço/Enter: Jogar, D: Descartar, S: Ordenar, Esc: Limpar, 1-8: Cartas)
-  useKeyboardShortcuts({
+  // Atalhos completos de Teclado + Gamepad API (Item 10)
+  const { focusedCardIndex } = useKeyboardShortcuts({
     enabled: currentScreen === 'battle' && !isAnyModalOpen && !isCombatBusy && isPlayerTurn && !isScoringSequence,
     handSize: hand.length,
     canPlay: canPlayCurrentHand,
@@ -3193,8 +3556,73 @@ export const App: React.FC = () => {
         sounds.playCardSelect();
         handleToggleCard(target.id);
       }
-    }
+    },
+    onToggleGrimoire: () => {
+      sounds.playCardSelect();
+      setIsGrimoireOpen((prev) => !prev);
+    },
+    onToggleSpeed: () => {
+      sounds.playClick();
+      setCombatSpeed((prev) => (prev === 1 ? 2 : 1));
+    },
+    onToggleFullscreen: fullscreenSupported
+      ? () => {
+          void toggleFullscreen();
+        }
+      : undefined
   });
+
+  // Cartão de Resumo da Run (Item 8 — exibido em derrota ou conclusão final)
+  const currentRunSummary = useMemo<RunSummaryData | null>(() => {
+    if (!battleEndStatus || activePuzzle || isTrainingMode) return null;
+    const tel = runTelemetryRef.current;
+    let mostPlayedHand: PokerHandCategory | null = null;
+    let mostCount = 0;
+    for (const [cat, count] of Object.entries(tel.handsByCategory) as Array<[PokerHandCategory, number]>) {
+      if (count > mostCount) {
+        mostCount = count;
+        mostPlayedHand = cat;
+      }
+    }
+    const mode = activeDungeon?.mode || 'expedition';
+    const modeLabel =
+      mode === 'endless'
+        ? 'Torre Infinita'
+        : mode === 'tournament'
+          ? 'Torneio de Magia'
+          : 'Expedição';
+    const locationLabel =
+      activeDungeon?.customTitle ||
+      (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.name : undefined) ||
+      enemy.name;
+    const signedContracts: ContractItem[] = (player.adventureState.contractsSigned || [])
+      .map((id) => getContractById(id))
+      .filter((c): c is ContractItem => Boolean(c));
+    return {
+      modeLabel,
+      locationLabel,
+      resultLabel: battleEndStatus === 'victory' ? 'Vitória Épica' : 'Fim da Jornada',
+      isVictory: battleEndStatus === 'victory',
+      grimoire: player.equippedGrimoire,
+      fairies: player.adventureState.fairies,
+      contracts: signedContracts,
+      maxSingleHit: tel.maxSingleHit,
+      totalDamageDealt: tel.totalDamageDealt,
+      handsPlayed: tel.handsPlayed,
+      mostPlayedHand,
+      durationSec: Math.max(1, Math.round((Date.now() - tel.startedAt) / 1000)),
+      floorReached: activeDungeon?.currentFloor
+    };
+  }, [
+    battleEndStatus,
+    activePuzzle,
+    isTrainingMode,
+    activeDungeon,
+    enemy.name,
+    player.equippedGrimoire,
+    player.adventureState.fairies,
+    player.adventureState.contractsSigned
+  ]);
 
   const ascendedArenaVisuals = getAscendedFormVisuals(player.form);
   const blockReasonBanner =
@@ -3419,25 +3847,33 @@ export const App: React.FC = () => {
       )}
 
       {currentScreen === 'character' && (
-        <CharacterScreen
-          player={player}
-          onEquipGrimoire={handleEquipGrimoire}
-          onBack={() => setCurrentScreen(previousScreen)}
-          onUpdateCharacter={handleUpdateCharacter}
-          onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}
-          onResetProgress={handleResetProgress}
-          onUnlockAll={handleUnlockAllProgress}
-          clearedDungeonIds={clearedDungeonIds}
-          clearedTournamentDifficulties={clearedTournamentDifficulties}
-          careerStats={careerStats}
-          activeCardSkin={activeCardSkin}
-          onSelectCardSkin={setActiveCardSkin}
-          discoveredEasterEggs={discoveredEasterEggs}
-          activePortraitFrame={activePortraitFrame}
-          onSelectPortraitFrame={setActivePortraitFrame}
-          activeCastStyle={activeCastStyle}
-          onSelectCastStyle={setActiveCastStyle}
-        />
+        <Suspense fallback={null}>
+          <CharacterScreen
+            player={player}
+            onEquipGrimoire={handleEquipGrimoire}
+            isGrimoireLocked={isGrimoireSwapLocked}
+            onBack={() => setCurrentScreen(previousScreen)}
+            onUpdateCharacter={handleUpdateCharacter}
+            onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}
+            onResetProgress={handleResetProgress}
+            onUnlockAll={handleUnlockAllProgress}
+            clearedDungeonIds={clearedDungeonIds}
+            clearedTournamentDifficulties={clearedTournamentDifficulties}
+            careerStats={careerStats}
+            activeCardSkin={activeCardSkin}
+            onSelectCardSkin={setActiveCardSkin}
+            discoveredEasterEggs={discoveredEasterEggs}
+            discoveredMonsterIds={discoveredMonsterIds}
+            discoveredHandCategories={discoveredHandCategories}
+            completedMissionIds={missionsState.completedMissionIds}
+            tutorialCompletedStages={tutorialCompletedStages}
+            completedPuzzleIds={completedPuzzleIds}
+            activePortraitFrame={activePortraitFrame}
+            onSelectPortraitFrame={setActivePortraitFrame}
+            activeCastStyle={activeCastStyle}
+            onSelectCastStyle={setActiveCastStyle}
+          />
+        </Suspense>
       )}
 
       {currentScreen === 'battle' && (
@@ -3487,7 +3923,8 @@ export const App: React.FC = () => {
             }}
             onOpenDungeons={() => setIsDungeonModalOpen(true)}
             onGoToHome={() => {
-              if (academySession) handleExitAcademy(true);
+              if (activePuzzle) handleExitAcademyPuzzle(true);
+              else if (academySession) handleExitAcademy(true);
               else if (isTrainingMode) handleExitTraining();
               else setCurrentScreen('title');
             }}
@@ -3807,6 +4244,7 @@ export const App: React.FC = () => {
                     compact={isMobileLandscape}
                     cardSkin={activeCardSkin}
                     discardingCardIds={discardingCardIds}
+                    focusedCardIndex={focusedCardIndex}
                   />
                 </div>
 
@@ -3938,90 +4376,99 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Modais */}
-      <GrimoireModal
-        isOpen={isGrimoireOpen}
-        onClose={closeGrimoireModal}
-        hand={hand}
-        onSelectComboCards={(cardIds) => {
-          setSelectedCardIds(cardIds);
-        }}
-        equippedGrimoire={player.equippedGrimoire}
-      />
+      {/* Modais (Code-Split via React.lazy + Suspense) */}
+      <Suspense fallback={null}>
+        {isGrimoireOpen && (
+          <GrimoireModal
+            isOpen={isGrimoireOpen}
+            onClose={closeGrimoireModal}
+            hand={hand}
+            onSelectComboCards={(cardIds) => {
+              setSelectedCardIds(cardIds);
+            }}
+            equippedGrimoire={player.equippedGrimoire}
+          />
+        )}
 
-      <DeckViewModal
-        isOpen={isDeckModalOpen}
-        onClose={() => setIsDeckModalOpen(false)}
-        fullDeck={fullDeck}
-        drawPile={deck}
-        hand={hand}
-        discardPile={discardPile}
-        deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
-        adventureState={player.adventureState}
-        initialTab={deckModalTab}
-      />
+        {isDeckModalOpen && (
+          <DeckViewModal
+            isOpen={isDeckModalOpen}
+            onClose={() => setIsDeckModalOpen(false)}
+            fullDeck={fullDeck}
+            drawPile={deck}
+            hand={hand}
+            discardPile={discardPile}
+            deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
+            adventureState={player.adventureState}
+            initialTab={deckModalTab}
+          />
+        )}
 
-      <BattleEndModal
-        status={battleEndStatus}
-        defeatReason={defeatReason}
-        monsterName={enemy.name}
-        currentStage={(activeDungeon?.currentStage || 1) as 1 | 2 | 3}
-        gainedXp={gainedXp}
-        didRankUp={didRankUp}
-        newRank={newRankUnlocked}
-        playerRank={player.mageRank}
-        playerXp={player.mageXp}
-        nextRankXp={player.nextRankXp}
-        droppedItem={lastBattleLoot}
-        isItemEquipped={isBattleLootEquipped}
-        onEquipDroppedItem={handleEquipGrimoire}
-        coinsBreakdown={lastCoinsBreakdown || undefined}
-        isDungeon={true}
-        gameMode={activeDungeon?.mode || 'expedition'}
-        tournamentRoundName={activeDungeon?.mode === 'tournament' ? activeDungeon.customFloorName : undefined}
-        tournamentHealAmount={activeDungeon?.mode === 'tournament' ? lastTournamentHeal : 0}
-        canContinueTournamentGroup={
-          activeDungeon?.mode === 'tournament' && (activeDungeon.currentFloor || 1) <= 6
-        }
-        tournamentRewardTitle={
-          activeDungeon?.mode === 'tournament' && activeDungeon.tournamentDifficulty
-            ? getTournamentDifficultyInfo(activeDungeon.tournamentDifficulty).rewardTitle
-            : undefined
-        }
-        unlockedCardSkinName={
-          activeDungeon?.mode === 'tournament' && activeDungeon.tournamentDifficulty === 'supremo'
-            ? getTournamentDifficultyInfo('supremo').rewardSkinName
-            : undefined
-        }
-        onContinueEndless={
-          (activeDungeon?.mode || 'expedition') === 'expedition'
-            ? handleContinueToEndlessFromExpedition
-            : undefined
-        }
-        dungeonName={activeDungeon?.customTitle || (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.name : DUNGEONS[0].name)}
-        currentFloor={activeDungeon?.currentFloor || 1}
-        totalFloors={activeDungeon?.totalFloors || DUNGEONS[0].totalFloors}
-        isDungeonBoss={
-          activeDungeon?.mode === 'endless'
-            ? false
-            : activeDungeon?.mode === 'tournament'
-              ? (activeDungeon.currentFloor || 1) >= 10
-              : !!activeDungeon && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors
-        }
-        onAdvanceDungeonFloor={handleAdvanceDungeonFloor}
-        onExitDungeon={handleExitDungeon}
-        onNextStage={handleAdvanceDungeonFloor}
-        unlockedDungeons={newlyUnlockedDungeons}
-        clearedDungeonsCount={
-          clearedDungeonIds.includes(activeDungeon?.dungeonId || '')
-            ? clearedDungeonIds.length
-            : clearedDungeonIds.length +
-            (activeDungeon && (activeDungeon.mode || 'expedition') === 'expedition' && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors ? 1 : 0)
-        }
-        totalDungeonsCount={DUNGEONS.length}
-        dungeonRewardTitle={activeDungeon?.mode === 'expedition' || !activeDungeon?.mode ? (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.completionReward.title : undefined) : undefined}
-        guaranteedChestTier={activeDungeon?.mode === 'expedition' || !activeDungeon?.mode ? (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.completionReward.guaranteedChestTier : undefined) : undefined}
-      />
+        {battleEndStatus !== null && !activePuzzle && (
+          <BattleEndModal
+            status={battleEndStatus}
+            defeatReason={defeatReason}
+            monsterName={enemy.name}
+            currentStage={(activeDungeon?.currentStage || 1) as 1 | 2 | 3}
+            gainedXp={gainedXp}
+            didRankUp={didRankUp}
+            newRank={newRankUnlocked}
+            playerRank={player.mageRank}
+            playerXp={player.mageXp}
+            nextRankXp={player.nextRankXp}
+            droppedItem={lastBattleLoot}
+            isItemEquipped={isBattleLootEquipped}
+            onEquipDroppedItem={isGrimoireSwapLocked ? undefined : handleEquipGrimoire}
+            coinsBreakdown={lastCoinsBreakdown || undefined}
+            isDungeon={true}
+            gameMode={activeDungeon?.mode || 'expedition'}
+            tournamentRoundName={activeDungeon?.mode === 'tournament' ? activeDungeon.customFloorName : undefined}
+            tournamentHealAmount={activeDungeon?.mode === 'tournament' ? lastTournamentHeal : 0}
+            canContinueTournamentGroup={
+              activeDungeon?.mode === 'tournament' && (activeDungeon.currentFloor || 1) <= 6
+            }
+            tournamentRewardTitle={
+              activeDungeon?.mode === 'tournament' && activeDungeon.tournamentDifficulty
+                ? getTournamentDifficultyInfo(activeDungeon.tournamentDifficulty).rewardTitle
+                : undefined
+            }
+            unlockedCardSkinName={
+              activeDungeon?.mode === 'tournament' && activeDungeon.tournamentDifficulty === 'supremo'
+                ? getTournamentDifficultyInfo('supremo').rewardSkinName
+                : undefined
+            }
+            onContinueEndless={
+              (activeDungeon?.mode || 'expedition') === 'expedition'
+                ? handleContinueToEndlessFromExpedition
+                : undefined
+            }
+            dungeonName={activeDungeon?.customTitle || (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.name : DUNGEONS[0].name)}
+            currentFloor={activeDungeon?.currentFloor || 1}
+            totalFloors={activeDungeon?.totalFloors || DUNGEONS[0].totalFloors}
+            isDungeonBoss={
+              activeDungeon?.mode === 'endless'
+                ? false
+                : activeDungeon?.mode === 'tournament'
+                  ? (activeDungeon.currentFloor || 1) >= 10
+                  : !!activeDungeon && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors
+            }
+            onAdvanceDungeonFloor={handleAdvanceDungeonFloor}
+            onExitDungeon={handleExitDungeon}
+            onNextStage={handleAdvanceDungeonFloor}
+            unlockedDungeons={newlyUnlockedDungeons}
+            clearedDungeonsCount={
+              clearedDungeonIds.includes(activeDungeon?.dungeonId || '')
+                ? clearedDungeonIds.length
+                : clearedDungeonIds.length +
+                (activeDungeon && (activeDungeon.mode || 'expedition') === 'expedition' && activeDungeon.currentStage === 3 && activeDungeon.currentFloor >= activeDungeon.totalFloors ? 1 : 0)
+            }
+            totalDungeonsCount={DUNGEONS.length}
+            dungeonRewardTitle={activeDungeon?.mode === 'expedition' || !activeDungeon?.mode ? (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.completionReward.title : undefined) : undefined}
+            guaranteedChestTier={activeDungeon?.mode === 'expedition' || !activeDungeon?.mode ? (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.completionReward.guaranteedChestTier : undefined) : undefined}
+            runSummary={currentRunSummary}
+          />
+        )}
+      </Suspense>
 
       <BossDialogueModal
         dialogue={activeBossDialogue}
@@ -4037,37 +4484,41 @@ export const App: React.FC = () => {
         onClose={() => setActiveBossDialogue(null)}
       />
 
-      <TournamentModal
-        isOpen={isTournamentModalOpen}
-        onClose={() => setIsTournamentModalOpen(false)}
-        playerRank={player.mageRank}
-        clearedDungeonIds={clearedDungeonIds}
-        clearedTournamentDifficulties={clearedTournamentDifficulties}
-        activeDungeon={activeDungeon}
-        onStartTournament={(diff) => startTournamentRound(diff)}
-        onContinueTournament={() => {
-          setIsTournamentModalOpen(false);
-          setCurrentScreen('battle');
-        }}
-        onAbandonTournament={() => {
-          clearActiveRun();
-          clearTournamentBroadcast();
-          setTournamentBracket(null);
-          lastRecordedTournamentRoundRef.current = null;
-          setSavedShopOffer(null);
-          setActiveDungeon(null);
-          setActiveBossDialogue(null);
-          setIsTournamentModalOpen(false);
-          setIsAdventureShopOpen(false);
-          setBattleEndStatus(null);
-          setCurrentScreen('title');
-          setPlayer((prev) => ({
-            ...prev,
-            adventureState: createEmptyAdventureState()
-          }));
-          addFloatingText('Torneio abandonado.', 'text-rose-400 font-bold', false);
-        }}
-      />
+      <Suspense fallback={null}>
+        {isTournamentModalOpen && (
+          <TournamentModal
+            isOpen={isTournamentModalOpen}
+            onClose={() => setIsTournamentModalOpen(false)}
+            playerRank={player.mageRank}
+            clearedDungeonIds={clearedDungeonIds}
+            clearedTournamentDifficulties={clearedTournamentDifficulties}
+            activeDungeon={activeDungeon}
+            onStartTournament={(diff) => startTournamentRound(diff)}
+            onContinueTournament={() => {
+              setIsTournamentModalOpen(false);
+              setCurrentScreen('battle');
+            }}
+            onAbandonTournament={() => {
+              clearActiveRun();
+              clearTournamentBroadcast();
+              setTournamentBracket(null);
+              lastRecordedTournamentRoundRef.current = null;
+              setSavedShopOffer(null);
+              setActiveDungeon(null);
+              setActiveBossDialogue(null);
+              setIsTournamentModalOpen(false);
+              setIsAdventureShopOpen(false);
+              setBattleEndStatus(null);
+              setCurrentScreen('title');
+              setPlayer((prev) => ({
+                ...prev,
+                adventureState: createEmptyAdventureState()
+              }));
+              addFloatingText('Torneio abandonado.', 'text-rose-400 font-bold', false);
+            }}
+          />
+        )}
+      </Suspense>
 
       <TournamentBracketModal
         isOpen={tournamentBracketIntro !== null}
@@ -4123,9 +4574,117 @@ export const App: React.FC = () => {
       <AcademyPickerModal
         isOpen={isAcademyPickerOpen}
         completedStages={tutorialCompletedStages}
+        completedPuzzleIds={completedPuzzleIds}
         onStartStage={handleStartAcademyStage}
+        onStartPuzzle={handleStartAcademyPuzzle}
         onClose={() => setIsAcademyPickerOpen(false)}
       />
+
+      {currentScreen === 'battle' && activePuzzle && battleEndStatus === null && (
+        <AcademyPuzzleBanner
+          puzzle={activePuzzle}
+          showHint={showPuzzleHint}
+          onToggleHint={() => setShowPuzzleHint((prev) => !prev)}
+          onRetry={() => handleStartAcademyPuzzle(activePuzzle)}
+          onExit={() => handleExitAcademyPuzzle(true)}
+        />
+      )}
+
+      {currentScreen === 'battle' && activePuzzle && battleEndStatus !== null && (() => {
+        const isWin = battleEndStatus === 'victory';
+        const nextPuzzle = ACADEMY_PUZZLES.find((p) => p.number === activePuzzle.number + 1) || null;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/88 backdrop-blur-md p-4 animate-fade-in select-none"
+          >
+            <div
+              className={`game-bevel w-full max-w-lg border-2 p-5 space-y-4 text-center ${
+                isWin ? 'border-amber-400' : 'border-rose-500'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-2">
+                {isWin ? (
+                  <Trophy className="w-7 h-7 text-amber-300" />
+                ) : (
+                  <Puzzle className="w-7 h-7 text-rose-400" />
+                )}
+                <h2 className={`ui-title ${isWin ? 'text-amber-300' : 'text-rose-300'}`}>
+                  {isWin ? `DESAFIO #${activePuzzle.number} CONCLUÍDO!` : 'QUASE LÁ!'}
+                </h2>
+              </div>
+
+              <p className="ui-body text-slate-200 leading-relaxed">
+                {isWin
+                  ? activePuzzle.solutionSummary
+                  : `O alvo sobreviveu com ${formatGameNumber(enemy.hp)} HP. Ajuste a ordem das fadas, o descarte ou a mão jogada e tente novamente!`}
+              </p>
+
+              {isWin && (
+                <div className="px-3 py-2 bg-amber-950/35 border border-amber-500/50 ui-label text-amber-200">
+                  +{activePuzzle.rewardXp} XP • {completedPuzzleIds.length}/{ACADEMY_PUZZLES.length} Desafios Táticos
+                </div>
+              )}
+
+              {!isWin && showPuzzleHint && (
+                <div className="px-3 py-2 bg-amber-950/40 border border-amber-500/50 text-left ui-body text-amber-100">
+                  {activePuzzle.hint}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {!isWin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playCardSelect();
+                      setShowPuzzleHint((prev) => !prev);
+                    }}
+                    className="px-3 py-2 bg-amber-950 hover:bg-amber-900 border-2 border-amber-400 text-amber-200 ui-label flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Lightbulb className="w-4 h-4" />
+                    <span>{showPuzzleHint ? 'OCULTAR DICA' : 'VER DICA'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playClick();
+                    handleStartAcademyPuzzle(activePuzzle);
+                  }}
+                  className="arcade-btn px-4 py-2 bg-sky-500 hover:bg-sky-400 border-2 border-sky-200 text-slate-950 ui-label font-black flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>{isWin ? 'REJOGAR' : 'REINICIAR DESAFIO'}</span>
+                </button>
+                {isWin && nextPuzzle && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      handleStartAcademyPuzzle(nextPuzzle);
+                    }}
+                    className="arcade-btn px-4 py-2 bg-amber-400 hover:bg-amber-300 border-2 border-amber-100 text-slate-950 ui-label font-black cursor-pointer"
+                  >
+                    PRÓXIMO DESAFIO (#{nextPuzzle.number}) →
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playClick();
+                    handleExitAcademyPuzzle(true);
+                  }}
+                  className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 text-slate-200 ui-label cursor-pointer"
+                >
+                  ACADEMIA
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {currentScreen === 'battle' && academySession && (() => {
         const stage = ACADEMY_STAGES.find((s) => s.id === academySession.stageId);
@@ -4169,20 +4728,24 @@ export const App: React.FC = () => {
         return null;
       })()}
 
-      <MissionsModal
-        isOpen={isMissionsOpen}
-        onClose={() => setIsMissionsOpen(false)}
-        completedMissionIds={missionsState.completedMissionIds}
-        claimedMissionIds={missionsState.claimedMissionIds}
-        progressById={missionsState.progressById}
-        completedCountById={missionsState.completedCountById}
-        clearedDungeonIds={clearedDungeonIds}
-        playerRank={player.mageRank}
-        playerXp={player.mageXp}
-        nextRankXp={player.nextRankXp}
-        onClaimMission={handleClaimMission}
-        onClaimAllMissions={handleClaimAllMissions}
-      />
+      <Suspense fallback={null}>
+        {isMissionsOpen && (
+          <MissionsModal
+            isOpen={isMissionsOpen}
+            onClose={() => setIsMissionsOpen(false)}
+            completedMissionIds={missionsState.completedMissionIds}
+            claimedMissionIds={missionsState.claimedMissionIds}
+            progressById={missionsState.progressById}
+            completedCountById={missionsState.completedCountById}
+            clearedDungeonIds={clearedDungeonIds}
+            playerRank={player.mageRank}
+            playerXp={player.mageXp}
+            nextRankXp={player.nextRankXp}
+            onClaimMission={handleClaimMission}
+            onClaimAllMissions={handleClaimAllMissions}
+          />
+        )}
+      </Suspense>
 
       {rankUpBanner && (
         <div
@@ -4200,298 +4763,309 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      <DungeonModal
-        isOpen={isDungeonModalOpen}
-        onClose={() => setIsDungeonModalOpen(false)}
-        activeDungeon={activeDungeon}
-        clearedDungeonIds={clearedDungeonIds}
-        completedMissionIds={missionsState.completedMissionIds}
-        claimedMissionIds={missionsState.claimedMissionIds}
-        playerRank={player.mageRank}
-        onStartDungeon={(dungeonId) => {
-          handleStartDungeon(dungeonId);
-          setCurrentScreen('battle');
-        }}
-        onContinueDungeon={() => {
-          if (activeDungeon) {
-            setIsDungeonModalOpen(false);
-            setCurrentScreen('battle');
-          }
-        }}
-        onAbandonDungeon={() => {
-          clearActiveRun();
-          setSavedShopOffer(null);
-          setActiveDungeon(null);
-          setIsDungeonModalOpen(false);
-          setIsAdventureShopOpen(false);
-          setBattleEndStatus(null);
-          setIsTrainingMode(false);
-          setCurrentScreen('title');
-          setPlayer((prev) => ({
-            ...prev,
-            adventureState: createEmptyAdventureState()
-          }));
-          addFloatingText('Expedição abandonada.', 'text-rose-400 font-bold', false);
-        }}
-      />
-
-      <AdventureShopModal
-        isOpen={isAdventureShopOpen}
-        onClose={() => setIsAdventureShopOpen(false)}
-        coins={player.adventureState.coins}
-        currentFairies={player.adventureState.fairies}
-        maxFairies={player.adventureState.maxFairies}
-        currentFloor={activeDungeon?.currentFloor || 1}
-        totalFloors={activeDungeon?.totalFloors || DUNGEONS[0].totalFloors}
-        currentStage={(activeDungeon?.currentStage || 1) as 1 | 2 | 3}
-        onBuyFairy={handleBuyFairy}
-        onSellFairy={handleSellFairy}
-        onBuyContract={handleBuyContract}
-        onSpendCoins={handleSpendCoins}
-        onNextFloor={academySession?.phase === 'bazar' ? handleCompleteAcademyBazar : handleProceedToNextFloorAfterShop}
-        deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
-        signedContractIds={player.adventureState.contractsSigned}
-        allowDuplicateFairies={player.adventureState.allowDuplicateFairies || player.adventureState.contractsSigned?.includes('contract-duplicata-fadas')}
-        allPurchasedFairiesHidden={Boolean(player.adventureState.allPurchasedFairiesHidden)}
-        fullDeck={fullDeck}
-        persistedOffer={academySession?.phase === 'bazar' ? null : savedShopOffer}
-        onOfferStateChange={academySession?.phase === 'bazar' ? undefined : setSavedShopOffer}
-        fixedFairies={academyFixedFairies}
-        fixedContracts={academyFixedContracts}
-        academyGuide={(() => {
-          if (academySession?.phase !== 'bazar') return undefined;
-          const st = ACADEMY_STAGES.find((s) => s.id === academySession.stageId);
-          if (!st) return undefined;
-          if (st.bazarMode === 'fairies') {
-            const count = player.adventureState.fairies.length;
-            const need = st.bazarFairyIds?.length || 5;
-            return {
-              message: count >= need
-                ? 'Perfeito! Você comprou todas as 5 fadas! Clique em AVANÇAR para testar a sinergia.'
-                : `${st.bazarPrompt || 'Compre as fadas!'} (${count}/${need})`,
-              canProceed: count >= need,
-              proceedLabel: count >= need ? 'IR PARA COMBATE' : `COMPRE (${count}/${need})`
-            };
-          }
-          const cCount = player.adventureState.contractsSigned.length;
-          const cNeed = st.bazarContractIds?.length || 2;
-          return {
-            message: cCount >= cNeed
-              ? 'Ótimo! Contratos assinados! Clique em AVANÇAR para ver os bônus em ação.'
-              : `${st.bazarPrompt || 'Assine os contratos!'} (${cCount}/${cNeed})`,
-            canProceed: cCount >= cNeed,
-            proceedLabel: cCount >= cNeed ? 'IR PARA COMBATE' : `ASSINE (${cCount}/${cNeed})`
-          };
-        })()}
-      />
-
-      <ChestOpeningModal
-        isOpen={chestModalState.isOpen}
-        chestTier={chestModalState.tier}
-        chestName={chestModalState.chestName}
-        item={chestModalState.item}
-        playerRank={player.mageRank}
-        onClose={handleCloseChestModal}
-        onEquipItem={handleEquipGrimoire}
-        onClaimItem={handleClaimGrimoire}
-      />
-
-      <GameGuideModal
-        isOpen={isGuideOpen || isTrainingLoadoutOpen}
-        onClose={() => {
-          setIsGuideOpen(false);
-          setIsTrainingLoadoutOpen(false);
-        }}
-        discoveredMonsterIds={discoveredMonsterIds}
-        discoveredHandCategories={discoveredHandCategories}
-        claimedBestiaryDimensions={claimedBestiaryDimensions}
-        onClaimBestiaryDimension={handleClaimBestiaryDimension}
-        trainingLoadout={
-          isTrainingLoadoutOpen
-            ? {
-              activeFairies: player.adventureState.fairies,
-              activeContractIds: player.adventureState.contractsSigned || [],
-              innateThemeContractId: player.adventureState.innateThemeContractId,
-              equippedGrimoire: player.equippedGrimoire,
-              onAddFairy: (fairy) => {
-                setPlayer((prev) => {
-                  const nextFairies = [...prev.adventureState.fairies, { ...fairy, specialEffect: 'hidden' as const }];
-                  return {
-                    ...prev,
-                    adventureState: {
-                      ...prev.adventureState,
-                      fairies: nextFairies,
-                      maxFairies: Math.max(5, nextFairies.length)
-                    }
-                  };
-                });
-              },
-              onRemoveFairyById: (fairyId) => {
-                setPlayer((prev) => {
-                  const idx = prev.adventureState.fairies.findIndex((f) => f.id === fairyId);
-                  if (idx === -1) return prev;
-                  const nextFairies = [...prev.adventureState.fairies];
-                  nextFairies.splice(idx, 1);
-                  return {
-                    ...prev,
-                    adventureState: {
-                      ...prev.adventureState,
-                      fairies: nextFairies,
-                      maxFairies: Math.max(5, nextFairies.length)
-                    }
-                  };
-                });
-              },
-              onClearFairies: () => {
-                setPlayer((prev) => ({
-                  ...prev,
-                  adventureState: {
-                    ...prev.adventureState,
-                    fairies: [],
-                    maxFairies: 5
-                  }
-                }));
-              },
-              onToggleContract: (contract) => {
-                setPlayer((prev) => {
-                  const prevIds = prev.adventureState.contractsSigned || [];
-                  const isRemoving = prevIds.includes(contract.id);
-                  const nextIds = isRemoving
-                    ? prevIds.filter((id) => id !== contract.id)
-                    : [...prevIds, contract.id];
-
-                  const grStats = getGrimoireStats(prev.equippedGrimoire);
-                  let extraHands = 0;
-                  let bonusDiscards = 0;
-                  let initialShield = 0;
-                  let firstHandDmg = 0;
-                  let permDmg = 0;
-                  let allowDup = false;
-                  let allHidden = false;
-
-                  for (const cid of nextIds) {
-                    const c = getContractById(cid);
-                    if (!c) continue;
-                    const act = c.action;
-                    if (act.type === 'first_hand_dmg') firstHandDmg += act.statBonus?.damage || 5;
-                    else if (act.type === 'initial_shield') initialShield += act.statBonus?.shield || 10;
-                    else if (act.type === 'buff_stats' && act.statBonus) {
-                      if (act.statBonus.discards) bonusDiscards += act.statBonus.discards;
-                      if (act.statBonus.maxSpells) extraHands += act.statBonus.maxSpells;
-                      if (act.statBonus.damage) permDmg += act.statBonus.damage;
-                      if (act.statBonus.shield) initialShield += act.statBonus.shield;
-                    } else if (act.type === 'allow_duplicate_fairies') allowDup = true;
-                    else if (act.type === 'speed_surge') {
-                      bonusDiscards += 1;
-                      initialShield += 10;
-                    } else if (act.type === 'fragility_pact') initialShield += 60;
-                    else if (act.type === 'hands_for_half_hp') extraHands += 2;
-                    else if (act.type === 'nature_pact') {
-                      extraHands += 3;
-                      bonusDiscards += 2;
-                      initialShield += 600;
-                    } else if (act.type === 'shadow_pact') {
-                      allHidden = true;
-                      extraHands += 1;
-                    } else if (act.type === 'salvation_pact') extraHands += 3;
-                    else if (act.type === 'void_pact') {
-                      initialShield += 100;
-                      bonusDiscards += 3;
-                    }
-                  }
-
-                  const nextMaxSpells = grStats.maxSpells + extraHands;
-                  const nextMaxDiscards = grStats.discards + bonusDiscards;
-                  playerSpellsLeftRef.current = nextMaxSpells;
-
-                  return {
-                    ...prev,
-                    shield: initialShield,
-                    maxSpells: nextMaxSpells,
-                    spellsLeft: nextMaxSpells,
-                    maxDiscards: nextMaxDiscards,
-                    discardsLeft: nextMaxDiscards,
-                    adventureState: {
-                      ...prev.adventureState,
-                      contractsSigned: nextIds,
-                      extraHandsBonus: extraHands,
-                      bonusDiscards,
-                      initialShieldBonus: initialShield,
-                      firstHandDmgBonus: firstHandDmg,
-                      permanentRunDmg: permDmg,
-                      allowDuplicateFairies: allowDup,
-                      allPurchasedFairiesHidden: allHidden
-                    }
-                  };
-                });
-              },
-              onClearContracts: () => {
-                setPlayer((prev) => {
-                  const grStats = getGrimoireStats(prev.equippedGrimoire);
-                  const innate = prev.adventureState.innateThemeContractId;
-                  playerSpellsLeftRef.current = grStats.maxSpells;
-                  return {
-                    ...prev,
-                    shield: 0,
-                    maxSpells: grStats.maxSpells,
-                    spellsLeft: grStats.maxSpells,
-                    maxDiscards: grStats.discards,
-                    discardsLeft: grStats.discards,
-                    adventureState: {
-                      ...prev.adventureState,
-                      contractsSigned: innate ? [innate] : [],
-                      extraHandsBonus: 0,
-                      bonusDiscards: 0,
-                      initialShieldBonus: 0,
-                      firstHandDmgBonus: 0,
-                      permanentRunDmg: 0,
-                      permanentRunBurst: 0,
-                      allowDuplicateFairies: false,
-                      allPurchasedFairiesHidden: false
-                    }
-                  };
-                });
-              },
-              onSelectGrimoire: (grimoire) => {
-                const theme = getDeckThemeForGrimoire(grimoire);
-                const fresh = shuffleDeck(createDeck52(theme, grimoire.jokersAdded || 0));
-                const { drawn, newDeck } = drawCards(fresh, [], 8);
-                const grStats = getGrimoireStats(grimoire);
-                setFullDeck(fresh);
-                setDeck(newDeck);
-                setDiscardPile([]);
-                setHand(sortCardsHelper(drawn, sortMode));
-                setJokerHandSuit(rollRandomDeckSuit(theme));
-                setSelectedCardIds([]);
-                setPlayer((prev) => {
-                  playerSpellsLeftRef.current = grStats.maxSpells;
-                  const nextThemeContract = INNATE_THEME_CONTRACT_BY_THEME[theme];
-                  const filteredContracts = (prev.adventureState.contractsSigned || []).filter(
-                    (id) => id !== prev.adventureState.innateThemeContractId
-                  );
-                  return {
-                    ...prev,
-                    equippedGrimoire: grimoire,
-                    maxSpells: grStats.maxSpells,
-                    spellsLeft: grStats.maxSpells,
-                    maxDiscards: grStats.discards,
-                    discardsLeft: grStats.discards,
-                    adventureState: {
-                      ...prev.adventureState,
-                      permanentRunDmg: 0,
-                      permanentRunBurst: 0,
-                      innateThemeContractId: nextThemeContract,
-                      contractsSigned: nextThemeContract
-                        ? Array.from(new Set([...filteredContracts, nextThemeContract]))
-                        : filteredContracts
-                    }
-                  };
-                });
+      <Suspense fallback={null}>
+        {isDungeonModalOpen && (
+          <DungeonModal
+            isOpen={isDungeonModalOpen}
+            onClose={() => setIsDungeonModalOpen(false)}
+            activeDungeon={activeDungeon}
+            clearedDungeonIds={clearedDungeonIds}
+            completedMissionIds={missionsState.completedMissionIds}
+            claimedMissionIds={missionsState.claimedMissionIds}
+            playerRank={player.mageRank}
+            onStartDungeon={(dungeonId) => {
+              handleStartDungeon(dungeonId);
+              setCurrentScreen('battle');
+            }}
+            onContinueDungeon={() => {
+              if (activeDungeon) {
+                setIsDungeonModalOpen(false);
+                setCurrentScreen('battle');
               }
+            }}
+            onAbandonDungeon={() => {
+              clearActiveRun();
+              setSavedShopOffer(null);
+              setActiveDungeon(null);
+              setIsDungeonModalOpen(false);
+              setIsAdventureShopOpen(false);
+              setBattleEndStatus(null);
+              setIsTrainingMode(false);
+              setCurrentScreen('title');
+              setPlayer((prev) => ({
+                ...prev,
+                adventureState: createEmptyAdventureState()
+              }));
+              addFloatingText('Expedição abandonada.', 'text-rose-400 font-bold', false);
+            }}
+          />
+        )}
+
+        {isAdventureShopOpen && (
+          <AdventureShopModal
+            isOpen={isAdventureShopOpen}
+            onClose={() => setIsAdventureShopOpen(false)}
+            coins={player.adventureState.coins}
+            currentFairies={player.adventureState.fairies}
+            maxFairies={player.adventureState.maxFairies}
+            currentFloor={activeDungeon?.currentFloor || 1}
+            totalFloors={activeDungeon?.totalFloors || DUNGEONS[0].totalFloors}
+            currentStage={(activeDungeon?.currentStage || 1) as 1 | 2 | 3}
+            onBuyFairy={handleBuyFairy}
+            onSellFairy={handleSellFairy}
+            onBuyContract={handleBuyContract}
+            onSpendCoins={handleSpendCoins}
+            onNextFloor={academySession?.phase === 'bazar' ? handleCompleteAcademyBazar : handleProceedToNextFloorAfterShop}
+            deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
+            signedContractIds={player.adventureState.contractsSigned}
+            allowDuplicateFairies={player.adventureState.allowDuplicateFairies || player.adventureState.contractsSigned?.includes('contract-duplicata-fadas')}
+            allPurchasedFairiesHidden={Boolean(player.adventureState.allPurchasedFairiesHidden)}
+            fullDeck={fullDeck}
+            persistedOffer={academySession?.phase === 'bazar' ? null : savedShopOffer}
+            onOfferStateChange={academySession?.phase === 'bazar' ? undefined : setSavedShopOffer}
+            fixedFairies={academyFixedFairies}
+            fixedContracts={academyFixedContracts}
+            academyGuide={(() => {
+              if (academySession?.phase !== 'bazar') return undefined;
+              const st = ACADEMY_STAGES.find((s) => s.id === academySession.stageId);
+              if (!st) return undefined;
+              if (st.bazarMode === 'fairies') {
+                const count = player.adventureState.fairies.length;
+                const need = st.bazarFairyIds?.length || 5;
+                return {
+                  message: count >= need
+                    ? 'Perfeito! Você comprou todas as 5 fadas! Clique em AVANÇAR para testar a sinergia.'
+                    : `${st.bazarPrompt || 'Compre as fadas!'} (${count}/${need})`,
+                  canProceed: count >= need,
+                  proceedLabel: count >= need ? 'IR PARA COMBATE' : `COMPRE (${count}/${need})`
+                };
+              }
+              const cCount = player.adventureState.contractsSigned.length;
+              const cNeed = st.bazarContractIds?.length || 2;
+              return {
+                message: cCount >= cNeed
+                  ? 'Ótimo! Contratos assinados! Clique em AVANÇAR para ver os bônus em ação.'
+                  : `${st.bazarPrompt || 'Assine os contratos!'} (${cCount}/${cNeed})`,
+                canProceed: cCount >= cNeed,
+                proceedLabel: cCount >= cNeed ? 'IR PARA COMBATE' : `ASSINE (${cCount}/${cNeed})`
+              };
+            })()}
+          />
+        )}
+
+        {chestModalState.isOpen && (
+          <ChestOpeningModal
+            isOpen={chestModalState.isOpen}
+            chestTier={chestModalState.tier}
+            chestName={chestModalState.chestName}
+            item={chestModalState.item}
+            playerRank={player.mageRank}
+            isGrimoireLocked={isGrimoireSwapLocked}
+            onClose={handleCloseChestModal}
+            onEquipItem={handleEquipGrimoire}
+            onClaimItem={handleClaimGrimoire}
+          />
+        )}
+
+        {(isGuideOpen || isTrainingLoadoutOpen) && (
+          <GameGuideModal
+            isOpen={isGuideOpen || isTrainingLoadoutOpen}
+            onClose={() => {
+              setIsGuideOpen(false);
+              setIsTrainingLoadoutOpen(false);
+            }}
+            discoveredMonsterIds={discoveredMonsterIds}
+            discoveredHandCategories={discoveredHandCategories}
+            claimedBestiaryDimensions={claimedBestiaryDimensions}
+            onClaimBestiaryDimension={handleClaimBestiaryDimension}
+            trainingLoadout={
+              isTrainingLoadoutOpen
+                ? {
+                  activeFairies: player.adventureState.fairies,
+                  activeContractIds: player.adventureState.contractsSigned || [],
+                  innateThemeContractId: player.adventureState.innateThemeContractId,
+                  equippedGrimoire: player.equippedGrimoire,
+                  onAddFairy: (fairy) => {
+                    setPlayer((prev) => {
+                      const nextFairies = [...prev.adventureState.fairies, { ...fairy, specialEffect: 'hidden' as const }];
+                      return {
+                        ...prev,
+                        adventureState: {
+                          ...prev.adventureState,
+                          fairies: nextFairies,
+                          maxFairies: Math.max(5, nextFairies.length)
+                        }
+                      };
+                    });
+                  },
+                  onRemoveFairyById: (fairyId) => {
+                    setPlayer((prev) => {
+                      const idx = prev.adventureState.fairies.findIndex((f) => f.id === fairyId);
+                      if (idx === -1) return prev;
+                      const nextFairies = [...prev.adventureState.fairies];
+                      nextFairies.splice(idx, 1);
+                      return {
+                        ...prev,
+                        adventureState: {
+                          ...prev.adventureState,
+                          fairies: nextFairies,
+                          maxFairies: Math.max(5, nextFairies.length)
+                        }
+                      };
+                    });
+                  },
+                  onClearFairies: () => {
+                    setPlayer((prev) => ({
+                      ...prev,
+                      adventureState: {
+                        ...prev.adventureState,
+                        fairies: [],
+                        maxFairies: 5
+                      }
+                    }));
+                  },
+                  onToggleContract: (contract) => {
+                    setPlayer((prev) => {
+                      const prevIds = prev.adventureState.contractsSigned || [];
+                      const isRemoving = prevIds.includes(contract.id);
+                      const nextIds = isRemoving
+                        ? prevIds.filter((id) => id !== contract.id)
+                        : [...prevIds, contract.id];
+
+                      const grStats = getGrimoireStats(prev.equippedGrimoire);
+                      let extraHands = 0;
+                      let bonusDiscards = 0;
+                      let initialShield = 0;
+                      let firstHandDmg = 0;
+                      let permDmg = 0;
+                      let allowDup = false;
+                      let allHidden = false;
+
+                      for (const cid of nextIds) {
+                        const c = getContractById(cid);
+                        if (!c) continue;
+                        const act = c.action;
+                        if (act.type === 'first_hand_dmg') firstHandDmg += act.statBonus?.damage || 5;
+                        else if (act.type === 'initial_shield') initialShield += act.statBonus?.shield || 10;
+                        else if (act.type === 'buff_stats' && act.statBonus) {
+                          if (act.statBonus.discards) bonusDiscards += act.statBonus.discards;
+                          if (act.statBonus.maxSpells) extraHands += act.statBonus.maxSpells;
+                          if (act.statBonus.damage) permDmg += act.statBonus.damage;
+                          if (act.statBonus.shield) initialShield += act.statBonus.shield;
+                        } else if (act.type === 'allow_duplicate_fairies') allowDup = true;
+                        else if (act.type === 'speed_surge') {
+                          bonusDiscards += 1;
+                          initialShield += 10;
+                        } else if (act.type === 'fragility_pact') initialShield += 60;
+                        else if (act.type === 'hands_for_half_hp') extraHands += 2;
+                        else if (act.type === 'nature_pact') {
+                          extraHands += 3;
+                          bonusDiscards += 2;
+                          initialShield += 600;
+                        } else if (act.type === 'shadow_pact') {
+                          allHidden = true;
+                          extraHands += 1;
+                        } else if (act.type === 'salvation_pact') extraHands += 3;
+                        else if (act.type === 'void_pact') {
+                          initialShield += 100;
+                          bonusDiscards += 3;
+                        }
+                      }
+
+                      const nextMaxSpells = grStats.maxSpells + extraHands;
+                      const nextMaxDiscards = grStats.discards + bonusDiscards;
+                      playerSpellsLeftRef.current = nextMaxSpells;
+
+                      return {
+                        ...prev,
+                        shield: initialShield,
+                        maxSpells: nextMaxSpells,
+                        spellsLeft: nextMaxSpells,
+                        maxDiscards: nextMaxDiscards,
+                        discardsLeft: nextMaxDiscards,
+                        adventureState: {
+                          ...prev.adventureState,
+                          contractsSigned: nextIds,
+                          extraHandsBonus: extraHands,
+                          bonusDiscards,
+                          initialShieldBonus: initialShield,
+                          firstHandDmgBonus: firstHandDmg,
+                          permanentRunDmg: permDmg,
+                          allowDuplicateFairies: allowDup,
+                          allPurchasedFairiesHidden: allHidden
+                        }
+                      };
+                    });
+                  },
+                  onClearContracts: () => {
+                    setPlayer((prev) => {
+                      const grStats = getGrimoireStats(prev.equippedGrimoire);
+                      const innate = prev.adventureState.innateThemeContractId;
+                      playerSpellsLeftRef.current = grStats.maxSpells;
+                      return {
+                        ...prev,
+                        shield: 0,
+                        maxSpells: grStats.maxSpells,
+                        spellsLeft: grStats.maxSpells,
+                        maxDiscards: grStats.discards,
+                        discardsLeft: grStats.discards,
+                        adventureState: {
+                          ...prev.adventureState,
+                          contractsSigned: innate ? [innate] : [],
+                          extraHandsBonus: 0,
+                          bonusDiscards: 0,
+                          initialShieldBonus: 0,
+                          firstHandDmgBonus: 0,
+                          permanentRunDmg: 0,
+                          permanentRunBurst: 0,
+                          allowDuplicateFairies: false,
+                          allPurchasedFairiesHidden: false
+                        }
+                      };
+                    });
+                  },
+                  onSelectGrimoire: (grimoire) => {
+                    const theme = getDeckThemeForGrimoire(grimoire);
+                    const fresh = shuffleDeck(createDeck52(theme, grimoire.jokersAdded || 0));
+                    const { drawn, newDeck } = drawCards(fresh, [], 8);
+                    const grStats = getGrimoireStats(grimoire);
+                    setFullDeck(fresh);
+                    setDeck(newDeck);
+                    setDiscardPile([]);
+                    setHand(sortCardsHelper(drawn, sortMode));
+                    setJokerHandSuit(rollRandomDeckSuit(theme));
+                    setSelectedCardIds([]);
+                    setPlayer((prev) => {
+                      playerSpellsLeftRef.current = grStats.maxSpells;
+                      const nextThemeContract = INNATE_THEME_CONTRACT_BY_THEME[theme];
+                      const filteredContracts = (prev.adventureState.contractsSigned || []).filter(
+                        (id) => id !== prev.adventureState.innateThemeContractId
+                      );
+                      return {
+                        ...prev,
+                        equippedGrimoire: grimoire,
+                        maxSpells: grStats.maxSpells,
+                        spellsLeft: grStats.maxSpells,
+                        maxDiscards: grStats.discards,
+                        discardsLeft: grStats.discards,
+                        adventureState: {
+                          ...prev.adventureState,
+                          permanentRunDmg: 0,
+                          permanentRunBurst: 0,
+                          innateThemeContractId: nextThemeContract,
+                          contractsSigned: nextThemeContract
+                            ? Array.from(new Set([...filteredContracts, nextThemeContract]))
+                            : filteredContracts
+                        }
+                      };
+                    });
+                  }
+                }
+                : undefined
             }
-            : undefined
-        }
-      />
+          />
+        )}
+      </Suspense>
 
       <LegalConsentBanner
         visible={currentScreen === 'title' && !hasAcknowledgedLegal && legalModalTab === null}
@@ -4502,16 +5076,6 @@ export const App: React.FC = () => {
         onOpenLegal={(tab) => setLegalModalTab(tab)}
       />
 
-      <LegalModal
-        isOpen={legalModalTab !== null}
-        initialTab={legalModalTab || 'privacy'}
-        onClose={() => setLegalModalTab(null)}
-        onEraseAllLocalData={() => {
-          handleResetProgress(true);
-          setHasAcknowledgedLegal(false);
-        }}
-      />
-
       <div
         ref={(el) => {
           if (el) spellVfxEngine.mount(el);
@@ -4520,19 +5084,37 @@ export const App: React.FC = () => {
         aria-hidden="true"
       />
 
-      <AudioSettingsModal
-        isOpen={isAudioMenuOpen}
-        onClose={() => setIsAudioMenuOpen(false)}
-        volumes={audioVolumes}
-        onChangeVolumes={setAudioVolumes}
-        activeTrack={sounds.getActiveOrchestraTrack()}
-        onOpenVfxLab={() => setIsVfxLabOpen(true)}
-      />
+      <Suspense fallback={null}>
+        {legalModalTab !== null && (
+          <LegalModal
+            isOpen={legalModalTab !== null}
+            initialTab={legalModalTab || 'privacy'}
+            onClose={() => setLegalModalTab(null)}
+            onEraseAllLocalData={() => {
+              handleResetProgress(true);
+              setHasAcknowledgedLegal(false);
+            }}
+          />
+        )}
 
-      <VfxDevPanel
-        isOpen={isVfxLabOpen}
-        onClose={() => setIsVfxLabOpen(false)}
-      />
+        {isAudioMenuOpen && (
+          <AudioSettingsModal
+            isOpen={isAudioMenuOpen}
+            onClose={() => setIsAudioMenuOpen(false)}
+            volumes={audioVolumes}
+            onChangeVolumes={setAudioVolumes}
+            activeTrack={sounds.getActiveOrchestraTrack()}
+            onOpenVfxLab={() => setIsVfxLabOpen(true)}
+          />
+        )}
+
+        {isVfxLabOpen && (
+          <VfxDevPanel
+            isOpen={isVfxLabOpen}
+            onClose={() => setIsVfxLabOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

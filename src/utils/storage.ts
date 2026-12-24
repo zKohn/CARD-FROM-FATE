@@ -24,6 +24,7 @@ import { WORLD_RACES } from '../data/worldRaces';
 import { PORTRAIT_FRAMES, CAST_STYLES } from '../data/cosmeticsAndEasterEggs';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
+import { ACADEMY_PUZZLES, PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
 
 const STORAGE_KEYS = {
   customMage: 'card_from_fate_custom_mage',
@@ -147,6 +148,7 @@ export interface SavedAccountState {
   discoveredEasterEggs?: string[];
   clearedTournamentDifficulties?: TournamentDifficulty[];
   tutorialCompletedStages?: number[];
+  completedPuzzleIds?: string[];
 }
 
 export interface SavedMageProfile {
@@ -227,13 +229,15 @@ export function unlockAllAccountProgress(preferredEquippedId?: string): SavedAcc
       new Set([
         ...ALL_DUNGEON_TITLES,
         ...ALL_TOURNAMENT_TITLES,
-        ...SCENE_EASTER_EGGS.map((e) => e.achievementTitle)
+        ...SCENE_EASTER_EGGS.map((e) => e.achievementTitle),
+        PUZZLE_MASTER_TITLE
       ])
     ),
     activeTitle,
     clearedTournamentDifficulties: [...VALID_TOURNAMENT_DIFFICULTIES],
     discoveredEasterEggs: SCENE_EASTER_EGGS.map((e) => e.id),
     tutorialCompletedStages: [1, 2, 3, 4],
+    completedPuzzleIds: ACADEMY_PUZZLES.map((p) => p.id),
     discoveredMonsterIds: WORLD_RACES.map((r) => r.id),
     discoveredHandCategories: [
       'Carta Alta',
@@ -284,6 +288,7 @@ export function loadAccountState(): SavedAccountState {
     discoveredEasterEggs?: unknown;
     clearedTournamentDifficulties?: unknown;
     tutorialCompletedStages?: unknown;
+    completedPuzzleIds?: unknown;
   }>(STORAGE_KEYS.account);
 
   const mageXp =
@@ -388,6 +393,11 @@ export function loadAccountState(): SavedAccountState {
         )
       )
     : [];
+  const completedPuzzleIds = Array.isArray(parsed?.completedPuzzleIds)
+    ? Array.from(
+        new Set(parsed.completedPuzzleIds.filter((id): id is string => typeof id === 'string'))
+      )
+    : [];
 
   return {
     mageXp,
@@ -405,7 +415,8 @@ export function loadAccountState(): SavedAccountState {
     activeCastStyle,
     discoveredEasterEggs,
     clearedTournamentDifficulties,
-    tutorialCompletedStages
+    tutorialCompletedStages,
+    completedPuzzleIds
   };
 }
 
@@ -427,7 +438,8 @@ export function saveAccountState(account: SavedAccountState): void {
     activeCastStyle: account.activeCastStyle || 'standard',
     discoveredEasterEggs: account.discoveredEasterEggs || [],
     clearedTournamentDifficulties: account.clearedTournamentDifficulties || [],
-    tutorialCompletedStages: account.tutorialCompletedStages || []
+    tutorialCompletedStages: account.tutorialCompletedStages || [],
+    completedPuzzleIds: account.completedPuzzleIds || []
   });
 }
 

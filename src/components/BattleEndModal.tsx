@@ -7,6 +7,7 @@ import { TOURNAMENT_ROUND_NAMES } from '../data/tournamentMages';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { getRarityStyle, getItemFullTypeLabel } from '../utils/equipmentStyle';
 import { ArcaneIcon } from './ArcaneIcon';
+import { RunSummaryCard, RunSummaryData } from './RunSummaryCard';
 import {
   Trophy,
   Skull,
@@ -122,6 +123,7 @@ interface BattleEndModalProps {
   totalDungeonsCount?: number;
   dungeonRewardTitle?: string;
   guaranteedChestTier?: string;
+  runSummary?: RunSummaryData | null;
 }
 
 const getChestTierName = (tier?: string) => {
@@ -171,7 +173,8 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   clearedDungeonsCount,
   totalDungeonsCount,
   dungeonRewardTitle,
-  guaranteedChestTier
+  guaranteedChestTier,
+  runSummary = null
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const isTournamentMode = gameMode === 'tournament';
@@ -665,6 +668,13 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Resumo da Run (compartilhável ao concluir expedição, torneio, endless ou derrota) */}
+        {runSummary && (status === 'defeat' || isDungeonBoss) && (
+          <div className="w-full">
+            <RunSummaryCard summary={runSummary} />
           </div>
         )}
 

@@ -30,6 +30,7 @@ interface ChestOpeningModalProps {
   chestName?: string;
   item: GrimoireItem | null;
   playerRank: MageRank;
+  isGrimoireLocked?: boolean;
   onClose: () => void;
   onEquipItem: (item: GrimoireItem) => void;
   onClaimItem?: (item: GrimoireItem) => void;
@@ -135,6 +136,7 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
   chestName,
   item,
   playerRank,
+  isGrimoireLocked = false,
   onClose,
   onEquipItem,
   onClaimItem
@@ -621,6 +623,15 @@ export const ChestOpeningModal: React.FC<ChestOpeningModalProps> = ({
                   >
                     <CheckCircle className="w-4 h-4 text-emerald-400" />
                     <span>ITEM EQUIPADO COM SUCESSO!</span>
+                  </div>
+                ) : isGrimoireLocked ? (
+                  <div
+                    className={`w-full ${
+                      isMobileLandscape ? 'py-2 px-3' : 'py-2.5 px-3'
+                    } rounded-xl bg-amber-950/70 border border-amber-500/70 text-amber-200 ui-label flex items-center justify-center gap-1.5`}
+                  >
+                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                    <span>TROCA DE GRIMÓRIO BLOQUEADA NA PARTIDA</span>
                   </div>
                 ) : canEquip ? (
                   <button

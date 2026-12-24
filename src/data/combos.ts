@@ -543,7 +543,7 @@ export const spells: Spell[] = [
   },
   {
     id: 50,
-    name: "Gênesis Iluninado - Reinar",
+    name: "Gênesis Iluminado - Oblitere",
     cards: "Royal Flush - Luz",
     isTransform: false,
     damage: 50,

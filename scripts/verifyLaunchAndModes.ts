@@ -25,6 +25,15 @@ import {
   SPECIAL_MISSIONS
 } from '../src/data/missions';
 import { ACADEMY_STAGES, isAcademyStageUnlocked } from '../src/data/academyTutorial';
+import { ACADEMY_PUZZLES, getAcademyPuzzleById, PUZZLE_MASTER_TITLE } from '../src/data/academyPuzzles';
+import {
+  ACHIEVEMENT_REGISTRY,
+  getAchievementSummary,
+  syncAchievementsToPlatform,
+  type AchievementSnapshot
+} from '../src/data/achievementRegistry';
+import { buildShareableRunSummaryText } from '../src/components/RunSummaryCard';
+import { DEFAULT_CAREER_STATS } from '../src/utils/storage';
 import { spells } from '../src/data/combos';
 import {
   TOURNAMENT_DIFFICULTIES,
@@ -755,6 +764,13 @@ check(
     allLuckText.includes('livro') &&
     allLuckText.includes('grimório')
 );
+check(
+  'Luck Duck possui >= 100 falas únicas e nenhuma menção antiga a 32-avos/16-avos',
+  TOURNAMENT_NARRATIONS.length >= 100 &&
+    !/32[- ]?avos|16[- ]?avos/i.test(allLuckText) &&
+    allLuckText.includes('fase de grupos'),
+  `total=${TOURNAMENT_NARRATIONS.length}`
+);
 const samplePicked = pickLuckDuckDialogue(
   'player_spell_huge',
   {
@@ -1323,6 +1339,125 @@ check(
     migratedLegacyPrefs.musicVolume === 0 &&
     migratedLegacyPrefs.soundEnabled === false &&
     migratedLegacyPrefs.musicEnabled === false
+);
+
+// 18. Sem música no Bazar + Itens 6, 7, 8, 10, 11 e 12 (Puzzles, Run Summary, Conquistas Steam)
+check(
+  'Bazar silencia completamente a música (resolveAdaptiveCombatMusicMode -> off)',
+  resolveAdaptiveCombatMusicMode({
+    inBattle: true,
+    isBazarOpen: true,
+    isMenuModalOpen: true,
+    battleEndStatus: null,
+    isJokerFormActive: true,
+    comebackMusicActive: true,
+    isLowHpOrResources: true,
+    isBossEncounter: true
+  }) === 'off'
+);
+check(
+  'Música de Virada também ativa quando o adversário fica com menos de 25% da vida',
+  resolveAdaptiveCombatMusicMode({
+    inBattle: true,
+    isMenuModalOpen: false,
+    battleEndStatus: null,
+    isJokerFormActive: false,
+    comebackMusicActive: false,
+    isEnemyLowHp: true,
+    isLowHpOrResources: false,
+    isBossEncounter: true
+  }) === 'comeback'
+);
+
+const validFairyIdSet = new Set(FAIRIES.map((f) => f.id));
+const validContractIdSet = new Set(CONTRACTS.map((c) => c.id));
+const allPuzzlesIntegrityValid =
+  ACADEMY_PUZZLES.length === 8 &&
+  ACADEMY_PUZZLES.every(
+    (p, idx) =>
+      p.number === idx + 1 &&
+      Boolean(getAcademyPuzzleById(p.id)) &&
+      validGrimoireIds.has(p.grimoireId) &&
+      p.fairyIds.every((fid) => validFairyIdSet.has(fid)) &&
+      p.contractIds.every((cid) => validContractIdSet.has(cid)) &&
+      p.hand.length >= 5 &&
+      p.enemyHp > 0 &&
+      p.spellsLeft >= 1
+  );
+check(
+  'Desafios Táticos da Academia possuem 8 puzzles com Grimórios, Fadas e Contratos canônicos válidos',
+  allPuzzlesIntegrityValid && PUZZLE_MASTER_TITLE === 'Estrategista da Academia'
+);
+
+mockLocalStorage.clear();
+saveAccountState({
+  mageXp: 400,
+  mageRank: 'COMPLETO',
+  equippedGrimoire: GRIMOIRES[0],
+  grimoireInventory: [GRIMOIRES[0]],
+  completedPuzzleIds: ['puzzle-01-fairy-order', 'puzzle-02-mirror-right']
+});
+const restoredPuzzleAcc = loadAccountState();
+check(
+  'Progresso de Desafios Táticos (completedPuzzleIds) persiste no localStorage',
+  restoredPuzzleAcc.completedPuzzleIds?.length === 2 &&
+    restoredPuzzleAcc.completedPuzzleIds.includes('puzzle-01-fairy-order')
+);
+
+const sampleSummaryText = buildShareableRunSummaryText({
+  modeLabel: 'Expedição',
+  locationLabel: 'Bosque Élfico',
+  resultLabel: 'Vitória Épica',
+  isVictory: true,
+  grimoire: GRIMOIRES[0],
+  fairies: FAIRIES.slice(0, 2),
+  contracts: CONTRACTS.slice(0, 1),
+  maxSingleHit: 12500,
+  totalDamageDealt: 45000,
+  handsPlayed: 7,
+  mostPlayedHand: 'Flush',
+  durationSec: 185,
+  floorReached: 3
+});
+check(
+  'RunSummaryCard gera texto compartilhável completo (Grimório, Maior Golpe, Fadas, Contratos, Duração)',
+  sampleSummaryText.includes('CARD FROM FATE') &&
+    sampleSummaryText.includes(GRIMOIRES[0].name) &&
+    sampleSummaryText.includes(FAIRIES[0].name) &&
+    sampleSummaryText.includes(CONTRACTS[0].name) &&
+    sampleSummaryText.includes('03:05')
+);
+
+const uniqueSteamApiNames = new Set(ACHIEVEMENT_REGISTRY.map((a) => a.steamApiName));
+const sampleSnap: AchievementSnapshot = {
+  mageRank: 'COMPLETO',
+  ownedGrimoireIds: GRIMOIRES.slice(0, 5).map((g) => g.id),
+  clearedDungeonIds: [DUNGEONS[0].id],
+  clearedTournamentDifficulties: ['facil'],
+  discoveredMonsterIds: ['slime', 'goblin'],
+  discoveredHandCategories: ['Par', 'Flush'],
+  discoveredEasterEggs: ['egg-colosseum-banner'],
+  completedMissionIds: ['clear-dungeon-raizes-facil'],
+  tutorialCompletedStages: [1, 2, 3, 4],
+  completedPuzzleIds: ACADEMY_PUZZLES.map((p) => p.id),
+  careerStats: { ...DEFAULT_CAREER_STATS, maxSingleHit: 12000, totalEnemiesDefeated: 25, tournamentsWon: 1 }
+};
+const achSummary = getAchievementSummary(sampleSnap);
+const unlockedViaBridge: string[] = [];
+const syncedStats: Record<string, number> = {};
+syncAchievementsToPlatform(achSummary, sampleSnap, {
+  unlockAchievement: (api) => unlockedViaBridge.push(api),
+  setStatInt: (k, v) => {
+    syncedStats[k] = v;
+  }
+});
+check(
+  'Registro de Conquistas (Steam Ready) possui >= 20 conquistas com steamApiName único e sincroniza bridge corretamente',
+  ACHIEVEMENT_REGISTRY.length >= 20 &&
+    uniqueSteamApiNames.size === ACHIEVEMENT_REGISTRY.length &&
+    achSummary.unlockedCount >= 5 &&
+    unlockedViaBridge.length === achSummary.unlockedCount &&
+    syncedStats.STAT_MAX_SINGLE_HIT === 12000
 );
 
 if (failures > 0) {

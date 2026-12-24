@@ -43,7 +43,7 @@ import {
   resolveElementSuitForVfx,
   resolveIntensityFromHand
 } from '../vfx/suitPalettes';
-import { createAudioCueHandler } from '../vfx/VfxDevPanel';
+import { createAudioCueHandler } from '../vfx/audioCueBridge';
 
 export interface CardPopupBadge {
   text: string;

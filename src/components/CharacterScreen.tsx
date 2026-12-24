@@ -7,6 +7,8 @@ import {
   PORTRAIT_FRAMES,
   SCENE_EASTER_EGGS
 } from '../data/cosmeticsAndEasterEggs';
+import { getAchievementSummary } from '../data/achievementRegistry';
+import { PokerHandCategory } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { AvatarMage } from './AvatarMage';
 import { AvatarCustomizerModal } from './AvatarCustomizerModal';
@@ -38,6 +40,7 @@ import {
 interface CharacterScreenProps {
   player: CharacterState;
   onEquipGrimoire: (grimoire: GrimoireItem) => void;
+  isGrimoireLocked?: boolean;
   onBack: () => void;
   onUpdateCharacter?: (name: string, config: AvatarConfig) => void;
   onSelectTitle?: (title: string) => void;
@@ -49,6 +52,11 @@ interface CharacterScreenProps {
   activeCardSkin?: CardSkinId;
   onSelectCardSkin?: (skinId: CardSkinId) => void;
   discoveredEasterEggs?: string[];
+  discoveredMonsterIds?: string[];
+  discoveredHandCategories?: PokerHandCategory[];
+  completedMissionIds?: string[];
+  tutorialCompletedStages?: number[];
+  completedPuzzleIds?: string[];
   activePortraitFrame?: PortraitFrameId;
   onSelectPortraitFrame?: (frameId: PortraitFrameId) => void;
   activeCastStyle?: CastStyleId;
@@ -176,6 +184,7 @@ const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
 export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   player,
   onEquipGrimoire,
+  isGrimoireLocked = false,
   onBack,
   onUpdateCharacter,
   onSelectTitle,
@@ -187,6 +196,11 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   activeCardSkin = 'classic',
   onSelectCardSkin,
   discoveredEasterEggs = [],
+  discoveredMonsterIds = [],
+  discoveredHandCategories = [],
+  completedMissionIds = [],
+  tutorialCompletedStages = [],
+  completedPuzzleIds = [],
   activePortraitFrame = 'classic',
   onSelectPortraitFrame,
   activeCastStyle = 'standard',
@@ -238,6 +252,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   }, []);
 
   const handleDragEnter = (e: React.DragEvent) => {
+    if (isGrimoireLocked) return;
     e.preventDefault();
     dragCounter.current += 1;
     if (!isDragOverEquip) {
@@ -246,6 +261,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   };
 
   const handleDragOver = (e: React.DragEvent) => {
+    if (isGrimoireLocked) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     if (!isDragOverEquip) {
@@ -270,6 +286,10 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     e.preventDefault();
     dragCounter.current = 0;
     setIsDragOverEquip(false);
+    if (isGrimoireLocked) {
+      sounds.playUnequip();
+      return;
+    }
     const grimoireId = e.dataTransfer.getData('text/plain');
     if (!grimoireId) return;
 
@@ -282,9 +302,9 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     }
   };
 
-  // Salvar Grimório Selecionado ao Fechar Inventário
+  // Salvar Grimório Selecionado ao Fechar Inventário (bloqueado durante partida ativa)
   const handleCloseAndSave = () => {
-    if (selectedGrimoire && selectedGrimoire.id !== player.equippedGrimoire?.id) {
+    if (!isGrimoireLocked && selectedGrimoire && selectedGrimoire.id !== player.equippedGrimoire?.id) {
       sounds.playEquip();
       onEquipGrimoire(selectedGrimoire);
     }
@@ -714,6 +734,105 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 </div>
               </div>
 
+              {/* Conquistas Integradas (Registro Unificado — Steamworks Ready) */}
+              {(() => {
+                const achSummary = getAchievementSummary({
+                  mageRank: player.mageRank,
+                  ownedGrimoireIds: (player.grimoireInventory || []).map((g) => g.id),
+                  clearedDungeonIds,
+                  clearedTournamentDifficulties,
+                  discoveredMonsterIds,
+                  discoveredHandCategories,
+                  discoveredEasterEggs,
+                  completedMissionIds,
+                  tutorialCompletedStages,
+                  completedPuzzleIds,
+                  careerStats: careerStats || {
+                    maxSingleHit: 0,
+                    totalDamageDealt: 0,
+                    totalEnemiesDefeated: 0,
+                    totalExpeditionsWon: 0,
+                    currentWinStreak: 0,
+                    bestWinStreak: 0,
+                    perfectRunsNoFairies: 0,
+                    perfectRunsNoContracts: 0,
+                    handsPlayedByCategory: {},
+                    bestEndlessFloor: 0,
+                    tournamentsWon: 0
+                  }
+                });
+
+                return (
+                  <div className="space-y-2.5 border-t border-slate-800 pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="ui-label text-amber-300 uppercase">
+                        Conquistas da Conta (Steam Ready)
+                      </span>
+                      <span className="ui-num text-emerald-300">
+                        {achSummary.unlockedCount}/{achSummary.totalCount} ({achSummary.percent}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 bg-slate-900 border border-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-500"
+                        style={{ width: `${achSummary.percent}%` }}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {achSummary.items.map((item) => {
+                        const isMaskedSecret = Boolean(item.def.hidden && !item.unlocked);
+                        return (
+                          <div
+                            key={item.def.id}
+                            className={`p-2.5 border space-y-1 ${
+                              item.unlocked
+                                ? 'bg-amber-950/25 border-amber-400/70'
+                                : 'bg-slate-950/60 border-slate-800'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`ui-subtitle truncate ${
+                                  item.unlocked ? 'text-amber-200' : 'text-slate-400'
+                                }`}
+                              >
+                                {isMaskedSecret ? 'Conquista Secreta' : item.def.title}
+                              </span>
+                              {item.unlocked ? (
+                                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                              ) : (
+                                <Lock className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                              )}
+                            </div>
+                            <p className="ui-body text-slate-300 leading-snug">
+                              {isMaskedSecret
+                                ? '??? — Descubra este feito oculto durante suas batalhas.'
+                                : item.def.description}
+                            </p>
+                            {!isMaskedSecret && item.target > 1 && (
+                              <div className="space-y-1 pt-0.5">
+                                <div className="flex items-center justify-between ui-label text-slate-400">
+                                  <span>Progresso</span>
+                                  <span className="ui-num text-slate-200">
+                                    {item.current.toLocaleString('pt-BR')}/{item.target.toLocaleString('pt-BR')}
+                                  </span>
+                                </div>
+                                <div className="w-full h-1.5 bg-slate-900 overflow-hidden">
+                                  <div
+                                    className={`h-full ${item.unlocked ? 'bg-emerald-400' : 'bg-indigo-400'}`}
+                                    style={{ width: `${item.percent}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Segredos de Cenário (Easter Eggs) */}
               <div className="space-y-2 border-t border-slate-800 pt-3">
                 <div className="flex items-center justify-between gap-2">
@@ -964,8 +1083,13 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                   grimoire={g}
                   isEquipped={equipped.id === g.id}
                   isSelected={selectedGrimoire.id === g.id}
+                  disabled={isGrimoireLocked}
                   onSelect={() => setSelectedGrimoire(g)}
                   onDoubleClick={() => {
+                    if (isGrimoireLocked) {
+                      sounds.playUnequip();
+                      return;
+                    }
                     sounds.playEquip();
                     setSelectedGrimoire(g);
                     onEquipGrimoire(g);
@@ -1006,6 +1130,15 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
               return (
                 <>
+                  {isGrimoireLocked && (
+                    <div className="px-3 py-2 border border-amber-500/60 bg-amber-950/40 flex items-center gap-2 text-amber-200">
+                      <Lock className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
+                      <span className="ui-body">
+                        Troca de Grimório bloqueada durante a partida. Volte ao menu principal para equipar outro grimório.
+                      </span>
+                    </div>
+                  )}
+
                   {/* Placa dedicada para o único Grimório Comum (Inicial) */}
                   {starterGrimoire && (
                     <div className="space-y-1.5">
@@ -1013,9 +1146,12 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                         Grimório Inicial • Comum
                       </span>
                       <div
-                        draggable={starterOwned}
+                        draggable={starterOwned && !isGrimoireLocked}
                         onDragStart={(e) => {
-                          if (!starterOwned) return;
+                          if (!starterOwned || isGrimoireLocked) {
+                            e.preventDefault();
+                            return;
+                          }
                           setHoveredGrimoire(null);
                           e.dataTransfer.setData('text/plain', starterGrimoire.id);
                           e.dataTransfer.effectAllowed = 'move';
@@ -1032,12 +1168,20 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                         }}
                         onDoubleClick={() => {
                           if (!starterOwned) return;
+                          if (isGrimoireLocked) {
+                            sounds.playUnequip();
+                            return;
+                          }
                           sounds.playEquip();
                           setSelectedGrimoire(starterGrimoire);
                           onEquipGrimoire(starterGrimoire);
                         }}
                         className={`w-full p-2.5 sm:p-3 border-2 flex items-center justify-between gap-3 transition-all select-none ${
-                          starterOwned ? 'cursor-grab active:cursor-grabbing' : 'opacity-55 border-dashed border-slate-600'
+                          starterOwned
+                            ? isGrimoireLocked
+                              ? 'cursor-pointer'
+                              : 'cursor-grab active:cursor-grabbing'
+                            : 'opacity-55 border-dashed border-slate-600'
                         } ${
                           starterEquipped
                             ? 'bg-gradient-to-r from-indigo-950/95 via-slate-900 to-slate-950 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.35)] ring-1 ring-amber-400/50'
@@ -1196,10 +1340,16 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
             <button
               onClick={handleCloseAndSave}
-              className={`arcade-btn ${isMobileLandscape ? 'px-3 py-1.5 text-[10px]' : 'px-5 py-2.5 text-xs'} rounded-none bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-pixel font-bold border-2 border-amber-300 flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer transition-all active:translate-y-0.5`}
+              className={`arcade-btn ${isMobileLandscape ? 'px-3 py-1.5' : 'px-5 py-2.5'} ui-label rounded-none bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold border-2 border-amber-300 flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer transition-all active:translate-y-0.5`}
             >
               <Check className="w-3.5 h-3.5 stroke-[3]" />
-              <span>{isMobileLandscape ? 'SALVAR & FECHAR' : `FECHAR E SALVAR (${selectedGrimoire.name})`}</span>
+              <span>
+                {isGrimoireLocked
+                  ? 'VOLTAR À PARTIDA'
+                  : isMobileLandscape
+                    ? 'SALVAR & FECHAR'
+                    : `FECHAR E SALVAR (${selectedGrimoire.name})`}
+              </span>
             </button>
           </div>
         </div>

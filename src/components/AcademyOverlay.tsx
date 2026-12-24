@@ -1,27 +1,41 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ACADEMY_STAGES, AcademyDialogueLine, AcademyStageId, isAcademyStageUnlocked } from '../data/academyTutorial';
+import { ACADEMY_PUZZLES, AcademyPuzzleDef, PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
 import { ANCIENT_MAGE_AVATARS } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
-import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, Lock, LogOut, Play, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, Lock, LogOut, Play, Puzzle, RotateCcw, Trophy, X } from 'lucide-react';
 
 interface AcademyPickerModalProps {
   isOpen: boolean;
   completedStages: number[];
+  completedPuzzleIds?: string[];
   onStartStage: (stageId: AcademyStageId) => void;
+  onStartPuzzle?: (puzzle: AcademyPuzzleDef) => void;
   onClose: () => void;
 }
 
 export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
   isOpen,
   completedStages,
+  completedPuzzleIds = [],
   onStartStage,
+  onStartPuzzle,
   onClose
 }) => {
+  const [tab, setTab] = useState<'lessons' | 'puzzles'>('lessons');
   if (!isOpen) return null;
   const aliceBase = ANCIENT_MAGE_AVATARS['alice-voltia'];
   const allDone = ACADEMY_STAGES.every((s) => completedStages.includes(s.id));
+  const allPuzzlesDone = ACADEMY_PUZZLES.every((p) => completedPuzzleIds.includes(p.id));
   const nextStage = ACADEMY_STAGES.find((s) => !completedStages.includes(s.id)) || ACADEMY_STAGES[0];
+
+  const diffBadgeClass = (diff: AcademyPuzzleDef['difficulty']) => {
+    if (diff === 'Básico') return 'bg-emerald-950 border-emerald-500/70 text-emerald-300';
+    if (diff === 'Intermediário') return 'bg-sky-950 border-sky-500/70 text-sky-300';
+    if (diff === 'Avançado') return 'bg-amber-950 border-amber-500/70 text-amber-300';
+    return 'bg-purple-950 border-purple-500/70 text-purple-300';
+  };
 
   return (
     <div
@@ -63,6 +77,114 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
           </button>
         </div>
 
+        {/* Abas: Lições Guiadas vs Desafios Táticos de 1 Turno */}
+        {onStartPuzzle && (
+          <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playClick();
+                setTab('lessons');
+              }}
+              className={`px-3 py-1.5 border-2 ui-label flex items-center gap-1.5 cursor-pointer transition-colors ${
+                tab === 'lessons'
+                  ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>LIÇÕES ({completedStages.length}/4)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playClick();
+                setTab('puzzles');
+              }}
+              className={`px-3 py-1.5 border-2 ui-label flex items-center gap-1.5 cursor-pointer transition-colors ${
+                tab === 'puzzles'
+                  ? 'bg-amber-950/80 border-amber-400 text-amber-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Puzzle className="w-4 h-4" />
+              <span>DESAFIOS TÁTICOS ({completedPuzzleIds.length}/{ACADEMY_PUZZLES.length})</span>
+            </button>
+          </div>
+        )}
+
+        {tab === 'puzzles' && onStartPuzzle ? (
+          <>
+            <div className="p-2.5 bg-amber-950/30 border border-amber-500/50 flex flex-wrap items-center justify-between gap-2">
+              <span className="ui-body text-amber-100 flex items-center gap-2 min-w-0 flex-1">
+                <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
+                <span>
+                  Quebra-cabeças de 1 turno: vença o chefe usando ordem das fadas, copiadoras, descartes cirúrgicos e contratos! Resolva todos os 8 para o título <strong className="text-amber-300">{PUZZLE_MASTER_TITLE}</strong>.
+                </span>
+              </span>
+              {allPuzzlesDone && (
+                <span className="ui-label px-2 py-0.5 bg-amber-400 text-slate-950 font-black shrink-0">
+                  MESTRE TÁTICO ✓
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {ACADEMY_PUZZLES.map((pz) => {
+                const done = completedPuzzleIds.includes(pz.id);
+                return (
+                  <div
+                    key={pz.id}
+                    className={`p-3 border-2 flex flex-col justify-between gap-2.5 ${
+                      done
+                        ? 'bg-emerald-950/25 border-emerald-500/70'
+                        : 'bg-slate-950/85 border-slate-700 hover:border-amber-400/70'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="ui-subtitle text-amber-200 truncate">
+                          #{pz.number} — {pz.title}
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className={`ui-label px-1.5 py-0.5 border ${diffBadgeClass(pz.difficulty)}`}>
+                            {pz.difficulty}
+                          </span>
+                          {done && <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-label="Resolvido" />}
+                        </div>
+                      </div>
+                      <p className="ui-body text-slate-300 leading-snug">{pz.objective}</p>
+                      <div className="flex items-center gap-3 ui-label text-slate-400 pt-0.5">
+                        <span>HP Alvo: <strong className="text-rose-300">{pz.enemyHp.toLocaleString('pt-BR')}</strong></span>
+                        <span>•</span>
+                        <span>{pz.spellsLeft} Mão / {pz.discardsLeft} Desc.</span>
+                        <span>•</span>
+                        <span className="text-amber-300">+{pz.rewardXp} XP</span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sounds.playClick();
+                        onStartPuzzle(pz);
+                      }}
+                      className={`w-full py-2 px-3 ui-label font-black uppercase border-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+                        done
+                          ? 'arcade-btn bg-slate-900 hover:bg-emerald-900 border-emerald-500/70 text-emerald-200'
+                          : 'arcade-btn bg-amber-500 hover:bg-amber-400 border-amber-200 text-slate-950'
+                      }`}
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>{done ? 'REJOGAR DESAFIO' : 'INICIAR DESAFIO'}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+        <>
         <div className="p-2.5 bg-emerald-950/35 border border-emerald-500/50 flex flex-wrap items-center justify-between gap-2">
           <span className="ui-body text-emerald-100 flex items-center gap-2 min-w-0 flex-1">
             <GraduationCap className="w-4 h-4 text-emerald-300 shrink-0" />
@@ -148,6 +270,8 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
             );
           })}
         </div>
+        </>
+        )}
       </div>
     </div>
   );
@@ -293,6 +417,77 @@ export const AcademyActionRibbon: React.FC<AcademyActionRibbonProps> = ({
         >
           <LogOut className="w-3.5 h-3.5" />
         </button>
+      </div>
+    </div>
+  );
+};
+
+interface AcademyPuzzleBannerProps {
+  puzzle: AcademyPuzzleDef;
+  showHint: boolean;
+  onToggleHint: () => void;
+  onRetry: () => void;
+  onExit: () => void;
+}
+
+export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
+  puzzle,
+  showHint,
+  onToggleHint,
+  onRetry,
+  onExit
+}) => {
+  return (
+    <div className="fixed top-2 left-1/2 -translate-x-1/2 z-[45] max-w-2xl w-[calc(100vw-1rem)] pointer-events-none">
+      <div className="pointer-events-auto game-bevel bg-slate-950/95 border-2 border-amber-400/85 px-3 py-2 flex flex-col gap-1.5 shadow-xl">
+        <div className="flex items-center gap-2">
+          <Puzzle className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <span className="ui-label text-amber-300 block truncate uppercase">
+              DESAFIO #{puzzle.number} • {puzzle.title} ({puzzle.difficulty})
+            </span>
+            <span className="ui-body text-slate-200 block truncate">{puzzle.objective}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playCardSelect();
+              onToggleHint();
+            }}
+            className="px-2 py-1 bg-amber-950 hover:bg-amber-900 border border-amber-400 text-amber-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+          >
+            <Lightbulb className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{showHint ? 'OCULTAR' : 'DICA'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playClick();
+              onRetry();
+            }}
+            className="px-2 py-1 bg-sky-950 hover:bg-sky-900 border border-sky-400 text-sky-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+            title="Reiniciar Desafio"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">REINICIAR</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playClick();
+              onExit();
+            }}
+            className="px-2 py-1 bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-300 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+            title="Sair do Desafio"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        {showHint && (
+          <div className="px-2.5 py-1.5 bg-amber-950/45 border border-amber-500/50 text-amber-100 ui-body leading-snug">
+            {puzzle.hint}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -4,21 +4,26 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   base: '/CARD-FROM-FATE/',
-  plugins: [
-    react(),
-    tailwindcss()
-  ],
+  plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'lucide-react', 'canvas-confetti'],
-          gameData: [
-            './src/data/dungeons.ts',
-            './src/data/combos.ts',
-            './src/data/fairies.ts',
-            './src/data/equipment.ts'
-          ]
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('smplr')) return 'audio-sampler';
+            if (id.includes('lucide-react')) return 'ui-icons';
+            return 'vendor';
+          }
+          if (id.includes('/src/audio/') || id.includes('\\src\\audio\\')) {
+            return 'audio-engine';
+          }
+          if (id.includes('/src/vfx/') || id.includes('\\src\\vfx\\')) {
+            return 'vfx-engine';
+          }
+          if (id.includes('/src/data/') || id.includes('\\src\\data\\')) {
+            return 'game-data';
+          }
+          return undefined;
         }
       }
     }

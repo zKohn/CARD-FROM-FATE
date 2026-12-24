@@ -427,7 +427,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
   },
   {
     id: 'special-quad-fours',
-    title: 'Eixo na Praça',
+    title: 'Quarteto de Quatros',
     kind: 'especial',
     repeatable: false,
     targetCount: 1,
@@ -435,7 +435,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     isHidden: true,
     hiddenRunes: pickRunes(4),
     rewardXp: 40,
-    rewardTitle: 'Eixo na Praça'
+    rewardTitle: 'Quarteto de Quatros'
   },
   {
     id: 'special-three-musketeers',

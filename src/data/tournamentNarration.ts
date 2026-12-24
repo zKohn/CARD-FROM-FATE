@@ -43,10 +43,10 @@ export interface LuckDuckTemplateContext {
 
 /**
  * Catálogo oficial de narração sensacionalista de Luck Duck no Torneio de Magia.
- * 63 falas únicas (curtas e multi-parte) cobrindo todos os momentos do duelo.
+ * 106 falas únicas (curtas e multi-parte) cobrindo Fase de Grupos, Mata-Mata e todos os momentos do duelo.
  */
 export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
-  // ================= ROUND INTRO (9) =================
+  // ================= ROUND INTRO (15) =================
   {
     id: 'ld-intro-1',
     category: 'round_intro',
@@ -54,7 +54,7 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
     lines: [
       {
         expression: 'excited',
-        text: 'ALÔ, COLISEU ARCANO! Aqui é Luck Duck, o pato mais corajoso do jornalismo mágico, trazendo {round}: {player} contra {enemy}!'
+        text: 'ALÔ, COLISEU ARCANO! Aqui é Luck Duck, o repórter mais corajoso do jornalismo mágico, trazendo {round}: {player} contra {enemy}!'
       }
     ]
   },
@@ -84,7 +84,7 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       },
       {
         expression: 'excited',
-        text: 'Se isso não virar capa do Jornal dos Magos amanhã, eu como minhas próprias penas!'
+        text: 'Se isso não virar capa do Jornal dos Magos amanhã, eu engulo meu próprio bloco de notas!'
       }
     ]
   },
@@ -166,8 +166,86 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-intro-10',
+    category: 'round_intro',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Tabela de grupos na mão esquerda, café na direita e microfone no talo! {round} vai pegar fogo entre {player} e {enemy}!'
+      },
+      {
+        expression: 'smug',
+        text: 'Cada vitória aqui vale ouro na classificação — ninguém quer depender da moeda arcana no desempate!'
+      }
+    ]
+  },
+  {
+    id: 'ld-intro-11',
+    category: 'round_intro',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'Antes de entrar no ar, o Sr. Bigodes sentou bem em cima da minha ficha técnica de {enemy}. Sinal de sorte ou de caos absoluto!'
+      },
+      {
+        expression: 'excited',
+        text: 'Vamos descobrir ao vivo em {round}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-intro-12',
+    category: 'round_intro',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'PLANTÃO DO COLISEU! Os vendedores de pipoca tiveram que dobrar o estoque para {player} contra {enemy}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-intro-13',
+    category: 'round_intro',
+    crowdLevel: 'ambient',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Folheei o «Tratado das 1001 Reviravoltas» no camarim! {grimoire} nas mãos de {player} tem tudo para roubar a cena em {round}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-intro-14',
+    category: 'round_intro',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'O público já escolheu lado, os tambores começaram a rufar e até os guardas da entrada estão espiando!'
+      },
+      {
+        expression: 'excited',
+        text: '{player} versus {enemy} — que os feitiços iluminem o céu do Coliseu!'
+      }
+    ]
+  },
+  {
+    id: 'ld-intro-15',
+    category: 'round_intro',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'smug',
+        text: 'Quem disse que jornalismo mágico não dá adrenalina nunca narrou {round} a cinco metros de dois grimórios carregados!'
+      }
+    ]
+  },
 
-  // ================= PLAYER SPELL NORMAL (9) =================
+  // ================= PLAYER SPELL NORMAL (14) =================
   {
     id: 'ld-norm-1',
     category: 'player_spell_normal',
@@ -271,8 +349,67 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-norm-10',
+    category: 'player_spell_normal',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Leitura impecável de mesa! «{spell}» rendeu {damage} de dano — parece até página de manual da Academia do Leste!'
+      }
+    ]
+  },
+  {
+    id: 'ld-norm-11',
+    category: 'player_spell_normal',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'Preciso como uma patada do Sr. Bigodes derrubando uma caneca da estante! {damage} de dano limpinhos em {enemy}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-norm-12',
+    category: 'player_spell_normal',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'A torcida aplaude o ritmo! {player} emplaca «{spell}» para {damage} de dano e mantém o controle da arena!'
+      }
+    ]
+  },
+  {
+    id: 'ld-norm-13',
+    category: 'player_spell_normal',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'smug',
+        text: 'Devagar e sempre, como colecionar edições raras de grimórios! Mais {damage} de dano no marcador!'
+      }
+    ]
+  },
+  {
+    id: 'ld-norm-14',
+    category: 'player_spell_normal',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'Belo giro de cartas! «{spell}» belisca {damage} de vida de {enemy}.'
+      },
+      {
+        expression: 'book_nerd',
+        text: 'Aposto dois livros raros que a próxima mão vem ainda mais pesada!'
+      }
+    ]
+  },
 
-  // ================= PLAYER SPELL ELEMENTAL / STRONG (8) =================
+  // ================= PLAYER SPELL ELEMENTAL / STRONG (13) =================
   {
     id: 'ld-elem-1',
     category: 'player_spell_elemental',
@@ -369,8 +506,67 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-elem-9',
+    category: 'player_spell_elemental',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'OLHA O CLARÃO NA ARENA!! «{spell}» despejou {damage} de dano e levantou a fileira inteira da arquibancada leste!'
+      }
+    ]
+  },
+  {
+    id: 'ld-elem-10',
+    category: 'player_spell_elemental',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Se eu catalogar esse golpe no meu almanaque, vai precisar de duas páginas duplas! {damage} de dano com «{spell}»!'
+      }
+    ]
+  },
+  {
+    id: 'ld-elem-11',
+    category: 'player_spell_elemental',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'UAU! Esse «{spell}» de {damage} de dano fez até o gato mascote da imprensa pular no meu ombro!'
+      },
+      {
+        expression: 'smug',
+        text: 'E ele raramente se impressiona com menos de quatro dígitos!'
+      }
+    ]
+  },
+  {
+    id: 'ld-elem-12',
+    category: 'player_spell_elemental',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'QUE SINCRONIA DE FADAS E CARTAS! {player} cravou {damage} de dano e deixou {enemy} sem palavras!'
+      }
+    ]
+  },
+  {
+    id: 'ld-elem-13',
+    category: 'player_spell_elemental',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'Aumenta o volume dos cristais de som! O público canta em coro depois desses {damage} de dano de {player}!'
+      }
+    ]
+  },
 
-  // ================= PLAYER SPELL HUGE / OVERKILL (8) =================
+  // ================= PLAYER SPELL HUGE / OVERKILL (14) =================
   {
     id: 'ld-huge-1',
     category: 'player_spell_huge',
@@ -378,7 +574,7 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
     lines: [
       {
         expression: 'shocked',
-        text: 'MEU BICO! MEU CHAPÉU! MINHA CABINE! «{spell}» EXPLODIU COM INACREDITÁVEIS {damage} DE DANO!!'
+        text: 'MEU MICROFONE! MEUS ÓCULOS! MINHA CABINE! «{spell}» EXPLODIU COM INACREDITÁVEIS {damage} DE DANO!!'
       },
       {
         expression: 'excited',
@@ -475,8 +671,86 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-huge-9',
+    category: 'player_spell_huge',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'EDIÇÃO EXTRA! IMPRIMAM DEZ MIL CÓPIAS AGORA!! {player} ACERTOU {damage} DE DANO COM «{spell}»!!'
+      },
+      {
+        expression: 'victory',
+        text: 'A arquibancada parece um furacão de palmas e gritos!'
+      }
+    ]
+  },
+  {
+    id: 'ld-huge-10',
+    category: 'player_spell_huge',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'CHAMA A BIBLIOTECA REAL! {grimoire} acabou de reescrever as leis da física arcana com {damage} de dano!'
+      }
+    ]
+  },
+  {
+    id: 'ld-huge-11',
+    category: 'player_spell_huge',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'ISSO NÃO FOI UM FEITIÇO, FOI UM TERREMOTO COM ASSINATURA DE {player}!! {damage} DE DANO!!'
+      },
+      {
+        expression: 'cat_love',
+        text: 'Se eu contar isso pro Sr. Bigodes hoje à noite, ele não vai acreditar nem vendo a foto!'
+      }
+    ]
+  },
+  {
+    id: 'ld-huge-12',
+    category: 'player_spell_huge',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'O MEDIDOR DE MANA DO ESTÁDIO ACABOU DE EXPLODIR EM FAÍSCAS!! {damage} DE DANO DE «{spell}»!!'
+      }
+    ]
+  },
+  {
+    id: 'ld-huge-13',
+    category: 'player_spell_huge',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'victory',
+        text: 'DE PÉ, SENHORAS E SENHORES! {player} entregou uma obra-prima de {damage} de dano que vai ecoar por gerações!'
+      }
+    ]
+  },
+  {
+    id: 'ld-huge-14',
+    category: 'player_spell_huge',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'PERAÍ, {damage} DE DANO EM UMA ÚNICA CONJURAÇÃO?!'
+      },
+      {
+        expression: 'smug',
+        text: 'Eu sempre disse que {round} ia ser lendário — mas {player} exagerou na perfeição!'
+      }
+    ]
+  },
 
-  // ================= JOKER TRANSFORMATION (5) =================
+  // ================= JOKER TRANSFORMATION (9) =================
   {
     id: 'ld-joker-1',
     category: 'player_joker_transform',
@@ -540,8 +814,60 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-joker-6',
+    category: 'player_joker_transform',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'A LUZ DO ESTÁDIO MUDOU DE COR!! A MÁSCARA DO JOKER ACABOU DE RESSONAR COM {grimoire}!!'
+      },
+      {
+        expression: 'excited',
+        text: 'Todo mundo com os celulares — digo, cristais de captura — apontados para {player}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-joker-7',
+    category: 'player_joker_transform',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'victory',
+        text: 'QUE ESPETÁCULO! Li sete tomos proibidos sobre essa forma, mas ver {player} despertar ao vivo arrepia até a alma!'
+      }
+    ]
+  },
+  {
+    id: 'ld-joker-8',
+    category: 'player_joker_transform',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'A energia dessa transformação é tão selvagem quanto dois gatos correndo pela biblioteca às três da manhã!'
+      },
+      {
+        expression: 'shocked',
+        text: 'O Coliseu inteiro treme diante da Ascensão Joker de {player}!!'
+      }
+    ]
+  },
+  {
+    id: 'ld-joker-9',
+    category: 'player_joker_transform',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'É CAPA DE REVISTA! É QUADRO EM MUSEU! {player} assumiu a forma Joker e a plateia foi à loucura total!'
+      }
+    ]
+  },
 
-  // ================= ENEMY SPELL CAST (7) =================
+  // ================= ENEMY SPELL CAST (11) =================
   {
     id: 'ld-enemy-1',
     category: 'enemy_spell_cast',
@@ -623,8 +949,56 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-enemy-8',
+    category: 'enemy_spell_cast',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'OPA! {enemy} não veio passear no Coliseu! «{spell}» arrancou {damage} e fez a torcida prender a respiração!'
+      }
+    ]
+  },
+  {
+    id: 'ld-enemy-9',
+    category: 'enemy_spell_cast',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Curioso! Esse «{spell}» de {enemy} tem a mesma cadência descrita nas crônicas do antigo torneio! Que nível técnico!'
+      }
+    ]
+  },
+  {
+    id: 'ld-enemy-10',
+    category: 'enemy_spell_cast',
+    crowdLevel: 'cheer',
+    lines: [
+      {
+        expression: 'sweat',
+        text: 'Ai, essa faísca quase chamuscou minha gravata! {enemy} bateu forte com {damage} de dano!'
+      },
+      {
+        expression: 'excited',
+        text: 'Responde na mesma moeda, {player}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-enemy-11',
+    category: 'enemy_spell_cast',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'Uau, {enemy} mostrou as garras! A arena ferve e o próximo turno de {player} promete ser decisivo!'
+      }
+    ]
+  },
 
-  // ================= ROUND VICTORY (7) =================
+  // ================= ROUND VICTORY (12) =================
   {
     id: 'ld-win-1',
     category: 'round_victory',
@@ -632,7 +1006,7 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
     lines: [
       {
         expression: 'victory',
-        text: 'VITÓRIA DE {player}!! {enemy} ESTÁ FORA E O CHAVEAMENTO ACABA DE AVANÇAR!!'
+        text: 'VITÓRIA DE {player}!! {enemy} CAI DIANTE DO COLISEU E O PLACAR DO TORNEIO ACABA DE ATUALIZAR!!'
       },
       {
         expression: 'excited',
@@ -695,7 +1069,7 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
     lines: [
       {
         expression: 'shocked',
-        text: 'INACREDITÁVEL! {enemy} mal teve tempo de fechar o livro e {player} já garantiu a vaga na próxima fase!'
+        text: 'INACREDITÁVEL! {enemy} mal teve tempo de fechar o livro e {player} já carimbou a vitória em {round}!'
       }
     ]
   },
@@ -710,8 +1084,71 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       }
     ]
   },
+  {
+    id: 'ld-win-8',
+    category: 'round_victory',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'victory',
+        text: 'MAIS UM TRIUNFO NA CONTA! {player} vence {enemy} e coloca pressão máxima nos rivais do torneio!'
+      },
+      {
+        expression: 'book_nerd',
+        text: 'Já estou atualizando minha tabela de anotações com tinta dourada!'
+      }
+    ]
+  },
+  {
+    id: 'ld-win-9',
+    category: 'round_victory',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'FIM DE DUELO! O painel do Coliseu brilha com o nome de {player} — e a torcida canta sem parar!'
+      }
+    ]
+  },
+  {
+    id: 'ld-win-10',
+    category: 'round_victory',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'Vitória tão macia quanto cochilo de gato em cima de grimório quentinho! Parabéns, {player}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-win-11',
+    category: 'round_victory',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'smug',
+        text: 'Belo recital com {grimoire}! {enemy} lutou bem, mas hoje a manchete inteira pertence a {player}!'
+      },
+      {
+        expression: 'excited',
+        text: 'Hora de passar no Bazar, reforçar as fadas e voltar ainda mais forte!'
+      }
+    ]
+  },
+  {
+    id: 'ld-win-12',
+    category: 'round_victory',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'APLAUSOS DE PÉ EM TODAS AS ARQUIBANCADAS! {player} dominou {round} do início ao último feitiço!'
+      }
+    ]
+  },
 
-  // ================= TOURNAMENT CHAMPION (5) =================
+  // ================= TOURNAMENT CHAMPION (9) =================
   {
     id: 'ld-champ-1',
     category: 'tournament_champion',
@@ -779,16 +1216,72 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
     lines: [
       {
         expression: 'victory',
-        text: 'DE 32-AVOS ATÉ A GLÓRIA SUPREMA! {player} superou cada duelo e brilhou mais forte que qualquer estrela arcana!'
+        text: 'DA FASE DE GRUPOS ATÉ A GLÓRIA SUPREMA! {player} superou os seis confrontos do grupo, arrasou no mata-mata e brilhou mais forte que qualquer estrela arcana!'
       },
       {
         expression: 'smug',
-        text: 'E pode anotar aí: eu falei desde o primeiro round que esse mago ia longe!'
+        text: 'E pode anotar aí: eu falei desde a primeira rodada dos grupos que esse mago ia erguer a taça!'
+      }
+    ]
+  },
+  {
+    id: 'ld-champ-6',
+    category: 'tournament_champion',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'shocked',
+        text: 'TRINTA E DOIS MAGOS ENTRARAM NOS OITO GRUPOS, MAS SÓ UM SOBROU DE PÉ!! {player} É CAMPEÃO ABSOLUTO!!'
+      },
+      {
+        expression: 'excited',
+        text: 'Oitavas, Quartas, Semifinal e Grande Final — uma campanha digna de estátua na entrada do Coliseu!'
+      }
+    ]
+  },
+  {
+    id: 'ld-champ-7',
+    category: 'tournament_champion',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Vou escrever uma trilogia inteira sobre a campanha de {player} com {grimoire}! Volume 1: A Fase de Grupos. Volume 2: O Mata-Mata. Volume 3: A Coroa!'
+      },
+      {
+        expression: 'victory',
+        text: 'E o Coliseu inteiro assina embaixo com aplausos ensurdecedores!'
+      }
+    ]
+  },
+  {
+    id: 'ld-champ-8',
+    category: 'tournament_champion',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'cat_love',
+        text: 'HOJE TEM BANQUETE DE PEIXE PRO SR. BIGODES E CONFETE DE OURO PARA {player}!!'
+      },
+      {
+        expression: 'victory',
+        text: 'Vencer {enemy} na Grande Final depois de uma maratona desde os grupos é simplesmente lendário!'
+      }
+    ]
+  },
+  {
+    id: 'ld-champ-9',
+    category: 'tournament_champion',
+    crowdLevel: 'wild',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'ACABOU A ESPERA! A TAÇA DO COLISEU ARCANO TEM NOVO DONO — E O NOME GRAVADO NO OURO É {player}!!'
       }
     ]
   },
 
-  // ================= DEFEAT (4) =================
+  // ================= DEFEAT (8) =================
   {
     id: 'ld-defeat-1',
     category: 'defeat',
@@ -834,6 +1327,50 @@ export const TOURNAMENT_NARRATIONS: LuckDuckDialogueEntry[] = [
       {
         expression: 'cat_love',
         text: 'Não fica triste não! Até meu gato cai do sofá às vezes e levanta fingindo que foi planejado. Palmas para {player}!'
+      }
+    ]
+  },
+  {
+    id: 'ld-defeat-5',
+    category: 'defeat',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'sweat',
+        text: 'Tropeço duro contra {enemy} em {round}, mas cabeça erguida! Todo grande campeão guarda a lição na capa do grimório!'
+      }
+    ]
+  },
+  {
+    id: 'ld-defeat-6',
+    category: 'defeat',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'book_nerd',
+        text: 'Anotei cada detalhe desse duelo! Na próxima vez que {player} pisar nessa arena, o placar vai contar outra história!'
+      }
+    ]
+  },
+  {
+    id: 'ld-defeat-7',
+    category: 'defeat',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'excited',
+        text: 'Apesar do revés contra {enemy}, a arquibancada reconhece a entrega de {player}! Uma salva de palmas de respeito!'
+      }
+    ]
+  },
+  {
+    id: 'ld-defeat-8',
+    category: 'defeat',
+    crowdLevel: 'applause',
+    lines: [
+      {
+        expression: 'smug',
+        text: 'O drama faz parte do Torneio de Magia! Respire fundo, ajuste sua estratégia e mostre do que {grimoire} é capaz!'
       }
     ]
   }

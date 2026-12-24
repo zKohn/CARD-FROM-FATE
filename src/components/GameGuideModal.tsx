@@ -19,7 +19,7 @@ import { ArcaneIcon } from './ArcaneIcon';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
 import { BeingDimension, ContractItem, FairyItem, FormType, GrimoireItem, PokerHandCategory } from '../types';
-import { BookOpen, FileText, Sparkles, Users, X, Search, Crown, Award, Globe, Plus, Minus, Trash2, Check } from 'lucide-react';
+import { BookOpen, FileText, Sparkles, Users, X, Search, Crown, Award, Globe, Plus, Minus, Trash2, Check, Gamepad2, Lock, ShieldAlert } from 'lucide-react';
 
 export interface TrainingLoadoutConfig {
   activeFairies: FairyItem[];
@@ -44,7 +44,7 @@ interface GameGuideModalProps {
   onClaimBestiaryDimension?: (dimension: BeingDimension, titleReward: string) => void;
 }
 
-type GuideTab = 'fairies' | 'contracts' | 'grimoires' | 'characters' | 'jokers' | 'ranks' | 'beings';
+type GuideTab = 'fairies' | 'contracts' | 'grimoires' | 'characters' | 'jokers' | 'ranks' | 'beings' | 'controls';
 
 const RARITY_LABELS: Record<string, string> = {
   common: 'Comum',
@@ -442,7 +442,8 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
     { id: 'characters', label: `Personagens (${STORY_CHARACTERS.length})`, Icon: Users },
     { id: 'jokers', label: `Jokers (${JOKER_FORMS.length})`, Icon: Crown },
     { id: 'ranks', label: `Níveis (${RANK_ORDER.length})`, Icon: Award },
-    { id: 'beings', label: '3 Mundos & Seres', Icon: Globe }
+    { id: 'beings', label: 'Bestiário & Códice', Icon: Globe },
+    { id: 'controls', label: 'Controles', Icon: Gamepad2 }
   ];
   const tabs = isTraining
     ? allTabs.filter((t) => t.id === 'fairies' || t.id === 'contracts' || t.id === 'grimoires')
@@ -913,41 +914,176 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                     })}
                   </div>
                 </div>
+                {/* Códice de Lore dos Arquimagos & Maldições de Chefe */}
+                <div className="col-span-full grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                  <div className="game-well p-3 border border-indigo-500/45 space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      <BookOpen className="w-4 h-4 text-indigo-300 shrink-0" aria-hidden="true" />
+                      <span className="ui-subtitle text-indigo-200 uppercase">Códice dos Quatro Arquimagos</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        {
+                          name: 'John Quartz (Élfico)',
+                          text: 'Mestre dos quatro elementos primordiais e primeiro a despertar as formas Joker em equilíbrio perfeito.'
+                        },
+                        {
+                          name: 'Bia Noir (Sombrio)',
+                          text: 'Tecelã do Eclipse que transformou a noite em multiplicador contínuo através do Pacto do Eco Sombrio.'
+                        },
+                        {
+                          name: 'Kohn Zencard (Vazio)',
+                          text: 'Guardião das fendas gravitacionais; selou Kairo Sensen para impedir que o universo colapsasse.'
+                        },
+                        {
+                          name: 'Kairo Sensen (Luz)',
+                          text: 'Gênio rebelde da Luz que contestou as muralhas de Will Sensen em busca da verdade absoluta.'
+                        }
+                      ].map((arch) => (
+                        <div key={arch.name} className="p-2 bg-slate-950/75 border border-slate-800 space-y-0.5">
+                          <span className="ui-label text-amber-300 block">{arch.name}</span>
+                          <p className="ui-body text-slate-300 leading-snug">{arch.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="game-well p-3 border border-rose-500/45 space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      <ShieldAlert className="w-4 h-4 text-rose-300 shrink-0" aria-hidden="true" />
+                      <span className="ui-subtitle text-rose-200 uppercase">Regras &amp; Maldições de Chefes</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        {
+                          rule: 'Silenciamento Elemental',
+                          desc: 'Cartas do naipe afetado não somam Dano/Burst nem ativam fadas de carta.'
+                        },
+                        {
+                          rule: 'Memória Rúnica / Cadeia do Destino',
+                          desc: 'Penaliza mãos repetidas ou exige repetir o padrão; mãos inválidas podem ser jogadas silenciadas (0 pts) para evitar travamento.'
+                        },
+                        {
+                          rule: 'Estilhaçar Escudo / Retaliação',
+                          desc: 'Reduz barreiras pela metade ou devolve dano quando o mago ataca sem escudo ativo.'
+                        },
+                        {
+                          rule: 'Fúria Crescente & Escudo Pós-Golpe',
+                          desc: 'O chefe acumula ataque extra ou ergue escudo novo a cada feitiço que você lança.'
+                        }
+                      ].map((m) => (
+                        <div key={m.rule} className="p-2 bg-slate-950/75 border border-slate-800 space-y-0.5">
+                          <span className="ui-label text-rose-300 block">{m.rule}</span>
+                          <p className="ui-body text-slate-300 leading-snug">{m.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
                 {filteredBeings.map((being) => {
-                  const isRaceDiscovered = discoveredMonsterIds.includes(being.id);
+                  const isDimensionCard = being.id.startsWith('dim-');
+                  const isRaceDiscovered = isDimensionCard || discoveredMonsterIds.includes(being.id);
                   return (
                     <GuideCard
                       key={being.id}
                       media={
-                        <GuideMediaBox borderClass={being.borderClass}>
+                        <GuideMediaBox borderClass={isRaceDiscovered ? being.borderClass : 'border-slate-700'}>
                           {being.avatarConfig ? (
-                            <AnimePortrait config={being.avatarConfig} size="md" showEnergyAura={false} className="w-full h-full" />
+                            <div className={isRaceDiscovered ? 'w-full h-full' : 'w-full h-full brightness-0 opacity-55'}>
+                              <AnimePortrait config={being.avatarConfig} size="md" showEnergyAura={false} className="w-full h-full" />
+                            </div>
                           ) : (
                             <span className="text-2xl leading-none">{being.icon || '🌐'}</span>
                           )}
                         </GuideMediaBox>
                       }
-                      title={being.name}
-                      titleClass="text-amber-300"
+                      title={isRaceDiscovered ? being.name : 'Espécie Desconhecida'}
+                      titleClass={isRaceDiscovered ? 'text-amber-300' : 'text-slate-400'}
                       badge={
                         <div className="flex items-center gap-1">
-                          {isRaceDiscovered && (
-                            <span className="ui-label px-1.5 py-0.5 border border-emerald-500/70 bg-emerald-950/90 text-emerald-300 flex items-center gap-0.5">
-                              <Check className="w-3 h-3" /> DESCOBERTO
+                          {isRaceDiscovered ? (
+                            !isDimensionCard && (
+                              <span className="ui-label px-1.5 py-0.5 border border-emerald-500/70 bg-emerald-950/90 text-emerald-300 flex items-center gap-0.5">
+                                <Check className="w-3 h-3" /> DESCOBERTO
+                              </span>
+                            )
+                          ) : (
+                            <span className="ui-label px-1.5 py-0.5 border border-slate-700 bg-slate-950 text-slate-400 flex items-center gap-0.5">
+                              <Lock className="w-3 h-3" /> OCULTO
                             </span>
                           )}
-                          <span className="font-pixel text-[10px] px-1.5 py-0.5 border uppercase bg-slate-900 border-slate-600 text-slate-300">
+                          <span className="ui-label px-1.5 py-0.5 border uppercase bg-slate-900 border-slate-600 text-slate-300">
                             {being.category}
                           </span>
                         </div>
                       }
-                      description={being.description}
-                      lore={being.lore}
-                      footer={`Onde encontrar: ${being.obtainedAt}`}
+                      description={
+                        isRaceDiscovered
+                          ? being.description
+                          : 'Enfrente e derrote esta criatura em expedições ou na Batalha Infinita para registrar sua anatomia e segredos no Bestiário.'
+                      }
+                      lore={isRaceDiscovered ? being.lore : 'Registro ainda selado no Códice.'}
+                      footer={`Habitat: ${being.obtainedAt}`}
                     />
                   );
                 })}
               </>
+            )}
+
+            {activeTab === 'controls' && (
+              <div className="col-span-full grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="game-well p-4 border border-amber-500/50 space-y-2.5">
+                  <span className="ui-subtitle text-amber-300 block uppercase">Teclado Completo (Combate)</span>
+                  <div className="space-y-1.5">
+                    {[
+                      ['1 – 9', 'Selecionar / desmarcar carta por posição na mão'],
+                      ['← / →', 'Mover cursor de foco entre as cartas da mão'],
+                      ['↑ ou X', 'Alternar seleção da carta focada'],
+                      ['Espaço / Enter', 'Jogar mão selecionada (conjurar feitiço)'],
+                      ['D / Backspace', 'Descartar cartas selecionadas'],
+                      ['S', 'Alternar ordenação da mão (Valor / Naipe)'],
+                      ['G', 'Abrir / fechar Grimório ativo'],
+                      ['Tab', 'Alternar velocidade de combate (1x / 2x)'],
+                      ['F', 'Alternar tela cheia'],
+                      ['Esc', 'Limpar seleção de cartas / fechar modais']
+                    ].map(([key, action]) => (
+                      <div key={key} className="flex items-center justify-between gap-2 p-2 bg-slate-950/80 border border-slate-800">
+                        <span className="ui-label px-2 py-0.5 bg-slate-900 border border-amber-500/60 text-amber-200 shrink-0">
+                          {key}
+                        </span>
+                        <span className="ui-body text-slate-200 text-right">{action}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="game-well p-4 border border-indigo-500/50 space-y-2.5">
+                  <span className="ui-subtitle text-indigo-300 block uppercase">Controle / Gamepad (Steam Ready)</span>
+                  <p className="ui-body text-slate-300 leading-snug">
+                    Conecte qualquer controle Xbox, PlayStation ou genérico (Gamepad API) para jogar diretamente na arena:
+                  </p>
+                  <div className="space-y-1.5">
+                    {[
+                      ['D-Pad / Analógico Esq.', 'Navegar pelas cartas da mão'],
+                      ['Botão A / Cruz', 'Selecionar / desmarcar carta focada'],
+                      ['Botão X / Quadrado', 'Jogar mão selecionada'],
+                      ['Botão Y / Triângulo', 'Descartar cartas selecionadas'],
+                      ['Botão B / Círculo', 'Limpar seleção atual'],
+                      ['LB / L1', 'Alternar ordenação (Valor / Naipe)'],
+                      ['RB / R1', 'Alternar velocidade (1x / 2x)'],
+                      ['Start / Options', 'Abrir / fechar Grimório']
+                    ].map(([btn, action]) => (
+                      <div key={btn} className="flex items-center justify-between gap-2 p-2 bg-slate-950/80 border border-slate-800">
+                        <span className="ui-label px-2 py-0.5 bg-slate-900 border border-indigo-400/60 text-indigo-200 shrink-0">
+                          {btn}
+                        </span>
+                        <span className="ui-body text-slate-200 text-right">{action}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         </div>

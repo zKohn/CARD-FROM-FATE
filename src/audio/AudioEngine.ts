@@ -598,25 +598,28 @@ export function shouldTriggerComebackMusic(params: ComebackEvaluationParams): bo
 export interface AdaptiveCombatMusicInput {
   inBattle: boolean;
   isMenuModalOpen: boolean;
+  isBazarOpen?: boolean;
   battleEndStatus: 'victory' | 'defeat' | null;
   isJokerFormActive: boolean;
   comebackMusicActive: boolean;
+  isEnemyLowHp?: boolean;
   isLowHpOrResources: boolean;
   isBossEncounter: boolean;
 }
 
 /**
  * Resolve o modo da orquestra adaptativa com prioridade determinística:
- * Menu -> Derrota -> Vitória (off, mantendo apenas os toques existentes) -> Joker -> Virada -> Perigo -> Chefe -> Batalha.
+ * Bazar (off) -> Menu -> Derrota -> Vitória (off) -> Joker -> Virada (ou inimigo < 25% HP) -> Perigo -> Chefe -> Batalha.
  */
 export function resolveAdaptiveCombatMusicMode(
   input: AdaptiveCombatMusicInput
 ): 'off' | 'menu' | 'battle' | 'boss' | 'comeback' | 'joker' | 'danger' | 'defeat' {
+  if (input.isBazarOpen) return 'off';
   if (!input.inBattle || input.isMenuModalOpen) return 'menu';
   if (input.battleEndStatus === 'defeat') return 'defeat';
   if (input.battleEndStatus === 'victory') return 'off';
   if (input.isJokerFormActive) return 'joker';
-  if (input.comebackMusicActive) return 'comeback';
+  if (input.comebackMusicActive || input.isEnemyLowHp) return 'comeback';
   if (input.isLowHpOrResources) return 'danger';
   if (input.isBossEncounter) return 'boss';
   return 'battle';

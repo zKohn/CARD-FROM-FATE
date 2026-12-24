@@ -10,6 +10,7 @@ export interface GrimoireSlotProps {
   grimoire: GrimoireItem;
   isEquipped: boolean;
   isSelected?: boolean;
+  disabled?: boolean;
   onSelect: () => void;
   onDoubleClick?: () => void;
   onHover?: (grimoire: GrimoireItem | null, rect: DOMRect | null) => void;
@@ -19,6 +20,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   grimoire,
   isEquipped,
   isSelected = false,
+  disabled = false,
   onSelect,
   onDoubleClick,
   onHover
@@ -29,8 +31,12 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   return (
     <div
       className="relative select-none"
-      draggable={true}
+      draggable={!disabled}
       onDragStart={(e) => {
+        if (disabled) {
+          e.preventDefault();
+          return;
+        }
         onHover?.(null, null);
         e.dataTransfer.setData('text/plain', grimoire.id);
         e.dataTransfer.effectAllowed = 'move';
@@ -44,8 +50,10 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
       {/* Main Arcade Slot Tile - Dimensões Responsivas e Bordas Retas (Sem Raio) */}
       <div
         onClick={onSelect}
-        onDoubleClick={onDoubleClick}
-        className={`w-full h-28 sm:h-32 rounded-none p-2 cursor-grab active:cursor-grabbing transition-all duration-150 flex flex-col items-center justify-between border-2 relative overflow-hidden backdrop-blur-md group ${
+        onDoubleClick={disabled ? undefined : onDoubleClick}
+        className={`w-full h-28 sm:h-32 rounded-none p-2 ${
+          disabled ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
+        } transition-all duration-150 flex flex-col items-center justify-between border-2 relative overflow-hidden backdrop-blur-md group ${
           isEquipped
             ? 'bg-gradient-to-b from-indigo-950/95 to-slate-950 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.45)] ring-2 ring-amber-400/60'
             : isSelected
