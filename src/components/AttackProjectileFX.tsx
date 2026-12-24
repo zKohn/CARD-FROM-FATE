@@ -24,6 +24,7 @@ interface AttackProjectileFXProps {
   onScreenShakeContinuous?: (active: boolean, isOverkill?: boolean) => void;
   compact?: boolean;
   castStyle?: CastStyleId;
+  combatSpeed?: 1 | 2;
 }
 
 interface HitSpark {
@@ -67,7 +68,8 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   onTickDamage,
   onScreenShakeContinuous,
   compact = false,
-  castStyle = 'standard'
+  castStyle = 'standard',
+  combatSpeed = 1
 }) => {
   const activeCastStyle: CastStyleId = fxState?.type === 'player_to_enemy' ? castStyle : 'standard';
   const castStyleMeta = getCastStyleMeta(activeCastStyle);
@@ -95,22 +97,27 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   onTickDamageRef.current = onTickDamage;
   onScreenShakeRef.current = onScreenShakeContinuous;
 
-  // 1. Cálculo de Durabilidade, Proporção de Dano e Tempos Canônicos das Fases
-  // Regra Canônica Aprimorada:
-  // Conjuração Mística: 600ms -> Lançamento Supersônico em Voo: 180ms -> Barragem/DPS -> Clímax -> Done
+  // 1. Cálculo de Durabilidade, Proporção de Dano e Tempos das Fases:
+  // Conjuração, Lançamento e Barragem (contagem/retirada de vida) preservam a velocidade padrão original;
+  // apenas o Clímax final / finalização do feitiço é mais ágil e acompanha combatSpeed (1x e 2x).
   const { tier, isOverkill, castDuration, travelDuration, barrageDuration, climaxDuration, totalDuration, damageRatio } = useMemo(() => {
+    const climaxScale = combatSpeed === 2 ? 0.52 : 1.0;
+    const scaleClimax = (ms: number) => Math.max(180, Math.round(ms * climaxScale));
+
     const castTime = fxState?.isSpecialSpell ? 750 : 600;
     const travelTime = fxState?.isSpecialSpell ? 300 : 180;
 
     if (!fxState) {
+      const barrage = 1200;
+      const climax = scaleClimax(560);
       return {
         tier: 1 as const,
         isOverkill: false,
         castDuration: castTime,
         travelDuration: travelTime,
-        barrageDuration: 1200,
-        climaxDuration: 900,
-        totalDuration: castTime + travelTime + 1200 + 900,
+        barrageDuration: barrage,
+        climaxDuration: climax,
+        totalDuration: castTime + travelTime + barrage + climax,
         damageRatio: 0.2
       };
     }
@@ -118,51 +125,54 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
     const maxHp = fxState.targetMaxHp && fxState.targetMaxHp > 0 ? fxState.targetMaxHp : 100;
     const ratio = fxState.damage / maxHp;
     const overkill = ratio >= 1.0;
-    const specialClimaxMin = fxState.isSpecialSpell ? 2200 : 0;
+    const specialClimaxMin = fxState.isSpecialSpell ? 860 : 0;
 
     if (overkill) {
-      // Tier 4: Overkill (> 100% da vida máxima do alvo) - Poder Cataclísmico Absoluto
-      const climax = Math.max(fxState.isSpecialSpell ? 2800 : 2200, specialClimaxMin);
+      // Tier 4: Overkill (> 100% da vida máxima do alvo) — Barragem padrão (5200ms) + Clímax ágil
+      const barrage = 5200;
+      const climax = scaleClimax(Math.max(fxState.isSpecialSpell ? 1280 : 1080, specialClimaxMin));
       return {
         tier: 4 as const,
         isOverkill: true,
         castDuration: castTime,
         travelDuration: travelTime,
-        barrageDuration: 5200,
+        barrageDuration: barrage,
         climaxDuration: climax,
-        totalDuration: castTime + travelTime + 5200 + climax,
+        totalDuration: castTime + travelTime + barrage + climax,
         damageRatio: ratio
       };
     } else if (ratio > 0.75) {
-      // Tier 3: Ataque Devastador (Barragem 5s, Clímax 1.7s com screenshake épico)
-      const climax = Math.max(1700, specialClimaxMin);
+      // Tier 3: Ataque Devastador — Barragem padrão (5000ms) + Clímax ágil
+      const barrage = 5000;
+      const climax = scaleClimax(Math.max(940, specialClimaxMin));
       return {
         tier: 3 as const,
         isOverkill: false,
         castDuration: castTime,
         travelDuration: travelTime,
-        barrageDuration: 5000,
+        barrageDuration: barrage,
         climaxDuration: climax,
-        totalDuration: castTime + travelTime + 5000 + climax,
+        totalDuration: castTime + travelTime + barrage + climax,
         damageRatio: ratio
       };
     } else if (ratio > 0.50) {
-      // Tier 2: Ataque Pesado (Barragem 2.65s, Clímax 1.3s)
-      const climax = Math.max(1300, specialClimaxMin);
+      // Tier 2: Ataque Pesado — Barragem padrão (2650ms) + Clímax ágil
+      const barrage = 2650;
+      const climax = scaleClimax(Math.max(760, specialClimaxMin));
       return {
         tier: 2 as const,
         isOverkill: false,
         castDuration: castTime,
         travelDuration: travelTime,
-        barrageDuration: 2650,
+        barrageDuration: barrage,
         climaxDuration: climax,
-        totalDuration: castTime + travelTime + 2650 + climax,
+        totalDuration: castTime + travelTime + barrage + climax,
         damageRatio: ratio
       };
     } else {
-      // Tier 1: Ataque Ágil (Barragem 1.2s, Clímax 0.9s; feitiços especiais com clímax estendido)
+      // Tier 1: Ataque Ágil — Barragem padrão (1200ms / 2000ms especial) + Clímax ágil
       const barrage = fxState.isSpecialSpell ? 2000 : 1200;
-      const climax = Math.max(900, specialClimaxMin);
+      const climax = scaleClimax(Math.max(540, specialClimaxMin));
       return {
         tier: 1 as const,
         isOverkill: false,
@@ -174,7 +184,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
         damageRatio: ratio
       };
     }
-  }, [fxState]);
+  }, [fxState, combatSpeed]);
 
   // Medição precisa dos pontos de início e fim no DOM
   useEffect(() => {

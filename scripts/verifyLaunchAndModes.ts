@@ -79,8 +79,38 @@ import { evaluateBossHandConstraint } from '../src/utils/combatModifiers';
 import { isDungeonUnlocked } from '../src/utils/dungeonEngine';
 import { FAIRIES, CONTRACTS } from '../src/data/equipment';
 import { DEFAULT_MAGE_AVATAR } from '../src/data/avatars';
-import { ORCHESTRA_TRACKS, OrchestraTrackId } from '../src/audio/orchestraEngine';
+import {
+  CoreOrchestraTrackId,
+  ORCHESTRA_TRACKS,
+  OrchestraConductor,
+  SPELL_FOCUS_PROFILES
+} from '../src/audio/orchestraEngine';
+import { EVENT_SCORE_TRACKS, EventTrackId, beatToSeconds } from '../src/audio/orchestraEventScores';
 import { freqToMidi, volToVelocity } from '../src/audio/orchestraSampler';
+import {
+  AudioEngine,
+  resolveAdaptiveCombatMusicMode,
+  shouldTriggerComebackMusic
+} from '../src/audio/AudioEngine';
+import { auditAudioCatalog } from '../src/audio/audit';
+import {
+  ALL_TRACK_PRESETS,
+  CLASSICAL_CATALOG,
+  ELEMENTAL_SFX_CATALOG,
+  PREVIEW_CATALOG
+} from '../src/audio/catalog';
+import type { AudioStateId, ElementSuit } from '../src/audio/types';
+import {
+  CUT_IN_MOOD_SPECS,
+  SUIT_VFX_PALETTES,
+  resolveIntensityFromHand
+} from '../src/vfx/suitPalettes';
+import { describeMagicCircleGeometry } from '../src/vfx/svg/magicCircle';
+import { HAND_GESTURE_VECTORS, resolveGestureAxisPoint } from '../src/vfx/svg/handGestures';
+import { splitCutInPhrases } from '../src/vfx/svg/CutInOverlay';
+import { ParticlePool } from '../src/vfx/canvas/ParticlePool';
+import { SpellVfxEngine } from '../src/vfx/SpellVfxEngine';
+import type { CutInMood, HandGestureType, VfxCueName } from '../src/vfx/types';
 import { Card } from '../src/types';
 
 let failures = 0;
@@ -802,19 +832,18 @@ check(
     Object.values(simBracket.participants).filter((p) => p.eliminated).length === 31
 );
 
-// 16. Orquestra Sinfônica Procedural (8 movimentos puros — 1 obra por faixa)
-const expectedTrackIds: OrchestraTrackId[] = [
+// 16. Orquestra Sinfônica Procedural (7 movimentos ativos — vitória usa apenas os toques existentes)
+const expectedTrackIds: CoreOrchestraTrackId[] = [
   'menu',
   'battle',
   'boss',
   'comeback',
   'joker',
-  'victory_near',
   'danger',
   'defeat'
 ];
 check(
-  'Orquestra possui os 8 movimentos sinfônicos esperados (incluindo Joker e Derrota)',
+  'Orquestra possui os 7 movimentos sinfônicos esperados (sem loop de vitória, incluindo Joker e Derrota)',
   expectedTrackIds.every((id) => Boolean(ORCHESTRA_TRACKS[id]))
 );
 const allSectionsValid = expectedTrackIds.every((id) => {
@@ -842,7 +871,7 @@ check(
   'Todos os movimentos possuem início, meio e fim cobrindo 0..totalSteps-1 sem lacunas',
   allSectionsValid
 );
-const battleTrackIds: OrchestraTrackId[] = ['battle', 'boss', 'comeback', 'joker', 'victory_near', 'danger'];
+const battleTrackIds: CoreOrchestraTrackId[] = ['battle', 'boss', 'comeback', 'joker', 'danger'];
 check(
   'Sinfonias de batalha rodam em colcheias reais (64 passos, stepMs <= 300ms)',
   battleTrackIds.every((id) => ORCHESTRA_TRACKS[id].totalSteps === 64 && ORCHESTRA_TRACKS[id].stepMs <= 300)
@@ -862,29 +891,28 @@ const usedInstrumentLayers = [
   expectedTrackIds.some((id) => ORCHESTRA_TRACKS[id].percussion.some((p) => p.length > 0))
 ].filter(Boolean).length;
 check(
-  'Orquestra utiliza pelo menos 8 camadas instrumentais distintas (atual: 12)',
+  'Orquestra utiliza pelo menos 8 camadas instrumentais distintas',
   usedInstrumentLayers >= 8,
   `camadas=${usedInstrumentLayers}`
 );
 check(
-  'Mapeamento exato das 7 obras (Dvořák, Verdi, Tchaikovsky Concerto nº 1, Beethoven Sonata ao Luar 3º mov., Holst Júpiter, Vivaldi Concerto No. 2, Beethoven Eroica)',
+  'Mapeamento base (Dvořák, Verdi, Tchaikovsky, Beethoven Sonata ao Luar 3º mov., Vivaldi Concerto No. 2, Beethoven Eroica)',
   /dvořák|novo mundo/i.test(ORCHESTRA_TRACKS.battle.inspiration) &&
     /verdi|dies irae/i.test(ORCHESTRA_TRACKS.boss.inspiration) &&
     /tchaikovsky|concerto para piano/i.test(ORCHESTRA_TRACKS.comeback.inspiration) &&
     /beethoven|luar|moonlight/i.test(ORCHESTRA_TRACKS.joker.inspiration) &&
-    /holst|júpiter/i.test(ORCHESTRA_TRACKS.victory_near.inspiration) &&
     /vivaldi|concerto no\. 2/i.test(ORCHESTRA_TRACKS.danger.inspiration) &&
     /beethoven|eroica|marcha fúnebre/i.test(ORCHESTRA_TRACKS.defeat.inspiration) &&
     ORCHESTRA_TRACKS.defeat.bpm <= 80 &&
     ORCHESTRA_TRACKS.defeat.totalSteps === 32
 );
 check(
-  'Pelo menos 6 das 8 faixas destacam Piano de Cauda e todas as 6 de batalha têm tímpanos afinados',
+  'Pelo menos 5 das 7 faixas destacam Piano de Cauda e todas as 5 de batalha têm tímpanos afinados',
   expectedTrackIds.filter(
     (id) =>
       (ORCHESTRA_TRACKS[id].keysMode || 'piano') === 'piano' &&
       Boolean(ORCHESTRA_TRACKS[id].keys?.some(Boolean))
-  ).length >= 6 &&
+  ).length >= 5 &&
     battleTrackIds.every(
       (id) =>
         Array.isArray(ORCHESTRA_TRACKS[id].timpaniTuning) &&
@@ -900,6 +928,364 @@ check(
     volToVelocity(0) === 16 &&
     volToVelocity(5) === 125 &&
     volToVelocity(1, 90) === 90
+);
+
+// 16B. Motor de Eventos Sinfônicos (Shostakovich 5, Prokofiev, Lacrimosa 12/8, Vivaldi Inverno, Verdi Dies Irae)
+const eventTrackIds: EventTrackId[] = [
+  'demo_shostakovich',
+  'demo_knights',
+  'demo_lacrimosa',
+  'demo_winter',
+  'demo_dies_irae'
+];
+check(
+  'Motor de Eventos possui as 5 obras sinfônicas ordenadas cronologicamente com velocities válidas',
+  eventTrackIds.every((id) => {
+    const tr = EVENT_SCORE_TRACKS[id];
+    if (!tr || tr.events.length === 0 || tr.durationSec <= 0) return false;
+    for (let i = 0; i < tr.events.length; i++) {
+      const ev = tr.events[i];
+      if (ev.velocity < 16 || ev.velocity > 127 || ev.durSec <= 0) return false;
+      if (i > 0 && ev.timeSec < tr.events[i - 1].timeSec - 0.0001) return false;
+    }
+    return true;
+  })
+);
+const shost = EVENT_SCORE_TRACKS.demo_shostakovich;
+const shostInsts = new Set(shost.events.map((e) => e.inst));
+check(
+  'Shostakovich Sinfonia nº 5 (IV) dura ~1:30 (85–100s), tem accelerando, >= 10 instrumentos e semicolcheias',
+  shost.durationSec >= 85 &&
+    shost.durationSec <= 100 &&
+    shost.tempoMap.length >= 3 &&
+    shost.tempoMap[shost.tempoMap.length - 1].bpm > shost.tempoMap[0].bpm &&
+    shostInsts.size >= 10 &&
+    shostInsts.has('trombone') &&
+    shostInsts.has('tuba') &&
+    shostInsts.has('timpani') &&
+    shostInsts.has('snare') &&
+    shostInsts.has('piccolo') &&
+    shostInsts.has('violins') &&
+    shost.events.some((e) => e.duration <= 0.26) &&
+    beatToSeconds(0, shost.tempoMap) === 0,
+  `dur=${shost.durationSec.toFixed(1)}s insts=${shostInsts.size}`
+);
+check(
+  'Mozart Lacrimosa usa compasso composto 12/8 (tercinas reais de 1/3 de tempo)',
+  EVENT_SCORE_TRACKS.demo_lacrimosa.events.some((e) => Math.abs((e.beat % 1) - 1 / 3) < 0.03)
+);
+const diesOpeningBlows = EVENT_SCORE_TRACKS.demo_dies_irae.events.filter(
+  (e) => e.inst === 'timpani' && e.beat < 16
+);
+check(
+  'Verdi Dies Irae preserva silêncio real (>= 2 tempos) entre os 4 golpes iniciais',
+  diesOpeningBlows.length === 4 &&
+    diesOpeningBlows.every((ev, idx) => idx === 0 || ev.beat - (diesOpeningBlows[idx - 1].beat + diesOpeningBlows[idx - 1].duration) >= 2.0)
+);
+const knightsInsts = new Set(EVENT_SCORE_TRACKS.demo_knights.events.map((e) => e.inst));
+check(
+  'Prokofiev Dance of the Knights usa ritmos pontuados (0.75+0.25) e metais graves (trombone/tuba)',
+  knightsInsts.has('trombone') &&
+    knightsInsts.has('tuba') &&
+    EVENT_SCORE_TRACKS.demo_knights.events.some((e) => Math.abs(e.duration - 0.65) < 0.05) &&
+    EVENT_SCORE_TRACKS.demo_knights.events.some((e) => Math.abs(e.beat % 1 - 0.75) < 0.02)
+);
+
+// 16C. Sistema de Áudio Adaptativo, Curadoria Clássica (Ravel em Batalha), Stems, SFX Elementais e Regras de Virada/Joker
+const curatedAdaptiveIds: EventTrackId[] = [
+  'menu',
+  'exploration',
+  'battle',
+  'boss',
+  'danger',
+  'comeback',
+  'joker',
+  'defeat'
+];
+check(
+  'Curadoria clássica usa Ravel (Quarteto de Cordas 2º mov.) em Batalha e omite loop de Vitória',
+  curatedAdaptiveIds.every((id) => Boolean(EVENT_SCORE_TRACKS[id] && EVENT_SCORE_TRACKS[id].events.length > 0)) &&
+    /debussy|clair de lune/i.test(EVENT_SCORE_TRACKS.menu.inspiration) &&
+    /saint-saëns|danse macabre/i.test(EVENT_SCORE_TRACKS.exploration.inspiration) &&
+    /ravel.*quarteto/i.test(EVENT_SCORE_TRACKS.battle.inspiration) &&
+    EVENT_SCORE_TRACKS.battle.events.some((e) => e.inst === 'pizzicato') &&
+    EVENT_SCORE_TRACKS.battle.events.some((e) => e.inst === 'soloViolin') &&
+    /holst|marte/i.test(EVENT_SCORE_TRACKS.boss.inspiration) &&
+    /stravinsky|sagração/i.test(EVENT_SCORE_TRACKS.danger.inspiration) &&
+    /stravinsky|sagração/i.test(EVENT_SCORE_TRACKS.comeback.inspiration) &&
+    /barber|adagio/i.test(EVENT_SCORE_TRACKS.defeat.inspiration) &&
+    CLASSICAL_CATALOG.every((p) => !PREVIEW_CATALOG.some((pv) => pv.trackId === p.trackId))
+);
+check(
+  'Batuques militares (snare/timpani) presentes em Chefe (5/4 Marte), Perigo, Virada e Shostakovich',
+  (['boss', 'danger', 'comeback', 'demo_shostakovich'] as EventTrackId[]).every((id) =>
+    EVENT_SCORE_TRACKS[id].events.some((e) => e.inst === 'snare') &&
+    EVENT_SCORE_TRACKS[id].events.some((e) => e.inst === 'timpani')
+  ) &&
+    !EVENT_SCORE_TRACKS.danger.events.some((e) => e.inst === 'harpsichord')
+);
+check(
+  'Regra de Música de Virada exige jogador < 50% HP, perdendo em %, golpe poderoso e ultrapassar % do oponente',
+  shouldTriggerComebackMusic({
+    playerHp: 40,
+    playerMaxHp: 100,
+    enemyHpBefore: 65,
+    enemyMaxHp: 100,
+    damageDealt: 35,
+    isPowerfulBlow: true
+  }) === true &&
+    shouldTriggerComebackMusic({
+      playerHp: 55,
+      playerMaxHp: 100,
+      enemyHpBefore: 70,
+      enemyMaxHp: 100,
+      damageDealt: 30,
+      isPowerfulBlow: true
+    }) === false &&
+    shouldTriggerComebackMusic({
+      playerHp: 40,
+      playerMaxHp: 100,
+      enemyHpBefore: 30,
+      enemyMaxHp: 100,
+      damageDealt: 20,
+      isPowerfulBlow: true
+    }) === false &&
+    shouldTriggerComebackMusic({
+      playerHp: 40,
+      playerMaxHp: 100,
+      enemyHpBefore: 90,
+      enemyMaxHp: 100,
+      damageDealt: 30,
+      isPowerfulBlow: true
+    }) === false &&
+    shouldTriggerComebackMusic({
+      playerHp: 40,
+      playerMaxHp: 100,
+      enemyHpBefore: 50,
+      enemyMaxHp: 100,
+      damageDealt: 60,
+      isPowerfulBlow: true
+    }) === false
+);
+check(
+  'Prioridade adaptativa: Joker tem prioridade máxima em combate (acima de Perigo/Virada) e Vitória silencia loop (off)',
+  resolveAdaptiveCombatMusicMode({
+    inBattle: true,
+    isMenuModalOpen: false,
+    battleEndStatus: null,
+    isJokerFormActive: true,
+    comebackMusicActive: true,
+    isLowHpOrResources: true,
+    isBossEncounter: true
+  }) === 'joker' &&
+    resolveAdaptiveCombatMusicMode({
+      inBattle: true,
+      isMenuModalOpen: false,
+      battleEndStatus: 'victory',
+      isJokerFormActive: true,
+      comebackMusicActive: false,
+      isLowHpOrResources: false,
+      isBossEncounter: true
+    }) === 'off' &&
+    resolveAdaptiveCombatMusicMode({
+      inBattle: true,
+      isMenuModalOpen: false,
+      battleEndStatus: 'defeat',
+      isJokerFormActive: true,
+      comebackMusicActive: false,
+      isLowHpOrResources: true,
+      isBossEncounter: true
+    }) === 'defeat'
+);
+
+const auditReport = auditAudioCatalog({ presets: ALL_TRACK_PRESETS });
+check(
+  'auditAudioCatalog aprova o catálogo completo sem erros fatais e valida normalização LUFS',
+  auditReport.ok &&
+    auditReport.errors.length === 0 &&
+    auditReport.checkedPresets === ALL_TRACK_PRESETS.length &&
+    ALL_TRACK_PRESETS.every((p) => p.gainNormalize >= 0.65 && p.gainNormalize <= 1.2)
+);
+const faultyAudit = auditAudioCatalog({
+  presets: [
+    {
+      ...CLASSICAL_CATALOG[0],
+      id: 'faulty-test',
+      recordingLicenseStatus: 'pending_audit',
+      targetLufs: -5,
+      stems: [{ role: 'percussion', gain: 1.5, enabledByDefault: true }]
+    }
+  ]
+});
+check(
+  'auditAudioCatalog detecta licença pendente, LUFS fora da faixa, risco de clipping e ausência de stem base',
+  !faultyAudit.ok &&
+    faultyAudit.errors.some((e) => e.code === 'MISSING_BASE_STEM') &&
+    faultyAudit.errors.some((e) => e.code === 'LUFS_OUT_OF_RANGE') &&
+    faultyAudit.warnings.some((w) => w.code === 'UNVERIFIED_LICENSE') &&
+    faultyAudit.warnings.some((w) => w.code === 'CLIPPING_RISK')
+);
+
+mockLocalStorage.clear();
+const smokeEngine = new AudioEngine();
+smokeEngine.setVolumes({ masterGain: 0.72, musicGain: 0.9, sfxGain: 0.65 });
+smokeEngine.muteAll();
+const mutedSnap = smokeEngine.getSettings();
+const silencedOutputs =
+  smokeEngine.getEffectiveMasterGain() === 0 &&
+  smokeEngine.getEffectiveMusicGain('battle') === 0 &&
+  smokeEngine.getEffectiveSfxGain() === 0;
+smokeEngine.unmuteAll();
+const unmutedSnap = smokeEngine.getSettings();
+check(
+  'AudioEngine: Volume Geral = 0 silencia saída real preservando sliders relativos e Ativar Som restaura anterior',
+  mutedSnap.muted &&
+    mutedSnap.masterGain === 0 &&
+    mutedSnap.musicGain === 0.9 &&
+    mutedSnap.sfxGain === 0.65 &&
+    silencedOutputs &&
+    !unmutedSnap.muted &&
+    Math.abs(unmutedSnap.masterGain - 0.72) < 0.001 &&
+    unmutedSnap.musicGain === 0.9 &&
+    unmutedSnap.sfxGain === 0.65
+);
+
+const allStates: AudioStateId[] = ['auto', 'battle', 'boss', 'comeback', 'joker', 'danger', 'defeat'];
+const statesValid = allStates.every((st) => {
+  const preset = smokeEngine.setState(st);
+  return Boolean(preset.id && preset.stems.length === 4);
+});
+smokeEngine.setStemEnabled('percussion', false);
+const stemCheck = smokeEngine.getStemWeights('boss');
+smokeEngine.setStemEnabled('percussion', true);
+const all8Suits: ElementSuit[] = ['agua', 'terra', 'fogo', 'ar', 'luz', 'sombra', 'vazio', 'caos'];
+smokeEngine.playSpellSfx('caos', 'ultimate');
+check(
+  'AudioEngine: transições nos 8 estados, controle de stems, 8 naipes elementais e ducking automático',
+  statesValid &&
+    stemCheck.percussion === 0 &&
+    stemCheck.base > 0 &&
+    all8Suits.every((s) => Boolean(ELEMENTAL_SFX_CATALOG[s])) &&
+    smokeEngine.getDuckMultiplier() < 1.0
+);
+
+check(
+  'SpellFocus mantém orquestra viva com ducking espectral progressivo (none > scoring > cast > cutin) sem cortar a música',
+  SPELL_FOCUS_PROFILES.none.gainScale === 1 &&
+    SPELL_FOCUS_PROFILES.none.cutoffHz === null &&
+    SPELL_FOCUS_PROFILES.scoring.gainScale < 1 &&
+    SPELL_FOCUS_PROFILES.scoring.gainScale > SPELL_FOCUS_PROFILES.cast.gainScale &&
+    SPELL_FOCUS_PROFILES.cast.gainScale > SPELL_FOCUS_PROFILES.cutin.gainScale &&
+    SPELL_FOCUS_PROFILES.cutin.gainScale > 0 &&
+    (SPELL_FOCUS_PROFILES.scoring.cutoffHz ?? 9999) > (SPELL_FOCUS_PROFILES.cast.cutoffHz ?? 9999) &&
+    (SPELL_FOCUS_PROFILES.cast.cutoffHz ?? 9999) > (SPELL_FOCUS_PROFILES.cutin.cutoffHz ?? 9999) &&
+    (() => {
+      const cond = new OrchestraConductor(() => null, () => true, () => 0.8);
+      cond.setMode('battle');
+      cond.setTransitionLocked(true);
+      cond.setSpellFocus('cast');
+      cond.setMode('joker');
+      // Enquanto o feitiço está em lançamento, a música não troca no meio; fica enfileirada
+      const deferredOk =
+        !cond.isPaused() &&
+        cond.getSpellFocus() === 'cast' &&
+        cond.getMode() === 'battle' &&
+        cond.getDeferredMode() === 'joker';
+      cond.setSpellFocus('none');
+      cond.setTransitionLocked(false);
+      // Assim que o lançamento termina, a nova música assume imediatamente
+      const switchedAfterCast = cond.getMode() === 'joker' && cond.getDeferredMode() === null;
+      cond.setMode('off');
+      return deferredOk && switchedAfterCast && cond.getSpellFocus() === 'none' && cond.getMode() === 'off';
+    })()
+);
+
+// 16D. Motor de VFX Procedural (100% Canvas 2D + SVG, Zero Sprites Externos)
+const allMoods: CutInMood[] = ['desespero', 'poderio', 'caos', 'abismo'];
+const allGestures: HandGestureType[] = ['crushingHand', 'beamPalm', 'snapFingers', 'shadowClaw'];
+check(
+  'VFX Procedural possui paletas para os 8 naipes, 4 climas (desespero/poderio/caos/abismo) e 4 gestos SVG',
+  all8Suits.every((s) => {
+    const p = SUIT_VFX_PALETTES[s];
+    return Boolean(p && p.primary && p.glow && p.kanji && p.defaultPhrases.length > 0);
+  }) &&
+    allMoods.every((m) => {
+      const mp = CUT_IN_MOOD_SPECS[m];
+      return Boolean(mp && mp.maxScale > 0 && mp.durationMs >= 1200 && mp.durationMs <= 2400);
+    }) &&
+    allGestures.every((g) => {
+      const gv = HAND_GESTURE_VECTORS[g];
+      const pt = resolveGestureAxisPoint(g, { x: 100, y: 200 }, { x: 900, y: 100 });
+      return Boolean(
+        gv &&
+          gv.primaryPaths.length >= 4 &&
+          gv.accentPaths.length >= 2 &&
+          gv.axisT > 0 &&
+          gv.axisT < 1 &&
+          pt.x > 100 &&
+          pt.x < 900 &&
+          pt.y > 100 &&
+          pt.y < 200
+      );
+    })
+);
+const voidCircle = describeMagicCircleGeometry('vazio', 100, 4);
+const arCircle = describeMagicCircleGeometry('ar', 70, 2);
+check(
+  'createMagicCircle gera 2–4 anéis concêntricos com direções opostas, polígonos inscritos e glifos rúnicos',
+  voidCircle.rings.length === 4 &&
+    arCircle.rings.length === 2 &&
+    voidCircle.rings[0].direction !== voidCircle.rings[1].direction &&
+    voidCircle.polygonPaths.length >= 2 &&
+    voidCircle.runeGlyphPaths.length >= 10 &&
+    resolveIntensityFromHand('Royal Flush', true) === 'supreme' &&
+    resolveIntensityFromHand('Flush', false) === 'high' &&
+    resolveIntensityFromHand('Par', false) === 'low'
+);
+const testPool = new ParticlePool(32);
+for (let i = 0; i < 50; i++) {
+  testPool.spawn({
+    x: i,
+    y: i,
+    vx: 1,
+    vy: 1,
+    size: 4,
+    maxLife: 1,
+    color: '#fff',
+    shape: 'polygon',
+    sides: 5
+  });
+}
+check(
+  'ParticlePool recicla objetos sem exceder a capacidade fixa (object pooling 60 FPS)',
+  testPool.getCapacity() === 32 && testPool.activeCount() === 32
+);
+const twoScreenSplit = splitCutInPhrases('Dilúvio Primordial - Megatsunami');
+const singleScreenSplit = splitCutInPhrases('COLAPSO ABSOLUTO');
+check(
+  'CutInOverlay divide feitiços com " - " em 2 telas pretas (invocação -> comando) e preserva tela única quando sem separador',
+  twoScreenSplit.first === 'DILÚVIO PRIMORDIAL' &&
+    twoScreenSplit.second === 'MEGATSUNAMI' &&
+    singleScreenSplit.first === 'COLAPSO ABSOLUTO' &&
+    singleScreenSplit.second === undefined
+);
+const testVfxEngine = new SpellVfxEngine();
+const capturedCues: VfxCueName[] = [];
+testVfxEngine.setReducedMotion(true);
+await testVfxEngine.playSpellVfx({
+  suit: 'vazio',
+  intensity: 'supreme',
+  cutInPhrase: 'Colapso Gravitacional - Aniquilar',
+  onVfxCue: (cue) => capturedCues.push(cue)
+});
+check(
+  'SpellVfxEngine dispara sequência completa de cues (cutInStart/impactFrame/charge/hit/end) e respeita reducedMotion',
+  testVfxEngine.isReducedMotion() === true &&
+    capturedCues.includes('cutInStart') &&
+    capturedCues.includes('impactFrame') &&
+    capturedCues.includes('charge') &&
+    capturedCues.includes('hit') &&
+    capturedCues.includes('end')
 );
 
 // 17. Persistência e migração de volumes independentes (geral, música, efeitos)

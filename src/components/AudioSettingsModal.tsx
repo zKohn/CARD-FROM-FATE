@@ -1,16 +1,32 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Music, RotateCcw, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
-import { AudioVolumes, OrchestraTrackId, sounds } from '../audio/soundSystem';
+import { AudioVolumes, OrchestraTrackId, StemRole, sounds } from '../audio/soundSystem';
 
-const PREVIEW_OPTIONS: Array<{ id: OrchestraTrackId | null; label: string }> = [
+const CORE_PREVIEW_OPTIONS: Array<{ id: OrchestraTrackId | null; label: string }> = [
   { id: null, label: 'Auto' },
+  { id: 'menu', label: 'Menu' },
+  { id: 'exploration', label: 'Suspense' },
   { id: 'battle', label: 'Batalha' },
   { id: 'boss', label: 'Chefe' },
   { id: 'comeback', label: 'Virada' },
   { id: 'joker', label: 'Joker' },
-  { id: 'victory_near', label: 'Vitória' },
   { id: 'danger', label: 'Perigo' },
   { id: 'defeat', label: 'Derrota' }
+];
+
+const STEM_OPTIONS: Array<{ role: StemRole; label: string }> = [
+  { role: 'base', label: 'Base' },
+  { role: 'percussion', label: 'Percussão' },
+  { role: 'choir', label: 'Coro' },
+  { role: 'brass', label: 'Metais' }
+];
+
+const EVENT_PREVIEW_OPTIONS: Array<{ id: OrchestraTrackId; label: string }> = [
+  { id: 'demo_shostakovich', label: 'Shostakovich nº 5 (1:30)' },
+  { id: 'demo_knights', label: 'Cavaleiros (Prokofiev)' },
+  { id: 'demo_winter', label: 'Inverno (Vivaldi)' },
+  { id: 'demo_lacrimosa', label: 'Lacrimosa (12/8)' },
+  { id: 'demo_dies_irae', label: 'Dies Irae (Verdi)' }
 ];
 
 interface AudioSettingsModalProps {
@@ -19,6 +35,7 @@ interface AudioSettingsModalProps {
   volumes: AudioVolumes;
   onChangeVolumes: (next: AudioVolumes) => void;
   activeTrack?: { title: string; inspiration: string } | null;
+  onOpenVfxLab?: () => void;
 }
 
 const DEFAULT_AUDIO_VOLUMES: AudioVolumes = {
@@ -32,14 +49,20 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
   onClose,
   volumes,
   onChangeVolumes,
-  activeTrack
+  activeTrack,
+  onOpenVfxLab
 }) => {
   const prevVolumesRef = useRef<AudioVolumes>({ ...DEFAULT_AUDIO_VOLUMES });
   const [previewTrack, setPreviewTrack] = useState<OrchestraTrackId | null>(null);
   const [samplerStatus, setSamplerStatus] = useState(() => sounds.getOrchestraSamplerStatus());
+  const [stemToggles, setStemToggles] = useState<Record<StemRole, boolean>>(() => sounds.getStemToggles());
 
   useEffect(() => {
     if (!isOpen) return;
+    if (volumes.master > 0) prevVolumesRef.current.master = volumes.master;
+    if (volumes.music > 0) prevVolumesRef.current.music = volumes.music;
+    if (volumes.sfx > 0) prevVolumesRef.current.sfx = volumes.sfx;
+    setStemToggles(sounds.getStemToggles());
     const update = () => setSamplerStatus(sounds.getOrchestraSamplerStatus());
     update();
     if (sounds.getOrchestraSamplerStatus().coreReady) return;
@@ -155,7 +178,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {PREVIEW_OPTIONS.map((opt) => {
+            {CORE_PREVIEW_OPTIONS.map((opt) => {
               const isSelected = previewTrack === opt.id;
               return (
                 <button
@@ -177,6 +200,63 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
                 </button>
               );
             })}
+          </div>
+          <div className="pt-1 border-t border-slate-800/80 space-y-1.5">
+            <span className="ui-label text-amber-300 block">
+              Prévias Sinfônicas (Motor de Eventos)
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {EVENT_PREVIEW_OPTIONS.map((opt) => {
+                const isSelected = previewTrack === opt.id;
+                return (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => {
+                      sounds.unlockAudio();
+                      sounds.setMusicPreviewTrack(opt.id);
+                      setPreviewTrack(opt.id);
+                    }}
+                    aria-pressed={isSelected}
+                    className={`px-2 py-1 border ui-label transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-amber-400 bg-amber-900/60 text-amber-100'
+                        : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-500/60 hover:text-amber-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="pt-1 border-t border-slate-800/80 space-y-1.5">
+            <span className="ui-label text-slate-300 block">
+              Camadas Ativas (Stems)
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {STEM_OPTIONS.map((stem) => {
+                const enabled = stemToggles[stem.role];
+                return (
+                  <button
+                    key={stem.role}
+                    type="button"
+                    onClick={() => {
+                      const next = sounds.setStemEnabled(stem.role, !enabled);
+                      setStemToggles({ ...next });
+                    }}
+                    aria-pressed={enabled}
+                    className={`px-2 py-1 border ui-label transition-colors cursor-pointer ${
+                      enabled
+                        ? 'border-emerald-500/70 bg-emerald-950/60 text-emerald-200'
+                        : 'border-slate-800 bg-slate-950 text-slate-500 hover:border-slate-600 hover:text-slate-300'
+                    }`}
+                  >
+                    {stem.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )
@@ -307,6 +387,10 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               onClick={() => {
                 prevVolumesRef.current = { ...DEFAULT_AUDIO_VOLUMES };
                 onChangeVolumes({ ...DEFAULT_AUDIO_VOLUMES });
+                (['base', 'percussion', 'choir', 'brass'] as StemRole[]).forEach((r) => {
+                  sounds.setStemEnabled(r, true);
+                });
+                setStemToggles({ base: true, percussion: true, choir: true, brass: true });
                 setTimeout(() => sounds.playVolumePreview(), 30);
               }}
               className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-amber-500/70 hover:text-amber-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -314,6 +398,19 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Padrão</span>
             </button>
+            {onOpenVfxLab && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenVfxLab();
+                }}
+                className="px-3 py-1.5 border border-indigo-500/70 bg-indigo-950/70 hover:bg-indigo-900 text-indigo-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Testar VFX</span>
+              </button>
+            )}
           </div>
           <button
             type="button"

@@ -592,15 +592,34 @@ body {
   animation: kiInwardStream 560ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-@keyframes jokerImpactFlash {
-  0% { opacity: 0.98; }
-  20% { opacity: 0.72; }
-  65% { opacity: 0.28; }
-  100% { opacity: 0; }
+@keyframes jokerImpactSlam {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  18% { transform: scale(1.1) translate3d(-7px, 4px, 0) rotate(-0.9deg); }
+  38% { transform: scale(0.96) translate3d(7px, -4px, 0) rotate(0.8deg); }
+  62% { transform: scale(1.03) translate3d(-3px, 2px, 0) rotate(-0.3deg); }
+  100% { transform: scale(1) translate3d(0, 0, 0) rotate(0deg); }
 }
 
-.animate-joker-flash {
-  animation: jokerImpactFlash 950ms cubic-bezier(0.12, 0.9, 0.25, 1) forwards;
+.animate-joker-impact-slam {
+  animation: jokerImpactSlam 460ms cubic-bezier(0.16, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes jokerKineticRing {
+  0% {
+    transform: scale(0.24);
+    opacity: 0.92;
+  }
+  60% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-joker-kinetic-ring {
+  animation: jokerKineticRing 520ms cubic-bezier(0.12, 0.9, 0.24, 1) forwards;
 }
 
 @keyframes kiBeamColumn {

@@ -2,6 +2,15 @@
 // Agendador lookahead de alta precisão + 8 movimentos sinfônicos limpos (1 obra por faixa).
 
 import { KeysMode, OrchestraHallMixer, ViolinMode } from './orchestraInstruments';
+import {
+  EVENT_SCORE_TRACKS,
+  EventScoreTrack,
+  EventTrackId,
+  getInstrumentStemRole
+} from './orchestraEventScores';
+import { audioEngine } from './AudioEngine';
+import { getPresetByTrackId } from './catalog';
+import type { StemRole } from './types';
 
 export type MusicMode =
   | 'off'
@@ -11,19 +20,36 @@ export type MusicMode =
   | 'boss'
   | 'comeback'
   | 'joker'
-  | 'victory_near'
   | 'danger'
   | 'defeat';
 
-export type OrchestraTrackId =
+export type CoreOrchestraTrackId =
   | 'menu'
   | 'battle'
   | 'boss'
   | 'comeback'
   | 'joker'
-  | 'victory_near'
   | 'danger'
   | 'defeat';
+
+export type SpellFocusLevel = 'none' | 'scoring' | 'cast' | 'cutin';
+
+export interface SpellFocusProfile {
+  gainScale: number;
+  /** Frequência do filtro passa-baixas (Hz) para abrir espaço limpo aos efeitos sem cortar a música. */
+  cutoffHz: number | null;
+  attackSec: number;
+  releaseSec: number;
+}
+
+export const SPELL_FOCUS_PROFILES: Record<SpellFocusLevel, SpellFocusProfile> = {
+  none: { gainScale: 1.0, cutoffHz: null, attackSec: 0.08, releaseSec: 0.22 },
+  scoring: { gainScale: 0.46, cutoffHz: 1350, attackSec: 0.07, releaseSec: 0.2 },
+  cast: { gainScale: 0.32, cutoffHz: 920, attackSec: 0.055, releaseSec: 0.24 },
+  cutin: { gainScale: 0.22, cutoffHz: 680, attackSec: 0.045, releaseSec: 0.28 }
+};
+
+export type OrchestraTrackId = CoreOrchestraTrackId | EventTrackId;
 
 export type PercussionHit =
   | 'timpani_low'
@@ -36,7 +62,7 @@ export type PercussionHit =
   | 'heartbeat';
 
 export interface OrchestraTrackSpec {
-  id: OrchestraTrackId;
+  id: CoreOrchestraTrackId;
   title: string;
   inspiration: string;
   bpm: number;
@@ -126,9 +152,6 @@ const PERC_TCHAIKOVSKY: PercussionHit[][] = [
 const PERC_MOONLIGHT: PercussionHit[][] = [
   ['timpani_low'], [], ['timpani_high'], [], ['timpani_low'], [], ['timpani_high'], []
 ];
-const PERC_JUPITER: PercussionHit[][] = [
-  ['timpani_low'], [], [], [], ['timpani_high'], [], ['snare'], []
-];
 const PERC_BAROQUE_STORM: PercussionHit[][] = [
   ['timpani_low'], [], ['timpani_high'], [], ['timpani_low'], [], [], []
 ];
@@ -136,7 +159,7 @@ const PERC_FUNERAL: PercussionHit[][] = [
   ['timpani_low'], [], [], [], ['snare'], [], [], []
 ];
 
-export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
+export const ORCHESTRA_TRACKS: Record<CoreOrchestraTrackId, OrchestraTrackSpec> = {
   // =========================================================================
   // 1) MENU — Prelúdio do Grimório (72 BPM, piano + flauta + harpa + cordas)
   // =========================================================================
@@ -655,111 +678,7 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
   },
 
   // =========================================================================
-  // 6) VITÓRIA — "Júpiter, o Mensageiro da Alegria" (Os Planetas, Gustav Holst)
-  // (Sol maior majestoso, 118 BPM, orquestra sinfônica pura)
-  // =========================================================================
-  victory_near: {
-    id: 'victory_near',
-    title: 'Júpiter — O Mensageiro da Alegria',
-    inspiration: 'Júpiter, o Mensageiro da Alegria — Suíte Os Planetas (Gustav Holst)',
-    bpm: 118,
-    subdivision: 2,
-    stepMs: stepMsOf(118, 2),
-    totalSteps: 64,
-    masterGain: 0.94,
-    filterCutoff: 4200,
-    violinStyle: 'legato',
-    keysMode: 'piano',
-    leadInstrument: 'piano_strings',
-    timpaniTuning: [N.G2, N.D3],
-    sections: { intro: [0, 15], middle: [16, 47], ending: [48, 63] },
-    // Hino solene e radiante de Júpiter em Sol maior
-    bass: bn([
-      ['G2', _, _, _, 'Fs2', _, _, _],
-      ['E2', _, _, _, 'B1', _, _, _],
-      ['C2', _, _, _, 'B1', _, _, _],
-      ['A1', _, _, _, 'D2', _, _, _],
-      ['G2', _, _, _, 'Fs2', _, _, _],
-      ['E2', _, _, _, 'B1', _, _, _],
-      ['C2', _, 'D2', _, 'E2', _, 'A1', _],
-      ['D2', _, 'D2', _, 'G2', _, _, _]
-    ]),
-    cellos: bc([
-      [['G2', 'D3'], _, ['B2', 'G3'], _, ['Fs2', 'D3'], _, ['A2', 'D3'], _],
-      [['E2', 'B2'], _, ['G2', 'B2'], _, ['B1', 'Fs2'], _, ['D2', 'Fs2'], _],
-      [['C2', 'G2'], _, ['E2', 'G2'], _, ['B1', 'G2'], _, ['D2', 'G2'], _],
-      [['A1', 'E2'], _, ['C2', 'E2'], _, ['D2', 'A2'], _, ['Fs2', 'A2'], _],
-      [['G2', 'D3'], _, ['B2', 'G3'], _, ['Fs2', 'D3'], _, ['A2', 'D3'], _],
-      [['E2', 'B2'], _, ['G2', 'B2'], _, ['B1', 'Fs2'], _, ['D2', 'Fs2'], _],
-      [['C2', 'G2'], _, ['D2', 'A2'], _, ['E2', 'B2'], _, ['A1', 'E2'], _],
-      [['D2', 'A2'], _, ['D2', 'Fs2', 'A2'], _, ['G2', 'D3', 'G3'], _, _, _]
-    ]),
-    strings: bc([
-      [['G3', 'B3', 'D4'], _, _, _, ['Fs3', 'A3', 'D4'], _, _, _],
-      [['E3', 'G3', 'B3'], _, _, _, ['D3', 'Fs3', 'B3'], _, _, _],
-      [['C4', 'E4', 'G4'], _, _, _, ['B3', 'D4', 'G4'], _, _, _],
-      [['A3', 'C4', 'E4'], _, _, _, ['D3', 'Fs3', 'A3'], _, _, _],
-      [['G4', 'B4', 'D5'], _, _, _, ['Fs4', 'A4', 'D5'], _, _, _],
-      [['E4', 'G4', 'B4'], _, _, _, ['D4', 'Fs4', 'B4'], _, _, _],
-      [['C4', 'E4', 'G4'], _, ['D4', 'Fs4', 'A4'], _, ['E4', 'G4', 'B4'], _, ['C4', 'E4', 'A4'], _],
-      [['D4', 'Fs4', 'A4'], _, ['D4', 'Fs4', 'A4'], _, ['G4', 'B4', 'D5'], _, _, _]
-    ]),
-    horns: bc([
-      [['G3', 'D4'], _, _, _, ['Fs3', 'D4'], _, _, _],
-      [['E3', 'B3'], _, _, _, ['D3', 'B3'], _, _, _],
-      [['C3', 'G3', 'C4'], _, _, _, ['B2', 'G3', 'B3'], _, _, _],
-      [['A2', 'E3', 'A3'], _, _, _, ['D3', 'A3', 'D4'], _, _, _],
-      [['G3', 'D4', 'G4'], _, _, _, ['Fs3', 'D4', 'Fs4'], _, _, _],
-      [['E3', 'B3', 'E4'], _, _, _, ['D3', 'B3', 'D4'], _, _, _],
-      [['C3', 'G3', 'C4'], _, ['D3', 'A3', 'D4'], _, ['E3', 'B3', 'E4'], _, ['A3', 'E4'], _],
-      [['D3', 'A3', 'D4'], _, ['D3', 'A3'], _, ['G3', 'D4', 'G4'], _, _, _]
-    ]),
-    brass: bc([
-      [_, _, _, _, _, _, _, _],
-      [_, _, _, _, _, _, _, _],
-      [['C4', 'G4'], _, _, _, ['B3', 'G4'], _, _, _],
-      [['A3', 'E4'], _, _, _, ['D4', 'A4'], _, _, _],
-      [['G4', 'B4', 'D5'], _, _, _, ['Fs4', 'A4', 'D5'], _, _, _],
-      [['E4', 'G4', 'B4'], _, _, _, ['D4', 'Fs4', 'B4'], _, _, _],
-      [['C4', 'E4', 'G4'], _, ['D4', 'Fs4', 'A4'], _, ['E4', 'G4', 'B4'], _, ['E4', 'A4'], _],
-      [['D4', 'Fs4', 'A4'], _, ['D4', 'A4'], _, ['G4', 'B4', 'D5'], _, _, _]
-    ]),
-    // Melodia majestosa de Júpiter
-    lead: bn([
-      ['D5', _, 'G5', _, 'A5', _, 'A5', 'C6'],
-      ['B5', _, 'G5', _, 'C6', _, 'D6', _],
-      ['C6', _, 'B5', 'C6', 'A5', _, 'G5', _],
-      ['E5', _, 'G5', 'A5', 'A5', _, _, _],
-      ['D5', _, 'G5', _, 'A5', _, 'A5', 'C6'],
-      ['B5', _, 'G5', _, 'C6', _, 'D6', _],
-      ['C6', _, 'B5', 'A5', 'G5', _, 'E5', 'Fs5'],
-      ['G5', _, 'A5', 'Fs5', 'G5', _, _, _]
-    ]),
-    woodwind: emptyArr(64),
-    keys: bc([
-      [['G2', 'B2', 'D3'], _, ['B2', 'D3', 'G3'], _, ['Fs2', 'A2', 'D3'], _, ['A2', 'D3', 'Fs3'], _],
-      [['E2', 'G2', 'B2'], _, ['G2', 'B2', 'E3'], _, ['B2', 'D3', 'Fs3'], _, ['D3', 'Fs3', 'B3'], _],
-      [['C3', 'E3', 'G3'], _, ['E3', 'G3', 'C4'], _, ['B2', 'D3', 'G3'], _, ['D3', 'G3', 'B3'], _],
-      [['A2', 'C3', 'E3'], _, ['C3', 'E3', 'A3'], _, ['D3', 'Fs3', 'A3'], _, ['Fs3', 'A3', 'D4'], _],
-      [['G3', 'B3', 'D4'], _, ['B3', 'D4', 'G4'], _, ['Fs3', 'A3', 'D4'], _, ['A3', 'D4', 'Fs4'], _],
-      [['E3', 'G3', 'B3'], _, ['G3', 'B3', 'E4'], _, ['D3', 'Fs3', 'B3'], _, ['Fs3', 'B3', 'D4'], _],
-      [['C3', 'E3', 'G3'], _, ['D3', 'Fs3', 'A3'], _, ['E3', 'G3', 'B3'], _, ['A2', 'E3', 'A3'], _],
-      [['D3', 'Fs3', 'A3'], _, ['D3', 'A3', 'D4'], _, ['G2', 'B2', 'D3', 'G3'], _, _, _]
-    ]),
-    percussion: bars([
-      PERC_JUPITER,
-      PERC_JUPITER,
-      PERC_JUPITER,
-      PERC_JUPITER,
-      PERC_JUPITER,
-      PERC_JUPITER,
-      PERC_JUPITER,
-      [['timpani_low', 'cymbal'], [], ['timpani_high'], [], ['timpani_low', 'cymbal'], [], [], []]
-    ])
-  },
-
-  // =========================================================================
-  // 7) PERIGO — The Four Seasons: Concerto No. 2 in G minor (Summer Presto)
+  // 6) PERIGO — The Four Seasons: Concerto No. 2 in G minor (Summer Presto)
   // (Antonio Vivaldi, Sol menor, 154 BPM, tremolo16 + cravo + violino solista)
   // =========================================================================
   danger: {
@@ -909,18 +828,31 @@ export const ORCHESTRA_TRACKS: Record<OrchestraTrackId, OrchestraTrackSpec> = {
   }
 };
 
+function isEventTrackId(id: OrchestraTrackId): id is EventTrackId {
+  return Object.prototype.hasOwnProperty.call(EVENT_SCORE_TRACKS, id);
+}
+
 function resolveTrackId(mode: MusicMode): OrchestraTrackId | null {
   if (mode === 'off') return null;
-  if (mode === 'exploration') return 'battle';
   return mode;
 }
 
 export class OrchestraConductor {
   private currentMode: MusicMode = 'off';
+  private deferredMode: MusicMode | null = null;
+  private transitionLocked = false;
   private previewTrack: OrchestraTrackId | null = null;
   private schedulerTimer: ReturnType<typeof setInterval> | null = null;
+  private transitionTimer: ReturnType<typeof setTimeout> | null = null;
+  private breathTimer: ReturnType<typeof setTimeout> | null = null;
+  private isFadingOut = false;
+  private entranceRampUntil = 0;
+  private spellFocus: SpellFocusLevel = 'none';
   private nextNoteTime = 0;
   private step = 0;
+  private eventLoopStart = 0;
+  private eventCursor = 0;
+  private pausedEventElapsed = 0;
   private paused = false;
   private hall = new OrchestraHallMixer();
 
@@ -937,9 +869,87 @@ export class OrchestraConductor {
     return this.previewTrack || resolveTrackId(this.currentMode);
   }
 
+  private clearTransitionTimer() {
+    if (this.transitionTimer !== null) {
+      clearTimeout(this.transitionTimer);
+      this.transitionTimer = null;
+    }
+    if (this.breathTimer !== null) {
+      clearTimeout(this.breathTimer);
+      this.breathTimer = null;
+    }
+    this.isFadingOut = false;
+  }
+
+  private getEffectiveTargetVolume(): number {
+    if ((this.paused && !this.previewTrack) || this.isFadingOut) return 0.00001;
+    const raw = this.getVolume();
+    if (raw <= 0) return 0.00001;
+    const focusScale = this.previewTrack ? 1.0 : SPELL_FOCUS_PROFILES[this.spellFocus].gainScale;
+    return Math.max(0.00001, raw * focusScale);
+  }
+
+  private applyFilterForActiveTrack(ctx: AudioContext | null, trackCutoff: number, timeConstant?: number) {
+    if (!ctx) return;
+    const focus = this.previewTrack ? SPELL_FOCUS_PROFILES.none : SPELL_FOCUS_PROFILES[this.spellFocus];
+    if (focus.cutoffHz !== null) {
+      this.hall.setFilterCutoff(ctx, Math.min(trackCutoff, focus.cutoffHz), ctx.currentTime, {
+        forceExact: true,
+        timeConstant: timeConstant ?? focus.attackSec
+      });
+    } else {
+      this.hall.setFilterCutoff(ctx, trackCutoff, ctx.currentTime, {
+        forceExact: false,
+        timeConstant: timeConstant ?? focus.releaseSec
+      });
+    }
+  }
+
+  private getActiveTrackCutoff(): number {
+    const trackId = this.activeTrackId();
+    if (!trackId) return 4400;
+    const ev = EVENT_SCORE_TRACKS[trackId];
+    if (ev) return ev.filterCutoff;
+    const fallback = (ORCHESTRA_TRACKS as Partial<Record<OrchestraTrackId, OrchestraTrackSpec>>)[trackId];
+    return fallback ? fallback.filterCutoff : 4400;
+  }
+
+  private resetEventClock() {
+    this.eventLoopStart = 0;
+    this.eventCursor = 0;
+    this.pausedEventElapsed = 0;
+  }
+
   public syncVolume() {
-    const target = this.paused ? 0.0001 : Math.max(0.0001, this.getVolume());
-    this.hall.setTargetVolume(this.getCtx(), target, this.paused ? 0.06 : 0.07);
+    const raw = this.getVolume();
+    const target = this.getEffectiveTargetVolume();
+    this.hall.setTargetVolume(this.getCtx(), target, this.paused || raw <= 0 ? 0.04 : 0.08);
+    if (raw <= 0) {
+      this.hall.stopAllNotes();
+    }
+  }
+
+  /**
+   * Ducking espectral para momentos de conjuração: mantém a orquestra viva ao fundo (sem vazio)
+   * enquanto reduz agudos e volume suavemente para os efeitos de feitiço brilharem na frente.
+   */
+  public setSpellFocus(level: SpellFocusLevel) {
+    if (this.spellFocus === level) return;
+    const prev = this.spellFocus;
+    this.spellFocus = level;
+    if (this.previewTrack) return;
+
+    const ctx = this.getCtx();
+    const profile = SPELL_FOCUS_PROFILES[level];
+    const isRelaxing = level === 'none' || (prev === 'cutin' && level !== 'cutin');
+    const tc = isRelaxing ? profile.releaseSec : profile.attackSec;
+
+    this.hall.setTargetVolume(ctx, this.getEffectiveTargetVolume(), tc);
+    this.applyFilterForActiveTrack(ctx, this.getActiveTrackCutoff(), tc);
+  }
+
+  public getSpellFocus(): SpellFocusLevel {
+    return this.spellFocus;
   }
 
   public isPaused(): boolean {
@@ -962,11 +972,17 @@ export class OrchestraConductor {
     this.paused = paused;
     const ctx = this.getCtx();
     if (paused && !this.previewTrack) {
+      const activeId = this.activeTrackId();
+      if (ctx && activeId && isEventTrackId(activeId) && this.eventLoopStart > 0) {
+        const dur = EVENT_SCORE_TRACKS[activeId].durationSec;
+        this.pausedEventElapsed = Math.max(0, (ctx.currentTime - this.eventLoopStart) % dur);
+      }
       this.stop();
       this.hall.stopAllNotes();
       this.hall.setTargetVolume(ctx, 0.0001, 0.06);
     } else if (!paused) {
-      this.hall.setTargetVolume(ctx, Math.max(0.0001, this.getVolume()), 0.1);
+      this.hall.setTargetVolume(ctx, this.getEffectiveTargetVolume(), 0.14);
+      this.applyFilterForActiveTrack(ctx, this.getActiveTrackCutoff(), 0.16);
       if (this.activeTrackId() && this.canPlay()) {
         this.start();
       }
@@ -975,16 +991,33 @@ export class OrchestraConductor {
 
   public setPreviewTrack(trackId: OrchestraTrackId | null) {
     if (this.previewTrack === trackId) return;
+    this.clearTransitionTimer();
     this.previewTrack = trackId;
     this.step = 0;
+    this.resetEventClock();
     this.stop();
-    this.hall.stopAllNotes();
-    if (trackId) {
-      this.hall.setTargetVolume(this.getCtx(), Math.max(0.0001, this.getVolume()), 0.05);
-      if (this.canPlay()) this.start();
-    } else if (!this.paused && this.currentMode !== 'off' && this.canPlay()) {
-      this.start();
+    const ctx = this.getCtx();
+    if (ctx && this.hall) {
+      this.hall.setTargetVolume(ctx, 0.00001, 0.035);
     }
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = null;
+      this.hall.stopAllNotes();
+      if (trackId) {
+        audioEngine.syncPresetForTrack(trackId);
+        this.hall.setTargetVolume(this.getCtx(), this.getEffectiveTargetVolume(), 0.08);
+        this.applyFilterForActiveTrack(this.getCtx(), this.getActiveTrackCutoff(), 0.08);
+        if (this.canPlay()) this.start();
+      } else {
+        const fallbackId = resolveTrackId(this.currentMode);
+        if (fallbackId) audioEngine.syncPresetForTrack(fallbackId);
+        this.hall.setTargetVolume(this.getCtx(), this.getEffectiveTargetVolume(), 0.12);
+        this.applyFilterForActiveTrack(this.getCtx(), this.getActiveTrackCutoff(), 0.12);
+        if (!this.paused && this.currentMode !== 'off' && this.canPlay()) {
+          this.start();
+        }
+      }
+    }, 80);
   }
 
   public getPreviewTrack(): OrchestraTrackId | null {
@@ -994,30 +1027,179 @@ export class OrchestraConductor {
   public getActiveTrackInfo(): { id: OrchestraTrackId; title: string; inspiration: string } | null {
     const trackId = this.activeTrackId();
     if (!trackId) return null;
-    const spec = ORCHESTRA_TRACKS[trackId];
-    return { id: spec.id, title: spec.title, inspiration: spec.inspiration };
+    const ev = EVENT_SCORE_TRACKS[trackId];
+    if (ev) {
+      return { id: ev.id, title: ev.title, inspiration: ev.inspiration };
+    }
+    const fallback = (ORCHESTRA_TRACKS as Partial<Record<OrchestraTrackId, OrchestraTrackSpec>>)[trackId];
+    return fallback ? { id: fallback.id, title: fallback.title, inspiration: fallback.inspiration } : null;
   }
 
   public getMode(): MusicMode {
     return this.currentMode;
   }
 
+  public getDeferredMode(): MusicMode | null {
+    return this.deferredMode;
+  }
+
+  public isTransitionLocked(): boolean {
+    return this.transitionLocked;
+  }
+
+  /**
+   * Trava trocas de faixa durante lançamentos de feitiços para que a nova música
+   * entre somente após o término completo do feitiço, com delimitação clara.
+   */
+  public setTransitionLocked(locked: boolean) {
+    if (this.transitionLocked === locked) return;
+    this.transitionLocked = locked;
+    if (!locked && this.deferredMode !== null) {
+      const next = this.deferredMode;
+      this.deferredMode = null;
+      if (next !== this.currentMode) {
+        this.applyModeTransition(next);
+      }
+    }
+  }
+
   public isRunning(): boolean {
     return this.schedulerTimer !== null;
   }
 
+  /**
+   * Transição limpa e delimitada entre cenas e movimentos sinfônicos:
+   * - Durante lançamentos de feitiços (transitionLocked), adia trocas de combate até o fim do feitiço.
+   * - Ao trocar: (1) fade-out suave, (2) silêncio breve de respiro (delimitação clara), (3) entrada limpa da nova obra.
+   */
   public setMode(mode: MusicMode) {
-    if (this.currentMode === mode && (mode === 'off' || this.paused || this.schedulerTimer !== null || this.previewTrack !== null)) {
+    if (this.transitionLocked && mode !== 'menu' && this.currentMode !== 'off') {
+      this.deferredMode = mode;
       return;
     }
+    this.deferredMode = null;
+    this.applyModeTransition(mode);
+  }
+
+  private applyModeTransition(mode: MusicMode) {
+    if (
+      this.currentMode === mode &&
+      (mode === 'off' || this.paused || this.schedulerTimer !== null || this.isFadingOut || this.previewTrack !== null)
+    ) {
+      return;
+    }
+    const prevMode = this.currentMode;
     this.currentMode = mode;
     if (this.previewTrack) return;
-    this.step = 0;
+
+    const wasActive = prevMode !== 'off' && (this.schedulerTimer !== null || this.isFadingOut);
+    this.clearTransitionTimer();
     this.stop();
-    this.hall.stopAllNotes();
-    if (mode !== 'off' && this.canPlay() && !this.paused) {
-      this.start();
+
+    const resolved = resolveTrackId(mode);
+    if (resolved) {
+      audioEngine.syncPresetForTrack(resolved);
     }
+
+    const ctx = this.getCtx();
+
+    // Sem faixa anterior audível (ou em ambiente sem AudioContext): inicia direto com fade-in limpo
+    if (!wasActive || !ctx || ctx.state !== 'running') {
+      this.step = 0;
+      this.resetEventClock();
+      this.hall.stopAllNotes();
+      if (mode !== 'off' && this.canPlay() && !this.paused) {
+        this.hall.setTargetVolume(ctx, 0.00001, 0.01);
+        this.start();
+        this.hall.setTargetVolume(ctx, this.getEffectiveTargetVolume(), 0.18);
+        this.applyFilterForActiveTrack(ctx, this.getActiveTrackCutoff(), 0.16);
+      }
+      return;
+    }
+
+    // Transição dramática lenta e atmosférica exclusiva para Perigo (tensão se estabelecendo aos poucos):
+    // 1) Drenagem lenta da música atual (fade-out + fechamento de filtro em 880ms)
+    // 2) Ponte de tensão sombria de 2.1s (bordão grave + cordas em trêmolo crescendo + 3 pulsos lentos de tímpano)
+    // 3) Entrada gradual em crescendo da melodia de Perigo (filtro abrindo + volume crescendo em ~2s)
+    if (mode === 'danger') {
+      const drainMs = 880;
+      const bridgeMs = 2100;
+      this.isFadingOut = true;
+      this.hall.setTargetVolume(ctx, 0.00001, 0.28);
+      this.hall.setFilterCutoff(ctx, 560, ctx.currentTime, { forceExact: true, timeConstant: 0.26 });
+
+      this.transitionTimer = setTimeout(() => {
+        this.transitionTimer = null;
+        this.step = 0;
+        this.resetEventClock();
+        this.hall.stopAllNotes();
+
+        if (this.currentMode !== 'danger' || this.previewTrack || !this.canPlay() || this.paused) {
+          this.isFadingOut = false;
+          return;
+        }
+
+        const bridgeCtx = this.getCtx();
+        if (bridgeCtx && bridgeCtx.state === 'running') {
+          this.playDangerTensionBridge(bridgeCtx);
+        }
+
+        this.breathTimer = setTimeout(() => {
+          this.breathTimer = null;
+          this.isFadingOut = false;
+          if (this.currentMode === 'danger' && !this.previewTrack && this.canPlay() && !this.paused) {
+            const enterCtx = this.getCtx();
+            if (enterCtx && enterCtx.state === 'running') {
+              // Começa abafada e suave, abrindo progressivamente ao longo de ~2.1s sem choque súbito
+              this.entranceRampUntil = enterCtx.currentTime + 2.15;
+              this.hall.setTargetVolume(enterCtx, Math.max(0.00001, this.getEffectiveTargetVolume() * 0.22), 0.03);
+              this.hall.setFilterCutoff(enterCtx, 780, enterCtx.currentTime, { forceExact: true, timeConstant: 0.04 });
+              this.start();
+              this.hall.setTargetVolume(enterCtx, this.getEffectiveTargetVolume(), 0.78);
+              this.applyFilterForActiveTrack(enterCtx, this.getActiveTrackCutoff(), 0.85);
+            } else {
+              this.start();
+            }
+          }
+        }, bridgeMs);
+      }, drainMs);
+      return;
+    }
+
+    // Delimitação clara em 3 estágios: Fade-out -> Respiro de silêncio -> Entrada limpa da nova obra
+    const fadeOutMs = mode === 'off' || mode === 'defeat' ? 380 : 300;
+    const silenceGapMs = mode === 'off' ? 0 : mode === 'joker' || mode === 'comeback' ? 200 : 250;
+    const fadeOutTc = fadeOutMs / 3500;
+    const fadeInTc = mode === 'joker' || mode === 'comeback' ? 0.12 : 0.2;
+
+    this.isFadingOut = true;
+    this.hall.setTargetVolume(ctx, 0.00001, Math.max(0.04, fadeOutTc));
+
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = null;
+      this.step = 0;
+      this.resetEventClock();
+      this.hall.stopAllNotes();
+
+      if (this.currentMode === 'off' || this.previewTrack || !this.canPlay() || this.paused) {
+        this.isFadingOut = false;
+        return;
+      }
+
+      this.breathTimer = setTimeout(() => {
+        this.breathTimer = null;
+        this.isFadingOut = false;
+        if (this.currentMode !== 'off' && !this.previewTrack && this.canPlay() && !this.paused) {
+          this.start();
+          const activeCtx = this.getCtx();
+          if (activeCtx) {
+            this.entranceRampUntil = activeCtx.currentTime + fadeInTc * 2.5;
+          }
+          this.hall.setTargetVolume(activeCtx, this.getEffectiveTargetVolume(), fadeInTc);
+          this.applyFilterForActiveTrack(activeCtx, this.getActiveTrackCutoff(), fadeInTc);
+        }
+      }, silenceGapMs);
+    }, fadeOutMs);
   }
 
   public stop() {
@@ -1036,8 +1218,19 @@ export class OrchestraConductor {
     const ctx = this.getCtx();
     if (ctx && ctx.state === 'running') {
       this.nextNoteTime = ctx.currentTime + 0.03;
+      if (isEventTrackId(trackId)) {
+        const evTrack = EVENT_SCORE_TRACKS[trackId];
+        this.eventLoopStart = ctx.currentTime + 0.03 - this.pausedEventElapsed;
+        this.eventCursor = evTrack.events.findIndex((e) => e.timeSec >= this.pausedEventElapsed);
+        if (this.eventCursor < 0) {
+          this.eventCursor = 0;
+          this.eventLoopStart = ctx.currentTime + 0.03;
+        }
+        this.pausedEventElapsed = 0;
+      }
     } else {
       this.nextNoteTime = 0;
+      this.eventLoopStart = 0;
     }
 
     this.scheduler();
@@ -1046,7 +1239,7 @@ export class OrchestraConductor {
     }, this.lookaheadMs);
   }
 
-  // Agendador lookahead de precisão: nunca perde o compasso mesmo sob animação pesada
+  // Agendador lookahead de precisão: suporta tanto faixas em grade quanto partituras por eventos reais
   private scheduler() {
     if ((this.paused && !this.previewTrack) || !this.canPlay()) return;
     const trackId = this.activeTrackId();
@@ -1054,17 +1247,101 @@ export class OrchestraConductor {
     const ctx = this.getCtx();
     if (!ctx || ctx.state !== 'running') return;
 
+    const evTrack = EVENT_SCORE_TRACKS[trackId];
+    if (evTrack) {
+      this.scheduleEventTrack(ctx, evTrack);
+      return;
+    }
+
+    const track = (ORCHESTRA_TRACKS as Partial<Record<OrchestraTrackId, OrchestraTrackSpec>>)[trackId];
+    if (!track) return;
+
     if (this.nextNoteTime < ctx.currentTime - 0.1 || this.nextNoteTime === 0) {
       this.nextNoteTime = ctx.currentTime + 0.03;
     }
 
-    const track = ORCHESTRA_TRACKS[trackId];
     const stepSec = track.stepMs / 1000;
 
     while (this.nextNoteTime < ctx.currentTime + this.scheduleAheadSec) {
       this.scheduleStep(ctx, track, this.step % track.totalSteps, this.nextNoteTime, stepSec);
       this.step++;
       this.nextNoteTime += stepSec;
+    }
+  }
+
+  /** Ponte atmosférica de 2.1s que estabelece o drama antes da entrada da música de Perigo. */
+  private playDangerTensionBridge(ctx: AudioContext) {
+    const baseTarget = Math.max(0.00001, this.getVolume() * SPELL_FOCUS_PROFILES[this.spellFocus].gainScale);
+    const { dry } = this.hall.ensureBus(ctx, baseTarget * 0.25);
+    const now = ctx.currentTime;
+
+    // Crescendo lento do filtro e do barramento durante o prelúdio de tensão
+    this.hall.setTargetVolume(ctx, baseTarget * 0.62, 0.55);
+    this.hall.setFilterCutoff(ctx, 1350, now, { forceExact: true, timeConstant: 0.45 });
+
+    // Bordão grave sustentado (Contrabaixo + Violoncelos em D1/D2)
+    this.hall.playEvent(ctx, dry, 'contrabass', [N.D2 * 0.5], now + 0.05, 2.05, 48);
+    this.hall.playEvent(ctx, dry, 'cellos', [N.D2, N.A2], now + 0.12, 1.95, 52);
+
+    // Cordas em trêmolo sombrio (segunda menor + trítono D3–Eb3–Ab3) crescendo em duas ondas
+    this.hall.playEvent(ctx, dry, 'tremoloStrings', [N.D3, N.Eb3], now + 0.35, 1.75, 44);
+    this.hall.playEvent(ctx, dry, 'tremoloStrings', [N.D3, N.Eb3, N.Ab3], now + 1.15, 1.05, 62);
+
+    // Três batimentos lentos e abafados de tímpano (pulso cardíaco acelerando suavemente)
+    this.hall.playEvent(ctx, dry, 'timpani', [N.D2], now + 0.15, 0.7, 46);
+    this.hall.playEvent(ctx, dry, 'timpani', [N.D2], now + 0.95, 0.65, 56);
+    this.hall.playEvent(ctx, dry, 'timpani', [N.Ab2], now + 1.62, 0.55, 66);
+  }
+
+  private scheduleEventTrack(ctx: AudioContext, track: EventScoreTrack) {
+    if (track.events.length === 0 || track.durationSec <= 0) return;
+    const targetVol = this.getEffectiveTargetVolume();
+    const { dry } = this.hall.ensureBus(ctx, targetVol);
+    const now = ctx.currentTime;
+    if (now >= this.entranceRampUntil) {
+      this.applyFilterForActiveTrack(ctx, track.filterCutoff);
+      this.hall.setTargetVolume(ctx, targetVol, 0.08);
+    }
+
+    const preset = getPresetByTrackId(track.id);
+    const gainNormalize = preset ? preset.gainNormalize : 1.0;
+    const stemWeights: Record<StemRole, number> = audioEngine.getStemWeights(track.id);
+
+    if (this.eventLoopStart === 0 || now - this.eventLoopStart > track.durationSec + 1.0) {
+      this.eventLoopStart = now + 0.03;
+      this.eventCursor = 0;
+    }
+
+    const horizon = now + this.scheduleAheadSec;
+    let safety = 0;
+    while (safety < 128) {
+      safety++;
+      if (this.eventCursor >= track.events.length) {
+        this.eventLoopStart += track.durationSec;
+        this.eventCursor = 0;
+      }
+      const ev = track.events[this.eventCursor];
+      const absTime = this.eventLoopStart + ev.timeSec;
+      if (absTime >= horizon) break;
+      if (absTime >= now - 0.05) {
+        const stemRole = getInstrumentStemRole(ev.inst);
+        const stemGain = stemWeights[stemRole];
+        if (stemGain > 0.01) {
+          const playAt = Math.max(now + 0.005, absTime);
+          const effectiveVel = ev.velocity * track.masterGain * gainNormalize * Math.min(1.15, stemGain);
+          this.hall.playEvent(
+            ctx,
+            dry,
+            ev.inst,
+            ev.notes,
+            playAt,
+            ev.durSec,
+            effectiveVel,
+            ev.strumSec ?? 0
+          );
+        }
+      }
+      this.eventCursor++;
     }
   }
 
@@ -1075,9 +1352,12 @@ export class OrchestraConductor {
     time: number,
     stepSec: number
   ) {
-    const { dry } = this.hall.ensureBus(ctx, this.getVolume());
-    this.hall.setFilterCutoff(ctx, track.filterCutoff, time);
-    this.hall.setTargetVolume(ctx, this.paused && !this.previewTrack ? 0.0001 : this.getVolume(), 0.04);
+    const targetVol = this.getEffectiveTargetVolume();
+    const { dry } = this.hall.ensureBus(ctx, targetVol);
+    if (ctx.currentTime >= this.entranceRampUntil) {
+      this.applyFilterForActiveTrack(ctx, track.filterCutoff);
+      this.hall.setTargetVolume(ctx, targetVol, 0.07);
+    }
 
     const sectionGain =
       idx <= track.sections.intro[1]
@@ -1141,7 +1421,8 @@ export class OrchestraConductor {
     if (fluteNote) {
       const hold = computeHoldSteps(track.woodwind, idx, 4, total);
       const dur = track.id === 'menu' ? 1.15 : Math.max(stepSec * 0.9, hold * stepSec * 0.98);
-      this.hall.playFlute(ctx, dry, fluteNote, time, dur, track.id === 'menu' ? dynVol * 0.8 : dynVol * 0.45, track.id === 'menu');
+      const fluteVol = track.id === 'menu' || !leadActive ? dynVol * 0.88 : dynVol * 0.45;
+      this.hall.playFlute(ctx, dry, fluteNote, time, dur, fluteVol, track.id === 'menu' || !leadActive);
     }
 
     const leadNote = track.lead?.[idx];
@@ -1213,16 +1494,18 @@ export class OrchestraConductor {
     if (!ctx || ctx.state !== 'running') return;
     const { dry } = this.hall.ensureBus(ctx, this.getVolume());
     const now = ctx.currentTime;
-    const vol = 1.15;
+    const vol = 1.12;
 
-    // Abertura heroica em Ré bemol maior (Tchaikovsky — Concerto para Piano nº 1)
-    this.hall.playTimpani(ctx, dry, N.F2, now, vol * 0.62);
-    this.hall.playCymbal(ctx, dry, now, vol * 0.34);
-    this.hall.playKeys(ctx, dry, [N.Db3, N.F3, N.Ab3, N.Db4], now, 1.05, vol * 1.12, 'piano');
-    this.hall.playKeys(ctx, dry, [N.Gb3, N.Bb3, N.Db4, N.Gb4], now + 0.34, 1.25, vol * 1.14, 'piano');
-    this.hall.playFrenchHorns(ctx, dry, [N.F4, N.Db4], now + 0.04, 1.2, vol * 1.05);
-    this.hall.playViolins(ctx, dry, [N.Db4, N.F4, N.Ab4, N.Db5], now + 0.16, 1.35, vol * 1.08, 'legato');
-    this.hall.playSoloPiano(ctx, dry, N.F5, now + 0.34, 1.2, vol * 1.15);
+    // Clímax de virada em Ré menor com batuque militar equilibrado + metais + piano
+    this.hall.playMilitarySnare(ctx, dry, now, vol * 0.62, true);
+    this.hall.playMilitarySnare(ctx, dry, now + 0.14, vol * 0.5, false);
+    this.hall.playMilitarySnare(ctx, dry, now + 0.28, vol * 0.72, true);
+    this.hall.playTimpani(ctx, dry, N.D2, now, vol * 0.48);
+    this.hall.playTimpani(ctx, dry, N.A2, now + 0.28, vol * 0.52);
+    this.hall.playCymbal(ctx, dry, now + 0.28, vol * 0.3);
+    this.hall.playKeys(ctx, dry, [N.D3, N.A3, N.D4, N.F4], now, 1.15, vol * 1.08, 'piano');
+    this.hall.playFrenchHorns(ctx, dry, [N.D4, N.A4], now + 0.06, 1.1, vol * 1.05);
+    this.hall.playTrumpets(ctx, dry, [N.D5, N.F5, N.A5], now + 0.28, 1.15, vol * 1.08);
   }
 
   public playJokerAwakeningStinger() {

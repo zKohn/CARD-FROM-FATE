@@ -5,6 +5,31 @@ import { OrchestraSamplerBank, SamplerStatus, volToVelocity } from './orchestraS
 
 export type ViolinMode = 'legato' | 'spiccato' | 'tremolo16';
 export type KeysMode = 'piano' | 'harpsichord';
+export type EventInstrument =
+  | 'piano'
+  | 'soloPiano'
+  | 'harpsichord'
+  | 'violins'
+  | 'soloViolin'
+  | 'tremoloStrings'
+  | 'cellos'
+  | 'contrabass'
+  | 'pizzicato'
+  | 'horns'
+  | 'trumpets'
+  | 'trombone'
+  | 'tuba'
+  | 'flute'
+  | 'piccolo'
+  | 'oboe'
+  | 'clarinet'
+  | 'bassoon'
+  | 'choir'
+  | 'harp'
+  | 'timpani'
+  | 'bassDrum'
+  | 'snare'
+  | 'cymbal';
 
 function makeSoftClipCurve(amount: number): Float32Array {
   const samples = 256;
@@ -130,10 +155,23 @@ export class OrchestraHallMixer {
     this.masterBus.gain.setTargetAtTime(Math.max(0.0001, target), ctx.currentTime, timeConstant);
   }
 
-  public setFilterCutoff(ctx: AudioContext, cutoff: number, time: number) {
-    if (!this.masterFilter || this.boundCtx !== ctx) return;
-    const effective = this.sampler.hasActiveSamples() ? Math.max(cutoff, 7200) : cutoff;
-    this.masterFilter.frequency.setTargetAtTime(effective, time, 0.08);
+  public setFilterCutoff(
+    ctx: AudioContext | null,
+    cutoff: number,
+    time?: number,
+    options?: { forceExact?: boolean; timeConstant?: number }
+  ) {
+    if (!ctx || !this.masterFilter || this.boundCtx !== ctx) return;
+    const forceExact = Boolean(options?.forceExact);
+    const tc = options?.timeConstant ?? 0.08;
+    const when = time ?? ctx.currentTime;
+    const effective =
+      forceExact
+        ? Math.max(240, cutoff)
+        : this.sampler.hasActiveSamples()
+          ? Math.max(cutoff, 7200)
+          : cutoff;
+    this.masterFilter.frequency.setTargetAtTime(effective, when, tc);
   }
 
   private buildHallImpulse(ctx: AudioContext, durationSec: number): AudioBuffer {
@@ -1301,7 +1339,7 @@ export class OrchestraHallMixer {
     osc.frequency.exponentialRampToValueAtTime(44, start + 0.09);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.115 * vol, start + 0.005);
+    gain.gain.linearRampToValueAtTime(0.075 * vol, start + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
 
     osc.connect(gain);
@@ -1322,7 +1360,7 @@ export class OrchestraHallMixer {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.068 * vol, start + 0.006);
+    gain.gain.linearRampToValueAtTime(0.045 * vol, start + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
 
     src.connect(bp);
@@ -1363,7 +1401,7 @@ export class OrchestraHallMixer {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.046 * vol, start + 0.01);
+    gain.gain.linearRampToValueAtTime(0.032 * vol, start + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.58);
 
     src.connect(hp);
@@ -1371,5 +1409,169 @@ export class OrchestraHallMixer {
     gain.connect(panOut);
     src.start(start);
     src.stop(start + 0.6);
+  }
+
+  // Caixa sinfônica / militar de marcha (essencial em Holst Marte, Beethoven 7, Respighi, Stravinsky e Shostakovich)
+  public playMilitarySnare(ctx: AudioContext, dest: AudioNode, start: number, vol: number, accent = false) {
+    const panOut = this.route(ctx, dest, 0.22);
+
+    // Casco afinado de tambor militar (205 -> 130 Hz com ataque seco de baqueta)
+    const body = ctx.createOscillator();
+    const bodyGain = ctx.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(accent ? 225 : 198, start);
+    body.frequency.exponentialRampToValueAtTime(128, start + 0.06);
+    bodyGain.gain.setValueAtTime(0.0001, start);
+    bodyGain.gain.linearRampToValueAtTime((accent ? 0.088 : 0.058) * vol, start + 0.003);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.09);
+    body.connect(bodyGain);
+    bodyGain.connect(panOut);
+    body.start(start);
+    body.stop(start + 0.1);
+
+    // Esteira metálica militar nítida (bandpass 2300 Hz + brilho 4200 Hz)
+    const wire = ctx.createBufferSource();
+    wire.buffer = this.getWhiteNoise(ctx);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(accent ? 2350 : 2150, start);
+    bp.Q.setValueAtTime(1.1, start);
+    const wireGain = ctx.createGain();
+    const dur = accent ? 0.145 : 0.095;
+    wireGain.gain.setValueAtTime(0.0001, start);
+    wireGain.gain.linearRampToValueAtTime((accent ? 0.095 : 0.062) * vol, start + 0.003);
+    wireGain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    wire.connect(bp);
+    bp.connect(wireGain);
+    wireGain.connect(panOut);
+    wire.start(start);
+    wire.stop(start + dur + 0.02);
+  }
+
+  // Despacho unificado do Motor de Eventos: respeita duração exata (silêncios reais) e velocity individual
+  public playEvent(
+    ctx: AudioContext,
+    dest: AudioNode,
+    inst: EventInstrument,
+    notes: number[],
+    start: number,
+    duration: number,
+    velocity: number,
+    strumSec = 0
+  ) {
+    const vel = Math.max(16, Math.min(125, Math.round(velocity)));
+    const vol = Math.max(0.15, Math.min(1.35, vel / 92));
+    const safeDur = Math.max(0.05, duration);
+
+    if (inst === 'snare') {
+      this.playMilitarySnare(ctx, dest, start, vol * 0.62, vel >= 102);
+      return;
+    }
+    if (inst === 'cymbal') {
+      this.playCymbal(ctx, dest, start, vol * 0.6);
+      return;
+    }
+    if (inst === 'bassDrum') {
+      const drumVel = Math.max(16, Math.round(vel * 0.72));
+      if (this.sampler.play('bassDrum', 65.41, start, Math.max(0.45, safeDur), drumVel)) return;
+      this.playTimpani(ctx, dest, 55.0, start, vol * 0.58);
+      return;
+    }
+
+    if (!notes || notes.length === 0) return;
+
+    const triggerSampled = (key: Parameters<OrchestraSamplerBank['play']>[0]): boolean =>
+      notes.length === 1
+        ? this.sampler.play(key, notes[0], start, safeDur, vel)
+        : this.sampler.playChord(key, notes, start, safeDur, vel, strumSec);
+
+    switch (inst) {
+      case 'piano':
+        if (triggerSampled('piano')) return;
+        this.playKeys(ctx, dest, notes, start, safeDur, vol, 'piano');
+        return;
+      case 'soloPiano':
+        if (triggerSampled('piano')) return;
+        notes.forEach((f, i) => this.playSoloPiano(ctx, dest, f, start + i * strumSec, safeDur, vol));
+        return;
+      case 'harpsichord':
+        if (triggerSampled('harpsichord')) return;
+        this.playKeys(ctx, dest, notes, start, safeDur, vol, 'harpsichord');
+        return;
+      case 'violins':
+        if (triggerSampled('violins')) return;
+        this.playViolins(ctx, dest, notes, start, safeDur, vol, safeDur < 0.25 ? 'spiccato' : 'legato');
+        return;
+      case 'soloViolin':
+        if (triggerSampled('soloViolin')) return;
+        notes.forEach((f) => this.playSoloViolin(ctx, dest, f, start, safeDur, vol));
+        return;
+      case 'tremoloStrings':
+        if (triggerSampled('tremoloStrings')) return;
+        this.playViolins(ctx, dest, notes, start, safeDur, vol, 'tremolo16');
+        return;
+      case 'cellos':
+        if (triggerSampled('cellos')) return;
+        this.playCellos(ctx, dest, notes, start, safeDur, vol, safeDur < 0.24);
+        return;
+      case 'contrabass':
+        if (triggerSampled('contrabass')) return;
+        notes.forEach((f) => this.playContrabass(ctx, dest, f, start, safeDur, vol, false));
+        return;
+      case 'pizzicato':
+        if (triggerSampled('pizzicato')) return;
+        notes.forEach((f) => this.playContrabass(ctx, dest, f, start, safeDur, vol, true));
+        return;
+      case 'horns':
+        if (triggerSampled('horns')) return;
+        this.playFrenchHorns(ctx, dest, notes, start, safeDur, vol);
+        return;
+      case 'trumpets':
+        if (triggerSampled('trumpets')) return;
+        this.playTrumpets(ctx, dest, notes, start, safeDur, vol);
+        return;
+      case 'trombone':
+        if (triggerSampled('trombone')) return;
+        this.playFrenchHorns(ctx, dest, notes, start, safeDur, vol * 1.05);
+        return;
+      case 'tuba':
+        if (triggerSampled('tuba')) return;
+        notes.forEach((f) => this.playContrabass(ctx, dest, f, start, safeDur, vol * 1.05, false));
+        return;
+      case 'flute':
+        if (triggerSampled('flute')) return;
+        notes.forEach((f) => this.playFlute(ctx, dest, f, start, safeDur, vol, true));
+        return;
+      case 'piccolo':
+        if (triggerSampled('piccolo')) return;
+        notes.forEach((f) => this.playFlute(ctx, dest, f, start, safeDur, vol * 0.9, true));
+        return;
+      case 'oboe':
+        if (triggerSampled('oboe')) return;
+        notes.forEach((f) => this.playFlute(ctx, dest, f, start, safeDur, vol, false));
+        return;
+      case 'clarinet':
+        if (triggerSampled('clarinet')) return;
+        notes.forEach((f) => this.playFlute(ctx, dest, f, start, safeDur, vol, true));
+        return;
+      case 'bassoon':
+        if (triggerSampled('bassoon')) return;
+        this.playCellos(ctx, dest, notes, start, safeDur, vol, safeDur < 0.24);
+        return;
+      case 'choir':
+        if (triggerSampled('choir')) return;
+        this.playChoir(ctx, dest, notes, start, safeDur, vol);
+        return;
+      case 'harp':
+        if (triggerSampled('bells')) return;
+        notes.forEach((f, i) => this.playBells(ctx, dest, f, start + i * strumSec, safeDur, vol));
+        return;
+      case 'timpani': {
+        const timpVel = Math.max(16, Math.round(vel * 0.76));
+        if (this.sampler.play('timpani', notes[0], start, Math.max(0.4, safeDur), timpVel)) return;
+        this.playTimpani(ctx, dest, notes[0], start, vol * 0.56);
+        return;
+      }
+    }
   }
 }

@@ -107,7 +107,11 @@ import { useRunEconomy } from './hooks/useRunEconomy';
 import { useBattleFlow } from './hooks/useBattleFlow';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMobileLandscape } from './hooks/useMobileLandscape';
-import { AudioVolumes, sounds } from './audio/soundSystem';
+import { AudioVolumes, SpellFocusLevel, sounds } from './audio/soundSystem';
+import {
+  resolveAdaptiveCombatMusicMode,
+  shouldTriggerComebackMusic
+} from './audio/AudioEngine';
 import confetti from 'canvas-confetti';
 import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target } from 'lucide-react';
 
@@ -165,6 +169,8 @@ import { SuitIcon } from './components/SuitIcon';
 import { LegalModal, LegalTab } from './components/LegalModal';
 import { AudioSettingsModal } from './components/AudioSettingsModal';
 import { LegalConsentBanner } from './components/LegalConsentBanner';
+import { VfxDevPanel } from './vfx/VfxDevPanel';
+import { spellVfxEngine } from './vfx/SpellVfxEngine';
 
 export type ActiveScreen = 'title' | 'battle' | 'character';
 
@@ -545,12 +551,12 @@ export const App: React.FC = () => {
     music: initialPrefsRef.current.musicVolume ?? (initialPrefsRef.current.musicEnabled === false ? 0 : 0.85)
   }));
   const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
+  const [isVfxLabOpen, setIsVfxLabOpen] = useState(false);
   const isAudioMuted =
     audioVolumes.master <= 0 || (audioVolumes.sfx <= 0 && audioVolumes.music <= 0);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2>(() => initialPrefsRef.current.combatSpeed);
   const [comebackMusicActive, setComebackMusicActive] = useState(false);
   const comebackMusicTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const wasLowHpInCombatRef = useRef(false);
   const isSpellCastingRef = useRef(false);
   const pendingStingerRef = useRef<'comeback' | 'joker' | null>(null);
 
@@ -560,26 +566,33 @@ export const App: React.FC = () => {
       comebackMusicTimerRef.current = null;
     }
     pendingStingerRef.current = null;
-    wasLowHpInCombatRef.current = false;
     setComebackMusicActive(false);
   }, []);
 
-  const triggerComebackMusic = useCallback((isJoker = false) => {
+  const triggerComebackMusic = useCallback(() => {
     if (comebackMusicTimerRef.current !== null) {
       clearTimeout(comebackMusicTimerRef.current);
     }
     setComebackMusicActive(true);
     if (isSpellCastingRef.current) {
-      pendingStingerRef.current = isJoker ? 'joker' : 'comeback';
+      pendingStingerRef.current = 'comeback';
     } else {
       pendingStingerRef.current = null;
-      if (isJoker) sounds.playJokerAwakeningStinger();
-      else sounds.playComebackStinger();
+      sounds.playComebackStinger();
     }
     comebackMusicTimerRef.current = setTimeout(() => {
       comebackMusicTimerRef.current = null;
       setComebackMusicActive(false);
     }, 16000);
+  }, []);
+
+  const triggerJokerMusicStinger = useCallback(() => {
+    if (isSpellCastingRef.current) {
+      pendingStingerRef.current = 'joker';
+    } else {
+      pendingStingerRef.current = null;
+      sounds.playJokerAwakeningStinger();
+    }
   }, []);
 
   useEffect(() => {
@@ -1422,7 +1435,6 @@ export const App: React.FC = () => {
       }
     },
     onMaxShakeSpell: () => {
-      triggerComebackMusic();
       if (activeDungeon?.mode === 'tournament') {
         pulseCrowdHype('wild');
       }
@@ -1451,15 +1463,28 @@ export const App: React.FC = () => {
         });
       }
     },
-    onPlayerDamageDealt: (damage) => {
+    onPlayerDamageDealt: (damage, impactMeta) => {
       if (
         !academySessionRef.current &&
         damage > 0 &&
         enemyStateRef.current.maxHp > 0 &&
         enemyStateRef.current.maxHp < 999999
       ) {
-        const dmgRatio = damage / enemyStateRef.current.maxHp;
-        if (dmgRatio >= 0.35) {
+        const enemyMax = impactMeta?.enemyMaxHp ?? enemyStateRef.current.maxHp;
+        const enemyBefore = impactMeta?.enemyHpBefore ?? enemyStateRef.current.hp;
+        const enemyAfter = impactMeta?.enemyHpAfter ?? Math.max(0, enemyBefore - damage);
+        const dmgRatio = damage / enemyMax;
+        if (
+          !isTrainingMode &&
+          shouldTriggerComebackMusic({
+            playerHp: playerHpRef.current,
+            playerMaxHp: playerRef.current.maxHp,
+            enemyHpBefore: enemyBefore,
+            enemyMaxHp: enemyMax,
+            damageDealt: Math.max(0, enemyBefore - enemyAfter),
+            isPowerfulBlow: impactMeta?.isPowerfulBlow ?? dmgRatio >= 0.25
+          })
+        ) {
           triggerComebackMusic();
         }
         if (activeDungeon?.mode === 'tournament') {
@@ -1508,7 +1533,7 @@ export const App: React.FC = () => {
       }
     },
     onJokerTransformed: () => {
-      triggerComebackMusic(true);
+      triggerJokerMusicStinger();
       if (activeDungeon?.mode === 'tournament') {
         tournamentJustTransformedRef.current = true;
         pulseCrowdHype('wild');
@@ -1741,20 +1766,39 @@ export const App: React.FC = () => {
     resetComebackMusic();
   }, [currentScreen, activeDungeon?.dungeonId, activeDungeon?.currentFloor, activeDungeon?.currentStage, enemy.id, resetComebackMusic]);
 
-  // Detecta reviravolta por recuperação de vida (> 45% após cair abaixo de 40%)
-  useEffect(() => {
-    if (currentScreen !== 'battle' || isTrainingMode || academySession || battleEndStatus !== null) return;
-    if (player.maxHp <= 0) return;
-    const ratio = player.hp / player.maxHp;
-    if (ratio < 0.4) {
-      wasLowHpInCombatRef.current = true;
-    } else if (wasLowHpInCombatRef.current && ratio >= 0.45) {
-      wasLowHpInCombatRef.current = false;
-      triggerComebackMusic();
-    }
-  }, [currentScreen, isTrainingMode, academySession, battleEndStatus, player.hp, player.maxHp, triggerComebackMusic]);
+  // Ducking espectral durante conjurações + trava de troca de música durante TODO o lançamento do feitiço:
+  // a trava roda ANTES do efeito de troca de modo para garantir zero mudança no meio do golpe.
+  const isCastSequenceActive =
+    currentScreen === 'battle' &&
+    battleEndStatus === null &&
+    (isCombatBusy || isScoringSequence || attackFX !== null || activeCutIn !== null);
+  const spellAudioFocus: SpellFocusLevel =
+    currentScreen !== 'battle'
+      ? 'none'
+      : activeCutIn !== null
+        ? 'cutin'
+        : attackFX !== null
+          ? 'cast'
+          : isScoringSequence
+            ? 'scoring'
+            : 'none';
+  isSpellCastingRef.current = isCastSequenceActive;
 
-  // Orquestra Adaptativa — alterna movimentos sinfônicos conforme contexto
+  useEffect(() => {
+    sounds.setMusicTransitionLocked(isCastSequenceActive);
+    sounds.setSpellAudioFocus(spellAudioFocus);
+    if (!isCastSequenceActive && pendingStingerRef.current) {
+      const pending = pendingStingerRef.current;
+      pendingStingerRef.current = null;
+      // Dispara o stinger exatamente no respiro da troca para abrir o novo movimento de forma limpa
+      setTimeout(() => {
+        if (pending === 'joker') sounds.playJokerAwakeningStinger();
+        else sounds.playComebackStinger();
+      }, 320);
+    }
+  }, [isCastSequenceActive, spellAudioFocus]);
+
+  // Orquestra Adaptativa — alterna movimentos sinfônicos conforme contexto (adiado se estiver conjurando)
   useEffect(() => {
     const isMenuModalOpen =
       isDungeonModalOpen ||
@@ -1766,54 +1810,11 @@ export const App: React.FC = () => {
       isAcademyPickerOpen ||
       tournamentBracketIntro !== null;
 
-    if (currentScreen !== 'battle' || isMenuModalOpen) {
-      sounds.setMusicMode('menu');
-      return;
-    }
-
-    if (battleEndStatus === 'defeat') {
-      sounds.setMusicMode('defeat');
-      return;
-    }
-
-    if (battleEndStatus === 'victory') {
-      sounds.setMusicMode('victory_near');
-      return;
-    }
-
-    if (comebackMusicActive) {
-      sounds.setMusicMode(player.form !== 'BASIC' ? 'joker' : 'comeback');
-      return;
-    }
-
     const isLowHpOrResources =
       !isTrainingMode &&
       !academySession &&
       battleEndStatus === null &&
       (player.hp < player.maxHp * 0.25 || (player.spellsLeft + player.discardsLeft) <= 3);
-
-    if (isLowHpOrResources) {
-      sounds.setMusicMode('danger');
-      return;
-    }
-
-    if (player.form !== 'BASIC') {
-      sounds.setMusicMode('joker');
-      return;
-    }
-
-    const isEnemyNearDefeat =
-      !isTrainingMode &&
-      !academySession &&
-      battleEndStatus === null &&
-      enemy.maxHp > 0 &&
-      enemy.hp > 0 &&
-      enemy.hp / enemy.maxHp <= 0.3;
-
-    if (isEnemyNearDefeat) {
-      sounds.setMusicMode('victory_near');
-      return;
-    }
 
     const isBossEncounter =
       Boolean(activeDungeon) &&
@@ -1822,7 +1823,16 @@ export const App: React.FC = () => {
         : activeDungeon?.currentFloor === activeDungeon?.totalFloors &&
           (activeDungeon?.currentStage || 1) === 3);
 
-    sounds.setMusicMode(isBossEncounter ? 'boss' : 'battle');
+    const nextMode = resolveAdaptiveCombatMusicMode({
+      inBattle: currentScreen === 'battle',
+      isMenuModalOpen,
+      battleEndStatus,
+      isJokerFormActive: player.form !== 'BASIC',
+      comebackMusicActive,
+      isLowHpOrResources,
+      isBossEncounter
+    });
+    sounds.setMusicMode(nextMode);
   }, [
     currentScreen,
     isDungeonModalOpen,
@@ -1842,28 +1852,11 @@ export const App: React.FC = () => {
     player.form,
     player.spellsLeft,
     player.discardsLeft,
-    enemy.hp,
-    enemy.maxHp,
     activeDungeon?.mode,
     activeDungeon?.currentFloor,
     activeDungeon?.totalFloors,
     activeDungeon?.currentStage
   ]);
-
-  // Pausa a orquestra durante a conjuração/animação de feitiços e retoma no mesmo ponto
-  const isSpellCasting =
-    currentScreen === 'battle' &&
-    (isScoringSequence || attackFX !== null || activeCutIn !== null);
-  isSpellCastingRef.current = isSpellCasting;
-  useEffect(() => {
-    sounds.setMusicPaused(isSpellCasting);
-    if (!isSpellCasting && pendingStingerRef.current) {
-      const pending = pendingStingerRef.current;
-      pendingStingerRef.current = null;
-      if (pending === 'joker') sounds.playJokerAwakeningStinger();
-      else sounds.playComebackStinger();
-    }
-  }, [isSpellCasting]);
 
   // Hook de Economia / Loja de Aventura
   const economy = useRunEconomy({
@@ -3170,6 +3163,7 @@ export const App: React.FC = () => {
     isGuideOpen ||
     isDeckModalOpen ||
     isAudioMenuOpen ||
+    isVfxLabOpen ||
     legalModalTab !== null ||
     chestModalState.isOpen ||
     battleEndStatus !== null;
@@ -3360,6 +3354,7 @@ export const App: React.FC = () => {
         onComplete={handleAttackComplete}
         compact={isMobileLandscape}
         castStyle={activeCastStyle}
+        combatSpeed={combatSpeed}
         onTickDamage={(currentDamage) => {
           if (attackFX?.type === 'player_to_enemy') {
             const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
@@ -4517,12 +4512,26 @@ export const App: React.FC = () => {
         }}
       />
 
+      <div
+        ref={(el) => {
+          if (el) spellVfxEngine.mount(el);
+        }}
+        className="fixed inset-0 z-[78] pointer-events-none overflow-hidden"
+        aria-hidden="true"
+      />
+
       <AudioSettingsModal
         isOpen={isAudioMenuOpen}
         onClose={() => setIsAudioMenuOpen(false)}
         volumes={audioVolumes}
         onChangeVolumes={setAudioVolumes}
         activeTrack={sounds.getActiveOrchestraTrack()}
+        onOpenVfxLab={() => setIsVfxLabOpen(true)}
+      />
+
+      <VfxDevPanel
+        isOpen={isVfxLabOpen}
+        onClose={() => setIsVfxLabOpen(false)}
       />
     </div>
   );

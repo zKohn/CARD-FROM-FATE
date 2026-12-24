@@ -238,16 +238,27 @@ export const AnimeCutIn: React.FC<AnimeCutInProps> = ({
         </div>
       )}
 
-      {/* FASE 2 & 3 (550ms+): DETONAÇÃO SINCRONIZADA DE KI + RAIOS + ONDAS DE CHOQUE */}
+      {/* FASE 2 & 3 (550ms+): DETONAÇÃO SINCRONIZADA DE KI + RECUPERAÇÃO CINÉTICA + ONDAS DE CHOQUE */}
       {isDetonated && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
-          {/* Clarão instantâneo de impacto (0ms relativo a 550ms) */}
-          <div
-            className="animate-joker-flash absolute inset-0"
-            style={{
-              background: `radial-gradient(circle at center, #ffffff 0%, ${theme.irisColor} 40%, transparent 78%)`
-            }}
-          />
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-10 animate-joker-impact-slam">
+          {/* Ondas de choque cinéticas duplas sincronizadas com a batida (sem clarão branco) */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div
+              className="animate-joker-kinetic-ring w-56 h-56 sm:w-80 sm:h-80 rounded-full border-4"
+              style={{
+                borderColor: theme.eyeColor,
+                boxShadow: `0 0 32px ${theme.eyeColor}`
+              }}
+            />
+            <div
+              className="animate-joker-kinetic-ring absolute w-48 h-48 sm:w-72 sm:h-72 rounded-full border-2"
+              style={{
+                borderColor: theme.irisColor,
+                animationDelay: '100ms',
+                boxShadow: `0 0 24px ${theme.irisColor}`
+              }}
+            />
+          </div>
 
           {/* Pilar vertical de Ki centralizado (estilo Dragon Ball) */}
           <div className="absolute inset-0 flex items-center justify-center">

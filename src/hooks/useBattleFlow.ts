@@ -38,6 +38,12 @@ import { evaluateBossHandConstraint, isCardSilencedByModifier } from '../utils/c
 import { clearActiveRun } from '../utils/storage';
 import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
+import { spellVfxEngine } from '../vfx/SpellVfxEngine';
+import {
+  resolveElementSuitForVfx,
+  resolveIntensityFromHand
+} from '../vfx/suitPalettes';
+import { createAudioCueHandler } from '../vfx/VfxDevPanel';
 
 export interface CardPopupBadge {
   text: string;
@@ -103,7 +109,15 @@ interface UseBattleFlowOptions {
   onTrainingDamage?: (damage: number) => void;
   onTrainingResetTurn?: () => void;
   onHandPlayed?: (category: PokerHandCategory, playedCards: Card[], scoringCards: Card[]) => void;
-  onPlayerDamageDealt?: (damage: number) => void;
+  onPlayerDamageDealt?: (
+    damage: number,
+    meta?: {
+      enemyHpBefore: number;
+      enemyHpAfter: number;
+      enemyMaxHp: number;
+      isPowerfulBlow: boolean;
+    }
+  ) => void;
   onMaxShakeSpell?: () => void;
   onBattleDefeat?: (reason: 'hp_zero' | 'no_hands' | 'no_cards') => void;
   onJokerTransformed?: (form: FormType) => void;
@@ -644,6 +658,39 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           jokerForm: formTarget
         });
       });
+    }
+
+    // Animação de feitiços poderosos ocorre ANTES de computar cartas, fadas e pactos
+    const spellElement = resolvedDominantSuit || 'F';
+    const vfxSuit = resolveElementSuitForVfx(spellElement);
+    const isSpecialSpell =
+      resolvedCategory === 'Quadra' ||
+      resolvedCategory === 'Straight Flush' ||
+      resolvedCategory === 'Royal Flush' ||
+      resolvedSpell.name.includes(' - ');
+    const vfxIntensity = resolveIntensityFromHand(resolvedCategory, isSpecialSpell);
+
+    let castDisplayName = resolvedSpell.name;
+    if (isSpecialSpell) {
+      const parts = resolvedSpell.name.includes(' - ')
+        ? resolvedSpell.name.split(' - ').map((p) => p.trim())
+        : [resolvedSpell.name, 'CONJURAR!'];
+      const prepPhrase = parts[0] || resolvedSpell.name;
+      const commandPhrase = parts[1] || prepPhrase;
+      castDisplayName = commandPhrase;
+
+      setScreenShakeType('epic');
+      await spellVfxEngine.playCutIn({
+        suit: vfxSuit,
+        phrase: prepPhrase.toUpperCase(),
+        subtitle: `${(resolvedCategory || 'FEITIÇO SUPREMO').toUpperCase()} • INVOCAÇÃO`,
+        secondPhrase: commandPhrase.toUpperCase(),
+        secondSubtitle: 'LIBERAÇÃO DO FEITIÇO!',
+        onVfxCue: createAudioCueHandler('supreme')
+      });
+      setScreenShakeType('none');
+      addFloatingText(`⚡ ${commandPhrase.toUpperCase()}!`, 'text-amber-300 font-black text-base', false);
+      await waitCombat(180);
     }
 
     onHandPlayed?.(resolvedCategory, playedCardsSnapshot, rawCardsToScorePlay);
@@ -1303,47 +1350,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setCardPopups({});
     setContractScoringPopup(null);
 
-    const spellElement = resolvedDominantSuit || 'F';
-    const isSpecialSpell =
-      currentCategory === 'Quadra' ||
-      currentCategory === 'Straight Flush' ||
-      currentCategory === 'Royal Flush' ||
-      resolvedSpell.name.includes(' - ');
-
-    let castDisplayName = resolvedSpell.name;
-    if (isSpecialSpell) {
-      const parts = resolvedSpell.name.includes(' - ')
-        ? resolvedSpell.name.split(' - ').map((p) => p.trim())
-        : [resolvedSpell.name, 'CONJURAR!'];
-      const prepPhrase = parts[0] || resolvedSpell.name;
-      const commandPhrase = parts[1] || prepPhrase;
-      castDisplayName = commandPhrase;
-
-      const cutTheme =
-        spellElement === 'S'
-          ? 'shadow'
-          : spellElement === 'L'
-            ? 'light'
-            : spellElement === 'V'
-              ? 'void'
-              : 'elemental';
-
-      setScreenShakeType('epic');
-      sounds.playOverkillCharge();
-      setActiveCutIn({
-        title: prepPhrase.toUpperCase(),
-        subtitle: `${(currentCategory || 'FEITIÇO ESPECIAL').toUpperCase()} • PREPARANDO CONJURAÇÃO...`,
-        kanji: '奥義',
-        theme: cutTheme,
-        durationMs: 1400
-      });
-      await waitCombat(1400);
-      setActiveCutIn(null);
-      setScreenShakeType('none');
-      addFloatingText(`⚡ ${commandPhrase.toUpperCase()}!`, 'text-amber-300 font-black text-base', false);
-      await waitCombat(680);
-    }
-
     lastCastMetaRef.current = {
       spellName: castDisplayName,
       handCategory: currentCategory,
@@ -1352,6 +1358,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       enemyMaxHp: enemy.maxHp,
       isSpecialSpell
     };
+
+    // Dispara camada modular de VFX procedural em Canvas 2D + SVG (sem repetir o Cut-in já exibido antes do cálculo)
+    void spellVfxEngine.playSpellVfx({
+      suit: vfxSuit,
+      intensity: vfxIntensity,
+      spellName: castDisplayName,
+      skipCutIn: true,
+      onVfxCue: createAudioCueHandler(vfxIntensity)
+    });
 
     setAttackFX({
       isActive: true,
@@ -1460,20 +1475,32 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }
 
         const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
-        onPlayerDamageDealt?.(totalIncoming);
-        let blockedByEnemyShield = 0;
+        const currEnemyShield = enemy.shield || 0;
+        const blockedByEnemyShield = Math.min(currEnemyShield, totalIncoming);
+        const hpDamage = Math.max(0, totalIncoming - blockedByEnemyShield);
+        const targetHp = Math.max(0, startHp - hpDamage);
+        const targetMaxHp = attackFX.targetMaxHp || enemy.maxHp || 1;
+        onPlayerDamageDealt?.(totalIncoming, {
+          enemyHpBefore: startHp,
+          enemyHpAfter: targetHp,
+          enemyMaxHp: targetMaxHp,
+          isPowerfulBlow:
+            isOverkill ||
+            Boolean(attackFX.isSpecialSpell) ||
+            totalIncoming / targetMaxHp >= 0.25
+        });
 
         setEnemy((prev) => {
-          const currShield = prev.shield || 0;
-          blockedByEnemyShield = Math.min(currShield, totalIncoming);
-          const nextShield = Math.max(0, currShield - totalIncoming);
-          const hpDamage = Math.max(0, totalIncoming - blockedByEnemyShield);
-          const targetHp = Math.max(0, startHp - hpDamage);
-          enemyHpRef.current = targetHp;
+          const prevShield = prev.shield || 0;
+          const prevBlocked = Math.min(prevShield, totalIncoming);
+          const nextShield = Math.max(0, prevShield - totalIncoming);
+          const actualHpDamage = Math.max(0, totalIncoming - prevBlocked);
+          const nextHp = Math.max(0, startHp - actualHpDamage);
+          enemyHpRef.current = nextHp;
           return {
             ...prev,
             shield: nextShield,
-            hp: targetHp
+            hp: nextHp
           };
         });
 
@@ -1502,6 +1529,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const hits = intent.type === 'multi_attack' ? (intent.hits || 2) : 1;
       const perHitRaw = intent.type === 'multi_attack' ? intent.value : (attackFX.damage || 0);
 
+      const multiStepMs = speedRef.current === 2 ? 140 : 210;
       for (let i = 0; i < hits; i++) {
         if (i === 0) {
           applyEnemySingleHit(
@@ -1513,7 +1541,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
             if (playerHpRef.current <= 0) return;
             sounds.playAnimeShockwaveImpact('neutral', false);
             applyEnemySingleHit(perHitRaw, `${intent.name.toUpperCase()} (${i + 1}/${hits})`);
-          }, i * 240);
+          }, i * multiStepMs);
         }
       }
     }
@@ -1731,7 +1759,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         setTimeout(() => {
           setIsCombatBusy(false);
           handleVictoryRewards();
-        }, speedRef.current === 2 ? 1050 : 1400);
+        }, speedRef.current === 2 ? 480 : 820);
         return;
       }
 
@@ -1763,10 +1791,10 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setIsCombatBusy(true);
       setTimeout(() => {
         executeEnemyTurn();
-      }, speedRef.current === 2 ? 420 : 850);
+      }, speedRef.current === 2 ? 250 : 500);
     } else if (completedFX.type === 'enemy_to_player') {
       const hits = enemy.currentIntent.type === 'multi_attack' ? (enemy.currentIntent.hits || 2) : 1;
-      const waitMultiMs = hits > 1 ? hits * 240 : 0;
+      const waitMultiMs = hits > 1 ? hits * (speedRef.current === 2 ? 140 : 210) : 0;
 
       setTimeout(async () => {
         if (enemyHpRef.current <= 0) {
@@ -1839,6 +1867,16 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       onJokerTransformed?.(formTarget);
     },
     handleCutInComplete: () => {
+      if (pendingJokerFormRef.current) {
+        const formTarget = pendingJokerFormRef.current;
+        pendingJokerFormRef.current = null;
+        setPlayer((prev) => ({
+          ...prev,
+          form: formTarget,
+          hasTransformed: true
+        }));
+        onJokerTransformed?.(formTarget);
+      }
       setActiveCutIn(null);
       if (jokerCutInResolveRef.current) {
         const resolvePending = jokerCutInResolveRef.current;

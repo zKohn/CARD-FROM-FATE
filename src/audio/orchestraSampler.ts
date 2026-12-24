@@ -7,16 +7,24 @@ export type SamplerInstrumentKey =
   | 'piano'
   | 'violins'
   | 'soloViolin'
+  | 'tremoloStrings'
   | 'cellos'
   | 'contrabass'
   | 'pizzicato'
   | 'horns'
   | 'trumpets'
+  | 'trombone'
+  | 'tuba'
   | 'choir'
   | 'harpsichord'
   | 'flute'
+  | 'piccolo'
+  | 'oboe'
+  | 'clarinet'
+  | 'bassoon'
   | 'bells'
-  | 'timpani';
+  | 'timpani'
+  | 'bassDrum';
 
 export interface SamplerStatus {
   loaded: number;
@@ -41,19 +49,27 @@ interface InstrumentSlot {
 }
 
 const INSTRUMENT_SPECS: Record<SamplerInstrumentKey, InstrumentSpec> = {
-  piano: { kind: 'grand_piano', pan: -0.12, gain: 1.05, volume: 112, decayTime: 0.48, priority: 'core' },
-  violins: { kind: 'soundfont', sfInstrument: 'string_ensemble_1', pan: -0.48, gain: 0.86, volume: 102, priority: 'core' },
-  soloViolin: { kind: 'soundfont', sfInstrument: 'violin', pan: -0.22, gain: 0.95, volume: 106, priority: 'core' },
-  cellos: { kind: 'soundfont', sfInstrument: 'cello', pan: 0.3, gain: 0.92, volume: 106, priority: 'core' },
-  contrabass: { kind: 'soundfont', sfInstrument: 'contrabass', pan: 0.45, gain: 1.0, volume: 112, priority: 'core' },
-  horns: { kind: 'soundfont', sfInstrument: 'french_horn', pan: -0.35, gain: 0.92, volume: 104, priority: 'core' },
-  timpani: { kind: 'soundfont', sfInstrument: 'timpani', pan: -0.12, gain: 1.0, volume: 110, priority: 'core' },
-  trumpets: { kind: 'soundfont', sfInstrument: 'trumpet', pan: 0.38, gain: 0.85, volume: 98, priority: 'secondary' },
-  choir: { kind: 'soundfont', sfInstrument: 'choir_aahs', pan: 0.0, gain: 0.84, volume: 96, priority: 'secondary' },
-  harpsichord: { kind: 'soundfont', sfInstrument: 'harpsichord', pan: -0.38, gain: 0.88, volume: 100, priority: 'secondary' },
+  piano: { kind: 'grand_piano', pan: -0.1, gain: 1.08, volume: 112, decayTime: 0.56, priority: 'core' },
+  violins: { kind: 'soundfont', sfInstrument: 'string_ensemble_1', pan: -0.48, gain: 0.72, volume: 96, priority: 'core' },
+  soloViolin: { kind: 'soundfont', sfInstrument: 'violin', pan: -0.22, gain: 0.96, volume: 106, priority: 'core' },
+  tremoloStrings: { kind: 'soundfont', sfInstrument: 'tremolo_strings', pan: -0.42, gain: 0.76, volume: 96, priority: 'secondary' },
+  cellos: { kind: 'soundfont', sfInstrument: 'cello', pan: 0.3, gain: 0.9, volume: 104, priority: 'core' },
+  contrabass: { kind: 'soundfont', sfInstrument: 'contrabass', pan: 0.45, gain: 0.94, volume: 106, priority: 'core' },
+  horns: { kind: 'soundfont', sfInstrument: 'french_horn', pan: -0.35, gain: 0.78, volume: 98, priority: 'core' },
+  timpani: { kind: 'soundfont', sfInstrument: 'timpani', pan: -0.12, gain: 0.62, volume: 82, priority: 'core' },
+  trumpets: { kind: 'soundfont', sfInstrument: 'trumpet', pan: 0.38, gain: 0.74, volume: 94, priority: 'secondary' },
+  trombone: { kind: 'soundfont', sfInstrument: 'trombone', pan: 0.26, gain: 0.86, volume: 102, priority: 'secondary' },
+  tuba: { kind: 'soundfont', sfInstrument: 'tuba', pan: 0.38, gain: 0.94, volume: 108, priority: 'secondary' },
+  choir: { kind: 'soundfont', sfInstrument: 'choir_aahs', pan: 0.0, gain: 0.7, volume: 90, priority: 'secondary' },
+  harpsichord: { kind: 'soundfont', sfInstrument: 'harpsichord', pan: -0.38, gain: 0.9, volume: 102, priority: 'secondary' },
   flute: { kind: 'soundfont', sfInstrument: 'flute', pan: -0.2, gain: 0.78, volume: 92, priority: 'secondary' },
-  bells: { kind: 'soundfont', sfInstrument: 'orchestral_harp', pan: -0.35, gain: 0.9, volume: 102, priority: 'secondary' },
-  pizzicato: { kind: 'soundfont', sfInstrument: 'pizzicato_strings', pan: 0.4, gain: 0.95, volume: 108, priority: 'secondary' }
+  piccolo: { kind: 'soundfont', sfInstrument: 'piccolo', pan: -0.24, gain: 0.72, volume: 90, priority: 'secondary' },
+  oboe: { kind: 'soundfont', sfInstrument: 'oboe', pan: -0.08, gain: 0.82, volume: 96, priority: 'secondary' },
+  clarinet: { kind: 'soundfont', sfInstrument: 'clarinet', pan: -0.14, gain: 0.84, volume: 98, priority: 'secondary' },
+  bassoon: { kind: 'soundfont', sfInstrument: 'bassoon', pan: 0.16, gain: 0.88, volume: 100, priority: 'secondary' },
+  bells: { kind: 'soundfont', sfInstrument: 'orchestral_harp', pan: -0.35, gain: 0.88, volume: 100, priority: 'secondary' },
+  pizzicato: { kind: 'soundfont', sfInstrument: 'pizzicato_strings', pan: 0.08, gain: 0.98, volume: 110, priority: 'core' },
+  bassDrum: { kind: 'soundfont', sfInstrument: 'taiko_drum', pan: 0.0, gain: 0.56, volume: 78, priority: 'secondary' }
 };
 
 const ALL_KEYS = Object.keys(INSTRUMENT_SPECS) as SamplerInstrumentKey[];

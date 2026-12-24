@@ -1,6 +1,22 @@
 // Web Audio API Procedural Synthesizer & Anime Combat SFX
-import { MusicMode, OrchestraConductor, OrchestraTrackId } from './orchestraEngine';
-export type { MusicMode, OrchestraTrackId };
+import {
+  MusicMode,
+  OrchestraConductor,
+  OrchestraTrackId,
+  SpellFocusLevel
+} from './orchestraEngine';
+import { audioEngine } from './AudioEngine';
+import { mapCardSuitToElementSuit } from './catalog';
+import type { CardSfxKind, ElementSuit, SpellSfxTier, StemRole } from './types';
+export type {
+  MusicMode,
+  OrchestraTrackId,
+  SpellFocusLevel,
+  StemRole,
+  ElementSuit,
+  SpellSfxTier,
+  CardSfxKind
+};
 
 export interface AudioVolumes {
   master: number;
@@ -24,7 +40,7 @@ class SoundManager {
     this.orchestra = new OrchestraConductor(
       () => this.ctx,
       () => this.masterVolume > 0 && this.musicVolume > 0,
-      () => this.masterVolume * this.musicVolume
+      () => audioEngine.getEffectiveMusicGain(this.orchestra?.getActiveTrackInfo()?.id)
     );
   }
 
@@ -39,6 +55,7 @@ class SoundManager {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
     }
+    audioEngine.attachContext(this.ctx);
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().then(() => {
         this.orchestra.preloadSamples();
@@ -642,6 +659,12 @@ class SoundManager {
     if (!this.enabled) return;
     this.initCtx();
     if (!this.ctx) return;
+
+    audioEngine.playSpellSfx(
+      mapCardSuitToElementSuit(element),
+      isOverkill ? 'ultimate' : 'heavy',
+      () => this.orchestra.syncVolume()
+    );
 
     if (isOverkill) {
       this.playOverkillCalamityImpact(element);
@@ -1599,6 +1622,11 @@ class SoundManager {
     this.masterVolume = clampUnit(vols.master);
     this.sfxVolume = clampUnit(vols.sfx);
     this.musicVolume = clampUnit(vols.music);
+    audioEngine.setVolumes({
+      masterGain: this.masterVolume,
+      musicGain: this.musicVolume,
+      sfxGain: this.sfxVolume
+    });
     this.syncFlags();
     this.orchestra.syncVolume();
     if (!this.musicEnabled) {
@@ -1606,6 +1634,31 @@ class SoundManager {
     } else if (this.orchestra.getMode() !== 'off' && !this.orchestra.isRunning()) {
       this.orchestra.start();
     }
+  }
+
+  public getStemToggles(): Record<StemRole, boolean> {
+    return audioEngine.getSettings().stemToggles;
+  }
+
+  public setStemEnabled(role: StemRole, enabled: boolean): Record<StemRole, boolean> {
+    const next = audioEngine.setStemEnabled(role, enabled);
+    return next.stemToggles;
+  }
+
+  public playElementalSpellSfx(suit: ElementSuit, tier: SpellSfxTier = 'medium') {
+    if (!this.enabled) return;
+    this.initCtx();
+    audioEngine.playSpellSfx(suit, tier, () => this.orchestra.syncVolume());
+  }
+
+  public playCardMicroSfx(kind: CardSfxKind) {
+    if (!this.enabled) return;
+    this.initCtx();
+    audioEngine.playCardSfx(kind);
+  }
+
+  public duckMusicForPeak(depthDb = 5.0, holdSec = 0.9) {
+    audioEngine.duckMusic(depthDb, holdSec, () => this.orchestra.syncVolume());
   }
 
   public getVolumes(): AudioVolumes {
@@ -1676,6 +1729,18 @@ class SoundManager {
 
   public setMusicPaused(paused: boolean) {
     this.orchestra.setPaused(paused);
+  }
+
+  public setSpellAudioFocus(level: SpellFocusLevel) {
+    this.orchestra.setSpellFocus(level);
+  }
+
+  public getSpellAudioFocus(): SpellFocusLevel {
+    return this.orchestra.getSpellFocus();
+  }
+
+  public setMusicTransitionLocked(locked: boolean) {
+    this.orchestra.setTransitionLocked(locked);
   }
 
   public playComebackStinger() {
@@ -2001,6 +2066,7 @@ class SoundManager {
     this.initCtx();
     if (!this.ctx) return;
 
+    audioEngine.duckMusic(4.0, 1.5, () => this.orchestra.syncVolume());
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
@@ -2043,6 +2109,7 @@ class SoundManager {
     this.initCtx();
     if (!this.ctx) return;
 
+    audioEngine.duckMusic(5.5, 2.2, () => this.orchestra.syncVolume());
     const ctx = this.ctx;
     const now = ctx.currentTime;
 

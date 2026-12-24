@@ -1,0 +1,647 @@
+/* Motor de VFX Procedural (100% Canvas 2D + SVG) — Card From Fate */
+
+/* ===== PALCO DUPLO (CANVAS 2D + SVG PROCEDURAL) ===== */
+.vfx-stage-root {
+  position: fixed;
+  inset: 0;
+  z-index: 78;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vfx-stage-canvas,
+.vfx-stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vfx-stage-svg {
+  overflow: visible;
+}
+
+/* ===== LETTERBOX & CUT-IN CINEMATOGRÁFICO ===== */
+@keyframes vfxLetterboxTopIn {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes vfxLetterboxBottomIn {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes vfxCutInAppear {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes vfxCutInDisappear {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.vfx-cutin-root {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(5, 4, 12, 0.94) 0%, #000000 80%);
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+  animation: vfxCutInAppear 100ms ease-out forwards;
+}
+
+.vfx-cutin-root.vfx-cutin-exit {
+  animation: vfxCutInDisappear 210ms ease-in forwards;
+}
+
+.vfx-letterbox-top,
+.vfx-letterbox-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #000;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.vfx-letterbox-top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  animation: vfxLetterboxTopIn 150ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+.vfx-letterbox-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  animation: vfxLetterboxBottomIn 150ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes vfxVignettePulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.98;
+    transform: scale(1.03);
+  }
+}
+
+.vfx-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 32%, rgba(0, 0, 0, 0.9) 100%);
+  box-shadow: inset 0 0 95px var(--vfx-glow, rgba(249, 115, 22, 0.55));
+  animation: vfxVignettePulse 620ms ease-in-out infinite;
+}
+
+.vfx-chroma-border {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    inset 5px 0 20px rgba(255, 36, 110, 0.4),
+    inset -5px 0 20px rgba(34, 211, 238, 0.4);
+  mix-blend-mode: screen;
+}
+
+/* Efeitos cinéticos de impacto sincronizados com a batida (sem flash branco) */
+@keyframes vfxCutInImpactSlam {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0) rotate(0deg);
+  }
+  16% {
+    transform: scale(1.13) translate3d(-8px, 5px, 0) rotate(-1.2deg);
+  }
+  34% {
+    transform: scale(0.95) translate3d(9px, -5px, 0) rotate(1.1deg);
+  }
+  54% {
+    transform: scale(1.05) translate3d(-5px, 3px, 0) rotate(-0.5deg);
+  }
+  74% {
+    transform: scale(0.99) translate3d(3px, -2px, 0) rotate(0.25deg);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.vfx-cutin-impact-slam {
+  animation: vfxCutInImpactSlam 440ms cubic-bezier(0.18, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes vfxLetterboxClampTop {
+  0% {
+    transform: translateY(0) scaleY(1);
+  }
+  24% {
+    transform: translateY(0) scaleY(1.36);
+  }
+  60% {
+    transform: translateY(0) scaleY(0.94);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes vfxLetterboxClampBottom {
+  0% {
+    transform: translateY(0) scaleY(1);
+  }
+  24% {
+    transform: translateY(0) scaleY(1.36);
+  }
+  60% {
+    transform: translateY(0) scaleY(0.94);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.vfx-letterbox-clamp-top {
+  transform-origin: top center;
+  animation: vfxLetterboxClampTop 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vfx-letterbox-clamp-bottom {
+  transform-origin: bottom center;
+  animation: vfxLetterboxClampBottom 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vfxCutInShockRing {
+  0% {
+    transform: scale(0.22);
+    opacity: 0.92;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+.vfx-cutin-shockring {
+  position: absolute;
+  width: min(56vw, 440px);
+  height: min(56vw, 440px);
+  border-radius: 9999px;
+  border: 3px solid var(--vfx-primary, #facc15);
+  box-shadow: 0 0 28px var(--vfx-glow, rgba(250, 204, 21, 0.72));
+  pointer-events: none;
+  z-index: 4;
+  animation: vfxCutInShockRing 460ms cubic-bezier(0.12, 0.88, 0.25, 1) forwards;
+}
+
+.vfx-cutin-shockring-secondary {
+  border-width: 2px;
+  border-color: var(--vfx-secondary, #c026d3);
+  animation-delay: 85ms;
+  animation-duration: 520ms;
+}
+
+@keyframes vfxChromaJolt {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.9;
+  }
+  25% {
+    transform: translate3d(-10px, 2px, 0) scale(1.03);
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(8px, -2px, 0) scale(0.99);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.75;
+  }
+}
+
+.vfx-chroma-jolt {
+  animation: vfxChromaJolt 340ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+/* Transição épica entre Tela Preta 1 (Invocação) e Tela Preta 2 (Comando após " - ") */
+@keyframes vfxCutInPhase1Exit {
+  0% {
+    transform: scale(1) skewX(0deg) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.06) skewX(-8deg) translate3d(14px, 0, 0);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(0.74) skewX(-18deg) translate3d(-56px, 0, 0);
+    opacity: 0;
+  }
+}
+
+.vfx-cutin-phase1-exit {
+  animation: vfxCutInPhase1Exit 240ms cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
+}
+
+@keyframes vfxCutInPhase2Enter {
+  0% {
+    transform: scale(1.44) translate3d(24px, -8px, 0) rotate(1.6deg);
+    opacity: 0;
+  }
+  26% {
+    transform: scale(0.92) translate3d(-9px, 5px, 0) rotate(-1.1deg);
+    opacity: 1;
+  }
+  52% {
+    transform: scale(1.07) translate3d(5px, -3px, 0) rotate(0.5deg);
+    opacity: 1;
+  }
+  76% {
+    transform: scale(0.98) translate3d(-2px, 1px, 0) rotate(-0.2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.vfx-cutin-phase2-enter {
+  animation: vfxCutInPhase2Enter 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vfxCutInPhaseSlash {
+  0% {
+    transform: translate3d(-115%, 24vh, 0) rotate(-11deg) scaleY(0.18);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(-10%, 2vh, 0) rotate(-11deg) scaleY(1.65);
+  }
+  58% {
+    opacity: 0.96;
+    transform: translate3d(20%, -4vh, 0) rotate(-11deg) scaleY(1.1);
+  }
+  100% {
+    transform: translate3d(125%, -26vh, 0) rotate(-11deg) scaleY(0.08);
+    opacity: 0;
+  }
+}
+
+.vfx-cutin-phase-slash {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 48%;
+  height: 18px;
+  z-index: 9;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--vfx-secondary, #c026d3) 18%,
+    var(--vfx-core, #fef08a) 50%,
+    var(--vfx-primary, #facc15) 76%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 36px 10px var(--vfx-glow, rgba(250, 204, 21, 0.85)),
+    0 0 12px 2px var(--vfx-core, #fef08a);
+  animation: vfxCutInPhaseSlash 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vfxCutInPhaseShutter {
+  0% {
+    transform: scaleY(0);
+    opacity: 0.92;
+  }
+  42% {
+    transform: scaleY(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+.vfx-cutin-phase-shutter {
+  position: absolute;
+  inset: 11vh 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.96) 0%,
+    rgba(6, 4, 14, 0.72) 50%,
+    rgba(0, 0, 0, 0.96) 100%
+  );
+  border-top: 2px solid var(--vfx-primary, #facc15);
+  border-bottom: 2px solid var(--vfx-primary, #facc15);
+  transform-origin: center center;
+  animation: vfxCutInPhaseShutter 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vfxSlashSweep {
+  0% {
+    transform: translate(-120%, 60%) rotate(-16deg) scaleY(0.2);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+    transform: translate(0%, 0%) rotate(-16deg) scaleY(1.4);
+  }
+  100% {
+    transform: translate(120%, -60%) rotate(-16deg) scaleY(0.1);
+    opacity: 0;
+  }
+}
+
+.vfx-diagonal-slash {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 49%;
+  height: 14px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #ffffff 35%, var(--vfx-primary, #facc15) 60%, transparent 100%);
+  box-shadow: 0 0 38px 12px var(--vfx-glow, rgba(250, 204, 21, 0.92));
+  animation: vfxSlashSweep 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vfxAbismoSuction {
+  0% {
+    transform: scale(1.45);
+    opacity: 0.15;
+  }
+  55% {
+    transform: scale(0.92);
+    opacity: 0.95;
+  }
+  80% {
+    transform: scale(0.84);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 0.9;
+  }
+}
+
+.vfx-abismo-ring {
+  position: absolute;
+  width: min(72vw, 620px);
+  height: min(72vw, 620px);
+  border-radius: 9999px;
+  border: 2px solid var(--vfx-primary, #818cf8);
+  box-shadow:
+    inset 0 0 80px var(--vfx-secondary, #c026d3),
+    0 0 60px var(--vfx-glow, rgba(129, 140, 248, 0.85));
+  pointer-events: none;
+  z-index: 4;
+  animation: vfxAbismoSuction 1100ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+.vfx-cutin-svg-wrap {
+  position: relative;
+  z-index: 7;
+  width: min(94vw, 1020px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.vfx-cutin-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Climas de Tipografia SVG */
+@keyframes vfxMoodDesespero {
+  0% {
+    transform: scaleY(1.55) scaleX(0.88) skewX(-5deg);
+  }
+  33% {
+    transform: scaleY(1.22) scaleX(0.96) translate(-3px, 1px);
+  }
+  66% {
+    transform: scaleY(1.28) scaleX(0.94) translate(3px, -2px) skewX(3deg);
+  }
+  100% {
+    transform: scaleY(1.2) scaleX(0.97);
+  }
+}
+
+.vfx-mood-desespero {
+  animation: vfxMoodDesespero 380ms steps(5, end) infinite alternate;
+}
+
+@keyframes vfxMoodPoderio {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.09);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+}
+
+.vfx-mood-poderio {
+  animation: vfxMoodPoderio 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vfxMoodCaos {
+  0% {
+    transform: rotate(-2.4deg) translate(-4px, 2px) scale(1.05);
+  }
+  25% {
+    transform: rotate(2.1deg) translate(4px, -2px) scale(0.97);
+  }
+  50% {
+    transform: rotate(-1.6deg) translate(-2px, -2px) scale(1.07);
+  }
+  75% {
+    transform: rotate(1.7deg) translate(3px, 2px) scale(1.01);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.03);
+  }
+}
+
+.vfx-mood-caos {
+  animation: vfxMoodCaos 240ms steps(4, end) infinite;
+}
+
+@keyframes vfxMoodAbismo {
+  0% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+}
+
+.vfx-mood-abismo {
+  animation: vfxMoodAbismo 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-cutin-subtitle {
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--vfx-core, #fef08a);
+  text-align: center;
+}
+
+.vfx-cutin-skip-hint {
+  position: absolute;
+  bottom: 2.6vh;
+  right: 1.5rem;
+  z-index: 8;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.65);
+  pointer-events: none;
+}
+
+/* ===== SCREEN SHAKE ===== */
+@keyframes vfxShakeHigh {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 3px, 0);
+  }
+  40% {
+    transform: translate3d(6px, -4px, 0);
+  }
+  60% {
+    transform: translate3d(-4px, -3px, 0);
+  }
+  80% {
+    transform: translate3d(4px, 3px, 0);
+  }
+}
+
+@keyframes vfxShakeSupreme {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    transform: translate3d(-11px, 6px, 0) rotate(-0.6deg);
+  }
+  28% {
+    transform: translate3d(11px, -8px, 0) rotate(0.6deg);
+  }
+  44% {
+    transform: translate3d(-8px, -6px, 0) rotate(-0.4deg);
+  }
+  60% {
+    transform: translate3d(9px, 6px, 0) rotate(0.4deg);
+  }
+  78% {
+    transform: translate3d(-5px, 4px, 0);
+  }
+}
+
+.vfx-shake-high {
+  animation: vfxShakeHigh 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.vfx-shake-supreme {
+  animation: vfxShakeSupreme 560ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* ===== PAINEL FLUTUANTE DE DEBUG VFX (DOM PURO) ===== */
+.vfx-debug-floating {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 90;
+  width: min(92vw, 330px);
+  max-height: 75vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: rgba(2, 6, 23, 0.96);
+  border: 2px solid rgba(129, 140, 248, 0.75);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  padding: 0.75rem;
+  color: #e2e8f0;
+  font-family: inherit;
+}
+
+/* ===== ACESSIBILIDADE: REDUCED MOTION ===== */
+.vfx-reduced-motion .vfx-mood-desespero,
+.vfx-reduced-motion .vfx-mood-caos,
+.vfx-reduced-motion .vfx-mood-abismo,
+.vfx-reduced-motion .vfx-vignette,
+.vfx-reduced-motion .vfx-diagonal-slash,
+.vfx-reduced-motion .vfx-abismo-ring,
+.vfx-reduced-motion .vfx-cutin-impact-slam,
+.vfx-reduced-motion .vfx-letterbox-clamp-top,
+.vfx-reduced-motion .vfx-letterbox-clamp-bottom,
+.vfx-reduced-motion .vfx-cutin-shockring,
+.vfx-reduced-motion .vfx-chroma-jolt,
+.vfx-reduced-motion .vfx-cutin-phase1-exit,
+.vfx-reduced-motion .vfx-cutin-phase2-enter,
+.vfx-reduced-motion .vfx-cutin-phase-slash,
+.vfx-reduced-motion .vfx-cutin-phase-shutter {
+  animation: none !important;
+  transform: none !important;
+}
+
+.vfx-reduced-motion.vfx-shake-high,
+.vfx-reduced-motion.vfx-shake-supreme {
+  animation: none !important;
+}
