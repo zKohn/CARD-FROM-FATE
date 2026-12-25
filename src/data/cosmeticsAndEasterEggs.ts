@@ -15,7 +15,16 @@ export interface CosmeticUnlockContext {
   playerRank: MageRank;
 }
 
-export type EasterEggKind = 'banner' | 'rune' | 'flame' | 'eye' | 'relic' | 'sigil' | 'pearl' | 'emblem';
+export type EasterEggKind = 'horn' | 'flower' | 'metal' | 'bird' | 'leaf' | 'dove' | 'shell' | 'crest';
+
+/**
+ * Filosofias de camuflagem inspiradas em jogos clássicos (Hollow Knight, Dark Souls, Tunic, Portal):
+ * - 'mimic_sway': figuras idênticas no cenário; apenas uma balança suavemente.
+ * - 'rare_blink': elementos imóveis; apenas um pisca, abre a asa ou entreabre por um breve instante.
+ * - 'subtle_drift': camuflado entre elementos iguais; apenas um oscila/flutua fora de ritmo.
+ * - 'multi_click': parece um detalhe comum do cenário; exige 3 cliques para reagir e despertar.
+ */
+export type EasterEggStealthMode = 'mimic_sway' | 'rare_blink' | 'subtle_drift' | 'multi_click';
 
 export interface SceneEasterEgg {
   id: string;
@@ -28,104 +37,149 @@ export interface SceneEasterEgg {
   svgY: number;
   kind: EasterEggKind;
   accent: string;
+  stealthMode: EasterEggStealthMode;
+  decoys: ReadonlyArray<{ x: number; y: number }>;
+  clicksRequired?: number;
 }
 
 export const SCENE_EASTER_EGGS: SceneEasterEgg[] = [
   {
     id: 'egg-colosseum-banner',
     sceneKeys: ['arena_torneio'],
-    name: 'Estandarte Oculto da Arquibancada',
+    name: 'Trombeta do Arauto do Coliseu',
     achievementTitle: 'Olhar de Campeão',
-    hint: 'Observe o estandarte oculto entre os arcos do Coliseu Arcano.',
+    hint: 'Três pequenas trombetas adornam os arcos do Coliseu; observe qual delas balança ao som da torcida.',
     rewardSummary: 'Skin Brasão da Arquibancada • Coroa de Louros',
     svgX: 350,
     svgY: 256,
-    kind: 'banner',
-    accent: '#fbbf24'
+    kind: 'horn',
+    accent: '#b48a3e',
+    stealthMode: 'mimic_sway',
+    decoys: [
+      { x: 560, y: 256 },
+      { x: 770, y: 256 }
+    ]
   },
   {
     id: 'egg-eldoria-rune',
     sceneKeys: ['bosque_espinhos', 'bosque_elfico', 'raizes'],
-    name: 'Runa Viva de Eldoria',
+    name: 'Flor Silvestre de Eldoria',
     achievementTitle: 'Guardador do Bosque',
-    hint: 'Procure uma runa verde-esmeralda entre as árvores antigas.',
+    hint: 'Pequenas flores brotam entre os galhos antigos; toque três vezes na que guarda um broto fechado.',
     rewardSummary: 'Skin Folha de Eldoria',
-    svgX: 168,
-    svgY: 365,
-    kind: 'rune',
-    accent: '#34d399'
+    svgX: 382,
+    svgY: 348,
+    kind: 'flower',
+    accent: '#4ea87f',
+    stealthMode: 'multi_click',
+    clicksRequired: 3,
+    decoys: [
+      { x: 642, y: 318 },
+      { x: 912, y: 356 }
+    ]
   },
   {
     id: 'egg-pinaculo-flame',
     sceneKeys: ['pinaculo'],
-    name: 'Chama Azul da Forja',
+    name: 'Fragmento de Metal da Forja',
     achievementTitle: 'Coração de Fênix',
-    hint: 'Uma brasa azul queima silenciosa nas rochas do Pináculo Cinzento.',
+    hint: 'Três pedaços de metal estão cravados nas rochas do Pináculo — apenas um vibra com o calor da forja.',
     rewardSummary: 'Skin Brasa do Pináculo • Manto da Fênix • Estilo Impacto Meteórico',
-    svgX: 985,
+    svgX: 965,
     svgY: 318,
-    kind: 'flame',
-    accent: '#38bdf8'
+    kind: 'metal',
+    accent: '#5ca3c4',
+    stealthMode: 'subtle_drift',
+    decoys: [
+      { x: 430, y: 326 },
+      { x: 705, y: 298 }
+    ]
   },
   {
     id: 'egg-void-eye',
     sceneKeys: ['vortice_vazio', 'torre_infinita'],
-    name: 'Olho Oculto da Singularidade',
+    name: 'Corvo da Singularidade',
     achievementTitle: 'Observador do Abismo',
-    hint: 'Há um olho vigiando entre os anéis da Torre Infinita e do Vórtice.',
+    hint: 'Três pássaros repousam silenciosos na Torre e no Vórtice; observe com calma qual deles mexe as asas.',
     rewardSummary: 'Skin Runa do Abismo Antigo • Manto do Soberano do Vazio • Coroa do Abismo',
-    svgX: 1020,
-    svgY: 235,
-    kind: 'eye',
-    accent: '#c084fc'
+    svgX: 985,
+    svgY: 238,
+    kind: 'bird',
+    accent: '#8d6cb5',
+    stealthMode: 'rare_blink',
+    decoys: [
+      { x: 375, y: 238 },
+      { x: 678, y: 196 }
+    ]
   },
   {
     id: 'egg-sepulcro-relic',
     sceneKeys: ['sepulcro', 'fenda_espectros'],
-    name: 'Relíquia do Eclipse Silencioso',
+    name: 'Folha Seca do Eclipse',
     achievementTitle: 'Escriba do Eclipse',
-    hint: 'Um sigilo pálido repousa nas ruínas do Sepulcro e da Fenda.',
+    hint: 'Folhas secas caíram sobre as pedras do Sepulcro; toque três vezes na que recusa se desfazer.',
     rewardSummary: 'Estilo de Conjuração Pulso do Eclipse',
-    svgX: 224,
+    svgX: 418,
     svgY: 332,
-    kind: 'relic',
-    accent: '#e879f9'
+    kind: 'leaf',
+    accent: '#a469ad',
+    stealthMode: 'multi_click',
+    clicksRequired: 3,
+    decoys: [
+      { x: 748, y: 322 },
+      { x: 968, y: 342 }
+    ]
   },
   {
     id: 'egg-celestial-sigil',
     sceneKeys: ['cupula_celestial'],
-    name: 'Selo do Alfa Oculto',
+    name: 'Pássaro Dourado do Zênite',
     achievementTitle: 'Portador do Zênite',
-    hint: 'Procure um selo solar escondido no alto da Assembleia Divina.',
+    hint: 'Três pequenas aves pousam nos arcos altos da Assembleia Divina; uma delas agita a asa por um instante.',
     rewardSummary: 'Véu Estelar • Estilo Zênite Celestial',
     svgX: 842,
     svgY: 162,
-    kind: 'sigil',
-    accent: '#fde047'
+    kind: 'dove',
+    accent: '#c7ae56',
+    stealthMode: 'rare_blink',
+    decoys: [
+      { x: 432, y: 162 },
+      { x: 636, y: 146 }
+    ]
   },
   {
     id: 'egg-abyss-pearl',
     sceneKeys: ['mare', 'cripta', 'refugio_costa'],
-    name: 'Pérola das Profundezas',
+    name: 'Concha das Profundezas',
     achievementTitle: 'Mergulhador Arcano',
-    hint: 'Um brilho perolado desponta nas águas escuras e ruínas inundadas.',
+    hint: 'Três conchas repousam nas ruínas inundadas; apenas uma oscila devagar com a correnteza.',
     rewardSummary: 'Moldura Fenda do Vazio (com Olho do Abismo)',
     svgX: 938,
-    svgY: 428,
-    kind: 'pearl',
-    accent: '#67e8f9'
+    svgY: 422,
+    kind: 'shell',
+    accent: '#5d9fb0',
+    stealthMode: 'subtle_drift',
+    decoys: [
+      { x: 465, y: 418 },
+      { x: 688, y: 432 }
+    ]
   },
   {
     id: 'egg-academy-emblem',
     sceneKeys: ['acampamento_ladroes', 'ravina_ogros', 'laboratorio_kairo', 'treino'],
-    name: 'Brasão Perdido da Academia',
+    name: 'Brasão Solto da Academia',
     achievementTitle: 'Relíquia da Academia',
-    hint: 'Um antigo brasão dourado pode ser visto até na Arena de Treino.',
+    hint: 'Entre os brasões antigos fixados na arena (inclusive no Treino), apenas um está solto e balança.',
     rewardSummary: 'Diadema da Fênix',
-    svgX: 1038,
+    svgX: 1018,
     svgY: 292,
-    kind: 'emblem',
-    accent: '#fbbf24'
+    kind: 'crest',
+    accent: '#a88d4b',
+    stealthMode: 'mimic_sway',
+    decoys: [
+      { x: 412, y: 288 },
+      { x: 718, y: 274 }
+    ]
   }
 ];
 

@@ -1,8 +1,27 @@
 import { DUNGEONS } from './dungeons';
 import { GRIMOIRES } from './equipment';
-import { GrimoireItem, MageRank, TournamentDifficulty } from '../types';
+import { DungeonDifficulty, GrimoireItem, MageRank, TournamentDifficulty } from '../types';
 import { TOURNAMENT_DIFFICULTIES } from './tournamentMages';
 import { SCENE_EASTER_EGGS } from './cosmeticsAndEasterEggs';
+
+/** Mãos por rodada calibradas para Missões de Velocidade (arredondando para o próximo inteiro). */
+export const SPEED_MISSION_HANDS_PER_ROUND: Record<DungeonDifficulty, number> = {
+  iniciante: 1.35,
+  facil: 1.5,
+  medio: 1.65,
+  dificil: 2.0,
+  expert: 2.3,
+  supremo: 2.7
+};
+
+export function computeSpeedMissionMaxHands(
+  totalFloors: number,
+  difficulty: DungeonDifficulty
+): number {
+  const totalRounds = Math.max(1, totalFloors) * 3;
+  const rate = SPEED_MISSION_HANDS_PER_ROUND[difficulty] ?? 1.65;
+  return Math.ceil(totalRounds * rate);
+}
 
 export type MissionTabType = 'simples' | 'longa' | 'especial' | 'completas';
 
@@ -64,8 +83,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Vencer Expedições',
     kind: 'simples',
     repeatable: true,
-    targetCount: 3,
-    description: 'Conclua 3 expedições derrotando o chefe do último andar.',
+    targetCount: 5,
+    description: 'Conclua 5 expedições derrotando o chefe do último andar.',
     rewardXp: 12
   },
   {
@@ -73,8 +92,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Conjurador Incansável',
     kind: 'simples',
     repeatable: true,
-    targetCount: 30,
-    description: 'Conjure 30 feitiços (mãos de poker) em batalhas de expedição.',
+    targetCount: 50,
+    description: 'Conjure 50 feitiços (mãos de poker) em batalhas de expedição.',
     rewardXp: 8
   },
   {
@@ -82,8 +101,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Caçador das Profundezas',
     kind: 'simples',
     repeatable: true,
-    targetCount: 9,
-    description: 'Derrote 9 oponentes em fases ou andares de expedições.',
+    targetCount: 20,
+    description: 'Derrote 20 oponentes em fases ou andares de expedições.',
     rewardXp: 9
   },
   {
@@ -91,8 +110,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Despertar do Coringa',
     kind: 'simples',
     repeatable: true,
-    targetCount: 3,
-    description: 'Transforme-se 3 vezes em qualquer forma Joker (Elemental, Shadow, Light ou Void) durante combates.',
+    targetCount: 5,
+    description: 'Transforme-se 5 vezes em qualquer forma Joker (Elemental, Shadow, Light ou Void) durante combates.',
     rewardXp: 14
   },
   {
@@ -100,8 +119,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Estrategista das Cartas',
     kind: 'simples',
     repeatable: true,
-    targetCount: 24,
-    description: 'Realize 24 descartes táticos durante batalhas em expedições.',
+    targetCount: 50,
+    description: 'Realize 50 descartes táticos durante batalhas em expedições.',
     rewardXp: 7
   },
   {
@@ -109,8 +128,8 @@ export const SIMPLE_MISSIONS: MissionDefinition[] = [
     title: 'Acordando o Dragão Adormecido',
     kind: 'simples',
     repeatable: true,
-    targetCount: 10,
-    description: 'Libere 10 feitiços que causam tremor máximo (cataclismo) ou feitiços especiais mais poderosos.',
+    targetCount: 20,
+    description: 'Libere 20 feitiços que causam tremor máximo (cataclismo) ou feitiços especiais mais poderosos.',
     rewardXp: 18
   }
 ];
@@ -185,9 +204,9 @@ export const LONG_MISSIONS: MissionDefinition[] = [
     };
   }),
 
-  // 4. Vencer cada dungeon usando menos de X mãos
+  // 4. Vencer cada dungeon usando menos de X mãos (calibrado por dificuldade × 3 rodadas/andar)
   ...DUNGEONS.map((d) => {
-    const maxHands = d.totalFloors * 4;
+    const maxHands = computeSpeedMissionMaxHands(d.totalFloors, d.difficulty);
     const id = `low-hands-${d.id}`;
     return {
       id,
@@ -225,11 +244,11 @@ export const LONG_MISSIONS: MissionDefinition[] = [
     };
     return {
       id: `tournament-win-${t.id}`,
-      title: `Torneio de Magia: ${t.label}`,
+      title: `${t.label}`,
       kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
-      description: `Vença a Grande Final do Torneio de Magia na dificuldade ${t.label} e conquiste o título "${t.rewardTitle}".`,
+      description: `Vença a Grande Final do ${t.label} e conquiste o título "${t.rewardTitle}".`,
       requiresTournamentUnlock: true,
       tournamentDifficulty: t.id,
       rewardXp: xpMap[t.id]

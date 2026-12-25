@@ -626,6 +626,19 @@ export const App: React.FC = () => {
     audioVolumes.master <= 0 || (audioVolumes.sfx <= 0 && audioVolumes.music <= 0);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2>(() => initialPrefsRef.current.combatSpeed);
   const [comebackMusicActive, setComebackMusicActive] = useState(false);
+  const [isJokerTransforming, setIsJokerTransforming] = useState(false);
+  const [lateralWarning, setLateralWarning] = useState<string | null>(null);
+  const lateralWarningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showLateralWarning = useCallback((message: string) => {
+    setLateralWarning(message);
+    if (lateralWarningTimerRef.current !== null) {
+      clearTimeout(lateralWarningTimerRef.current);
+    }
+    lateralWarningTimerRef.current = setTimeout(() => {
+      lateralWarningTimerRef.current = null;
+      setLateralWarning(null);
+    }, 3200);
+  }, []);
   const comebackMusicTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSpellCastingRef = useRef(false);
   const pendingStingerRef = useRef<'comeback' | 'joker' | null>(null);
@@ -669,6 +682,9 @@ export const App: React.FC = () => {
     return () => {
       if (comebackMusicTimerRef.current !== null) {
         clearTimeout(comebackMusicTimerRef.current);
+      }
+      if (lateralWarningTimerRef.current !== null) {
+        clearTimeout(lateralWarningTimerRef.current);
       }
     };
   }, []);
@@ -1640,8 +1656,21 @@ export const App: React.FC = () => {
         }
       }
     },
+    onJokerTransformStart: () => {
+      setIsJokerTransforming(true);
+      sounds.setMusicTransitionLocked(true);
+      sounds.setSpellAudioFocus('cutin');
+      sounds.playJokerBuildUp();
+    },
+    onJokerMaskLocked: () => {
+      setIsJokerTransforming(false);
+      sounds.setMusicTransitionLocked(false);
+      sounds.setSpellAudioFocus('none');
+      sounds.setMusicMode('joker');
+      sounds.playJokerAwakeningStinger();
+    },
     onJokerTransformed: () => {
-      triggerJokerMusicStinger();
+      setIsJokerTransforming(false);
       if (activeDungeon?.mode === 'tournament') {
         tournamentJustTransformedRef.current = true;
         pulseCrowdHype('wild');
@@ -1869,21 +1898,23 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Reseta estado de reviravolta ao trocar de combate/tela
+  // Reseta estado de reviravolta e flag de transformação Joker ao trocar de combate/tela
   useEffect(() => {
     resetComebackMusic();
+    setIsJokerTransforming(false);
   }, [currentScreen, activeDungeon?.dungeonId, activeDungeon?.currentFloor, activeDungeon?.currentStage, enemy.id, resetComebackMusic]);
 
   // Ducking espectral durante conjurações + trava de troca de música durante TODO o lançamento do feitiço:
-  // a trava roda ANTES do efeito de troca de modo para garantir zero mudança no meio do golpe.
+  // durante o início da transformação Joker, segura a faixa anterior com prelúdio lento até a máscara encaixar!
+  const isJokerBuildUpNow = isJokerTransforming && player.form === 'BASIC';
   const isCastSequenceActive =
     currentScreen === 'battle' &&
     battleEndStatus === null &&
-    (isCombatBusy || isScoringSequence || attackFX !== null || activeCutIn !== null);
+    (isCombatBusy || isScoringSequence || attackFX !== null || activeCutIn !== null || isJokerBuildUpNow);
   const spellAudioFocus: SpellFocusLevel =
     currentScreen !== 'battle'
       ? 'none'
-      : activeCutIn !== null
+      : activeCutIn !== null || isJokerBuildUpNow
         ? 'cutin'
         : attackFX !== null
           ? 'cast'
@@ -3270,12 +3301,7 @@ export const App: React.FC = () => {
   const handleEquipGrimoire = (grimoire: GrimoireItem) => {
     if (isGrimoireSwapLocked) {
       sounds.playUnequip();
-      addFloatingText(
-        'Não é possível trocar de Grimório durante a partida!',
-        'text-rose-400 font-black',
-        false,
-        'rule'
-      );
+      showLateralWarning('Troca de Grimório durante partida não é permitida');
       return;
     }
     const rawAdv = playerRef.current.adventureState;
@@ -3737,6 +3763,19 @@ export const App: React.FC = () => {
         item={achievementQueue[0] || null}
         queueRemaining={Math.max(0, achievementQueue.length - 1)}
       />
+      {lateralWarning && (
+        <div
+          role="alert"
+          className="fixed right-4 top-20 z-[120] max-w-[290px] game-bevel border-2 border-amber-400 bg-slate-950/96 px-4 py-3 shadow-[0_0_28px_rgba(251,191,36,0.45)] animate-fade-in pointer-events-none space-y-1"
+        >
+          <span className="ui-label text-rose-400 uppercase block">
+            BLOQUEADO EM PARTIDA
+          </span>
+          <span className="ui-body text-amber-200 font-semibold block leading-snug">
+            {lateralWarning}
+          </span>
+        </div>
+      )}
       <AnimeCutIn
         info={activeCutIn}
         avatarConfig={player.avatarConfig}
@@ -3852,6 +3891,9 @@ export const App: React.FC = () => {
             player={player}
             onEquipGrimoire={handleEquipGrimoire}
             isGrimoireLocked={isGrimoireSwapLocked}
+            onBlockedGrimoireSwap={() =>
+              showLateralWarning('Troca de Grimório durante partida não é permitida')
+            }
             onBack={() => setCurrentScreen(previousScreen)}
             onUpdateCharacter={handleUpdateCharacter}
             onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}

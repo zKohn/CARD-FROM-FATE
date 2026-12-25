@@ -13,6 +13,7 @@ export interface GrimoireSlotProps {
   disabled?: boolean;
   onSelect: () => void;
   onDoubleClick?: () => void;
+  onBlockedDrag?: () => void;
   onHover?: (grimoire: GrimoireItem | null, rect: DOMRect | null) => void;
 }
 
@@ -23,6 +24,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   disabled = false,
   onSelect,
   onDoubleClick,
+  onBlockedDrag,
   onHover
 }) => {
   const rarityStyle = RARITY_STYLES[grimoire.rarity] || RARITY_STYLES.common;
@@ -31,10 +33,11 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   return (
     <div
       className="relative select-none"
-      draggable={!disabled}
+      draggable
       onDragStart={(e) => {
         if (disabled) {
           e.preventDefault();
+          onBlockedDrag?.();
           return;
         }
         onHover?.(null, null);
@@ -50,7 +53,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
       {/* Main Arcade Slot Tile - Dimensões Responsivas e Bordas Retas (Sem Raio) */}
       <div
         onClick={onSelect}
-        onDoubleClick={disabled ? undefined : onDoubleClick}
+        onDoubleClick={onDoubleClick}
         className={`w-full h-28 sm:h-32 rounded-none p-2 ${
           disabled ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
         } transition-all duration-150 flex flex-col items-center justify-between border-2 relative overflow-hidden backdrop-blur-md group ${
@@ -97,20 +100,13 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
             <span>{suitData.code}</span>
           </div>
 
-          {/* Equipped Crown / Checkmark Badge ou Nível do Grimório */}
-          {isEquipped ? (
-            <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-none bg-amber-400 text-slate-950 font-pixel text-[10px] font-black shadow-md animate-pulse">
-              <Check className="w-2.5 h-2.5 stroke-[3]" />
-              <span>USO</span>
-            </span>
-          ) : (
-            <span
-              className={`px-1 py-0.5 rounded-none border text-[9px] font-pixel font-bold leading-none ${rarityStyle.bg} ${rarityStyle.border}`}
-              title={`Grimório ${rarityStyle.name}`}
-            >
-              {rarityStyle.name.toUpperCase()}
-            </span>
-          )}
+          {/* Nível/Raridade do Grimório (sempre fixo no canto superior direito) */}
+          <span
+            className={`px-1 py-0.5 rounded-none border text-[9px] font-pixel font-bold leading-none ${rarityStyle.bg} ${rarityStyle.border}`}
+            title={`Grimório ${rarityStyle.name}`}
+          >
+            {rarityStyle.name.toUpperCase()}
+          </span>
         </div>
 
         {/* Center: Handcrafted Pixel Art Grimoire Icon */}
@@ -118,11 +114,12 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
           <ArcaneIcon id={grimoire.id} type="grimoire" size="md" />
         </div>
 
-        {/* Bottom Label: Nível quando equipado + Full Responsive Name Sem Reticências */}
-        <div className="w-full text-center z-10 px-1 mt-auto">
+        {/* Bottom Label: Badge USO quando equipado + Nome completo */}
+        <div className="w-full text-center z-10 px-1 mt-auto flex flex-col items-center">
           {isEquipped && (
-            <span className={`block text-[9px] font-pixel font-bold leading-none mb-0.5 ${rarityStyle.text}`}>
-              {rarityStyle.name.toUpperCase()}
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 mb-0.5 rounded-none bg-amber-400 text-slate-950 font-pixel text-[9px] font-black leading-none shadow-md">
+              <Check className="w-2.5 h-2.5 stroke-[3]" />
+              <span>USO</span>
             </span>
           )}
           <span className="text-[10px] sm:text-[11px] font-header font-bold text-slate-200 block leading-tight line-clamp-2 group-hover:text-amber-300 transition-colors break-words">

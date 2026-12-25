@@ -213,7 +213,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
         {/* Dashboard de Estatísticas e Filtros (apenas na aba Cartas) */}
         {activeDeckTab === 'deck' && (
           <>
-            <div className={`grid ${isMobileLandscape ? 'grid-cols-4 gap-1 p-1.5' : 'grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
+            <div className={`grid grid-cols-2 ${isMobileLandscape ? 'gap-1 p-1.5' : 'gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
               <div className={`bg-slate-950 border border-slate-800 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
                 <span className="font-pixel text-[10px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
                 <span className={`font-header font-black text-slate-100 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? totalCount : `${totalCount} Cartas`}</span>
@@ -222,16 +222,6 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
               <div className={`bg-slate-950 border border-blue-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
                 <span className="font-pixel text-[10px] text-blue-400 block uppercase">{isMobileLandscape ? 'MONTE' : 'NO MONTE (COMPRA)'}</span>
                 <span className={`font-header font-black text-blue-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inDeckCount : `${inDeckCount} Cartas`}</span>
-              </div>
-
-              <div className={`bg-slate-950 border border-emerald-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-                <span className="font-pixel text-[10px] text-emerald-400 block uppercase">{isMobileLandscape ? 'MÃO' : 'NA MÃO ATUAL'}</span>
-                <span className={`font-header font-black text-emerald-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? inHandCount : `${inHandCount} Cartas`}</span>
-              </div>
-
-              <div className={`bg-slate-950 border border-rose-500/60 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
-                <span className="font-pixel text-[10px] text-rose-400 block uppercase">{isMobileLandscape ? 'JOGADAS' : 'JÁ JOGADAS / DESCARTE'}</span>
-                <span className={`font-header font-black text-rose-300 ${isMobileLandscape ? 'text-xs' : 'text-lg'}`}>{isMobileLandscape ? playedCount : `${playedCount} Cartas`}</span>
               </div>
             </div>
 
@@ -444,42 +434,6 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
         ) : (
         <div className="flex-1 overflow-auto p-3 sm:p-4 bg-slate-950/95">
           <div className="min-w-[980px] flex flex-col gap-2">
-            {/* LINHA DE CABEÇALHO (13 COLUNAS DE CARTAS) */}
-            <div className="sticky top-0 z-30 bg-slate-950/95 py-1 backdrop-blur border-b border-slate-800">
-              {/* 13 Colunas de Valores (Ranks) */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(13, minmax(68px, 1fr))',
-                  gap: '8px'
-                }}
-              >
-                {currentRanks.map((rank) => {
-                  const isAce = rank === 'A';
-                  const isRoyal = rank === 'K' || rank === 'Q' || rank === 'J';
-                  return (
-                    <div
-                      key={rank}
-                      className={`text-center py-1 px-1 border shadow-sm ${
-                        isAce
-                          ? 'bg-amber-950/60 border-amber-400/80 text-amber-300'
-                          : isRoyal
-                          ? 'bg-slate-900/90 border-slate-700 text-slate-200'
-                          : 'bg-slate-950 border-slate-800 text-slate-400'
-                      }`}
-                    >
-                      <span className="font-pixel text-xs sm:text-sm font-black block leading-none">
-                        {rank}
-                      </span>
-                      <span className="font-pixel text-[10px] block opacity-75 mt-0.5">
-                        {rank === 'A' ? 'VAL: 11' : rank === 'K' || rank === 'Q' || rank === 'J' || rank === '10' ? 'VAL: 10' : `VAL: ${rank}`}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* LINHAS 1 A 4: NAIPES PRIMORDIAIS */}
             {displayedSuitRows.map((suit) => {
               return (

@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { ActiveDungeonState, MageRank, TournamentDifficulty } from '../types';
 import {
-  TOURNAMENT_CHAMPIONS,
   TOURNAMENT_DIFFICULTIES,
-  TOURNAMENT_ROUND_NAMES
+  getTournamentRosterForDifficulty
 } from '../data/tournamentMages';
+import { getPrestigeTierStyle, PrestigeTier } from '../utils/tierRarity';
 import {
   isTournamentDifficultyUnlocked,
   isTournamentUnlocked
@@ -202,7 +202,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
             </div>
           )}
 
-          {/* Cards das 5 Dificuldades */}
+          {/* Cards dos 5 Torneios (progressão sequencial obrigatória) */}
           <div className={`grid ${isMobileLandscape ? 'grid-cols-2 gap-2' : 'grid-cols-1 md:grid-cols-2 gap-3'}`}>
             {TOURNAMENT_DIFFICULTIES.map((diff) => {
               const status = isTournamentDifficultyUnlocked(
@@ -211,32 +211,41 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
                 clearedTournamentDifficulties
               );
               const cleared = clearedTournamentDifficulties.includes(diff.id);
-              const champion = TOURNAMENT_CHAMPIONS.find((c) => c.id === diff.championId);
+              const { champion } = getTournamentRosterForDifficulty(diff.id);
+              const tourTier: PrestigeTier =
+                diff.id === 'supremo'
+                  ? 'diamante'
+                  : diff.id === 'expert' || diff.id === 'dificil'
+                    ? 'platina'
+                    : diff.id === 'medio'
+                      ? 'ouro'
+                      : 'bronze';
+              const tierStyle = getPrestigeTierStyle(tourTier);
 
               return (
                 <div
                   key={diff.id}
                   className={`p-3 border-2 flex flex-col justify-between gap-3 transition-colors ${
                     cleared
-                      ? 'bg-emerald-950/25 border-emerald-500/80'
+                      ? `${tierStyle.bg} ${tierStyle.border} ${tierStyle.glow}`
                       : status.unlocked
-                        ? 'bg-slate-900/85 border-amber-500/60'
+                        ? `bg-slate-900/85 ${tierStyle.border}`
                         : 'bg-slate-950/70 border-slate-800 opacity-75'
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     {champion && (
-                      <div className="w-16 h-16 bg-slate-950 border-2 border-amber-400/60 overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className={`w-16 h-16 bg-slate-950 border-2 ${tierStyle.border} overflow-hidden shrink-0 flex items-center justify-center`}>
                         <AnimePortrait config={champion.avatarConfig} size="md" />
                       </div>
                     )}
 
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <h2 className="ui-subtitle text-amber-300 truncate">{diff.label}</h2>
-                          <span className="ui-label px-1.5 py-0.5 bg-slate-950 border border-slate-700 text-slate-200">
-                            RANK {diff.rankBadge}
+                        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                          <h2 className={`ui-subtitle truncate ${tierStyle.text}`}>{diff.label}</h2>
+                          <span className={`ui-label px-1.5 py-0.5 border ${tierStyle.badge}`}>
+                            {tierStyle.shortLabel} • RANK {diff.rankBadge}
                           </span>
                         </div>
                         {cleared ? (

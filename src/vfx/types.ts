@@ -54,6 +54,10 @@ export interface SpellVfxPayload {
   handGesture?: HandGestureType;
   /** Ignora o Cut-in quando já exibido anteriormente na sequência do turno. */
   skipCutIn?: boolean;
+  /** Duração da conjuração (ms) antes do disparo, para sincronizar chegada ao alvo com AttackProjectileFX. */
+  castMs?: number;
+  /** Duração da viagem do projétil (ms) da origem ao alvo, para sincronizar impacto no mesmo frame. */
+  travelMs?: number;
   reducedMotion?: boolean;
   onVfxCue?: (cue: VfxCueName, suit: ElementSuit) => void;
 }

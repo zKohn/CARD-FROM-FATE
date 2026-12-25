@@ -22,8 +22,15 @@ import {
   MISSIONS,
   SCORE_MILESTONE_DEFS,
   SIMPLE_MISSIONS,
-  SPECIAL_MISSIONS
+  SPECIAL_MISSIONS,
+  computeSpeedMissionMaxHands
 } from '../src/data/missions';
+import {
+  getExpeditionCompletionTier,
+  getMissionPrestigeTier,
+  getTitleMetadata
+} from '../src/utils/tierRarity';
+import { getTournamentRosterForDifficulty } from '../src/data/tournamentMages';
 import { ACADEMY_STAGES, isAcademyStageUnlocked } from '../src/data/academyTutorial';
 import { ACADEMY_PUZZLES, getAcademyPuzzleById, PUZZLE_MASTER_TITLE } from '../src/data/academyPuzzles';
 import {
@@ -504,13 +511,13 @@ check('Academia de Batalha possui 4 fases independentes', ACADEMY_STAGES.length 
 check('Fase 3 da Academia oferece exatamente 5 fadas no Bazar', ACADEMY_STAGES[2].bazarFairyIds?.length === 5);
 check('Fase 4 da Academia oferece exatamente 2 contratos no Bazar', ACADEMY_STAGES[3].bazarContractIds?.length === 2);
 check(
-  'SIMPLE_MISSIONS com metas triplicadas + Acordando o Dragão Adormecido (10)',
-  SIMPLE_MISSIONS.find((m) => m.id === 'simple-win-dungeon')?.targetCount === 3 &&
-    SIMPLE_MISSIONS.find((m) => m.id === 'simple-cast-spells')?.targetCount === 30 &&
-    SIMPLE_MISSIONS.find((m) => m.id === 'simple-defeat-enemies')?.targetCount === 9 &&
-    SIMPLE_MISSIONS.find((m) => m.id === 'simple-joker-awakening')?.targetCount === 3 &&
-    SIMPLE_MISSIONS.find((m) => m.id === 'simple-discard-cards')?.targetCount === 24 &&
-    SIMPLE_MISSIONS.find((m) => m.id === 'simple-wake-dragon')?.targetCount === 10
+  'SIMPLE_MISSIONS com metas duplicadas e arredondadas ao múltiplo de 5 mais próximo',
+  SIMPLE_MISSIONS.find((m) => m.id === 'simple-win-dungeon')?.targetCount === 5 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-cast-spells')?.targetCount === 50 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-defeat-enemies')?.targetCount === 20 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-joker-awakening')?.targetCount === 5 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-discard-cards')?.targetCount === 50 &&
+    SIMPLE_MISSIONS.find((m) => m.id === 'simple-wake-dragon')?.targetCount === 20
 );
 check(
   'long-tutorial-complete concede título Calouro da Academia',
@@ -1458,6 +1465,55 @@ check(
     achSummary.unlockedCount >= 5 &&
     unlockedViaBridge.length === achSummary.unlockedCount &&
     syncedStats.STAT_MAX_SINGLE_HIT === 12000
+);
+
+// 19. Raridades Bronze/Ouro/Platina/Diamante, 5 Torneios Temáticos (+ Lendas) e Missões de Velocidade Calibradas
+const d0 = DUNGEONS[0].id;
+check(
+  'Bordas de fases concluídas seguem Bronze (0), Ouro (1), Platina (2) e Diamante (3 requisitos)',
+  getExpeditionCompletionTier(d0, [], [], []).tier === null &&
+    getExpeditionCompletionTier(d0, [d0], [], []).tier === 'bronze' &&
+    getExpeditionCompletionTier(d0, [d0], [`no-fairies-${d0}`], []).tier === 'ouro' &&
+    getExpeditionCompletionTier(d0, [d0], [`no-fairies-${d0}`, `low-hands-${d0}`], []).tier === 'platina' &&
+    getExpeditionCompletionTier(d0, [d0], [`no-fairies-${d0}`, `no-contracts-${d0}`, `low-hands-${d0}`], []).tier === 'diamante'
+);
+
+const titleMeta = getTitleMetadata('Lenda Suprema do Torneio');
+check(
+  'Títulos e missões possuem raridade Bronze/Ouro/Platina/Diamante, emblema e descrição',
+  titleMeta.tier === 'diamante' &&
+    titleMeta.description.length > 10 &&
+    Boolean(titleMeta.emblem) &&
+    MISSIONS.every((m) => ['bronze', 'ouro', 'platina', 'diamante'].includes(getMissionPrestigeTier(m)))
+);
+
+const tourNames = TOURNAMENT_DIFFICULTIES.map((t) => t.label);
+const legendsRoster = getTournamentRosterForDifficulty('supremo');
+const legendNames = legendsRoster.roster.map((m) => m.name);
+check(
+  '5 Torneios nomeados (Estudantil -> Local -> Regional -> Mundial -> Lendas) com elenco lendário completo',
+  tourNames[0] === 'Torneio Estudantil' &&
+    tourNames[1] === 'Torneio Local' &&
+    tourNames[2] === 'Torneio Regional' &&
+    tourNames[3] === 'Torneio Mundial' &&
+    tourNames[4] === 'Torneio das Lendas' &&
+    legendsRoster.roster.length === 31 &&
+    legendNames.includes('Kohn Zencard') &&
+    legendNames.includes('Bia Noir') &&
+    legendNames.includes('Alice Voltia') &&
+    legendNames.includes('John Quartz') &&
+    legendNames.includes('Kairo Sensen') &&
+    legendNames.includes('Will Sensen')
+);
+
+check(
+  'Missões de velocidade calibradas (1.35/1.50/1.65/2.00/2.30/2.70 mãos/rodada arredondando para cima)',
+  computeSpeedMissionMaxHands(3, 'iniciante') === 13 &&
+    computeSpeedMissionMaxHands(3, 'facil') === 14 &&
+    computeSpeedMissionMaxHands(4, 'medio') === 20 &&
+    computeSpeedMissionMaxHands(5, 'dificil') === 30 &&
+    computeSpeedMissionMaxHands(5, 'expert') === 35 &&
+    computeSpeedMissionMaxHands(6, 'supremo') === 49
 );
 
 if (failures > 0) {

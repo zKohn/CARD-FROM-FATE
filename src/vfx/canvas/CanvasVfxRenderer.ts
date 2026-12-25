@@ -16,6 +16,10 @@ export interface ActiveCanvasSpell {
   targetY: number;
   elapsed: number;
   duration: number;
+  /** Fração normalizada [0..1] em que termina a carga na origem e o feixe começa a viajar. */
+  castEndProgress: number;
+  /** Fração normalizada [0..1] em que o feixe chega exatamente ao alvo (impacto + SFX sincronizados). */
+  hitProgress: number;
   hitTriggered: boolean;
   voidShatterTriggered: boolean;
   reducedMotion: boolean;
@@ -89,8 +93,8 @@ export class CanvasVfxRenderer {
     const rate = spell.intensity === 'supreme' ? 75 : spell.intensity === 'high' ? 48 : 26;
     const count = Math.max(1, Math.round(rate * dtSec));
 
-    // Vazio: na primeira metade (0..0.54) suga partículas para o ponto singular (gravidade negativa)
-    if (spell.suit === 'vazio' && progress < 0.54) {
+    // Vazio: até o momento do impacto suga partículas para o ponto singular (gravidade negativa)
+    if (spell.suit === 'vazio' && progress < spell.hitProgress) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
         const dist = 110 + Math.random() * 170;
@@ -118,25 +122,32 @@ export class CanvasVfxRenderer {
       return;
     }
 
-    // Demais naipes: partículas viajando pela curva de Bézier da origem ao alvo
-    const t = Math.min(1, progress / 0.56);
+    // Fase de conjuração (antes do disparo): concentra partículas ao redor do conjurador
+    const travelSpan = Math.max(0.06, spell.hitProgress - spell.castEndProgress);
+    const t =
+      progress < spell.castEndProgress
+        ? 0
+        : Math.min(1, (progress - spell.castEndProgress) / travelSpan);
     const midX = (spell.originX + spell.targetX) * 0.5;
     const midY = (spell.originY + spell.targetY) * 0.5;
     const ctrl1X = midX - 45;
     const ctrl1Y = spell.originY - 125;
     const ctrl2X = midX + 55;
     const ctrl2Y = spell.targetY + 85;
-    const pt = evalCubicBezier(
-      t,
-      spell.originX,
-      spell.originY,
-      ctrl1X,
-      ctrl1Y,
-      ctrl2X,
-      ctrl2Y,
-      spell.targetX,
-      spell.targetY
-    );
+    const pt =
+      progress < spell.castEndProgress
+        ? { x: spell.originX, y: spell.originY }
+        : evalCubicBezier(
+            t,
+            spell.originX,
+            spell.originY,
+            ctrl1X,
+            ctrl1Y,
+            ctrl2X,
+            ctrl2Y,
+            spell.targetX,
+            spell.targetY
+          );
 
     for (let i = 0; i < count; i++) {
       const spread = 16;
@@ -288,10 +299,15 @@ export class CanvasVfxRenderer {
     spell: ActiveCanvasSpell,
     progress: number
   ): void {
-    if (progress > 0.72) return;
+    const fadeEnd = Math.min(1, spell.hitProgress + 0.18);
+    if (progress < spell.castEndProgress || progress > fadeEnd) return;
     const palette = SUIT_VFX_PALETTES[spell.suit];
-    const travel = Math.min(1, progress / 0.55);
-    const fade = progress > 0.52 ? Math.max(0, 1 - (progress - 0.52) / 0.2) : 1;
+    const travelSpan = Math.max(0.06, spell.hitProgress - spell.castEndProgress);
+    const travel = Math.min(1, (progress - spell.castEndProgress) / travelSpan);
+    const fade =
+      progress > spell.hitProgress
+        ? Math.max(0, 1 - (progress - spell.hitProgress) / Math.max(0.06, fadeEnd - spell.hitProgress))
+        : 1;
     const ribbons = spell.intensity === 'supreme' ? 4 : spell.intensity === 'high' ? 3 : 2;
     const midX = (spell.originX + spell.targetX) * 0.5;
 
@@ -435,9 +451,10 @@ export class CanvasVfxRenderer {
     spell: ActiveCanvasSpell,
     progress: number
   ): void {
-    if (progress < 0.48) return;
+    const startP = Math.max(0, spell.hitProgress - 0.02);
+    if (progress < startP) return;
     const palette = SUIT_VFX_PALETTES[spell.suit];
-    const t = Math.min(1, (progress - 0.48) / 0.52);
+    const t = Math.min(1, (progress - startP) / Math.max(0.08, 1 - startP));
     const rings = spell.intensity === 'supreme' ? 3 : 2;
 
     ctx.save();
@@ -466,7 +483,9 @@ export class CanvasVfxRenderer {
     progress: number
   ): void {
     const palette = SUIT_VFX_PALETTES[spell.suit];
-    const impactT = progress >= 0.46 ? Math.min(1, (progress - 0.46) / 0.54) : 0;
+    const sigStart = Math.max(0, spell.hitProgress - 0.03);
+    const impactT =
+      progress >= sigStart ? Math.min(1, (progress - sigStart) / Math.max(0.08, 1 - sigStart)) : 0;
 
     ctx.save();
 

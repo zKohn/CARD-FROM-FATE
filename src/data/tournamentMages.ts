@@ -1,5 +1,5 @@
 import { BossModifier, Enemy, PowerLevel, TournamentDifficulty, TournamentGroupLetter } from '../types';
-import { AvatarConfig } from './avatars';
+import { ANCIENT_MAGE_AVATARS, AvatarConfig, MONSTER_AVATAR_PRESETS } from './avatars';
 
 export const TOURNAMENT_GROUP_LETTERS: readonly TournamentGroupLetter[] = [
   'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'
@@ -34,57 +34,57 @@ export interface TournamentDifficultyInfo {
 export const TOURNAMENT_DIFFICULTIES: TournamentDifficultyInfo[] = [
   {
     id: 'facil',
-    label: 'Fácil',
+    label: 'Torneio Estudantil',
     rankBadge: 'D',
     hpBase: 850,
     dmgBase: 30,
-    rewardTitle: 'Campeão do Coliseu (Fácil)',
+    rewardTitle: 'Campeão Estudantil',
     championId: 'tour-champ-lira',
-    description: 'Chaveamento inicial da Academia Real. Magos jovens e táticas diretas.'
+    description: 'Torneio entre estudantes da Academia. Magos jovens, táticas diretas e foco em fundamentos.'
   },
   {
     id: 'medio',
-    label: 'Médio',
+    label: 'Torneio Local',
     rankBadge: 'C',
     hpBase: 1550,
     dmgBase: 44,
-    rewardTitle: 'Duelista de Prata (Médio)',
+    rewardTitle: 'Campeão Local',
     championId: 'tour-champ-caelum',
     prerequisiteDifficulty: 'facil',
-    description: 'Duelistas veteranos das guildas costeiras que punem mãos lentas.'
+    description: 'Torneio entre os principais magos locais e duelistas veteranos das guildas.'
   },
   {
     id: 'dificil',
-    label: 'Difícil',
+    label: 'Torneio Regional',
     rankBadge: 'B',
     hpBase: 3000,
     dmgBase: 62,
-    rewardTitle: 'Arquimago da Arena (Difícil)',
+    rewardTitle: 'Campeão Regional',
     championId: 'tour-champ-isolde',
     prerequisiteDifficulty: 'medio',
-    description: 'Conjuradores de elite élficos e humanos dominando ilusões e selos.'
+    description: 'Torneio entre os magos mais poderosos de toda a região, dominando ilusões e selos.'
   },
   {
     id: 'expert',
-    label: 'Expert',
+    label: 'Torneio Mundial',
     rankBadge: 'A+',
     hpBase: 6000,
     dmgBase: 86,
-    rewardTitle: 'Soberano do Coliseu (Expert)',
+    rewardTitle: 'Campeão Mundial',
     championId: 'tour-champ-vespera',
     prerequisiteDifficulty: 'dificil',
-    description: 'Mestres do Clã Noir e prodígios arcanos exigindo precisão absoluta.'
+    description: 'Torneio entre os magos mais poderosos do mundo na atualidade. Precisão absoluta exigida.'
   },
   {
     id: 'supremo',
-    label: 'Supremo',
+    label: 'Torneio das Lendas',
     rankBadge: 'S+',
     hpBase: 11500,
     dmgBase: 116,
     rewardTitle: 'Lenda Suprema do Torneio',
-    championId: 'tour-champ-orin',
+    championId: 'tour-legend-kohn',
     prerequisiteDifficulty: 'expert',
-    description: 'A cúpula máxima dos magos do continente. Apenas campeões sobrevivem.',
+    description: 'Torneio entre os magos mais poderosos da história: Kohn Zencard, Bia Noir, Alice Voltia, John Quartz, Kairo Sensen, Will Sensen e outros lendários.',
     rewardSkinName: 'Coroa do Coliseu Arcano'
   }
 ];
@@ -542,3 +542,136 @@ export const TOURNAMENT_MAGES: TournamentMage[] = [
     dialogue: 'As fendas dimensionais também competem neste Coliseu!'
   }
 ];
+
+const toHumanoidAvatar = (base: AvatarConfig, id: string, name: string): AvatarConfig => ({
+  ...base,
+  id,
+  name,
+  creatureForm: 'humanoid'
+});
+
+/** Magos lendários exclusivos do Torneio das Lendas (Supremo). */
+export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
+  {
+    id: 'tour-legend-kohn',
+    name: 'Kohn Zencard',
+    title: 'O Arquiteto do Vazio',
+    element: 'void',
+    avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['kohn-zencard'], 'tour-legend-kohn', 'Kohn Zencard'),
+    dialogue: 'Sele suas dúvidas diante do horizonte de eventos. Mostre se merece sentar-se entre as lendas!',
+    isChampion: true,
+    signatureModifier: {
+      id: 'unique_final_rule',
+      isUniqueFinal: true,
+      name: 'Decreto de Kohn Zencard',
+      description: 'Nenhuma mão de pôquer pode ser repetida, 1 Fada é silenciada por rodada e sua mão perde -1 carta máxima.',
+      icon: '🌌',
+      forbidRepeatHands: true,
+      disableRandomFairy: true,
+      handSizeDelta: -1
+    }
+  },
+  {
+    id: 'tour-legend-bia',
+    name: 'Bia Noir',
+    title: 'Imperatriz da Noite Eterna',
+    element: 'dark',
+    avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-bia-noir-cacadora'], 'tour-legend-bia', 'Bia Noir'),
+    dialogue: 'As sombras do Clã Noir já venceram guerras antes de você abrir seu primeiro grimório.',
+    isChampion: true,
+    signatureModifier: {
+      id: 'unique_final_rule',
+      isUniqueFinal: true,
+      name: 'Noite Sem Estrelas',
+      description: '1 Fada aleatória é silenciada por rodada e 1 carta restante é descartada após cada ataque.',
+      icon: '🌑',
+      disableRandomFairy: true,
+      discardRandomOnPlay: 1
+    }
+  },
+  {
+    id: 'tour-legend-alice',
+    name: 'Alice Voltia',
+    title: 'Mestra da Academia do Leste',
+    element: 'air',
+    avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['alice-voltia'], 'tour-legend-alice', 'Alice Voltia'),
+    dialogue: 'Agora sem pegadinhas de aula! Vamos ver se meu aluno favorito aprendeu tudo direitinho!',
+    isChampion: true
+  },
+  {
+    id: 'tour-legend-quartz',
+    name: 'John Quartz',
+    title: 'O Primeiro Portador do Joker',
+    element: 'fire',
+    avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['john-quartz'], 'tour-legend-quartz', 'John Quartz'),
+    dialogue: 'O Carvalho Ancestral e a Máscara do Joker me trouxeram até aqui. Encare o original!',
+    isChampion: true
+  },
+  {
+    id: 'tour-legend-kairo',
+    name: 'Kairo Sensen',
+    title: 'O Gênio Proibido da Luz',
+    element: 'light',
+    avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-boss-kairo-sensen-master'], 'tour-legend-kairo', 'Kairo Sensen'),
+    dialogue: 'Will construiu muralhas e Kohn me selou por medo — neste Coliseu minha Luz provará a verdade absoluta!',
+    isChampion: true
+  },
+  {
+    id: 'tour-legend-will',
+    name: 'Will Sensen',
+    title: 'Fundador das Muralhas Arcanas',
+    element: 'light',
+    avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['will-sensen'], 'tour-legend-will', 'Will Sensen'),
+    dialogue: 'Protegi o continente com fórmulas perfeitas. Teste sua disciplina diante do fundador!',
+    isChampion: true
+  },
+  {
+    id: 'tour-legend-albatraz',
+    name: 'Albatraz Sensen',
+    title: 'Guardião do Círculo de Kairo',
+    element: 'earth',
+    avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-albatraz-sensen'], 'tour-legend-albatraz', 'Albatraz Sensen'),
+    dialogue: 'Cada carta sua será dissecada pela alquimia pura da Casa Sensen!'
+  },
+  {
+    id: 'tour-legend-elenari',
+    name: 'Elenari, Alta Sacerdotisa',
+    title: 'Senhora do Bosque Eterno',
+    element: 'air',
+    avatarConfig: makeAvatar('tour-legend-elenari', 'Elenari, Alta Sacerdotisa', 'Elfo', 'feminino', '#f0fdf4', '#bbf7d0', 'flowing_elf', '#15803d', '#86efac', '#10b981', 'archmage', '#064e3b', '#fde047', 'elven_leaf_circlet', 'air', 'calm'),
+    dialogue: 'As quatro raízes antigas sopram a meu favor neste Torneio das Lendas.'
+  },
+  {
+    id: 'tour-legend-ryone',
+    name: 'Ryone, Sombra 1',
+    title: 'Comandante Supremo das Sombras',
+    element: 'dark',
+    avatarConfig: makeAvatar('tour-legend-ryone', 'Ryone, Sombra 1', 'Humano', 'masculino', '#cbd5e1', '#64748b', 'hooded_shadow', '#312e81', '#818cf8', '#a855f7', 'shadow_order_garb', '#09090b', '#c084fc', 'eclipse_hood_mask', 'shadow', 'mysterious'),
+    dialogue: 'Até os mortos da cripta acordaram para assistir ao Torneio das Lendas.'
+  }
+];
+
+/** Retorna o elenco completo de 31 NPCs e o Campeão para cada nível de Torneio. */
+export function getTournamentRosterForDifficulty(difficulty: TournamentDifficulty): {
+  champion: TournamentMage;
+  roster: TournamentMage[];
+} {
+  const info = getTournamentDifficultyInfo(difficulty);
+  if (difficulty === 'supremo') {
+    const champion = TOURNAMENT_LEGENDS_CORE[0]; // Kohn Zencard
+    const legendIds = new Set(TOURNAMENT_LEGENDS_CORE.map((m) => m.id));
+    const fillers = TOURNAMENT_MAGES.filter((m) => !legendIds.has(m.id)).slice(
+      0,
+      31 - TOURNAMENT_LEGENDS_CORE.length
+    );
+    return {
+      champion,
+      roster: [...TOURNAMENT_LEGENDS_CORE, ...fillers]
+    };
+  }
+  const champion = TOURNAMENT_CHAMPIONS.find((c) => c.id === info.championId) || TOURNAMENT_CHAMPIONS[0];
+  return {
+    champion,
+    roster: TOURNAMENT_MAGES
+  };
+}

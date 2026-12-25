@@ -8,6 +8,10 @@ import { ExpeditionBackdrop } from './ExpeditionBackdrop';
 import { AnimePortrait } from './AnimePortrait';
 import { getMonsterAvatarConfig } from '../data/avatars';
 import {
+  getExpeditionCompletionTier,
+  getPrestigeTierStyle
+} from '../utils/tierRarity';
+import {
   Castle,
   X,
   Play,
@@ -140,6 +144,13 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
   const isActive = activeDungeon?.dungeonId === selectedDungeon.id;
   const selectedUnlockStatus = isDungeonUnlocked(selectedDungeon, clearedDungeonIds, playerRank);
   const isCleared = clearedDungeonIds.includes(selectedDungeon.id);
+  const completionInfo = getExpeditionCompletionTier(
+    selectedDungeon.id,
+    clearedDungeonIds,
+    completedMissionIds,
+    claimedMissionIds
+  );
+  const completionStyle = completionInfo.tier ? getPrestigeTierStyle(completionInfo.tier) : null;
   const bossFloor = selectedDungeon.floors[selectedDungeon.floors.length - 1];
 
   const getFloorBossCrown = (index: number, total: number) => {
@@ -214,17 +225,27 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
 
           {/* Main 2-Column Showcase: Left Adventure Card + Right Description & Floor Bosses */}
           <div className="flex-1 min-w-0 h-full grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 overflow-hidden">
-            {/* LEFT: Adventure Card (grouped difficulties) */}
-            <div className="md:col-span-5 game-plaque game-notch p-3.5 sm:p-5 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">
+            {/* LEFT: Adventure Card (grouped difficulties) — Borda de prestígio (Bronze/Ouro/Platina/Diamante) */}
+            <div
+              className={`md:col-span-5 game-plaque game-notch p-3.5 sm:p-5 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin ${
+                completionStyle ? `!border-2 ${completionStyle.border} ${completionStyle.glow}` : ''
+              }`}
+            >
               <div className="space-y-3">
-                {/* Top Meta: Index + Cleared */}
+                {/* Top Meta: Index + Cleared Tier Badge */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="ui-label text-slate-400 tabular-nums">
                     EXPEDIÇÃO {groupIndex + 1}/{expeditionGroups.length}
                   </span>
-                  {isCleared && (
-                    <span className="flex items-center gap-1 ui-label text-emerald-300 bg-emerald-950/90 border border-emerald-500/70 px-2 py-0.5">
-                      <CheckCircle2 className="w-3 h-3" /> VENCIDA
+                  {isCleared && completionStyle && (
+                    <span
+                      className={`flex items-center gap-1 ui-label border px-2 py-0.5 ${completionStyle.badge}`}
+                      title={`Concluída (${completionInfo.completedRequirements}/3 requisitos especiais)`}
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>
+                        {completionStyle.shortLabel} ({completionInfo.completedRequirements}/3)
+                      </span>
                     </span>
                   )}
                 </div>
@@ -258,9 +279,11 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                   className={`group relative w-full overflow-hidden border-2 flex flex-col items-center justify-end text-center px-3 py-3 transition-all ${
                     isMobileLandscape ? 'min-h-[100px]' : 'min-h-[126px]'
                   } ${
-                    isActive || selectedUnlockStatus.unlocked
-                      ? 'border-amber-500/70 hover:border-amber-300 hover:shadow-[0_0_24px_rgba(251,191,36,0.38)] cursor-pointer'
-                      : 'border-slate-700/80 opacity-80 cursor-not-allowed'
+                    completionStyle
+                      ? `${completionStyle.border} ${completionStyle.glow} hover:brightness-110 cursor-pointer`
+                      : isActive || selectedUnlockStatus.unlocked
+                        ? 'border-amber-500/70 hover:border-amber-300 hover:shadow-[0_0_24px_rgba(251,191,36,0.38)] cursor-pointer'
+                        : 'border-slate-700/80 opacity-80 cursor-not-allowed'
                   }`}
                 >
                   <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
@@ -319,7 +342,15 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     {currentGroup.variants.map((variant) => {
                       const unlock = isDungeonUnlocked(variant, clearedDungeonIds, playerRank);
                       const isSel = variant.id === selectedDungeon.id;
-                      const variantCleared = clearedDungeonIds.includes(variant.id);
+                      const variantTierInfo = getExpeditionCompletionTier(
+                        variant.id,
+                        clearedDungeonIds,
+                        completedMissionIds,
+                        claimedMissionIds
+                      );
+                      const variantTierStyle = variantTierInfo.tier
+                        ? getPrestigeTierStyle(variantTierInfo.tier)
+                        : null;
                       return (
                         <button
                           key={variant.id}
@@ -331,15 +362,24 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                           }}
                           className={`px-2.5 py-1.5 ui-label border-2 flex items-center gap-1.5 transition-all cursor-pointer ${
                             isSel
-                              ? 'bg-amber-500 text-slate-950 border-amber-200 font-black'
-                              : unlock.unlocked
-                                ? `${DIFF_BADGES[variant.difficulty]} hover:border-amber-400`
-                                : 'bg-slate-950 text-slate-500 border-slate-800 opacity-70'
+                              ? variantTierStyle
+                                ? `${variantTierStyle.bg} ${variantTierStyle.text} ${variantTierStyle.border} ${variantTierStyle.glow} font-black ring-1 ring-white/50`
+                                : 'bg-amber-500 text-slate-950 border-amber-200 font-black'
+                              : variantTierStyle
+                                ? `${variantTierStyle.bg} ${variantTierStyle.text} ${variantTierStyle.border} hover:brightness-115`
+                                : unlock.unlocked
+                                  ? `${DIFF_BADGES[variant.difficulty]} hover:border-amber-400`
+                                  : 'bg-slate-950 text-slate-500 border-slate-800 opacity-70'
                           }`}
+                          title={
+                            variantTierStyle
+                              ? `${DIFF_LABELS[variant.difficulty]} • ${variantTierStyle.label} (${variantTierInfo.completedRequirements}/3 requisitos)`
+                              : DIFF_LABELS[variant.difficulty]
+                          }
                         >
                           {!unlock.unlocked && <Lock className="w-3 h-3" />}
                           <span>{DIFF_LABELS[variant.difficulty].toUpperCase()}</span>
-                          {variantCleared && !isSel && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                          {variantTierStyle && <CheckCircle2 className="w-3 h-3 shrink-0" />}
                         </button>
                       );
                     })}

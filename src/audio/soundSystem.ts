@@ -1749,6 +1749,12 @@ class SoundManager {
     this.orchestra.playEpicComebackStinger();
   }
 
+  public playJokerBuildUp() {
+    if (!this.musicEnabled) return;
+    this.initCtx();
+    this.orchestra.playJokerBuildUp();
+  }
+
   public playJokerAwakeningStinger() {
     if (!this.musicEnabled) return;
     this.initCtx();
@@ -2224,6 +2230,139 @@ class SoundManager {
       gain.connect(this.ctx!.destination);
       osc.start(t);
       osc.stop(t + (isFinal ? 0.4 : 0.08));
+    });
+  }
+
+  /**
+   * Efeito sonoro curto e orgânico ao interagir com um Easter Egg de cenário.
+   * Pode ser disparado quantas vezes o jogador clicar no elemento.
+   */
+  playEasterEggSfx(kind: 'horn' | 'flower' | 'metal' | 'bird' | 'leaf' | 'dove' | 'shell' | 'crest' | 'rustle') {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const vol = this.volume;
+
+    if (kind === 'rustle') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.08);
+      gain.gain.setValueAtTime(0.08 * vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+      return;
+    }
+
+    if (kind === 'horn') {
+      // Toque curto de trombeta/buzina de arauto (duas vozes de metal filtradas)
+      [293.66, 440.0].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        const t = now + i * 0.09;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq * 0.96, t);
+        osc.frequency.linearRampToValueAtTime(freq, t + 0.04);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1400, t);
+        lp.frequency.exponentialRampToValueAtTime(750, t + 0.36);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.14 * vol, t + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+        osc.connect(lp);
+        lp.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.44);
+      });
+      return;
+    }
+
+    if (kind === 'flower' || kind === 'leaf') {
+      // Harpa suave / florescimento arcano
+      const notes = kind === 'flower' ? [523.25, 659.25, 783.99] : [440, 554.37, 659.25];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t = now + i * 0.065;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.11 * vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      });
+      return;
+    }
+
+    if (kind === 'metal' || kind === 'crest') {
+      // Tinido metálico ressonante de forja/brasão
+      const freqs = kind === 'metal' ? [980, 1475, 2210] : [740, 1108, 1480];
+      freqs.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime((0.12 / (i + 1)) * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35 + i * 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      });
+      return;
+    }
+
+    if (kind === 'bird' || kind === 'dove') {
+      // Gorjeio / bater de asas curto
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      if (kind === 'bird') {
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(310, now + 0.24);
+      } else {
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(1046, now + 0.24);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.11 * vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+      return;
+    }
+
+    // 'shell': bolha d'água + brilho cristalino
+    [320, 640, 1280].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + i * 0.055;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.45, t + 0.11);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.1 * vol, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.22);
     });
   }
 }

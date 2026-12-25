@@ -137,16 +137,16 @@ export const CUT_IN_MOOD_SPECS: Record<CutInMood, CutInMoodSpec> = {
   desespero: {
     mood: 'desespero',
     label: 'Desespero',
-    baseFreqX: 0.016,
-    baseFreqY: 0.11,
-    freqSpeed: 0.024,
-    maxScale: 30,
+    baseFreqX: 0.012,
+    baseFreqY: 0.055,
+    freqSpeed: 0.011,
+    maxScale: 14,
     durationMs: 1240,
     textClass: 'vfx-mood-desespero',
     scramble: false,
     rgbSplit: false,
     diagonalSlash: false,
-    suctionPull: false,
+    suctionPull: true,
     invertImpact: true
   },
   poderio: {

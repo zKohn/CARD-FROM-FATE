@@ -15,6 +15,8 @@ import { MAGE_RANKS, RANK_ORDER } from '../data/mageRanks';
 import { getItemFullTypeLabel, RARITY_STYLES } from '../utils/equipmentStyle';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { ArcaneIcon } from './ArcaneIcon';
+import { TitleBadge } from './TitleBadge';
+import { getMissionPrestigeTier, getPrestigeTierStyle } from '../utils/tierRarity';
 import { sounds } from '../audio/soundSystem';
 import { X, ScrollText, Check, Gift, Sparkles } from 'lucide-react';
 
@@ -368,6 +370,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                 const prog = getMissionProgress(m);
                 const isSelected = selectedMission?.id === m.id;
                 const timesCompleted = completedCountById[m.id] || 0;
+                const tierStyle = getPrestigeTierStyle(getMissionPrestigeTier(m));
                 return (
                   <button
                     key={m.id}
@@ -382,21 +385,24 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                         claimMission(m);
                       }
                     }}
-                    className={`w-full text-left p-2.5 border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    className={`w-full text-left p-2.5 border-2 transition-all cursor-pointer flex items-center justify-between gap-2 ${tierStyle.border} ${
                       isSelected
-                        ? 'bg-amber-950/50 border-amber-400 text-amber-200'
+                        ? `${tierStyle.bg} ${tierStyle.glow} ring-1 ring-white/50 ${tierStyle.text}`
                         : ready && !claimed
-                          ? 'bg-amber-950/25 border-amber-500/60 hover:border-amber-300 text-amber-100'
+                          ? `${tierStyle.bg} ${tierStyle.glow} ${tierStyle.borderHover} ${tierStyle.text}`
                           : masked
-                            ? 'bg-purple-950/20 border-purple-800/70 hover:border-purple-500 text-purple-200'
-                            : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-200'
+                            ? `bg-slate-950/75 ${tierStyle.borderHover} text-purple-200`
+                            : `bg-slate-950/80 ${tierStyle.borderHover} text-slate-200`
                     }`}
                   >
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-0.5">
                       <span className="ui-subtitle block truncate">
                         {masked
                           ? `??? • ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
                           : `${m.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
+                      </span>
+                      <span className={`ui-label px-1.5 py-0.5 border inline-block ${tierStyle.badge}`}>
+                        {tierStyle.shortLabel}
                       </span>
                     </div>
                     <div className="shrink-0">
@@ -421,13 +427,18 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
           </div>
 
           {/* Right: Selected Mission Detail Panel */}
-          {selectedMission && (
-            <div className="md:col-span-7 game-well p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">
+          {selectedMission && (() => {
+            const selectedTierStyle = getPrestigeTierStyle(getMissionPrestigeTier(selectedMission));
+            return (
+            <div className={`md:col-span-7 game-well border-2 ${selectedTierStyle.border} ${selectedTierStyle.glow} p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin`}>
               <div className="space-y-3">
-                <div className="border-b border-slate-800 pb-2.5">
-                  <h2 className={`ui-title ${isSelectedMasked ? 'text-purple-200 tracking-wider' : 'text-slate-100'}`}>
+                <div className="border-b border-slate-800 pb-2.5 flex items-center justify-between gap-2 flex-wrap">
+                  <h2 className={`ui-title ${isSelectedMasked ? 'text-purple-200 tracking-wider' : selectedTierStyle.text}`}>
                     {isSelectedMasked ? '???' : selectedMission.title}
                   </h2>
+                  <span className={`ui-label px-2 py-0.5 border shrink-0 ${selectedTierStyle.badge}`}>
+                    {selectedTierStyle.shortLabel}
+                  </span>
                 </div>
 
                 <div>
@@ -481,13 +492,15 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     </div>
 
                     {selectedMission.rewardTitle && (
-                      <div className="p-2 bg-purple-950/30 border border-purple-500/50 flex items-center justify-between gap-2">
+                      <div className="p-2 bg-purple-950/30 border border-purple-500/50 flex items-center justify-between gap-2 flex-wrap">
                         <span className="ui-label text-purple-200">
                           TÍTULO ARCANO
                         </span>
-                        <span className="ui-label text-amber-300 truncate">
-                          {isSelectedMasked ? '???' : `«${selectedMission.rewardTitle}»`}
-                        </span>
+                        {isSelectedMasked ? (
+                          <span className="ui-label text-amber-300">???</span>
+                        ) : (
+                          <TitleBadge title={selectedMission.rewardTitle} compact showTierTag />
+                        )}
                       </div>
                     )}
 
@@ -537,7 +550,8 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                 </button>
               </div>
             </div>
-          )}
+            );
+          })()}
         </div>
       </div>
     </div>

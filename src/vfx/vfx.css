@@ -452,24 +452,27 @@
   overflow: visible;
 }
 
-/* Climas de Tipografia SVG */
+/* Climas de Tipografia SVG — Sombra/Desespero suavizado com névoa violeta e pulso de eclipse */
 @keyframes vfxMoodDesespero {
   0% {
-    transform: scaleY(1.55) scaleX(0.88) skewX(-5deg);
+    transform: scaleY(1.14) scaleX(0.96) translateY(2px);
+    opacity: 0.88;
+    filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.7)) drop-shadow(0 10px 26px rgba(88, 28, 135, 0.85));
   }
-  33% {
-    transform: scaleY(1.22) scaleX(0.96) translate(-3px, 1px);
-  }
-  66% {
-    transform: scaleY(1.28) scaleX(0.94) translate(3px, -2px) skewX(3deg);
+  50% {
+    transform: scaleY(1.07) scaleX(1.01) translateY(-1px);
+    opacity: 1;
+    filter: drop-shadow(0 0 26px rgba(192, 132, 252, 0.95)) drop-shadow(0 16px 38px rgba(59, 7, 100, 0.95));
   }
   100% {
-    transform: scaleY(1.2) scaleX(0.97);
+    transform: scaleY(1.1) scaleX(0.99) translateY(0px);
+    opacity: 0.96;
+    filter: drop-shadow(0 0 20px rgba(147, 51, 234, 0.85)) drop-shadow(0 12px 30px rgba(46, 16, 101, 0.9));
   }
 }
 
 .vfx-mood-desespero {
-  animation: vfxMoodDesespero 380ms steps(5, end) infinite alternate;
+  animation: vfxMoodDesespero 1100ms ease-in-out infinite alternate;
 }
 
 @keyframes vfxMoodPoderio {

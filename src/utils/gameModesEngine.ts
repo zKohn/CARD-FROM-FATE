@@ -14,10 +14,9 @@ import {
 import { spells } from '../data/combos';
 import { DUNGEONS } from '../data/dungeons';
 import {
-  TOURNAMENT_CHAMPIONS,
-  TOURNAMENT_MAGES,
   TOURNAMENT_ROUND_NAMES,
-  getTournamentDifficultyInfo
+  getTournamentDifficultyInfo,
+  getTournamentRosterForDifficulty
 } from '../data/tournamentMages';
 import { DIFFICULTY_WEIGHT, generateDungeonIntent } from './dungeonEngine';
 import { rollBossModifier } from './combatModifiers';
@@ -58,7 +57,7 @@ export function isTournamentDifficultyUnlocked(
     const prereqInfo = getTournamentDifficultyInfo(info.prerequisiteDifficulty);
     return {
       unlocked: false,
-      reason: `Vença o Torneio na dificuldade ${prereqInfo.label} primeiro.`
+      reason: `Vença o ${prereqInfo.label} primeiro para liberar este torneio.`
     };
   }
   return { unlocked: true };
@@ -219,13 +218,12 @@ export function generateTournamentOpponent(
   const isFinal = clampedRound === 10;
   const isBossRound = clampedRound >= 8;
 
-  const nonChampions = TOURNAMENT_MAGES.filter((m) => !m.isChampion);
-  const otherChampions = TOURNAMENT_CHAMPIONS.filter((c) => c.id !== info.championId);
-  const pool = [...nonChampions, ...otherChampions];
+  const { champion, roster } = getTournamentRosterForDifficulty(difficulty);
+  const pool = roster.filter((m) => m.id !== champion.id);
 
-  let pickedMage = TOURNAMENT_CHAMPIONS.find((c) => c.id === info.championId) || TOURNAMENT_CHAMPIONS[0];
+  let pickedMage = champion;
   if (!isFinal) {
-    // Embaralhamento determinístico para garantir 5 oponentes distintos por chaveamento
+    // Embaralhamento determinístico para garantir oponentes distintos por chaveamento
     const indexed = pool.map((mage) => ({
       mage,
       score: hashString(`${seed}:${difficulty}:${mage.id}`)

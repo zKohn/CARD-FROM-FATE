@@ -8,6 +8,13 @@ import {
   SCENE_EASTER_EGGS
 } from '../data/cosmeticsAndEasterEggs';
 import { getAchievementSummary } from '../data/achievementRegistry';
+import {
+  getAchievementPrestigeTier,
+  getAllCatalogTitles,
+  getPrestigeTierStyle,
+  getTitleMetadata
+} from '../utils/tierRarity';
+import { TitleBadge, TitleEmblemSvg } from './TitleBadge';
 import { PokerHandCategory } from '../types';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { AvatarMage } from './AvatarMage';
@@ -41,6 +48,7 @@ interface CharacterScreenProps {
   player: CharacterState;
   onEquipGrimoire: (grimoire: GrimoireItem) => void;
   isGrimoireLocked?: boolean;
+  onBlockedGrimoireSwap?: () => void;
   onBack: () => void;
   onUpdateCharacter?: (name: string, config: AvatarConfig) => void;
   onSelectTitle?: (title: string) => void;
@@ -185,6 +193,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   player,
   onEquipGrimoire,
   isGrimoireLocked = false,
+  onBlockedGrimoireSwap,
   onBack,
   onUpdateCharacter,
   onSelectTitle,
@@ -214,7 +223,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     playerRank: player.mageRank
   };
   const isMobileLandscape = useMobileLandscape();
-  const [rightTab, setRightTab] = useState<'grimoires' | 'career'>('grimoires');
+  const [rightTab, setRightTab] = useState<'grimoires' | 'titles' | 'career'>('grimoires');
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const [isGrimoireDetailsOpen, setIsGrimoireDetailsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -288,6 +297,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     setIsDragOverEquip(false);
     if (isGrimoireLocked) {
       sounds.playUnequip();
+      onBlockedGrimoireSwap?.();
       return;
     }
     const grimoireId = e.dataTransfer.getData('text/plain');
@@ -383,28 +393,24 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               <h2 className="ui-title text-white truncate">
                 {player.name}
               </h2>
-              {player.activeTitle && (
-                <p className="ui-body font-semibold text-amber-300 mt-0.5 truncate">
-                  {player.activeTitle}
-                </p>
+              {player.activeTitle ? (
+                <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                  <TitleBadge title={player.activeTitle} compact />
+                </div>
+              ) : (
+                <p className="ui-label text-slate-500 mt-1">Sem Título Equipado</p>
               )}
               {onSelectTitle && (
-                <select
-                  value={player.activeTitle || ''}
-                  onChange={(e) => {
+                <button
+                  type="button"
+                  onClick={() => {
                     sounds.playCardSelect();
-                    onSelectTitle(e.target.value);
+                    setRightTab('titles');
                   }}
-                  className={`mt-1 rounded bg-slate-950 border border-slate-700 text-amber-200 ui-label outline-none cursor-pointer w-full max-w-[220px] ${isMobileLandscape ? 'px-1.5 py-0.5' : 'px-2 py-1'}`}
-                  title="Selecionar Título Arcano"
+                  className="mt-1.5 px-2.5 py-1 bg-slate-950 hover:bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-200 ui-label cursor-pointer transition-colors"
                 >
-                  <option value="">Sem Título</option>
-                  {(player.unlockedTitles || []).map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
+                  ESCOLHER TÍTULO ({(player.unlockedTitles || []).length})
+                </button>
               )}
             </div>
           </div>
@@ -525,6 +531,21 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 type="button"
                 onClick={() => {
                   sounds.playCardSelect();
+                  setRightTab('titles');
+                }}
+                className={`${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} rounded-none ui-label border-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  rightTab === 'titles'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md'
+                    : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/60'
+                }`}
+              >
+                <Unlock className="w-3.5 h-3.5" />
+                <span>TÍTULOS ({(player.unlockedTitles || []).length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playCardSelect();
                   setRightTab('career');
                 }}
                 className={`${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} rounded-none ui-label border-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
@@ -534,12 +555,160 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
-                <span>CARREIRA & SKINS</span>
+                <span>CARREIRA &amp; CONQUISTAS</span>
               </button>
             </div>
           </div>
 
-          {rightTab === 'career' ? (
+          {rightTab === 'titles' ? (
+            <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-4 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
+              {/* Cabeçalho da Aba de Títulos + Legenda de Raridades */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="ui-label text-amber-300 uppercase">
+                    Seleção de Títulos Arcanos
+                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {(['bronze', 'ouro', 'platina', 'diamante'] as const).map((tier) => {
+                      const st = getPrestigeTierStyle(tier);
+                      return (
+                        <span key={tier} className={`ui-label px-1.5 py-0.5 border ${st.badge}`}>
+                          {st.shortLabel}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Botão para remover título */}
+                {onSelectTitle && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playCardSelect();
+                      onSelectTitle('');
+                    }}
+                    className={`w-full p-2.5 border-2 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      !player.activeTitle
+                        ? 'bg-amber-950/40 border-amber-400 text-amber-200'
+                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-600 text-slate-300'
+                    }`}
+                  >
+                    <span className="ui-subtitle">Sem Título Equipado</span>
+                    {!player.activeTitle && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  </button>
+                )}
+              </div>
+
+              {/* Títulos Desbloqueados */}
+              {(() => {
+                const unlockedList = Array.from(new Set(player.unlockedTitles || []));
+                const unlockedMetas = unlockedList.map((t) => getTitleMetadata(t));
+                const catalog = getAllCatalogTitles();
+                const lockedMetas = catalog.filter((m) => !unlockedList.includes(m.title));
+
+                return (
+                  <>
+                    <div className="space-y-2">
+                      <span className="ui-label text-emerald-300 uppercase block">
+                        Desbloqueados ({unlockedMetas.length})
+                      </span>
+                      {unlockedMetas.length === 0 ? (
+                        <div className="game-well p-4 text-center ui-body text-slate-400">
+                          Conclua expedições, missões, desafios táticos ou torneios para desbloquear títulos!
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {unlockedMetas.map((meta) => {
+                            const style = getPrestigeTierStyle(meta.tier);
+                            const isActive = player.activeTitle === meta.title;
+                            return (
+                              <button
+                                key={meta.title}
+                                type="button"
+                                onClick={() => {
+                                  if (!onSelectTitle) return;
+                                  sounds.playEquip();
+                                  onSelectTitle(meta.title);
+                                }}
+                                className={`p-3 border-2 text-left flex items-start gap-3 transition-all cursor-pointer ${style.border} ${style.bg} ${style.glow} ${
+                                  isActive ? 'ring-2 ring-emerald-400' : style.borderHover
+                                }`}
+                              >
+                                <TitleEmblemSvg emblem={meta.emblem} tier={meta.tier} size={42} />
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <span className={`ui-subtitle leading-tight truncate ${style.text}`}>
+                                      {meta.title}
+                                    </span>
+                                    {isActive && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className={`ui-label px-1.5 py-0.5 border ${style.badge}`}>
+                                      {style.shortLabel}
+                                    </span>
+                                    <span className="ui-label text-slate-400 truncate">
+                                      {meta.sourceLabel}
+                                    </span>
+                                  </div>
+                                  <p className="ui-body text-slate-200 leading-snug">
+                                    {meta.description}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Catálogo de Títulos Bloqueados */}
+                    {lockedMetas.length > 0 && (
+                      <div className="space-y-2 border-t border-slate-800 pt-3">
+                        <span className="ui-label text-slate-400 uppercase block">
+                          Bloqueados ({lockedMetas.length})
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {lockedMetas.map((meta) => {
+                            const style = getPrestigeTierStyle(meta.tier);
+                            return (
+                              <div
+                                key={meta.title}
+                                className={`p-2.5 border-2 border-dashed ${style.border} bg-slate-950/60 opacity-65 flex items-start gap-2.5`}
+                              >
+                                <div className="grayscale opacity-75">
+                                  <TitleEmblemSvg emblem={meta.emblem} tier={meta.tier} size={36} />
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-0.5">
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <span className={`ui-subtitle leading-tight truncate ${style.text}`}>
+                                      {meta.title}
+                                    </span>
+                                    <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                  </div>
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className={`ui-label px-1.5 py-0.5 border ${style.badge}`}>
+                                      {style.shortLabel}
+                                    </span>
+                                    <span className="ui-label text-slate-500 truncate">
+                                      {meta.sourceLabel}
+                                    </span>
+                                  </div>
+                                  <p className="ui-body text-slate-400 leading-snug">
+                                    {meta.description}
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          ) : rightTab === 'career' ? (
             <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-4 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
               {/* Estatísticas de Carreira */}
               <div className="space-y-2">
@@ -781,28 +950,35 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {achSummary.items.map((item) => {
                         const isMaskedSecret = Boolean(item.def.hidden && !item.unlocked);
+                        const achTier = getAchievementPrestigeTier(item.def);
+                        const tierStyle = getPrestigeTierStyle(achTier);
                         return (
                           <div
                             key={item.def.id}
-                            className={`p-2.5 border space-y-1 ${
+                            className={`p-2.5 border-2 space-y-1 ${
                               item.unlocked
-                                ? 'bg-amber-950/25 border-amber-400/70'
-                                : 'bg-slate-950/60 border-slate-800'
+                                ? `${tierStyle.bg} ${tierStyle.border} ${tierStyle.glow}`
+                                : `bg-slate-950/60 ${tierStyle.border} opacity-65`
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span
                                 className={`ui-subtitle truncate ${
-                                  item.unlocked ? 'text-amber-200' : 'text-slate-400'
+                                  item.unlocked ? tierStyle.text : 'text-slate-300'
                                 }`}
                               >
                                 {isMaskedSecret ? 'Conquista Secreta' : item.def.title}
                               </span>
-                              {item.unlocked ? (
-                                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                              ) : (
-                                <Lock className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                              )}
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span className={`ui-label px-1.5 py-0.5 border ${tierStyle.badge}`}>
+                                  {tierStyle.shortLabel}
+                                </span>
+                                {item.unlocked ? (
+                                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                                ) : (
+                                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                )}
+                              </div>
                             </div>
                             <p className="ui-body text-slate-300 leading-snug">
                               {isMaskedSecret
@@ -1084,15 +1260,31 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                   isEquipped={equipped.id === g.id}
                   isSelected={selectedGrimoire.id === g.id}
                   disabled={isGrimoireLocked}
-                  onSelect={() => setSelectedGrimoire(g)}
+                  onSelect={() => {
+                    if (isGrimoireLocked && g.id !== equipped.id) {
+                      sounds.playUnequip();
+                      onBlockedGrimoireSwap?.();
+                      return;
+                    }
+                    setSelectedGrimoire(g);
+                  }}
                   onDoubleClick={() => {
                     if (isGrimoireLocked) {
-                      sounds.playUnequip();
+                      if (g.id !== equipped.id) {
+                        sounds.playUnequip();
+                        onBlockedGrimoireSwap?.();
+                      }
                       return;
                     }
                     sounds.playEquip();
                     setSelectedGrimoire(g);
                     onEquipGrimoire(g);
+                  }}
+                  onBlockedDrag={() => {
+                    if (g.id !== equipped.id) {
+                      sounds.playUnequip();
+                      onBlockedGrimoireSwap?.();
+                    }
                   }}
                   onHover={(item, rect) => {
                     setHoveredGrimoire(item && rect ? { item, rect } : null);
@@ -1130,15 +1322,6 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
               return (
                 <>
-                  {isGrimoireLocked && (
-                    <div className="px-3 py-2 border border-amber-500/60 bg-amber-950/40 flex items-center gap-2 text-amber-200">
-                      <Lock className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
-                      <span className="ui-body">
-                        Troca de Grimório bloqueada durante a partida. Volte ao menu principal para equipar outro grimório.
-                      </span>
-                    </div>
-                  )}
-
                   {/* Placa dedicada para o único Grimório Comum (Inicial) */}
                   {starterGrimoire && (
                     <div className="space-y-1.5">
@@ -1146,10 +1329,14 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                         Grimório Inicial • Comum
                       </span>
                       <div
-                        draggable={starterOwned && !isGrimoireLocked}
+                        draggable={starterOwned}
                         onDragStart={(e) => {
                           if (!starterOwned || isGrimoireLocked) {
                             e.preventDefault();
+                            if (starterOwned && isGrimoireLocked && starterGrimoire.id !== equipped.id) {
+                              sounds.playUnequip();
+                              onBlockedGrimoireSwap?.();
+                            }
                             return;
                           }
                           setHoveredGrimoire(null);
@@ -1163,13 +1350,21 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                         onMouseLeave={() => setHoveredGrimoire(null)}
                         onClick={() => {
                           if (!starterOwned) return;
+                          if (isGrimoireLocked && starterGrimoire.id !== equipped.id) {
+                            sounds.playUnequip();
+                            onBlockedGrimoireSwap?.();
+                            return;
+                          }
                           sounds.playCardSelect();
                           setSelectedGrimoire(starterGrimoire);
                         }}
                         onDoubleClick={() => {
                           if (!starterOwned) return;
                           if (isGrimoireLocked) {
-                            sounds.playUnequip();
+                            if (starterGrimoire.id !== equipped.id) {
+                              sounds.playUnequip();
+                              onBlockedGrimoireSwap?.();
+                            }
                             return;
                           }
                           sounds.playEquip();

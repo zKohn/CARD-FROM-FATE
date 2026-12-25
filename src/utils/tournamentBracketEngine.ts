@@ -11,11 +11,10 @@ import {
 } from '../types';
 import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import {
-  TOURNAMENT_CHAMPIONS,
   TOURNAMENT_GROUP_LETTERS,
-  TOURNAMENT_MAGES,
   TOURNAMENT_ROUND_NAMES,
-  getTournamentDifficultyInfo
+  getTournamentDifficultyInfo,
+  getTournamentRosterForDifficulty
 } from '../data/tournamentMages';
 import { generateTournamentSpellIntent } from './gameModesEngine';
 import { rollBossModifier } from './combatModifiers';
@@ -86,9 +85,8 @@ export function createTournamentBracketState(
   playerName: string,
   playerAvatar?: AvatarConfig
 ): TournamentBracketState {
-  const info = getTournamentDifficultyInfo(difficulty);
-  const champion = TOURNAMENT_CHAMPIONS.find((c) => c.id === info.championId) || TOURNAMENT_CHAMPIONS[0];
-  const others = TOURNAMENT_MAGES
+  const { champion, roster } = getTournamentRosterForDifficulty(difficulty);
+  const others = roster
     .filter((m) => m.id !== champion.id)
     .slice(0, 30)
     .map((m) => ({ mage: m, key: deterministicScore(`${difficulty}:${m.id}`) }))

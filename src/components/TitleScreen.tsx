@@ -95,13 +95,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div className={`w-full h-full flex flex-col justify-between ${isMobileLandscape ? 'p-2' : 'p-3 sm:p-6'} bg-transparent text-slate-100 select-none overflow-y-auto overflow-x-hidden scrollbar-thin relative z-10 animate-fade-in`}>
       {/* Top Bar: Player Summary & Quick Controls */}
-      <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'pb-1.5' : 'pb-3'} border-b border-slate-500/35 gap-2 shrink-0`}>
+      <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'py-1.5 pb-2.5' : 'py-1.5 pb-4'} border-b border-slate-500/35 gap-2.5 shrink-0`}>
         <div className="flex items-center gap-2">
-          <span className="ui-label bg-slate-900 border border-slate-700 px-2 py-1 rounded-none text-slate-300">
+          <span className="ui-label bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-none text-slate-300">
             v1.0.0.0
           </span>
           <span
-            className="ui-label bg-amber-950/90 border border-amber-500/80 px-2 py-0.5 rounded-none text-amber-300"
+            className="ui-label bg-amber-950/90 border border-amber-500/80 px-2.5 py-1.5 rounded-none text-amber-300"
             title="Classificação indicativa recomendada: 12 anos (violência de fantasia moderada, sem apostas reais ou loot boxes pagas)"
           >
             12+
@@ -109,11 +109,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         {/* Right Info Badges */}
-        <div className="flex items-center gap-2 flex-wrap justify-end">
+        <div className="flex items-center gap-2.5 flex-wrap justify-end">
           {/* Mage Rank Pill */}
-          <div className="flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/60 px-2.5 py-1 rounded-none text-amber-300 ui-label">
-            <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-[140px]">{rankInfo.title}</span>
+          <div className="flex items-center gap-2 bg-slate-900/90 border border-amber-500/60 px-3 py-2 rounded-none text-amber-300 ui-label">
+            <Shield className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <span className="truncate max-w-[155px]">{rankInfo.title}</span>
           </div>
 
           {/* Guide Button */}
@@ -121,10 +121,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             type="button"
             onClick={onOpenGuide}
             aria-label="Abrir guia do jogo"
-            className="px-2.5 py-1 rounded-none border border-amber-500/80 bg-amber-950/90 hover:bg-amber-900/90 text-amber-300 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-none border-2 border-amber-500/85 bg-amber-950/90 hover:bg-amber-900/90 text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
             title="Guia do Jogo"
           >
-            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             <span>GUIA</span>
           </button>
 
@@ -133,14 +133,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             type="button"
             onClick={onOpenAudioMenu}
             aria-label="Abrir menu de volumes"
-            className={`px-2 py-1.5 rounded-none border ui-label flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-none border-2 ui-label flex items-center gap-2 transition-all cursor-pointer ${
               !isAudioMuted
-                ? 'bg-amber-950 border-amber-500 text-amber-300 hover:bg-amber-900'
+                ? 'bg-amber-950 border-amber-500 text-amber-200 hover:bg-amber-900'
                 : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
             }`}
             title="Áudio e Volumes"
           >
-            {isAudioMuted ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+            {isAudioMuted ? <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
+            <span className="hidden sm:inline">SONS</span>
           </button>
 
           {/* Fullscreen Toggle */}
@@ -151,14 +152,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onClick={onToggleFullscreen}
               aria-pressed={isFullscreen}
               aria-label={isFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
-              className={`p-1.5 rounded-none border text-xs font-header font-bold flex items-center transition-all cursor-pointer ${
+              className={`px-3 py-2 rounded-none border-2 ui-label flex items-center gap-1.5 transition-all cursor-pointer ${
                 isFullscreen
-                  ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-amber-300'
+                  ? 'bg-emerald-950 border-emerald-500 text-emerald-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400 hover:text-amber-200'
               }`}
               title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
+              {isFullscreen ? <Minimize2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
+              <span className="hidden md:inline">TELA CHEIA</span>
             </button>
           )}
         </div>

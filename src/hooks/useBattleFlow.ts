@@ -120,6 +120,8 @@ interface UseBattleFlowOptions {
   ) => void;
   onMaxShakeSpell?: () => void;
   onBattleDefeat?: (reason: 'hp_zero' | 'no_hands' | 'no_cards') => void;
+  onJokerTransformStart?: (form: FormType) => void;
+  onJokerMaskLocked?: (form: FormType) => void;
   onJokerTransformed?: (form: FormType) => void;
   onStageVictory?: (defeatedEnemy: Enemy) => void;
   onDungeonCompleted?: (dungeonId: string) => void;
@@ -194,6 +196,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     onPlayerDamageDealt,
     onMaxShakeSpell,
     onBattleDefeat,
+    onJokerTransformStart,
+    onJokerMaskLocked,
     onJokerTransformed,
     onStageVictory,
     onDungeonCompleted,
@@ -637,6 +641,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               ? 'light'
               : 'void';
       sounds.playTransformation(cutInTheme);
+      onJokerTransformStart?.(formTarget);
       pendingJokerFormRef.current = formTarget;
 
       // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
@@ -1359,12 +1364,17 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       isSpecialSpell
     };
 
-    // Dispara camada modular de VFX procedural em Canvas 2D + SVG (sem repetir o Cut-in já exibido antes do cálculo)
+    // Dispara camada modular de VFX procedural em Canvas 2D + SVG sincronizada no mesmo frame
+    // de chegada do jato/projétil (castMs + travelMs idênticos a AttackProjectileFX)
+    const syncedCastMs = isSpecialSpell ? 750 : 600;
+    const syncedTravelMs = isSpecialSpell ? 300 : 180;
     void spellVfxEngine.playSpellVfx({
       suit: vfxSuit,
       intensity: vfxIntensity,
       spellName: castDisplayName,
       skipCutIn: true,
+      castMs: syncedCastMs,
+      travelMs: syncedTravelMs,
       onVfxCue: createAudioCueHandler(vfxIntensity)
     });
 
@@ -1858,6 +1868,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const formTarget = pendingJokerFormRef.current;
       if (!formTarget) return;
       pendingJokerFormRef.current = null;
+      onJokerMaskLocked?.(formTarget);
       setPlayer((prev) => ({
         ...prev,
         form: formTarget,

@@ -815,7 +815,7 @@ function buildVerdiDiesIrae(): EventScoreTrack {
 
 // ============================================================================
 // 6) MENU — Claude Debussy: Clair de Lune / Prelúdio do Grimório
-// Ré bemol maior em 9/8 (tercinas exatas de 1/3, 66 BPM) — Piano Steinway + Harpa + Flauta
+// Ré bemol maior em 9/8 (tercinas exatas de 1/3, 64→76→62 BPM, 72 tempos) — Piano Steinway + Harpa + Flauta + Cordas
 // ============================================================================
 function buildDebussyMenu(): EventScoreTrack {
   const b = new ScoreBuilder();
@@ -823,10 +823,13 @@ function buildDebussyMenu(): EventScoreTrack {
   const tempoMap: TempoPoint[] = [
     { beat: 0, bpm: 64 },
     { beat: 18, bpm: 68 },
-    { beat: 36, bpm: 62 }
+    { beat: 27, bpm: 74 },
+    { beat: 42, bpm: 76 },
+    { beat: 56, bpm: 70 },
+    { beat: 72, bpm: 64 }
   ];
 
-  // Abertura aérea de Clair de Lune no Piano de Cauda Steinway (sem percussão, sem metais)
+  // Abertura aérea de Clair de Lune no Piano de Cauda Steinway (beats 0..24)
   const melodySteps: PhraseStep[] = [
     [null, 1.0], ['F5', 1.0, 1.4, DYN.p], ['Db5', 1.0, 1.3, DYN.pp],
     ['C5', 0.5, 0.8, DYN.p], ['Db5', 0.5, 0.7, DYN.pp], ['C5', 2.0, 2.2, DYN.p],
@@ -837,50 +840,131 @@ function buildDebussyMenu(): EventScoreTrack {
     ['Eb5', 0.5, 0.8, DYN.mp], ['F5', 0.5, 0.8, DYN.p], ['Eb5', 2.0, 2.2, DYN.p],
     ['Db5', 1.0, 1.3, DYN.mp], ['Eb5', 0.5, 0.8, DYN.p], ['Db5', 0.5, 0.8, DYN.pp], ['C5', 1.0, 1.4, DYN.p],
     ['Bb4', 1.5, 1.7, DYN.p], ['Ab4', 1.5, 1.8, DYN.pp],
-    // Arpejos fluidos em 9/8 (beats 24..36)
-    ['F5', 1.5, 1.8, DYN.mp], ['Gb5', 0.5, 0.8, DYN.p], ['F5', 1.0, 1.4, DYN.p],
-    ['Eb5', 1.5, 1.8, DYN.p], ['Db5', 1.5, 1.8, DYN.pp],
-    ['C5', 1.5, 1.8, DYN.pp], ['Bb4', 1.5, 1.8, DYN.pp],
-    ['Db5', 3.0, 3.4, DYN.pp]
+    // Seção Un Poco Mosso expandida e harmônica (beats 24..60)
+    ['F5', 1.5, 1.9, DYN.mp], ['Gb5', 0.5, 0.8, DYN.p], ['F5', 1.0, 1.4, DYN.mp],
+    ['Eb5', 1.5, 1.8, DYN.mp], ['Db5', 1.5, 1.8, DYN.p],
+    ['C5', 1.0, 1.3, DYN.mp], ['Db5', 0.5, 0.8, DYN.p], ['Eb5', 1.5, 1.8, DYN.mp],
+    ['F5', 1.5, 1.9, DYN.mf], ['Ab5', 1.5, 2.0, DYN.mf],
+    // Clímax lírico em expansão (beats 36..48)
+    ['Gb5', 1.5, 1.9, DYN.mf], ['F5', 0.5, 0.8, DYN.mp], ['Eb5', 1.0, 1.4, DYN.mp],
+    ['Db5', 1.5, 1.8, DYN.mp], ['F5', 1.5, 1.9, DYN.mf],
+    ['Ab5', 1.0, 1.4, DYN.mf], ['Bb5', 0.5, 0.8, DYN.mp], ['Ab5', 1.5, 1.9, DYN.mf],
+    ['Gb5', 1.5, 1.8, DYN.mp], ['F5', 1.5, 1.9, DYN.mp],
+    // Continuação harmônica fluindo com doçura (beats 48..60)
+    ['Eb5', 1.5, 1.9, DYN.mp], ['F5', 0.5, 0.8, DYN.p], ['Eb5', 1.0, 1.4, DYN.p],
+    ['Db5', 1.5, 1.8, DYN.mp], ['C5', 1.5, 1.8, DYN.p],
+    ['Bb4', 1.5, 1.8, DYN.p], ['C5', 0.5, 0.8, DYN.p], ['Db5', 1.0, 1.5, DYN.p],
+    ['Eb5', 1.5, 1.9, DYN.p], ['C5', 1.5, 1.9, DYN.pp],
+    // Resolução serena de retorno ao início (beats 60..72)
+    ['Ab4', 2.0, 2.4, DYN.p], ['Bb4', 1.0, 1.4, DYN.pp],
+    ['Db5', 2.5, 2.9, DYN.p], ['C5', 0.5, 0.8, DYN.pp],
+    ['Bb4', 1.5, 1.9, DYN.pp], ['Ab4', 1.5, 1.9, DYN.pp],
+    ['Db5', 3.0, 3.6, DYN.pp]
   ];
   b.phrase('soloPiano', 0, melodySteps, DYN.p, 1.1);
 
-  // Acordes translúcidos na mão esquerda do Piano + Harpa em 9/8
-  const lhChords: Array<{ beat: number; chord: NoteKey[]; arp: NoteKey[] }> = [
+  // Acordes translúcidos na mão esquerda do Piano + Harpa + Arpejos em 9/8 (beats 0..72)
+  const lhChords: Array<{ beat: number; chord: NoteKey[]; arp: NoteKey[]; ripple?: NoteKey[] }> = [
     { beat: 0, chord: ['Db3', 'Ab3', 'Db4'], arp: ['Db3', 'Ab3', 'F4'] },
     { beat: 6, chord: ['Bb2', 'F3', 'Ab3'], arp: ['Bb2', 'F3', 'Db4'] },
     { beat: 12, chord: ['Gb2', 'Db3', 'Bb3'], arp: ['Gb2', 'Db3', 'Bb3'] },
     { beat: 18, chord: ['Ab2', 'Eb3', 'C4'], arp: ['Ab2', 'Eb3', 'C4'] },
-    { beat: 24, chord: ['Db3', 'Ab3', 'F4'], arp: ['Db3', 'Ab3', 'Db4'] },
-    { beat: 30, chord: ['Ab2', 'Eb3', 'Ab3'], arp: ['Ab2', 'Eb3', 'C4'] }
+    // Seção harmônica em arpejos fluidos (beats 24..60)
+    {
+      beat: 24,
+      chord: ['Db3', 'Ab3', 'F4'],
+      arp: ['Db3', 'Ab3', 'Db4', 'F4'],
+      ripple: ['Db4', 'F4', 'Ab4', 'Db5', 'Ab4', 'F4', 'Eb4', 'Gb4', 'Bb4']
+    },
+    {
+      beat: 30,
+      chord: ['Bb2', 'F3', 'Db4'],
+      arp: ['Bb2', 'F3', 'Bb3', 'Db4'],
+      ripple: ['Bb3', 'Db4', 'F4', 'Bb4', 'F4', 'Db4', 'C4', 'Eb4', 'Ab4']
+    },
+    {
+      beat: 36,
+      chord: ['Gb2', 'Db3', 'Bb3'],
+      arp: ['Gb2', 'Db3', 'Gb3', 'Bb3'],
+      ripple: ['Gb3', 'Bb3', 'Db4', 'Gb4', 'Db4', 'Bb3', 'Ab3', 'C4', 'Eb4']
+    },
+    {
+      beat: 42,
+      chord: ['Ab2', 'Eb3', 'C4'],
+      arp: ['Ab2', 'Eb3', 'Ab3', 'C4'],
+      ripple: ['Ab3', 'C4', 'Eb4', 'Ab4', 'Eb4', 'C4', 'Bb3', 'Db4', 'F4']
+    },
+    {
+      beat: 48,
+      chord: ['F2', 'C3', 'Ab3'],
+      arp: ['F2', 'C3', 'F3', 'Ab3'],
+      ripple: ['F3', 'Ab3', 'C4', 'F4', 'C4', 'Ab3', 'Gb3', 'Bb3', 'Db4']
+    },
+    {
+      beat: 54,
+      chord: ['Eb2', 'Bb2', 'Gb3'],
+      arp: ['Eb2', 'Bb2', 'Eb3', 'Gb3'],
+      ripple: ['Eb3', 'Gb3', 'Bb3', 'Eb4', 'Bb3', 'Gb3', 'Ab3', 'C4', 'Eb4']
+    },
+    // Retorno calmo (beats 60..72)
+    { beat: 60, chord: ['Gb2', 'Db3', 'Bb3'], arp: ['Gb2', 'Db3', 'Bb3'] },
+    { beat: 66, chord: ['Ab2', 'Eb3', 'Ab3'], arp: ['Ab2', 'Eb3', 'C4'] }
   ];
-  lhChords.forEach((entry, idx) => {
-    b.add('piano', entry.beat, 5.2, entry.chord, DYN.pp, 0.04);
-    b.add('harp', entry.beat + 3, 2.6, entry.arp, DYN.pp, 0.07);
-    if (idx === 4) {
-      // Fluxo característico de tercinas de Clair de Lune no piano
-      const ripples: NoteKey[] = ['Db4', 'F4', 'Ab4', 'Db5', 'Ab4', 'F4', 'Eb4', 'Gb4', 'Bb4'];
-      ripples.forEach((pk, rIdx) => {
-        b.add('piano', entry.beat + rIdx * T, 0.85, pk, DYN.pp);
+  lhChords.forEach((entry) => {
+    b.add('piano', entry.beat, 5.4, entry.chord, DYN.pp, 0.04);
+    b.add('harp', entry.beat + 3, 2.8, entry.arp, entry.ripple ? DYN.p : DYN.pp, 0.07);
+    if (entry.ripple) {
+      entry.ripple.forEach((pk, rIdx) => {
+        b.add('piano', entry.beat + rIdx * T, 0.9, pk, DYN.pp);
+      });
+      // Camada adicional de Harpa cascata na segunda metade do compasso harmônico
+      entry.ripple.slice(0, 6).forEach((pk, rIdx) => {
+        b.add('harp', entry.beat + 3 + rIdx * T, 1.1, pk, DYN.pp);
       });
     }
   });
 
-  // Sopro delicado de Flauta apenas no meio (beats 12..24)
+  // Cordas e Violoncelo sustentam a seção harmônica (beats 24..66) para maior riqueza orquestral
+  const stringPads: Array<{ beat: number; chord: NoteKey[]; cello: NoteKey }> = [
+    { beat: 24, chord: ['Db4', 'F4', 'Ab4'], cello: 'Db2' },
+    { beat: 30, chord: ['Bb3', 'Db4', 'F4'], cello: 'Bb1' },
+    { beat: 36, chord: ['Gb3', 'Bb3', 'Db4'], cello: 'Gb2' },
+    { beat: 42, chord: ['Ab3', 'C4', 'Eb4'], cello: 'Ab2' },
+    { beat: 48, chord: ['F3', 'Ab3', 'C4'], cello: 'F2' },
+    { beat: 54, chord: ['Eb3', 'Gb3', 'Bb3'], cello: 'Eb2' },
+    { beat: 60, chord: ['Gb3', 'Bb3', 'Db4'], cello: 'Gb2' }
+  ];
+  stringPads.forEach((pad, idx) => {
+    const dyn = idx >= 2 && idx <= 4 ? DYN.mp : DYN.p;
+    b.add('violins', pad.beat, 5.6, pad.chord, dyn, 0.05);
+    b.add('cellos', pad.beat, 5.5, pad.cello, DYN.pp);
+  });
+
+  // Sopro lírico de Flauta atravessando o meio e o clímax harmônico (beats 13..58)
   b.phrase('flute', 13, [
     ['Ab5', 2.0, 1.9, DYN.pp], ['F5', 1.0, 0.95, DYN.pp],
     ['Eb5', 2.5, 2.3, DYN.pp], [null, 0.5],
-    ['Db5', 2.0, 1.9, DYN.pp], ['C5', 2.0, 1.85, DYN.pp]
+    ['Db5', 2.0, 1.9, DYN.pp], ['C5', 2.0, 1.85, DYN.pp],
+    [null, 3.0],
+    // Resposta harmônica estendida no clímax
+    ['F5', 2.0, 1.95, DYN.p], ['Ab5', 2.0, 1.95, DYN.p],
+    ['Gb5', 2.5, 2.4, DYN.p], [null, 0.5],
+    ['F5', 1.5, 1.45, DYN.p], ['Eb5', 1.5, 1.45, DYN.p],
+    ['Db5', 2.5, 2.4, DYN.p], [null, 0.5],
+    ['Eb5', 2.0, 1.9, DYN.p], ['F5', 2.0, 1.9, DYN.p],
+    ['Ab5', 3.0, 2.9, DYN.mp],
+    ['Gb5', 2.0, 1.9, DYN.p], ['Eb5', 2.0, 1.9, DYN.pp],
+    ['Db5', 3.0, 3.1, DYN.pp]
   ], DYN.pp, 0.95);
 
   return b.build({
     id: 'menu',
     title: 'Clair de Lune — Prelúdio do Grimório',
     inspiration: 'Claude Debussy — Clair de Lune (alternando com Prelúdio do Grimório)',
-    totalBeats: 36,
+    totalBeats: 72,
     tempoMap,
-    masterGain: 0.88,
-    filterCutoff: 4200
+    masterGain: 0.9,
+    filterCutoff: 4500
   });
 }
 

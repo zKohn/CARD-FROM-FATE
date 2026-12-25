@@ -924,20 +924,20 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                     <div className="space-y-1.5">
                       {[
                         {
-                          name: 'John Quartz (Élfico)',
-                          text: 'Mestre dos quatro elementos primordiais e primeiro a despertar as formas Joker em equilíbrio perfeito.'
+                          name: 'John Quartz — O Primeiro Portador do Joker (Élfico)',
+                          text: 'O Primeiro Portador do Joker, mestre dos quatro elementos primordiais que despertou as formas Joker em equilíbrio perfeito.'
                         },
                         {
-                          name: 'Bia Noir (Sombrio)',
-                          text: 'Tecelã do Eclipse que transformou a noite em multiplicador contínuo através do Pacto do Eco Sombrio.'
+                          name: 'Bia Noir — Imperatriz da Noite Eterna (Sombrio)',
+                          text: 'A Imperatriz da Noite Eterna, que catalogou os feitiços proibidos das sombras e transformou o eclipse no Pacto do Eco Sombrio.'
                         },
                         {
-                          name: 'Kohn Zencard (Vazio)',
-                          text: 'Guardião das fendas gravitacionais; selou Kairo Sensen para impedir que o universo colapsasse.'
+                          name: 'Kohn Zencard — O Arquiteto do Vazio (Vazio)',
+                          text: 'O Arquiteto do Vazio, guardião das fendas gravitacionais; selou Kairo Sensen para impedir que o universo colapsasse.'
                         },
                         {
-                          name: 'Kairo Sensen (Luz)',
-                          text: 'Gênio rebelde da Luz que contestou as muralhas de Will Sensen em busca da verdade absoluta.'
+                          name: 'Kairo Sensen — O Gênio Proibido da Luz (Luz)',
+                          text: 'O Gênio Proibido da Luz, que contestou as muralhas de Will Sensen em busca da verdade absoluta do universo.'
                         }
                       ].map((arch) => (
                         <div key={arch.name} className="p-2 bg-slate-950/75 border border-slate-800 space-y-0.5">

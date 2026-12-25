@@ -67,6 +67,13 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
     if (parts.length < 2) return true;
     const [handPart, suitPart] = parts;
 
+    // Transformações Joker são catalogadas entre os feitiços e aparecem para baralhos compatíveis
+    if (s.isTransform) {
+      if (!equippedGrimoire) return true;
+      const spellSuits = suitPart.split('/').map((item) => item.trim());
+      return spellSuits.some((sn) => allowedSuitNames.includes(sn));
+    }
+
     // Naipe permitido pelo tema
     if (equippedGrimoire && !allowedSuitNames.includes(suitPart)) {
       return false;
@@ -105,13 +112,19 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
 
   // 2. Filtro visual por aba de naipe e busca
   const displayedSpells = allowedSpells.filter((s) => {
-    // Naipe: Compara estritamente a parte do naipe ("Mão - Naipe") para evitar falsos positivos
+    // Naipe: Compara estritamente a parte do naipe ("Mão - Naipe") ou lista "/" de transformações Joker
     if (currentSuitTab !== 'all' && currentSuitTab !== 'poker_hands') {
       const targetSuitName = SUIT_DEFINITIONS[currentSuitTab]?.name || SUIT_NAME_MAP[currentSuitTab];
       if (targetSuitName) {
         const parts = s.cards.split(' - ').map((p) => p.trim());
         const spellSuit = parts.length >= 2 ? parts[1] : '';
-        if (spellSuit.toLowerCase() !== targetSuitName.toLowerCase()) {
+        const matchesSuit = s.isTransform
+          ? spellSuit
+              .split('/')
+              .map((item) => item.trim().toLowerCase())
+              .includes(targetSuitName.toLowerCase())
+          : spellSuit.toLowerCase() === targetSuitName.toLowerCase();
+        if (!matchesSuit) {
           return false;
         }
       }

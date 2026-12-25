@@ -4,6 +4,7 @@ import { AvatarMage } from './AvatarMage';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { ArcaneIcon } from './ArcaneIcon';
 import { SuitIcon } from './SuitIcon';
+import { TitleBadge } from './TitleBadge';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
 import { getAscendedFormVisuals } from '../utils/combatHelpers';
 import { getItemFullTypeLabel, getRarityStyle } from '../utils/equipmentStyle';
@@ -245,7 +246,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {onToggleFullscreen && (
               <button
                 type="button"
@@ -253,23 +254,23 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 onClick={onToggleFullscreen}
                 aria-pressed={isFullscreen}
                 aria-label={isFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
-                className={`p-1 rounded-lg border transition-colors cursor-pointer ${
+                className={`p-1.5 rounded-none border-2 transition-colors cursor-pointer ${
                   isFullscreen
                     ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                    : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-amber-300'
+                    : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200 hover:border-amber-400 hover:text-amber-300'
                 }`}
                 title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
               >
-                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
               </button>
             )}
             {onGoToHome && (
               <button
                 onClick={onGoToHome}
-                className="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-amber-300 transition-colors cursor-pointer"
+                className="p-1.5 rounded-none bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 text-slate-200 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
                 title="Voltar à Tela Inicial"
               >
-                <Home className="w-3.5 h-3.5" />
+                <Home className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -333,9 +334,9 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 </h3>
               </div>
               {player.activeTitle && (
-                <p className="ui-body text-amber-300/90 leading-tight break-words mt-0.5">
-                  {player.activeTitle}
-                </p>
+                <div className="mt-1">
+                  <TitleBadge title={player.activeTitle} compact />
+                </div>
               )}
               {ascendedVisuals.isAscended && (
                 <p className={`ui-label tracking-wider mt-0.5 leading-tight ${ascendedVisuals.cornerTextClass}`}>

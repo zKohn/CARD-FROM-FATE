@@ -280,8 +280,23 @@ export class SpellVfxEngine {
 
     const { originX, originY, targetX, targetY } = this.resolveAxisEndpoints(payload);
 
-    const duration =
-      payload.intensity === 'supreme' ? 0.92 : payload.intensity === 'high' ? 0.76 : 0.58;
+    const hasSyncTimings =
+      typeof payload.castMs === 'number' && typeof payload.travelMs === 'number';
+    const aftermathSec =
+      payload.intensity === 'supreme' ? 0.54 : payload.intensity === 'high' ? 0.44 : 0.36;
+    const duration = hasSyncTimings
+      ? Math.max(0.35, (payload.castMs! + payload.travelMs!) / 1000 + aftermathSec)
+      : payload.intensity === 'supreme'
+        ? 0.92
+        : payload.intensity === 'high'
+          ? 0.76
+          : 0.58;
+    const castEndProgress = hasSyncTimings
+      ? Math.max(0, Math.min(0.85, (payload.castMs! / 1000) / duration))
+      : 0;
+    const hitProgress = hasSyncTimings
+      ? Math.max(castEndProgress + 0.05, Math.min(0.92, ((payload.castMs! + payload.travelMs!) / 1000) / duration))
+      : 0.52;
     const circleRadius =
       payload.intensity === 'supreme' ? 115 : payload.intensity === 'high' ? 88 : 66;
     const complexity = payload.intensity === 'supreme' ? 4 : payload.intensity === 'high' ? 3 : 2;
@@ -324,6 +339,8 @@ export class SpellVfxEngine {
       targetY,
       elapsed: 0,
       duration,
+      castEndProgress,
+      hitProgress,
       hitTriggered: false,
       voidShatterTriggered: false,
       reducedMotion: reduced,
@@ -402,13 +419,13 @@ export class SpellVfxEngine {
       run.magicCircle?.update(progress, s.elapsed);
       run.handGesture?.update(progress);
 
-      // Emite partículas durante a carga / viagem do fluxo
-      if (progress < 0.56) {
+      // Emite partículas durante a carga / viagem do fluxo até o instante exato de chegada
+      if (progress < s.hitProgress + 0.03) {
         this.renderer.emitChargeParticles(s, dtSec);
       }
 
-      // Dispara impacto no ponto exato de chegada (~52% da duração)
-      if (!s.hitTriggered && progress >= 0.52) {
+      // Dispara impacto no ponto exato de chegada sincronizado com AttackProjectileFX
+      if (!s.hitTriggered && progress >= s.hitProgress) {
         s.hitTriggered = true;
         if (s.intensity === 'supreme') {
           run.onVfxCue?.('impactFrame', s.suit);
@@ -419,7 +436,7 @@ export class SpellVfxEngine {
       }
 
       // Estilhaçamento secundário de Vazio logo após a singularidade
-      if (s.suit === 'vazio' && !s.voidShatterTriggered && progress >= 0.58) {
+      if (s.suit === 'vazio' && !s.voidShatterTriggered && progress >= Math.min(0.96, s.hitProgress + 0.05)) {
         s.voidShatterTriggered = true;
         this.renderer.emitImpactBurst(s);
       }

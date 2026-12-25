@@ -1508,6 +1508,44 @@ export class OrchestraConductor {
     this.hall.playTrumpets(ctx, dry, [N.D5, N.F5, N.A5], now + 0.28, 1.15, vol * 1.08);
   }
 
+  /** Prelúdio lento e atmosférico de tensão enquanto a máscara do Joker se aproxima do rosto. */
+  public playJokerBuildUp() {
+    if (!this.canPlay()) return;
+    const ctx = this.getCtx();
+    if (!ctx || ctx.state !== 'running') return;
+    const baseTarget = Math.max(0.00001, this.getVolume());
+    const { dry } = this.hall.ensureBus(ctx, baseTarget * 0.45);
+    const now = ctx.currentTime;
+
+    // Suaviza o filtro e a música anterior para criar um vácuo dramático antes da máscara encaixar
+    this.entranceRampUntil = now + 2.4;
+    this.hall.setTargetVolume(ctx, baseTarget * 0.28, 0.45);
+    this.hall.setFilterCutoff(ctx, 980, now, { forceExact: true, timeConstant: 0.45 });
+    this.hall.setFilterCutoff(ctx, 2100, now + 2.2, { forceExact: true, timeConstant: 0.75 });
+
+    // Bordão grave crescente (Contrabaixo + Violoncelos em D1/D2/A2)
+    this.hall.playEvent(ctx, dry, 'contrabass', [N.D2 * 0.5], now + 0.05, 2.35, 38);
+    this.hall.playEvent(ctx, dry, 'cellos', [N.D2, N.A2], now + 0.15, 2.25, 42);
+
+    // Cordas em trêmolo lento crescendo suavemente em mistério
+    this.hall.playEvent(ctx, dry, 'tremoloStrings', [N.D3, N.F3], now + 0.35, 1.95, 36);
+    this.hall.playEvent(ctx, dry, 'tremoloStrings', [N.D3, N.A3, N.C4], now + 1.25, 1.2, 54);
+
+    // Notas espaçadas de piano (como gotas de destino antes do despertar)
+    [
+      { freq: N.D4, t: 0.18, vel: 44 },
+      { freq: N.A4, t: 0.78, vel: 50 },
+      { freq: N.F4, t: 1.38, vel: 56 },
+      { freq: N.D5, t: 1.92, vel: 64 }
+    ].forEach((n) => {
+      this.hall.playEvent(ctx, dry, 'soloPiano', [n.freq], now + n.t, 1.15, n.vel);
+    });
+
+    // Dois batimentos profundos e lentos de tímpano antes do encaixe da máscara
+    this.hall.playEvent(ctx, dry, 'timpani', [N.D2], now + 0.55, 0.85, 42);
+    this.hall.playEvent(ctx, dry, 'timpani', [N.A2], now + 1.55, 0.75, 56);
+  }
+
   public playJokerAwakeningStinger() {
     if (!this.canPlay()) return;
     const ctx = this.getCtx();

@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { DungeonDifficulty } from '../types';
 import {
   DIFFICULTY_INTENSITY,
@@ -11,6 +11,7 @@ import {
 } from '../data/expeditionScenes';
 import { getEasterEggsForScene, SceneEasterEgg } from '../data/cosmeticsAndEasterEggs';
 import { SceneAtmosphereCanvas } from './SceneAtmosphereCanvas';
+import { sounds } from '../audio/soundSystem';
 
 export { getExpeditionShaderTint, resolveExpeditionSceneKey };
 
@@ -876,47 +877,266 @@ function renderSceneArtwork(
   }
 }
 
-function renderEasterEggGlyph(egg: SceneEasterEgg, found: boolean) {
-  const op = found ? 0.25 : 0.9;
+function renderEasterEggGlyph(egg: SceneEasterEgg, found: boolean, isDecoy = false) {
+  // Decoys e o elemento real não descoberto mantêm exatamente a mesma opacidade discreta
+  // para que o jogador descubra pela observação do movimento/reação no cenário.
+  const op = !isDecoy && found ? 0.88 : 0.56;
+  const stroke = !isDecoy && found ? '#f8fafc' : '#1e293b';
+
   switch (egg.kind) {
-    case 'banner':
+    case 'horn':
+      // Pequena trombeta/buzina presa ao arco do Coliseu
       return (
         <g opacity={op}>
-          <polygon points="-8,-12 8,-12 8,8 0,14 -8,8" fill="#065f46" stroke={egg.accent} strokeWidth="1.8" />
-          <polygon points="0,-6 3,1 0,6 -3,1" fill={egg.accent} />
+          <path
+            d="M-11,2 L3,-3 L10,-8 L11,7 L3,3 L-11,5 Z"
+            fill={egg.accent}
+            stroke={stroke}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <ellipse cx="10.5" cy="-0.5" rx="2.1" ry="7.2" fill="#451a03" stroke={egg.accent} strokeWidth="1.2" />
+          <path d="M-4,3 C-3,8 3,8 4,3" fill="none" stroke={egg.accent} strokeWidth="1.4" />
+          {!isDecoy && found && (
+            <g fill="none" stroke="#fde68a" strokeWidth="1.3" strokeLinecap="round" opacity="0.9">
+              <path d="M15,-5 C18,-2 18,2 15,5" />
+              <path d="M19,-8 C23,-3 23,3 19,8" opacity="0.65" />
+            </g>
+          )}
         </g>
       );
-    case 'eye':
+
+    case 'flower':
+      // Pequena flor silvestre: fechada antes da descoberta, desabrocha ao ser despertada
       return (
         <g opacity={op}>
-          <path d="M-12,0 Q0,-9 12,0 Q0,9 -12,0 Z" fill="#1e1b4b" stroke={egg.accent} strokeWidth="1.8" />
-          <circle cx="0" cy="0" r="3.6" fill={egg.accent} />
-          <circle cx="0" cy="0" r="1.4" fill="#090514" />
+          <path d="M0,13 Q-1,6 0,1" fill="none" stroke="#166534" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M0,9 Q-6,7 -7,4 Q-3,5 0,8" fill="#15803d" />
+          <path d="M0,8 Q6,6 7,3 Q3,4 0,7" fill="#15803d" />
+          {!isDecoy && found ? (
+            <g>
+              <circle cx="0" cy="-6" r="4.2" fill={egg.accent} />
+              <circle cx="5.5" cy="-2" r="4.2" fill={egg.accent} />
+              <circle cx="3.5" cy="4" r="4.2" fill={egg.accent} />
+              <circle cx="-3.5" cy="4" r="4.2" fill={egg.accent} />
+              <circle cx="-5.5" cy="-2" r="4.2" fill={egg.accent} />
+              <circle cx="0" cy="-0.5" r="2.8" fill="#fde047" />
+            </g>
+          ) : (
+            <g>
+              <path
+                d="M0,-8 C4,-5 5,0 0,3 C-5,0 -4,-5 0,-8 Z"
+                fill={egg.accent}
+                stroke="#064e3b"
+                strokeWidth="1"
+              />
+              <path d="M-3,1 Q0,-3 3,1" fill="none" stroke="#a7f3d0" strokeWidth="0.9" opacity="0.6" />
+            </g>
+          )}
         </g>
       );
-    case 'flame':
+
+    case 'metal':
+      // Pequeno fragmento metálico encravado na rocha; aquece e acende veios ao ser descoberto
       return (
         <g opacity={op}>
-          <path d="M0,-13 C6,-5 9,1 9,6 C9,11 5,14 0,14 C-5,14 -9,11 -9,6 C-9,1 -6,-5 0,-13 Z" fill={egg.accent} stroke="#e0f2fe" strokeWidth="1.4" />
-          <circle cx="0" cy="7" r="3" fill="#ffffff" />
+          <polygon
+            points="-9,7 -6,-7 3,-10 10,-2 6,8 -2,10"
+            fill="#475569"
+            stroke={!isDecoy && found ? '#bae6fd' : '#1e293b'}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <polygon points="-4,-4 2,-7 6,-1 1,5 -4,3" fill={egg.accent} opacity={!isDecoy && found ? 0.9 : 0.45} />
+          <path
+            d="M-3,-5 L1,0 L-1,6"
+            fill="none"
+            stroke={!isDecoy && found ? '#f0f9ff' : '#cbd5e1'}
+            strokeWidth={!isDecoy && found ? '1.6' : '0.9'}
+            strokeLinecap="round"
+          />
         </g>
       );
-    case 'pearl':
+
+    case 'bird':
+      // Pequeno corvo sombrio pousado; abre as asas ao ser descoberto
       return (
         <g opacity={op}>
-          <circle cx="0" cy="0" r="8" fill={egg.accent} stroke="#ecfeff" strokeWidth="1.8" />
-          <circle cx="-2.5" cy="-2.5" r="2.2" fill="#ffffff" />
+          {!isDecoy && found ? (
+            <g>
+              <path d="M-1,-1 Q-9,-10 -15,-3 Q-8,1 -2,2 Z" fill="#1e1b4b" stroke={egg.accent} strokeWidth="1.1" />
+              <path d="M1,-1 Q9,-10 15,-3 Q8,1 2,2 Z" fill="#1e1b4b" stroke={egg.accent} strokeWidth="1.1" />
+            </g>
+          ) : (
+            <path d="M-5,2 Q-9,-3 -3,-4 L4,-2 Q8,3 4,6 Z" fill="#1e1b4b" stroke={egg.accent} strokeWidth="1" />
+          )}
+          <ellipse cx="0" cy="2" rx="4.5" ry="5.2" fill="#0f172a" stroke={egg.accent} strokeWidth="1" />
+          <circle cx="2" cy="-5" r="3" fill="#0f172a" stroke={egg.accent} strokeWidth="1" />
+          <polygon points="4.5,-5.5 8,-4.5 4.5,-3.5" fill="#cbd5e1" />
+          <circle cx="2.7" cy="-5.4" r="0.9" fill={!isDecoy && found ? '#e9d5ff' : egg.accent} />
         </g>
       );
-    case 'sigil':
-    case 'rune':
-    case 'relic':
-    case 'emblem':
+
+    case 'leaf':
+      // Pequena folha caída; acende nervuras arcanas ao ser tocada 3 vezes
+      return (
+        <g opacity={op}>
+          <path
+            d="M-9,7 C-8,-4 0,-10 10,-9 C9,1 3,9 -9,7 Z"
+            fill={!isDecoy && found ? egg.accent : '#581c87'}
+            stroke={!isDecoy && found ? '#f5d0fe' : '#3b0764'}
+            strokeWidth="1.2"
+          />
+          <path
+            d="M-10,8 Q-1,1 8,-7"
+            fill="none"
+            stroke={!isDecoy && found ? '#fae8ff' : '#a855f7'}
+            strokeWidth={found && !isDecoy ? '1.4' : '0.9'}
+            strokeLinecap="round"
+          />
+          {!isDecoy && found && (
+            <g stroke="#f5d0fe" strokeWidth="0.9" opacity="0.85">
+              <line x1="-3" y1="2" x2="-4" y2="-3" />
+              <line x1="1" y1="-1" x2="5" y2="-1" />
+              <line x1="-1" y1="0" x2="2" y2="4" />
+            </g>
+          )}
+        </g>
+      );
+
+    case 'dove':
+      // Pequena ave dourada pousada nos arcos celestiais; ergue as asas ao despertar
+      return (
+        <g opacity={op}>
+          {!isDecoy && found ? (
+            <g>
+              <path d="M-1,0 Q-10,-11 -14,-2 Q-7,2 -1,2 Z" fill="#fef3c7" stroke={egg.accent} strokeWidth="1.1" />
+              <path d="M1,0 Q10,-11 14,-2 Q7,2 1,2 Z" fill="#fef3c7" stroke={egg.accent} strokeWidth="1.1" />
+            </g>
+          ) : (
+            <path d="M-6,1 Q-1,-5 6,0 Q2,5 -5,4 Z" fill="#e2e8f0" stroke={egg.accent} strokeWidth="1" />
+          )}
+          <ellipse cx="0" cy="2.5" rx="4.4" ry="3.4" fill="#fef9c3" stroke={egg.accent} strokeWidth="1" />
+          <circle cx="3.8" cy="-2" r="2.4" fill="#fef9c3" stroke={egg.accent} strokeWidth="1" />
+          <polygon points="5.8,-2.3 8.4,-1.6 5.8,-1" fill="#d97706" />
+        </g>
+      );
+
+    case 'shell':
+      // Pequena concha nas ruínas inundadas; entreabre revelando uma pequena pérola ao despertar
+      return (
+        <g opacity={op}>
+          <path
+            d="M-9,5 C-10,-4 -4,-9 0,-9 C4,-9 10,-4 9,5 Z"
+            fill={egg.accent}
+            stroke={!isDecoy && found ? '#cffafe' : '#164e63'}
+            strokeWidth="1.2"
+          />
+          <line x1="0" y1="-8" x2="0" y2="4" stroke="#083344" strokeWidth="0.9" opacity="0.6" />
+          <line x1="-4" y1="-6" x2="-3" y2="4" stroke="#083344" strokeWidth="0.9" opacity="0.6" />
+          <line x1="4" y1="-6" x2="3" y2="4" stroke="#083344" strokeWidth="0.9" opacity="0.6" />
+          {!isDecoy && found && (
+            <g>
+              <ellipse cx="0" cy="5.5" rx="7.5" ry="2.6" fill="#083344" stroke="#67e8f9" strokeWidth="1" />
+              <circle cx="0" cy="4.2" r="2.6" fill="#f0fdfa" />
+              <circle cx="-0.8" cy="3.4" r="0.8" fill="#ffffff" />
+            </g>
+          )}
+        </g>
+      );
+
+    case 'crest':
+    default:
+      // Pequeno brasão metálico solto na parede/pedra; endireita e reluz ao ser descoberto
+      return (
+        <g opacity={op} transform={!isDecoy && found ? 'rotate(0)' : 'rotate(-6)'}>
+          <path
+            d="M-7,-9 L7,-9 L7,1 C7,6 3,9 0,11 C-3,9 -7,6 -7,1 Z"
+            fill="#1e293b"
+            stroke={!isDecoy && found ? '#fde68a' : egg.accent}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M0,-5 L0,6 M-4,-1 L4,-1"
+            stroke={!isDecoy && found ? '#fef08a' : egg.accent}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+  }
+}
+
+function renderEasterEggBurst(egg: SceneEasterEgg, pulseKey: number) {
+  switch (egg.kind) {
+    case 'horn':
+      return (
+        <g key={pulseKey} className="animate-egg-wave pointer-events-none" fill="none" stroke="#fde68a" strokeLinecap="round">
+          <path d="M14,-6 C19,-2 19,2 14,6" strokeWidth="1.8" />
+          <path d="M19,-10 C25,-4 25,4 19,10" strokeWidth="1.4" opacity="0.85" />
+          <path d="M24,-13 C31,-5 31,5 24,13" strokeWidth="1.1" opacity="0.6" />
+        </g>
+      );
+    case 'flower':
+      return (
+        <g key={pulseKey} className="animate-egg-burst-up pointer-events-none">
+          <circle cx="-8" cy="-8" r="2.2" fill="#86efac" />
+          <circle cx="9" cy="-10" r="2.0" fill="#fde047" />
+          <circle cx="0" cy="-14" r="2.4" fill={egg.accent} />
+        </g>
+      );
+    case 'metal':
+      return (
+        <g key={pulseKey} className="animate-egg-burst-up pointer-events-none" stroke="#bae6fd" strokeWidth="1.4" strokeLinecap="round">
+          <line x1="-6" y1="-10" x2="-11" y2="-16" />
+          <line x1="2" y1="-12" x2="3" y2="-19" />
+          <line x1="9" y1="-8" x2="14" y2="-14" />
+        </g>
+      );
+    case 'bird':
+    case 'dove':
+      return (
+        <g key={pulseKey} className="animate-egg-burst-up pointer-events-none">
+          <path
+            d="M-9,-10 Q-5,-15 0,-11"
+            fill="none"
+            stroke={egg.kind === 'dove' ? '#fef08a' : '#d8b4fe'}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M9,-9 Q5,-14 1,-10"
+            fill="none"
+            stroke={egg.kind === 'dove' ? '#fef08a' : '#d8b4fe'}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    case 'leaf':
+      return (
+        <g key={pulseKey} className="animate-egg-burst-up pointer-events-none">
+          <circle cx="-6" cy="-9" r="1.8" fill="#f5d0fe" />
+          <circle cx="5" cy="-12" r="2.1" fill="#d8b4fe" />
+          <circle cx="10" cy="-5" r="1.5" fill="#fae8ff" />
+        </g>
+      );
+    case 'shell':
+      return (
+        <g key={pulseKey} className="animate-egg-burst-up pointer-events-none" fill="none" stroke="#a5f3fc" strokeWidth="1.2">
+          <circle cx="-5" cy="-10" r="2.2" />
+          <circle cx="3" cy="-14" r="1.7" />
+          <circle cx="7" cy="-8" r="1.3" />
+        </g>
+      );
+    case 'crest':
     default:
       return (
-        <g opacity={op}>
-          <polygon points="0,-12 10,0 0,12 -10,0" fill="#0f172a" stroke={egg.accent} strokeWidth="2" />
-          <polygon points="0,-6 5,0 0,6 -5,0" fill={egg.accent} />
+        <g key={pulseKey} className="animate-egg-burst-up pointer-events-none" stroke="#fef08a" strokeWidth="1.4" strokeLinecap="round">
+          <line x1="0" y1="-14" x2="0" y2="-20" />
+          <line x1="-10" y1="-9" x2="-15" y2="-13" />
+          <line x1="10" y1="-9" x2="15" y2="-13" />
         </g>
       );
   }
@@ -953,6 +1173,34 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
   const intensity = DIFFICULTY_INTENSITY[difficulty] || DIFFICULTY_INTENSITY.iniciante;
   const weatherProfile = getFloorWeatherProfile(sceneKey, floorNumber, intensity.fxLevel, dungeonId);
   const sceneEasterEggs = !embedded && onDiscoverEasterEgg ? getEasterEggsForScene(sceneKey) : [];
+  const [eggClicks, setEggClicks] = useState<Record<string, number>>({});
+  const [shakingEggId, setShakingEggId] = useState<string | null>(null);
+  const [activatingEggs, setActivatingEggs] = useState<Record<string, number>>({});
+  const eggTimersRef = useRef<Record<string, number>>({});
+
+  useEffect(() => {
+    return () => {
+      Object.values(eggTimersRef.current).forEach((timerId) => window.clearTimeout(timerId));
+      eggTimersRef.current = {};
+    };
+  }, []);
+
+  const triggerEggActivation = (egg: SceneEasterEgg) => {
+    sounds.playEasterEggSfx(egg.kind);
+    const nextCount = (activatingEggs[egg.id] || 0) + 1;
+    setActivatingEggs((prev) => ({ ...prev, [egg.id]: nextCount }));
+    const existing = eggTimersRef.current[egg.id];
+    if (existing) window.clearTimeout(existing);
+    eggTimersRef.current[egg.id] = window.setTimeout(() => {
+      setActivatingEggs((prev) => {
+        if (prev[egg.id] !== nextCount) return prev;
+        const copy = { ...prev };
+        delete copy[egg.id];
+        return copy;
+      });
+      delete eggTimersRef.current[egg.id];
+    }, 820);
+  };
 
   return (
     <>
@@ -995,25 +1243,68 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
         >
           {sceneEasterEggs.map((egg) => {
             const found = discoveredEasterEggs.includes(egg.id);
+            const clicksNeeded = egg.stealthMode === 'multi_click' ? egg.clicksRequired || 3 : 1;
+            const currentClicks = eggClicks[egg.id] || 0;
+            const activePulseKey = activatingEggs[egg.id] || 0;
+            const idleStealthClass =
+              egg.stealthMode === 'mimic_sway'
+                ? 'animate-egg-sway'
+                : egg.stealthMode === 'rare_blink'
+                  ? 'animate-egg-blink'
+                  : egg.stealthMode === 'subtle_drift'
+                    ? 'animate-egg-drift'
+                    : '';
+            const motionClass =
+              activePulseKey > 0
+                ? 'animate-egg-activate'
+                : shakingEggId === egg.id
+                  ? 'animate-egg-seal-shake'
+                  : idleStealthClass;
+
             return (
-              <g
-                key={egg.id}
-                transform={`translate(${egg.svgX} ${egg.svgY})`}
-                role="button"
-                tabIndex={found ? -1 : 0}
-                aria-label={found ? `${egg.name} (descoberto)` : `Segredo oculto: ${egg.name}`}
-                className={`pointer-events-auto cursor-pointer ${found ? '' : 'animate-egg-pulse'}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDiscoverEasterEgg(egg.id);
-                }}
-              >
-                <circle r="22" fill="transparent" />
-                {!found && (
-                  <circle r="15" fill={egg.accent} opacity="0.14" />
-                )}
-                {renderEasterEggGlyph(egg, found)}
-              </g>
+              <React.Fragment key={egg.id}>
+                {/* Elementos irmãos do cenário — permanecem sempre presentes (nunca desaparecem) */}
+                {egg.decoys.map((decoy, dIdx) => (
+                  <g
+                    key={`${egg.id}-decoy-${dIdx}`}
+                    transform={`translate(${decoy.x} ${decoy.y})`}
+                    aria-hidden="true"
+                    className="pointer-events-none"
+                  >
+                    {renderEasterEggGlyph(egg, false, true)}
+                  </g>
+                ))}
+
+                {/* Elemento vivo do cenário — sempre ativável com som e reação visual; conquista só na 1ª vez; não altera o cursor */}
+                <g transform={`translate(${egg.svgX} ${egg.svgY})`}>
+                  <g
+                    key={activePulseKey > 0 ? `active-${activePulseKey}` : 'idle'}
+                    aria-label={found ? `${egg.name} (descoberto)` : 'Elemento do cenário'}
+                    className={`pointer-events-auto cursor-default ${motionClass}`}
+                    style={{ cursor: 'default' }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!found && clicksNeeded > 1 && currentClicks + 1 < clicksNeeded) {
+                        sounds.playEasterEggSfx('rustle');
+                        setEggClicks((prev) => ({ ...prev, [egg.id]: currentClicks + 1 }));
+                        setShakingEggId(egg.id);
+                        window.setTimeout(() => {
+                          setShakingEggId((cur) => (cur === egg.id ? null : cur));
+                        }, 280);
+                        return;
+                      }
+                      triggerEggActivation(egg);
+                      if (!found) {
+                        onDiscoverEasterEgg(egg.id);
+                      }
+                    }}
+                  >
+                    <circle r="20" fill="transparent" />
+                    {renderEasterEggGlyph(egg, found || activePulseKey > 0, false)}
+                  </g>
+                  {activePulseKey > 0 && renderEasterEggBurst(egg, activePulseKey)}
+                </g>
+              </React.Fragment>
             );
           })}
         </svg>
