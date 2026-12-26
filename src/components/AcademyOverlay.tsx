@@ -454,10 +454,11 @@ export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
               sounds.playCardSelect();
               onToggleHint();
             }}
-            className="px-2 py-1 bg-amber-950 hover:bg-amber-900 border border-amber-400 text-amber-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+            className="px-2.5 py-1 bg-amber-950 hover:bg-amber-900 border border-amber-400 text-amber-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
+            title={showHint ? 'Ocultar dica do desafio' : 'Mostrar dica do desafio'}
           >
             <Lightbulb className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{showHint ? 'OCULTAR' : 'DICA'}</span>
+            <span>{showHint ? 'OCULTAR DICA' : 'VER DICA'}</span>
           </button>
           <button
             type="button"

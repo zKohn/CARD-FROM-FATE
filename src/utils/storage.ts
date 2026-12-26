@@ -25,8 +25,10 @@ import { PORTRAIT_FRAMES, CAST_STYLES } from '../data/cosmeticsAndEasterEggs';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
 import { ACADEMY_PUZZLES, PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
+import type { AppLanguage } from '../i18n/translations';
 
 const STORAGE_KEYS = {
+  activeSlot: 'card_from_fate_active_slot_v1',
   customMage: 'card_from_fate_custom_mage',
   clearedDungeons: 'card_from_fate_cleared_dungeons',
   account: 'card_from_fate_account_v1',
@@ -36,6 +38,49 @@ const STORAGE_KEYS = {
   devFullUnlock: 'card_from_fate_dev_unlock_v1',
   missions: 'card_from_fate_missions_v1'
 } as const;
+
+export type SaveSlotId = 1 | 2 | 3;
+export const SAVE_SLOT_IDS: readonly SaveSlotId[] = [1, 2, 3];
+
+export interface SaveSlotSummary {
+  slot: SaveSlotId;
+  isEmpty: boolean;
+  name: string;
+  avatarConfig: AvatarConfig;
+  mageRank: MageRank;
+  mageXp: number;
+  grimoireCount: number;
+  clearedDungeonCount: number;
+  titlesCount: number;
+  hasActiveRun: boolean;
+  activeTitle: string;
+}
+
+export function getActiveSaveSlot(): SaveSlotId {
+  try {
+    if (typeof localStorage === 'undefined') return 1;
+    const raw = localStorage.getItem(STORAGE_KEYS.activeSlot);
+    if (raw === '2') return 2;
+    if (raw === '3') return 3;
+    return 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function setActiveSaveSlot(slot: SaveSlotId): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(STORAGE_KEYS.activeSlot, String(slot));
+  } catch {
+    // Ignora falha em modo privado
+  }
+}
+
+function resolveSlotKey(baseKey: string, slot?: SaveSlotId): string {
+  const s = slot ?? getActiveSaveSlot();
+  return s === 1 ? baseKey : `${baseKey}_slot${s}`;
+}
 
 export const SAVE_SCHEMA_VERSION = 2;
 
@@ -75,6 +120,7 @@ export interface SavedUserPreferences {
   masterVolume?: number;
   sfxVolume?: number;
   musicVolume?: number;
+  language?: AppLanguage;
 }
 
 export interface SavedShopOffer {
@@ -85,6 +131,7 @@ export interface SavedShopOffer {
   purchasedFairyIds: string[];
   purchasedContractIds: string[];
   rerollCount: number;
+  forgeUsed?: boolean;
 }
 
 export interface SavedActiveRun {
@@ -149,6 +196,7 @@ export interface SavedAccountState {
   clearedTournamentDifficulties?: TournamentDifficulty[];
   tutorialCompletedStages?: number[];
   completedPuzzleIds?: string[];
+  hasSeenOnboarding?: boolean;
 }
 
 export interface SavedMageProfile {
@@ -179,8 +227,10 @@ export function sanitizeMageName(rawName: string): string {
   return cleaned || 'Mago de Fogo e Éter';
 }
 
-export function loadMageProfile(): SavedMageProfile {
-  const parsed = safeReadJson<{ name?: unknown; avatarConfig?: AvatarConfig }>(STORAGE_KEYS.customMage);
+export function loadMageProfile(slot?: SaveSlotId): SavedMageProfile {
+  const parsed = safeReadJson<{ name?: unknown; avatarConfig?: AvatarConfig }>(
+    resolveSlotKey(STORAGE_KEYS.customMage, slot)
+  );
   const name = typeof parsed?.name === 'string' && parsed.name.trim() ? sanitizeMageName(parsed.name) : 'Mago de Fogo e Éter';
   let avatarConfig =
     parsed?.avatarConfig && typeof parsed.avatarConfig.id === 'string'
@@ -198,17 +248,19 @@ export function loadMageProfile(): SavedMageProfile {
   return { name, avatarConfig };
 }
 
-export function saveMageProfile(name: string, avatarConfig: AvatarConfig): void {
+export function saveMageProfile(name: string, avatarConfig: AvatarConfig, slot?: SaveSlotId): void {
   const cleanName = sanitizeMageName(name);
   const { title: _unusedTitle, ...minimalConfig } = avatarConfig;
-  safeWriteJson(STORAGE_KEYS.customMage, {
+  safeWriteJson(resolveSlotKey(STORAGE_KEYS.customMage, slot), {
     name: cleanName,
     avatarConfig: { ...minimalConfig, name: cleanName }
   });
 }
 
-export function unlockAllAccountProgress(preferredEquippedId?: string): SavedAccountState {
-  const currentParsed = safeReadJson<{ equippedGrimoireId?: unknown; activeTitle?: unknown }>(STORAGE_KEYS.account);
+export function unlockAllAccountProgress(preferredEquippedId?: string, slot?: SaveSlotId): SavedAccountState {
+  const currentParsed = safeReadJson<{ equippedGrimoireId?: unknown; activeTitle?: unknown }>(
+    resolveSlotKey(STORAGE_KEYS.account, slot)
+  );
   const savedEquippedId =
     typeof currentParsed?.equippedGrimoireId === 'string' && currentParsed.equippedGrimoireId !== GRIMOIRES[0].id
       ? currentParsed.equippedGrimoireId
@@ -253,23 +305,23 @@ export function unlockAllAccountProgress(preferredEquippedId?: string): SavedAcc
     ]
   };
 
-  saveAccountState(unlockedAccount);
-  saveClearedDungeonIds([...ALL_DUNGEON_IDS]);
-  safeWriteJson(STORAGE_KEYS.devFullUnlock, { unlockedAt: new Date().toISOString() });
+  saveAccountState(unlockedAccount, slot);
+  saveClearedDungeonIds([...ALL_DUNGEON_IDS], slot);
+  safeWriteJson(resolveSlotKey(STORAGE_KEYS.devFullUnlock, slot), { unlockedAt: new Date().toISOString() });
   return unlockedAccount;
 }
 
-export function loadClearedDungeonIds(): string[] {
-  const parsed = safeReadJson<unknown>(STORAGE_KEYS.clearedDungeons);
+export function loadClearedDungeonIds(slot?: SaveSlotId): string[] {
+  const parsed = safeReadJson<unknown>(resolveSlotKey(STORAGE_KEYS.clearedDungeons, slot));
   if (!Array.isArray(parsed)) return [];
   return parsed.filter((id): id is string => typeof id === 'string');
 }
 
-export function saveClearedDungeonIds(ids: string[]): void {
-  safeWriteJson(STORAGE_KEYS.clearedDungeons, ids);
+export function saveClearedDungeonIds(ids: string[], slot?: SaveSlotId): void {
+  safeWriteJson(resolveSlotKey(STORAGE_KEYS.clearedDungeons, slot), ids);
 }
 
-export function loadAccountState(): SavedAccountState {
+export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
   const starter = GRIMOIRES[0];
   const parsed = safeReadJson<{
     mageXp?: unknown;
@@ -289,7 +341,8 @@ export function loadAccountState(): SavedAccountState {
     clearedTournamentDifficulties?: unknown;
     tutorialCompletedStages?: unknown;
     completedPuzzleIds?: unknown;
-  }>(STORAGE_KEYS.account);
+    hasSeenOnboarding?: unknown;
+  }>(resolveSlotKey(STORAGE_KEYS.account, slot));
 
   const mageXp =
     typeof parsed?.mageXp === 'number' && Number.isFinite(parsed.mageXp) && parsed.mageXp >= 0
@@ -398,6 +451,17 @@ export function loadAccountState(): SavedAccountState {
         new Set(parsed.completedPuzzleIds.filter((id): id is string => typeof id === 'string'))
       )
     : [];
+  const hasExistingProgress =
+    mageXp > 0 ||
+    mageRank !== 'APRENDIZ' ||
+    grimoireInventory.length > 1 ||
+    unlockedTitles.length > 0 ||
+    tutorialCompletedStages.length > 0 ||
+    completedPuzzleIds.length > 0 ||
+    discoveredEasterEggs.length > 0 ||
+    clearedTournamentDifficulties.length > 0;
+  const hasSeenOnboarding =
+    typeof parsed?.hasSeenOnboarding === 'boolean' ? parsed.hasSeenOnboarding : hasExistingProgress;
 
   return {
     mageXp,
@@ -416,12 +480,13 @@ export function loadAccountState(): SavedAccountState {
     discoveredEasterEggs,
     clearedTournamentDifficulties,
     tutorialCompletedStages,
-    completedPuzzleIds
+    completedPuzzleIds,
+    hasSeenOnboarding
   };
 }
 
-export function saveAccountState(account: SavedAccountState): void {
-  safeWriteJson(STORAGE_KEYS.account, {
+export function saveAccountState(account: SavedAccountState, slot?: SaveSlotId): void {
+  safeWriteJson(resolveSlotKey(STORAGE_KEYS.account, slot), {
     schemaVersion: SAVE_SCHEMA_VERSION,
     mageXp: account.mageXp,
     mageRank: account.mageRank,
@@ -439,7 +504,8 @@ export function saveAccountState(account: SavedAccountState): void {
     discoveredEasterEggs: account.discoveredEasterEggs || [],
     clearedTournamentDifficulties: account.clearedTournamentDifficulties || [],
     tutorialCompletedStages: account.tutorialCompletedStages || [],
-    completedPuzzleIds: account.completedPuzzleIds || []
+    completedPuzzleIds: account.completedPuzzleIds || [],
+    hasSeenOnboarding: account.hasSeenOnboarding ?? true
   });
 }
 
@@ -468,7 +534,8 @@ export function loadUserPreferences(): SavedUserPreferences {
     sfxVolume,
     musicVolume,
     combatSpeed: parsed?.combatSpeed === 2 ? 2 : 1,
-    sortMode: parsed?.sortMode === 'suit' ? 'suit' : 'rank'
+    sortMode: parsed?.sortMode === 'suit' ? 'suit' : 'rank',
+    language: parsed?.language === 'en-US' ? 'en-US' : 'pt-BR'
   };
 }
 
@@ -476,8 +543,8 @@ export function saveUserPreferences(prefs: SavedUserPreferences): void {
   safeWriteJson(STORAGE_KEYS.prefs, prefs);
 }
 
-export function loadActiveRun(): SavedActiveRun | null {
-  const parsed = safeReadJson<SavedActiveRun>(STORAGE_KEYS.activeRun);
+export function loadActiveRun(slot?: SaveSlotId): SavedActiveRun | null {
+  const parsed = safeReadJson<SavedActiveRun>(resolveSlotKey(STORAGE_KEYS.activeRun, slot));
   if (
     !parsed ||
     !parsed.activeDungeon?.isDungeonActive ||
@@ -504,26 +571,34 @@ export function loadActiveRun(): SavedActiveRun | null {
   return parsed;
 }
 
-export function saveActiveRun(run: SavedActiveRun): void {
-  safeWriteJson(STORAGE_KEYS.activeRun, run);
+export function saveActiveRun(run: SavedActiveRun, slot?: SaveSlotId): void {
+  safeWriteJson(resolveSlotKey(STORAGE_KEYS.activeRun, slot), run);
 }
 
-export function clearActiveRun(): void {
+export function clearActiveRun(slot?: SaveSlotId): void {
   try {
-    localStorage.removeItem(STORAGE_KEYS.activeRun);
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.activeRun, slot));
   } catch (err) {
     console.warn('Falha ao limpar run ativa salva:', err);
   }
 }
 
-export function clearAllSavedProgress(includePreferencesAndConsent = false): void {
+export function resetSaveSlot(slot: SaveSlotId): void {
   try {
-    localStorage.removeItem(STORAGE_KEYS.account);
-    localStorage.removeItem(STORAGE_KEYS.clearedDungeons);
-    localStorage.removeItem(STORAGE_KEYS.customMage);
-    localStorage.removeItem(STORAGE_KEYS.activeRun);
-    localStorage.removeItem(STORAGE_KEYS.missions);
-    localStorage.removeItem(STORAGE_KEYS.devFullUnlock);
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.account, slot));
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.clearedDungeons, slot));
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.customMage, slot));
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.activeRun, slot));
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.missions, slot));
+    localStorage.removeItem(resolveSlotKey(STORAGE_KEYS.devFullUnlock, slot));
+  } catch (err) {
+    console.warn(`Falha ao resetar slot ${slot}:`, err);
+  }
+}
+
+export function clearAllSavedProgress(includePreferencesAndConsent = false, slot?: SaveSlotId): void {
+  try {
+    resetSaveSlot(slot ?? getActiveSaveSlot());
     if (includePreferencesAndConsent) {
       localStorage.removeItem(STORAGE_KEYS.prefs);
       localStorage.removeItem(STORAGE_KEYS.legalConsent);
@@ -531,6 +606,49 @@ export function clearAllSavedProgress(includePreferencesAndConsent = false): voi
   } catch (err) {
     console.warn('Falha ao limpar progresso salvo:', err);
   }
+}
+
+export function getSaveSlotSummary(slot: SaveSlotId): SaveSlotSummary {
+  const rawAccount = safeReadJson<Record<string, unknown>>(resolveSlotKey(STORAGE_KEYS.account, slot));
+  const rawMage = safeReadJson<Record<string, unknown>>(resolveSlotKey(STORAGE_KEYS.customMage, slot));
+  const rawCleared = safeReadJson<unknown>(resolveSlotKey(STORAGE_KEYS.clearedDungeons, slot));
+  const activeRun = loadActiveRun(slot);
+
+  const profile = loadMageProfile(slot);
+  const account = loadAccountState(slot);
+  const clearedIds = loadClearedDungeonIds(slot);
+
+  const hasMeaningfulProgress =
+    Boolean(activeRun) ||
+    account.mageXp > 0 ||
+    account.mageRank !== 'APRENDIZ' ||
+    account.grimoireInventory.length > 1 ||
+    clearedIds.length > 0 ||
+    (account.unlockedTitles?.length || 0) > 0 ||
+    (account.tutorialCompletedStages?.length || 0) > 0 ||
+    (account.completedPuzzleIds?.length || 0) > 0 ||
+    (account.discoveredEasterEggs?.length || 0) > 0 ||
+    (rawMage !== null && profile.name !== 'Mago de Fogo e Éter');
+
+  const isEmpty = !hasMeaningfulProgress && rawAccount === null && rawMage === null && !Array.isArray(rawCleared);
+
+  return {
+    slot,
+    isEmpty,
+    name: profile.name,
+    avatarConfig: profile.avatarConfig,
+    mageRank: account.mageRank,
+    mageXp: account.mageXp,
+    grimoireCount: account.grimoireInventory.length,
+    clearedDungeonCount: clearedIds.length,
+    titlesCount: account.unlockedTitles?.length || 0,
+    hasActiveRun: Boolean(activeRun),
+    activeTitle: account.activeTitle || ''
+  };
+}
+
+export function getAllSaveSlotSummaries(): SaveSlotSummary[] {
+  return SAVE_SLOT_IDS.map((slot) => getSaveSlotSummary(slot));
 }
 
 export function loadLegalConsent(): LegalConsentState | null {
@@ -560,15 +678,25 @@ const STORAGE_LABELS: Record<string, string> = {
   [STORAGE_KEYS.legalConsent]: 'Registro de Ciência de Armazenamento Local'
 };
 
-export function getStoredDataInventory(): StoredDataItemSummary[] {
+export function getStoredDataInventory(slot?: SaveSlotId): StoredDataItemSummary[] {
+  const s = slot ?? getActiveSaveSlot();
+  const keysToInspect: Array<{ key: string; label: string }> = [
+    { key: resolveSlotKey(STORAGE_KEYS.customMage, s), label: `Perfil e Avatar do Mago (Slot ${s})` },
+    { key: resolveSlotKey(STORAGE_KEYS.clearedDungeons, s), label: `Masmorras Concluídas (Slot ${s})` },
+    { key: resolveSlotKey(STORAGE_KEYS.account, s), label: `Progresso da Conta (Slot ${s})` },
+    { key: resolveSlotKey(STORAGE_KEYS.activeRun, s), label: `Partida em Andamento (Slot ${s})` },
+    { key: resolveSlotKey(STORAGE_KEYS.missions, s), label: `Missões (Slot ${s})` },
+    { key: STORAGE_KEYS.prefs, label: STORAGE_LABELS[STORAGE_KEYS.prefs] },
+    { key: STORAGE_KEYS.legalConsent, label: STORAGE_LABELS[STORAGE_KEYS.legalConsent] }
+  ];
   const items: StoredDataItemSummary[] = [];
-  for (const key of Object.values(STORAGE_KEYS)) {
+  for (const entry of keysToInspect) {
     try {
-      const val = localStorage.getItem(key);
+      const val = localStorage.getItem(entry.key);
       if (val !== null) {
         items.push({
-          key,
-          label: STORAGE_LABELS[key] || key,
+          key: entry.key,
+          label: entry.label,
           bytes: new Blob([val]).size
         });
       }
@@ -579,23 +707,25 @@ export function getStoredDataInventory(): StoredDataItemSummary[] {
   return items;
 }
 
-export function exportUserDataJson(): string {
+export function exportUserDataJson(slot?: SaveSlotId): string {
+  const s = slot ?? getActiveSaveSlot();
   const payload = {
     schemaVersion: SAVE_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     game: 'Card From Fate',
-    profile: safeReadJson(STORAGE_KEYS.customMage),
-    account: safeReadJson(STORAGE_KEYS.account),
-    clearedDungeons: safeReadJson(STORAGE_KEYS.clearedDungeons),
+    saveSlot: s,
+    profile: safeReadJson(resolveSlotKey(STORAGE_KEYS.customMage, s)),
+    account: safeReadJson(resolveSlotKey(STORAGE_KEYS.account, s)),
+    clearedDungeons: safeReadJson(resolveSlotKey(STORAGE_KEYS.clearedDungeons, s)),
     preferences: safeReadJson(STORAGE_KEYS.prefs),
-    activeRun: safeReadJson(STORAGE_KEYS.activeRun),
+    activeRun: safeReadJson(resolveSlotKey(STORAGE_KEYS.activeRun, s)),
     legalConsent: safeReadJson(STORAGE_KEYS.legalConsent),
-    missions: safeReadJson(STORAGE_KEYS.missions)
+    missions: safeReadJson(resolveSlotKey(STORAGE_KEYS.missions, s))
   };
   return JSON.stringify(payload, null, 2);
 }
 
-export function importUserDataJson(rawJson: string): { ok: true } | { ok: false; error: string } {
+export function importUserDataJson(rawJson: string, slot?: SaveSlotId): { ok: true } | { ok: false; error: string } {
   if (!rawJson || typeof rawJson !== 'string' || !rawJson.trim()) {
     return { ok: false, error: 'Cole o código de backup ou selecione um arquivo .json válido.' };
   }
@@ -620,27 +750,28 @@ export function importUserDataJson(rawJson: string): { ok: true } | { ok: false;
     return { ok: false, error: 'Este arquivo não parece ser um backup válido de Card From Fate.' };
   }
 
+  const s = slot ?? getActiveSaveSlot();
   if (hasValidProfile) {
-    safeWriteJson(STORAGE_KEYS.customMage, data.profile);
+    safeWriteJson(resolveSlotKey(STORAGE_KEYS.customMage, s), data.profile);
   }
   if (hasValidAccount) {
-    safeWriteJson(STORAGE_KEYS.account, data.account);
+    safeWriteJson(resolveSlotKey(STORAGE_KEYS.account, s), data.account);
   }
   if (Array.isArray(data.clearedDungeons)) {
-    safeWriteJson(STORAGE_KEYS.clearedDungeons, data.clearedDungeons);
+    safeWriteJson(resolveSlotKey(STORAGE_KEYS.clearedDungeons, s), data.clearedDungeons);
   }
   if (data.preferences && typeof data.preferences === 'object' && !Array.isArray(data.preferences)) {
     safeWriteJson(STORAGE_KEYS.prefs, data.preferences);
   }
   if (data.missions && typeof data.missions === 'object' && !Array.isArray(data.missions)) {
-    safeWriteJson(STORAGE_KEYS.missions, data.missions);
+    safeWriteJson(resolveSlotKey(STORAGE_KEYS.missions, s), data.missions);
   }
   if (data.legalConsent && typeof data.legalConsent === 'object' && !Array.isArray(data.legalConsent)) {
     safeWriteJson(STORAGE_KEYS.legalConsent, data.legalConsent);
   }
 
   // Limpa a batalha ativa anterior para evitar conflito de estado após restaurar o backup
-  clearActiveRun();
+  clearActiveRun(s);
   return { ok: true };
 }
 
@@ -651,8 +782,8 @@ export interface SavedMissionsState {
   completedCountById: Record<string, number>;
 }
 
-export function loadMissionsState(): SavedMissionsState {
-  const parsed = safeReadJson<Partial<SavedMissionsState>>(STORAGE_KEYS.missions);
+export function loadMissionsState(slot?: SaveSlotId): SavedMissionsState {
+  const parsed = safeReadJson<Partial<SavedMissionsState>>(resolveSlotKey(STORAGE_KEYS.missions, slot));
   return {
     completedMissionIds: Array.isArray(parsed?.completedMissionIds) ? parsed.completedMissionIds : [],
     claimedMissionIds: Array.isArray(parsed?.claimedMissionIds) ? parsed.claimedMissionIds : [],
@@ -661,6 +792,62 @@ export function loadMissionsState(): SavedMissionsState {
   };
 }
 
-export function saveMissionsState(state: SavedMissionsState): void {
-  safeWriteJson(STORAGE_KEYS.missions, state);
+export function saveMissionsState(state: SavedMissionsState, slot?: SaveSlotId): void {
+  safeWriteJson(resolveSlotKey(STORAGE_KEYS.missions, slot), state);
+}
+
+const TRANSFER_CODE_PREFIX = 'CFF1:';
+
+function utf8ToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function base64ToUtf8(b64url: string): string {
+  const padded = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+  const bin = atob(padded);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+/** Gera código compacto CFF1:... para transferir um slot de perfil entre celular e PC. */
+export function exportSaveSlotCode(slot?: SaveSlotId): string {
+  const s = slot ?? getActiveSaveSlot();
+  const compactPayload = {
+    v: SAVE_SCHEMA_VERSION,
+    game: 'Card From Fate',
+    profile: safeReadJson(resolveSlotKey(STORAGE_KEYS.customMage, s)),
+    account: safeReadJson(resolveSlotKey(STORAGE_KEYS.account, s)),
+    clearedDungeons: safeReadJson(resolveSlotKey(STORAGE_KEYS.clearedDungeons, s)),
+    missions: safeReadJson(resolveSlotKey(STORAGE_KEYS.missions, s))
+  };
+  return `${TRANSFER_CODE_PREFIX}${utf8ToBase64(JSON.stringify(compactPayload))}`;
+}
+
+/** Importa um código CFF1:... diretamente em um slot escolhido sem afetar os outros 2 slots. */
+export function importSaveSlotCode(
+  rawCode: string,
+  targetSlot?: SaveSlotId
+): { ok: true } | { ok: false; error: string } {
+  const trimmed = (rawCode || '').trim();
+  if (!trimmed) {
+    return { ok: false, error: 'Cole um código CFF1:... válido.' };
+  }
+  if (!trimmed.startsWith(TRANSFER_CODE_PREFIX)) {
+    // Também aceita JSON bruto caso o usuário cole um backup completo
+    return importUserDataJson(trimmed, targetSlot);
+  }
+  try {
+    const decodedJson = base64ToUtf8(trimmed.slice(TRANSFER_CODE_PREFIX.length));
+    return importUserDataJson(decodedJson, targetSlot);
+  } catch {
+    return { ok: false, error: 'Código de transferência inválido ou incompleto.' };
+  }
 }

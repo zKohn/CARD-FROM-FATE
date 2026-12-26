@@ -1,5 +1,7 @@
 import React from 'react';
 import { MageRank, ActiveDungeonState, TournamentDifficulty } from '../types';
+import { SaveSlotId } from '../utils/storage';
+import { AppLanguage, t } from '../i18n/translations';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById } from '../utils/dungeonEngine';
@@ -22,7 +24,10 @@ import {
   Infinity as InfinityIcon,
   Lock,
   Maximize2,
-  Minimize2
+  Minimize2,
+  FolderKanban,
+  Globe,
+  Sparkles
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
@@ -49,6 +54,11 @@ interface TitleScreenProps {
   onOpenAudioMenu: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  activeSaveSlot?: SaveSlotId;
+  onOpenSaveSlots?: () => void;
+  language?: AppLanguage;
+  onToggleLanguage?: () => void;
+  onOpenPatchNotes?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -73,7 +83,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   isAudioMuted,
   onOpenAudioMenu,
   isFullscreen = false,
-  onToggleFullscreen
+  onToggleFullscreen,
+  activeSaveSlot = 1,
+  onOpenSaveSlots,
+  language = 'pt-BR',
+  onToggleLanguage,
+  onOpenPatchNotes
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
@@ -97,19 +112,51 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       {/* Top Bar: Player Summary & Quick Controls */}
       <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'py-1.5 pb-2.5' : 'py-1.5 pb-4'} border-b border-slate-500/35 gap-2.5 shrink-0`}>
         <div className="flex items-center gap-2">
-          <span className="ui-label bg-slate-900 border border-slate-700 px-2.5 py-1.5 rounded-none text-slate-300">
-            v1.0.0.0
-          </span>
+          <button
+            type="button"
+            onClick={onOpenPatchNotes}
+            className="ui-label bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/70 px-2.5 py-1.5 rounded-none text-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+            title={t(language, 'patch.title')}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            <span>v1.1.0</span>
+          </button>
           <span
             className="ui-label bg-amber-950/90 border border-amber-500/80 px-2.5 py-1.5 rounded-none text-amber-300"
             title="Classificação indicativa recomendada: 12 anos (violência de fantasia moderada, sem apostas reais ou loot boxes pagas)"
           >
             12+
           </span>
+          {onToggleLanguage && (
+            <button
+              type="button"
+              onClick={onToggleLanguage}
+              aria-label="Alternar idioma PT-BR / EN-US"
+              className="ui-label bg-slate-900 hover:bg-indigo-950 border border-slate-700 hover:border-indigo-400 px-2.5 py-1.5 rounded-none text-slate-200 hover:text-indigo-200 flex items-center gap-1 cursor-pointer transition-colors"
+              title="PT-BR / EN-US"
+            >
+              <Globe className="w-3.5 h-3.5 text-indigo-300 shrink-0" aria-hidden="true" />
+              <span>{t(language, 'nav.language')}</span>
+            </button>
+          )}
         </div>
 
         {/* Right Info Badges */}
         <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          {/* Save Slot Selector Button (3 Slots estilo Balatro) */}
+          {onOpenSaveSlots && (
+            <button
+              type="button"
+              onClick={onOpenSaveSlots}
+              aria-label={`Trocar slot de perfil (Perfil ${activeSaveSlot} ativo)`}
+              className="px-3 py-2 rounded-none border-2 border-cyan-500/80 bg-cyan-950/85 hover:bg-cyan-900/90 text-cyan-200 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
+              title="Selecionar, transferir ou resetar um dos 3 slots de conta"
+            >
+              <FolderKanban className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden="true" />
+              <span>{t(language, 'nav.profileSlot', { slot: activeSaveSlot })}</span>
+            </button>
+          )}
+
           {/* Mage Rank Pill */}
           <div className="flex items-center gap-2 bg-slate-900/90 border border-amber-500/60 px-3 py-2 rounded-none text-amber-300 ui-label">
             <Shield className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
@@ -122,10 +169,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             onClick={onOpenGuide}
             aria-label="Abrir guia do jogo"
             className="px-3.5 py-2 rounded-none border-2 border-amber-500/85 bg-amber-950/90 hover:bg-amber-900/90 text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
-            title="Guia do Jogo"
+            title={t(language, 'nav.guide')}
           >
             <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-            <span>GUIA</span>
+            <span>{t(language, 'nav.guide')}</span>
           </button>
 
           {/* Audio & Volumes Menu Button */}
@@ -138,10 +185,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 ? 'bg-amber-950 border-amber-500 text-amber-200 hover:bg-amber-900'
                 : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
             }`}
-            title="Áudio e Volumes"
+            title={t(language, 'nav.audio')}
           >
             {isAudioMuted ? <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
-            <span className="hidden sm:inline">SONS</span>
+            <span className="hidden sm:inline">{t(language, 'nav.audio')}</span>
           </button>
 
           {/* Fullscreen Toggle */}
@@ -157,10 +204,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   ? 'bg-emerald-950 border-emerald-500 text-emerald-200'
                   : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400 hover:text-amber-200'
               }`}
-              title={isFullscreen ? 'Sair da Tela Cheia' : 'Tela Cheia'}
+              title={isFullscreen ? t(language, 'nav.exitFullscreen') : t(language, 'nav.fullscreen')}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
-              <span className="hidden md:inline">TELA CHEIA</span>
+              <span className="hidden md:inline">{t(language, 'nav.fullscreen')}</span>
             </button>
           )}
         </div>

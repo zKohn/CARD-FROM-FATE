@@ -1,5 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { FAIRIES_CATALOG } from '../data/fairies';
+import {
+  ALL_FAIRY_ARCHETYPE_TAGS,
+  FairyArchetypeTag,
+  getFairyArchetypeTags
+} from '../data/fairyTags';
 import { CONTRACTS, GRIMOIRES } from '../data/equipment';
 import { STORY_CHARACTERS } from '../data/storyCharacters';
 import { MAGE_RANKS, RANK_ORDER } from '../data/mageRanks';
@@ -110,8 +115,8 @@ const JOKER_FORMS: JokerGuideEntry[] = [
     form: 'SHADOW JOKER',
     name: 'Shadow Joker',
     description:
-      'Concede +10 de Burst base por feitiço conjurado e Vampirismo de 8% do dano causado (até 15% da Vida Máxima por golpe).',
-    lore: 'Fragmento noturno da alma de John Quartz, ligado ao domínio das trevas e à drenagem vital.',
+      'Concede +10 de Burst base por feitiço, Vampirismo de 8% do dano (até 12% da Vida Máxima por golpe) e Execução (+25% de dano contra inimigos abaixo de 40% de vida).',
+    lore: 'Fragmento noturno da alma de John Quartz, ligado ao domínio das trevas, drenagem vital e golpes finais impiedosos.',
     obtainedAt:
       'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta do Naipe Sombra (S).',
     rarity: 'Ascensão'
@@ -121,8 +126,8 @@ const JOKER_FORMS: JokerGuideEntry[] = [
     form: 'LIGHT JOKER',
     name: 'Light Joker',
     description:
-      'Soma 20% do seu Escudo atual como Dano Base extra, reflete 35% do dano absorvido pelo Escudo e amplia toda cura em +25%.',
-    lore: 'Avatar radiante de John Quartz que converte muralhas sagradas em lanças solares de retribuição.',
+      'Concede Escudo igual a 12% da Vida Máxima em todo feitiço conjurado e +5 de Burst base por feitiço.',
+    lore: 'Avatar radiante de John Quartz que ergue muralhas solares inabaláveis a cada conjuração.',
     obtainedAt:
       'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta do Naipe Luz (L).',
     rarity: 'Ascensão'
@@ -132,8 +137,8 @@ const JOKER_FORMS: JokerGuideEntry[] = [
     form: 'VOID JOKER',
     name: 'Void Joker',
     description:
-      'Concede +4 de Burst base, reduz em 20% todo dano recebido e concede Escudo igual a 8% da Vida Máxima (+25) em todo feitiço conjurado.',
-    lore: 'Manifestação abissal de John Quartz que distorce o espaço ao redor para erguer barreiras dimensionais e mitigar impactos.',
+      'Concede +6 de Burst base, cria Escudo igual a 8% da Vida Máxima por feitiço e ativa Ceifa Abissal: destrói o Escudo inimigo convertendo-o em dano extra (ou +20% de dano contra alvos sem escudo).',
+    lore: 'Manifestação abissal de John Quartz que rasga defesas adversárias e envolve o conjurador em barreiras dimensionais.',
     obtainedAt:
       'Em combate (dura até o fim da fase atual): jogue 4 Cartas Joker + 1 Carta do Naipe Vazio (V).',
     rarity: 'Ascensão'
@@ -320,6 +325,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
   const isMobileLandscape = useMobileLandscape();
   const [activeTab, setActiveTab] = useState<GuideTab>('fairies');
   const [search, setSearch] = useState('');
+  const [selectedFairyTag, setSelectedFairyTag] = useState<FairyArchetypeTag | 'Todas'>('Todas');
 
   const isTraining = Boolean(trainingLoadout);
   const currentTab: GuideTab =
@@ -339,13 +345,17 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
 
   const filteredFairies = useMemo(
     () =>
-      FAIRIES_CATALOG.filter((f) => matchesQuery(query, f.name, f.description, f.lore)).sort((a, b) => {
+      FAIRIES_CATALOG.filter((f) => {
+        const tags = getFairyArchetypeTags(f);
+        if (selectedFairyTag !== 'Todas' && !tags.includes(selectedFairyTag)) return false;
+        return matchesQuery(query, f.name, f.description, f.lore, ...tags);
+      }).sort((a, b) => {
         const ra = RARITY_ORDER[a.rarity || 'common'] ?? 99;
         const rb = RARITY_ORDER[b.rarity || 'common'] ?? 99;
         if (ra !== rb) return ra - rb;
         return a.name.localeCompare(b.name, 'pt-BR');
       }),
-    [query]
+    [query, selectedFairyTag]
   );
 
   const filteredContracts = useMemo(
@@ -554,6 +564,32 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
               </button>
             )}
           </div>
+
+          {/* Filtros rápidos de arquétipo para Fadas */}
+          {currentTab === 'fairies' && (
+            <div className="flex items-center gap-1 flex-wrap pt-1 border-t border-slate-800/80">
+              {(['Todas', ...ALL_FAIRY_ARCHETYPE_TAGS] as const).map((tag) => {
+                const isSelected = selectedFairyTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      setSelectedFairyTag(tag);
+                    }}
+                    className={`px-2 py-0.5 border ui-label transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-cyan-500 text-slate-950 border-cyan-200 font-black'
+                        : 'bg-slate-950/90 text-slate-300 border-slate-700 hover:border-cyan-400/70'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Content List */}
@@ -567,6 +603,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                 const rarityStyle = RARITY_STYLES[fairy.rarity] || RARITY_STYLES.common;
                 const obtainedText = `Bazar da Aventura ($${fairy.costCoins})`;
                 const count = fairyCounts[fairy.id] || 0;
+                const archetypeTags = getFairyArchetypeTags(fairy);
 
                 return (
                   <GuideCard
@@ -583,7 +620,11 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                         {RARITY_LABELS[fairy.rarity] || fairy.rarity}
                       </span>
                     }
-                    description={fairy.description}
+                    description={
+                      archetypeTags.length > 0
+                        ? `${fairy.description} [${archetypeTags.join(' • ')}]`
+                        : fairy.description
+                    }
                     lore={fairy.lore}
                     footer={
                       trainingLoadout ? (

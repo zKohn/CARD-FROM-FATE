@@ -89,8 +89,21 @@ import {
   saveActiveRun,
   saveMageProfile,
   saveUserPreferences,
-  clearActiveRun
+  clearActiveRun,
+  getActiveSaveSlot,
+  setActiveSaveSlot,
+  resetSaveSlot,
+  getAllSaveSlotSummaries,
+  exportSaveSlotCode,
+  importSaveSlotCode
 } from '../src/utils/storage';
+import { EXPEDITION_EVENTS, pickRandomExpeditionEvent } from '../src/data/expeditionEvents';
+import { ALL_FAIRY_ARCHETYPE_TAGS, getFairyArchetypeTags } from '../src/data/fairyTags';
+import { t, translateHandCategory } from '../src/i18n/translations';
+import { evaluateFairyPipeline } from '../src/utils/fairiesEngine';
+import { getFairyById } from '../src/data/fairies';
+import { getDungeonById } from '../src/utils/dungeonEngine';
+import { getFormPassives } from '../src/utils/combatHelpers';
 import { evaluateBossHandConstraint } from '../src/utils/combatModifiers';
 import { isDungeonUnlocked } from '../src/utils/dungeonEngine';
 import { FAIRIES, CONTRACTS } from '../src/data/equipment';
@@ -1514,6 +1527,151 @@ check(
     computeSpeedMissionMaxHands(5, 'dificil') === 30 &&
     computeSpeedMissionMaxHands(5, 'expert') === 35 &&
     computeSpeedMissionMaxHands(6, 'supremo') === 49
+);
+
+// 20. 3 Slots de Conta independentes (estilo Balatro) + Reset isolado
+setActiveSaveSlot(1);
+saveMageProfile('Mago Slot 1', DEFAULT_MAGE_AVATAR, 1);
+saveAccountState({ mageXp: 500, mageRank: 'COMPLETO', equippedGrimoire: GRIMOIRES[0], grimoireInventory: [GRIMOIRES[0]] }, 1);
+saveMageProfile('Mago Slot 2', DEFAULT_MAGE_AVATAR, 2);
+saveAccountState({ mageXp: 1500, mageRank: 'MESTRE', equippedGrimoire: GRIMOIRES[1], grimoireInventory: [GRIMOIRES[0], GRIMOIRES[1]] }, 2);
+saveMageProfile('Mago Slot 3', DEFAULT_MAGE_AVATAR, 3);
+saveAccountState({ mageXp: 3200, mageRank: 'SUPERIOR', equippedGrimoire: GRIMOIRES[2], grimoireInventory: [GRIMOIRES[0], GRIMOIRES[2]] }, 3);
+
+resetSaveSlot(2);
+const slotSummaries = getAllSaveSlotSummaries();
+check(
+  '3 Slots de Perfil são independentes e resetar o Slot 2 preserva Slots 1 e 3',
+  getActiveSaveSlot() === 1 &&
+    slotSummaries.length === 3 &&
+    slotSummaries[0].name === 'Mago Slot 1' &&
+    slotSummaries[0].mageRank === 'COMPLETO' &&
+    slotSummaries[1].isEmpty === true &&
+    slotSummaries[1].mageXp === 0 &&
+    slotSummaries[2].name === 'Mago Slot 3' &&
+    slotSummaries[2].mageRank === 'SUPERIOR'
+);
+setActiveSaveSlot(1);
+
+// 21. Sentinela do Último Suspiro & Acrobata do Abismo ativam com handsLeft=1 (ex.: Desafio Tático / última mão)
+const sentinela = getFairyById('fairy-96-ultimo-suspiro')!;
+const acrobata = getFairyById('fairy-46-acrobata-audaz')!;
+const testAce = ACADEMY_PUZZLES[3].hand[0];
+const lastHandEval = evaluateFairyPipeline({
+  cards: [testAce],
+  scoringCards: [testAce],
+  handCategory: 'Carta Alta',
+  dominantSuit: 'F',
+  deckTheme: 'elfico',
+  playerFairies: [sentinela, acrobata],
+  maxFairies: 5,
+  discardsLeft: 0,
+  handsLeft: 1,
+  playerCoins: 0,
+  heldCards: ACADEMY_PUZZLES[3].hand.slice(1),
+  deckCards: [],
+  handsPlayedInCombat: 0,
+  handsPlayedInCurrentCombat: [],
+  handsPlayedByCategory: {}
+});
+check(
+  'Sentinela do Último Suspiro e Acrobata do Abismo ativam corretamente com handsLeft=1',
+  lastHandEval.triggeredFairyIds.includes(sentinela.id) &&
+    lastHandEval.triggeredFairyIds.includes(acrobata.id) &&
+    lastHandEval.fairyDamage >= 120 &&
+    lastHandEval.fairyBurst >= 25 &&
+    lastHandEval.fairyXBurst >= 3
+);
+
+// 22. Dificuldades típicas dos grimórios nas expedições (Raro=Fácil, Épico=Médio, Lendário=Difícil, Único=Expert)
+const expectedDiffByRarity: Record<string, string> = {
+  rare: 'facil',
+  epic: 'medio',
+  legendary: 'dificil',
+  unique: 'expert'
+};
+const grimoireMissions = MISSIONS.filter((m) => m.rewardGrimoireId && m.dungeonId);
+const mismatchedGrimoireDiffs = grimoireMissions.filter((m) => {
+  const g = GRIMOIRES.find((item) => item.id === m.rewardGrimoireId);
+  const d = getDungeonById(m.dungeonId!);
+  return !g || !d || expectedDiffByRarity[g.rarity] !== d.difficulty;
+});
+check(
+  'Todos os 16 grimórios de expedição seguem Raro=Fácil, Épico=Médio, Lendário=Difícil e Único=Expert',
+  grimoireMissions.length === 16 && mismatchedGrimoireDiffs.length === 0,
+  mismatchedGrimoireDiffs.map((m) => `${m.id}->${m.rewardGrimoireId}`).join(', ')
+);
+
+// 23. Balanceamento Opção A: Eco Sombrio (+6 dano/carta), Shadow Joker (Execução +25% <40% HP), Light Joker (12% escudo + 5 burst) e Void Joker (6 burst + 8% escudo + Ceifa Abissal/+20% sem escudo)
+const ecoSombraContract = CONTRACTS.find((c) => c.id === 'contract-eco-sombra');
+const shadowPassives = getFormPassives('SHADOW JOKER');
+const lightPassives = getFormPassives('LIGHT JOKER');
+const voidPassives = getFormPassives('VOID JOKER');
+check(
+  'Pacto do Eco Sombrio adiciona +6 de Dano base por carta do Naipe Sombrio',
+  ecoSombraContract?.action.type === 'positional_card_dmg_growth' &&
+    ecoSombraContract?.action.targetSlot === 1 &&
+    ecoSombraContract?.action.amount === 6
+);
+check(
+  'Shadow Joker possui +10 Burst, Vampirismo com teto 12% e Execução (+25% abaixo de 40% HP)',
+  shadowPassives.bonusBurstOnCast === 10 &&
+    shadowPassives.lifestealRatio === 0.08 &&
+    shadowPassives.lifestealMaxHpCapRatio === 0.12 &&
+    shadowPassives.executeHpThreshold === 0.4 &&
+    shadowPassives.executeBonusMultiplier === 1.25
+);
+check(
+  'Light Joker concede 12% da Vida Máxima em Escudo e +5 de Burst base por feitiço',
+  lightPassives.maxHpShieldRatioOnCast === 0.12 &&
+    lightPassives.bonusBurstOnCast === 5 &&
+    lightPassives.shieldToDamageRatio === 0 &&
+    lightPassives.shieldReflectRatio === 0
+);
+check(
+  'Void Joker concede +6 Burst, 8% da Vida Máxima em Escudo e Ceifa Abissal (+20% sem escudo)',
+  voidPassives.bonusBurstOnCast === 6 &&
+    voidPassives.maxHpShieldRatioOnCast === 0.08 &&
+    voidPassives.shieldOnCast === 0 &&
+    voidPassives.shatterEnemyShieldBeforeDamage === true &&
+    voidPassives.unshieldedBonusMultiplier === 1.2
+);
+
+// 24. Itens 4, 5, 7, 9, 10, 11, 12: Eventos de Encruzilhada, Tags de Fadas, i18n PT/EN e Transferência de Slot CFF1
+check(
+  'Catálogo de Encruzilhadas possui >= 10 eventos com 3 escolhas cada e sorteio respeita exclusão',
+  EXPEDITION_EVENTS.length >= 10 &&
+    EXPEDITION_EVENTS.every((e) => e.choices.length === 3 && e.title.length > 0) &&
+    pickRandomExpeditionEvent(EXPEDITION_EVENTS.slice(0, 9).map((e) => e.id)).id === EXPEDITION_EVENTS[9].id
+);
+
+const fairiesWithTags = FAIRIES.filter((f) => getFairyArchetypeTags(f).length > 0);
+check(
+  'Classificador de arquétipos de Fadas cobre >= 80% das fadas com tags canônicas',
+  ALL_FAIRY_ARCHETYPE_TAGS.length >= 10 && fairiesWithTags.length >= Math.floor(FAIRIES.length * 0.8)
+);
+
+check(
+  'Sistema bilíngue PT-BR / EN-US traduz chaves de UI e mãos de pôquer com interpolação',
+  t('pt-BR', 'nav.profileSlot', { slot: 2 }) === 'PERFIL 2' &&
+    t('en-US', 'nav.profileSlot', { slot: 2 }) === 'PROFILE 2' &&
+    translateHandCategory('en-US', 'Sequência') === 'Straight' &&
+    translateHandCategory('pt-BR', 'Sequência') === 'Sequência'
+);
+
+saveMageProfile('Viajante Mobile', DEFAULT_MAGE_AVATAR, 1);
+saveAccountState({ mageXp: 900, mageRank: 'ESPECIALISTA', equippedGrimoire: GRIMOIRES[0], grimoireInventory: [GRIMOIRES[0]], hasSeenOnboarding: true }, 1);
+const transferCode = exportSaveSlotCode(1);
+resetSaveSlot(2);
+const importCodeRes = importSaveSlotCode(transferCode, 2);
+const slot2AfterImport = getAllSaveSlotSummaries()[1];
+check(
+  'Transferência de slot por código compacto CFF1 exporta e importa entre slots isolados',
+  transferCode.startsWith('CFF1:') &&
+    importCodeRes.ok === true &&
+    slot2AfterImport.name === 'Viajante Mobile' &&
+    slot2AfterImport.mageRank === 'ESPECIALISTA' &&
+    slot2AfterImport.mageXp === 900
 );
 
 if (failures > 0) {

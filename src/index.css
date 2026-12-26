@@ -1652,6 +1652,51 @@ textarea:focus-visible,
   animation: easterEggBurstUp 780ms ease-out forwards;
 }
 
+@keyframes scenicFloraSway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+.animate-flora-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: scenicFloraSway 4.8s ease-in-out infinite;
+}
+
+@keyframes scenicCreatureBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-creature-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scenicCreatureBob 3.8s ease-in-out infinite;
+}
+
+@keyframes scenicCreatureGlide {
+  0% { transform: translateX(-22px) translateY(2px); }
+  50% { transform: translateX(22px) translateY(-4px); }
+  100% { transform: translateX(-22px) translateY(2px); }
+}
+
+.animate-creature-glide {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scenicCreatureGlide 12s ease-in-out infinite;
+}
+
+@keyframes scenicGearSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-gear-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scenicGearSlow 28s linear infinite;
+}
+
 @keyframes steam-toast-in {
   0% {
     opacity: 0;
@@ -1795,6 +1840,10 @@ textarea:focus-visible,
   .animate-egg-activate,
   .animate-egg-wave,
   .animate-egg-burst-up,
+  .animate-flora-sway,
+  .animate-creature-bob,
+  .animate-creature-glide,
+  .animate-gear-slow,
   .animate-steam-toast-in,
   .animate-steam-toast-bar {
     animation: none !important;

@@ -74,7 +74,29 @@ const INSTRUMENT_SPECS: Record<SamplerInstrumentKey, InstrumentSpec> = {
 
 const ALL_KEYS = Object.keys(INSTRUMENT_SPECS) as SamplerInstrumentKey[];
 const CORE_KEYS = ALL_KEYS.filter((k) => INSTRUMENT_SPECS[k].priority === 'core');
-const SECONDARY_KEYS = ALL_KEYS.filter((k) => INSTRUMENT_SPECS[k].priority === 'secondary');
+const MAX_LOADED_INSTRUMENTS_DESKTOP = 6;
+
+/**
+ * Detecta iPhone/iPad/iOS e dispositivos móveis com restrições rígidas de memória WebKit (Jetsam).
+ * Nesses dispositivos, evitamos baixar múltiplos soundfonts pesados da CDN e mantemos
+ * a orquestra 100% procedural (0 requisições extras e memória mínima).
+ */
+function isConstrainedMobileDevice(): boolean {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIOS =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1);
+  if (isIOS) return true;
+  const isCoarseMobile =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches &&
+    Math.min(window.innerWidth, window.innerHeight) <= 900;
+  const lowMemory =
+    typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory === 'number' &&
+    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory as number) <= 4;
+  return isCoarseMobile || lowMemory;
+}
 
 /** Converte frequência (Hz) em nota MIDI limitada à extensão do piano de concerto [21..108]. */
 export function freqToMidi(freq: number): number {
@@ -96,6 +118,10 @@ export class OrchestraSamplerBank {
   private loadingModulePromise: Promise<typeof import('smplr') | null> | null = null;
   private slots = new Map<SamplerInstrumentKey, InstrumentSlot>();
   private loadingKeys = new Set<SamplerInstrumentKey>();
+  private failedKeys = new Set<SamplerInstrumentKey>();
+  private pendingQueue: SamplerInstrumentKey[] = [];
+  private isDrainingQueue = false;
+  private samplerDisabled = false;
   private disposed = false;
 
   public ensureBound(ctx: AudioContext, destination: AudioNode): void {
@@ -109,6 +135,8 @@ export class OrchestraSamplerBank {
     this.boundCtx = ctx;
     this.boundDest = destination;
     this.disposed = false;
+    this.samplerDisabled = isConstrainedMobileDevice();
+    if (this.samplerDisabled) return;
 
     void this.bootstrap(ctx);
   }
@@ -127,12 +155,43 @@ export class OrchestraSamplerBank {
   }
 
   private async bootstrap(ctx: AudioContext): Promise<void> {
-    const mod = await this.loadModule();
-    if (!mod || this.disposed || this.boundCtx !== ctx) return;
+    if (this.samplerDisabled || this.disposed || this.boundCtx !== ctx) return;
+    // Carrega apenas o Piano de Cauda inicialmente (sob demanda), sem disparar 21 soundfonts simultâneos
+    this.enqueueLoad('piano');
+  }
 
-    await Promise.allSettled(CORE_KEYS.map((key) => this.loadInstrument(key)));
-    if (this.disposed || this.boundCtx !== ctx) return;
-    await Promise.allSettled(SECONDARY_KEYS.map((key) => this.loadInstrument(key)));
+  private enqueueLoad(key: SamplerInstrumentKey): void {
+    if (
+      this.samplerDisabled ||
+      this.disposed ||
+      !this.boundCtx ||
+      !this.boundDest ||
+      this.slots.has(key) ||
+      this.loadingKeys.has(key) ||
+      this.failedKeys.has(key) ||
+      this.pendingQueue.includes(key)
+    ) {
+      return;
+    }
+    if (this.slots.size + this.loadingKeys.size + this.pendingQueue.length >= MAX_LOADED_INSTRUMENTS_DESKTOP) {
+      return;
+    }
+    this.pendingQueue.push(key);
+    void this.drainQueue();
+  }
+
+  private async drainQueue(): Promise<void> {
+    if (this.isDrainingQueue) return;
+    this.isDrainingQueue = true;
+    try {
+      while (!this.disposed && !this.samplerDisabled && this.pendingQueue.length > 0) {
+        const nextKey = this.pendingQueue.shift();
+        if (!nextKey) break;
+        await this.loadInstrument(nextKey);
+      }
+    } finally {
+      this.isDrainingQueue = false;
+    }
   }
 
   private buildChain(ctx: AudioContext, destination: AudioNode, spec: InstrumentSpec): AudioNode {
@@ -185,16 +244,17 @@ export class OrchestraSamplerBank {
         slot.ready = true;
       }
     } catch {
-      // Falha de rede/CDN: mantém fallback procedural silenciosamente
+      // Falha de rede/CDN: mantém fallback procedural silenciosamente e evita loop de retries
       this.slots.delete(key);
+      this.failedKeys.add(key);
     } finally {
       this.loadingKeys.delete(key);
     }
   }
 
   private requestLazy(key: SamplerInstrumentKey): void {
-    if (!this.boundCtx || !this.boundDest || this.slots.has(key) || this.loadingKeys.has(key)) return;
-    void this.loadInstrument(key);
+    if (this.samplerDisabled) return;
+    this.enqueueLoad(key);
   }
 
   public play(
@@ -278,6 +338,8 @@ export class OrchestraSamplerBank {
     });
     this.slots.clear();
     this.loadingKeys.clear();
+    this.failedKeys.clear();
+    this.pendingQueue = [];
   }
 
   public hasActiveSamples(): boolean {

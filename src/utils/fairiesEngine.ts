@@ -238,8 +238,12 @@ export function resolveEffectiveFairy(
     const nextVisited = new Set(visited);
     nextVisited.add(index);
     const resolvedTarget = resolveEffectiveFairy(allFairies[targetIdx], targetIdx, allFairies, nextVisited);
-    const resolvedKey = getFairyBehaviorKey(resolvedTarget);
-    if (resolvedTarget && resolvedKey !== 'planta_baixa' && resolvedKey !== 'tempestade_ideias' && resolvedKey !== 'mimico') {
+    const isUnresolvedCopy =
+      !resolvedTarget.id.includes('_copy_') &&
+      (['planta_baixa', 'tempestade_ideias', 'mimico'] as Array<FairyBehaviorKey | null>).includes(
+        getFairyBehaviorKey(resolvedTarget)
+      );
+    if (resolvedTarget && !isUnresolvedCopy) {
       return {
         ...resolvedTarget,
         id: `${fairy.id}_copy_${resolvedTarget.id}`,
@@ -456,7 +460,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
     heldCards = [],
     handsPlayedInCurrentCombat = [],
     handsPlayedByCategory = {},
-    isLastHand = handsLeft <= 0,
+    isLastHand = handsLeft <= 1,
     previewOnHand = false,
     silencedSuit,
     bossModifier,
@@ -795,7 +799,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         didTrigger = true;
         addedDamage += f.effect.damageBonus;
       }
-      if (cond.type === 'discards_scaling') {
+      if (cond.type === 'discards_scaling' && discardsLeft > 0) {
         didTrigger = true;
         addedDamage += (f.effect?.damageBonus || 30) * discardsLeft;
       }
@@ -805,11 +809,11 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
       }
       if (cond.type === 'coins_scaling') {
         const effectiveCoins = Math.max(0, playerCoins);
-        if (f.effect?.damageBonus) {
+        if (f.effect?.damageBonus && effectiveCoins > 0) {
           didTrigger = true;
           addedDamage += f.effect.damageBonus * effectiveCoins;
         }
-        if (f.effect?.burstBonus) {
+        if (f.effect?.burstBonus && Math.floor(effectiveCoins / 5) > 0) {
           didTrigger = true;
           addedBurst += f.effect.burstBonus * Math.floor(effectiveCoins / 5);
         }

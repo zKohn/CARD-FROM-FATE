@@ -127,13 +127,23 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
+function isMobileOrIOSDevice(): boolean {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIOS =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1);
+  if (isIOS) return true;
+  return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+}
+
 export const BackgroundShader: React.FC<BackgroundShaderProps> = ({
   form,
   dimension = 'humana',
   expeditionTint = null
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [webglFailed, setWebglFailed] = useState(false);
+  const [webglFailed, setWebglFailed] = useState<boolean>(() => isMobileOrIOSDevice());
   const resolvedTheme: ShaderTheme =
     form !== 'BASIC'
       ? THEME_PALETTES[form] || DIMENSION_PALETTES[dimension]
@@ -149,6 +159,7 @@ export const BackgroundShader: React.FC<BackgroundShaderProps> = ({
   themeRef.current = resolvedTheme;
 
   useEffect(() => {
+    if (webglFailed) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -205,6 +216,11 @@ export const BackgroundShader: React.FC<BackgroundShaderProps> = ({
     let elapsed = 0;
 
     const render = (now: number) => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        lastNow = now;
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
       const dt = Math.min(0.1, (now - lastNow) / 1000);
       lastNow = now;
       const theme = themeRef.current;
@@ -229,7 +245,7 @@ export const BackgroundShader: React.FC<BackgroundShaderProps> = ({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, []);
+  }, [webglFailed]);
 
   if (webglFailed) {
     return (

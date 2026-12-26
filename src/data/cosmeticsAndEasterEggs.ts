@@ -155,13 +155,13 @@ export const SCENE_EASTER_EGGS: SceneEasterEgg[] = [
     hint: 'Três conchas repousam nas ruínas inundadas; apenas uma oscila devagar com a correnteza.',
     rewardSummary: 'Moldura Fenda do Vazio (com Olho do Abismo)',
     svgX: 938,
-    svgY: 422,
+    svgY: 356,
     kind: 'shell',
     accent: '#5d9fb0',
     stealthMode: 'subtle_drift',
     decoys: [
-      { x: 465, y: 418 },
-      { x: 688, y: 432 }
+      { x: 465, y: 350 },
+      { x: 688, y: 362 }
     ]
   },
   {

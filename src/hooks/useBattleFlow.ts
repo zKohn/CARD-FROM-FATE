@@ -791,8 +791,16 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const growthSources: string[] = [];
 
     const sombraCopies = signedContracts.filter((cid) => cid === 'contract-eco-sombra').length;
-    if (sombraCopies > 0 && resolvedDominantSuit === resolvePositionalSuit(1, activeDeckTheme)) {
-      postAttackBurstGain += sombraCopies;
+    const shadowScoredCount =
+      sombraCopies > 0
+        ? cardsToScorePlay.filter(
+            (c) =>
+              !isCardSilencedByModifier(c, enemy.modifier) &&
+              (c.suit === 'S' || isCardInPositionalSlot(c, 1, activeDeckTheme))
+          ).length
+        : 0;
+    if (sombraCopies > 0 && shadowScoredCount > 0) {
+      postAttackDmgGain += shadowScoredCount * 6 * sombraCopies;
       growthSources.push(getContractById('contract-eco-sombra')?.name || 'Pacto do Eco Sombrio');
     }
 
@@ -822,6 +830,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       maxFairies: player.adventureState.maxFairies,
       discardsLeft: player.discardsLeft,
       handsLeft: player.spellsLeft,
+      isLastHand: player.spellsLeft <= 1,
       playerCoins: player.adventureState.coins,
       heldCards: remainingHandSnapshot,
       deckCards: deck,
@@ -1286,7 +1295,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       (f, idx) => resolveEffectiveFairy(f, idx, updatedFairies).effect?.convertShieldToBurstSingleCard
     );
     if (hasShieldToBurstFairy && cardsToScorePlay.length === 1) {
-      const currentTotalShield = playerRef.current.shield;
+      const currentTotalShield = Math.max(playerRef.current.shield, shieldAtLaunch);
       if (currentTotalShield > 0) {
         setPlayer((prev) => ({ ...prev, shield: 0 }));
         setScoringDisplayShield(0);
@@ -1310,23 +1319,41 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(350);
     }
 
-    // Cálculo final do dano (Forma + Boss Memória Rúnica)
+    // Cálculo final do dano (Forma + Execução Sombria + Ruptura do Vazio + Boss Memória Rúnica)
+    const isShadowExecute =
+      castFormPassives.executeBonusMultiplier > 1 &&
+      enemy.maxHp > 0 &&
+      enemy.hp / enemy.maxHp < castFormPassives.executeHpThreshold;
+    const isVoidUnshielded =
+      castFormPassives.unshieldedBonusMultiplier > 1 && (enemy.shield || 0) <= 0;
+    const executeMult = isShadowExecute ? castFormPassives.executeBonusMultiplier : 1;
+    const unshieldedMult = isVoidUnshielded ? castFormPassives.unshieldedBonusMultiplier : 1;
+
     const finalDamage = Math.max(
       1,
       Math.round(
         currentDamage *
           currentBurst *
           castFormPassives.outgoingDamageMultiplier *
+          executeMult *
+          unshieldedMult *
           combatRepeatCheck.outgoingMultiplier
       )
     );
 
+    if (isShadowExecute) {
+      addFloatingText(`🌑 EXECUÇÃO SOMBRIA: +25% DANO!`, 'text-fuchsia-300 font-black', false);
+    }
+    if (isVoidUnshielded) {
+      addFloatingText(`🌀 RUPTURA DO VAZIO: +20% DANO!`, 'text-cyan-300 font-black', false);
+    }
     if (combatRepeatCheck.outgoingMultiplier < 1) {
       addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false);
     }
 
     if (castFormPassives.lifestealRatio > 0) {
-      const maxHealCap = Math.max(25, Math.round(playerRef.current.maxHp * 0.15));
+      const capRatio = castFormPassives.lifestealMaxHpCapRatio || 0.12;
+      const maxHealCap = Math.max(25, Math.round(playerRef.current.maxHp * capRatio));
       const vampHeal = Math.min(maxHealCap, Math.max(1, Math.round(finalDamage * castFormPassives.lifestealRatio)));
       setPlayer((prev) => {
         const nextHp = hasOverhealFairyCast ? prev.hp + vampHeal : Math.min(prev.maxHp, prev.hp + vampHeal);
@@ -1486,25 +1513,30 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
         const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
         const currEnemyShield = enemy.shield || 0;
-        const blockedByEnemyShield = Math.min(currEnemyShield, totalIncoming);
-        const hpDamage = Math.max(0, totalIncoming - blockedByEnemyShield);
+        const atkPassives = getFormPassives(playerRef.current.form);
+        const reapedEnemyShield = atkPassives.shatterEnemyShieldBeforeDamage && currEnemyShield > 0;
+        const reapedBonusDmg = reapedEnemyShield ? currEnemyShield : 0;
+        const effectiveIncoming = totalIncoming + reapedBonusDmg;
+        const effectiveEnemyShield = reapedEnemyShield ? 0 : currEnemyShield;
+        const blockedByEnemyShield = Math.min(effectiveEnemyShield, effectiveIncoming);
+        const hpDamage = Math.max(0, effectiveIncoming - blockedByEnemyShield);
         const targetHp = Math.max(0, startHp - hpDamage);
         const targetMaxHp = attackFX.targetMaxHp || enemy.maxHp || 1;
-        onPlayerDamageDealt?.(totalIncoming, {
+        onPlayerDamageDealt?.(effectiveIncoming, {
           enemyHpBefore: startHp,
           enemyHpAfter: targetHp,
           enemyMaxHp: targetMaxHp,
           isPowerfulBlow:
             isOverkill ||
             Boolean(attackFX.isSpecialSpell) ||
-            totalIncoming / targetMaxHp >= 0.25
+            effectiveIncoming / targetMaxHp >= 0.25
         });
 
         setEnemy((prev) => {
-          const prevShield = prev.shield || 0;
-          const prevBlocked = Math.min(prevShield, totalIncoming);
-          const nextShield = Math.max(0, prevShield - totalIncoming);
-          const actualHpDamage = Math.max(0, totalIncoming - prevBlocked);
+          const prevShield = reapedEnemyShield ? 0 : (prev.shield || 0);
+          const prevBlocked = Math.min(prevShield, effectiveIncoming);
+          const nextShield = Math.max(0, prevShield - effectiveIncoming);
+          const actualHpDamage = Math.max(0, effectiveIncoming - prevBlocked);
           const nextHp = Math.max(0, startHp - actualHpDamage);
           enemyHpRef.current = nextHp;
           return {
@@ -1514,8 +1546,12 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           };
         });
 
+        if (reapedEnemyShield) {
+          sounds.playShieldBlock();
+          addFloatingText(`🌀 CEIFA ABISSAL: ESCUDO DESTRUÍDO (+${formatGameNumber(reapedBonusDmg)} DANO)!`, 'text-indigo-300 font-black', true);
+        }
         if (attackFX.comboName) {
-          addFloatingText(`💥 ${attackFX.comboName.toUpperCase()}: -${formatGameNumber(totalIncoming)}`, 'text-red-400 font-black text-sm sm:text-base', true);
+          addFloatingText(`💥 ${attackFX.comboName.toUpperCase()}: -${formatGameNumber(effectiveIncoming)}`, 'text-red-400 font-black text-sm sm:text-base', true);
         }
         if (blockedByEnemyShield > 0) {
           addFloatingText(`🛡️ INIMIGO BLOQUEOU ${blockedByEnemyShield}`, 'text-cyan-300 font-bold', true);
@@ -1729,7 +1765,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }
         if (pendingGrowth.dmgGain > 0) {
           sounds.playDamageAdd(1.45);
-          addFloatingText(`☀️ +${pendingGrowth.dmgGain} DANO BASE PERMANENTE!`, 'text-cyan-300 font-black', false);
+          const dmgIcon = pendingGrowth.suit === 'S' ? '🌑' : '☀️';
+          addFloatingText(`${dmgIcon} +${pendingGrowth.dmgGain} DANO BASE PERMANENTE!`, 'text-cyan-300 font-black', false);
         }
         const growthBannerId = `growth-${Date.now()}`;
         setBaseStatUpgradeFx({

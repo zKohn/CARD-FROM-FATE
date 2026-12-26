@@ -11,6 +11,7 @@ import {
 } from '../data/expeditionScenes';
 import { getEasterEggsForScene, SceneEasterEgg } from '../data/cosmeticsAndEasterEggs';
 import { SceneAtmosphereCanvas } from './SceneAtmosphereCanvas';
+import { SceneAmbientDetailsLayer, SceneInteractivePropsLayer } from './SceneLivingDetails';
 import { sounds } from '../audio/soundSystem';
 
 export { getExpeditionShaderTint, resolveExpeditionSceneKey };
@@ -1220,6 +1221,7 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
         {/* Ilustração vetorial multicamadas exclusiva de cada expedição/andar */}
         <div className="absolute inset-0 opacity-95">
           {renderSceneArtwork(sceneKey, pal, intensity.fxLevel, floorNumber, uid, dungeonId, crowdHype)}
+          <SceneAmbientDetailsLayer scene={sceneKey} pal={pal} floorNumber={floorNumber} />
         </div>
 
         {/* Camada de clima e efeitos dinâmicos em Canvas2D */}
@@ -1234,12 +1236,15 @@ export const ExpeditionBackdrop: React.FC<ExpeditionBackdropProps> = ({
         />
       </div>
 
-      {/* Camada sutil de Easter Eggs clicáveis (apenas nos hotspots, não bloqueia cartas/HUD) */}
+      {/* Seres e objetos cômicos/curiosos interativos no cenário (z-[5], abaixo das cartas/HUD) */}
+      <SceneInteractivePropsLayer scene={sceneKey} embedded={embedded} />
+
+      {/* Camada sutil de Easter Eggs clicáveis (abaixo das cartas/HUD em z-10, acima do cenário z-0) */}
       {sceneEasterEggs.length > 0 && onDiscoverEasterEgg && (
         <svg
           viewBox="0 0 1200 600"
           preserveAspectRatio="xMidYMax slice"
-          className="fixed inset-0 w-full h-full z-[15] pointer-events-none select-none"
+          className="fixed inset-0 w-full h-full z-[5] pointer-events-none select-none"
         >
           {sceneEasterEggs.map((egg) => {
             const found = discoveredEasterEggs.includes(egg.id);

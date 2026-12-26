@@ -358,7 +358,8 @@ export class AudioEngine {
   }
 
   private prefetchPresetStems(preset: TrackPreset): void {
-    // Dispara apenas se houver URL explícita e sem bloquear renderização
+    // Presets procedurais usam motor Web Audio local — não disparar requisições HTTP 404 para stems inexistentes
+    if (preset.recordingLicenseStatus === 'procedural_smplr') return;
     for (const stem of preset.stems) {
       if (stem.enabledByDefault && stem.url && !this.stemBufferCache.has(stem.url)) {
         void this.tryLoadStemBuffer(stem.url);

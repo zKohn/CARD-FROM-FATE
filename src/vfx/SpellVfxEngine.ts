@@ -120,7 +120,11 @@ export class SpellVfxEngine {
     const rect = this.host?.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect && rect.width > 0 ? rect.width : window.innerWidth));
     const h = Math.max(1, Math.round(rect && rect.height > 0 ? rect.height : window.innerHeight));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const isMobileLight =
+      typeof navigator !== 'undefined' &&
+      (/iPad|iPhone|iPod/i.test(navigator.userAgent || '') ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
+    const dpr = Math.min(isMobileLight ? 1.25 : 2, window.devicePixelRatio || 1);
 
     this.width = w;
     this.height = h;

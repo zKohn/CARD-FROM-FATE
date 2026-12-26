@@ -87,7 +87,7 @@ const getGrimoireThemeIconSuit = (theme: GrimoireItem['deckTheme']): 'ELFICO' | 
 
 const INNATE_SUIT_RULE_TEXT: Partial<Record<GrimoireItem['deckTheme'], string>> = {
   sombrio:
-    'Pacto do Eco Sombrio: Todas as mãos jogadas do Naipe Sombra aumentam permanentemente em +1 o Burst base dos feitiços.',
+    'Pacto do Eco Sombrio: Todas as cartas do Naipe Sombrio adicionam permanentemente +6 ao Dano base dos feitiços.',
   vazio:
     'Pacto do Eco do Vazio: Todas as mãos jogadas do Naipe Vazio aumentam permanentemente em +1 o Burst base dos feitiços.',
   iluminado:

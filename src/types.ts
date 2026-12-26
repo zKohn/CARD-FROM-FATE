@@ -685,4 +685,5 @@ export interface ActiveDungeonState {
   customTitle?: string;
   customLocation?: string;
   customFloorName?: string;
+  triggeredEventIds?: string[];
 }

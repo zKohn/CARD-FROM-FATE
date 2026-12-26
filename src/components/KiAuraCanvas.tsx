@@ -67,10 +67,17 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isMobileLight =
+      typeof window !== 'undefined' &&
+      ((/iPad|iPhone|iPod/i.test(navigator.userAgent || '')) ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
     const W = 256;
     const H = 256;
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = isMobileLight ? 128 : W;
+    canvas.height = isMobileLight ? 128 : H;
+    if (isMobileLight) {
+      ctx.scale(0.5, 0.5);
+    }
 
     const isWater = (!formOverlay || formOverlay === 'BASIC') && elementAura === 'water';
     if (isWater && layer === 'front') {
@@ -79,15 +86,18 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
     }
 
     let animationFrameId = 0;
+    let lastFrameTime = 0;
+    const logicalSize = 256;
 
     // Partículas persistentes para movimento fluido
-    const particleCount = isWater ? 34 : layer === 'back' ? 18 : 14;
+    const baseCount = isWater ? 34 : layer === 'back' ? 18 : 14;
+    const particleCount = isMobileLight ? Math.max(8, Math.round(baseCount * 0.55)) : baseCount;
     const particles = Array.from({ length: particleCount }, () => {
-      const startX = isWater ? W * 0.08 + Math.random() * W * 0.84 : W * 0.14 + Math.random() * W * 0.72;
+      const startX = isWater ? logicalSize * 0.08 + Math.random() * logicalSize * 0.84 : logicalSize * 0.14 + Math.random() * logicalSize * 0.72;
       return {
         x: startX,
         baseX: startX,
-        y: Math.random() * (H + 20),
+        y: Math.random() * (logicalSize + 20),
         vy: isWater ? 0.24 + Math.random() * 0.4 : 1.2 + Math.random() * 2.4,
         vx: (Math.random() - 0.5) * 0.8,
         swayAmp: isWater ? 5 + Math.random() * 9 : 1.2,
@@ -129,20 +139,25 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
         animationFrameId = requestAnimationFrame(render);
         return;
       }
-      ctx.clearRect(0, 0, W, H);
+      if (isMobileLight && time - lastFrameTime < 33) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+      lastFrameTime = time;
+      ctx.clearRect(0, 0, logicalSize, logicalSize);
       const t = time * 0.004;
 
       if (layer === 'back') {
         // Halo radial pulsante atrás da silhueta
         const pulse = 1 + Math.sin(t * 2.2) * 0.08;
-        const grad = ctx.createRadialGradient(W / 2, H * 0.55, 16, W / 2, H * 0.55, 118 * pulse);
+        const grad = ctx.createRadialGradient(logicalSize / 2, logicalSize * 0.55, 16, logicalSize / 2, logicalSize * 0.55, 118 * pulse);
         grad.addColorStop(0, palette.core);
         grad.addColorStop(0.45, palette.mid);
         grad.addColorStop(1, 'rgba(0,0,0,0)');
 
         ctx.globalAlpha = 0.65;
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
+        ctx.fillRect(0, 0, logicalSize, logicalSize);
 
         // Labaredas verticais estilizadas ou bolhas ascendentes suaves (Água)
         ctx.globalAlpha = 0.85;

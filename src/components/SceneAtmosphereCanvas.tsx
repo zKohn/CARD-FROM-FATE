@@ -307,12 +307,18 @@ export const SceneAtmosphereCanvas: React.FC<SceneAtmosphereCanvasProps> = ({
     let activeBolt: LightningBolt | null = null;
     let flashAlpha = 0;
 
+    const isMobileLight =
+      typeof window !== 'undefined' &&
+      ((/iPad|iPhone|iPod/i.test(navigator.userAgent || '')) ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
+    const effectiveIntensity = isMobileLight ? profile.intensity * 0.5 : profile.intensity;
+
     const rebuildPools = () => {
       primaryParticles = createParticlesForEffect(
         profile.primary,
         w,
         h,
-        profile.intensity,
+        effectiveIntensity,
         embedded
       );
       secondaryParticles = profile.secondary
@@ -320,7 +326,7 @@ export const SceneAtmosphereCanvas: React.FC<SceneAtmosphereCanvasProps> = ({
             profile.secondary,
             w,
             h,
-            profile.intensity * 0.65,
+            effectiveIntensity * 0.65,
             embedded
           )
         : [];
@@ -339,7 +345,11 @@ export const SceneAtmosphereCanvas: React.FC<SceneAtmosphereCanvasProps> = ({
       const rect = canvas.parentElement?.getBoundingClientRect();
       const rawW = rect?.width || window.innerWidth;
       const rawH = rect?.height || window.innerHeight;
-      const scale = embedded ? Math.min(1, 480 / Math.max(1, rawW)) : 0.75;
+      const scale = embedded
+        ? Math.min(1, (isMobileLight ? 320 : 480) / Math.max(1, rawW))
+        : isMobileLight
+          ? 0.48
+          : 0.75;
       w = Math.max(120, Math.ceil(rawW * scale));
       h = Math.max(80, Math.ceil(rawH * scale));
       canvas.width = w;
@@ -798,10 +808,15 @@ export const SceneAtmosphereCanvas: React.FC<SceneAtmosphereCanvasProps> = ({
     let rafId = 0;
     let lastNow = performance.now();
     let elapsed = 0;
+    const minFrameMs = isMobileLight ? 33 : 0;
 
     const tick = (now: number) => {
       if (typeof document !== 'undefined' && document.hidden) {
         lastNow = now;
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      if (minFrameMs > 0 && now - lastNow < minFrameMs) {
         rafId = requestAnimationFrame(tick);
         return;
       }

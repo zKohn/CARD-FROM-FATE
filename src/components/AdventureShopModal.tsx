@@ -14,8 +14,61 @@ import {
   ArrowRight,
   RefreshCw,
   Trash2,
-  CheckCircle2
+  CheckCircle2,
+  Flame
 } from 'lucide-react';
+import { AppLanguage, t } from '../i18n/translations';
+
+export interface CardForgeAction {
+  kind: 'remove' | 'foil' | 'holo' | 'poly' | 'transmute';
+  cardId: string;
+  cost: number;
+  newSuit?: CardSuit;
+}
+
+const CARD_FORGE_SERVICES: ReadonlyArray<{
+  kind: CardForgeAction['kind'];
+  cost: number;
+  labelKey: string;
+  desc: string;
+  borderClass: string;
+}> = [
+  {
+    kind: 'remove',
+    cost: 6,
+    labelKey: 'forge.remove',
+    desc: 'Remove permanentemente 1 carta fraca do baralho (mín. 20 cartas).',
+    borderClass: 'border-rose-500/70 bg-rose-950/30 text-rose-200'
+  },
+  {
+    kind: 'foil',
+    cost: 8,
+    labelKey: 'forge.foil',
+    desc: 'Grava edição Foil (+50 Dano) em 1 carta escolhida.',
+    borderClass: 'border-sky-400/70 bg-sky-950/30 text-sky-200'
+  },
+  {
+    kind: 'holo',
+    cost: 10,
+    labelKey: 'forge.holo',
+    desc: 'Grava edição Holo (+10 Burst) em 1 carta escolhida.',
+    borderClass: 'border-fuchsia-400/70 bg-fuchsia-950/30 text-fuchsia-200'
+  },
+  {
+    kind: 'poly',
+    cost: 15,
+    labelKey: 'forge.poly',
+    desc: 'Grava edição Polychrome (×1,5 Burst) em 1 carta escolhida.',
+    borderClass: 'border-amber-400/80 bg-amber-950/35 text-amber-200'
+  },
+  {
+    kind: 'transmute',
+    cost: 7,
+    labelKey: 'forge.transmute',
+    desc: 'Altera permanentemente o naipe de 1 carta para qualquer naipe do baralho.',
+    borderClass: 'border-emerald-400/70 bg-emerald-950/30 text-emerald-200'
+  }
+];
 
 interface AdventureShopModalProps {
   isOpen: boolean;
@@ -30,6 +83,7 @@ interface AdventureShopModalProps {
   onBuyFairy: (fairy: FairyItem) => void;
   onSellFairy?: (fairy: FairyItem, slotIndex: number) => void;
   onBuyContract: (contract: ContractItem, options?: { cardIds?: string[]; newSuit?: CardSuit }) => void;
+  onForgeCard?: (action: CardForgeAction) => void;
   onSpendCoins?: (amount: number) => boolean;
   onNextFloor: () => void;
   deckTheme?: DeckTheme;
@@ -41,6 +95,7 @@ interface AdventureShopModalProps {
   fixedContracts?: ContractItem[];
   persistedOffer?: SavedShopOffer | null;
   onOfferStateChange?: (offer: SavedShopOffer | null) => void;
+  language?: AppLanguage;
   academyGuide?: {
     message: string;
     canProceed: boolean;
@@ -60,6 +115,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   onBuyFairy,
   onSellFairy,
   onBuyContract,
+  onForgeCard,
   onSpendCoins,
   onNextFloor,
   deckTheme = 'elfico',
@@ -71,13 +127,18 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   fixedContracts,
   persistedOffer = null,
   onOfferStateChange,
+  language = 'pt-BR',
   academyGuide
 }) => {
   const isMobileLandscape = useMobileLandscape();
-  const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'equipped'>('fairies');
+  const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'forge' | 'equipped'>('fairies');
   const [pendingDeckContract, setPendingDeckContract] = useState<ContractItem | null>(null);
   const [selectedDeckCardIds, setSelectedDeckCardIds] = useState<string[]>([]);
   const [targetSuitForService, setTargetSuitForService] = useState<CardSuit | null>(null);
+  const [pendingForgeKind, setPendingForgeKind] = useState<CardForgeAction['kind'] | null>(null);
+  const [selectedForgeCardId, setSelectedForgeCardId] = useState<string | null>(null);
+  const [forgeTargetSuit, setForgeTargetSuit] = useState<CardSuit | null>(null);
+  const [forgeUsed, setForgeUsed] = useState(false);
 
   // Ofertas de Fadas (3 por rolagem)
   const [shopFairies, setShopFairies] = useState<FairyItem[]>([]);
@@ -93,12 +154,14 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     purchasedFairyIds: string[];
     purchasedContractIds: string[];
     rerollCount: number;
+    forgeUsed?: boolean;
   }) => {
     if (fixedFairies || fixedContracts) return;
     onOfferStateChange?.({
       floor: currentFloor,
       stage: currentStage,
-      ...next
+      ...next,
+      forgeUsed: next.forgeUsed ?? forgeUsed
     });
   };
 
@@ -144,6 +207,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       setPurchasedFairyIds(persistedOffer.purchasedFairyIds || []);
       setPurchasedContractIds(persistedOffer.purchasedContractIds || []);
       setRerollCount(persistedOffer.rerollCount || 0);
+      setForgeUsed(Boolean(persistedOffer.forgeUsed));
       setMobileTab('fairies');
       return;
     }
@@ -153,6 +217,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     setRerollCount(0);
     setPurchasedFairyIds([]);
     setPurchasedContractIds([]);
+    setForgeUsed(false);
     setShopFairies(initialFairies);
     setShopContracts(initialContracts);
     setMobileTab('fairies');
@@ -161,7 +226,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       contracts: initialContracts,
       purchasedFairyIds: [],
       purchasedContractIds: [],
-      rerollCount: 0
+      rerollCount: 0,
+      forgeUsed: false
     });
   }, [isOpen, currentFloor, currentStage, fixedFairies, fixedContracts]);
 
@@ -247,6 +313,118 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       rerollCount
     });
     onBuyContract(contract);
+  };
+
+  const openForgePicker = (kind: CardForgeAction['kind']) => {
+    const svc = CARD_FORGE_SERVICES.find((s) => s.kind === kind);
+    if (!svc || forgeUsed || !onForgeCard || !canAffordAmount(svc.cost)) return;
+    if (kind === 'remove' && fullDeck.length <= 20) return;
+    setPendingForgeKind(kind);
+    setSelectedForgeCardId(null);
+    setForgeTargetSuit(themeSuits[0]);
+  };
+
+  const renderCardForgePickerModal = () => {
+    if (!pendingForgeKind || !onForgeCard) return null;
+    const svc = CARD_FORGE_SERVICES.find((s) => s.kind === pendingForgeKind);
+    if (!svc) return null;
+    const isTransmute = pendingForgeKind === 'transmute';
+    const canConfirm = Boolean(selectedForgeCardId) && (!isTransmute || Boolean(forgeTargetSuit));
+
+    return (
+      <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/92 backdrop-blur-md p-2 sm:p-4 select-none">
+        <div className="game-bevel w-full max-w-4xl max-h-[calc(var(--app-height,100svh)*0.9)] border-2 border-amber-400 p-3 sm:p-5 flex flex-col gap-3 overflow-y-auto overflow-x-hidden scrollbar-thin">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div>
+              <h3 className="ui-title text-amber-300">{t(language, svc.labelKey)} (${svc.cost})</h3>
+              <p className="ui-body text-slate-300">{svc.desc}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPendingForgeKind(null)}
+              className="px-3 py-1.5 bg-slate-900 hover:bg-rose-950 border border-slate-700 text-slate-200 ui-label cursor-pointer"
+            >
+              CANCELAR
+            </button>
+          </div>
+
+          {isTransmute && (
+            <div className="flex items-center gap-2 flex-wrap bg-slate-900/80 border border-slate-800 p-2">
+              <span className="ui-label text-emerald-300">NOVO NAIPE:</span>
+              {themeSuits.map((suit) => (
+                <button
+                  key={suit}
+                  type="button"
+                  onClick={() => setForgeTargetSuit(suit)}
+                  className={`px-2.5 py-1 border-2 ui-label flex items-center gap-1.5 cursor-pointer ${
+                    forgeTargetSuit === suit
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-200 font-black'
+                      : 'bg-slate-950 text-slate-200 border-slate-700 hover:border-emerald-400'
+                  }`}
+                >
+                  <SuitIcon suit={suit} size={14} />
+                  <span>{SUIT_DEFINITIONS[suit]?.name || suit}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 py-1">
+            {nonJokerDeckCards.map((card) => {
+              const selected = selectedForgeCardId === card.id;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => setSelectedForgeCardId(card.id)}
+                  className={`p-1 border-2 transition-transform cursor-pointer flex justify-center ${
+                    selected
+                      ? 'border-amber-300 bg-amber-950/50 scale-105'
+                      : 'border-transparent hover:border-slate-600'
+                  }`}
+                >
+                  <CardView card={card} isSelected={selected} selectionOrder={null} disabled={false} compact />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <button
+              type="button"
+              disabled={!canConfirm}
+              onClick={() => {
+                if (!selectedForgeCardId) return;
+                setForgeUsed(true);
+                persistOffer({
+                  fairies: shopFairies,
+                  contracts: shopContracts,
+                  purchasedFairyIds,
+                  purchasedContractIds,
+                  rerollCount,
+                  forgeUsed: true
+                });
+                onForgeCard({
+                  kind: pendingForgeKind,
+                  cardId: selectedForgeCardId,
+                  cost: svc.cost,
+                  newSuit: isTransmute ? forgeTargetSuit || themeSuits[0] : undefined
+                });
+                setPendingForgeKind(null);
+                setSelectedForgeCardId(null);
+              }}
+              className={`px-4 py-2 border-2 ui-label font-black cursor-pointer ${
+                canConfirm
+                  ? 'arcade-btn bg-amber-500 hover:bg-amber-400 border-amber-200 text-slate-950'
+                  : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
+              }`}
+            >
+              CONFIRMAR FORJA (${svc.cost})
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const renderDeckContractPickerModal = () => {
@@ -431,6 +609,18 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               >
                 📜 CONTRATOS ({shopContracts.length})
               </button>
+              {onForgeCard && !academyGuide && (
+                <button
+                  onClick={() => setMobileTab('forge')}
+                  className={`px-2 py-1 rounded-md font-pixel text-[10px] font-bold cursor-pointer transition-all ${
+                    mobileTab === 'forge'
+                      ? 'bg-rose-600 text-white shadow'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  🔥 FORJA
+                </button>
+              )}
               <button
                 onClick={() => setMobileTab('equipped')}
                 className={`px-2 py-1 rounded-md font-pixel text-[10px] font-bold cursor-pointer transition-all ${
@@ -606,6 +796,36 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                         </button>
                       )}
                     </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {mobileTab === 'forge' && onForgeCard && (
+              <div className="h-full overflow-y-auto overflow-x-hidden scrollbar-thin grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {CARD_FORGE_SERVICES.map((svc) => {
+                  const disabled =
+                    forgeUsed ||
+                    !canAffordAmount(svc.cost) ||
+                    (svc.kind === 'remove' && fullDeck.length <= 20);
+                  return (
+                    <button
+                      key={svc.kind}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => openForgePicker(svc.kind)}
+                      className={`p-2 border-2 text-left flex flex-col justify-between gap-1 ${
+                        disabled
+                          ? 'bg-slate-950/60 border-slate-800 opacity-50 cursor-not-allowed'
+                          : `${svc.borderClass} cursor-pointer`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="ui-label font-black">{t(language, svc.labelKey)}</span>
+                        <span className="ui-num text-amber-300">${svc.cost}</span>
+                      </div>
+                      <span className="ui-body text-slate-300 leading-snug">{svc.desc}</span>
+                    </button>
                   );
                 })}
               </div>
@@ -1066,12 +1286,55 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               })}
             </div>
 
+            {/* FORJA DE CARTAS (Item 4 — Encantar ou Remover 1 carta por visita) */}
+            {onForgeCard && !academyGuide && (
+              <div className="mt-4 pt-3 border-t border-slate-800/90 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Flame className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                    <span className="ui-subtitle text-amber-300">{t(language, 'forge.title')}</span>
+                  </div>
+                  <span className="ui-label text-slate-400">
+                    {forgeUsed ? t(language, 'forge.used') : t(language, 'forge.subtitle')}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  {CARD_FORGE_SERVICES.map((svc) => {
+                    const disabled =
+                      forgeUsed ||
+                      !canAffordAmount(svc.cost) ||
+                      (svc.kind === 'remove' && fullDeck.length <= 20);
+                    return (
+                      <button
+                        key={svc.kind}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => openForgePicker(svc.kind)}
+                        className={`p-2.5 border-2 text-left flex flex-col justify-between gap-1.5 transition-all ${
+                          disabled
+                            ? 'bg-slate-950/60 border-slate-800 opacity-45 cursor-not-allowed'
+                            : `${svc.borderClass} hover:brightness-115 cursor-pointer`
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="ui-label font-black">{t(language, svc.labelKey)}</span>
+                          <span className="ui-num text-amber-300">${svc.cost}</span>
+                        </div>
+                        <span className="ui-body text-slate-300 leading-snug">{svc.desc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
       </div>
 
-      {/* Sub-modal de Seleção de Carta para Contratos de Baralho */}
+      {/* Sub-modal de Seleção de Carta para Contratos de Baralho e Forja */}
       {renderDeckContractPickerModal()}
+      {renderCardForgePickerModal()}
     </div>
   );
 };

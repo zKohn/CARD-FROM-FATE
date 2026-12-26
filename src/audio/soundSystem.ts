@@ -24,6 +24,22 @@ export interface AudioVolumes {
   music: number;
 }
 
+export type ScenicToySoundKind =
+  | 'ribbit'
+  | 'pop'
+  | 'boing'
+  | 'rattle'
+  | 'snap'
+  | 'bell'
+  | 'sneeze'
+  | 'hoot'
+  | 'meow'
+  | 'harp'
+  | 'twang'
+  | 'chirp'
+  | 'fizz'
+  | 'cosmic';
+
 const clampUnit = (v: number): number => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
 class SoundManager {
@@ -2364,6 +2380,98 @@ class SoundManager {
       osc.start(t);
       osc.stop(t + 0.22);
     });
+  }
+
+  /**
+   * Efeitos sonoros leves e cômicos para seres e objetos interativos espalhados pelos cenários.
+   */
+  playScenicToySfx(kind: ScenicToySoundKind) {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const vol = this.volume * 0.85;
+
+    const playTone = (
+      type: OscillatorType,
+      fStart: number,
+      fEnd: number,
+      dur: number,
+      delay = 0,
+      peak = 0.11
+    ) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + delay;
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(40, fStart), t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak * vol, t + Math.min(0.02, dur * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    };
+
+    switch (kind) {
+      case 'ribbit':
+        playTone('sawtooth', 165, 295, 0.11, 0, 0.08);
+        playTone('sawtooth', 190, 340, 0.14, 0.12, 0.09);
+        break;
+      case 'pop':
+        playTone('sine', 240, 760, 0.08, 0, 0.14);
+        break;
+      case 'boing':
+        playTone('triangle', 190, 520, 0.18, 0, 0.13);
+        playTone('triangle', 520, 260, 0.18, 0.14, 0.09);
+        break;
+      case 'rattle':
+        playTone('square', 620, 380, 0.045, 0, 0.07);
+        playTone('square', 720, 420, 0.045, 0.06, 0.07);
+        playTone('square', 580, 320, 0.055, 0.12, 0.06);
+        break;
+      case 'snap':
+        playTone('triangle', 1100, 360, 0.04, 0, 0.12);
+        playTone('triangle', 1350, 440, 0.045, 0.07, 0.11);
+        break;
+      case 'bell':
+        playTone('sine', 880, 875, 0.48, 0, 0.11);
+        playTone('triangle', 1760, 1752, 0.36, 0, 0.06);
+        break;
+      case 'sneeze':
+        playTone('sawtooth', 420, 140, 0.2, 0, 0.08);
+        playTone('triangle', 260, 110, 0.24, 0.05, 0.09);
+        break;
+      case 'hoot':
+        playTone('sine', 420, 360, 0.18, 0, 0.11);
+        playTone('sine', 440, 330, 0.28, 0.2, 0.12);
+        break;
+      case 'meow':
+        playTone('triangle', 520, 820, 0.14, 0, 0.1);
+        playTone('triangle', 820, 460, 0.22, 0.13, 0.1);
+        break;
+      case 'harp':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone('sine', f, f * 1.005, 0.35, i * 0.055, 0.09));
+        break;
+      case 'twang':
+        playTone('triangle', 280, 140, 0.16, 0, 0.13);
+        break;
+      case 'chirp':
+        playTone('sine', 960, 1480, 0.08, 0, 0.1);
+        playTone('sine', 1120, 1680, 0.09, 0.095, 0.1);
+        break;
+      case 'fizz':
+        [300, 480, 740, 1080].forEach((f, i) => playTone('sine', f, f * 1.35, 0.09, i * 0.045, 0.08));
+        break;
+      case 'cosmic':
+        playTone('sine', 660, 440, 0.24, 0, 0.09);
+        playTone('triangle', 990, 1320, 0.28, 0.07, 0.07);
+        break;
+    }
   }
 }
 

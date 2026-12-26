@@ -10,8 +10,17 @@ type FullscreenElement = HTMLElement & {
 
 let userOptedOutOfAutoFullscreen = false;
 
+function isIOSDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1)
+  );
+}
+
 export function isFullscreenSupported(): boolean {
-  if (typeof document === 'undefined') return false;
+  if (typeof document === 'undefined' || isIOSDevice()) return false;
   const doc = document as FullscreenDocument;
   return Boolean(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
 }
@@ -146,26 +155,31 @@ export function installMobileFullscreenAndViewportLock(): () => void {
   const onFullscreenChange = () => {
     setTimeout(() => applyViewportHeight(false), 120);
   };
+  const canAutoFullscreen = isFullscreenSupported();
   const onUserGesture = (event: Event) => {
-    if (!isCoarsePointerDevice() || userOptedOutOfAutoFullscreen || isFullscreenActive()) return;
+    if (!canAutoFullscreen || !isCoarsePointerDevice() || userOptedOutOfAutoFullscreen || isFullscreenActive()) return;
     const target = event.target as Element | null;
     if (target?.closest?.('[data-fullscreen-toggle="true"]')) return;
     enterFullscreen().catch(() => {});
   };
 
-  window.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', onOrientationChange);
-  document.addEventListener('fullscreenchange', onFullscreenChange);
-  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
-  document.addEventListener('click', onUserGesture, true);
-  document.addEventListener('touchend', onUserGesture, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('orientationchange', onOrientationChange, { passive: true });
+  if (canAutoFullscreen) {
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    document.addEventListener('click', onUserGesture, true);
+    document.addEventListener('touchend', onUserGesture, { passive: true });
+  }
 
   return () => {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onOrientationChange);
-    document.removeEventListener('fullscreenchange', onFullscreenChange);
-    document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
-    document.removeEventListener('click', onUserGesture, true);
-    document.removeEventListener('touchend', onUserGesture);
+    if (canAutoFullscreen) {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+      document.removeEventListener('click', onUserGesture, true);
+      document.removeEventListener('touchend', onUserGesture);
+    }
   };
 }

@@ -41,7 +41,7 @@ import { BossDialogueEntry, resolveBossIntroDialogue } from './data/bossDialogue
 import { BossDialogueModal } from './components/BossDialogueModal';
 import { GRIMOIRES, getContractById } from './data/equipment';
 import { FAIRIES_CATALOG } from './data/fairies';
-import { AvatarConfig, resolveSpeciesId } from './data/avatars';
+import { AvatarConfig, DEFAULT_MAGE_AVATAR, resolveSpeciesId } from './data/avatars';
 import { MAGE_RANKS, getNextRank } from './data/mageRanks';
 import { createDeck52, drawCards, findSpellForCards, getDeckThemeForGrimoire, shuffleDeck, SUIT_NAME_MAP } from './utils/deck';
 import { getDeckPositionalSuits } from './utils/positionalSuits';
@@ -84,11 +84,20 @@ import {
 } from './data/achievementRegistry';
 import type { RunSummaryData } from './components/RunSummaryCard';
 import type { LegalTab } from './components/LegalModal';
+import type { CardForgeAction } from './components/AdventureShopModal';
+import { AppLanguage, t } from './i18n/translations';
+import { PwaUpdateHandle, registerPwaServiceWorker } from './utils/pwa';
+import {
+  ExpeditionEventChoice,
+  ExpeditionEventDef,
+  pickRandomExpeditionEvent
+} from './data/expeditionEvents';
 import {
   loadAccountState,
   saveAccountState,
   loadMageProfile,
   saveMageProfile,
+  sanitizeMageName,
   loadClearedDungeonIds,
   saveClearedDungeonIds,
   loadUserPreferences,
@@ -104,7 +113,11 @@ import {
   saveMissionsState,
   ALL_DUNGEON_IDS,
   DEFAULT_CAREER_STATS,
-  SavedShopOffer
+  SavedShopOffer,
+  SaveSlotId,
+  getActiveSaveSlot,
+  setActiveSaveSlot,
+  resetSaveSlot
 } from './utils/storage';
 import {
   installMobileFullscreenAndViewportLock,
@@ -204,6 +217,18 @@ const DeckViewModal = lazy(() =>
 );
 const LegalModal = lazy(() =>
   import('./components/LegalModal').then((m) => ({ default: m.LegalModal }))
+);
+const SaveSlotModal = lazy(() =>
+  import('./components/SaveSlotModal').then((m) => ({ default: m.SaveSlotModal }))
+);
+const ExpeditionEventModal = lazy(() =>
+  import('./components/ExpeditionEventModal').then((m) => ({ default: m.ExpeditionEventModal }))
+);
+const WelcomeOnboardingModal = lazy(() =>
+  import('./components/WelcomeOnboardingModal').then((m) => ({ default: m.WelcomeOnboardingModal }))
+);
+const PatchNotesModal = lazy(() =>
+  import('./components/PatchNotesModal').then((m) => ({ default: m.PatchNotesModal }))
 );
 const AudioSettingsModal = lazy(() =>
   import('./components/AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal }))
@@ -469,6 +494,18 @@ export const App: React.FC = () => {
     screen: ActiveScreen;
   } | null>(null);
   const [isMissionsOpen, setIsMissionsOpen] = useState(false);
+  const [activeSaveSlot, setActiveSaveSlotState] = useState<SaveSlotId>(() => getActiveSaveSlot());
+  const [isSaveSlotModalOpen, setIsSaveSlotModalOpen] = useState(false);
+  const [saveSlotRefreshToken, setSaveSlotRefreshToken] = useState(0);
+  const [language, setLanguage] = useState<AppLanguage>(() => initialPrefsRef.current.language || 'pt-BR');
+  const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
+  const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | null>(null);
+  const [activeExpeditionEvent, setActiveExpeditionEvent] = useState<ExpeditionEventDef | null>(null);
+  const [expeditionEventResult, setExpeditionEventResult] = useState<string | null>(null);
+  const [pendingNextFloorAfterEvent, setPendingNextFloorAfterEvent] = useState<{
+    dungeonId: string;
+    floor: number;
+  } | null>(null);
   const [rankUpBanner, setRankUpBanner] = useState<MageRank | null>(null);
   const [missionsState, setMissionsState] = useState(() => loadMissionsState());
   const missionRunRef = useRef({ usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 });
@@ -579,6 +616,9 @@ export const App: React.FC = () => {
   );
   const [completedPuzzleIds, setCompletedPuzzleIds] = useState<string[]>(
     () => initialAccountRef.current.completedPuzzleIds || []
+  );
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean>(
+    () => initialAccountRef.current.hasSeenOnboarding ?? true
   );
   const [activePuzzle, setActivePuzzle] = useState<AcademyPuzzleDef | null>(null);
   const activePuzzleRef = useRef<AcademyPuzzleDef | null>(null);
@@ -771,7 +811,8 @@ export const App: React.FC = () => {
       discoveredEasterEggs,
       clearedTournamentDifficulties,
       tutorialCompletedStages,
-      completedPuzzleIds
+      completedPuzzleIds,
+      hasSeenOnboarding
     });
   }, [
     player.mageXp,
@@ -790,7 +831,8 @@ export const App: React.FC = () => {
     discoveredEasterEggs,
     clearedTournamentDifficulties,
     tutorialCompletedStages,
-    completedPuzzleIds
+    completedPuzzleIds,
+    hasSeenOnboarding
   ]);
 
   // Sincronização automática do registro unificado de conquistas com bridge Steamworks/Desktop
@@ -1270,9 +1312,17 @@ export const App: React.FC = () => {
       sfxVolume: audioVolumes.sfx,
       musicVolume: audioVolumes.music,
       combatSpeed,
-      sortMode
+      sortMode,
+      language
     });
-  }, [audioVolumes, combatSpeed, sortMode]);
+  }, [audioVolumes, combatSpeed, sortMode, language]);
+
+  // Registro PWA Offline (Service Worker) com aviso discreto de atualização disponível
+  useEffect(() => {
+    return registerPwaServiceWorker((handle) => {
+      setPwaUpdate(handle);
+    });
+  }, []);
 
   // Real-time synchronization refs
   const enemyHpRef = useRef(enemy.hp);
@@ -3156,9 +3206,250 @@ export const App: React.FC = () => {
     if (currStage < 3) {
       startDungeonFloor(activeDungeon.dungeonId, currFloor, (currStage + 1) as 1 | 2 | 3);
     } else if (currFloor < activeDungeon.totalFloors) {
+      const triggered = activeDungeon.triggeredEventIds || [];
+      if (triggered.length === 0 && activeDungeon.totalFloors >= 3) {
+        const ev = pickRandomExpeditionEvent(triggered);
+        setActiveExpeditionEvent(ev);
+        setExpeditionEventResult(null);
+        setPendingNextFloorAfterEvent({ dungeonId: activeDungeon.dungeonId, floor: currFloor + 1 });
+        setActiveDungeon((prev) =>
+          prev ? { ...prev, triggeredEventIds: [...(prev.triggeredEventIds || []), ev.id] } : prev
+        );
+        return;
+      }
       startDungeonFloor(activeDungeon.dungeonId, currFloor + 1, 1);
     } else {
       handleExitDungeon();
+    }
+  };
+
+  // Item 4: Forja de Cartas no Bazar (Remover / Foil / Holo / Polychrome / Transmutar Naipe)
+  const handleForgeCard = (action: CardForgeAction) => {
+    if (!handleSpendCoins(action.cost)) return;
+    if (action.kind === 'remove') {
+      setFullDeck((prev) => prev.filter((c) => c.id !== action.cardId));
+      setDeck((prev) => prev.filter((c) => c.id !== action.cardId));
+      setHand((prev) => prev.filter((c) => c.id !== action.cardId));
+      setDiscardPile((prev) => prev.filter((c) => c.id !== action.cardId));
+      sounds.playUnequip();
+      addFloatingText('🔥 FORJA: CARTA REMOVIDA DO BARALHO!', 'text-rose-300 font-black', false);
+      return;
+    }
+
+    const mutateCard = (c: Card): Card => {
+      if (c.id !== action.cardId) return c;
+      if (action.kind === 'transmute' && action.newSuit) {
+        return { ...c, suit: action.newSuit };
+      }
+      if (action.kind === 'foil' || action.kind === 'holo' || action.kind === 'poly') {
+        return { ...c, edition: action.kind };
+      }
+      return c;
+    };
+
+    setFullDeck((prev) => prev.map(mutateCard));
+    setDeck((prev) => prev.map(mutateCard));
+    setHand((prev) => prev.map(mutateCard));
+    setDiscardPile((prev) => prev.map(mutateCard));
+    sounds.playComboChime(false);
+    const labelMap: Record<Exclude<CardForgeAction['kind'], 'remove'>, string> = {
+      foil: '✨ CARTA FORJADA: FOIL (+50 DANO)!',
+      holo: '✨ CARTA FORJADA: HOLO (+10 BURST)!',
+      poly: '🌈 CARTA FORJADA: POLYCHROME (×1,5 BURST)!',
+      transmute: '🔮 CARTA TRANSMUTADA PARA NOVO NAIPE!'
+    };
+    addFloatingText(labelMap[action.kind], 'text-amber-300 font-black', false);
+  };
+
+  // Item 5: Resolução de escolhas nos Eventos Aleatórios de Encruzilhada
+  const handleSelectExpeditionEventChoice = (choice: ExpeditionEventChoice) => {
+    const out = choice.outcome;
+    if (out.kind === 'heal_and_shield') {
+      const parts: string[] = [];
+      setPlayer((prev) => {
+        const nextMaxHp = prev.maxHp + (out.maxHpBonus || 0);
+        const healAmt = out.healPct ? Math.round(nextMaxHp * out.healPct) : 0;
+        const nextHp = Math.min(nextMaxHp, prev.hp + healAmt + (out.maxHpBonus || 0));
+        playerHpRef.current = nextHp;
+        const nextDiscards = prev.maxDiscards + (out.extraDiscard || 0);
+        return {
+          ...prev,
+          maxHp: nextMaxHp,
+          hp: nextHp,
+          shield: prev.shield + (out.shield || 0),
+          maxDiscards: nextDiscards,
+          discardsLeft: prev.discardsLeft + (out.extraDiscard || 0),
+          adventureState: {
+            ...prev.adventureState,
+            coins: prev.adventureState.coins + (out.coins || 0),
+            permanentRunDmg: (prev.adventureState.permanentRunDmg || 0) + (out.permDmgBonus || 0),
+            permanentRunBurst: (prev.adventureState.permanentRunBurst || 0) + (out.permBurstBonus || 0),
+            bonusDiscards: (prev.adventureState.bonusDiscards || 0) + (out.extraDiscard || 0)
+          }
+        };
+      });
+      if (out.healPct) parts.push(`+${Math.round(out.healPct * 100)}% Vida`);
+      if (out.maxHpBonus) parts.push(`+${out.maxHpBonus} Vida Máx.`);
+      if (out.shield) parts.push(`+${out.shield} Escudo`);
+      if (out.coins) parts.push(`+$${out.coins} Moedas`);
+      if (out.permDmgBonus) parts.push(`+${out.permDmgBonus} Dano Base`);
+      if (out.permBurstBonus) parts.push(`+${out.permBurstBonus} Burst Base`);
+      if (out.extraDiscard) parts.push(`+${out.extraDiscard} Descarte`);
+      setExpeditionEventResult(`Bênção recebida: ${parts.join(' • ')}!`);
+      return;
+    }
+
+    if (out.kind === 'blood_for_holo_copy') {
+      const hpLoss = Math.max(1, Math.round(playerRef.current.hp * out.hpCostPct));
+      setPlayer((prev) => {
+        const nextHp = Math.max(1, prev.hp - hpLoss);
+        playerHpRef.current = nextHp;
+        return { ...prev, hp: nextHp };
+      });
+      const candidates = [...fullDeckRef.current].filter((c) => !c.isJokerCard).sort((a, b) => b.order - a.order);
+      const topCard = candidates[0];
+      if (topCard) {
+        const dup: Card = {
+          ...topCard,
+          id: `${topCard.id}-ev-${Date.now()}`,
+          edition: out.edition
+        };
+        setFullDeck((prev) => [...prev, dup]);
+        setExpeditionEventResult(`Você ofereceu -${hpLoss} HP e duplicou ${topCard.rank}${topCard.suit} com edição ${out.edition.toUpperCase()}!`);
+      } else {
+        setExpeditionEventResult(`Você ofereceu -${hpLoss} HP ao altar.`);
+      }
+      return;
+    }
+
+    if (out.kind === 'enchant_random_card') {
+      if (out.coinCost && !handleSpendCoins(out.coinCost)) {
+        setExpeditionEventResult('Moedas insuficientes.');
+        return;
+      }
+      const candidates = [...fullDeckRef.current].filter((c) => !c.isJokerCard && c.edition !== out.edition);
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => (out.preferHighRank ? b.order - a.order : Math.random() - 0.5));
+        const picked = candidates[0];
+        const applyEd = (c: Card): Card => (c.id === picked.id ? { ...c, edition: out.edition } : c);
+        setFullDeck((prev) => prev.map(applyEd));
+        setDeck((prev) => prev.map(applyEd));
+        setHand((prev) => prev.map(applyEd));
+        setDiscardPile((prev) => prev.map(applyEd));
+        setExpeditionEventResult(`Carta ${picked.rank}${picked.suit} encantada com ${out.edition.toUpperCase()}!`);
+      } else {
+        setExpeditionEventResult('Todas as cartas elegíveis já estavam encantadas.');
+      }
+      return;
+    }
+
+    if (out.kind === 'remove_weak_cards') {
+      const removable = [...fullDeckRef.current]
+        .filter((c) => !c.isJokerCard)
+        .sort((a, b) => a.order - b.order);
+      const maxRemovable = Math.max(0, fullDeckRef.current.length - 20);
+      const toRemoveIds = new Set(removable.slice(0, Math.min(out.count, maxRemovable)).map((c) => c.id));
+      if (toRemoveIds.size > 0) {
+        setFullDeck((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
+        setDeck((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
+        setHand((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
+        setDiscardPile((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
+      }
+      if (out.coinsBonus) {
+        setPlayer((prev) => ({
+          ...prev,
+          adventureState: { ...prev.adventureState, coins: prev.adventureState.coins + out.coinsBonus! }
+        }));
+      }
+      setExpeditionEventResult(
+        `${toRemoveIds.size} carta(s) fraca(s) removida(s) do baralho${out.coinsBonus ? ` e +$${out.coinsBonus} Moedas` : ''}!`
+      );
+      return;
+    }
+
+    if (out.kind === 'blood_for_joker') {
+      const hpLoss = Math.max(1, Math.round(playerRef.current.hp * out.hpCostPct));
+      setPlayer((prev) => {
+        const nextHp = Math.max(1, prev.hp - hpLoss);
+        playerHpRef.current = nextHp;
+        return { ...prev, hp: nextHp };
+      });
+      const jokerCard: Card = {
+        id: `ev-joker-${Date.now()}`,
+        suit: 'JOKER',
+        rank: 'JOKER',
+        value: 12,
+        order: 15,
+        isJokerCard: true
+      };
+      setFullDeck((prev) => [...prev, jokerCard]);
+      setExpeditionEventResult(`Você sofreu -${hpLoss} HP e ganhou +1 Carta Joker no baralho!`);
+      return;
+    }
+
+    if (out.kind === 'gamble_coins_or_hp') {
+      if (Math.random() < out.winChance) {
+        setPlayer((prev) => ({
+          ...prev,
+          adventureState: { ...prev.adventureState, coins: prev.adventureState.coins + out.winCoins }
+        }));
+        setExpeditionEventResult(`Sorte grande! O cofre abriu e revelou +$${out.winCoins} Moedas!`);
+      } else {
+        const hpLoss = Math.max(1, Math.round(playerRef.current.hp * out.loseHpPct));
+        setPlayer((prev) => {
+          const nextHp = Math.max(1, prev.hp - hpLoss);
+          playerHpRef.current = nextHp;
+          return { ...prev, hp: nextHp };
+        });
+        setExpeditionEventResult(`O selo disparou! Você sofreu -${hpLoss} HP ao recuar.`);
+      }
+      return;
+    }
+
+    if (out.kind === 'buy_random_fairy') {
+      if (!handleSpendCoins(out.coinCost)) {
+        setExpeditionEventResult('Moedas insuficientes.');
+        return;
+      }
+      const ownedIds = new Set(playerRef.current.adventureState.fairies.map((f) => f.id));
+      const pool = FAIRIES_CATALOG.filter((f) => (f.rarity === 'rare' || f.rarity === 'epic') && !ownedIds.has(f.id));
+      const picked = pool[Math.floor(Math.random() * pool.length)] || FAIRIES_CATALOG[0];
+      if (picked) {
+        setPlayer((prev) => ({
+          ...prev,
+          adventureState: {
+            ...prev.adventureState,
+            fairies: [...prev.adventureState.fairies, { ...picked, specialEffect: 'hidden' }]
+          }
+        }));
+        setExpeditionEventResult(`Fada recrutada: ${picked.name} (slot oculto garantido)!`);
+      }
+    }
+  };
+
+  const handleContinueAfterExpeditionEvent = () => {
+    const next = pendingNextFloorAfterEvent;
+    setActiveExpeditionEvent(null);
+    setExpeditionEventResult(null);
+    setPendingNextFloorAfterEvent(null);
+    if (next) {
+      startDungeonFloor(next.dungeonId, next.floor, 1);
+    }
+  };
+
+  // Item 7: Conclusão do Onboarding de Primeira Viagem
+  const handleFinishOnboarding = (chosenName: string, goToAcademy: boolean) => {
+    const cleanName = sanitizeMageName(chosenName);
+    setPlayer((prev) => {
+      const baseAvatar = prev.avatarConfig || DEFAULT_MAGE_AVATAR;
+      const nextAvatar: AvatarConfig = { ...baseAvatar, name: cleanName };
+      saveMageProfile(cleanName, nextAvatar);
+      return { ...prev, name: cleanName, avatarConfig: nextAvatar };
+    });
+    setHasSeenOnboarding(true);
+    setSaveSlotRefreshToken((n) => n + 1);
+    if (goToAcademy) {
+      handleStartAcademyStage(1);
     }
   };
 
@@ -3218,6 +3509,7 @@ export const App: React.FC = () => {
     setClearedTournamentDifficulties([]);
     setTutorialCompletedStages([]);
     setCompletedPuzzleIds([]);
+    setHasSeenOnboarding(false);
     setActivePuzzle(null);
     setActiveBossDialogue(null);
     setActiveCardSkin('classic');
@@ -3253,7 +3545,143 @@ export const App: React.FC = () => {
     });
     resetComebackMusic();
     setCurrentScreen('title');
-    addFloatingText('Progresso da conta resetado!', 'text-amber-300 font-bold', false);
+    setSaveSlotRefreshToken((n) => n + 1);
+    addFloatingText(`Progresso do Perfil ${activeSaveSlot} resetado!`, 'text-amber-300 font-bold', false);
+  };
+
+  const handleSelectSaveSlot = (nextSlot: SaveSlotId) => {
+    if (nextSlot === activeSaveSlot) {
+      setIsSaveSlotModalOpen(false);
+      return;
+    }
+    suppressCosmeticToastsRef.current = true;
+    setAchievementQueue([]);
+    setActiveSaveSlot(nextSlot);
+    setActiveSaveSlotState(nextSlot);
+
+    const profile = loadMageProfile(nextSlot);
+    const account = loadAccountState(nextSlot);
+    const cleared = loadClearedDungeonIds(nextSlot);
+    const missions = loadMissionsState(nextSlot);
+    const savedRun = loadActiveRun(nextSlot);
+    const gStats = getGrimoireStats(account.equippedGrimoire);
+    const rankStats = getRankStats(account.mageRank);
+    const startMaxHp = 300 + rankStats.bonusMaxHp;
+    const startDiscards = gStats.discards + rankStats.bonusDiscards;
+
+    const basePlayerState: CharacterState = {
+      name: profile.name,
+      race: (profile.avatarConfig.race as CharacterState['race']) || 'Elfo',
+      avatarConfig: profile.avatarConfig,
+      maxHp: startMaxHp,
+      hp: startMaxHp,
+      shield: 0,
+      baseDamage: 0,
+      form: 'BASIC',
+      hasTransformed: false,
+      deckTheme: account.equippedGrimoire.deckTheme,
+      discardsLeft: startDiscards,
+      maxDiscards: startDiscards,
+      maxSpells: gStats.maxSpells,
+      spellsLeft: gStats.maxSpells,
+      mageRank: account.mageRank,
+      mageXp: account.mageXp,
+      nextRankXp: MAGE_RANKS[account.mageRank].xpNeeded,
+      equippedGrimoire: account.equippedGrimoire,
+      grimoireInventory: account.grimoireInventory,
+      unlockedTitles: account.unlockedTitles || [],
+      activeTitle: account.activeTitle || '',
+      adventureState: createEmptyAdventureState(),
+      burstCharge: 0,
+      isBurstActive: false,
+      burstTurnsLeft: 0
+    };
+
+    let hydratedPlayer: CharacterState = basePlayerState;
+    if (savedRun) {
+      const { nextAdv, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(
+        savedRun.playerCombat.adventureState,
+        account.equippedGrimoire
+      );
+      const syncedMaxHp = startMaxHp + bonusMaxHpFromGrimoire;
+      const syncedDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdv.bonusDiscards || 0);
+      const syncedSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdv.extraHandsBonus || 0);
+      hydratedPlayer = {
+        ...basePlayerState,
+        ...savedRun.playerCombat,
+        maxHp: Math.max(syncedMaxHp, savedRun.playerCombat.maxHp),
+        hp: Math.min(Math.max(syncedMaxHp, savedRun.playerCombat.maxHp), savedRun.playerCombat.hp),
+        maxDiscards: syncedDiscards,
+        discardsLeft: Math.min(syncedDiscards, savedRun.playerCombat.discardsLeft),
+        maxSpells: syncedSpells,
+        spellsLeft: Math.min(syncedSpells, Math.max(1, savedRun.playerCombat.spellsLeft)),
+        adventureState: nextAdv,
+        deckTheme: account.equippedGrimoire.deckTheme
+      };
+      setActiveDungeon(savedRun.activeDungeon);
+      setEnemy(savedRun.enemy);
+      enemyHpRef.current = savedRun.enemy.hp;
+      setFullDeck(savedRun.fullDeck);
+      setDeck(savedRun.deck);
+      setHand(savedRun.hand);
+      setDiscardPile(savedRun.discardPile);
+      setTurnCount(savedRun.turnCount);
+      setIsAdventureShopOpen(Boolean(savedRun.isAdventureShopOpen));
+      setSavedShopOffer(savedRun.savedShopOffer || null);
+      setTournamentBracket(savedRun.tournamentBracket || null);
+    } else {
+      const freshDeck = shuffleDeck(createDeck52(account.equippedGrimoire.deckTheme, account.equippedGrimoire.jokersAdded || 0));
+      setActiveDungeon(null);
+      setFullDeck(freshDeck);
+      setDeck(freshDeck.slice(8));
+      setHand(freshDeck.slice(0, 8));
+      setDiscardPile([]);
+      setTurnCount(1);
+      setIsAdventureShopOpen(false);
+      setSavedShopOffer(null);
+      setTournamentBracket(null);
+    }
+
+    playerHpRef.current = hydratedPlayer.hp;
+    playerSpellsLeftRef.current = hydratedPlayer.spellsLeft;
+    setPlayer(hydratedPlayer);
+    setClearedDungeonIds(cleared);
+    setMissionsState(missions);
+    setCareerStats(account.careerStats || { ...DEFAULT_CAREER_STATS });
+    setDiscoveredMonsterIds(account.discoveredMonsterIds || []);
+    setDiscoveredHandCategories(account.discoveredHandCategories || []);
+    setClaimedBestiaryDimensions(account.claimedBestiaryDimensions || []);
+    setClearedTournamentDifficulties(account.clearedTournamentDifficulties || []);
+    setTutorialCompletedStages(account.tutorialCompletedStages || []);
+    setCompletedPuzzleIds(account.completedPuzzleIds || []);
+    setHasSeenOnboarding(account.hasSeenOnboarding ?? true);
+    setActiveCardSkin(account.activeCardSkin || 'classic');
+    setActivePortraitFrame(account.activePortraitFrame || 'classic');
+    setActiveCastStyle(account.activeCastStyle || 'standard');
+    setDiscoveredEasterEggs(account.discoveredEasterEggs || []);
+    setActivePuzzle(null);
+    setAcademySession(null);
+    setActiveBossDialogue(null);
+    setIsTrainingMode(false);
+    setSelectedCardIds([]);
+    lastRecordedTournamentRoundRef.current = null;
+    clearTournamentBroadcast();
+    resetCombatUiState(1);
+    resetComebackMusic();
+    setCurrentScreen('title');
+    setIsSaveSlotModalOpen(false);
+    setSaveSlotRefreshToken((n) => n + 1);
+    addFloatingText(`Perfil ${nextSlot} (${profile.name}) carregado!`, 'text-cyan-300 font-black', false);
+  };
+
+  const handleResetSpecificSaveSlot = (slotToReset: SaveSlotId) => {
+    if (slotToReset === activeSaveSlot) {
+      handleResetProgress(false);
+      return;
+    }
+    resetSaveSlot(slotToReset);
+    setSaveSlotRefreshToken((n) => n + 1);
+    addFloatingText(`Perfil ${slotToReset} resetado! Seu perfil atual foi mantido.`, 'text-amber-300 font-bold', false);
   };
 
   const handleUnlockAllProgress = () => {
@@ -3882,6 +4310,21 @@ export const App: React.FC = () => {
           }}
           isFullscreen={isFullscreen}
           onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
+          activeSaveSlot={activeSaveSlot}
+          onOpenSaveSlots={() => {
+            sounds.playClick();
+            setSaveSlotRefreshToken((n) => n + 1);
+            setIsSaveSlotModalOpen(true);
+          }}
+          language={language}
+          onToggleLanguage={() => {
+            sounds.playClick();
+            setLanguage((prev) => (prev === 'pt-BR' ? 'en-US' : 'pt-BR'));
+          }}
+          onOpenPatchNotes={() => {
+            sounds.playClick();
+            setIsPatchNotesOpen(true);
+          }}
         />
       )}
 
@@ -4038,9 +4481,9 @@ export const App: React.FC = () => {
             isTrainingMode={isTrainingMode}
           />
 
-          <main className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 max-w-6xl mx-auto w-full select-none`}>
+          <main className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 pointer-events-none max-w-6xl mx-auto w-full select-none`}>
             {isTrainingMode && !academySession && (
-              <div className={`w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 px-2.5 ${isMobileLandscape ? 'py-1 mb-1' : 'py-1.5 mb-2'} rounded-none shrink-0 z-30`}>
+              <div className={`pointer-events-auto w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 px-2.5 ${isMobileLandscape ? 'py-1 mb-1' : 'py-1.5 mb-2'} rounded-none shrink-0 z-30`}>
                 <div className="flex items-center gap-2 flex-wrap text-[10px] font-pixel">
                   <span className="text-amber-300 font-black flex items-center gap-1">
                     <Target className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
@@ -4095,7 +4538,7 @@ export const App: React.FC = () => {
                 </div>
               </div>
             )}
-            <div className={`w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}>
+            <div className={`pointer-events-auto w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}>
               <div className="flex-1 flex justify-start overflow-visible min-w-0">
                 <FairiesBar
                   fairies={player.adventureState.fairies}
@@ -4268,7 +4711,7 @@ export const App: React.FC = () => {
             )}
 
             {/* Mão de Cartas + Baralho + Botões de Ação */}
-            <div className="flex flex-col items-center shrink-0 pb-1 select-none w-full">
+            <div className="pointer-events-auto flex flex-col items-center shrink-0 pb-1 select-none w-full relative z-20">
               <div className="w-full flex items-center justify-center gap-2 sm:gap-5 px-1 overflow-visible">
                 <div className="flex-1 flex justify-center overflow-visible">
                   <HandView
@@ -4856,7 +5299,9 @@ export const App: React.FC = () => {
             onBuyFairy={handleBuyFairy}
             onSellFairy={handleSellFairy}
             onBuyContract={handleBuyContract}
+            onForgeCard={academySession?.phase === 'bazar' ? undefined : handleForgeCard}
             onSpendCoins={handleSpendCoins}
+            language={language}
             onNextFloor={academySession?.phase === 'bazar' ? handleCompleteAcademyBazar : handleProceedToNextFloorAfterShop}
             deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
             signedContractIds={player.adventureState.contractsSigned}
@@ -5118,6 +5563,22 @@ export const App: React.FC = () => {
         onOpenLegal={(tab) => setLegalModalTab(tab)}
       />
 
+      {pwaUpdate && (
+        <div
+          role="status"
+          className="fixed bottom-3 right-3 z-[130] game-bevel bg-slate-950/95 border-2 border-emerald-400 px-3.5 py-2 flex items-center gap-3 shadow-2xl"
+        >
+          <span className="ui-label text-emerald-200">{t(language, 'pwa.updateAvailable')}</span>
+          <button
+            type="button"
+            onClick={() => pwaUpdate.applyUpdate()}
+            className="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 ui-label font-black cursor-pointer"
+          >
+            {t(language, 'pwa.updateBtn')}
+          </button>
+        </div>
+      )}
+
       <div
         ref={(el) => {
           if (el) spellVfxEngine.mount(el);
@@ -5147,6 +5608,57 @@ export const App: React.FC = () => {
             onChangeVolumes={setAudioVolumes}
             activeTrack={sounds.getActiveOrchestraTrack()}
             onOpenVfxLab={() => setIsVfxLabOpen(true)}
+          />
+        )}
+
+        {isSaveSlotModalOpen && (
+          <SaveSlotModal
+            isOpen={isSaveSlotModalOpen}
+            activeSlot={activeSaveSlot}
+            refreshToken={saveSlotRefreshToken}
+            language={language}
+            onSelectSlot={handleSelectSaveSlot}
+            onResetSlot={handleResetSpecificSaveSlot}
+            onSlotImported={(importedSlot) => {
+              setSaveSlotRefreshToken((n) => n + 1);
+              if (importedSlot === activeSaveSlot) {
+                // Recarrega o perfil ativo imediatamente após importação
+                const otherSlot: SaveSlotId = importedSlot === 1 ? 2 : 1;
+                setActiveSaveSlotState(otherSlot);
+                setTimeout(() => handleSelectSaveSlot(importedSlot), 0);
+              }
+            }}
+            onClose={() => setIsSaveSlotModalOpen(false)}
+          />
+        )}
+
+        {activeExpeditionEvent && (
+          <ExpeditionEventModal
+            event={activeExpeditionEvent}
+            playerCoins={player.adventureState.coins}
+            language={language}
+            resultMessage={expeditionEventResult}
+            onSelectChoice={handleSelectExpeditionEventChoice}
+            onContinue={handleContinueAfterExpeditionEvent}
+          />
+        )}
+
+        {currentScreen === 'title' && !hasSeenOnboarding && !isSaveSlotModalOpen && legalModalTab === null && (
+          <WelcomeOnboardingModal
+            isOpen={true}
+            initialName={player.name}
+            slotNumber={activeSaveSlot}
+            language={language}
+            onStartAcademy={(name) => handleFinishOnboarding(name, true)}
+            onSkipToMenu={(name) => handleFinishOnboarding(name, false)}
+          />
+        )}
+
+        {isPatchNotesOpen && (
+          <PatchNotesModal
+            isOpen={isPatchNotesOpen}
+            language={language}
+            onClose={() => setIsPatchNotesOpen(false)}
           />
         )}
 

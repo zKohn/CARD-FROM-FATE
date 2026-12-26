@@ -43,10 +43,15 @@ export interface FormPassiveEffects {
   maxHpShieldRatioOnCast: number;
   maxHpHealRatioOnCast: number;
   lifestealRatio: number;
+  lifestealMaxHpCapRatio: number;
+  executeHpThreshold: number;
+  executeBonusMultiplier: number;
   shieldReflectRatio: number;
   healMultiplier: number;
   incomingDamageMultiplier: number;
   outgoingDamageMultiplier: number;
+  shatterEnemyShieldBeforeDamage: boolean;
+  unshieldedBonusMultiplier: number;
 }
 
 const FORM_PASSIVES: Record<FormType, FormPassiveEffects> = {
@@ -58,10 +63,15 @@ const FORM_PASSIVES: Record<FormType, FormPassiveEffects> = {
     maxHpShieldRatioOnCast: 0,
     maxHpHealRatioOnCast: 0,
     lifestealRatio: 0,
+    lifestealMaxHpCapRatio: 0,
+    executeHpThreshold: 0,
+    executeBonusMultiplier: 1,
     shieldReflectRatio: 0,
     healMultiplier: 1,
     incomingDamageMultiplier: 1,
-    outgoingDamageMultiplier: 1
+    outgoingDamageMultiplier: 1,
+    shatterEnemyShieldBeforeDamage: false,
+    unshieldedBonusMultiplier: 1
   },
   'ELEMENTAL JOKER': {
     bonusBurstOnCast: 10,
@@ -71,10 +81,15 @@ const FORM_PASSIVES: Record<FormType, FormPassiveEffects> = {
     maxHpShieldRatioOnCast: 0.025,
     maxHpHealRatioOnCast: 0.025,
     lifestealRatio: 0,
+    lifestealMaxHpCapRatio: 0,
+    executeHpThreshold: 0,
+    executeBonusMultiplier: 1,
     shieldReflectRatio: 0,
     healMultiplier: 1,
     incomingDamageMultiplier: 1,
-    outgoingDamageMultiplier: 1.25
+    outgoingDamageMultiplier: 1.25,
+    shatterEnemyShieldBeforeDamage: false,
+    unshieldedBonusMultiplier: 1
   },
   'SHADOW JOKER': {
     bonusBurstOnCast: 10,
@@ -84,36 +99,51 @@ const FORM_PASSIVES: Record<FormType, FormPassiveEffects> = {
     maxHpShieldRatioOnCast: 0,
     maxHpHealRatioOnCast: 0,
     lifestealRatio: 0.08,
+    lifestealMaxHpCapRatio: 0.12,
+    executeHpThreshold: 0.4,
+    executeBonusMultiplier: 1.25,
     shieldReflectRatio: 0,
     healMultiplier: 1,
     incomingDamageMultiplier: 1,
-    outgoingDamageMultiplier: 1
+    outgoingDamageMultiplier: 1,
+    shatterEnemyShieldBeforeDamage: false,
+    unshieldedBonusMultiplier: 1
   },
   'LIGHT JOKER': {
-    bonusBurstOnCast: 0,
-    formBurstMultiplier: 1,
-    shieldToDamageRatio: 0.2,
-    shieldOnCast: 0,
-    maxHpShieldRatioOnCast: 0,
-    maxHpHealRatioOnCast: 0,
-    lifestealRatio: 0,
-    shieldReflectRatio: 0.35,
-    healMultiplier: 1.25,
-    incomingDamageMultiplier: 1,
-    outgoingDamageMultiplier: 1
-  },
-  'VOID JOKER': {
-    bonusBurstOnCast: 4,
+    bonusBurstOnCast: 5,
     formBurstMultiplier: 1,
     shieldToDamageRatio: 0,
-    shieldOnCast: 25,
+    shieldOnCast: 0,
+    maxHpShieldRatioOnCast: 0.12,
+    maxHpHealRatioOnCast: 0,
+    lifestealRatio: 0,
+    lifestealMaxHpCapRatio: 0,
+    executeHpThreshold: 0,
+    executeBonusMultiplier: 1,
+    shieldReflectRatio: 0,
+    healMultiplier: 1,
+    incomingDamageMultiplier: 1,
+    outgoingDamageMultiplier: 1,
+    shatterEnemyShieldBeforeDamage: false,
+    unshieldedBonusMultiplier: 1
+  },
+  'VOID JOKER': {
+    bonusBurstOnCast: 6,
+    formBurstMultiplier: 1,
+    shieldToDamageRatio: 0,
+    shieldOnCast: 0,
     maxHpShieldRatioOnCast: 0.08,
     maxHpHealRatioOnCast: 0,
     lifestealRatio: 0,
+    lifestealMaxHpCapRatio: 0,
+    executeHpThreshold: 0,
+    executeBonusMultiplier: 1,
     shieldReflectRatio: 0,
     healMultiplier: 1,
-    incomingDamageMultiplier: 0.8,
-    outgoingDamageMultiplier: 1
+    incomingDamageMultiplier: 1,
+    outgoingDamageMultiplier: 1,
+    shatterEnemyShieldBeforeDamage: true,
+    unshieldedBonusMultiplier: 1.2
   }
 };
 

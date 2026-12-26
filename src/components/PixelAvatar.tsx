@@ -3011,13 +3011,28 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           </g>
         )}
 
-        {/* 26. MÁSCARA DO ECLIPSE (EXPEDIÇÃO) */}
+        {/* 26. MÁSCARA DO ECLIPSE (EXPEDIÇÃO — Máscara de baile/visor arcano ajustado aos olhos e ponte do nariz) */}
         {effectiveAccessory === 'eclipse_hood_mask' && (
           <g id="layer-acc-eclipse-hood-mask">
-            <path d="M 36,62 Q 64,54 92,62 L 88,88 Q 64,96 40,88 Z" fill={accBase} stroke={accOutline} strokeWidth="1.6" />
-            <path d="M 44,68 Q 64,62 84,68" fill="none" stroke={accLight} strokeWidth="1.4" opacity="0.8" />
-            <circle cx="64" cy="76" r="5" fill={accShadow} stroke={robeTrim} strokeWidth="1.3" />
-            <path d="M 64,72 A 4 4 0 1 0 64,80 A 2.6 4 0 1 1 64,72 Z" fill={robeTrim} />
+            {/* Corpo da máscara contornando têmporas, sobrancelhas e maçãs do rosto com recortes vazados para os olhos reais */}
+            <path
+              fillRule="evenodd"
+              d="M 34,60 C 36,51 48,48 59,51 L 64,46 L 69,51 C 80,48 92,51 94,60 C 95,67 90,72 80,72 C 72,72 67,69 64,74 C 61,69 56,72 48,72 C 38,72 33,67 34,60 Z M 39,63.5 Q 47,57 55,63.5 Q 47,69.5 39,63.5 Z M 73,63.5 Q 81,57 89,63.5 Q 81,69.5 73,63.5 Z"
+              fill={accBase}
+              stroke={accOutline}
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            {/* Abas laterais estilizadas acompanhando as têmporas */}
+            <path d="M 35,58 L 28,51 L 34,63 Z" fill={accLight} stroke={accOutline} strokeWidth="1.1" strokeLinejoin="round" />
+            <path d="M 93,58 L 100,51 L 94,63 Z" fill={accLight} stroke={accOutline} strokeWidth="1.1" strokeLinejoin="round" />
+            {/* Friso metálico contornando os olhos e a crista frontal */}
+            <path d="M 39,63.5 Q 47,57 55,63.5 Q 47,69.5 39,63.5 Z" fill="none" stroke={robeTrim} strokeWidth="1.2" />
+            <path d="M 73,63.5 Q 81,57 89,63.5 Q 81,69.5 73,63.5 Z" fill="none" stroke={robeTrim} strokeWidth="1.2" />
+            <path d="M 41,54 Q 52,51 60,54 M 87,54 Q 76,51 68,54" fill="none" stroke={accLight} strokeWidth="1.1" opacity="0.85" />
+            {/* Emblema do Eclipse centralizado exatamente entre as sobrancelhas */}
+            <circle cx="64" cy="56" r="4.2" fill={accShadow} stroke={robeTrim} strokeWidth="1.2" />
+            <path d="M 64.6,52.6 A 3.4 3.4 0 1 0 64.6,59.4 A 2.4 3.4 0 1 1 64.6,52.6 Z" fill={robeTrim} />
           </g>
         )}
         </g>

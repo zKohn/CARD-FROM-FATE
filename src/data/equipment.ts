@@ -893,13 +893,13 @@ export const CONTRACTS: ContractItem[] = [
     name: 'Pacto do Eco Sombrio',
     type: 'epic',
     icon: '🌑',
-    description: 'Todas as mãos jogadas do Naipe Posicional 1 aumentam permanentemente em +1 o contador de Burst base dos feitiços nesta aventura.',
-    lore: 'Cada conjuração do primeiro fluxo grava ecos persistentes no grimório, intensificando os feitiços seguintes.',
+    description: 'Todas as cartas do Naipe Posicional 1 (Sombrio) adicionam permanentemente +6 ao Dano base dos feitiços nesta aventura.',
+    lore: 'Cada carta sombria gravada na conjuração aprofunda o poder bruto de todos os feitiços seguintes.',
     costCoins: 25,
     action: {
-      type: 'positional_hand_burst_growth',
+      type: 'positional_card_dmg_growth',
       targetSlot: 1,
-      amount: 1
+      amount: 6
     }
   },
   {
