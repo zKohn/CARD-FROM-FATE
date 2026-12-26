@@ -1845,7 +1845,110 @@ textarea:focus-visible,
   .animate-creature-glide,
   .animate-gear-slow,
   .animate-steam-toast-in,
-  .animate-steam-toast-bar {
+  .animate-steam-toast-bar,
+  .animate-boot-orbit-cw,
+  .animate-boot-orbit-ccw,
+  .animate-boot-card-breathe,
+  .animate-boot-star-pulse,
+  .animate-boot-title-shimmer,
+  .animate-boot-bar-glint,
+  .animate-boot-ring-burst {
     animation: none !important;
   }
+}
+
+/* Animações da Tela de Carregamento Inicial (GameLoadingSplash) */
+@keyframes bootOrbitCw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bootOrbitCcw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes bootCardBreathe {
+  0%, 100% { filter: brightness(0.95); }
+  50% { filter: brightness(1.18) drop-shadow(0 0 10px rgba(251, 191, 36, 0.45)); }
+}
+
+@keyframes bootStarPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(251, 191, 36, 0.42); }
+  50% { transform: scale(1.07); box-shadow: 0 0 40px rgba(192, 132, 252, 0.65); }
+}
+
+@keyframes bootTitleShimmer {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+
+@keyframes bootBarGlint {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes bootRingBurst {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+.animate-boot-orbit-cw {
+  animation: bootOrbitCw 16s linear infinite;
+}
+
+.animate-boot-orbit-ccw {
+  animation: bootOrbitCcw 11s linear infinite;
+}
+
+.animate-boot-card-breathe {
+  animation: bootCardBreathe 2.2s ease-in-out infinite;
+}
+
+.animate-boot-star-pulse {
+  animation: bootStarPulse 1.8s ease-in-out infinite;
+}
+
+.animate-boot-title-shimmer {
+  animation: bootTitleShimmer 2.4s ease-in-out infinite;
+}
+
+.animate-boot-bar-glint {
+  animation: bootBarGlint 1.3s linear infinite;
+}
+
+.animate-boot-ring-burst {
+  animation: bootRingBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Acessibilidade: Movimento Reduzido explícito ativado pelo usuário */
+.reduced-motion-mode .animate-screenshake-epic,
+.reduced-motion-mode .animate-screenshake-cataclysm,
+.reduced-motion-mode .animate-float,
+.reduced-motion-mode .animate-pulse-glow,
+.reduced-motion-mode .animate-mystic-aura,
+.reduced-motion-mode .animate-flora-sway,
+.reduced-motion-mode .animate-creature-bob,
+.reduced-motion-mode .animate-creature-glide,
+.reduced-motion-mode .animate-gear-slow,
+.reduced-motion-mode .animate-egg-activate,
+.reduced-motion-mode .animate-boot-orbit-cw,
+.reduced-motion-mode .animate-boot-orbit-ccw,
+.reduced-motion-mode .animate-boot-card-breathe,
+.reduced-motion-mode .animate-boot-star-pulse,
+.reduced-motion-mode .animate-boot-title-shimmer,
+.reduced-motion-mode .animate-boot-bar-glint,
+.reduced-motion-mode .animate-boot-ring-burst {
+  animation: none !important;
+}
+
+/* Modo Economia de Bateria: oculta camada de partículas Canvas2D de clima */
+.battery-saver-mode canvas[data-atmosphere-canvas="true"] {
+  display: none !important;
+}
+
+/* Alto Contraste / Daltonismo nos Naipes */
+.colorblind-suits-mode .suit-high-contrast {
+  filter: contrast(1.25) saturate(1.28);
+  outline: 1px solid rgba(255, 255, 255, 0.35);
 }

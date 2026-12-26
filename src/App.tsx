@@ -93,6 +93,14 @@ import {
   pickRandomExpeditionEvent
 } from './data/expeditionEvents';
 import {
+  RiskSealId,
+  computeRiskEnemyHpMultiplier,
+  computeRiskPriceMultiplier,
+  computeRiskXpBonusPct
+} from './data/riskSeals';
+import { BossBanterTrigger, pickBossBanterLine } from './data/bossBanter';
+import { setHapticsEnabled } from './utils/haptics';
+import {
   loadAccountState,
   saveAccountState,
   loadMageProfile,
@@ -144,6 +152,7 @@ import { formatGameNumber } from './utils/numberFormat';
 import { ExpeditionBackdrop, ExpeditionLocationPlaque } from './components/ExpeditionBackdrop';
 import { getExpeditionShaderTint } from './data/expeditionScenes';
 import { TitleScreen } from './components/TitleScreen';
+import { GameLoadingSplash } from './components/GameLoadingSplash';
 import { PlayerSidebar } from './components/PlayerSidebar';
 import { FairiesBar } from './components/FairiesBar';
 import { OpponentCorner } from './components/OpponentCorner';
@@ -229,6 +238,9 @@ const WelcomeOnboardingModal = lazy(() =>
 );
 const PatchNotesModal = lazy(() =>
   import('./components/PatchNotesModal').then((m) => ({ default: m.PatchNotesModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
 );
 const AudioSettingsModal = lazy(() =>
   import('./components/AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal }))
@@ -498,7 +510,18 @@ export const App: React.FC = () => {
   const [isSaveSlotModalOpen, setIsSaveSlotModalOpen] = useState(false);
   const [saveSlotRefreshToken, setSaveSlotRefreshToken] = useState(0);
   const [language, setLanguage] = useState<AppLanguage>(() => initialPrefsRef.current.language || 'pt-BR');
+  const [isBootSplashVisible, setIsBootSplashVisible] = useState(true);
   const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => Boolean(initialPrefsRef.current.reducedMotion));
+  const [batterySaver, setBatterySaver] = useState<boolean>(() => Boolean(initialPrefsRef.current.batterySaver));
+  const [colorblindSuits, setColorblindSuits] = useState<boolean>(() => Boolean(initialPrefsRef.current.colorblindSuits));
+  const [hapticsEnabled, setHapticsEnabledState] = useState<boolean>(() => initialPrefsRef.current.hapticsEnabled !== false);
+  const [maxRiskSealsClearedByDungeon, setMaxRiskSealsClearedByDungeon] = useState<Record<string, number>>(
+    () => loadAccountState().maxRiskSealsClearedByDungeon || {}
+  );
+  const [bossBanter, setBossBanter] = useState<string | null>(null);
+  const bossBanterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | null>(null);
   const [activeExpeditionEvent, setActiveExpeditionEvent] = useState<ExpeditionEventDef | null>(null);
   const [expeditionEventResult, setExpeditionEventResult] = useState<string | null>(null);
@@ -664,7 +687,7 @@ export const App: React.FC = () => {
   const [isVfxLabOpen, setIsVfxLabOpen] = useState(false);
   const isAudioMuted =
     audioVolumes.master <= 0 || (audioVolumes.sfx <= 0 && audioVolumes.music <= 0);
-  const [combatSpeed, setCombatSpeed] = useState<1 | 2>(() => initialPrefsRef.current.combatSpeed);
+  const [combatSpeed, setCombatSpeed] = useState<1 | 2 | 3>(() => initialPrefsRef.current.combatSpeed);
   const [comebackMusicActive, setComebackMusicActive] = useState(false);
   const [isJokerTransforming, setIsJokerTransforming] = useState(false);
   const [lateralWarning, setLateralWarning] = useState<string | null>(null);
@@ -725,6 +748,9 @@ export const App: React.FC = () => {
       }
       if (lateralWarningTimerRef.current !== null) {
         clearTimeout(lateralWarningTimerRef.current);
+      }
+      if (bossBanterTimerRef.current !== null) {
+        clearTimeout(bossBanterTimerRef.current);
       }
     };
   }, []);
@@ -812,7 +838,8 @@ export const App: React.FC = () => {
       clearedTournamentDifficulties,
       tutorialCompletedStages,
       completedPuzzleIds,
-      hasSeenOnboarding
+      hasSeenOnboarding,
+      maxRiskSealsClearedByDungeon
     });
   }, [
     player.mageXp,
@@ -832,7 +859,8 @@ export const App: React.FC = () => {
     clearedTournamentDifficulties,
     tutorialCompletedStages,
     completedPuzzleIds,
-    hasSeenOnboarding
+    hasSeenOnboarding,
+    maxRiskSealsClearedByDungeon
   ]);
 
   // Sincronização automática do registro unificado de conquistas com bridge Steamworks/Desktop
@@ -1313,9 +1341,24 @@ export const App: React.FC = () => {
       musicVolume: audioVolumes.music,
       combatSpeed,
       sortMode,
-      language
+      language,
+      reducedMotion,
+      batterySaver,
+      colorblindSuits,
+      hapticsEnabled
     });
-  }, [audioVolumes, combatSpeed, sortMode, language]);
+  }, [audioVolumes, combatSpeed, sortMode, language, reducedMotion, batterySaver, colorblindSuits, hapticsEnabled]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      const root = document.documentElement;
+      root.classList.toggle('reduced-motion-mode', reducedMotion);
+      root.classList.toggle('battery-saver-mode', batterySaver);
+      root.classList.toggle('colorblind-suits-mode', colorblindSuits);
+    }
+    spellVfxEngine.setReducedMotion(reducedMotion);
+    setHapticsEnabled(hapticsEnabled);
+  }, [reducedMotion, batterySaver, colorblindSuits, hapticsEnabled]);
 
   // Registro PWA Offline (Service Worker) com aviso discreto de atualização disponível
   useEffect(() => {
@@ -1731,6 +1774,35 @@ export const App: React.FC = () => {
     },
     onDungeonCompleted: (dungeonId) => {
       const { usedFairies, usedContracts, usedAce, handsPlayed } = missionRunRef.current;
+      const activeSeals = activeDungeon?.activeRiskSeals || [];
+      if (activeSeals.length > 0) {
+        setMaxRiskSealsClearedByDungeon((prev) => ({
+          ...prev,
+          [dungeonId]: Math.max(prev[dungeonId] || 0, activeSeals.length)
+        }));
+        const bonusPct = computeRiskXpBonusPct(activeSeals);
+        const bonusXp = Math.max(10, Math.round(40 * (bonusPct / 100)));
+        setPlayer((prev) => {
+          const nextXp = prev.mageXp + bonusXp;
+          let currentRank = prev.mageRank;
+          let nextRankThreshold = prev.nextRankXp;
+          while (nextXp >= nextRankThreshold) {
+            const nextRank = getNextRank(currentRank);
+            if (!nextRank) break;
+            currentRank = nextRank;
+            nextRankThreshold = MAGE_RANKS[nextRank].xpNeeded;
+          }
+          return { ...prev, mageXp: nextXp, mageRank: currentRank, nextRankXp: nextRankThreshold };
+        });
+        enqueueAchievement({
+          dedupeKey: `risk-seals-${dungeonId}-${activeSeals.length}`,
+          category: 'mission',
+          badgeLabel: language === 'en-US' ? 'RISK SEALS MASTERED' : 'SELOS DE RISCO SUPERADOS',
+          title: `${activeSeals.length}/4 ${language === 'en-US' ? 'Seals' : 'Selos'} (+${bonusXp} XP)`,
+          subtitle: `+${bonusPct}% XP ${language === 'en-US' ? 'bonus applied' : 'de bônus conquistado'}`,
+          accent: 'purple'
+        });
+      }
       incrementSimpleProgress('simple-win-dungeon', 1);
       const toComplete = [`clear-${dungeonId}`];
       if (!usedFairies) toComplete.push(`no-fairies-${dungeonId}`);
@@ -1805,6 +1877,18 @@ export const App: React.FC = () => {
     },
     onTournamentHeal: (amount) => {
       setLastTournamentHeal(amount);
+    },
+    onBossBanter: (trigger: BossBanterTrigger) => {
+      const line = pickBossBanterLine(enemy.name, trigger, language);
+      if (!line) return;
+      setBossBanter(line);
+      if (bossBanterTimerRef.current !== null) {
+        clearTimeout(bossBanterTimerRef.current);
+      }
+      bossBanterTimerRef.current = setTimeout(() => {
+        bossBanterTimerRef.current = null;
+        setBossBanter(null);
+      }, 4200);
     },
     onTournamentCompleted: (difficulty) => {
       const info = getTournamentDifficultyInfo(difficulty);
@@ -2378,10 +2462,15 @@ export const App: React.FC = () => {
         };
 
     const { nextAdv: nextAdventureState, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(rawAdvState, grimoire);
+    const activeSeals = activeDungeonState.activeRiskSeals || [];
     const startMaxHp = startMaxHpBase + bonusMaxHpFromGrimoire;
     const activeFairies = nextAdventureState.fairies;
-    const rawStartDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdventureState.bonusDiscards || 0);
-    const startDiscards = modifier?.zeroDiscards ? 0 : rawStartDiscards;
+    const rawStartDiscards =
+      gStats.discards +
+      rankStats.bonusDiscards +
+      (nextAdventureState.bonusDiscards || 0) -
+      (activeSeals.includes('less_discard') ? 1 : 0);
+    const startDiscards = modifier?.zeroDiscards ? 0 : Math.max(1, rawStartDiscards);
     const baseMaxHp = isNewRun ? startMaxHp : (currentPlayer.maxHp || startMaxHp);
     const hasOverhealFairy = activeFairies.some(
       (f, idx) => resolveEffectiveFairy(f, idx, activeFairies).effect?.allowOverheal
@@ -2430,7 +2519,18 @@ export const App: React.FC = () => {
     setDiscardPile([]);
     setHand(initialHand);
     setJokerHandSuit(rollRandomDeckSuit(activeTheme));
-    setFaceDownCardIds(rollFaceDownIdsForDrawn(drawn, modifier, 'initial'));
+    const baseFaceDown = rollFaceDownIdsForDrawn(drawn, modifier, 'initial');
+    if (activeSeals.includes('blind_draw') && drawn.length > 0) {
+      const pool = drawn.filter((c) => !baseFaceDown.includes(c.id));
+      const extraBlind = [...pool]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2)
+        .map((c) => c.id);
+      setFaceDownCardIds([...baseFaceDown, ...extraBlind]);
+    } else {
+      setFaceDownCardIds(baseFaceDown);
+    }
+    setBossBanter(null);
     const initialForced = pickRandomForcedId(initialHand, modifier);
     setForcedCardId(initialForced);
     setSelectedCardIds(initialForced ? [initialForced] : []);
@@ -2447,10 +2547,18 @@ export const App: React.FC = () => {
     if (modifier) {
       addFloatingText(`${modifier.icon} ${modifier.name.toUpperCase()}!`, 'text-purple-300 font-bold', true, 'rule');
     }
-  }, [sortMode, resetCombatUiState]);
+    if (activeSeals.length > 0 && isNewRun) {
+      addFloatingText(
+        `🔥 ${activeSeals.length} ${language === 'en-US' ? 'RISK SEALS ACTIVE' : 'SELOS DE RISCO ATIVOS'} (+${computeRiskXpBonusPct(activeSeals)}% XP)`,
+        'text-rose-300 font-black',
+        false,
+        'rule'
+      );
+    }
+  }, [sortMode, resetCombatUiState, language]);
 
   // Inicializa um andar e fase de Masmorra (3 fases por andar)
-  const startDungeonFloor = useCallback((dungeonId: string, floorNumber: number, stageNumber: 1 | 2 | 3 = 1) => {
+  const startDungeonFloor = useCallback((dungeonId: string, floorNumber: number, stageNumber: 1 | 2 | 3 = 1, riskSealsOverride?: RiskSealId[]) => {
     const dungeon = getDungeonById(dungeonId);
     if (!dungeon) return;
     const floor = dungeon.floors.find((f) => f.floorNumber === floorNumber);
@@ -2459,7 +2567,17 @@ export const App: React.FC = () => {
     const currentPlayer = playerRef.current;
     const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
     const runSeed = `${dungeonId}:${currentPlayer.clearedDungeonIds?.length || 0}`;
-    const floorMonster = getMonsterForFloorAndStage(floor, stageNumber, dungeon.theme, runSeed);
+    const rawFloorMonster = getMonsterForFloorAndStage(floor, stageNumber, dungeon.theme, runSeed);
+    const sealsForRun = riskSealsOverride ?? activeDungeon?.activeRiskSeals ?? [];
+    const enemyHpMult = computeRiskEnemyHpMultiplier(sealsForRun);
+    const floorMonster =
+      enemyHpMult > 1
+        ? {
+            ...rawFloorMonster,
+            maxHp: Math.round(rawFloorMonster.maxHp * enemyHpMult),
+            hp: Math.round(rawFloorMonster.maxHp * enemyHpMult)
+          }
+        : rawFloorMonster;
     const rolledModifier = rollBossModifier(floorMonster.floorRole, activeTheme, floorNumber, {
       isFinalFloor: floorNumber === dungeon.totalFloors,
       dungeonId
@@ -2477,7 +2595,8 @@ export const App: React.FC = () => {
         totalFloors: dungeon.totalFloors,
         clearedFloors: floorNumber - 1,
         isDungeonActive: true,
-        currentStage: stageNumber
+        currentStage: stageNumber,
+        activeRiskSeals: sealsForRun
       },
       enemyState: {
         ...floorMonster,
@@ -2940,10 +3059,10 @@ export const App: React.FC = () => {
     });
   }, [handleExitAcademy]);
 
-  const handleStartDungeon = (dungeonId: string) => {
+  const handleStartDungeon = (dungeonId: string, riskSeals?: RiskSealId[]) => {
     missionRunRef.current = { usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 };
     resetRunTelemetry();
-    startDungeonFloor(dungeonId, 1, 1);
+    startDungeonFloor(dungeonId, 1, 1, riskSeals || []);
   };
 
   // Modo Desafio Tático da Academia (Item 7 — 8 Puzzles de 1 Turno)
@@ -4017,7 +4136,7 @@ export const App: React.FC = () => {
     },
     onToggleSpeed: () => {
       sounds.playClick();
-      setCombatSpeed((prev) => (prev === 1 ? 2 : 1));
+      setCombatSpeed((prev) => (prev === 1 ? 2 : prev === 2 ? 3 : 1));
     },
     onToggleFullscreen: fullscreenSupported
       ? () => {
@@ -4325,6 +4444,10 @@ export const App: React.FC = () => {
             sounds.playClick();
             setIsPatchNotesOpen(true);
           }}
+          onOpenSettings={() => {
+            sounds.playClick();
+            setIsSettingsOpen(true);
+          }}
         />
       )}
 
@@ -4428,6 +4551,11 @@ export const App: React.FC = () => {
               sounds.unlockAudio();
               setIsAudioMenuOpen(true);
             }}
+            onOpenSettings={() => {
+              sounds.playClick();
+              setIsSettingsOpen(true);
+            }}
+            language={language}
             isFullscreen={isFullscreen}
             onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
             onOpenContracts={() => {
@@ -4571,6 +4699,8 @@ export const App: React.FC = () => {
                       : undefined
                   }
                   floatingTexts={floatingTexts}
+                  banterText={bossBanter}
+                  language={language}
                   compact={isMobileLandscape}
                 />
               </div>
@@ -4778,12 +4908,16 @@ export const App: React.FC = () => {
                     }`}
                 >
                   <Sparkles className={`${isMobileLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-300`} />
-                  <span>{isJokerTransformation && canPlayCurrentHand ? 'ASCENDER' : 'JOGAR MÃO'}</span>
+                  <span>
+                    {isJokerTransformation && canPlayCurrentHand
+                      ? (language === 'en-US' ? 'ASCEND' : 'ASCENDER')
+                      : t(language, 'hud.playHand')}
+                  </span>
                 </button>
 
                 {/* Controles Centrais: Ordenar, Limpar, Velocidade */}
                 <div className={`flex items-center gap-1 bg-slate-950/90 border-2 border-slate-800 rounded-none shadow ${isMobileLandscape ? 'p-0.5' : 'p-1'}`}>
-                  <span className="text-[9px] font-pixel text-slate-400 uppercase px-1 hidden md:inline">ORDEM:</span>
+                  <span className="text-[9px] font-pixel text-slate-400 uppercase px-1 hidden md:inline">{t(language, 'hud.sort')}:</span>
                   <button
                     onClick={() => {
                       setSortMode('rank');
@@ -4796,7 +4930,7 @@ export const App: React.FC = () => {
                       : 'bg-slate-900 text-slate-400 hover:text-white'
                       }`}
                   >
-                    VALOR
+                    {t(language, 'hud.sortRank')}
                   </button>
                   <button
                     onClick={() => {
@@ -4810,7 +4944,7 @@ export const App: React.FC = () => {
                       : 'bg-slate-900 text-slate-400 hover:text-white'
                       }`}
                   >
-                    NAIPE
+                    {t(language, 'hud.sortSuit')}
                   </button>
 
                   {selectedCardIds.length > 0 && (
@@ -4825,20 +4959,23 @@ export const App: React.FC = () => {
                       className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'} rounded-none font-pixel font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-0.5 cursor-pointer`}
                     >
                       <X className="w-3 h-3" />
-                      {!isMobileLandscape && <span className="hidden sm:inline">LIMPAR</span>}
+                      {!isMobileLandscape && <span className="hidden sm:inline">{language === 'en-US' ? 'CLEAR' : 'LIMPAR'}</span>}
                     </button>
                   )}
 
                   <button
-                    onClick={() => setCombatSpeed((prev) => (prev === 1 ? 2 : 1))}
-                    title="Alternar velocidade das animações de pontuação (1x / 2x)"
-                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'} rounded-none font-pixel font-black flex items-center gap-1 cursor-pointer transition-all ${combatSpeed === 2
-                      ? 'bg-cyan-500 text-slate-950 border border-cyan-200'
-                      : 'bg-slate-900 text-cyan-300 border border-slate-700 hover:border-cyan-500'
-                      }`}
+                    onClick={() => setCombatSpeed((prev) => (prev === 1 ? 2 : prev === 2 ? 3 : 1))}
+                    title="Alternar velocidade das animações de combate (1x / 2x / 3x Turbo)"
+                    className={`${isMobileLandscape ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'} rounded-none font-pixel font-black flex items-center gap-1 cursor-pointer transition-all ${
+                      combatSpeed === 3
+                        ? 'bg-amber-400 text-slate-950 border border-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.55)]'
+                        : combatSpeed === 2
+                          ? 'bg-cyan-500 text-slate-950 border border-cyan-200'
+                          : 'bg-slate-900 text-cyan-300 border border-slate-700 hover:border-cyan-500'
+                    }`}
                   >
                     <FastForward className="w-3 h-3" />
-                    <span>{combatSpeed}X</span>
+                    <span>{combatSpeed}X{combatSpeed === 3 ? '⚡' : ''}</span>
                   </button>
                 </div>
 
@@ -4853,7 +4990,7 @@ export const App: React.FC = () => {
                     }`}
                 >
                   <RefreshCw className={`${isMobileLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-rose-200`} />
-                  <span>{isTrainingMode ? 'DESCARTAR (INF)' : `DESCARTAR (${player.discardsLeft})`}</span>
+                  <span>{isTrainingMode ? `${t(language, 'hud.discard')} (INF)` : `${t(language, 'hud.discard')} (${player.discardsLeft})`}</span>
                 </button>
               </div>
             </div>
@@ -5257,9 +5394,11 @@ export const App: React.FC = () => {
             clearedDungeonIds={clearedDungeonIds}
             completedMissionIds={missionsState.completedMissionIds}
             claimedMissionIds={missionsState.claimedMissionIds}
+            maxRiskSealsClearedByDungeon={maxRiskSealsClearedByDungeon}
+            language={language}
             playerRank={player.mageRank}
-            onStartDungeon={(dungeonId) => {
-              handleStartDungeon(dungeonId);
+            onStartDungeon={(dungeonId, riskSeals) => {
+              handleStartDungeon(dungeonId, riskSeals);
               setCurrentScreen('battle');
             }}
             onContinueDungeon={() => {
@@ -5302,6 +5441,7 @@ export const App: React.FC = () => {
             onForgeCard={academySession?.phase === 'bazar' ? undefined : handleForgeCard}
             onSpendCoins={handleSpendCoins}
             language={language}
+            priceMultiplier={computeRiskPriceMultiplier(activeDungeon?.activeRiskSeals)}
             onNextFloor={academySession?.phase === 'bazar' ? handleCompleteAcademyBazar : handleProceedToNextFloorAfterShop}
             deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
             signedContractIds={player.adventureState.contractsSigned}
@@ -5643,7 +5783,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {currentScreen === 'title' && !hasSeenOnboarding && !isSaveSlotModalOpen && legalModalTab === null && (
+        {currentScreen === 'title' && !isBootSplashVisible && !hasSeenOnboarding && !isSaveSlotModalOpen && legalModalTab === null && (
           <WelcomeOnboardingModal
             isOpen={true}
             initialName={player.name}
@@ -5662,6 +5802,29 @@ export const App: React.FC = () => {
           />
         )}
 
+        {isSettingsOpen && (
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            settings={{
+              language,
+              combatSpeed,
+              reducedMotion,
+              batterySaver,
+              colorblindSuits,
+              hapticsEnabled
+            }}
+            onChange={(patch) => {
+              if (patch.language !== undefined) setLanguage(patch.language);
+              if (patch.combatSpeed !== undefined) setCombatSpeed(patch.combatSpeed);
+              if (patch.reducedMotion !== undefined) setReducedMotion(patch.reducedMotion);
+              if (patch.batterySaver !== undefined) setBatterySaver(patch.batterySaver);
+              if (patch.colorblindSuits !== undefined) setColorblindSuits(patch.colorblindSuits);
+              if (patch.hapticsEnabled !== undefined) setHapticsEnabledState(patch.hapticsEnabled);
+            }}
+            onClose={() => setIsSettingsOpen(false)}
+          />
+        )}
+
         {isVfxLabOpen && (
           <VfxDevPanel
             isOpen={isVfxLabOpen}
@@ -5669,6 +5832,14 @@ export const App: React.FC = () => {
           />
         )}
       </Suspense>
+
+      {isBootSplashVisible && (
+        <GameLoadingSplash
+          language={language}
+          reducedMotion={reducedMotion}
+          onComplete={() => setIsBootSplashVisible(false)}
+        />
+      )}
     </div>
   );
 };

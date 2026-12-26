@@ -3,8 +3,9 @@ import { Enemy } from '../types';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { AnimePortrait } from './AnimePortrait';
 import { getMonsterAvatarConfig } from '../data/avatars';
-import { Swords, Shield, Crown } from 'lucide-react';
+import { Swords, Shield, Crown, MessageSquareQuote } from 'lucide-react';
 import { SuitIcon } from './SuitIcon';
+import { AppLanguage, t } from '../i18n/translations';
 
 interface OpponentCornerProps {
   enemy: Enemy;
@@ -16,6 +17,8 @@ interface OpponentCornerProps {
   currentStage?: 1 | 2 | 3;
   stageLabelOverride?: string;
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[];
+  banterText?: string | null;
+  language?: AppLanguage;
   compact?: boolean;
 }
 
@@ -29,6 +32,8 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   currentStage,
   stageLabelOverride,
   floatingTexts = [],
+  banterText = null,
+  language = 'pt-BR',
   compact = false
 }) => {
   const enemyFloatingTexts = floatingTexts.filter((t) => t.isEnemy);
@@ -62,9 +67,37 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
 
   return (
     <div className="relative select-none flex flex-col items-end">
+      {/* Balão dinâmico de reação do chefe em batalha (não bloqueante) */}
+      {banterText && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute top-full right-0 mt-2 z-[65] max-w-[290px] sm:max-w-[330px] animate-fade-in"
+        >
+          <div className="relative bg-slate-950/95 border-2 border-amber-400/90 shadow-[0_10px_28px_rgba(0,0,0,0.85)] px-3 py-2 text-left">
+            <div className="absolute -top-2 right-6 w-3 h-3 bg-slate-950 border-t-2 border-l-2 border-amber-400/90 rotate-45" />
+            <div className="flex items-start gap-2">
+              <MessageSquareQuote className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="ui-label text-amber-300 leading-none mb-1 truncate">
+                  {enemy.name}
+                </div>
+                <p className="ui-body text-slate-100 italic leading-snug break-words">
+                  "{banterText}"
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Avisos padronizados de regras e conjurações do oponente (abaixo do card para não colidir com o lançador) */}
       {enemyRuleFloatingTexts.length > 0 && (
-        <div className="pointer-events-none absolute top-full right-0 mt-2 z-[60] flex flex-col items-end gap-1.5 max-w-[280px] sm:max-w-xs">
+        <div
+          className={`pointer-events-none absolute top-full right-0 z-[60] flex flex-col items-end gap-1.5 max-w-[280px] sm:max-w-xs ${
+            banterText ? 'mt-[4.75rem]' : 'mt-2'
+          }`}
+        >
           {enemyRuleFloatingTexts.map((ft) => (
             <div
               key={ft.id}
@@ -168,7 +201,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
           {(enemy.shield || 0) > 0 && (
             <div className="flex items-center justify-between ui-label bg-cyan-950/80 border border-cyan-500/70 px-2 py-0.5 text-cyan-200">
               <span className="flex items-center gap-1">
-                <Shield className="w-3 h-3 text-cyan-400" /> ESCUDO DO INIMIGO:
+                <Shield className="w-3 h-3 text-cyan-400" /> {t(language, 'battle.enemy_shield')}
               </span>
               <span className="ui-num text-cyan-300">+{enemy.shield}</span>
             </div>

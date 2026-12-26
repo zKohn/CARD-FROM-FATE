@@ -811,7 +811,10 @@ export const SceneAtmosphereCanvas: React.FC<SceneAtmosphereCanvasProps> = ({
     const minFrameMs = isMobileLight ? 33 : 0;
 
     const tick = (now: number) => {
-      if (typeof document !== 'undefined' && document.hidden) {
+      if (
+        typeof document !== 'undefined' &&
+        (document.hidden || document.documentElement.classList.contains('battery-saver-mode'))
+      ) {
         lastNow = now;
         rafId = requestAnimationFrame(tick);
         return;
@@ -894,6 +897,7 @@ export const SceneAtmosphereCanvas: React.FC<SceneAtmosphereCanvasProps> = ({
   return (
     <canvas
       ref={canvasRef}
+      data-atmosphere-canvas="true"
       aria-hidden="true"
       className="absolute inset-0 w-full h-full pointer-events-none"
     />

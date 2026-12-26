@@ -44,6 +44,8 @@ import {
   resolveIntensityFromHand
 } from '../vfx/suitPalettes';
 import { createAudioCueHandler } from '../vfx/audioCueBridge';
+import { triggerHaptic } from '../utils/haptics';
+import { BossBanterTrigger } from '../data/bossBanter';
 
 export interface CardPopupBadge {
   text: string;
@@ -83,7 +85,7 @@ interface UseBattleFlowOptions {
   notAllowedReason?: string | null;
   isJokerTransformation: boolean;
   targetTransformationForm?: string | null;
-  combatSpeed: 1 | 2;
+  combatSpeed: 1 | 2 | 3;
   setFullDeck: React.Dispatch<React.SetStateAction<Card[]>>;
   setDeck: React.Dispatch<React.SetStateAction<Card[]>>;
   setHand: React.Dispatch<React.SetStateAction<Card[]>>;
@@ -142,6 +144,7 @@ interface UseBattleFlowOptions {
     damage: number;
     playerAlive: boolean;
   }) => Promise<void> | void;
+  onBossBanter?: (trigger: BossBanterTrigger) => void;
   disabledFairySlot?: number | null;
 }
 
@@ -205,7 +208,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     onTournamentCompleted,
     onTournamentHeal,
     onPlayerSpellResolved,
-    onEnemyTurnResolved
+    onEnemyTurnResolved,
+    onBossBanter
   } = opts;
 
   const lastCastMetaRef = useRef<{
@@ -268,8 +272,17 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[]
   >([]);
 
-  const speedRef = useRef<1 | 2>(combatSpeed);
+  const speedRef = useRef<1 | 2 | 3>(combatSpeed);
   speedRef.current = combatSpeed;
+  const banterFiredRef = useRef<Set<BossBanterTrigger>>(new Set());
+  const emitBossBanter = (trigger: BossBanterTrigger) => {
+    if (!onBossBanter || isTrainingMode) return;
+    if (banterFiredRef.current.has(trigger)) return;
+    banterFiredRef.current.add(trigger);
+    onBossBanter(trigger);
+  };
+  const scaleCombatDelay = (ms: number) =>
+    Math.round(ms * (speedRef.current === 3 ? 0.24 : speedRef.current === 2 ? 0.42 : 1));
   const playedCardsThisCastRef = useRef<Card[]>([]);
   const pendingBaseGrowthRef = useRef<{
     dmgGain: number;
@@ -279,9 +292,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   } | null>(null);
 
   const waitCombat = (ms: number) =>
-    new Promise<void>((resolve) =>
-      setTimeout(resolve, Math.round(ms * (speedRef.current === 2 ? 0.42 : 1)))
-    );
+    new Promise<void>((resolve) => setTimeout(resolve, scaleCombatDelay(ms)));
 
   const addFloatingText = (
     text: string,
@@ -313,6 +324,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   const resetCombatUiState = (initialTurn: number = 1) => {
     setIsPlayerTurn(true);
     setTurnCount(initialTurn);
+    banterFiredRef.current.clear();
     setIsCombatBusy(false);
     setIsScoringSequence(false);
     setPlayedScoringCards([]);
@@ -337,6 +349,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   };
 
   const handleVictoryRewards = () => {
+    triggerHaptic('victory');
     const isDungeonActive = activeDungeon?.isDungeonActive;
     let earnedXp = 0;
     let earnedCoins = 0;
@@ -617,7 +630,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setIsCombatBusy(true);
       setTimeout(() => {
         executeEnemyTurn();
-      }, speedRef.current === 2 ? 420 : 850);
+      }, scaleCombatDelay(850));
       return;
     }
 
@@ -641,7 +654,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               ? 'light'
               : 'void';
       sounds.playTransformation(cutInTheme);
+      triggerHaptic('joker');
       onJokerTransformStart?.(formTarget);
+      emitBossBanter('joker_transform');
       pendingJokerFormRef.current = formTarget;
 
       // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
@@ -1457,6 +1472,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
       const remainingHp = Math.max(0, prev.hp - dmgLeft);
       playerHpRef.current = remainingHp;
+      if (remainingHp > 0 && prev.maxHp > 0 && remainingHp / prev.maxHp < 0.3) {
+        emitBossBanter('player_low_hp');
+      }
       return { ...prev, hp: remainingHp, shield: newShield };
     });
 
@@ -1488,6 +1506,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
             attackFX.element === 'V' ? 'void' : 'neutral';
       const isOverkill = (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100) * 0.75;
       sounds.playAnimeShockwaveImpact(soundElement, isOverkill);
+      triggerHaptic(isOverkill || Boolean(attackFX.isSpecialSpell) ? 'heavy' : 'cast');
       triggerScreenShake(isOverkill);
       if (isOverkill || Boolean(attackFX.isSpecialSpell)) {
         onMaxShakeSpell?.();
@@ -1522,6 +1541,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         const hpDamage = Math.max(0, effectiveIncoming - blockedByEnemyShield);
         const targetHp = Math.max(0, startHp - hpDamage);
         const targetMaxHp = attackFX.targetMaxHp || enemy.maxHp || 1;
+        if (targetHp > 0 && targetMaxHp > 0) {
+          if (startHp / targetMaxHp >= 0.5 && targetHp / targetMaxHp < 0.5) {
+            emitBossBanter('half_hp');
+          } else if (isOverkill || Boolean(attackFX.isSpecialSpell) || effectiveIncoming / targetMaxHp >= 0.32) {
+            emitBossBanter('cataclysm_hit');
+          }
+        }
         onPlayerDamageDealt?.(effectiveIncoming, {
           enemyHpBefore: startHp,
           enemyHpAfter: targetHp,
@@ -1567,6 +1593,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
               ? 'void'
               : 'neutral';
       sounds.playAnimeShockwaveImpact(enemySoundElement, Boolean(attackFX.isSpecialSpell));
+      triggerHaptic('damage');
       triggerScreenShake(Boolean(attackFX.isSpecialSpell));
       setIsPlayerRecoiling(true);
       setTimeout(() => setIsPlayerRecoiling(false), 600);
@@ -1575,7 +1602,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const hits = intent.type === 'multi_attack' ? (intent.hits || 2) : 1;
       const perHitRaw = intent.type === 'multi_attack' ? intent.value : (attackFX.damage || 0);
 
-      const multiStepMs = speedRef.current === 2 ? 140 : 210;
+      const multiStepMs = speedRef.current === 3 ? 95 : speedRef.current === 2 ? 140 : 210;
       for (let i = 0; i < hits; i++) {
         if (i === 0) {
           applyEnemySingleHit(
@@ -1701,7 +1728,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(`💚 ${enemy.name.split(',')[0].toUpperCase()} CUROU +${healAmt}!`, 'text-emerald-300 font-black', true);
       setTimeout(() => {
         advanceToNextPlayerTurn();
-      }, speedRef.current === 2 ? 320 : 650);
+      }, scaleCombatDelay(650));
       return;
     }
 
@@ -1718,7 +1745,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       if (intent.value <= 0) {
         setTimeout(() => {
           advanceToNextPlayerTurn();
-        }, speedRef.current === 2 ? 320 : 650);
+        }, scaleCombatDelay(650));
         return;
       }
     }
@@ -1806,7 +1833,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         setTimeout(() => {
           setIsCombatBusy(false);
           handleVictoryRewards();
-        }, speedRef.current === 2 ? 480 : 820);
+        }, scaleCombatDelay(820));
         return;
       }
 
@@ -1838,10 +1865,10 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setIsCombatBusy(true);
       setTimeout(() => {
         executeEnemyTurn();
-      }, speedRef.current === 2 ? 250 : 500);
+      }, scaleCombatDelay(500));
     } else if (completedFX.type === 'enemy_to_player') {
       const hits = enemy.currentIntent.type === 'multi_attack' ? (enemy.currentIntent.hits || 2) : 1;
-      const waitMultiMs = hits > 1 ? hits * (speedRef.current === 2 ? 140 : 210) : 0;
+      const waitMultiMs = hits > 1 ? hits * (speedRef.current === 3 ? 95 : speedRef.current === 2 ? 140 : 210) : 0;
 
       setTimeout(async () => {
         if (enemyHpRef.current <= 0) {

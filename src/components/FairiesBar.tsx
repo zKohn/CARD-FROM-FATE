@@ -20,7 +20,7 @@ interface FairiesBarProps {
   coins?: number;
   onReorderFairies?: (newFairies: FairyItem[]) => void;
   disabledFairySlot?: number | null;
-  combatSpeed?: 1 | 2;
+  combatSpeed?: 1 | 2 | 3;
   compact?: boolean;
 }
 
@@ -127,7 +127,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
       const delta = targetLeft - startLeft;
       if (Math.abs(delta) < 2) return;
 
-      const durationMs = combatSpeed === 2 ? 95 : 220;
+      const durationMs = combatSpeed === 3 ? 55 : combatSpeed === 2 ? 95 : 220;
       const startTime = performance.now();
       let rafId = 0;
 

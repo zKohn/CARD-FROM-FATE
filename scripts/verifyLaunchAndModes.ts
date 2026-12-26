@@ -98,8 +98,24 @@ import {
   importSaveSlotCode
 } from '../src/utils/storage';
 import { EXPEDITION_EVENTS, pickRandomExpeditionEvent } from '../src/data/expeditionEvents';
+import {
+  RISK_SEALS,
+  computeRiskEnemyHpMultiplier,
+  computeRiskPriceMultiplier,
+  computeRiskXpBonusPct,
+  computeRiskXpMultiplier
+} from '../src/data/riskSeals';
+import { pickBossBanterLine } from '../src/data/bossBanter';
+import { isHapticsEnabled, setHapticsEnabled, triggerHaptic } from '../src/utils/haptics';
 import { ALL_FAIRY_ARCHETYPE_TAGS, getFairyArchetypeTags } from '../src/data/fairyTags';
-import { t, translateHandCategory } from '../src/i18n/translations';
+import {
+  t,
+  translateDifficulty,
+  translateGameMechanicText,
+  translateHandCategory,
+  translateRankTitle,
+  translateSuitName
+} from '../src/i18n/translations';
 import { evaluateFairyPipeline } from '../src/utils/fairiesEngine';
 import { getFairyById } from '../src/data/fairies';
 import { getDungeonById } from '../src/utils/dungeonEngine';
@@ -1672,6 +1688,67 @@ check(
     slot2AfterImport.name === 'Viajante Mobile' &&
     slot2AfterImport.mageRank === 'ESPECIALISTA' &&
     slot2AfterImport.mageXp === 900
+);
+
+// 25. Itens 6, 8, 9, 10, 11, 12: Selos de Risco, Reações dos Chefes, Acessibilidade/3x Turbo, Háptico, OG/PWA e Tradução EN-US
+check(
+  'Selos de Risco possuem 4 modificadores com multiplicadores de XP, HP e preço coerentes',
+  RISK_SEALS.length === 4 &&
+    computeRiskXpBonusPct(['less_discard', 'tough_foes', 'costly_bazaar', 'blind_draw']) === 90 &&
+    Math.abs(computeRiskXpMultiplier(['less_discard', 'tough_foes']) - 1.45) < 1e-6 &&
+    computeRiskEnemyHpMultiplier(['tough_foes']) === 1.25 &&
+    computeRiskPriceMultiplier(['costly_bazaar']) === 1.25
+);
+
+const kairoBanterPt = pickBossBanterLine('Kairo Sensen', 'joker_transform', 'pt-BR');
+const kairoBanterEn = pickBossBanterLine('Kairo Sensen', 'joker_transform', 'en-US');
+const genericBanterEn = pickBossBanterLine('Lorde Abissal', 'half_hp', 'en-US');
+check(
+  'Reações dinâmicas de Chefes retornam falas contextuais em PT-BR e EN-US',
+  Boolean(kairoBanterPt && kairoBanterPt.length > 8) &&
+    Boolean(kairoBanterEn && kairoBanterEn.length > 8) &&
+    kairoBanterPt !== kairoBanterEn &&
+    Boolean(genericBanterEn && genericBanterEn.length > 8)
+);
+
+saveUserPreferences({
+  soundEnabled: true,
+  musicEnabled: true,
+  masterVolume: 0.9,
+  sfxVolume: 0.8,
+  musicVolume: 0.85,
+  combatSpeed: 3,
+  sortMode: 'rank',
+  language: 'en-US',
+  reducedMotion: true,
+  batterySaver: true,
+  colorblindSuits: true,
+  hapticsEnabled: false
+});
+const loadedPrefsV2 = loadUserPreferences();
+check(
+  'Preferências de Acessibilidade e Velocidade 3x Turbo persistem no storage',
+  loadedPrefsV2.combatSpeed === 3 &&
+    loadedPrefsV2.reducedMotion === true &&
+    loadedPrefsV2.batterySaver === true &&
+    loadedPrefsV2.colorblindSuits === true &&
+    loadedPrefsV2.hapticsEnabled === false
+);
+
+setHapticsEnabled(false);
+const hapticsOffNoop = !isHapticsEnabled() && triggerHaptic('heavy') === false;
+setHapticsEnabled(true);
+const hapticsOnSafe = isHapticsEnabled() && triggerHaptic('cast') === false; // Node sem navigator.vibrate -> no-op seguro
+check('Feedback tátil respeita toggle e executa no-op seguro fora de dispositivos móveis', hapticsOffNoop && hapticsOnSafe);
+
+const translatedMechanic = translateGameMechanicText('en-US', 'Concede +10 de Dano e +2 de Burst por carta de Sombra.');
+check(
+  'Expansão EN-US traduz naipes, dificuldades, patamares e textos mecânicos',
+  translateSuitName('en-US', 'V') === 'Void' &&
+    translateDifficulty('en-US', 'dificil') === 'Hard' &&
+    translateRankTitle('en-US', 'SUPERIOR', 'Mago Superior') === 'Superior Mage' &&
+    /Damage/i.test(translatedMechanic) &&
+    /Shadow/i.test(translatedMechanic)
 );
 
 if (failures > 0) {

@@ -31,7 +31,7 @@ export const SuitIcon: React.FC<SuitIconProps> = ({ suit, size = 14, className =
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className={`inline-block shrink-0 ${className}`}
+      className={`suit-high-contrast inline-block shrink-0 ${className}`}
     >
       {suit === 'F' && (
         <>

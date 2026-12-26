@@ -12,6 +12,13 @@ import {
   getPrestigeTierStyle
 } from '../utils/tierRarity';
 import {
+  RISK_SEALS,
+  RiskSealId,
+  computeRiskXpBonusPct,
+  getRiskSealLabel
+} from '../data/riskSeals';
+import { AppLanguage, t, translateDifficulty } from '../i18n/translations';
+import {
   Castle,
   X,
   Play,
@@ -25,7 +32,8 @@ import {
   Trophy,
   Sparkles,
   ScrollText,
-  Zap
+  Zap,
+  Flame
 } from 'lucide-react';
 
 interface DungeonModalProps {
@@ -36,7 +44,9 @@ interface DungeonModalProps {
   clearedDungeonIds?: string[];
   completedMissionIds?: string[];
   claimedMissionIds?: string[];
-  onStartDungeon: (dungeonId: string) => void;
+  maxRiskSealsClearedByDungeon?: Record<string, number>;
+  language?: AppLanguage;
+  onStartDungeon: (dungeonId: string, riskSeals?: RiskSealId[]) => void;
   onContinueDungeon: () => void;
   onAbandonDungeon: () => void;
 }
@@ -72,6 +82,8 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
   clearedDungeonIds = [],
   completedMissionIds = [],
   claimedMissionIds = [],
+  maxRiskSealsClearedByDungeon = {},
+  language = 'pt-BR',
   onStartDungeon,
   onContinueDungeon,
   onAbandonDungeon
@@ -99,7 +111,15 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
 
   const [groupIndex, setGroupIndex] = useState<number>(initialGroupIndex);
   const [selectedVariantByGroup, setSelectedVariantByGroup] = useState<Record<string, string>>({});
+  const [selectedRiskSeals, setSelectedRiskSeals] = useState<RiskSealId[]>([]);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+
+  const toggleRiskSeal = (sealId: RiskSealId) => {
+    sounds.playCardSelect();
+    setSelectedRiskSeals((prev) =>
+      prev.includes(sealId) ? prev.filter((id) => id !== sealId) : [...prev, sealId]
+    );
+  };
 
   const currentGroup = expeditionGroups[groupIndex] || expeditionGroups[0];
   const activeVariantId =
@@ -144,6 +164,9 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
   const isActive = activeDungeon?.dungeonId === selectedDungeon.id;
   const selectedUnlockStatus = isDungeonUnlocked(selectedDungeon, clearedDungeonIds, playerRank);
   const isCleared = clearedDungeonIds.includes(selectedDungeon.id);
+  const bestRiskSealsCleared = maxRiskSealsClearedByDungeon[selectedDungeon.id] || 0;
+  const activeSealBonusPct = isCleared ? computeRiskXpBonusPct(selectedRiskSeals) : 0;
+  const effectiveSealsToLaunch: RiskSealId[] = isCleared ? selectedRiskSeals : [];
   const completionInfo = getExpeditionCompletionTier(
     selectedDungeon.id,
     clearedDungeonIds,
@@ -188,11 +211,12 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
             </div>
             <div>
               <h1 id="dungeon-modal-title" className="ui-title text-amber-300">
-                EXPEDIÇÕES
+                {t(language, 'dungeon.title')}
               </h1>
               {!isMobileLandscape && (
                 <p className="ui-body text-slate-400 mt-0.5">
-                  Navegue pelas expedições e selecione a dificuldade • Conquistadas: <strong className="text-amber-400 ui-num">{clearedDungeonIds.length}</strong>/{DUNGEONS.length}
+                  {language === 'en-US' ? 'Browse expeditions and select difficulty • Cleared:' : 'Navegue pelas expedições e selecione a dificuldade • Conquistadas:'}{' '}
+                  <strong className="text-amber-400 ui-num">{clearedDungeonIds.length}</strong>/{DUNGEONS.length}
                 </p>
               )}
             </div>
@@ -259,7 +283,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     if (isActive) {
                       onContinueDungeon();
                     } else if (selectedUnlockStatus.unlocked) {
-                      onStartDungeon(selectedDungeon.id);
+                      onStartDungeon(selectedDungeon.id, effectiveSealsToLaunch);
                     }
                   }}
                   title={
@@ -378,7 +402,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                           }
                         >
                           {!unlock.unlocked && <Lock className="w-3 h-3" />}
-                          <span>{DIFF_LABELS[variant.difficulty].toUpperCase()}</span>
+                          <span>{translateDifficulty(language, variant.difficulty).toUpperCase()}</span>
                           {variantTierStyle && <CheckCircle2 className="w-3 h-3 shrink-0" />}
                         </button>
                       );
@@ -446,6 +470,65 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     <span>{selectedUnlockStatus.reason}</span>
                   </div>
                 )}
+
+                {/* Selos de Risco (Modificadores Opcionais em expedições já concluídas) */}
+                {!isActive && (
+                  <div className="game-well p-2.5 space-y-2 border border-rose-500/40">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="ui-label text-rose-300 flex items-center gap-1.5">
+                        <Flame className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                        <span>{t(language, 'risk.title')}</span>
+                      </span>
+                      {isCleared ? (
+                        <span className="ui-label text-amber-300">
+                          {activeSealBonusPct > 0
+                            ? `+${activeSealBonusPct}% XP`
+                            : bestRiskSealsCleared > 0
+                              ? `${t(language, 'risk.bestRecord')}: ${bestRiskSealsCleared}/4`
+                              : '0/4'}
+                        </span>
+                      ) : (
+                        <span className="ui-label text-slate-400 flex items-center gap-1">
+                          <Lock className="w-3 h-3" />
+                          <span>{language === 'en-US' ? 'Clear first' : 'Conclua antes'}</span>
+                        </span>
+                      )}
+                    </div>
+                    {isCleared ? (
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {RISK_SEALS.map((seal) => {
+                          const active = selectedRiskSeals.includes(seal.id);
+                          const { name: sealName, desc: sealDesc } = getRiskSealLabel(seal, language);
+                          return (
+                            <button
+                              key={seal.id}
+                              type="button"
+                              onClick={() => toggleRiskSeal(seal.id)}
+                              title={sealDesc}
+                              className={`p-1.5 border text-left transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-rose-950/85 border-rose-400 text-rose-100 shadow-[0_0_10px_rgba(244,63,94,0.3)]'
+                                  : 'bg-slate-900/75 border-slate-700/80 text-slate-300 hover:border-rose-400/60'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="ui-label truncate">{sealName}</span>
+                                <span className="ui-num text-amber-300 shrink-0">+{seal.xpBonusPct}%</span>
+                              </div>
+                              <p className="ui-body text-slate-400 leading-tight line-clamp-2 mt-0.5">
+                                {sealDesc}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="ui-body text-slate-400 leading-snug">
+                        {t(language, 'risk.lockedHint')}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}
@@ -496,7 +579,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     disabled={!selectedUnlockStatus.unlocked}
                     onClick={() => {
                       sounds.playClick();
-                      onStartDungeon(selectedDungeon.id);
+                      onStartDungeon(selectedDungeon.id, effectiveSealsToLaunch);
                     }}
                     className={`w-full py-3 ui-subtitle uppercase border-2 flex items-center justify-center gap-2 transition-all ${
                       selectedUnlockStatus.unlocked
@@ -507,12 +590,15 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     {selectedUnlockStatus.unlocked ? (
                       <>
                         <Play className="w-4 h-4 fill-slate-950" />
-                        <span>INICIAR ({DIFF_LABELS[selectedDungeon.difficulty].toUpperCase()})</span>
+                        <span>
+                          {t(language, 'dungeon.start')} ({translateDifficulty(language, selectedDungeon.difficulty).toUpperCase()}
+                          {effectiveSealsToLaunch.length > 0 ? ` • ${effectiveSealsToLaunch.length} ${language === 'en-US' ? 'SEALS' : 'SELOS'}` : ''})
+                        </span>
                       </>
                     ) : (
                       <>
                         <Lock className="w-4 h-4" />
-                        <span>BLOQUEADA</span>
+                        <span>{t(language, 'dungeon.locked')}</span>
                       </>
                     )}
                   </button>

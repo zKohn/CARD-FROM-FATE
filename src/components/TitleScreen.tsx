@@ -1,7 +1,7 @@
 import React from 'react';
 import { MageRank, ActiveDungeonState, TournamentDifficulty } from '../types';
 import { SaveSlotId } from '../utils/storage';
-import { AppLanguage, t } from '../i18n/translations';
+import { AppLanguage, t, translateRankTitle } from '../i18n/translations';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById } from '../utils/dungeonEngine';
@@ -27,7 +27,8 @@ import {
   Minimize2,
   FolderKanban,
   Globe,
-  Sparkles
+  Sparkles,
+  SlidersHorizontal
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
@@ -59,6 +60,7 @@ interface TitleScreenProps {
   language?: AppLanguage;
   onToggleLanguage?: () => void;
   onOpenPatchNotes?: () => void;
+  onOpenSettings?: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -88,7 +90,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenSaveSlots,
   language = 'pt-BR',
   onToggleLanguage,
-  onOpenPatchNotes
+  onOpenPatchNotes,
+  onOpenSettings
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
@@ -160,7 +163,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* Mage Rank Pill */}
           <div className="flex items-center gap-2 bg-slate-900/90 border border-amber-500/60 px-3 py-2 rounded-none text-amber-300 ui-label">
             <Shield className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-[155px]">{rankInfo.title}</span>
+            <span className="truncate max-w-[155px]">{translateRankTitle(language, playerRank, rankInfo.title)}</span>
           </div>
 
           {/* Guide Button */}
@@ -190,6 +193,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             {isAudioMuted ? <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
             <span className="hidden sm:inline">{t(language, 'nav.audio')}</span>
           </button>
+
+          {/* Settings & Accessibility Button */}
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label={t(language, 'settings.title')}
+              className="px-3 py-2 rounded-none border-2 border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-amber-400 text-slate-200 hover:text-amber-200 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
+              title={t(language, 'settings.title')}
+            >
+              <SlidersHorizontal className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+              <span className="hidden lg:inline">{t(language, 'nav.settings')}</span>
+            </button>
+          )}
 
           {/* Fullscreen Toggle */}
           {onToggleFullscreen && (
@@ -222,7 +239,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </h1>
           {!isMobileLandscape && (
             <p className="text-xs sm:text-sm text-slate-200 font-body max-w-lg mx-auto mt-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-              Crie feitiços através de 7 naipes arcanos e derrote feras, magos e seres ancestrais para salvar o mundo humano da destruição
+              {t(language, 'title.tagline')}
             </p>
           )}
         </div>
@@ -251,7 +268,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </div>
                 </div>
                 <div className="px-3 py-2 bg-amber-500 group-hover:bg-amber-400 text-slate-950 ui-subtitle flex items-center gap-1.5 shrink-0 transition-colors">
-                  <span>CONTINUAR</span>
+                  <span>{t(language, 'title.continue')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
               </button>
@@ -263,7 +280,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               >
                 <Swords className="w-4 h-4 text-rose-400" />
                 <span className="ui-subtitle text-slate-100 group-hover:text-amber-300">
-                  EXPEDIÇÕES
+                  {t(language, 'title.expeditions')}
                 </span>
               </button>
             </div>
@@ -278,15 +295,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </div>
                 <div className="min-w-0">
                   <span className="ui-label text-amber-400 uppercase tabular-nums block">
-                    {DUNGEONS.length} EXPEDIÇÕES • PATAMARES F A S+
+                    {DUNGEONS.length} {t(language, 'title.expeditions')} • RANKS F–S+
                   </span>
                   <h2 className="ui-title text-slate-100 truncate">
-                    JOGAR / ESCOLHER EXPEDIÇÃO
+                    {t(language, 'title.playExpedition')}
                   </h2>
                 </div>
               </div>
               <div className="px-3.5 py-2 bg-amber-500 group-hover:bg-amber-400 text-slate-950 ui-subtitle flex items-center gap-1.5 shrink-0 transition-colors">
-                <span>EXPLORAR</span>
+                <span>{t(language, 'title.explore')}</span>
                 <ArrowRight className="w-4 h-4" />
               </div>
             </button>
@@ -303,10 +320,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <InfinityIcon className="w-5 h-5 text-violet-300 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <h2 className="ui-subtitle text-slate-100 group-hover:text-violet-300 transition-colors leading-tight truncate">
-                  BATALHA INFINITA
+                  {t(language, 'title.endless')}
                 </h2>
                 <p className="ui-body text-slate-300/90 leading-tight truncate">
-                  {bestEndlessFloor > 0 ? `Recorde: Andar ${bestEndlessFloor}` : 'Escala Infinita • Bazar'}
+                  {bestEndlessFloor > 0
+                    ? `${language === 'en-US' ? 'Best: Floor' : 'Recorde: Andar'} ${bestEndlessFloor}`
+                    : t(language, 'title.endlessSub')}
                 </p>
               </div>
             </div>
@@ -328,12 +347,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
               <div className="min-w-0">
                 <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate">
-                  TORNEIO DE MAGIA
+                  {t(language, 'title.tournament')}
                 </h2>
                 <p className="ui-body text-slate-300/90 leading-tight truncate">
                   {tournamentUnlocked
-                    ? `6 Fases • ${clearedTournamentDifficulties.length}/5 vencidos`
-                    : 'Requer missão de nível Médio'}
+                    ? `${language === 'en-US' ? 'Groups + Playoffs' : '6 Fases'} • ${clearedTournamentDifficulties.length}/5`
+                    : t(language, 'title.tournamentLocked')}
                 </p>
               </div>
             </div>
@@ -347,10 +366,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <GraduationCap className="w-5 h-5 text-emerald-300 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <h2 className="ui-subtitle text-slate-100 group-hover:text-emerald-300 transition-colors leading-tight truncate">
-                  ACADEMIA DE BATALHA DO LESTE
+                  {t(language, 'title.academy')}
                 </h2>
                 <p className="ui-body text-slate-300/90 leading-tight truncate">
-                  (Tutorial de Jogos){tutorialCompletedStages.length > 0 ? ` • ${tutorialCompletedStages.length}/4` : ''}
+                  {t(language, 'title.academySub')}{tutorialCompletedStages.length > 0 ? ` • ${tutorialCompletedStages.length}/4` : ''}
                 </p>
               </div>
             </div>
@@ -368,10 +387,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <ScrollText className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
               <div className="min-w-0">
                 <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate">
-                  MISSÕES
+                  {t(language, 'title.missions')}
                 </h2>
                 <p className="ui-body text-slate-300/90 leading-tight truncate">
-                  Desafios & Grimórios
+                  {t(language, 'title.missionsSub')}
                 </p>
               </div>
             </div>
@@ -390,10 +409,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <Target className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400 shrink-0" />
             <div className="min-w-0">
               <h2 className="ui-subtitle text-slate-100 group-hover:text-cyan-300 transition-colors leading-tight truncate">
-                MODO TREINO
+                {t(language, 'title.training')}
               </h2>
               <p className="ui-body text-slate-300/90 leading-tight truncate">
-                Espantalho & Fadas
+                {t(language, 'title.trainingSub')}
               </p>
             </div>
           </button>
@@ -406,10 +425,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <User className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 shrink-0" />
             <div className="min-w-0">
               <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate">
-                PERFIL DO MAGO
+                {t(language, 'title.profile')}
               </h2>
               <p className="ui-body text-slate-300/90 leading-tight truncate">
-                Grimórios & Visual
+                {t(language, 'title.profileSub')}
               </p>
             </div>
           </button>
@@ -422,10 +441,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" />
             <div className="min-w-0">
               <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate">
-                FEITIÇOS
+                {t(language, 'title.spells')}
               </h2>
               <p className="ui-body text-slate-300/90 leading-tight truncate">
-                7 Naipes + Poker
+                {t(language, 'title.spellsSub')}
               </p>
             </div>
           </button>

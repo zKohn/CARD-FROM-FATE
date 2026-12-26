@@ -1,5 +1,5 @@
 import React from 'react';
-import { CharacterState, CardSuit, PortraitFrameId } from '../types';
+import { CharacterState, CardSuit, PokerHandCategory, PortraitFrameId } from '../types';
 import { AvatarMage } from './AvatarMage';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { ArcaneIcon } from './ArcaneIcon';
@@ -10,6 +10,7 @@ import { getAscendedFormVisuals } from '../utils/combatHelpers';
 import { getItemFullTypeLabel, getRarityStyle } from '../utils/equipmentStyle';
 import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
+import { AppLanguage, t, translateHandCategory, translateSuitName } from '../i18n/translations';
 import {
   Heart,
   Shield,
@@ -24,7 +25,8 @@ import {
   RefreshCw,
   ScrollText,
   Maximize2,
-  Minimize2
+  Minimize2,
+  SlidersHorizontal
 } from 'lucide-react';
 
 interface PlayerSidebarProps {
@@ -44,6 +46,8 @@ interface PlayerSidebarProps {
   } | null;
   isAudioMuted: boolean;
   onOpenAudioMenu: () => void;
+  onOpenSettings?: () => void;
+  language?: AppLanguage;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
   highlightGrimoire?: boolean;
@@ -145,6 +149,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   activeDungeon,
   isAudioMuted,
   onOpenAudioMenu,
+  onOpenSettings,
+  language = 'pt-BR',
   isFullscreen = false,
   onToggleFullscreen,
   highlightGrimoire = false,
@@ -247,6 +253,17 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                aria-label={t(language, 'settings.title')}
+                className="p-1.5 rounded-none bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 text-slate-200 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+                title={t(language, 'settings.title')}
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+              </button>
+            )}
             {onToggleFullscreen && (
               <button
                 type="button"
@@ -376,18 +393,18 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Combat Hand Resources: Mãos & Descartes (Parte do Jogador - Cores Arcano) */}
             <div className={`grid grid-cols-2 ${compact ? 'gap-1.5 pt-0.5' : 'gap-1.5 pt-1'}`}>
-              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-blue-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title="Mãos restantes nesta rodada">
+              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-blue-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title={t(language, 'battle.hands')}>
                 <span className="ui-label text-blue-300 flex items-center gap-1">
-                  <BookOpen className="w-3 h-3 text-blue-400 shrink-0" /> MÃOS
+                  <BookOpen className="w-3 h-3 text-blue-400 shrink-0" /> {t(language, 'battle.hands')}
                 </span>
                 <span className="ui-num text-blue-400">
                   {isTrainingMode ? 'INF' : `${player.spellsLeft}/${player.maxSpells}`}
                 </span>
               </div>
 
-              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-rose-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title="Descartes táticos restantes">
+              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-rose-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title={t(language, 'battle.discards')}>
                 <span className="ui-label text-rose-300 flex items-center gap-1 tracking-tight">
-                  <RefreshCw className="w-3 h-3 text-rose-400 shrink-0" /> DESCARTES
+                  <RefreshCw className="w-3 h-3 text-rose-400 shrink-0" /> {t(language, 'battle.discards')}
                 </span>
                 <span className="ui-num text-rose-400">
                   {isTrainingMode ? 'INF' : `${player.discardsLeft}/${player.maxDiscards}`}
@@ -403,16 +420,16 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           <div className={`flex items-center justify-between font-pixel text-slate-400 uppercase tracking-wider ${compact ? 'text-[0.7rem] mb-0.5' : 'text-[9px] mb-1'}`}>
             <span className="flex items-center gap-1 font-bold text-slate-300">
               <Sparkles className="w-2.5 h-2.5 text-amber-400" />
-              <span>MÃO ATIVA</span>
+              <span>{t(language, 'battle.activeHand')}</span>
             </span>
             {dominantSuit && SUIT_DEFINITIONS[dominantSuit] && (
               <span className={`flex items-center gap-1 font-bold px-1.5 py-0.5 border border-slate-800 bg-slate-950 ${SUIT_DEFINITIONS[dominantSuit].color}`}>
                 <SuitIcon suit={dominantSuit} size={12} />
-                {!compact && <span>{SUIT_DEFINITIONS[dominantSuit].name.toUpperCase()}</span>}
+                {!compact && <span>{translateSuitName(language, dominantSuit).toUpperCase()}</span>}
               </span>
             )}
             {isScoringSequence && (
-              <span className="text-amber-400 font-bold animate-pulse">PONTUANDO...</span>
+              <span className="text-amber-400 font-bold animate-pulse">{t(language, 'battle.scoring')}</span>
             )}
           </div>
 
@@ -426,7 +443,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 <span className="break-words">
                   {themeHandName ||
                     currentHandName ||
-                    (selectedCardsCount > 0 ? 'Avaliando Mão...' : 'Nenhuma Mão')}
+                    (selectedCardsCount > 0 ? t(language, 'battle.evaluating') : t(language, 'battle.noHand'))}
                 </span>
               </h3>
               {selectedCardsCount > 0 && !isScoringSequence && (
@@ -439,8 +456,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {/* Subtítulo: Mão de Poker (Ex: PAR, DOIS PARES, TRINCA, FULL HOUSE) */}
             {pokerHandName && selectedCardsCount > 0 && (
               <div className="ui-label text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5">
-                <span className="text-amber-400 font-bold">MÃO:</span>
-                <span className="text-amber-200 font-bold">{pokerHandName}</span>
+                <span className="text-amber-400 font-bold">{language === 'en-US' ? 'HAND:' : 'MÃO:'}</span>
+                <span className="text-amber-200 font-bold">{translateHandCategory(language, pokerHandName as PokerHandCategory)}</span>
               </div>
             )}
           </div>
@@ -484,7 +501,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
               <div className="flex items-center gap-1 text-[10px] font-pixel text-blue-100 uppercase tracking-widest font-black">
                 <Swords className="w-3 h-3 text-blue-200" />
-                <span>DANO</span>
+                <span>{t(language, 'battle.damage')}</span>
               </div>
               <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
                 {activeDamage !== undefined ? formatGameNumber(activeDamage) : 0}
@@ -557,7 +574,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
                 <div className="flex items-center gap-1 text-[10px] font-pixel text-emerald-100 uppercase tracking-widest font-black">
                   <Heart className="w-3 h-3 text-emerald-200" />
-                  <span>VIDA</span>
+                  <span>{t(language, 'battle.heal')}</span>
                 </div>
                 <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
                   +{formatGameNumber(activeHeal)}
@@ -595,7 +612,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
                 <div className="flex items-center gap-1 text-[10px] font-pixel text-cyan-100 uppercase tracking-widest font-black">
                   <Shield className="w-3 h-3 text-cyan-200" />
-                  <span>ESCUDO</span>
+                  <span>{t(language, 'battle.shield')}</span>
                 </div>
                 <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
                   +{formatGameNumber(activeShield)}
@@ -612,7 +629,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           <div className="game-bevel rounded-none p-2.5 space-y-2 select-none">
             {/* Dinheiro da Run ($X) */}
             <div className="game-well p-2 rounded-none border-l-2 border-l-amber-500 flex items-center justify-between px-3">
-              <span className="text-[9px] font-pixel text-amber-300 font-bold uppercase">DINHEIRO</span>
+              <span className="text-[9px] font-pixel text-amber-300 font-bold uppercase">{t(language, 'battle.gold')}</span>
               <span className="font-header font-black text-base sm:text-lg text-amber-400 tabular-nums">
                 ${player.adventureState.coins || 0}
               </span>
@@ -642,7 +659,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-header font-bold text-xs text-amber-300 flex items-center gap-1">
-                <BookOpen className="w-3.5 h-3.5 text-amber-400" /> GRIMÓRIO ATIVO
+                <BookOpen className="w-3.5 h-3.5 text-amber-400" /> {t(language, 'battle.activeGrimoire')}
               </span>
             </div>
 
@@ -728,7 +745,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             >
               <span className="flex items-center gap-1.5">
                 <ScrollText className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
-                <span>CONTRATOS ATIVOS</span>
+                <span>{t(language, 'battle.activeContracts')}</span>
               </span>
               <span className="ui-num text-purple-300">{activeContractsCount}</span>
             </button>
@@ -740,7 +757,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             title="Abrir Seleção de Masmorras de Múltiplos Andares"
           >
             <Castle className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
-            <span>MASMORRAS ARCANAS</span>
+            <span>{t(language, 'battle.expeditionsBtn')}</span>
             {activeDungeon && (
               <span className="font-pixel text-[10px] bg-amber-400 text-slate-950 px-1 rounded ml-1 animate-pulse">
                 A{activeDungeon.currentFloor}/{activeDungeon.totalFloors}
@@ -759,10 +776,10 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   ? 'bg-amber-950 border-amber-500 text-amber-300 hover:bg-amber-900'
                   : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
               }`}
-              title="Áudio e Volumes"
+              title={t(language, 'nav.audio')}
             >
               {isAudioMuted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
-              <span>ÁUDIO &amp; VOLUMES</span>
+              <span>{t(language, 'nav.audio')}</span>
             </button>
           </div>
         </div>

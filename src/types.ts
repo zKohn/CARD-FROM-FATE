@@ -686,4 +686,5 @@ export interface ActiveDungeonState {
   customLocation?: string;
   customFloorName?: string;
   triggeredEventIds?: string[];
+  activeRiskSeals?: Array<'less_discard' | 'tough_foes' | 'costly_bazaar' | 'blind_draw'>;
 }

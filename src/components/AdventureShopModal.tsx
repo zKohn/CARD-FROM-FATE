@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   Flame
 } from 'lucide-react';
-import { AppLanguage, t } from '../i18n/translations';
+import { AppLanguage, t, translateGameMechanicText } from '../i18n/translations';
 
 export interface CardForgeAction {
   kind: 'remove' | 'foil' | 'holo' | 'poly' | 'transmute';
@@ -96,6 +96,7 @@ interface AdventureShopModalProps {
   persistedOffer?: SavedShopOffer | null;
   onOfferStateChange?: (offer: SavedShopOffer | null) => void;
   language?: AppLanguage;
+  priceMultiplier?: number;
   academyGuide?: {
     message: string;
     canProceed: boolean;
@@ -128,6 +129,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   persistedOffer = null,
   onOfferStateChange,
   language = 'pt-BR',
+  priceMultiplier = 1,
   academyGuide
 }) => {
   const isMobileLandscape = useMobileLandscape();
@@ -234,7 +236,10 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   if (!isOpen) return null;
 
   const minAllowedCoins = getMinAllowedCoins(currentFairies);
-  const rerollCost = 3 + rerollCount * 2;
+  const scalePrice = (base: number) => Math.max(1, Math.ceil(base * priceMultiplier));
+  const formatDesc = (text: string) =>
+    translateGameMechanicText(language, formatPositionalDescription(text, deckTheme));
+  const rerollCost = scalePrice(3 + rerollCount * 2);
   const canAffordAmount = (cost: number) => coins - cost >= minAllowedCoins;
   const themeSuits = DECK_THEMES[deckTheme]?.suits || (['W', 'E', 'F', 'A'] as CardSuit[]);
   const nonJokerDeckCards = [...fullDeck]
@@ -262,12 +267,13 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   };
 
   const handlePurchaseFairy = (fairy: FairyItem) => {
+    const scaledCost = scalePrice(fairy.costCoins);
     const isOwned = !allowDuplicateFairies && (
       currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
       purchasedFairyIds.includes(fairy.id)
     );
     if (isOwned) return;
-    if (!canAffordAmount(fairy.costCoins)) return;
+    if (!canAffordAmount(scaledCost)) return;
     const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
     if (!isHiddenFairy && currentFairies.length >= maxFairies) return;
 
@@ -284,11 +290,13 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       purchasedContractIds,
       rerollCount
     });
-    onBuyFairy(fairy);
+    onBuyFairy({ ...fairy, costCoins: scaledCost });
   };
 
   const handlePurchaseContract = (contract: ContractItem) => {
-    if (!canAffordAmount(contract.costCoins)) return;
+    const scaledCost = scalePrice(contract.costCoins);
+    if (!canAffordAmount(scaledCost)) return;
+    const scaledContract: ContractItem = { ...contract, costCoins: scaledCost };
     if (
       contract.action.type === 'remove_card' ||
       contract.action.type === 'duplicate_card' ||
@@ -300,7 +308,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         setTargetSuitForService(themeSuits[0]);
       }
       setSelectedDeckCardIds([]);
-      setPendingDeckContract(contract);
+      setPendingDeckContract(scaledContract);
       return;
     }
     const nextPurchasedContractIds = [...purchasedContractIds, contract.id];
@@ -312,12 +320,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
       purchasedContractIds: nextPurchasedContractIds,
       rerollCount
     });
-    onBuyContract(contract);
+    onBuyContract(scaledContract);
   };
 
   const openForgePicker = (kind: CardForgeAction['kind']) => {
     const svc = CARD_FORGE_SERVICES.find((s) => s.kind === kind);
-    if (!svc || forgeUsed || !onForgeCard || !canAffordAmount(svc.cost)) return;
+    if (!svc || forgeUsed || !onForgeCard || !canAffordAmount(scalePrice(svc.cost))) return;
     if (kind === 'remove' && fullDeck.length <= 20) return;
     setPendingForgeKind(kind);
     setSelectedForgeCardId(null);
@@ -328,6 +336,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
     if (!pendingForgeKind || !onForgeCard) return null;
     const svc = CARD_FORGE_SERVICES.find((s) => s.kind === pendingForgeKind);
     if (!svc) return null;
+    const scaledForgeCost = scalePrice(svc.cost);
     const isTransmute = pendingForgeKind === 'transmute';
     const canConfirm = Boolean(selectedForgeCardId) && (!isTransmute || Boolean(forgeTargetSuit));
 
@@ -336,8 +345,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         <div className="game-bevel w-full max-w-4xl max-h-[calc(var(--app-height,100svh)*0.9)] border-2 border-amber-400 p-3 sm:p-5 flex flex-col gap-3 overflow-y-auto overflow-x-hidden scrollbar-thin">
           <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
             <div>
-              <h3 className="ui-title text-amber-300">{t(language, svc.labelKey)} (${svc.cost})</h3>
-              <p className="ui-body text-slate-300">{svc.desc}</p>
+              <h3 className="ui-title text-amber-300">{t(language, svc.labelKey)} (${scaledForgeCost})</h3>
+              <p className="ui-body text-slate-300">{translateGameMechanicText(language, svc.desc)}</p>
             </div>
             <button
               type="button"
@@ -407,7 +416,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                 onForgeCard({
                   kind: pendingForgeKind,
                   cardId: selectedForgeCardId,
-                  cost: svc.cost,
+                  cost: scaledForgeCost,
                   newSuit: isTransmute ? forgeTargetSuit || themeSuits[0] : undefined
                 });
                 setPendingForgeKind(null);
@@ -419,7 +428,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                   : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
               }`}
             >
-              CONFIRMAR FORJA (${svc.cost})
+              {language === 'en-US' ? `CONFIRM FORGE ($${scaledForgeCost})` : `CONFIRMAR FORJA ($${scaledForgeCost})`}
             </button>
           </div>
         </div>
@@ -682,7 +691,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     (currentFairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name) ||
                       purchasedFairyIds.includes(fairy.id));
                   const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
-                  const canAfford = canAffordAmount(fairy.costCoins) && !isAlreadyOwned;
+                  const scaledFairyCost = scalePrice(fairy.costCoins);
+                  const canAfford = canAffordAmount(scaledFairyCost) && !isAlreadyOwned;
                   const canEquip = (currentFairies.length < maxFairies || isHiddenFairy) && !isAlreadyOwned;
 
                   return (
@@ -716,7 +726,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       </h3>
 
                       <p className="text-[0.95rem] font-body text-slate-300 leading-snug px-0.5 flex-1 overflow-y-auto scrollbar-none">
-                        {formatPositionalDescription(fairy.description, deckTheme)}
+                        {formatDesc(fairy.description)}
                       </p>
 
                       {isAlreadyOwned ? (
@@ -734,7 +744,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                           }`}
                         >
                           <Coins className="w-3 h-3" />
-                          <span>{!canEquip ? 'CHEIO' : `COMPRAR ($${fairy.costCoins})`}</span>
+                          <span>{!canEquip ? 'CHEIO' : `${language === 'en-US' ? 'BUY' : 'COMPRAR'} ($${scaledFairyCost})`}</span>
                         </button>
                       )}
                     </div>
@@ -747,7 +757,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               <div className="grid grid-cols-2 gap-3 h-full">
                 {shopContracts.map((contract) => {
                   const isPurchased = purchasedContractIds.includes(contract.id);
-                  const canAfford = canAffordAmount(contract.costCoins) && !isPurchased;
+                  const scaledContractCost = scalePrice(contract.costCoins);
+                  const canAfford = canAffordAmount(scaledContractCost) && !isPurchased;
                   const isSpectral = contract.type === 'special' || contract.type === 'epic';
 
                   return (
@@ -774,7 +785,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       </h3>
 
                       <p className="text-[0.95rem] text-slate-300 font-body leading-snug px-1 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin">
-                        {formatPositionalDescription(contract.description, deckTheme)}
+                        {formatDesc(contract.description)}
                       </p>
 
                       {isPurchased ? (
@@ -792,7 +803,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                           }`}
                         >
                           <Coins className="w-3 h-3" />
-                          <span>ASSINAR (${contract.costCoins})</span>
+                          <span>{language === 'en-US' ? 'SIGN' : 'ASSINAR'} (${scaledContractCost})</span>
                         </button>
                       )}
                     </div>
@@ -804,9 +815,10 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             {mobileTab === 'forge' && onForgeCard && (
               <div className="h-full overflow-y-auto overflow-x-hidden scrollbar-thin grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {CARD_FORGE_SERVICES.map((svc) => {
+                  const scaledSvcCost = scalePrice(svc.cost);
                   const disabled =
                     forgeUsed ||
-                    !canAffordAmount(svc.cost) ||
+                    !canAffordAmount(scaledSvcCost) ||
                     (svc.kind === 'remove' && fullDeck.length <= 20);
                   return (
                     <button
@@ -822,9 +834,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="ui-label font-black">{t(language, svc.labelKey)}</span>
-                        <span className="ui-num text-amber-300">${svc.cost}</span>
+                        <span className="ui-num text-amber-300">${scaledSvcCost}</span>
                       </div>
-                      <span className="ui-body text-slate-300 leading-snug">{svc.desc}</span>
+                      <span className="ui-body text-slate-300 leading-snug">{translateGameMechanicText(language, svc.desc)}</span>
                     </button>
                   );
                 })}
@@ -912,11 +924,16 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-header font-black text-xl sm:text-2xl text-amber-300 tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                  BAZAR DA AVENTURA
+                  {language === 'en-US' ? 'ADVENTURE BAZAAR' : 'BAZAR DA AVENTURA'}
                 </h1>
                 <span className="font-pixel text-[9px] bg-amber-950/90 border border-amber-400 text-amber-300 px-2.5 py-0.5 rounded-full font-bold uppercase shadow">
-                  ANDAR {currentFloor} • FASE {currentStage}/3
+                  {language === 'en-US' ? `FLOOR ${currentFloor} • STAGE ${currentStage}/3` : `ANDAR ${currentFloor} • FASE ${currentStage}/3`}
                 </span>
+                {priceMultiplier > 1 && (
+                  <span className="ui-label bg-rose-950/90 border border-rose-400 text-rose-200 px-2 py-0.5">
+                    +{Math.round((priceMultiplier - 1) * 100)}% {language === 'en-US' ? 'RISK TAX' : 'TAXA DE RISCO'}
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-slate-400 font-body">
                 Compre fadas arcanas para sinergias e contratos espectrais permanentes.
@@ -1087,7 +1104,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                   purchasedFairyIds.includes(fairy.id)
                 );
                 const isHiddenFairy = fairy.specialEffect === 'hidden' || allPurchasedFairiesHidden;
-                const canAfford = canAffordAmount(fairy.costCoins) && !isAlreadyOwned;
+                const scaledFairyCost = scalePrice(fairy.costCoins);
+                const canAfford = canAffordAmount(scaledFairyCost) && !isAlreadyOwned;
                 const canEquip = (currentFairies.length < maxFairies || isHiddenFairy) && !isAlreadyOwned;
                 let editionBorder = isAlreadyOwned
                   ? 'border-slate-800'
@@ -1152,7 +1170,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                     <p className={`text-[10px] sm:text-xs font-body leading-snug sm:leading-relaxed px-1 flex-1 mb-3 ${
                       isAlreadyOwned ? 'text-slate-300' : 'text-slate-200'
                     }`}>
-                      {formatPositionalDescription(fairy.description, deckTheme)}
+                      {formatDesc(fairy.description)}
                     </p>
 
                     {/* Bottom: Price / Buy Button Attached to Card Bottom */}
@@ -1160,7 +1178,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       {isAlreadyOwned ? (
                         <div className="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-header font-bold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
                           <CheckCircle2 className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
-                          <span>JÁ ADQUIRIDA</span>
+                          <span>{language === 'en-US' ? 'OWNED' : 'JÁ ADQUIRIDA'}</span>
                         </div>
                       ) : (
                         <>
@@ -1174,7 +1192,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                             }`}
                           >
                             <Coins className="w-3.5 h-3.5 text-amber-950" />
-                            <span>COMPRAR (${fairy.costCoins})</span>
+                            <span>{language === 'en-US' ? 'BUY' : 'COMPRAR'} (${scaledFairyCost})</span>
                           </button>
                           {!canEquip && (
                             <span className="text-[10px] text-rose-400 font-pixel block mt-1">Slots Cheios</span>
@@ -1211,7 +1229,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
               {shopContracts.map((contract) => {
                 const isPurchased = purchasedContractIds.includes(contract.id);
-                const canAfford = canAffordAmount(contract.costCoins) && !isPurchased;
+                const scaledContractCost = scalePrice(contract.costCoins);
+                const canAfford = canAffordAmount(scaledContractCost) && !isPurchased;
                 const isSpectral = contract.type === 'special' || contract.type === 'epic';
 
                 return (
@@ -1256,7 +1275,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
                     {/* Description */}
                     <p className="text-[10px] sm:text-xs text-slate-200 font-body leading-snug sm:leading-relaxed px-1 flex-1 mb-3">
-                      {formatPositionalDescription(contract.description, deckTheme)}
+                      {formatDesc(contract.description)}
                     </p>
 
                     {/* Bottom: Buy / Signed Button */}
@@ -1264,7 +1283,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       {isPurchased ? (
                         <div className="w-full py-2 px-3 rounded-xl bg-purple-950/50 border border-purple-500/50 text-purple-300 font-header font-bold text-xs flex items-center justify-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
-                          <span>ASSINADO</span>
+                          <span>{language === 'en-US' ? 'SIGNED' : 'ASSINADO'}</span>
                         </div>
                       ) : (
                         <button
@@ -1277,7 +1296,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                           }`}
                         >
                           <Coins className="w-3.5 h-3.5 text-purple-950" />
-                          <span>ASSINAR (${contract.costCoins})</span>
+                          <span>{language === 'en-US' ? 'SIGN' : 'ASSINAR'} (${scaledContractCost})</span>
                         </button>
                       )}
                     </div>
@@ -1300,9 +1319,10 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                   {CARD_FORGE_SERVICES.map((svc) => {
+                    const scaledSvcCost = scalePrice(svc.cost);
                     const disabled =
                       forgeUsed ||
-                      !canAffordAmount(svc.cost) ||
+                      !canAffordAmount(scaledSvcCost) ||
                       (svc.kind === 'remove' && fullDeck.length <= 20);
                     return (
                       <button
@@ -1318,9 +1338,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="ui-label font-black">{t(language, svc.labelKey)}</span>
-                          <span className="ui-num text-amber-300">${svc.cost}</span>
+                          <span className="ui-num text-amber-300">${scaledSvcCost}</span>
                         </div>
-                        <span className="ui-body text-slate-300 leading-snug">{svc.desc}</span>
+                        <span className="ui-body text-slate-300 leading-snug">{translateGameMechanicText(language, svc.desc)}</span>
                       </button>
                     );
                   })}

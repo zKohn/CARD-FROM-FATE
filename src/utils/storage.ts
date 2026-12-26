@@ -114,13 +114,17 @@ export interface StoredDataItemSummary {
 
 export interface SavedUserPreferences {
   soundEnabled: boolean;
-  combatSpeed: 1 | 2;
+  combatSpeed: 1 | 2 | 3;
   sortMode?: 'rank' | 'suit';
   musicEnabled?: boolean;
   masterVolume?: number;
   sfxVolume?: number;
   musicVolume?: number;
   language?: AppLanguage;
+  reducedMotion?: boolean;
+  batterySaver?: boolean;
+  colorblindSuits?: boolean;
+  hapticsEnabled?: boolean;
 }
 
 export interface SavedShopOffer {
@@ -197,6 +201,7 @@ export interface SavedAccountState {
   tutorialCompletedStages?: number[];
   completedPuzzleIds?: string[];
   hasSeenOnboarding?: boolean;
+  maxRiskSealsClearedByDungeon?: Record<string, number>;
 }
 
 export interface SavedMageProfile {
@@ -342,6 +347,7 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
     tutorialCompletedStages?: unknown;
     completedPuzzleIds?: unknown;
     hasSeenOnboarding?: unknown;
+    maxRiskSealsClearedByDungeon?: unknown;
   }>(resolveSlotKey(STORAGE_KEYS.account, slot));
 
   const mageXp =
@@ -462,6 +468,14 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
     clearedTournamentDifficulties.length > 0;
   const hasSeenOnboarding =
     typeof parsed?.hasSeenOnboarding === 'boolean' ? parsed.hasSeenOnboarding : hasExistingProgress;
+  const maxRiskSealsClearedByDungeon: Record<string, number> = {};
+  if (parsed?.maxRiskSealsClearedByDungeon && typeof parsed.maxRiskSealsClearedByDungeon === 'object') {
+    for (const [k, v] of Object.entries(parsed.maxRiskSealsClearedByDungeon as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+        maxRiskSealsClearedByDungeon[k] = Math.min(4, Math.floor(v));
+      }
+    }
+  }
 
   return {
     mageXp,
@@ -481,7 +495,8 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
     clearedTournamentDifficulties,
     tutorialCompletedStages,
     completedPuzzleIds,
-    hasSeenOnboarding
+    hasSeenOnboarding,
+    maxRiskSealsClearedByDungeon
   };
 }
 
@@ -505,7 +520,8 @@ export function saveAccountState(account: SavedAccountState, slot?: SaveSlotId):
     clearedTournamentDifficulties: account.clearedTournamentDifficulties || [],
     tutorialCompletedStages: account.tutorialCompletedStages || [],
     completedPuzzleIds: account.completedPuzzleIds || [],
-    hasSeenOnboarding: account.hasSeenOnboarding ?? true
+    hasSeenOnboarding: account.hasSeenOnboarding ?? true,
+    maxRiskSealsClearedByDungeon: account.maxRiskSealsClearedByDungeon || {}
   });
 }
 
@@ -533,9 +549,13 @@ export function loadUserPreferences(): SavedUserPreferences {
     masterVolume,
     sfxVolume,
     musicVolume,
-    combatSpeed: parsed?.combatSpeed === 2 ? 2 : 1,
+    combatSpeed: parsed?.combatSpeed === 3 ? 3 : parsed?.combatSpeed === 2 ? 2 : 1,
     sortMode: parsed?.sortMode === 'suit' ? 'suit' : 'rank',
-    language: parsed?.language === 'en-US' ? 'en-US' : 'pt-BR'
+    language: parsed?.language === 'en-US' ? 'en-US' : 'pt-BR',
+    reducedMotion: Boolean(parsed?.reducedMotion),
+    batterySaver: Boolean(parsed?.batterySaver),
+    colorblindSuits: Boolean(parsed?.colorblindSuits),
+    hapticsEnabled: parsed?.hapticsEnabled !== false
   };
 }
 

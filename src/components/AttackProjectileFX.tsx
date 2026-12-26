@@ -24,7 +24,7 @@ interface AttackProjectileFXProps {
   onScreenShakeContinuous?: (active: boolean, isOverkill?: boolean) => void;
   compact?: boolean;
   castStyle?: CastStyleId;
-  combatSpeed?: 1 | 2;
+  combatSpeed?: 1 | 2 | 3;
 }
 
 interface HitSpark {
@@ -99,9 +99,9 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
 
   // 1. Cálculo de Durabilidade, Proporção de Dano e Tempos das Fases:
   // Conjuração, Lançamento e Barragem (contagem/retirada de vida) preservam a velocidade padrão original;
-  // apenas o Clímax final / finalização do feitiço é mais ágil e acompanha combatSpeed (1x e 2x).
+  // apenas o Clímax final / finalização do feitiço é mais ágil e acompanha combatSpeed (1x, 2x e 3x Turbo).
   const { tier, isOverkill, castDuration, travelDuration, barrageDuration, climaxDuration, totalDuration, damageRatio } = useMemo(() => {
-    const climaxScale = combatSpeed === 2 ? 0.52 : 1.0;
+    const climaxScale = combatSpeed === 3 ? 0.34 : combatSpeed === 2 ? 0.52 : 1.0;
     const scaleClimax = (ms: number) => Math.max(180, Math.round(ms * climaxScale));
 
     const castTime = fxState?.isSpecialSpell ? 750 : 600;
