@@ -5,7 +5,7 @@ export interface LegalSection {
 
 export const LEGAL_CONFIG = {
   gameName: 'Card From Fate',
-  version: 'v1.0.0.0',
+  version: 'v1.0.0',
   ageRating: '12+',
   businessModel: 'Gratuito com futuras expansões (DLCs) e itens de conteúdo fixo (sem loot boxes pagas)',
   effectiveDate: '05/12/2026',

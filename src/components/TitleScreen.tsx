@@ -130,7 +130,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             title={t(language, 'patch.title')}
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-            <span>v1.1.0</span>
+            <span>v1.0.0</span>
           </button>
           <span
             className="ui-label bg-amber-950/90 border border-amber-500/80 px-2.5 py-1.5 rounded-none text-amber-300"

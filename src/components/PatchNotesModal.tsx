@@ -18,7 +18,7 @@ interface PatchEntry {
 
 const CHANGELOG_ENTRIES: PatchEntry[] = [
   {
-    version: 'v1.1.0',
+    version: 'v1.0.0',
     date: 'Lançamento',
     headline: 'Perfis Múltiplos, Forja de Cartas, Encruzilhadas & PWA Offline',
     highlights: [
@@ -30,7 +30,7 @@ const CHANGELOG_ENTRIES: PatchEntry[] = [
     ]
   },
   {
-    version: 'v1.0.5',
+    version: 'v0.9.5',
     date: 'Atualização Tática',
     headline: '5 Torneios das Lendas, Raridades Bronze–Diamante e Balanceamento',
     highlights: [
@@ -41,7 +41,7 @@ const CHANGELOG_ENTRIES: PatchEntry[] = [
     ]
   },
   {
-    version: 'v1.0.0',
+    version: 'v0.9.0',
     date: 'Fundação',
     headline: 'Orquestra Adaptativa, VFX Procedural e 17 Grimórios',
     highlights: [
