@@ -1,7 +1,7 @@
 import React from 'react';
 import { MageRank, ActiveDungeonState, TournamentDifficulty } from '../types';
 import { SaveSlotId } from '../utils/storage';
-import { AppLanguage, t, translateRankTitle } from '../i18n/translations';
+import { AppLanguage, SUPPORTED_LANGUAGES, t, translateRankTitle } from '../i18n/translations';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById } from '../utils/dungeonEngine';
@@ -28,7 +28,9 @@ import {
   FolderKanban,
   Globe,
   Sparkles,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Calendar,
+  CheckCircle2
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
@@ -61,6 +63,9 @@ interface TitleScreenProps {
   onToggleLanguage?: () => void;
   onOpenPatchNotes?: () => void;
   onOpenSettings?: () => void;
+  onOpenDailyChallenge?: () => void;
+  dailyCompletedToday?: boolean;
+  dailyBestScoreToday?: number;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -91,7 +96,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   language = 'pt-BR',
   onToggleLanguage,
   onOpenPatchNotes,
-  onOpenSettings
+  onOpenSettings,
+  onOpenDailyChallenge,
+  dailyCompletedToday = false,
+  dailyBestScoreToday = 0
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const rankInfo = MAGE_RANKS[playerRank];
@@ -134,12 +142,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onToggleLanguage}
-              aria-label="Alternar idioma PT-BR / EN-US"
+              aria-label="Alternar idioma"
               className="ui-label bg-slate-900 hover:bg-indigo-950 border border-slate-700 hover:border-indigo-400 px-2.5 py-1.5 rounded-none text-slate-200 hover:text-indigo-200 flex items-center gap-1 cursor-pointer transition-colors"
-              title="PT-BR / EN-US"
+              title={SUPPORTED_LANGUAGES.map((l) => l.nativeName).join(' • ')}
             >
               <Globe className="w-3.5 h-3.5 text-indigo-300 shrink-0" aria-hidden="true" />
-              <span>{t(language, 'nav.language')}</span>
+              <span>{SUPPORTED_LANGUAGES.find((l) => l.code === language)?.shortLabel || 'PT'}</span>
             </button>
           )}
         </div>
@@ -310,8 +318,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
         </div>
 
-        {/* Modos Especiais: Batalha Infinita, Torneio de Magia & Academia de Batalha */}
-        <div className={`grid grid-cols-1 sm:grid-cols-3 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} w-full`}>
+        {/* Modos Especiais: Desafio Diário, Batalha Infinita, Torneio de Magia & Academia de Batalha */}
+        <div className={`grid grid-cols-2 sm:grid-cols-4 ${isMobileLandscape ? 'gap-1.5' : 'gap-2'} w-full`}>
+          {onOpenDailyChallenge && (
+            <button
+              onClick={onOpenDailyChallenge}
+              className={`bg-slate-950/48 hover:bg-slate-900/68 backdrop-blur-[2px] border border-slate-500/45 border-l-4 border-l-orange-400 hover:border-amber-300 shadow-[0_4px_14px_rgba(0,0,0,0.4)] group ${isMobileLandscape ? 'px-2.5 py-1.5' : 'p-3'} text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Calendar className="w-5 h-5 text-orange-300 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate flex items-center gap-1">
+                    <span>{language === 'en-US' ? 'DAILY RUN' : 'DESAFIO DIÁRIO'}</span>
+                    {dailyCompletedToday && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                  </h2>
+                  <p className="ui-body text-slate-300/90 leading-tight truncate">
+                    {dailyBestScoreToday > 0
+                      ? `${dailyBestScoreToday.toLocaleString(language === 'en-US' ? 'en-US' : 'pt-BR')} pts`
+                      : language === 'en-US'
+                        ? 'Fixed Seed • Today'
+                        : 'Seed Fixa • Hoje'}
+                  </p>
+                </div>
+              </div>
+            </button>
+          )}
+
           <button
             onClick={onStartEndless}
             className={`bg-slate-950/48 hover:bg-slate-900/68 backdrop-blur-[2px] border border-slate-500/45 border-l-4 border-l-violet-400 hover:border-violet-300 shadow-[0_4px_14px_rgba(0,0,0,0.4)] group ${isMobileLandscape ? 'px-2.5 py-1.5' : 'p-3'} text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}

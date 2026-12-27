@@ -5,6 +5,9 @@ import { RARITY_STYLES } from '../utils/equipmentStyle';
 import { getGrimoireSuitBadge } from '../utils/deck';
 import { SuitIcon } from './SuitIcon';
 import { Check } from 'lucide-react';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeGrimoire } from '../i18n/localize';
+import { translateDeckTheme, translateRarity } from '../i18n/translations';
 
 export interface GrimoireSlotProps {
   grimoire: GrimoireItem;
@@ -27,8 +30,12 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   onBlockedDrag,
   onHover
 }) => {
+  const { language } = useLocale();
   const rarityStyle = RARITY_STYLES[grimoire.rarity] || RARITY_STYLES.common;
   const suitData = getGrimoireSuitBadge(grimoire);
+  const locGrimoire = localizeGrimoire(language, grimoire);
+  const locRarity = translateRarity(language, grimoire.rarity);
+  const locDeckTheme = translateDeckTheme(language, grimoire.deckTheme);
 
   return (
     <div
@@ -83,7 +90,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
         <div className="w-full flex items-center justify-between z-10">
           <div
             className={`flex items-center gap-1 px-1.5 py-0.5 rounded-none bg-slate-950/90 border border-slate-700/80 ui-label font-black ${suitData.color}`}
-            title={`Naipe: ${suitData.name} (${suitData.code})`}
+            title={`${locDeckTheme} (${suitData.code})`}
           >
             <SuitIcon
               suit={
@@ -103,9 +110,9 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
           {/* Nível/Raridade do Grimório (sempre fixo no canto superior direito) */}
           <span
             className={`px-1 py-0.5 rounded-none border text-[9px] font-pixel font-bold leading-none ${rarityStyle.bg} ${rarityStyle.border}`}
-            title={`Grimório ${rarityStyle.name}`}
+            title={locRarity}
           >
-            {rarityStyle.name.toUpperCase()}
+            {locRarity.toUpperCase()}
           </span>
         </div>
 
@@ -123,7 +130,7 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
             </span>
           )}
           <span className="text-[10px] sm:text-[11px] font-header font-bold text-slate-200 block leading-tight line-clamp-2 group-hover:text-amber-300 transition-colors break-words">
-            {grimoire.name}
+            {locGrimoire.name}
           </span>
         </div>
       </div>

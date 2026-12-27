@@ -8,6 +8,8 @@ import {
   PrestigeTier,
   TitleEmblemKey
 } from '../utils/tierRarity';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeTitle } from '../i18n/translations';
 
 interface TitleEmblemSvgProps {
   emblem: TitleEmblemKey;
@@ -195,8 +197,10 @@ export const TitleBadge: React.FC<TitleBadgeProps> = ({
   compact = false,
   showTierTag = false
 }) => {
+  const { language } = useLocale();
   if (!title) return null;
   const meta = getTitleMetadata(title);
+  const loc = localizeTitle(language, meta.title, meta.description);
   const style = getPrestigeTierStyle(meta.tier);
 
   return (
@@ -204,11 +208,11 @@ export const TitleBadge: React.FC<TitleBadgeProps> = ({
       className={`inline-flex items-center gap-1.5 border ${style.border} ${style.bg} ${style.glow} ${
         compact ? 'px-1.5 py-0.5 max-w-full' : 'px-2 py-1 max-w-full'
       }`}
-      title={`${meta.title} (${style.label}) — ${meta.description}`}
+      title={`${loc.label} (${style.label}) — ${loc.description}`}
     >
       <TitleEmblemSvg emblem={meta.emblem} tier={meta.tier} size={compact ? 16 : 20} />
       <span className={`${compact ? 'ui-label' : 'ui-body font-bold'} ${style.text} truncate leading-tight`}>
-        {meta.title}
+        {loc.label}
       </span>
       {showTierTag && (
         <span className={`ui-label px-1 py-0.5 border shrink-0 ${style.badge}`}>

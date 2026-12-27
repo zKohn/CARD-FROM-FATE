@@ -12,6 +12,8 @@ import {
 import { AnimePortrait } from './AnimePortrait';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { sounds } from '../audio/soundSystem';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeTournamentDifficulty, t } from '../i18n/translations';
 import {
   X,
   Trophy,
@@ -45,6 +47,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
   onContinueTournament,
   onAbandonTournament
 }) => {
+  const { language } = useLocale();
   const isMobileLandscape = useMobileLandscape();
 
   useEffect(() => {
@@ -90,10 +93,10 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
             </div>
             <div className="min-w-0">
               <h1 id="tournament-modal-title" className="ui-title text-amber-300 truncate">
-                TORNEIO DE MAGIA
+                {t(language, 'tournament.title')}
               </h1>
               <p className="ui-label text-slate-400 truncate">
-                Coliseu Arcano • {clearedTournamentDifficulties.length}/{TOURNAMENT_DIFFICULTIES.length} Dificuldades Conquistadas
+                {t(language, 'tournament.subtitle')}
               </p>
             </div>
           </div>
@@ -204,7 +207,8 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
 
           {/* Cards dos 5 Torneios (progressão sequencial obrigatória) */}
           <div className={`grid ${isMobileLandscape ? 'grid-cols-2 gap-2' : 'grid-cols-1 md:grid-cols-2 gap-3'}`}>
-            {TOURNAMENT_DIFFICULTIES.map((diff) => {
+            {TOURNAMENT_DIFFICULTIES.map((rawDiff) => {
+              const diff = localizeTournamentDifficulty(language, rawDiff);
               const status = isTournamentDifficultyUnlocked(
                 diff.id,
                 clearedDungeonIds,
@@ -292,7 +296,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
                         className="arcade-btn w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-200 ui-label font-black flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{cleared ? 'DESAFIAR NOVAMENTE' : `INICIAR TORNEIO (${diff.label.toUpperCase()})`}</span>
+                        <span>{t(language, 'tournament.start')} ({diff.label})</span>
                       </button>
                     ) : (
                       <div className="w-full py-1.5 px-2 bg-slate-950 border border-slate-800 text-slate-400 ui-label text-center">

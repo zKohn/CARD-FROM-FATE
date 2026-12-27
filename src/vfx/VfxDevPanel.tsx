@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, PanelRightOpen, Sparkles, X, Zap } from 'lucide-react';
+import { Flame, Sparkles, X, Zap } from 'lucide-react';
 import { CUT_IN_MOOD_SPECS, SUIT_VFX_PALETTES } from './suitPalettes';
 import { HAND_GESTURE_VECTORS } from './svg/handGestures';
 import { spellVfxEngine } from './SpellVfxEngine';
-import { vfxDebugPanel } from './VfxDebugPanel';
 import { sounds } from '../audio/soundSystem';
 import { createAudioCueHandler } from './audioCueBridge';
 import type {
@@ -111,12 +110,6 @@ export const VfxDevPanel: React.FC<VfxDevPanelProps> = ({ isOpen, onClose }) => 
     } finally {
       setIsPlaying(false);
     }
-  };
-
-  const handleOpenFloatingDebug = () => {
-    sounds.unlockAudio();
-    onClose();
-    vfxDebugPanel.open();
   };
 
   return (
@@ -303,14 +296,6 @@ export const VfxDevPanel: React.FC<VfxDevPanelProps> = ({ isOpen, onClose }) => 
             >
               <Zap className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Só Cut-in</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenFloatingDebug}
-              className="px-2.5 py-1.5 border border-emerald-500/60 bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <PanelRightOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Flutuante</span>
             </button>
           </div>
           <button

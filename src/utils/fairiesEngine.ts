@@ -1197,19 +1197,25 @@ export function applyScalingFairiesOnDiscard(
   return { updatedFairies, logs };
 }
 
+function mapFairiesWithMimic(
+  fairies: FairyItem[],
+  transform: (target: FairyItem) => FairyItem
+): FairyItem[] {
+  return fairies.map((f) =>
+    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
+      ? { ...f, copiedFairy: transform(f.copiedFairy) }
+      : transform(f)
+  );
+}
+
 /**
  * Incrementa Holograma Místico (+X0.15 Burst) ao vencer um combate.
  */
 export function applyHologramOnCombatWin(fairies: FairyItem[]): FairyItem[] {
-  const applyHolo = (target: FairyItem): FairyItem => {
-    if (getFairyBehaviorKey(target) !== 'holograma') return target;
-    const nextX = Number(((target.accumulatedXBurst || 1) + 0.15).toFixed(2));
-    return { ...target, accumulatedXBurst: nextX };
-  };
-  return fairies.map((f) =>
-    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
-      ? { ...f, copiedFairy: applyHolo(f.copiedFairy) }
-      : applyHolo(f)
+  return mapFairiesWithMimic(fairies, (target) =>
+    getFairyBehaviorKey(target) === 'holograma'
+      ? { ...target, accumulatedXBurst: Number(((target.accumulatedXBurst || 1) + 0.15).toFixed(2)) }
+      : target
   );
 }
 
@@ -1217,32 +1223,10 @@ export function applyHologramOnCombatWin(fairies: FairyItem[]): FairyItem[] {
  * Incrementa Fada Vampírica (+X0.1 Burst) ao recuperar Vida em combate.
  */
 export function applyVampireOnHeal(fairies: FairyItem[]): FairyItem[] {
-  const applyVamp = (target: FairyItem): FairyItem => {
-    if (getFairyBehaviorKey(target) !== 'vampiro') return target;
-    const nextX = Number(((target.accumulatedXBurst || 1) + 0.1).toFixed(2));
-    return { ...target, accumulatedXBurst: nextX };
-  };
-  return fairies.map((f) =>
-    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
-      ? { ...f, copiedFairy: applyVamp(f.copiedFairy) }
-      : applyVamp(f)
-  );
-}
-
-/**
- * Incrementa Holograma Místico (+X0.25 Burst) quando novas cartas entram no baralho.
- */
-export function applyHologramOnCardAdded(fairies: FairyItem[], addedCount: number = 1): FairyItem[] {
-  if (addedCount <= 0) return fairies;
-  const applyHolo = (target: FairyItem): FairyItem => {
-    if (getFairyBehaviorKey(target) !== 'holograma') return target;
-    const nextX = Number(((target.accumulatedXBurst || 1) + addedCount * 0.25).toFixed(2));
-    return { ...target, accumulatedXBurst: nextX };
-  };
-  return fairies.map((f) =>
-    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
-      ? { ...f, copiedFairy: applyHolo(f.copiedFairy) }
-      : applyHolo(f)
+  return mapFairiesWithMimic(fairies, (target) =>
+    getFairyBehaviorKey(target) === 'vampiro'
+      ? { ...target, accumulatedXBurst: Number(((target.accumulatedXBurst || 1) + 0.1).toFixed(2)) }
+      : target
   );
 }
 
@@ -1250,11 +1234,7 @@ export function applyHologramOnCardAdded(fairies: FairyItem[], addedCount: numbe
  * Reseta Fogueira da Expedição ao derrotar o Chefe do Andar.
  */
 export function applyCampfireBossReset(fairies: FairyItem[]): FairyItem[] {
-  const resetCampfire = (target: FairyItem): FairyItem =>
-    getFairyBehaviorKey(target) === 'fogueira' ? { ...target, accumulatedXBurst: 1.0 } : target;
-  return fairies.map((f) =>
-    getFairyBehaviorKey(f) === 'mimico' && f.copiedFairy
-      ? { ...f, copiedFairy: resetCampfire(f.copiedFairy) }
-      : resetCampfire(f)
+  return mapFairiesWithMimic(fairies, (target) =>
+    getFairyBehaviorKey(target) === 'fogueira' ? { ...target, accumulatedXBurst: 1.0 } : target
   );
 }

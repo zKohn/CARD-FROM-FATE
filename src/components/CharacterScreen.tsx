@@ -1,5 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { CardSkinId, CareerStats, CastStyleId, CharacterState, GrimoireItem, PortraitFrameId, TournamentDifficulty } from '../types';
+import { BestHitHallOfFameCard } from './BestHitHallOfFameCard';
+import type { AppLanguage } from '../i18n/translations';
+import { translateDeckTheme, translateHandCategory, translateRankTitle, translateRarity } from '../i18n/translations';
+import { localizeAchievement, localizeGrimoire, localizeTitle } from '../i18n/localize';
 import { AvatarConfig } from '../data/avatars';
 import {
   CAST_STYLES,
@@ -69,6 +73,7 @@ interface CharacterScreenProps {
   onSelectPortraitFrame?: (frameId: PortraitFrameId) => void;
   activeCastStyle?: CastStyleId;
   onSelectCastStyle?: (styleId: CastStyleId) => void;
+  language?: AppLanguage;
 }
 
 const getGrimoireThemeIconSuit = (theme: GrimoireItem['deckTheme']): 'ELFICO' | 'S' | 'L' | 'V' => {
@@ -97,6 +102,7 @@ const INNATE_SUIT_RULE_TEXT: Partial<Record<GrimoireItem['deckTheme'], string>> 
 interface GrimoireDetailsCardProps {
   grimoire: GrimoireItem;
   isEquipped: boolean;
+  language?: AppLanguage;
   onClose?: () => void;
   className?: string;
 }
@@ -104,6 +110,7 @@ interface GrimoireDetailsCardProps {
 const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
   grimoire,
   isEquipped,
+  language = 'pt-BR',
   onClose,
   className = ''
 }) => {
@@ -111,6 +118,9 @@ const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
   const suitData = getGrimoireSuitBadge(grimoire);
   const stats = getGrimoireStats(grimoire);
   const innateRule = INNATE_SUIT_RULE_TEXT[grimoire.deckTheme];
+  const locGrimoire = localizeGrimoire(language, grimoire);
+  const locRarity = translateRarity(language, grimoire.rarity);
+  const locDeckTheme = translateDeckTheme(language, grimoire.deckTheme);
 
   return (
     <div
@@ -122,14 +132,14 @@ const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
             <ArcaneIcon id={grimoire.id} type="grimoire" size="lg" />
           </div>
           <div className="min-w-0">
-            <h3 className="ui-title text-amber-300 leading-snug">{grimoire.name}</h3>
+            <h3 className="ui-title text-amber-300 leading-snug">{locGrimoire.name}</h3>
             <div className="flex items-center gap-1.5 ui-label mt-1 flex-wrap">
               <span className={`px-1.5 py-0.5 border ${rarityStyle.bg} ${rarityStyle.border}`}>
-                {getItemFullTypeLabel('grimoire', grimoire.rarity).toUpperCase()}
+                {locRarity.toUpperCase()}
               </span>
               <span className={`font-bold flex items-center gap-1 ${suitData.color}`}>
                 <SuitIcon suit={getGrimoireThemeIconSuit(grimoire.deckTheme)} size={12} />
-                <span>{suitData.name}</span>
+                <span>{locDeckTheme}</span>
               </span>
               {isEquipped && (
                 <span className="ui-label bg-amber-400 text-slate-950 px-1.5 py-0.5 font-black">
@@ -151,7 +161,7 @@ const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
       </div>
 
       <p className="ui-body text-slate-200 bg-slate-950/75 border border-slate-800 p-2.5">
-        {grimoire.description}
+        {locGrimoire.description}
       </p>
 
       {innateRule && (
@@ -180,9 +190,9 @@ const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
         </div>
       </div>
 
-      {grimoire.lore && (
+      {locGrimoire.lore && (
         <p className="ui-body text-slate-400 italic border-t border-slate-800 pt-2">
-          "{grimoire.lore}"
+          "{locGrimoire.lore}"
         </p>
       )}
     </div>
@@ -213,7 +223,8 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   activePortraitFrame = 'classic',
   onSelectPortraitFrame,
   activeCastStyle = 'standard',
-  onSelectCastStyle
+  onSelectCastStyle,
+  language = 'pt-BR'
 }) => {
   const unlockContext: CosmeticUnlockContext = {
     clearedDungeonIds,
@@ -243,6 +254,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
   const rankInfo = MAGE_RANKS[player.mageRank];
   const activeInspectorGrimoire = hoveredGrimoire?.item || selectedGrimoire || equipped;
+  const locInspectorGrimoire = localizeGrimoire(language, activeInspectorGrimoire);
   const inspectorRarityStyle = RARITY_STYLES[activeInspectorGrimoire.rarity] || RARITY_STYLES.common;
   const inspectorSuitData = getGrimoireSuitBadge(activeInspectorGrimoire);
 
@@ -368,7 +380,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
             PERFIL & GRIMÓRIOS
           </span>
           <span className="ui-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-none bg-amber-950/80 border-2 border-amber-500 text-amber-300 shadow">
-            {rankInfo.title}
+            {translateRankTitle(language, player.mageRank, rankInfo.title)}
           </span>
         </div>
       </div>
@@ -479,18 +491,18 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
                 <div className="min-w-0 flex-1">
                   <h3 className="ui-subtitle text-amber-300 leading-snug break-words">
-                    {activeInspectorGrimoire.name}
+                    {locInspectorGrimoire.name}
                   </h3>
 
                   <div className="flex items-center gap-1.5 ui-label mt-1 flex-wrap">
                     <span className={`font-bold flex items-center gap-1 ${inspectorSuitData.color}`}>
                       <SuitIcon suit={getGrimoireThemeIconSuit(activeInspectorGrimoire.deckTheme)} size={12} />
-                      <span>{inspectorSuitData.name}</span>
+                      <span>{translateDeckTheme(language, activeInspectorGrimoire.deckTheme)}</span>
                     </span>
                     <span
                       className={`ui-label px-1.5 py-0.5 rounded-none border ${inspectorRarityStyle.bg} ${inspectorRarityStyle.border}`}
                     >
-                      {getItemFullTypeLabel('grimoire', activeInspectorGrimoire.rarity).toUpperCase()}
+                      {translateRarity(language, activeInspectorGrimoire.rarity).toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -622,6 +634,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                           {unlockedMetas.map((meta) => {
                             const style = getPrestigeTierStyle(meta.tier);
                             const isActive = player.activeTitle === meta.title;
+                            const locTitle = localizeTitle(language, meta.title, meta.description);
                             return (
                               <button
                                 key={meta.title}
@@ -639,7 +652,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                                 <div className="min-w-0 flex-1 space-y-1">
                                   <div className="flex items-center justify-between gap-1.5">
                                     <span className={`ui-subtitle leading-tight truncate ${style.text}`}>
-                                      {meta.title}
+                                      {locTitle.label}
                                     </span>
                                     {isActive && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
                                   </div>
@@ -652,7 +665,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                                     </span>
                                   </div>
                                   <p className="ui-body text-slate-200 leading-snug">
-                                    {meta.description}
+                                    {locTitle.description}
                                   </p>
                                 </div>
                               </button>
@@ -671,6 +684,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {lockedMetas.map((meta) => {
                             const style = getPrestigeTierStyle(meta.tier);
+                            const locTitle = localizeTitle(language, meta.title, meta.description);
                             return (
                               <div
                                 key={meta.title}
@@ -682,7 +696,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                                 <div className="min-w-0 flex-1 space-y-0.5">
                                   <div className="flex items-center justify-between gap-1.5">
                                     <span className={`ui-subtitle leading-tight truncate ${style.text}`}>
-                                      {meta.title}
+                                      {locTitle.label}
                                     </span>
                                     <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                                   </div>
@@ -695,7 +709,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                                     </span>
                                   </div>
                                   <p className="ui-body text-slate-400 leading-snug">
-                                    {meta.description}
+                                    {locTitle.description}
                                   </p>
                                 </div>
                               </div>
@@ -710,6 +724,9 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
             </div>
           ) : rightTab === 'career' ? (
             <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-4 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
+              {/* Hall da Fama — Maior Golpe da Carreira (Item 12) */}
+              <BestHitHallOfFameCard record={careerStats?.bestHitRecord} language={language} />
+
               {/* Estatísticas de Carreira */}
               <div className="space-y-2">
                 <span className="ui-label text-amber-300 uppercase block">
@@ -729,7 +746,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                     { label: 'Runs Sem Contratos', value: String(careerStats?.perfectRunsNoContracts || 0), color: 'text-indigo-300' },
                     { label: 'Recorde Torre Infinita', value: (careerStats?.bestEndlessFloor || 0) > 0 ? `Andar ${careerStats?.bestEndlessFloor}` : '—', color: 'text-violet-300' },
                     { label: 'Torneios Vencidos', value: String(careerStats?.tournamentsWon || 0), color: 'text-amber-300' },
-                    { label: 'Mão Mais Jogada', value: topHand ? `${topHand[0]} (${topHand[1]})` : '—', color: 'text-slate-100' }
+                    { label: 'Mão Mais Jogada', value: topHand ? `${translateHandCategory(language, topHand[0] as PokerHandCategory)} (${topHand[1]})` : '—', color: 'text-slate-100' }
                   ];
                   return (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -952,6 +969,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                         const isMaskedSecret = Boolean(item.def.hidden && !item.unlocked);
                         const achTier = getAchievementPrestigeTier(item.def);
                         const tierStyle = getPrestigeTierStyle(achTier);
+                        const locAch = localizeAchievement(language, item.def);
                         return (
                           <div
                             key={item.def.id}
@@ -967,7 +985,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                                   item.unlocked ? tierStyle.text : 'text-slate-300'
                                 }`}
                               >
-                                {isMaskedSecret ? 'Conquista Secreta' : item.def.title}
+                                {isMaskedSecret ? '???' : locAch.title}
                               </span>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 <span className={`ui-label px-1.5 py-0.5 border ${tierStyle.badge}`}>
@@ -983,7 +1001,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                             <p className="ui-body text-slate-300 leading-snug">
                               {isMaskedSecret
                                 ? '??? — Descubra este feito oculto durante suas batalhas.'
-                                : item.def.description}
+                                : locAch.description}
                             </p>
                             {!isMaskedSecret && item.target > 1 && (
                               <div className="space-y-1 pt-0.5">
@@ -1559,6 +1577,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           <GrimoireDetailsCard
             grimoire={hoveredGrimoire.item}
             isEquipped={equipped.id === hoveredGrimoire.item.id}
+            language={language}
             className="shadow-[0_10px_40px_rgba(0,0,0,0.95)] backdrop-blur-xl animate-scale-in"
           />
         </div>
@@ -1576,6 +1595,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
             <GrimoireDetailsCard
               grimoire={activeInspectorGrimoire}
               isEquipped={equipped.id === activeInspectorGrimoire.id}
+              language={language}
               onClose={() => setIsGrimoireDetailsOpen(false)}
               className="max-h-[calc(var(--app-height,100svh)*0.90)] overflow-y-auto overflow-x-hidden scrollbar-thin"
             />

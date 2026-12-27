@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Card, CardSuit, CardRank, DeckTheme, AdventureRunState } from '../types';
+import { Card, CardSuit, CardRank, DeckTheme, AdventureRunState, PokerHandCategory } from '../types';
 import { CardView } from './CardView';
 import { SuitIcon } from './SuitIcon';
 import { SUIT_DEFINITIONS, DECK_THEMES } from '../utils/deck';
@@ -9,6 +9,9 @@ import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
 import { X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeContract } from '../i18n/localize';
+import { t, translateHandCategory, translateSuitName } from '../i18n/translations';
 
 interface DeckViewModalProps {
   isOpen: boolean;
@@ -40,6 +43,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   initialTab = 'deck'
 }) => {
   const isMobileLandscape = useMobileLandscape();
+  const { language } = useLocale();
   const normalizeTab = (t: 'deck' | 'summary' | 'contracts'): 'deck' | 'contracts' =>
     t === 'deck' ? 'deck' : 'contracts';
   const [activeDeckTab, setActiveDeckTab] = useState<'deck' | 'contracts'>(() => normalizeTab(initialTab));
@@ -159,7 +163,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
         {/* Modal Header */}
         <div className={`${isMobileLandscape ? 'p-2' : 'p-3 sm:p-4'} border-b-2 border-slate-800 bg-slate-900/95 flex items-center justify-between shrink-0`}>
           <h2 id="deck-view-modal-title" className={`font-header font-black text-amber-300 uppercase tracking-wide ${isMobileLandscape ? 'text-sm' : 'text-base sm:text-lg'}`}>
-            Baralho
+            {t(language, 'deck.title')}
           </h2>
 
           <button
@@ -309,7 +313,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                     }`}
                   >
                     <SuitIcon suit={st} size={13} />
-                    <span className="hidden sm:inline">{sDef?.name || st}</span>
+                    <span className="hidden sm:inline">{translateSuitName(language, st) || sDef?.name || st}</span>
                   </button>
                 );
               })}
@@ -392,15 +396,16 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                   <div className="space-y-1.5">
                     {adventureState.contractsSigned.map((cId, i) => {
                       const c = getContractById(cId);
+                      const locC = c ? localizeContract(language, c) : null;
                       const resolvedTheme = (['elfico', 'sombrio', 'iluminado', 'vazio'].includes(deckTheme)
                         ? deckTheme
                         : 'elfico') as DeckTheme;
                       return (
                         <div key={`${cId}-${i}`} className="p-2 bg-slate-950 border border-slate-800">
-                          <span className="ui-subtitle text-purple-200 block">{c?.name || cId}</span>
-                          {c?.description && (
+                          <span className="ui-subtitle text-purple-200 block">{locC?.name || cId}</span>
+                          {locC?.description && (
                             <span className="ui-body text-slate-400 block">
-                              {formatPositionalDescription(c.description, resolvedTheme)}
+                              {formatPositionalDescription(locC.description, resolvedTheme, language)}
                             </span>
                           )}
                         </div>
@@ -422,7 +427,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                       .sort((a, b) => b[1] - a[1])
                       .map(([cat, count]) => (
                         <div key={cat} className="p-2 bg-slate-950 border border-slate-800 flex items-center justify-between">
-                          <span className="ui-body text-slate-200">{cat}</span>
+                          <span className="ui-body text-slate-200">{translateHandCategory(language, cat as PokerHandCategory)}</span>
                           <span className="ui-num text-amber-300">{count}×</span>
                         </div>
                       ))}

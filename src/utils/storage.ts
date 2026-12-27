@@ -7,6 +7,7 @@ import {
   CareerStats,
   CastStyleId,
   ContractItem,
+  DailyChallengeRecord,
   Enemy,
   FairyItem,
   FormType,
@@ -25,7 +26,7 @@ import { PORTRAIT_FRAMES, CAST_STYLES } from '../data/cosmeticsAndEasterEggs';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
 import { ACADEMY_PUZZLES, PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
-import type { AppLanguage } from '../i18n/translations';
+import { isSupportedLanguage, type AppLanguage } from '../i18n/types';
 
 const STORAGE_KEYS = {
   activeSlot: 'card_from_fate_active_slot_v1',
@@ -202,6 +203,7 @@ export interface SavedAccountState {
   completedPuzzleIds?: string[];
   hasSeenOnboarding?: boolean;
   maxRiskSealsClearedByDungeon?: Record<string, number>;
+  dailyChallengeRecords?: Record<string, DailyChallengeRecord>;
 }
 
 export interface SavedMageProfile {
@@ -348,6 +350,7 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
     completedPuzzleIds?: unknown;
     hasSeenOnboarding?: unknown;
     maxRiskSealsClearedByDungeon?: unknown;
+    dailyChallengeRecords?: unknown;
   }>(resolveSlotKey(STORAGE_KEYS.account, slot));
 
   const mageXp =
@@ -397,7 +400,14 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
     perfectRunsNoContracts: typeof rawStats?.perfectRunsNoContracts === 'number' && Number.isFinite(rawStats.perfectRunsNoContracts) ? rawStats.perfectRunsNoContracts : 0,
     handsPlayedByCategory: rawStats?.handsPlayedByCategory && typeof rawStats.handsPlayedByCategory === 'object' ? rawStats.handsPlayedByCategory : {},
     bestEndlessFloor: typeof rawStats?.bestEndlessFloor === 'number' && Number.isFinite(rawStats.bestEndlessFloor) ? rawStats.bestEndlessFloor : 0,
-    tournamentsWon: typeof rawStats?.tournamentsWon === 'number' && Number.isFinite(rawStats.tournamentsWon) ? rawStats.tournamentsWon : 0
+    tournamentsWon: typeof rawStats?.tournamentsWon === 'number' && Number.isFinite(rawStats.tournamentsWon) ? rawStats.tournamentsWon : 0,
+    bestHitRecord:
+      rawStats?.bestHitRecord &&
+      typeof rawStats.bestHitRecord === 'object' &&
+      typeof rawStats.bestHitRecord.damage === 'number' &&
+      typeof rawStats.bestHitRecord.spellName === 'string'
+        ? rawStats.bestHitRecord
+        : null
   };
 
   const discoveredMonsterIds = Array.isArray(parsed?.discoveredMonsterIds)
@@ -476,6 +486,31 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
       }
     }
   }
+  const dailyChallengeRecords: Record<string, DailyChallengeRecord> = {};
+  if (parsed?.dailyChallengeRecords && typeof parsed.dailyChallengeRecords === 'object') {
+    for (const [k, v] of Object.entries(parsed.dailyChallengeRecords as Record<string, unknown>)) {
+      const rec = v as Partial<DailyChallengeRecord> | null;
+      if (
+        rec &&
+        typeof rec === 'object' &&
+        typeof rec.dateKey === 'string' &&
+        typeof rec.bestScore === 'number' &&
+        Number.isFinite(rec.bestScore)
+      ) {
+        dailyChallengeRecords[k] = {
+          dateKey: rec.dateKey,
+          bestScore: Math.max(0, Math.round(rec.bestScore)),
+          victory: Boolean(rec.victory),
+          maxHit: typeof rec.maxHit === 'number' ? rec.maxHit : 0,
+          floorsCleared: typeof rec.floorsCleared === 'number' ? rec.floorsCleared : 0,
+          handsPlayed: typeof rec.handsPlayed === 'number' ? rec.handsPlayed : 0,
+          grimoireId: typeof rec.grimoireId === 'string' ? rec.grimoireId : starter.id,
+          dungeonId: typeof rec.dungeonId === 'string' ? rec.dungeonId : '',
+          updatedAtIso: typeof rec.updatedAtIso === 'string' ? rec.updatedAtIso : new Date().toISOString()
+        };
+      }
+    }
+  }
 
   return {
     mageXp,
@@ -496,7 +531,8 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
     tutorialCompletedStages,
     completedPuzzleIds,
     hasSeenOnboarding,
-    maxRiskSealsClearedByDungeon
+    maxRiskSealsClearedByDungeon,
+    dailyChallengeRecords
   };
 }
 
@@ -521,7 +557,8 @@ export function saveAccountState(account: SavedAccountState, slot?: SaveSlotId):
     tutorialCompletedStages: account.tutorialCompletedStages || [],
     completedPuzzleIds: account.completedPuzzleIds || [],
     hasSeenOnboarding: account.hasSeenOnboarding ?? true,
-    maxRiskSealsClearedByDungeon: account.maxRiskSealsClearedByDungeon || {}
+    maxRiskSealsClearedByDungeon: account.maxRiskSealsClearedByDungeon || {},
+    dailyChallengeRecords: account.dailyChallengeRecords || {}
   });
 }
 
@@ -551,7 +588,7 @@ export function loadUserPreferences(): SavedUserPreferences {
     musicVolume,
     combatSpeed: parsed?.combatSpeed === 3 ? 3 : parsed?.combatSpeed === 2 ? 2 : 1,
     sortMode: parsed?.sortMode === 'suit' ? 'suit' : 'rank',
-    language: parsed?.language === 'en-US' ? 'en-US' : 'pt-BR',
+    language: isSupportedLanguage(parsed?.language) ? parsed.language : 'pt-BR',
     reducedMotion: Boolean(parsed?.reducedMotion),
     batterySaver: Boolean(parsed?.batterySaver),
     colorblindSuits: Boolean(parsed?.colorblindSuits),

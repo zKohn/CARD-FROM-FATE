@@ -1,0 +1,2937 @@
+{
+  "dungeons": {
+    "dungeon-bosque-espinhos": {
+      "name": "El Bosque de los Espinos Silenciosos",
+      "subtitle": "Afueras de Eldoria — Principiante (3 Pisos)",
+      "theme": "Flora Salvaje y Bandidos",
+      "location": "Bosques de Eldoria, Dimensión Humana",
+      "difficultyLabel": "Principiante (3 Pisos)",
+      "description": "Un bosque antaño pacífico ha sido invadido por flora venenosa y desertores de Aethelgard. Los aldeanos de Eldoria piden ayuda a un mago: ¡derrota a las bestias y expulsa a Silas, el Traidor!",
+      "rewardTitle": "Guardián de los Espinos",
+      "floors": [
+        {
+          "name": "El Claro Envenenado",
+          "description": "Plantas carnívoras y zarzas venenosas infestan la entrada del bosque.",
+          "monster": {
+            "name": "Planta Mágica",
+            "title": "Guardiana del Bosque (Común, F)",
+            "intentName": "Aguijón de Espinos",
+            "roleLabel": "Enemigo Inicial"
+          }
+        },
+        {
+          "name": "Sendero de la Bestia Corrupta",
+          "description": "Un jabalí de cerdas férreas ha cavado bajo las raíces del bosque.",
+          "monster": {
+            "name": "Jabalí",
+            "title": "Bestia Enfurecida (Astuto, E)",
+            "intentName": "Embestida Aplastante",
+            "roleLabel": "Enemigo Fuerte"
+          }
+        },
+        {
+          "name": "El Campamento del Desertor",
+          "description": "Silas, el Explorador Traidor, dirige emboscadas contra las caravanas.",
+          "monster": {
+            "name": "Silas, el Traidor",
+            "title": "Ex-Vigia de Aethelgard (Astuto, E)",
+            "intentName": "Disparo Perforante de Ballesta",
+            "roleLabel": "Jefe de la Mazmorra"
+          }
+        }
+      ]
+    },
+    "dungeon-acampamento-ladroes": {
+      "name": "El Campamento de los Ladrones de la Grieta",
+      "subtitle": "Colinas de la Grieta Este — Principiante (3 Pisos)",
+      "theme": "Saqueadores y Contrabando de Maná",
+      "location": "Colinas de la Grieta, Dimensión Humana",
+      "difficultyLabel": "Principiante (3 Pisos)",
+      "description": "Contrabandistas de cristales de maná levantaron un puesto para asaltar convoyes de la Academia. El gremio convocó magos para recuperar los caminos y derrotar a Boris, Puño de Hierro.",
+      "rewardTitle": "Pacificador de las Colinas",
+      "floors": [
+        {
+          "name": "El Puesto de Vigía",
+          "description": "Exploradores rebeldes acechan entre los peñascos.",
+          "monster": {
+            "name": "Humano",
+            "title": "Explorador Sigiloso (Común, F)",
+            "intentName": "Golpe Furtivo",
+            "roleLabel": "Enemigo Inicial"
+          }
+        },
+        {
+          "name": "La Tienda de Transmutación",
+          "description": "Un alquimista renegado refina pólvoras explosivas prohibidas.",
+          "monster": {
+            "name": "Hombre Bestia",
+            "title": "Manipulador de Pólvora (Astuto, E)",
+            "intentName": "Frasco de Fuego Griego",
+            "roleLabel": "Enemigo Fuerte"
+          }
+        },
+        {
+          "name": "El Pabellón Central",
+          "description": "Boris Puño de Hierro, líder de los contrabandistas, custodia los cofres saqueados.",
+          "monster": {
+            "name": "Boris, Puño de Hierro",
+            "title": "Líder Contrabandista (Fuerte, E)",
+            "intentName": "Impacto Férreo Sísmico",
+            "roleLabel": "Jefe de la Mazmorra"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-facil": {
+      "name": "Caverna de las Raíces Corruptas",
+      "subtitle": "Montañas del Sur — Fácil (3 Pisos)",
+      "theme": "Duendes y Flora Mágica",
+      "location": "Montañas del Sur",
+      "difficultyLabel": "Fácil (3 Pisos)",
+      "description": "Una colonia de duendes liderada por el guerrero Grak invadió la caverna y comenzó a arrasar el bosque mágico. ¡Ábrete paso por los túneles exteriores y frena el avance de Grak!",
+      "unlockDescription": "Desbloqueada desde el inicio.",
+      "rewardTitle": "Guardián de los Bosques del Sur",
+      "floors": [
+        {
+          "name": "La Entrada Sofocante",
+          "description": "Centinelas duendes armados vigilan el paso.",
+          "monster": {
+            "name": "Duende",
+            "title": "Centinela Traicionero",
+            "intentName": "Puñalada Tosca"
+          }
+        },
+        {
+          "name": "El Salón de los Espinos",
+          "description": "Vegetación mágica frenética bloquea el camino.",
+          "monster": {
+            "name": "Planta Mágica",
+            "title": "Flora Salvaje",
+            "intentName": "Látigo de Lianas"
+          }
+        },
+        {
+          "name": "El Nido de Grak",
+          "description": "El jefe de la banda custodia los suministros robados.",
+          "monster": {
+            "name": "Grak, el Jefe Duende",
+            "title": "Caudillo Saqueador",
+            "intentName": "Maza Aplastante"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-medio": {
+      "name": "Caverna de las Raíces Corruptas",
+      "subtitle": "Montañas del Sur — Medio (4 Pisos)",
+      "theme": "Duendes y Raíces Profundas",
+      "location": "Montañas del Sur",
+      "difficultyLabel": "Medio (4 Pisos)",
+      "description": "Ahora fortalecida por las sombras del bosque, la colonia de Grak ha sembrado nidos de espinas por toda la caverna. ¡Adéntrate en los corredores profundos y detén a Grak, el Sin Alma!",
+      "unlockDescription": "Completa 2 expediciones para desbloquear el modo Medio.",
+      "rewardTitle": "Exterminador del Nido",
+      "floors": [
+        {
+          "name": "La Entrada Sofocante",
+          "description": "Duendes astutos tienden emboscadas desde la oscuridad.",
+          "monster": {
+            "name": "Duende",
+            "title": "Emboscador de la Grieta",
+            "intentName": "Ataque Furtivo"
+          }
+        },
+        {
+          "name": "El Salón de los Espinos",
+          "description": "Troncos acorazados brotan de las paredes de piedra.",
+          "monster": {
+            "name": "Planta Mágica",
+            "title": "Madera Oscura Viva",
+            "intentName": "Espinas Tóxicas"
+          }
+        },
+        {
+          "name": "El Nido",
+          "description": "Una manada feroz de guerreros duendes rodea a los intrusos.",
+          "monster": {
+            "name": "Duende",
+            "title": "Manada Voraz",
+            "intentName": "Asalto Coordinado"
+          }
+        },
+        {
+          "name": "Las Profundidades de las Raíces",
+          "description": "Grak viste ahora una armadura forjada con hierro robado.",
+          "monster": {
+            "name": "Grak, el Sin Alma",
+            "title": "Tirano de las Profundidades",
+            "intentName": "Golpe Demoledor"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-dificil": {
+      "name": "Caverna de las Raíces Corruptas",
+      "subtitle": "Montañas del Sur — Difícil (5 Pisos)",
+      "theme": "Rey del Bosque Muerto y Hombres Bestia",
+      "location": "Montañas del Sur",
+      "difficultyLabel": "Difícil (5 Pisos)",
+      "description": "En lo hondo de la caverna corrupta, Grak se coronó Rey del Bosque Muerto, respaldado por esporas curativas y bestias aliadas. ¡Derriba sus defensas y vence al Rey Duende en su apogeo!",
+      "unlockDescription": "Completa 4 expediciones y alcanza el rango Mago Pleno para el modo Difícil.",
+      "rewardTitle": "Purificador del Bosque Mágico",
+      "floors": [
+        {
+          "name": "La Entrada Sofocante",
+          "description": "Duendes armados con acero reforzado.",
+          "monster": {
+            "name": "Duende",
+            "title": "Vanguardia Sangrienta",
+            "intentName": "Tajo Curvo"
+          }
+        },
+        {
+          "name": "El Salón de los Espinos",
+          "description": "Plantas colosales saturan el aire de veneno.",
+          "monster": {
+            "name": "Planta Mágica",
+            "title": "Pesadilla Botánica",
+            "intentName": "Lazo Tectónico"
+          }
+        },
+        {
+          "name": "El Nido Oculto",
+          "description": "Asesinos hombres bestia golpean desde las sombras.",
+          "monster": {
+            "name": "Hombre Bestia",
+            "title": "Asesino del Valle Oculto",
+            "intentName": "Garras Venenosas"
+          }
+        },
+        {
+          "name": "Las Profundidades de las Raíces",
+          "description": "Un titán tejido de esporas oscuras.",
+          "monster": {
+            "name": "Planta Mágica",
+            "title": "Flora Bestial del Bosque",
+            "intentName": "Impacto de Troncos"
+          }
+        },
+        {
+          "name": "El Corazón Corrupto",
+          "description": "Grak en su forma final cubierto de corteza mística.",
+          "monster": {
+            "name": "Grak, Rey del Bosque Muerto",
+            "title": "Soberano Bárbaro Mutante",
+            "intentName": "Furia de Esporas Antiguas"
+          }
+        }
+      ]
+    },
+    "dungeon-cripta-subterranea": {
+      "name": "La Cripta del Río Subterráneo",
+      "subtitle": "Acueductos Subterráneos de Eldoria — Fácil (3 Pisos)",
+      "theme": "Aguas Profundas y Espectros Marinos",
+      "location": "Acueductos de Eldoria, Dimensión Humana",
+      "difficultyLabel": "Fácil (3 Pisos)",
+      "description": "Los túneles inundados bajo la Capital han sido corrompidos por magia oscura, amenazando con envenenar los acueductos. Desciende, purifica las aguas y vence a la Sirena que gobierna la cripta.",
+      "unlockDescription": "Completa al menos 1 expedición previa para obtener la llave de las catacumbas.",
+      "rewardTitle": "Purificador de las Aguas",
+      "floors": [
+        {
+          "name": "Las Galerías Inundadas",
+          "description": "Serpientes de agua dulce contaminadas por miasma tóxico surcan la corriente.",
+          "monster": {
+            "name": "Serpiente",
+            "title": "Reptil Acuático (Astuto, E)",
+            "intentName": "Embestida Venenosa"
+          }
+        },
+        {
+          "name": "La Antigua Esclusa",
+          "description": "Anguilas chispeantes de energía bioeléctrica patrullan las compuertas.",
+          "monster": {
+            "name": "Anguila",
+            "title": "Monstruo Bioeléctrico (Astuto, E)",
+            "intentName": "Descarga Voltaica"
+          }
+        },
+        {
+          "name": "Cámara del Espejo de Agua",
+          "description": "La Náyade Corrupta custodia el núcleo de canalización.",
+          "monster": {
+            "name": "Sirena",
+            "title": "Reina de Aguas Subterráneas (Fuerte, D)",
+            "intentName": "Vórtice Ahogador"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-facil": {
+      "name": "Las Ruinas Inundadas de Marea Alta",
+      "subtitle": "Costa de Zafiro — Fácil (3 Pisos)",
+      "theme": "Tritones y Mares Furiosos",
+      "location": "Costa de Zafiro",
+      "difficultyLabel": "Fácil (3 Pisos)",
+      "description": "Las legiones tritón del general Thalassor han inundado los distritos exteriores del puerto humano. ¡Lucha en los muelles sumergidos, rescata a los habitantes y desafía a los guardianes de la marea!",
+      "unlockDescription": "Completa 1 expedición para desbloquear las ruinas.",
+      "rewardTitle": "Salvador de la Costa de Zafiro",
+      "floors": [
+        {
+          "name": "Los Muelles Hundidos",
+          "description": "Tiburones gigantes patrullan los embarcaderos sumergidos.",
+          "monster": {
+            "name": "Tiburón",
+            "title": "Depredador de Naufragios",
+            "intentName": "Mordisco Voraz"
+          }
+        },
+        {
+          "name": "El Mercado de Coral",
+          "description": "Sirenas y aprendices lanzan hechizos de agua resonantes.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Guardián del Coral",
+            "intentName": "Hidroestallido"
+          }
+        },
+        {
+          "name": "Templo del Agua Salada",
+          "description": "El comandante de la vanguardia marítima aguarda.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Lanza de las Profundidades",
+            "intentName": "Tsunami Concentrado"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-medio": {
+      "name": "Las Ruinas Inundadas de Marea Alta",
+      "subtitle": "Costa de Zafiro — Medio (4 Pisos)",
+      "theme": "Thalassor y Dominio de las Aguas",
+      "location": "Costa de Zafiro",
+      "difficultyLabel": "Medio (4 Pisos)",
+      "description": "El general Thalassor ha marchado hacia el corazón del puerto, hundiendo barrios enteros mientras sana con corrientes oceánicas. ¡Rompe el asedio y derrota a Thalassor, el Implacable!",
+      "unlockDescription": "Completa 3 expediciones para el modo Medio.",
+      "rewardTitle": "Maestro de la Marea Inversa",
+      "floors": [
+        {
+          "name": "Los Muelles Hundidos",
+          "description": "Tiburones brutales merodean por las calles anegadas.",
+          "monster": {
+            "name": "Tiburón",
+            "title": "Devorador de la Costa",
+            "intentName": "Embestida Abisal"
+          }
+        },
+        {
+          "name": "El Mercado de Coral",
+          "description": "Hechiceros tritón veteranos defienden la plaza.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Invocador de Torrentes",
+            "intentName": "Corriente Lacerante"
+          }
+        },
+        {
+          "name": "Templo del Agua Salada",
+          "description": "Especialistas de marea erigen densas barreras de agua.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Canalizador Abisal",
+            "intentName": "Vórtice Hipnótico"
+          }
+        },
+        {
+          "name": "El Trono de las Mareas",
+          "description": "Thalassor levita sobre una vorágine descomunal.",
+          "monster": {
+            "name": "Thalassor, el Implacable",
+            "title": "Maestro de la Tormenta Marina",
+            "intentName": "Prisión Acuática de Mil Cortes"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-dificil": {
+      "name": "Las Ruinas Inundadas de Marea Alta",
+      "subtitle": "Costa de Zafiro — Difícil (5 Pisos)",
+      "theme": "Thalassor y Furia Oceánica",
+      "location": "Costa de Zafiro",
+      "difficultyLabel": "Difícil (5 Pisos)",
+      "description": "Thalassor ha alcanzado poder de Gran Maestro en las ruinas sumergidas, invocando mares embravecidos para barrer a la humanidad de la costa. ¡Enfrenta la furia oceánica en su máxima potencia!",
+      "unlockDescription": "Completa 5 expediciones y alcanza el rango Especialista.",
+      "rewardTitle": "Leyenda de los Siete Mares",
+      "floors": [
+        {
+          "name": "Los Muelles Hundidos",
+          "description": "Megalodones del velo nocturno rodean la bahía.",
+          "monster": {
+            "name": "Tiburón",
+            "title": "Bestia Marina Épica",
+            "intentName": "Mordisco Titánico"
+          }
+        },
+        {
+          "name": "El Mercado de Coral",
+          "description": "La guardia de honor tritón bloquea la avenida.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Defensor de la Cresta",
+            "intentName": "Lanza de Hielo"
+          }
+        },
+        {
+          "name": "Templo del Agua Salada",
+          "description": "Espectros de marineros ahogados rondan la nave.",
+          "monster": {
+            "name": "Espectro de Alma",
+            "title": "Alma de las Profundidades",
+            "intentName": "Lamento del Abismo"
+          }
+        },
+        {
+          "name": "El Trono de las Mareas",
+          "description": "La guardia personal de élite de Thalassor aguarda.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Maestro Paladín Abisal",
+            "intentName": "Impacto de los Siete Mares"
+          }
+        },
+        {
+          "name": "El Abismo de las Ruinas",
+          "description": "Thalassor se alza en la cúspide del poder acuático.",
+          "monster": {
+            "name": "Thalassor, la Furia Oceánica",
+            "title": "Gran Maestro de los Océanos",
+            "intentName": "Megatsunami de Colapso Abisal"
+          }
+        }
+      ]
+    },
+    "dungeon-ravina-ogros": {
+      "name": "Barranco de los Ogros de Piedra",
+      "subtitle": "Garganta de Basalto — Medio (4 Pisos)",
+      "theme": "Tierra, Piedra y Fuerza Bruta",
+      "location": "Garganta de Basalto, Dimensión Humana",
+      "difficultyLabel": "Medio (4 Pisos)",
+      "description": "Un clan de ogros de basalto ha cerrado el paso montañoso hacia las ciudades del este. Los mercaderes suplican auxilio: ábrete camino por el barranco y derrota a Gor’thak, el Patriarca.",
+      "unlockDescription": "Completa al menos 2 expediciones para resistir golpes sísmicos.",
+      "rewardTitle": "Quebrantador de Basalto",
+      "floors": [
+        {
+          "name": "La Grieta de Vigía",
+          "description": "Exploradores ogros patrullan las cornisas lanzando piedras.",
+          "monster": {
+            "name": "Ogro",
+            "title": "Guerrero de Piedra (Astuto, E)",
+            "intentName": "Porrazo de Piedra"
+          }
+        },
+        {
+          "name": "Terraza de las Rocas Volantes",
+          "description": "Artillería pesada lanzando peñascos gigantes desde los riscos.",
+          "monster": {
+            "name": "Ogro",
+            "title": "Bombardero del Clan (Fuerte, D)",
+            "intentName": "Lanzamiento de Monolito"
+          }
+        },
+        {
+          "name": "La Forja del Martillo",
+          "description": "Grak, Rompemuros, lidera la vanguardia con su martillo titánico.",
+          "monster": {
+            "name": "Grak, el Destructor",
+            "title": "Campeón Ogro (Fuerte, D)",
+            "intentName": "Martillazo Sísmico"
+          }
+        },
+        {
+          "name": "Trono de Magma Petrificado",
+          "description": "Gor’thak, el Patriarca Tectónico, aguarda sobre su trono de basalto.",
+          "monster": {
+            "name": "Gor’thak, el Patriarca",
+            "title": "Monarca de la Piedra Antigua (Profesional, C)",
+            "intentName": "Fisura Cataclísmica"
+          }
+        }
+      ]
+    },
+    "dungeon-refugio-costa": {
+      "name": "Refugio de la Alianza Costera",
+      "subtitle": "Fuerte Zafiro, Bahía de Thalassor — Medio (4 Pisos)",
+      "theme": "Tritones, Mar Profundo y Vigías Marítimos",
+      "location": "Fuerte Zafiro, Dimensión Humana / Mar Profundo",
+      "difficultyLabel": "Medio (4 Pisos)",
+      "description": "Saqueadores marinos y tritones hostiles han bloqueado el Puerto de Zafiro. Responde al llamado de la armada local, rompe el bloqueo y vence al comandante Thalassor.",
+      "unlockDescription": "Completa al menos 3 expediciones para obtener pase marítimo.",
+      "rewardTitle": "Campeón de Zafiro",
+      "floors": [
+        {
+          "name": "Las Murallas de Coral",
+          "description": "Soldados tritón con tridentes de plata vigilan la puerta.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Guardia Costero (Fuerte, D)",
+            "intentName": "Estocada de Tridente"
+          }
+        },
+        {
+          "name": "Patio de las Mareas",
+          "description": "Hechiceras acuáticas canalizan corrientes gélidas contra intrusos.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Mago Acuático (Fuerte, D)",
+            "intentName": "Hoja de Agua Presurizada"
+          }
+        },
+        {
+          "name": "Foso del Centinela Abisal",
+          "description": "Un tiburón abisal gigante de escamas zafiro guarda la antecámara.",
+          "monster": {
+            "name": "Tiburón",
+            "title": "Depredador Oceánico (Profesional, C)",
+            "intentName": "Mordisco Abisal"
+          }
+        },
+        {
+          "name": "Salón del Gran Tridente",
+          "description": "El comandante Thalassor pone a prueba en persona a todo desafiante.",
+          "monster": {
+            "name": "Thalassor, el Comandante",
+            "title": "General de Fuerzas Marítimas (Especialista, C)",
+            "intentName": "Tsunami Zafiro Primordial"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-medio": {
+      "name": "El Pináculo de las Cenizas",
+      "subtitle": "Montañas Dracónicas — Medio (3 Pisos)",
+      "theme": "Consejo Vulcano y Draconianos",
+      "location": "Montañas Dracónicas",
+      "difficultyLabel": "Medio (3 Pisos)",
+      "description": "La expansión humana invadió territorio draconiano y el Consejo Vulcano declaró la guerra a los magos. Frena el avance draconiano y logra un nuevo tratado de paz.",
+      "unlockDescription": "Completa 3 expediciones para ascender al volcán.",
+      "rewardTitle": "Reconocido por Vulcano",
+      "floors": [
+        {
+          "name": "Las Laderas de Lava",
+          "description": "Dragones custodian las crestas volcánicas.",
+          "monster": {
+            "name": "Dragón",
+            "title": "Bestia Alada Incandescente",
+            "intentName": "Aliento Incinerador"
+          }
+        },
+        {
+          "name": "El Nido de las Cenizas",
+          "description": "Volcano, Fuego de la Caldera, corta el ascenso.",
+          "monster": {
+            "name": "Volcano, Fuego de la Caldera",
+            "title": "Guardián Draconiano del Cráter",
+            "intentName": "Puño Dragón Solar"
+          }
+        },
+        {
+          "name": "Las Puertas del Génesis",
+          "description": "Magmus aguarda con guanteletes incandescentes.",
+          "monster": {
+            "name": "Magmus, el Puño de Magma",
+            "title": "Guardián Draconiano (Consejo Vulcano)",
+            "intentName": "Puño de Colapso Sísmico"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-dificil": {
+      "name": "El Pináculo de las Cenizas",
+      "subtitle": "Montañas Dracónicas — Difícil (4 Pisos)",
+      "theme": "Pyra y la Forja Viva",
+      "location": "Montañas Dracónicas",
+      "difficultyLabel": "Difícil (4 Pisos)",
+      "description": "La expansión humana desató la guerra con el Consejo Vulcano. Avanza hasta la Forja Central y enfréntate a Pyra, la Forja Viva.",
+      "unlockDescription": "Completa 5 expediciones y alcanza el rango Especialista.",
+      "rewardTitle": "Superviviente de la Forja Dracónica",
+      "floors": [
+        {
+          "name": "Las Laderas de Lava",
+          "description": "Dragones antiguos patrullan las cuestas ardientes.",
+          "monster": {
+            "name": "Dragón",
+            "title": "Dragón de Llamas Profundas",
+            "intentName": "Aliento Incinerador"
+          }
+        },
+        {
+          "name": "El Nido de las Cenizas",
+          "description": "Volcano encabeza la vanguardia draconiana.",
+          "monster": {
+            "name": "Volcano, Fuego de la Caldera",
+            "title": "Guardián Draconiano del Cráter",
+            "intentName": "Puño Dragón Solar"
+          }
+        },
+        {
+          "name": "Las Puertas del Génesis",
+          "description": "Magmus protege la entrada de la forja.",
+          "monster": {
+            "name": "Magmus, el Puño de Magma",
+            "title": "Comandante de Vanguardia Dracónica",
+            "intentName": "Golpe de Falla Tectónica"
+          }
+        },
+        {
+          "name": "La Forja Central",
+          "description": "Pyra, la Forja Viva, dirige la ofensiva contra los magos.",
+          "monster": {
+            "name": "Pyra, la Forja Viva",
+            "title": "Consejera de Vulcano (A)",
+            "intentName": "Danza de la Forja Incandescente"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-expert": {
+      "name": "El Pináculo de las Cenizas",
+      "subtitle": "Montañas Dracónicas — Experto (5 Pisos)",
+      "theme": "Igneous, Líder de Vulcano",
+      "location": "Montañas Dracónicas",
+      "difficultyLabel": "Experto (5 Pisos)",
+      "description": "Escala hasta la cumbre de las Montañas Dracónicas y enfréntate al Consejo Vulcano al completo, culminando en un duelo contra Igneous, el Genio de la Ignición, para sellar una paz duradera.",
+      "unlockDescription": "Completa 7 expediciones y alcanza el rango Maestro.",
+      "rewardTitle": "Tratado de Paz Dracónico",
+      "floors": [
+        {
+          "name": "Las Laderas de Lava",
+          "description": "Dragones ancianos vigilan el acceso a la caldera.",
+          "monster": {
+            "name": "Dragón",
+            "title": "Dragón Anciano del Cráter",
+            "intentName": "Aliento Incinerador"
+          }
+        },
+        {
+          "name": "El Nido de las Cenizas",
+          "description": "Volcano arde intensamente entre la ceniza.",
+          "monster": {
+            "name": "Volcano, Fuego de la Caldera",
+            "title": "Guardián Draconiano del Cráter",
+            "intentName": "Puño Dragón Solar"
+          }
+        },
+        {
+          "name": "Las Puertas del Génesis",
+          "description": "Magmus sostiene los portones volcánicos.",
+          "monster": {
+            "name": "Magmus, el Puño de Magma",
+            "title": "Comandante de Vanguardia Dracónica",
+            "intentName": "Golpe de Falla Tectónica"
+          }
+        },
+        {
+          "name": "La Forja Central",
+          "description": "Pyra combate con fervor redoblado.",
+          "monster": {
+            "name": "Pyra, la Forja Viva",
+            "title": "Consejera de Vulcano",
+            "intentName": "Ignición Espontánea"
+          }
+        },
+        {
+          "name": "El Altar del Volcán",
+          "description": "Igneous se alza en la cúspide del poder dracónico.",
+          "monster": {
+            "name": "Igneous, el Genio de la Ignición",
+            "title": "Líder Supremo de Vulcano (S)",
+            "intentName": "Cataclismo Supernova Volcánica"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-elfico": {
+      "name": "Bosque Prohibido de los Elfos Antiguos",
+      "subtitle": "Bosque de los Susurros — Medio (4 Pisos)",
+      "theme": "Magia Élfica, Aire e Ilusiones",
+      "location": "Bosque de los Susurros, Dimensión Humana / Frontera Espiritual",
+      "difficultyLabel": "Medio (4 Pisos)",
+      "description": "El Bosque Prohibido cerró sus barreras e ilusiones ante el avance de las tinieblas. Demuestra tu valía arcana ante los guardianes élficos y gana el respeto de la Suma Sacerdotisa Elenari.",
+      "unlockDescription": "Completa al menos 4 expediciones para honrar las tradiciones élficas.",
+      "rewardTitle": "Aliado de los Elfos",
+      "floors": [
+        {
+          "name": "Velo de Hojas Colgantes",
+          "description": "Centinelas encapuchados vigilan desde las ramas más altas.",
+          "monster": {
+            "name": "Elfo",
+            "title": "Vigía del Bosque (Fuerte, D)",
+            "intentName": "Flecha del Viento Silbante"
+          }
+        },
+        {
+          "name": "Claro de los Espejos Esmeralda",
+          "description": "Ilusionistas élficos tejen espejismos para extraviar intrusos.",
+          "monster": {
+            "name": "Elfo",
+            "title": "Tejedor de Espejismos (Profesional, C)",
+            "intentName": "Estallido Fotónico Esmeralda"
+          }
+        },
+        {
+          "name": "Círculo de Menhires Élficos",
+          "description": "El Archidruida del Árbol Primordial invoca raíces cósmicas.",
+          "monster": {
+            "name": "Elfo",
+            "title": "Guardián del Tejo Antiguo (Profesional, C)",
+            "intentName": "Espinas del Árbol Madre"
+          }
+        },
+        {
+          "name": "Pabellón de la Suma Sacerdotisa",
+          "description": "La Suma Sacerdotisa Elenari de los Susurros prueba la pureza de tu espíritu.",
+          "monster": {
+            "name": "Elenari, Suma Sacerdotisa",
+            "title": "Dama del Bosque Eterno (Especialista, B)",
+            "intentName": "Tormenta de Pétalos Astrales"
+          }
+        }
+      ]
+    },
+    "dungeon-fenda-espectros": {
+      "name": "Fuga del Ángel Caído Alban",
+      "subtitle": "Desierto del Norte y Grieta Espiritual — Difícil (5 Pisos)",
+      "theme": "Rebelión de Alban, Almas Vengativas y Grieta Espiritual",
+      "location": "Desierto del Norte, Dimensión Humana • Grieta Espiritual",
+      "difficultyLabel": "Difícil (5 Pisos)",
+      "description": "El ángel caído Alban lidera una rebelión para exterminar a los magos, culpando a Kohn Zencard y Bia Noir por sellarlo hace 300 años. Al escapar, rasgó una grieta entre la Dimensión Espiritual y el Desierto del Norte.",
+      "unlockDescription": "Requiere 5 expediciones completadas y rango Especialista para enfrentar a la hueste de Alban.",
+      "rewardTitle": "Contenedor de Alban",
+      "floors": [
+        {
+          "name": "Camino de Arena",
+          "description": "Almas vengativas marchan por las dunas hacia las ciudades humanas.",
+          "monster": {
+            "name": "Espectro Sombrío",
+            "title": "Explorador de la Grieta (Profesional, C)",
+            "intentName": "Toque Espectral Helado"
+          }
+        },
+        {
+          "name": "Arenas Abrasadoras",
+          "description": "Llamas espirituales calcinan las dunas donde se reúnen espectros.",
+          "monster": {
+            "name": "Espectro de Alma",
+            "title": "Entidad de Llama Etérea (Profesional, C)",
+            "intentName": "Llamarada Ectoplásmica"
+          }
+        },
+        {
+          "name": "Salinas",
+          "description": "Espíritus malditos de guerras antiguas acechan sobre la costra blanca.",
+          "monster": {
+            "name": "Espíritu Duende Malvado",
+            "title": "Saqueador Maldito (Especialista, B)",
+            "intentName": "Emboscada Espectral"
+          }
+        },
+        {
+          "name": "Gran Cañón del Norte",
+          "description": "Un coloso espiritual custodia los muros que conducen a la grieta abierta.",
+          "monster": {
+            "name": "Espíritu Gigante Anciano",
+            "title": "Coloso Ancestral (Especialista, B)",
+            "intentName": "Aplastamiento del Cañón"
+          }
+        },
+        {
+          "name": "Garganta de la Grieta Espiritual",
+          "description": "Ante la brecha entre dos planos, Alban comanda su guerra contra los magos.",
+          "monster": {
+            "name": "Alban, el Ángel Caído",
+            "title": "Líder de la Rebelión (Maestro, A)",
+            "intentName": "Sentencia del Ala Caída"
+          }
+        }
+      ]
+    },
+    "dungeon-sepulcro-dificil": {
+      "name": "El Sepulcro de las Sombras",
+      "subtitle": "Asedio a la Capital — Difícil (5 Pisos)",
+      "theme": "Organización Sombra y Revuelta en la Capital",
+      "location": "Capital Real, Dimensión Humana",
+      "difficultyLabel": "Difícil (5 Pisos)",
+      "description": "Magos bárbaros, humanos y elfos resentidos por su derrota de hace 300 años se reunieron en las ruinas de la antigua Academia Occidental y marcharon sobre la Capital. ¡Detén a la Organización Sombra!",
+      "unlockDescription": "Completa 6 expediciones y alcanza el rango Maestro.",
+      "rewardTitle": "Defensor de la Capital",
+      "floors": [
+        {
+          "name": "Bienvenida a la Capital",
+          "description": "Las puertas de la Capital han sido tomadas por exploradores y Rive, Sombra 5.",
+          "monster": {
+            "name": "Rive, Sombra 5",
+            "title": "Vanguardia Sombra (Maestro, A)",
+            "intentName": "Hoja del Velo Índigo"
+          }
+        },
+        {
+          "name": "Salón del Gremio",
+          "description": "Rifour, Sombra 4, dirige la ocupación del Salón del Gremio.",
+          "monster": {
+            "name": "Rifour, Sombra 4",
+            "title": "Inquisidor del Gremio (Maestro, A)",
+            "intentName": "Llama Carmesí del Exilio"
+          }
+        },
+        {
+          "name": "Ministerio de Magia",
+          "description": "Rothree, Sombra 3, clausura los archivos del Ministerio de Magia.",
+          "monster": {
+            "name": "Rothree, Sombra 3",
+            "title": "Estratega Sombra (Maestro, A)",
+            "intentName": "Bastión Esmeralda"
+          }
+        },
+        {
+          "name": "Salón del Rey Mago",
+          "description": "Rutwo, Sombra 2, monta guardia en el Salón del Rey Mago.",
+          "monster": {
+            "name": "Rutwo, Sombra 2",
+            "title": "Mano Derecha de la Revuelta (Gran Maestro, A+)",
+            "intentName": "Marea Abisal"
+          }
+        },
+        {
+          "name": "Sala del Trono del Rey Mago",
+          "description": "Ryone, Sombra 1, encabeza la toma del Trono del Rey Mago.",
+          "monster": {
+            "name": "Ryone, Sombra 1",
+            "title": "Comandante Supremo Sombra (Gran Maestro, A+)",
+            "intentName": "Juicio del Eclipse Dorado"
+          }
+        }
+      ]
+    },
+    "dungeon-sepulcro-expert": {
+      "name": "El Sepulcro de las Sombras",
+      "subtitle": "Asedio a la Capital — Experto (5 Pisos)",
+      "theme": "Organización Sombra y Observador del Vacío",
+      "location": "Capital Real, Dimensión Humana",
+      "difficultyLabel": "Experto (5 Pisos)",
+      "description": "La Organización Sombra ha asaltado la Capital y, para horror de los guardias, su verdadero líder es un Observador fugado del Vacío: Ro, el Ojo del Apocalipsis. ¡Detén a la Orden antes del colapso!",
+      "unlockDescription": "Completa 8 expediciones y alcanza el rango Gran Maestro.",
+      "rewardTitle": "Salvador de la Capital",
+      "floors": [
+        {
+          "name": "Bienvenida a la Capital",
+          "description": "Rifour, Sombra 4, defiende las puertas en llamas de la Capital.",
+          "monster": {
+            "name": "Rifour, Sombra 4",
+            "title": "Vanguardia Sombra (Maestro, A)",
+            "intentName": "Llama Carmesí del Exilio"
+          }
+        },
+        {
+          "name": "Salón del Gremio",
+          "description": "Rothree, Sombra 3, controla el Salón del Gremio.",
+          "monster": {
+            "name": "Rothree, Sombra 3",
+            "title": "Estratega Sombra (Gran Maestro, A+)",
+            "intentName": "Bastión Esmeralda"
+          }
+        },
+        {
+          "name": "Ministerio de Magia",
+          "description": "Rutwo, Sombra 2, gobierna el Ministerio de Magia.",
+          "monster": {
+            "name": "Rutwo, Sombra 2",
+            "title": "Señor de las Profundidades (Gran Maestro, A+)",
+            "intentName": "Marea Abisal"
+          }
+        },
+        {
+          "name": "Salón del Rey Mago",
+          "description": "Ryone, Sombra 1, custodia las puertas de la Sala del Trono.",
+          "monster": {
+            "name": "Ryone, Sombra 1",
+            "title": "Primer Asiento de las Sombras (Supremo, S)",
+            "intentName": "Juicio del Eclipse Dorado"
+          }
+        },
+        {
+          "name": "Sala del Trono del Rey Mago",
+          "description": "Ro, el Ojo del Apocalipsis, aguarda sobre el trono de la Capital.",
+          "monster": {
+            "name": "Ro, Ojo del Apocalipsis",
+            "title": "Líder de las Sombras (Observador, S)",
+            "intentName": "Colapso de Singularidad Mental"
+          }
+        }
+      ]
+    },
+    "dungeon-laboratorio-kairo": {
+      "name": "Corrupción del Gran Maestro Kairo Sensen",
+      "subtitle": "Bóvedas Ocultas de la Academia Occidental — Difícil (5 Pisos)",
+      "theme": "Transmutación, Quimeras y Ciencia Arcana Prohibida",
+      "location": "Bóvedas de la Academia Occidental, Dimensión Humana / Vacío",
+      "difficultyLabel": "Difícil (5 Pisos)",
+      "description": "La humanidad perdió a su mago más brillante de la década a manos de la corrupción sombría. Los mayores magos del mundo han sido convocados: ¡conviértete en salvador y derrota a Kairo Sensen!",
+      "unlockDescription": "Requiere 6 expediciones completadas y rango Maestro para romper los sellos alquímicos.",
+      "rewardTitle": "Azote de la Alquimia",
+      "floors": [
+        {
+          "name": "Tanque de Quimeras Primales",
+          "description": "Cubas de vidrio rotas derraman fluido amniótico de homúnculos mutados.",
+          "monster": {
+            "name": "Humano",
+            "title": "Discípulo Mutado de Kairo (Especialista, B)",
+            "intentName": "Garras de Ácido Sintético"
+          }
+        },
+        {
+          "name": "Taller de Autómatas de Éter",
+          "description": "Constructos metálicos movidos por maná oscuro marchan en formación.",
+          "monster": {
+            "name": "Hombre Bestia",
+            "title": "Sujeto Cazador de Kairo (Especialista, B)",
+            "intentName": "Taladro Perforante Arcano"
+          }
+        },
+        {
+          "name": "Guarida de la Bestia Trimorfa",
+          "description": "Una quimera alada gigante que funde león, serpiente y gárgola de basalto.",
+          "monster": {
+            "name": "Rastreador Abisal",
+            "title": "Aberración del Vacío de Kairo (Maestro, A)",
+            "intentName": "Triple Aliento Elemental"
+          }
+        },
+        {
+          "name": "Arena de Pruebas de Combate",
+          "description": "Albatraz Sensen bloquea el paso a la cámara principal de Kairo.",
+          "monster": {
+            "name": "Albatraz Sensen",
+            "title": "Guardián del Círculo de Kairo (Maestro, A)",
+            "intentName": "Danza de Mil Hojas Etéreas"
+          }
+        },
+        {
+          "name": "Santuario de la Singularidad Biológica",
+          "description": "Kairo Sensen aguarda junto al núcleo universal de transmutación.",
+          "monster": {
+            "name": "Kairo Sensen",
+            "title": "El Conjurador Corrupto (Supremo, A+)",
+            "intentName": "Transmutación de Materia Primordial"
+          }
+        }
+      ]
+    },
+    "dungeon-vortice-vazio": {
+      "name": "El Vórtice Abisal del Vacío",
+      "subtitle": "Ojo del Abismo Cósmico — Experto (5 Pisos)",
+      "theme": "Gravedad, Singularidad y Materia Oscura",
+      "location": "Ojo del Abismo, Dimensión del Vacío",
+      "difficultyLabel": "Experto (5 Pisos)",
+      "description": "Una singularidad del Vacío amenaza con devorar la frontera dimensional. Solo los Grandes Maestros más poderosos han sido convocados para cruzar la brecha y derribar al Observador supremo.",
+      "unlockDescription": "Requiere 8 expediciones completadas y rango Gran Maestro para resistir la gravedad cósmica.",
+      "rewardTitle": "Azote del Vacío",
+      "floors": [
+        {
+          "name": "El Horizonte de Sucesos",
+          "description": "Tentáculos de materia oscura emergen por fracturas en la realidad.",
+          "monster": {
+            "name": "Rastreador Abisal",
+            "title": "Extensión Cósmica (Maestro, A)",
+            "intentName": "Constricción Gravitatoria"
+          }
+        },
+        {
+          "name": "Eclipse de Estrellas Muertas",
+          "description": "Heraldos encapuchados flotan sobre plataformas de antimateria.",
+          "monster": {
+            "name": "Segador del Vacío",
+            "title": "Cultista del Vacío (Maestro, A)",
+            "intentName": "Rayo de Antimateria"
+          }
+        },
+        {
+          "name": "Fosa de las Mareas Abisales",
+          "description": "Un colosal Rastreador Abisal deforma la gravedad con zarcillos de antimateria.",
+          "monster": {
+            "name": "Rastreador Abisal",
+            "title": "Devorador de las Profundidades (Gran Maestro, A+)",
+            "intentName": "Aplastamiento del Horizonte Abisal"
+          }
+        },
+        {
+          "name": "Vanguardia de la Nada",
+          "description": "El Comandante de la Legión del Vacío avanza con armadura de agujeros negros.",
+          "monster": {
+            "name": "Segador del Vacío",
+            "title": "General de las Sombras Exteriores (Gran Maestro, A+)",
+            "intentName": "Golpe de Agujero Negro Estelar"
+          }
+        },
+        {
+          "name": "Ojo de la Singularidad Suprema",
+          "description": "El Observador Soberano se alza en el núcleo de la no existencia.",
+          "monster": {
+            "name": "Observador",
+            "title": "Ojo Soberano del Vacío (Supremo, S)",
+            "intentName": "Mirada de Aniquilación Cósmica"
+          }
+        }
+      ]
+    },
+    "dungeon-cupula-celestial": {
+      "name": "La Asamblea Divina",
+      "subtitle": "Sede de las Deidades — Supremo (6 Pisos)",
+      "theme": "Luz Sagrada, Justicia Cósmica y Deidades",
+      "location": "Asamblea Divina, Dimensión Espiritual",
+      "difficultyLabel": "Supremo (6 Pisos)",
+      "description": "Las principales deidades de la Dimensión Espiritual se reunieron en la Asamblea Divina y votaron borrar el mundo humano. Cruza el portal de Kohn Zencard y convence a los dioses —y a Serafín, el Supremo— de salvar a la humanidad.",
+      "unlockDescription": "Requiere 10 expediciones completadas y rango Supremo para entrar ante el Tribunal.",
+      "rewardTitle": "Soberano Celestial",
+      "floors": [
+        {
+          "name": "Puerta de los Querubines de Cuarzo",
+          "description": "Centinelas tallados en cristal puro juzgan a cada visitante con haces cortantes.",
+          "monster": {
+            "name": "Ángel",
+            "title": "Guardián de la Puerta Sagrada (Gran Maestro, A+)",
+            "intentName": "Gladius de Luz Cristalina"
+          }
+        },
+        {
+          "name": "Balanza del Éter Puro",
+          "description": "El Arcángel de la Balanza Cósmica pesa los pecados mágicos del retador.",
+          "monster": {
+            "name": "Bestia Guardiana",
+            "title": "Pesador de Almas (Gran Maestro, A+)",
+            "intentName": "Pluma del Juicio Cósmico"
+          }
+        },
+        {
+          "name": "Santuario de los Tronos Ardientes",
+          "description": "Querubines de seis alas rodeados de ruedas de fuego custodian la nave.",
+          "monster": {
+            "name": "Ángel",
+            "title": "Llama Viva de la Creación (Supremo, S)",
+            "intentName": "Infierno Blanco Solar"
+          }
+        },
+        {
+          "name": "Tribunal de los Siete Inquisidores",
+          "description": "El Inquisidor Supremo decreta la anulación de toda herejía.",
+          "monster": {
+            "name": "Kerubim, el Ministro",
+            "title": "Deidad de la Ley Espiritual (Supremo, S)",
+            "intentName": "Decreto de Excomunión Mágica"
+          }
+        },
+        {
+          "name": "Antecámara del Juicio",
+          "description": "Arthur, el Juez, sostiene la balanza inflexible de la Asamblea Divina.",
+          "monster": {
+            "name": "Arthur, el Juez",
+            "title": "Deidad del Equilibrio Cósmico (Supremo, S)",
+            "intentName": "Pilar de la Creación Primordial"
+          }
+        },
+        {
+          "name": "Trono Supremo de la Asamblea Divina",
+          "description": "Serafín, el Supremo, preside el veredicto final sobre el destino humano.",
+          "monster": {
+            "name": "Serafín, el Supremo",
+            "title": "Deidad Celestial Suprema (S+)",
+            "intentName": "Génesis del Juicio Celestial Supremo"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-espinhos-facil": {
+      "name": "El Bosque de los Espinos Silenciosos",
+      "subtitle": "Afueras de Eldoria — Fácil (3 Pisos)",
+      "theme": "Flora Salvaje y Bandidos",
+      "location": "Bosques de Eldoria, Dimensión Humana",
+      "difficultyLabel": "Fácil (3 Pisos)",
+      "description": "Un bosque antaño pacífico ha sido invadido por flora venenosa y desertores de Aethelgard. Los aldeanos de Eldoria piden ayuda a un mago: ¡derrota a las bestias y expulsa a Silas, el Traidor!",
+      "rewardTitle": "Guardián de los Espinos",
+      "floors": [
+        {
+          "name": "El Claro Envenenado",
+          "description": "Plantas carnívoras y zarzas venenosas infestan la entrada del bosque.",
+          "monster": {
+            "name": "Planta Mágica",
+            "title": "Guardiana del Bosque (Común, F)",
+            "intentName": "Aguijón de Espinos",
+            "roleLabel": "Enemigo Inicial"
+          }
+        },
+        {
+          "name": "Sendero de la Bestia Corrupta",
+          "description": "Un jabalí de cerdas férreas ha cavado bajo las raíces del bosque.",
+          "monster": {
+            "name": "Jabalí",
+            "title": "Bestia Enfurecida (Astuto, E)",
+            "intentName": "Embestida Aplastante",
+            "roleLabel": "Enemigo Fuerte"
+          }
+        },
+        {
+          "name": "El Campamento del Desertor",
+          "description": "Silas, el Explorador Traidor, dirige emboscadas contra las caravanas.",
+          "monster": {
+            "name": "Silas, el Traidor",
+            "title": "Ex-Vigia de Aethelgard (Astuto, E)",
+            "intentName": "Disparo Perforante de Ballesta",
+            "roleLabel": "Jefe de la Mazmorra"
+          }
+        }
+      ],
+      "unlockDescription": "Completa al menos 1 expedición para enfrentar el bosque enfurecido."
+    },
+    "dungeon-acampamento-ladroes-facil": {
+      "name": "El Campamento de los Ladrones de la Grieta",
+      "subtitle": "Colinas de la Grieta Este — Fácil (3 Pisos)",
+      "theme": "Saqueadores y Contrabando de Maná",
+      "location": "Colinas de la Grieta, Dimensión Humana",
+      "difficultyLabel": "Fácil (3 Pisos)",
+      "description": "Contrabandistas de cristales de maná levantaron un puesto para asaltar convoyes de la Academia. El gremio convocó magos para recuperar los caminos y derrotar a Boris, Puño de Hierro.",
+      "rewardTitle": "Pacificador de las Colinas",
+      "floors": [
+        {
+          "name": "El Puesto de Vigía",
+          "description": "Exploradores rebeldes acechan entre los peñascos.",
+          "monster": {
+            "name": "Humano",
+            "title": "Explorador Sigiloso (Común, F)",
+            "intentName": "Golpe Furtivo",
+            "roleLabel": "Enemigo Inicial"
+          }
+        },
+        {
+          "name": "La Tienda de Transmutación",
+          "description": "Un alquimista renegado refina pólvoras explosivas prohibidas.",
+          "monster": {
+            "name": "Hombre Bestia",
+            "title": "Manipulador de Pólvora (Astuto, E)",
+            "intentName": "Frasco de Fuego Griego",
+            "roleLabel": "Enemigo Fuerte"
+          }
+        },
+        {
+          "name": "El Pabellón Central",
+          "description": "Boris Puño de Hierro, líder de los contrabandistas, custodia los cofres saqueados.",
+          "monster": {
+            "name": "Boris, Puño de Hierro",
+            "title": "Líder Contrabandista (Fuerte, E)",
+            "intentName": "Impacto Férreo Sísmico",
+            "roleLabel": "Jefe de la Mazmorra"
+          }
+        }
+      ],
+      "unlockDescription": "Completa al menos 1 expedición para asaltar el campamento reforzado."
+    },
+    "dungeon-cripta-subterranea-medio": {
+      "name": "La Cripta del Río Subterráneo",
+      "subtitle": "Acueductos Subterráneos de Eldoria — Medio (3 Pisos)",
+      "theme": "Aguas Profundas y Espectros Marinos",
+      "location": "Acueductos de Eldoria, Dimensión Humana",
+      "difficultyLabel": "Medio (3 Pisos)",
+      "description": "Los túneles inundados bajo la Capital han sido corrompidos por magia oscura, amenazando con envenenar los acueductos. Desciende, purifica las aguas y vence a la Sirena que gobierna la cripta.",
+      "unlockDescription": "Completa 3 expediciones para explorar las catacumbas profundas.",
+      "rewardTitle": "Purificador de las Aguas",
+      "floors": [
+        {
+          "name": "Las Galerías Inundadas",
+          "description": "Serpientes de agua dulce contaminadas por miasma tóxico surcan la corriente.",
+          "monster": {
+            "name": "Serpiente",
+            "title": "Reptil Acuático (Astuto, E)",
+            "intentName": "Embestida Venenosa"
+          }
+        },
+        {
+          "name": "La Antigua Esclusa",
+          "description": "Anguilas chispeantes de energía bioeléctrica patrullan las compuertas.",
+          "monster": {
+            "name": "Anguila",
+            "title": "Monstruo Bioeléctrico (Astuto, E)",
+            "intentName": "Descarga Voltaica"
+          }
+        },
+        {
+          "name": "Cámara del Espejo de Agua",
+          "description": "La Náyade Corrupta custodia el núcleo de canalización.",
+          "monster": {
+            "name": "Sirena",
+            "title": "Reina de Aguas Subterráneas (Fuerte, D)",
+            "intentName": "Vórtice Ahogador"
+          }
+        }
+      ]
+    },
+    "dungeon-ravina-ogros-dificil": {
+      "name": "Barranco de los Ogros de Piedra",
+      "subtitle": "Garganta de Basalto — Difícil (4 Pisos)",
+      "theme": "Tierra, Piedra y Fuerza Bruta",
+      "location": "Garganta de Basalto, Dimensión Humana",
+      "difficultyLabel": "Difícil (4 Pisos)",
+      "description": "Un clan de ogros de basalto ha cerrado el paso montañoso hacia las ciudades del este. Los mercaderes suplican auxilio: ábrete camino por el barranco y derrota a Gor’thak, el Patriarca.",
+      "unlockDescription": "Completa 5 expediciones y alcanza rango Especialista para enfrentar al clan furioso.",
+      "rewardTitle": "Quebrantador de Basalto",
+      "floors": [
+        {
+          "name": "La Grieta de Vigía",
+          "description": "Exploradores ogros patrullan las cornisas lanzando piedras.",
+          "monster": {
+            "name": "Ogro",
+            "title": "Guerrero de Piedra (Astuto, E)",
+            "intentName": "Porrazo de Piedra"
+          }
+        },
+        {
+          "name": "Terraza de las Rocas Volantes",
+          "description": "Artillería pesada lanzando peñascos gigantes desde los riscos.",
+          "monster": {
+            "name": "Ogro",
+            "title": "Bombardero del Clan (Fuerte, D)",
+            "intentName": "Lanzamiento de Monolito"
+          }
+        },
+        {
+          "name": "La Forja del Martillo",
+          "description": "Grak, Rompemuros, lidera la vanguardia con su martillo titánico.",
+          "monster": {
+            "name": "Grak, el Destructor",
+            "title": "Campeón Ogro (Fuerte, D)",
+            "intentName": "Martillazo Sísmico"
+          }
+        },
+        {
+          "name": "Trono de Magma Petrificado",
+          "description": "Gor’thak, el Patriarca Tectónico, aguarda sobre su trono de basalto.",
+          "monster": {
+            "name": "Gor’thak, el Patriarca",
+            "title": "Monarca de la Piedra Antigua (Profesional, C)",
+            "intentName": "Fisura Cataclísmica"
+          }
+        }
+      ]
+    },
+    "dungeon-refugio-costa-dificil": {
+      "name": "Refugio de la Alianza Costera",
+      "subtitle": "Fuerte Zafiro, Bahía de Thalassor — Difícil (4 Pisos)",
+      "theme": "Tritones, Mar Profundo y Vigías Marítimos",
+      "location": "Fuerte Zafiro, Dimensión Humana / Mar Profundo",
+      "difficultyLabel": "Difícil (4 Pisos)",
+      "description": "Saqueadores marinos y tritones hostiles han bloqueado el Puerto de Zafiro. Responde al llamado de la armada local, rompe el bloqueo y vence al comandante Thalassor.",
+      "unlockDescription": "Completa 5 expediciones y alcanza rango Especialista para romper el bloqueo total.",
+      "rewardTitle": "Campeón de Zafiro",
+      "floors": [
+        {
+          "name": "Las Murallas de Coral",
+          "description": "Soldados tritón con tridentes de plata vigilan la puerta.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Guardia Costero (Fuerte, D)",
+            "intentName": "Estocada de Tridente"
+          }
+        },
+        {
+          "name": "Patio de las Mareas",
+          "description": "Hechiceras acuáticas canalizan corrientes gélidas contra intrusos.",
+          "monster": {
+            "name": "Tritón",
+            "title": "Mago Acuático (Fuerte, D)",
+            "intentName": "Hoja de Agua Presurizada"
+          }
+        },
+        {
+          "name": "Foso del Centinela Abisal",
+          "description": "Un tiburón abisal gigante de escamas zafiro guarda la antecámara.",
+          "monster": {
+            "name": "Tiburón",
+            "title": "Depredador Oceánico (Profesional, C)",
+            "intentName": "Mordisco Abisal"
+          }
+        },
+        {
+          "name": "Salón del Gran Tridente",
+          "description": "El comandante Thalassor pone a prueba en persona a todo desafiante.",
+          "monster": {
+            "name": "Thalassor, el Comandante",
+            "title": "General de Fuerzas Marítimas (Especialista, C)",
+            "intentName": "Tsunami Zafiro Primordial"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-elfico-dificil": {
+      "name": "Bosque Prohibido de los Elfos Antiguos",
+      "subtitle": "Bosque de los Susurros — Difícil (4 Pisos)",
+      "theme": "Magia Élfica, Aire e Ilusiones",
+      "location": "Bosque de los Susurros, Dimensión Humana / Frontera Espiritual",
+      "difficultyLabel": "Difícil (4 Pisos)",
+      "description": "El Bosque Prohibido cerró sus barreras e ilusiones ante el avance de las tinieblas. Demuestra tu valía arcana ante los guardianes élficos y gana el respeto de la Suma Sacerdotisa Elenari.",
+      "unlockDescription": "Completa 6 expediciones y alcanza rango Especialista para la gran prueba de Elenari.",
+      "rewardTitle": "Aliado de los Elfos",
+      "floors": [
+        {
+          "name": "Velo de Hojas Colgantes",
+          "description": "Centinelas encapuchados vigilan desde las ramas más altas.",
+          "monster": {
+            "name": "Elfo",
+            "title": "Vigía del Bosque (Fuerte, D)",
+            "intentName": "Flecha del Viento Silbante"
+          }
+        },
+        {
+          "name": "Claro de los Espejos Esmeralda",
+          "description": "Ilusionistas élficos tejen espejismos para extraviar intrusos.",
+          "monster": {
+            "name": "Elfo",
+            "title": "Tejedor de Espejismos (Profesional, C)",
+            "intentName": "Estallido Fotónico Esmeralda"
+          }
+        },
+        {
+          "name": "Círculo de Menhires Élficos",
+          "description": "El Archidruida del Árbol Primordial invoca raíces cósmicas.",
+          "monster": {
+            "name": "Elfo",
+            "title": "Guardián del Tejo Antiguo (Profesional, C)",
+            "intentName": "Espinas del Árbol Madre"
+          }
+        },
+        {
+          "name": "Pabellón de la Suma Sacerdotisa",
+          "description": "La Suma Sacerdotisa Elenari de los Susurros prueba la pureza de tu espíritu.",
+          "monster": {
+            "name": "Elenari, Suma Sacerdotisa",
+            "title": "Dama del Bosque Eterno (Especialista, B)",
+            "intentName": "Tormenta de Pétalos Astrales"
+          }
+        }
+      ]
+    },
+    "dungeon-fenda-espectros-expert": {
+      "name": "Fuga del Ángel Caído Alban",
+      "subtitle": "Desierto del Norte y Grieta Espiritual — Experto (5 Pisos)",
+      "theme": "Rebelión de Alban, Almas Vengativas y Grieta Espiritual",
+      "location": "Desierto del Norte, Dimensión Humana • Grieta Espiritual",
+      "difficultyLabel": "Experto (5 Pisos)",
+      "description": "El ángel caído Alban lidera una rebelión para exterminar a los magos, culpando a Kohn Zencard y Bia Noir por sellarlo hace 300 años. Al escapar, rasgó una grieta entre la Dimensión Espiritual y el Desierto del Norte.",
+      "unlockDescription": "Completa 8 expediciones y alcanza rango Gran Maestro para contener la grieta de Alban.",
+      "rewardTitle": "Contenedor de Alban",
+      "floors": [
+        {
+          "name": "Camino de Arena",
+          "description": "Almas vengativas marchan por las dunas hacia las ciudades humanas.",
+          "monster": {
+            "name": "Espectro Sombrío",
+            "title": "Explorador de la Grieta (Profesional, C)",
+            "intentName": "Toque Espectral Helado"
+          }
+        },
+        {
+          "name": "Arenas Abrasadoras",
+          "description": "Llamas espirituales calcinan las dunas donde se reúnen espectros.",
+          "monster": {
+            "name": "Espectro de Alma",
+            "title": "Entidad de Llama Etérea (Profesional, C)",
+            "intentName": "Llamarada Ectoplásmica"
+          }
+        },
+        {
+          "name": "Salinas",
+          "description": "Espíritus malditos de guerras antiguas acechan sobre la costra blanca.",
+          "monster": {
+            "name": "Espíritu Duende Malvado",
+            "title": "Saqueador Maldito (Especialista, B)",
+            "intentName": "Emboscada Espectral"
+          }
+        },
+        {
+          "name": "Gran Cañón del Norte",
+          "description": "Un coloso espiritual custodia los muros que conducen a la grieta abierta.",
+          "monster": {
+            "name": "Espíritu Gigante Anciano",
+            "title": "Coloso Ancestral (Especialista, B)",
+            "intentName": "Aplastamiento del Cañón"
+          }
+        },
+        {
+          "name": "Garganta de la Grieta Espiritual",
+          "description": "Ante la brecha entre dos planos, Alban comanda su guerra contra los magos.",
+          "monster": {
+            "name": "Alban, el Ángel Caído",
+            "title": "Líder de la Rebelión (Maestro, A)",
+            "intentName": "Sentencia del Ala Caída"
+          }
+        }
+      ]
+    },
+    "dungeon-laboratorio-kairo-expert": {
+      "name": "Corrupción del Gran Maestro Kairo Sensen",
+      "subtitle": "Bóvedas Ocultas de la Academia Occidental — Experto (5 Pisos)",
+      "theme": "Transmutación, Quimeras y Ciencia Arcana Prohibida",
+      "location": "Bóvedas de la Academia Occidental, Dimensión Humana / Vacío",
+      "difficultyLabel": "Experto (5 Pisos)",
+      "description": "La humanidad perdió a su mago más brillante de la década a manos de la corrupción sombría. Los mayores magos del mundo han sido convocados: ¡conviértete en salvador y derrota a Kairo Sensen!",
+      "unlockDescription": "Completa 9 expediciones y alcanza rango Gran Maestro para contener a Kairo Sensen.",
+      "rewardTitle": "Azote de la Alquimia",
+      "floors": [
+        {
+          "name": "Tanque de Quimeras Primales",
+          "description": "Cubas de vidrio rotas derraman fluido amniótico de homúnculos mutados.",
+          "monster": {
+            "name": "Humano",
+            "title": "Discípulo Mutado de Kairo (Especialista, B)",
+            "intentName": "Garras de Ácido Sintético"
+          }
+        },
+        {
+          "name": "Taller de Autómatas de Éter",
+          "description": "Constructos metálicos movidos por maná oscuro marchan en formación.",
+          "monster": {
+            "name": "Hombre Bestia",
+            "title": "Sujeto Cazador de Kairo (Especialista, B)",
+            "intentName": "Taladro Perforante Arcano"
+          }
+        },
+        {
+          "name": "Guarida de la Bestia Trimorfa",
+          "description": "Una quimera alada gigante que funde león, serpiente y gárgola de basalto.",
+          "monster": {
+            "name": "Rastreador Abisal",
+            "title": "Aberración del Vacío de Kairo (Maestro, A)",
+            "intentName": "Triple Aliento Elemental"
+          }
+        },
+        {
+          "name": "Arena de Pruebas de Combate",
+          "description": "Albatraz Sensen bloquea el paso a la cámara principal de Kairo.",
+          "monster": {
+            "name": "Albatraz Sensen",
+            "title": "Guardián del Círculo de Kairo (Maestro, A)",
+            "intentName": "Danza de Mil Hojas Etéreas"
+          }
+        },
+        {
+          "name": "Santuario de la Singularidad Biológica",
+          "description": "Kairo Sensen aguarda junto al núcleo universal de transmutación.",
+          "monster": {
+            "name": "Kairo Sensen",
+            "title": "El Conjurador Corrupto (Supremo, A+)",
+            "intentName": "Transmutación de Materia Primordial"
+          }
+        }
+      ]
+    },
+    "dungeon-vortice-vazio-supremo": {
+      "name": "El Vórtice Abisal del Vacío",
+      "subtitle": "Ojo del Abismo Cósmico — Supremo (5 Pisos)",
+      "theme": "Gravedad, Singularidad y Materia Oscura",
+      "location": "Ojo del Abismo, Dimensión del Vacío",
+      "difficultyLabel": "Supremo (5 Pisos)",
+      "description": "Una singularidad del Vacío amenaza con devorar la frontera dimensional. Solo los Grandes Maestros más poderosos han sido convocados para cruzar la brecha y derribar al Observador supremo.",
+      "unlockDescription": "Requiere 10 expediciones completadas y rango Supremo para enfrentar el núcleo del Vacío.",
+      "rewardTitle": "Azote del Vacío",
+      "floors": [
+        {
+          "name": "El Horizonte de Sucesos",
+          "description": "Tentáculos de materia oscura emergen por fracturas en la realidad.",
+          "monster": {
+            "name": "Rastreador Abisal",
+            "title": "Extensión Cósmica (Maestro, A)",
+            "intentName": "Constricción Gravitatoria"
+          }
+        },
+        {
+          "name": "Eclipse de Estrellas Muertas",
+          "description": "Heraldos encapuchados flotan sobre plataformas de antimateria.",
+          "monster": {
+            "name": "Segador del Vacío",
+            "title": "Cultista del Vacío (Maestro, A)",
+            "intentName": "Rayo de Antimateria"
+          }
+        },
+        {
+          "name": "Fosa de las Mareas Abisales",
+          "description": "Un colosal Rastreador Abisal deforma la gravedad con zarcillos de antimateria.",
+          "monster": {
+            "name": "Rastreador Abisal",
+            "title": "Devorador de las Profundidades (Gran Maestro, A+)",
+            "intentName": "Aplastamiento del Horizonte Abisal"
+          }
+        },
+        {
+          "name": "Vanguardia de la Nada",
+          "description": "El Comandante de la Legión del Vacío avanza con armadura de agujeros negros.",
+          "monster": {
+            "name": "Segador del Vacío",
+            "title": "General de las Sombras Exteriores (Gran Maestro, A+)",
+            "intentName": "Golpe de Agujero Negro Estelar"
+          }
+        },
+        {
+          "name": "Ojo de la Singularidad Suprema",
+          "description": "El Observador Soberano se alza en el núcleo de la no existencia.",
+          "monster": {
+            "name": "Observador",
+            "title": "Ojo Soberano del Vacío (Supremo, S)",
+            "intentName": "Mirada de Aniquilación Cósmica"
+          }
+        }
+      ]
+    },
+    "dungeon-cupula-celestial-expert": {
+      "name": "La Asamblea Divina",
+      "subtitle": "Sede de las Deidades — Experto (6 Pisos)",
+      "theme": "Luz Sagrada, Justicia Cósmica y Deidades",
+      "location": "Asamblea Divina, Dimensión Espiritual",
+      "difficultyLabel": "Experto (6 Pisos)",
+      "description": "Las principales deidades de la Dimensión Espiritual se reunieron en la Asamblea Divina y votaron borrar el mundo humano. Cruza el portal de Kohn Zencard y convence a los dioses —y a Serafín, el Supremo— de salvar a la humanidad.",
+      "unlockDescription": "Requiere 9 expediciones completadas y rango Gran Maestro para entrar al atrio de la Asamblea.",
+      "rewardTitle": "Soberano Celestial",
+      "floors": [
+        {
+          "name": "Puerta de los Querubines de Cuarzo",
+          "description": "Centinelas tallados en cristal puro juzgan a cada visitante con haces cortantes.",
+          "monster": {
+            "name": "Ángel",
+            "title": "Guardián de la Puerta Sagrada (Gran Maestro, A+)",
+            "intentName": "Gladius de Luz Cristalina"
+          }
+        },
+        {
+          "name": "Balanza del Éter Puro",
+          "description": "El Arcángel de la Balanza Cósmica pesa los pecados mágicos del retador.",
+          "monster": {
+            "name": "Bestia Guardiana",
+            "title": "Pesador de Almas (Gran Maestro, A+)",
+            "intentName": "Pluma del Juicio Cósmico"
+          }
+        },
+        {
+          "name": "Santuario de los Tronos Ardientes",
+          "description": "Querubines de seis alas rodeados de ruedas de fuego custodian la nave.",
+          "monster": {
+            "name": "Ángel",
+            "title": "Llama Viva de la Creación (Supremo, S)",
+            "intentName": "Infierno Blanco Solar"
+          }
+        },
+        {
+          "name": "Tribunal de los Siete Inquisidores",
+          "description": "El Inquisidor Supremo decreta la anulación de toda herejía.",
+          "monster": {
+            "name": "Kerubim, el Ministro",
+            "title": "Deidad de la Ley Espiritual (Supremo, S)",
+            "intentName": "Decreto de Excomunión Mágica"
+          }
+        },
+        {
+          "name": "Antecámara del Juicio",
+          "description": "Arthur, el Juez, sostiene la balanza inflexible de la Asamblea Divina.",
+          "monster": {
+            "name": "Arthur, el Juez",
+            "title": "Deidad del Equilibrio Cósmico (Supremo, S)",
+            "intentName": "Pilar de la Creación Primordial"
+          }
+        },
+        {
+          "name": "Trono Supremo de la Asamblea Divina",
+          "description": "Serafín, el Supremo, preside el veredicto final sobre el destino humano.",
+          "monster": {
+            "name": "Serafín, el Supremo",
+            "title": "Deidad Celestial Suprema (S+)",
+            "intentName": "Génesis del Juicio Celestial Supremo"
+          }
+        }
+      ]
+    }
+  },
+  "monstersById": {
+    "m-espinhos-rastejador": {
+      "name": "Planta Mágica",
+      "title": "Guardiana del Bosque (Común, F)",
+      "intentName": "Aguijón de Espinos",
+      "roleLabel": "Enemigo Inicial"
+    },
+    "m-espinhos-javali": {
+      "name": "Jabalí",
+      "title": "Bestia Enfurecida (Astuto, E)",
+      "intentName": "Embestida Aplastante",
+      "roleLabel": "Enemigo Fuerte"
+    },
+    "m-boss-silas-espinhos": {
+      "name": "Silas, el Traidor",
+      "title": "Ex-Vigia de Aethelgard (Astuto, E)",
+      "intentName": "Disparo Perforante de Ballesta",
+      "roleLabel": "Jefe de la Mazmorra"
+    },
+    "m-ladroes-batedor": {
+      "name": "Humano",
+      "title": "Explorador Sigiloso (Común, F)",
+      "intentName": "Golpe Furtivo",
+      "roleLabel": "Enemigo Inicial"
+    },
+    "m-ladroes-alquimista": {
+      "name": "Hombre Bestia",
+      "title": "Manipulador de Pólvora (Astuto, E)",
+      "intentName": "Frasco de Fuego Griego",
+      "roleLabel": "Enemigo Fuerte"
+    },
+    "m-boss-boris-ladroes": {
+      "name": "Boris, Puño de Hierro",
+      "title": "Líder Contrabandista (Fuerte, E)",
+      "intentName": "Impacto Férreo Sísmico",
+      "roleLabel": "Jefe de la Mazmorra"
+    },
+    "m-goblin-guarda-f": {
+      "name": "Duende",
+      "title": "Centinela Traicionero",
+      "intentName": "Puñalada Tosca"
+    },
+    "m-planta-magica-e": {
+      "name": "Planta Mágica",
+      "title": "Flora Salvaje",
+      "intentName": "Látigo de Lianas"
+    },
+    "m-boss-grak-d": {
+      "name": "Grak, el Jefe Duende",
+      "title": "Caudillo Saqueador",
+      "intentName": "Maza Aplastante"
+    },
+    "m-goblin-ardiloso-e": {
+      "name": "Duende",
+      "title": "Emboscador de la Grieta",
+      "intentName": "Ataque Furtivo"
+    },
+    "m-planta-magica-d": {
+      "name": "Planta Mágica",
+      "title": "Madera Oscura Viva",
+      "intentName": "Espinas Tóxicas"
+    },
+    "m-bando-goblins-d": {
+      "name": "Duende",
+      "title": "Manada Voraz",
+      "intentName": "Asalto Coordinado"
+    },
+    "m-boss-grak-c": {
+      "name": "Grak, el Sin Alma",
+      "title": "Tirano de las Profundidades",
+      "intentName": "Golpe Demoledor"
+    },
+    "m-goblin-forte-d": {
+      "name": "Duende",
+      "title": "Vanguardia Sangrienta",
+      "intentName": "Tajo Curvo"
+    },
+    "m-planta-epica-c": {
+      "name": "Planta Mágica",
+      "title": "Pesadilla Botánica",
+      "intentName": "Lazo Tectónico"
+    },
+    "m-homem-fera-c": {
+      "name": "Hombre Bestia",
+      "title": "Asesino del Valle Oculto",
+      "intentName": "Garras Venenosas"
+    },
+    "m-planta-bestial-b": {
+      "name": "Planta Mágica",
+      "title": "Flora Bestial del Bosque",
+      "intentName": "Impacto de Troncos"
+    },
+    "m-boss-grak-a": {
+      "name": "Grak, Rey del Bosque Muerto",
+      "title": "Soberano Bárbaro Mutante",
+      "intentName": "Furia de Esporas Antiguas"
+    },
+    "m-cripta-serpente": {
+      "name": "Serpiente",
+      "title": "Reptil Acuático (Astuto, E)",
+      "intentName": "Embestida Venenosa"
+    },
+    "m-cripta-enguia": {
+      "name": "Anguila",
+      "title": "Monstruo Bioeléctrico (Astuto, E)",
+      "intentName": "Descarga Voltaica"
+    },
+    "m-boss-naiade-corrompida": {
+      "name": "Sirena",
+      "title": "Reina de Aguas Subterráneas (Fuerte, D)",
+      "intentName": "Vórtice Ahogador"
+    },
+    "m-tubarao-gigante-e": {
+      "name": "Tiburón",
+      "title": "Depredador de Naufragios",
+      "intentName": "Mordisco Voraz"
+    },
+    "m-tritao-aprendiz-d": {
+      "name": "Tritón",
+      "title": "Guardián del Coral",
+      "intentName": "Hidroestallido"
+    },
+    "m-boss-tritao-cmd-b": {
+      "name": "Tritón",
+      "title": "Lanza de las Profundidades",
+      "intentName": "Tsunami Concentrado"
+    },
+    "m-tubarao-forte-d": {
+      "name": "Tiburón",
+      "title": "Devorador de la Costa",
+      "intentName": "Embestida Abisal"
+    },
+    "m-tritao-prof-c": {
+      "name": "Tritón",
+      "title": "Invocador de Torrentes",
+      "intentName": "Corriente Lacerante"
+    },
+    "m-tritao-esp-b": {
+      "name": "Tritón",
+      "title": "Canalizador Abisal",
+      "intentName": "Vórtice Hipnótico"
+    },
+    "m-boss-thalassor-a": {
+      "name": "Thalassor, el Implacable",
+      "title": "Maestro de la Tormenta Marina",
+      "intentName": "Prisión Acuática de Mil Cortes"
+    },
+    "m-tubarao-epico-c": {
+      "name": "Tiburón",
+      "title": "Bestia Marina Épica",
+      "intentName": "Mordisco Titánico"
+    },
+    "m-tritao-esp-2-b": {
+      "name": "Tritón",
+      "title": "Defensor de la Cresta",
+      "intentName": "Lanza de Hielo"
+    },
+    "m-espectro-marinheiro-b": {
+      "name": "Espectro de Alma",
+      "title": "Alma de las Profundidades",
+      "intentName": "Lamento del Abismo"
+    },
+    "m-guarda-elite-tritao-a": {
+      "name": "Tritón",
+      "title": "Maestro Paladín Abisal",
+      "intentName": "Impacto de los Siete Mares"
+    },
+    "m-boss-thalassor-aplus": {
+      "name": "Thalassor, la Furia Oceánica",
+      "title": "Gran Maestro de los Océanos",
+      "intentName": "Megatsunami de Colapso Abisal"
+    },
+    "m-ogro-batedor": {
+      "name": "Ogro",
+      "title": "Guerrero de Piedra (Astuto, E)",
+      "intentName": "Porrazo de Piedra"
+    },
+    "m-ogro-arremessador": {
+      "name": "Ogro",
+      "title": "Bombardero del Clan (Fuerte, D)",
+      "intentName": "Lanzamiento de Monolito"
+    },
+    "m-grak-destruidor": {
+      "name": "Grak, el Destructor",
+      "title": "Campeón Ogro (Fuerte, D)",
+      "intentName": "Martillazo Sísmico"
+    },
+    "m-boss-gorthak-patriarca": {
+      "name": "Gor’thak, el Patriarca",
+      "title": "Monarca de la Piedra Antigua (Profesional, C)",
+      "intentName": "Fisura Cataclísmica"
+    },
+    "m-costa-soldado-tritao": {
+      "name": "Tritón",
+      "title": "Guardia Costero (Fuerte, D)",
+      "intentName": "Estocada de Tridente"
+    },
+    "m-costa-feiticeira-mares": {
+      "name": "Tritón",
+      "title": "Mago Acuático (Fuerte, D)",
+      "intentName": "Hoja de Agua Presurizada"
+    },
+    "m-costa-tubarao-safira": {
+      "name": "Tiburón",
+      "title": "Depredador Oceánico (Profesional, C)",
+      "intentName": "Mordisco Abisal"
+    },
+    "m-boss-thalassor-comandante": {
+      "name": "Thalassor, el Comandante",
+      "title": "General de Fuerzas Marítimas (Especialista, C)",
+      "intentName": "Tsunami Zafiro Primordial"
+    },
+    "m-dragao-encostas-c": {
+      "name": "Dragón",
+      "title": "Bestia Alada Incandescente",
+      "intentName": "Aliento Incinerador"
+    },
+    "m-volcano-draconiano-b": {
+      "name": "Volcano, Fuego de la Caldera",
+      "title": "Guardián Draconiano del Cráter",
+      "intentName": "Puño Dragón Solar"
+    },
+    "m-boss-magmus-aplus": {
+      "name": "Magmus, el Puño de Magma",
+      "title": "Guardián Draconiano (Consejo Vulcano)",
+      "intentName": "Puño de Colapso Sísmico"
+    },
+    "m-dragao-dificil-b": {
+      "name": "Dragón",
+      "title": "Dragón de Llamas Profundas",
+      "intentName": "Aliento Incinerador"
+    },
+    "m-volcano-dificil-a": {
+      "name": "Volcano, Fuego de la Caldera",
+      "title": "Guardián Draconiano del Cráter",
+      "intentName": "Puño Dragón Solar"
+    },
+    "m-magmus-interm-aplus": {
+      "name": "Magmus, el Puño de Magma",
+      "title": "Comandante de Vanguardia Dracónica",
+      "intentName": "Golpe de Falla Tectónica"
+    },
+    "m-boss-pyra-s": {
+      "name": "Pyra, la Forja Viva",
+      "title": "Consejera de Vulcano (A)",
+      "intentName": "Danza de la Forja Incandescente"
+    },
+    "m-dragao-exp-b": {
+      "name": "Dragón",
+      "title": "Dragón Anciano del Cráter",
+      "intentName": "Aliento Incinerador"
+    },
+    "m-volcano-draconiano-aplus": {
+      "name": "Volcano, Fuego de la Caldera",
+      "title": "Guardián Draconiano del Cráter",
+      "intentName": "Puño Dragón Solar"
+    },
+    "m-magmus-expert-aplus": {
+      "name": "Magmus, el Puño de Magma",
+      "title": "Comandante de Vanguardia Dracónica",
+      "intentName": "Golpe de Falla Tectónica"
+    },
+    "m-pyra-expert-s": {
+      "name": "Pyra, la Forja Viva",
+      "title": "Consejera de Vulcano",
+      "intentName": "Ignición Espontánea"
+    },
+    "m-boss-igneous-splus": {
+      "name": "Igneous, el Genio de la Ignición",
+      "title": "Líder Supremo de Vulcano (S)",
+      "intentName": "Cataclismo Supernova Volcánica"
+    },
+    "m-elfos-sentinela-ar": {
+      "name": "Elfo",
+      "title": "Vigía del Bosque (Fuerte, D)",
+      "intentName": "Flecha del Viento Silbante"
+    },
+    "m-elfos-ilusionista": {
+      "name": "Elfo",
+      "title": "Tejedor de Espejismos (Profesional, C)",
+      "intentName": "Estallido Fotónico Esmeralda"
+    },
+    "m-elfos-arquidruida": {
+      "name": "Elfo",
+      "title": "Guardián del Tejo Antiguo (Profesional, C)",
+      "intentName": "Espinas del Árbol Madre"
+    },
+    "m-boss-elenari-sacerdotisa": {
+      "name": "Elenari, Suma Sacerdotisa",
+      "title": "Dama del Bosque Eterno (Especialista, B)",
+      "intentName": "Tormenta de Pétalos Astrales"
+    },
+    "m-espectro-sombrio": {
+      "name": "Espectro Sombrío",
+      "title": "Explorador de la Grieta (Profesional, C)",
+      "intentName": "Toque Espectral Helado"
+    },
+    "m-espectro-chamas-azuis": {
+      "name": "Espectro de Alma",
+      "title": "Entidad de Llama Etérea (Profesional, C)",
+      "intentName": "Llamarada Ectoplásmica"
+    },
+    "m-espirito-goblin-maligno": {
+      "name": "Espíritu Duende Malvado",
+      "title": "Saqueador Maldito (Especialista, B)",
+      "intentName": "Emboscada Espectral"
+    },
+    "m-espirito-gigante-anciao": {
+      "name": "Espíritu Gigante Anciano",
+      "title": "Coloso Ancestral (Especialista, B)",
+      "intentName": "Aplastamiento del Cañón"
+    },
+    "m-boss-alban-anjo-caido": {
+      "name": "Alban, el Ángel Caído",
+      "title": "Líder de la Rebelión (Maestro, A)",
+      "intentName": "Sentencia del Ala Caída"
+    },
+    "m-sombra-rive": {
+      "name": "Rive, Sombra 5",
+      "title": "Vanguardia Sombra (Maestro, A)",
+      "intentName": "Hoja del Velo Índigo"
+    },
+    "m-sombra-rifour": {
+      "name": "Rifour, Sombra 4",
+      "title": "Vanguardia Sombra (Maestro, A)",
+      "intentName": "Llama Carmesí del Exilio"
+    },
+    "m-sombra-rothree": {
+      "name": "Rothree, Sombra 3",
+      "title": "Estratega Sombra (Gran Maestro, A+)",
+      "intentName": "Bastión Esmeralda"
+    },
+    "m-sombra-rutwo": {
+      "name": "Rutwo, Sombra 2",
+      "title": "Señor de las Profundidades (Gran Maestro, A+)",
+      "intentName": "Marea Abisal"
+    },
+    "m-sombra-ryone": {
+      "name": "Ryone, Sombra 1",
+      "title": "Primer Asiento de las Sombras (Supremo, S)",
+      "intentName": "Juicio del Eclipse Dorado"
+    },
+    "m-boss-ro-splus": {
+      "name": "Ro, Ojo del Apocalipsis",
+      "title": "Líder de las Sombras (Observador, S)",
+      "intentName": "Colapso de Singularidad Mental"
+    },
+    "m-kairo-homunculo": {
+      "name": "Humano",
+      "title": "Discípulo Mutado de Kairo (Especialista, B)",
+      "intentName": "Garras de Ácido Sintético"
+    },
+    "m-kairo-automato": {
+      "name": "Hombre Bestia",
+      "title": "Sujeto Cazador de Kairo (Especialista, B)",
+      "intentName": "Taladro Perforante Arcano"
+    },
+    "m-kairo-quimera-trimorfa": {
+      "name": "Rastreador Abisal",
+      "title": "Aberración del Vacío de Kairo (Maestro, A)",
+      "intentName": "Triple Aliento Elemental"
+    },
+    "m-albatraz-sensen": {
+      "name": "Albatraz Sensen",
+      "title": "Guardián del Círculo de Kairo (Maestro, A)",
+      "intentName": "Danza de Mil Hojas Etéreas"
+    },
+    "m-boss-kairo-sensen-master": {
+      "name": "Kairo Sensen",
+      "title": "El Conjurador Corrupto (Supremo, A+)",
+      "intentName": "Transmutación de Materia Primordial"
+    },
+    "m-vazio-tentaculo": {
+      "name": "Rastreador Abisal",
+      "title": "Extensión Cósmica (Maestro, A)",
+      "intentName": "Constricción Gravitatoria"
+    },
+    "m-vazio-arauto-eclipse": {
+      "name": "Segador del Vacío",
+      "title": "Cultista del Vacío (Maestro, A)",
+      "intentName": "Rayo de Antimateria"
+    },
+    "m-vazio-devorador-profundezas": {
+      "name": "Rastreador Abisal",
+      "title": "Devorador de las Profundidades (Gran Maestro, A+)",
+      "intentName": "Aplastamiento del Horizonte Abisal"
+    },
+    "m-vazio-comandante-legiao": {
+      "name": "Segador del Vacío",
+      "title": "General de las Sombras Exteriores (Gran Maestro, A+)",
+      "intentName": "Golpe de Agujero Negro Estelar"
+    },
+    "m-boss-observador-singularidade": {
+      "name": "Observador",
+      "title": "Ojo Soberano del Vacío (Supremo, S)",
+      "intentName": "Mirada de Aniquilación Cósmica"
+    },
+    "m-celestial-sentinela-quartzo": {
+      "name": "Ángel",
+      "title": "Guardián de la Puerta Sagrada (Gran Maestro, A+)",
+      "intentName": "Gladius de Luz Cristalina"
+    },
+    "m-celestial-arcanjo-balanca": {
+      "name": "Bestia Guardiana",
+      "title": "Pesador de Almas (Gran Maestro, A+)",
+      "intentName": "Pluma del Juicio Cósmico"
+    },
+    "m-celestial-querubim-tronos": {
+      "name": "Ángel",
+      "title": "Llama Viva de la Creación (Supremo, S)",
+      "intentName": "Infierno Blanco Solar"
+    },
+    "m-kerubim-ministro": {
+      "name": "Kerubim, el Ministro",
+      "title": "Deidad de la Ley Espiritual (Supremo, S)",
+      "intentName": "Decreto de Excomunión Mágica"
+    },
+    "m-arthur-juiz": {
+      "name": "Arthur, el Juez",
+      "title": "Deidad del Equilibrio Cósmico (Supremo, S)",
+      "intentName": "Pilar de la Creación Primordial"
+    },
+    "m-boss-serafim-supremo": {
+      "name": "Serafín, el Supremo",
+      "title": "Deidad Celestial Suprema (S+)",
+      "intentName": "Génesis del Juicio Celestial Supremo"
+    },
+    "m-boss-serafim": {
+      "name": "Serafín, el Supremo",
+      "title": "Deidad Celestial Suprema (S+)",
+      "intentName": "Génesis del Juicio Celestial Supremo"
+    },
+    "m-espinhos-rastejador-facil": {
+      "name": "Planta Mágica",
+      "title": "Guardiana del Bosque (Común, F)",
+      "intentName": "Aguijón de Espinos",
+      "roleLabel": "Enemigo Inicial"
+    },
+    "m-espinhos-javali-facil": {
+      "name": "Jabalí",
+      "title": "Bestia Enfurecida (Astuto, E)",
+      "intentName": "Embestida Aplastante",
+      "roleLabel": "Enemigo Fuerte"
+    },
+    "m-boss-silas-espinhos-facil": {
+      "name": "Silas, el Traidor",
+      "title": "Ex-Vigia de Aethelgard (Astuto, E)",
+      "intentName": "Disparo Perforante de Ballesta",
+      "roleLabel": "Jefe de la Mazmorra"
+    },
+    "m-ladroes-batedor-facil": {
+      "name": "Humano",
+      "title": "Explorador Sigiloso (Común, F)",
+      "intentName": "Golpe Furtivo",
+      "roleLabel": "Enemigo Inicial"
+    },
+    "m-ladroes-alquimista-facil": {
+      "name": "Hombre Bestia",
+      "title": "Manipulador de Pólvora (Astuto, E)",
+      "intentName": "Frasco de Fuego Griego",
+      "roleLabel": "Enemigo Fuerte"
+    },
+    "m-boss-boris-ladroes-facil": {
+      "name": "Boris, Puño de Hierro",
+      "title": "Líder Contrabandista (Fuerte, E)",
+      "intentName": "Impacto Férreo Sísmico",
+      "roleLabel": "Jefe de la Mazmorra"
+    },
+    "m-cripta-serpente-medio": {
+      "name": "Serpiente",
+      "title": "Reptil Acuático (Astuto, E)",
+      "intentName": "Embestida Venenosa"
+    },
+    "m-cripta-enguia-medio": {
+      "name": "Anguila",
+      "title": "Monstruo Bioeléctrico (Astuto, E)",
+      "intentName": "Descarga Voltaica"
+    },
+    "m-boss-naiade-corrompida-medio": {
+      "name": "Sirena",
+      "title": "Reina de Aguas Subterráneas (Fuerte, D)",
+      "intentName": "Vórtice Ahogador"
+    },
+    "m-ogro-batedor-dificil": {
+      "name": "Ogro",
+      "title": "Guerrero de Piedra (Astuto, E)",
+      "intentName": "Porrazo de Piedra"
+    },
+    "m-ogro-arremessador-dificil": {
+      "name": "Ogro",
+      "title": "Bombardero del Clan (Fuerte, D)",
+      "intentName": "Lanzamiento de Monolito"
+    },
+    "m-grak-destruidor-dificil": {
+      "name": "Grak, el Destructor",
+      "title": "Campeón Ogro (Fuerte, D)",
+      "intentName": "Martillazo Sísmico"
+    },
+    "m-boss-gorthak-patriarca-dificil": {
+      "name": "Gor’thak, el Patriarca",
+      "title": "Monarca de la Piedra Antigua (Profesional, C)",
+      "intentName": "Fisura Cataclísmica"
+    },
+    "m-costa-soldado-tritao-dificil": {
+      "name": "Tritón",
+      "title": "Guardia Costero (Fuerte, D)",
+      "intentName": "Estocada de Tridente"
+    },
+    "m-costa-feiticeira-mares-dificil": {
+      "name": "Tritón",
+      "title": "Mago Acuático (Fuerte, D)",
+      "intentName": "Hoja de Agua Presurizada"
+    },
+    "m-costa-tubarao-safira-dificil": {
+      "name": "Tiburón",
+      "title": "Depredador Oceánico (Profesional, C)",
+      "intentName": "Mordisco Abisal"
+    },
+    "m-boss-thalassor-comandante-dificil": {
+      "name": "Thalassor, el Comandante",
+      "title": "General de Fuerzas Marítimas (Especialista, C)",
+      "intentName": "Tsunami Zafiro Primordial"
+    },
+    "m-elfos-sentinela-ar-dificil": {
+      "name": "Elfo",
+      "title": "Vigía del Bosque (Fuerte, D)",
+      "intentName": "Flecha del Viento Silbante"
+    },
+    "m-elfos-ilusionista-dificil": {
+      "name": "Elfo",
+      "title": "Tejedor de Espejismos (Profesional, C)",
+      "intentName": "Estallido Fotónico Esmeralda"
+    },
+    "m-elfos-arquidruida-dificil": {
+      "name": "Elfo",
+      "title": "Guardián del Tejo Antiguo (Profesional, C)",
+      "intentName": "Espinas del Árbol Madre"
+    },
+    "m-boss-elenari-sacerdotisa-dificil": {
+      "name": "Elenari, Suma Sacerdotisa",
+      "title": "Dama del Bosque Eterno (Especialista, B)",
+      "intentName": "Tormenta de Pétalos Astrales"
+    },
+    "m-espectro-sombrio-expert": {
+      "name": "Espectro Sombrío",
+      "title": "Explorador de la Grieta (Profesional, C)",
+      "intentName": "Toque Espectral Helado"
+    },
+    "m-espectro-chamas-azuis-expert": {
+      "name": "Espectro de Alma",
+      "title": "Entidad de Llama Etérea (Profesional, C)",
+      "intentName": "Llamarada Ectoplásmica"
+    },
+    "m-espirito-goblin-maligno-expert": {
+      "name": "Espíritu Duende Malvado",
+      "title": "Saqueador Maldito (Especialista, B)",
+      "intentName": "Emboscada Espectral"
+    },
+    "m-espirito-gigante-anciao-expert": {
+      "name": "Espíritu Gigante Anciano",
+      "title": "Coloso Ancestral (Especialista, B)",
+      "intentName": "Aplastamiento del Cañón"
+    },
+    "m-boss-alban-anjo-caido-expert": {
+      "name": "Alban, el Ángel Caído",
+      "title": "Líder de la Rebelión (Maestro, A)",
+      "intentName": "Sentencia del Ala Caída"
+    },
+    "m-kairo-homunculo-expert": {
+      "name": "Humano",
+      "title": "Discípulo Mutado de Kairo (Especialista, B)",
+      "intentName": "Garras de Ácido Sintético"
+    },
+    "m-kairo-automato-expert": {
+      "name": "Hombre Bestia",
+      "title": "Sujeto Cazador de Kairo (Especialista, B)",
+      "intentName": "Taladro Perforante Arcano"
+    },
+    "m-kairo-quimera-trimorfa-expert": {
+      "name": "Rastreador Abisal",
+      "title": "Aberración del Vacío de Kairo (Maestro, A)",
+      "intentName": "Triple Aliento Elemental"
+    },
+    "m-albatraz-sensen-expert": {
+      "name": "Albatraz Sensen",
+      "title": "Guardián del Círculo de Kairo (Maestro, A)",
+      "intentName": "Danza de Mil Hojas Etéreas"
+    },
+    "m-boss-kairo-sensen-master-expert": {
+      "name": "Kairo Sensen",
+      "title": "El Conjurador Corrupto (Supremo, A+)",
+      "intentName": "Transmutación de Materia Primordial"
+    },
+    "m-vazio-tentaculo-supremo": {
+      "name": "Rastreador Abisal",
+      "title": "Extensión Cósmica (Maestro, A)",
+      "intentName": "Constricción Gravitatoria"
+    },
+    "m-vazio-arauto-eclipse-supremo": {
+      "name": "Segador del Vacío",
+      "title": "Cultista del Vacío (Maestro, A)",
+      "intentName": "Rayo de Antimateria"
+    },
+    "m-vazio-devorador-profundezas-supremo": {
+      "name": "Rastreador Abisal",
+      "title": "Devorador de las Profundidades (Gran Maestro, A+)",
+      "intentName": "Aplastamiento del Horizonte Abisal"
+    },
+    "m-vazio-comandante-legiao-supremo": {
+      "name": "Segador del Vacío",
+      "title": "General de las Sombras Exteriores (Gran Maestro, A+)",
+      "intentName": "Golpe de Agujero Negro Estelar"
+    },
+    "m-boss-observador-singularidade-supremo": {
+      "name": "Observador",
+      "title": "Ojo Soberano del Vacío (Supremo, S)",
+      "intentName": "Mirada de Aniquilación Cósmica"
+    },
+    "m-celestial-sentinela-quartzo-expert": {
+      "name": "Ángel",
+      "title": "Guardián de la Puerta Sagrada (Gran Maestro, A+)",
+      "intentName": "Gladius de Luz Cristalina"
+    },
+    "m-celestial-arcanjo-balanca-expert": {
+      "name": "Bestia Guardiana",
+      "title": "Pesador de Almas (Gran Maestro, A+)",
+      "intentName": "Pluma del Juicio Cósmico"
+    },
+    "m-celestial-querubim-tronos-expert": {
+      "name": "Ángel",
+      "title": "Llama Viva de la Creación (Supremo, S)",
+      "intentName": "Infierno Blanco Solar"
+    },
+    "m-kerubim-ministro-expert": {
+      "name": "Kerubim, el Ministro",
+      "title": "Deidad de la Ley Espiritual (Supremo, S)",
+      "intentName": "Decreto de Excomunión Mágica"
+    },
+    "m-arthur-juiz-expert": {
+      "name": "Arthur, el Juez",
+      "title": "Deidad del Equilibrio Cósmico (Supremo, S)",
+      "intentName": "Pilar de la Creación Primordial"
+    },
+    "m-boss-serafim-supremo-expert": {
+      "name": "Serafín, el Supremo",
+      "title": "Deidad Celestial Suprema (S+)",
+      "intentName": "Génesis del Juicio Celestial Supremo"
+    }
+  },
+  "missions": {
+    "simple-win-dungeon": {
+      "title": "Conquistar Expediciones",
+      "description": "Completa 5 expediciones derrotando al jefe del piso final."
+    },
+    "simple-cast-spells": {
+      "title": "Conjurador Incansable",
+      "description": "Lanza 50 hechizos (manos de póquer) en combates de expedición."
+    },
+    "simple-defeat-enemies": {
+      "title": "Cazador de las Profundidades",
+      "description": "Derrota a 20 oponentes en fases o pisos de expedición."
+    },
+    "simple-joker-awakening": {
+      "title": "Despertar del Comodín",
+      "description": "Transfórmate 5 veces en cualquier forma Joker (Elemental, Sombra, Luz o Vacío) en combate."
+    },
+    "simple-discard-cards": {
+      "title": "Estratega de las Cartas",
+      "description": "Realiza 50 descartes tácticos durante combates de expedición."
+    },
+    "simple-wake-dragon": {
+      "title": "Despertando al Dragón Dormido",
+      "description": "Desata 20 hechizos de temblor cataclísmico o hechizos especiales de máximo nivel."
+    },
+    "long-tutorial-complete": {
+      "title": "Graduarse en la Academia de Batalla",
+      "description": "Completa las 4 lecciones de la Academia de Batalla con la Profesora Alice Voltia."
+    },
+    "endless-floor-5": {
+      "title": "Ascenso Infinito: Piso 5",
+      "description": "Derrota por primera vez al Guardián del Piso 5 en la Torre Infinita."
+    },
+    "endless-floor-10": {
+      "title": "Ascenso Infinito: Piso 10",
+      "description": "Derrota por primera vez al Guardián del Piso 10 en la Torre Infinita."
+    },
+    "endless-floor-15": {
+      "title": "Ascenso Infinito: Piso 15",
+      "description": "Derrota por primera vez al Guardián del Piso 15 en la Torre Infinita."
+    },
+    "endless-floor-20": {
+      "title": "Ascenso Infinito: Piso 20",
+      "description": "Derrota por primera vez al Guardián del Piso 20 en la Torre Infinita."
+    },
+    "tournament-win-facil": {
+      "title": "Torneo Estudiantil",
+      "description": "Gana la Gran Final del Torneo Estudiantil y obtén el título «Campeón Estudiantil»."
+    },
+    "tournament-win-medio": {
+      "title": "Torneo Local",
+      "description": "Gana la Gran Final del Torneo Local y obtén el título «Campeón Local»."
+    },
+    "tournament-win-dificil": {
+      "title": "Torneo Regional",
+      "description": "Gana la Gran Final del Torneo Regional y obtén el título «Campeón Regional»."
+    },
+    "tournament-win-expert": {
+      "title": "Torneo Mundial",
+      "description": "Gana la Gran Final del Torneo Mundial y obtén el título «Campeón Mundial»."
+    },
+    "tournament-win-supremo": {
+      "title": "Torneo de las Leyendas",
+      "description": "Gana la Gran Final del Torneo de las Leyendas y obtén el título «Leyenda Suprema del Torneo»."
+    },
+    "special-egg-egg-colosseum-banner": {
+      "title": "Secreto: Cuerno del Heraldo del Coliseo",
+      "description": "Descubre el secreto interactivo «Cuerno del Heraldo del Coliseo» oculto en la arena."
+    },
+    "special-egg-egg-eldoria-rune": {
+      "title": "Secreto: Flor Silvestre de Eldoria",
+      "description": "Descubre el secreto interactivo «Flor Silvestre de Eldoria» oculto en el escenario."
+    },
+    "special-egg-egg-pinaculo-flame": {
+      "title": "Secreto: Fragmento Metálico de la Forja",
+      "description": "Descubre el secreto interactivo «Fragmento Metálico de la Forja» oculto en el escenario."
+    },
+    "special-egg-egg-void-eye": {
+      "title": "Secreto: Cuervo de la Singularidad",
+      "description": "Descubre el secreto interactivo «Cuervo de la Singularidad» oculto en el escenario."
+    },
+    "special-egg-egg-sepulcro-relic": {
+      "title": "Secreto: Hoja Marchita del Eclipse",
+      "description": "Descubre el secreto interactivo «Hoja Marchita del Eclipse» oculto en el escenario."
+    },
+    "special-egg-egg-celestial-sigil": {
+      "title": "Secreto: Ave Dorada del Cenit",
+      "description": "Descubre el secreto interactivo «Ave Dorada del Cenit» oculto en el escenario."
+    },
+    "special-egg-egg-abyss-pearl": {
+      "title": "Secreto: Concha de las Profundidades",
+      "description": "Descubre el secreto interactivo «Concha de las Profundidades» oculto en el escenario."
+    },
+    "special-egg-egg-academy-emblem": {
+      "title": "Secreto: Blasón Suelto de la Academia",
+      "description": "Descubre el secreto interactivo «Blasón Suelto de la Academia» oculto en el escenario."
+    },
+    "special-all-easter-eggs": {
+      "title": "Maestro de Secretos Ocultos",
+      "description": "Descubre los 8 Easter Eggs ocultos en los escenarios del juego."
+    },
+    "special-kairo-with-kairo": {
+      "title": "Espejo de la Verdad",
+      "description": "Derrota a Kairo Sensen empuñando el Grimorio Iluminado de Kairo Sensen."
+    },
+    "special-kairo-with-kohn": {
+      "title": "El Sello Final",
+      "description": "Derrota a Kairo Sensen empuñando el Grimorio del Vacío de Kohn Zencard."
+    },
+    "special-serafim-one-hand-expert": {
+      "title": "Veredicto Instantáneo (Experto)",
+      "description": "Derrota a Serafín en la Asamblea Divina (Experto) en una sola mano."
+    },
+    "special-serafim-one-hand-supremo": {
+      "title": "Veredicto Instantáneo (Supremo)",
+      "description": "Derrota a Serafín en la Asamblea Divina (Supremo) en una sola mano."
+    },
+    "special-alban-with-bia": {
+      "title": "Rencor de la Noche",
+      "description": "Derrota a Alban, el Ángel Caído, empuñando el Grimorio Sombrío de Bia Noir."
+    },
+    "special-alban-with-kohn": {
+      "title": "Prisión del Abismo",
+      "description": "Derrota a Alban, el Ángel Caído, empuñando el Grimorio del Vacío de Kohn Zencard."
+    },
+    "special-elenari-with-quartz": {
+      "title": "Eco del Bosque Antiguo",
+      "description": "Derrota a la Suma Sacerdotisa Elenari empuñando el Grimorio Élfico de John Quartz."
+    },
+    "special-ryone-with-bia": {
+      "title": "Corona del Eclipse",
+      "description": "Completa el Sepulcro de las Sombras empuñando el Grimorio Sombrío de Bia Noir."
+    },
+    "special-score-10k": {
+      "title": "Golpe Arcano: 10K",
+      "description": "Alcanza 10.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-30k": {
+      "title": "Golpe Arcano: 30K",
+      "description": "Alcanza 30.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-50k": {
+      "title": "Golpe Arcano: 50K",
+      "description": "Alcanza 50.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-100k": {
+      "title": "Golpe Arcano: 100K",
+      "description": "Alcanza 100.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-300k": {
+      "title": "Golpe Arcano: 300K",
+      "description": "Alcanza 300.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-500k": {
+      "title": "Golpe Arcano: 500K",
+      "description": "Alcanza 500.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-1m": {
+      "title": "Golpe Arcano: 1M",
+      "description": "Alcanza 1.000.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-5m": {
+      "title": "Golpe Arcano: 5M",
+      "description": "Alcanza 5.000.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-score-10m": {
+      "title": "Golpe Arcano: 10M",
+      "description": "Alcanza 10.000.000 de daño en una sola mano fuera del Modo Entrenamiento."
+    },
+    "special-lottery-winner": {
+      "title": "Ganador de la Lotería",
+      "description": "Juega 7 Tríos formados por cartas de número 7."
+    },
+    "special-quad-fours": {
+      "title": "Cuarteto de Cuatros",
+      "description": "Juega un Póquer formado por cartas de número 4."
+    },
+    "special-three-musketeers": {
+      "title": "Los Tres Mosqueteros",
+      "description": "Juega un Trío formado por cartas de número 3."
+    },
+    "special-two-ducks": {
+      "title": "Dos Patitos",
+      "description": "Juega una Pareja formada por cartas de número 2."
+    },
+    "special-circus-clown": {
+      "title": "Payaso de Circo",
+      "description": "Pierde una batalla conservando todavía toda tu Vida."
+    },
+    "special-no-aces": {
+      "title": "Sin Ases",
+      "description": "Gana una expedición entera sin jugar ni un solo As (A)."
+    }
+  },
+  "missionTemplates": {
+    "clearTitle": "Conquistar: {dungeon}",
+    "clearDesc": "Completa la expedición {dungeon} derrotando a su jefe final.",
+    "noFairiesTitle": "Mago Solitario: {dungeon}",
+    "noFairiesDesc": "Completa {dungeon} sin equipar ninguna Hada.",
+    "noContractsTitle": "Sin Ataduras: {dungeon}",
+    "noContractsDesc": "Completa {dungeon} sin firmar ningún Contrato del Bazar.",
+    "lowHandsTitle": "Victoria Veloz: {dungeon}",
+    "lowHandsDesc": "Completa {dungeon} usando {hands} manos o menos en total."
+  },
+  "achievements": {
+    "ach-first-expedition": {
+      "title": "Primer Paso Arcano",
+      "description": "Completa tu primera expedición en cualquier dificultad."
+    },
+    "ach-ten-expeditions": {
+      "title": "Explorador de Grietas",
+      "description": "Completa 10 expediciones distintas."
+    },
+    "ach-all-expeditions": {
+      "title": "Conquistador de los Planos",
+      "description": "Completa todas las expediciones disponibles en el mapa."
+    },
+    "ach-mage-superior": {
+      "title": "Rango Supremo",
+      "description": "Alcanza el rango máximo de Mago Supremo."
+    },
+    "ach-academy-graduate": {
+      "title": "Novato de la Academia",
+      "description": "Completa las 4 lecciones de la Academia de Batalla del Este."
+    },
+    "ach-puzzle-master": {
+      "title": "Estratega de la Academia",
+      "description": "Resuelve los 8 Desafíos Tácticos de 1 turno de la Academia."
+    },
+    "ach-slayer-50": {
+      "title": "Explorador de Arena",
+      "description": "Derrota a 50 enemigos en combate."
+    },
+    "ach-dmg-10k": {
+      "title": "Ruptura de 10K",
+      "description": "Inflige 10.000 o más de daño en un solo hechizo."
+    },
+    "ach-dmg-100k": {
+      "title": "Cataclismo de 100K",
+      "description": "Inflige 100.000 o más de daño en un solo hechizo."
+    },
+    "ach-dmg-1m": {
+      "title": "Leyenda Millonaria",
+      "description": "Supera 1.000.000 de daño en un solo lanzamiento."
+    },
+    "ach-streak-5": {
+      "title": "Racha Imparable",
+      "description": "Consigue una racha de 5 victorias consecutivas en expediciones."
+    },
+    "ach-endless-10": {
+      "title": "Superviviente del Infinito",
+      "description": "Alcanza el Piso 10 en la Torre Infinita."
+    },
+    "ach-endless-20": {
+      "title": "Soberano de la Eternidad",
+      "description": "Alcanza el Piso 20 en la Torre Infinita."
+    },
+    "ach-tournament-first": {
+      "title": "Campeón del Coliseo",
+      "description": "Gana tu primer Torneo de Magia."
+    },
+    "ach-tournament-supreme": {
+      "title": "Archimago Supremo de la Arena",
+      "description": "Gana el Torneo de Magia en dificultad Supremo."
+    },
+    "ach-pure-run": {
+      "title": "Mago Solitario",
+      "description": "Gana una expedición entera sin equipar ninguna Hada."
+    },
+    "ach-grimoires-half": {
+      "title": "Bibliotecario Arcano",
+      "description": "Colecciona 8 Grimorios diferentes."
+    },
+    "ach-grimoires-all": {
+      "title": "Guardián de los 17 Tomos",
+      "description": "Colecciona los 17 Grimorios canónicos del juego."
+    },
+    "ach-all-poker-hands": {
+      "title": "Maestro de las Manos del Destino",
+      "description": "Conjura las 10 categorías de manos de póquer."
+    },
+    "ach-bestiary-complete": {
+      "title": "Cronista de los Tres Planos",
+      "description": "Registra todas las especies del Bestiario en las 3 dimensiones."
+    },
+    "ach-easter-eggs-all": {
+      "title": "Ojos Más Allá del Velo",
+      "description": "Encuentra todos los Easter Eggs ocultos en las arenas."
+    },
+    "ach-secret-kairo-mirror": {
+      "title": "Nuevo Genio de la Luz",
+      "description": "Derrota a Kairo Sensen empuñando el Grimorio Iluminado de Kairo Sensen."
+    },
+    "ach-secret-kairo-kohn": {
+      "title": "Nuevo Kohn Zencard",
+      "description": "Derrota a Kairo Sensen empuñando el Grimorio del Vacío de Kohn Zencard."
+    },
+    "ach-secret-serafim-oneshot": {
+      "title": "Juicio Instantáneo",
+      "description": "Derrota a Serafín en la Asamblea Divina en una sola mano."
+    }
+  },
+  "titles": {
+    "Aniquilador Celestial": {
+      "label": "Aniquilador Celestial",
+      "description": "Derrotó a Serafín en la Asamblea Divina (Supremo) en una sola mano."
+    },
+    "Caçador de Segredos": {
+      "label": "Cazador de Secretos",
+      "description": "Encontró todos los Easter Eggs ocultos en las arenas del juego."
+    },
+    "Carrasco do Serafim": {
+      "label": "Verdugo de Serafín",
+      "description": "Derrotó a Serafín en la Asamblea Divina en una sola mano."
+    },
+    "Guardião do Plano Espiritual": {
+      "label": "Guardián del Plano Espiritual",
+      "description": "Catalogó todas las especies celestiales de la Dimensión Espiritual."
+    },
+    "Herdeiro de Bia Noir": {
+      "label": "Heredero de Bia Noir",
+      "description": "Triunfó empuñando el Grimorio Sombrío de Bia Noir en un duelo legendario."
+    },
+    "Lenda Suprema do Torneio": {
+      "label": "Leyenda Suprema del Torneo",
+      "description": "Ganó la Gran Final del Torneo de las Leyendas superando a 31 magos."
+    },
+    "Novo Gênio da Luz": {
+      "label": "Nuevo Genio de la Luz",
+      "description": "Derrotó a Kairo Sensen con el propio Grimorio Iluminado de Kairo Sensen."
+    },
+    "Novo Kohn Zencard": {
+      "label": "Nuevo Kohn Zencard",
+      "description": "Derrotó a Kairo Sensen empuñando el Grimorio del Vacío de Kohn Zencard."
+    },
+    "Sem Ás": {
+      "label": "Sin Ases",
+      "description": "Ganó una expedición entera sin jugar ni un solo As."
+    },
+    "Soberano Celestial": {
+      "label": "Soberano Celestial",
+      "description": "Conquistó La Asamblea Divina (Supremo, 6 Pisos)."
+    },
+    "Campeão Mundial": {
+      "label": "Campeón Mundial",
+      "description": "Ganó la Gran Final del Torneo Mundial superando a 31 magos."
+    },
+    "Campeão Regional": {
+      "label": "Campeón Regional",
+      "description": "Ganó la Gran Final del Torneo Regional superando a 31 magos."
+    },
+    "Contensor de Alban": {
+      "label": "Contenedor de Alban",
+      "description": "Conquistó Fuga del Ángel Caído Alban (Difícil, 5 Pisos)."
+    },
+    "Defensor da Capital": {
+      "label": "Defensor de la Capital",
+      "description": "Conquistó El Sepulcro de las Sombras (Difícil, 5 Pisos)."
+    },
+    "Estrategista da Academia": {
+      "label": "Estratega de la Academia",
+      "description": "Resolvió los 8 Desafíos Tácticos de la Academia en un solo turno."
+    },
+    "Flagelo da Alquimia": {
+      "label": "Azote de la Alquimia",
+      "description": "Conquistó Corrupción del Gran Maestro Kairo Sensen (5 Pisos)."
+    },
+    "Flagelo do Vazio": {
+      "label": "Azote del Vacío",
+      "description": "Conquistó El Vórtice Abisal del Vacío (Experto, 5 Pisos)."
+    },
+    "Herdeiro de John Quartz": {
+      "label": "Heredero de John Quartz",
+      "description": "Derrotó a Elenari empuñando el Grimorio Élfico de John Quartz."
+    },
+    "Lenda dos Sete Mares": {
+      "label": "Leyenda de los Siete Mares",
+      "description": "Conquistó Las Ruinas Inundadas de Marea Alta (Difícil, 5 Pisos)."
+    },
+    "Purificador da Floresta Mágica": {
+      "label": "Purificador del Bosque Mágico",
+      "description": "Conquistó Caverna de las Raíces Corruptas (Difícil, 5 Pisos)."
+    },
+    "Quarteto de Quatros": {
+      "label": "Cuarteto de Cuatros",
+      "description": "Lanzó un Póquer formado por cartas de número 4."
+    },
+    "Salvador da Capital": {
+      "label": "Salvador de la Capital",
+      "description": "Conquistó El Sepulcro de las Sombras (Experto, 5 Pisos)."
+    },
+    "Soberano do Vazio": {
+      "label": "Soberano del Vacío",
+      "description": "Catalogó todas las entidades abisales de la Dimensión del Vacío."
+    },
+    "Sobrevivente da Fornalha Dracônica": {
+      "label": "Superviviente de la Forja Dracónica",
+      "description": "Conquistó El Pináculo de las Cenizas (Difícil, 4 Pisos)."
+    },
+    "Tratado de Paz Dracônico": {
+      "label": "Tratado de Paz Dracónico",
+      "description": "Conquistó El Pináculo de las Cenizas (Experto, 5 Pisos)."
+    },
+    "Vencedor da Loteria": {
+      "label": "Ganador de la Lotería",
+      "description": "Lanzó 7 Tríos formados exclusivamente por cartas de número 7."
+    },
+    "Aliado dos Elfos": {
+      "label": "Aliado de los Elfos",
+      "description": "Conquistó Bosque Prohibido de los Elfos Antiguos (4 Pisos)."
+    },
+    "Campeão de Safira": {
+      "label": "Campeón de Zafiro",
+      "description": "Conquistó Refugio de la Alianza Costera (Medio, 4 Pisos)."
+    },
+    "Campeão Local": {
+      "label": "Campeón Local",
+      "description": "Ganó la Gran Final del Torneo Local superando a 31 magos."
+    },
+    "Coração de Fênix": {
+      "label": "Corazón de Fénix",
+      "description": "Descubrió el secreto oculto «Fragmento Metálico de la Forja»."
+    },
+    "Escriba do Eclipse": {
+      "label": "Escriba del Eclipse",
+      "description": "Descubrió el secreto oculto «Hoja Marchita del Eclipse»."
+    },
+    "Exterminador do Ninho": {
+      "label": "Exterminador del Nido",
+      "description": "Conquistó Caverna de las Raíces Corruptas (Medio, 4 Pisos)."
+    },
+    "Guardador do Bosque": {
+      "label": "Guardián del Claro",
+      "description": "Descubrió el secreto oculto «Flor Silvestre de Eldoria»."
+    },
+    "Mergulhador Arcano": {
+      "label": "Buzo Arcano",
+      "description": "Descubrió el secreto oculto «Concha de las Profundidades»."
+    },
+    "Mestre da Maré Reversa": {
+      "label": "Maestro de la Marea Inversa",
+      "description": "Conquistó Las Ruinas Inundadas de Marea Alta (Medio, 4 Pisos)."
+    },
+    "Mestre do Plano Humano": {
+      "label": "Maestro del Plano Humano",
+      "description": "Catalogó todas las especies de la Dimensión Humana."
+    },
+    "Observador do Abismo": {
+      "label": "Vigía del Abismo",
+      "description": "Descubrió el secreto oculto «Cuervo de la Singularidad»."
+    },
+    "Olhar de Campeão": {
+      "label": "Mirada de Campeón",
+      "description": "Descubrió el secreto oculto «Cuerno del Heraldo del Coliseo»."
+    },
+    "Os Três Mosqueteiros": {
+      "label": "Los Tres Mosqueteros",
+      "description": "Lanzó un Trío formado por cartas de número 3."
+    },
+    "Portador do Zênite": {
+      "label": "Portador del Cenit",
+      "description": "Descubrió el secreto oculto «Ave Dorada del Cenit»."
+    },
+    "Quebrador de Basalto": {
+      "label": "Quebrantador de Basalto",
+      "description": "Conquistó Barranco de los Ogros de Piedra (Medio, 4 Pisos)."
+    },
+    "Reconhecido por Vulcano": {
+      "label": "Reconocido por Vulcano",
+      "description": "Conquistó El Pináculo de las Cenizas (Medio, 3 Pisos)."
+    },
+    "Relíquia da Academia": {
+      "label": "Reliquia de la Academia",
+      "description": "Descubrió el secreto oculto «Blasón Suelto de la Academia»."
+    },
+    "Calouro da Academia": {
+      "label": "Novato de la Academia",
+      "description": "Completó las 4 lecciones prácticas de la Academia de Batalla del Este."
+    },
+    "Campeão Estudantil": {
+      "label": "Campeón Estudiantil",
+      "description": "Ganó la Gran Final del Torneo Estudiantil superando a 31 magos."
+    },
+    "Dois Patinhos na Lagoa": {
+      "label": "Dos Patitos",
+      "description": "Lanzó una Pareja formada por cartas de número 2."
+    },
+    "Guardião dos Bosques do Sul": {
+      "label": "Guardián de los Bosques del Sur",
+      "description": "Conquistó Caverna de las Raíces Corruptas (Fácil, 3 Pisos)."
+    },
+    "Guardião dos Espinhos": {
+      "label": "Guardián de los Espinos",
+      "description": "Conquistó El Bosque de los Espinos Silenciosos (Principiante, 3 Pisos)."
+    },
+    "Pacificador das Colinas": {
+      "label": "Pacificador de las Colinas",
+      "description": "Conquistó El Campamento de los Ladrones de la Grieta (Principiante, 3 Pisos)."
+    },
+    "Palhaço de Circo": {
+      "label": "Payaso de Circo",
+      "description": "Derrotado al quedarse sin manos conservando aún toda la Vida."
+    },
+    "Purificador das Águas": {
+      "label": "Purificador de las Aguas",
+      "description": "Conquistó La Cripta del Río Subterráneo (Fácil, 3 Pisos)."
+    },
+    "Salvador da Costa de Safira": {
+      "label": "Salvador de la Costa de Zafiro",
+      "description": "Conquistó Las Ruinas Inundadas de Marea Alta (Fácil, 3 Pisos)."
+    }
+  },
+  "tournaments": {
+    "facil": {
+      "label": "Torneo Estudiantil",
+      "rewardTitle": "Campeón Estudiantil",
+      "description": "Torneo entre estudiantes de la Academia. Magos jóvenes, tácticas directas y fundamentos."
+    },
+    "medio": {
+      "label": "Torneo Local",
+      "rewardTitle": "Campeón Local",
+      "description": "Encuentro entre los mejores magos locales y duelistas veteranos del gremio."
+    },
+    "dificil": {
+      "label": "Torneo Regional",
+      "rewardTitle": "Campeón Regional",
+      "description": "Competencia entre los magos más poderosos de toda la región, maestros de ilusiones y sellos."
+    },
+    "expert": {
+      "label": "Torneo Mundial",
+      "rewardTitle": "Campeón Mundial",
+      "description": "Los magos más formidables del mundo actual. Exige precisión absoluta."
+    },
+    "supremo": {
+      "label": "Torneo de las Leyendas",
+      "rewardTitle": "Leyenda Suprema del Torneo",
+      "description": "Los magos más poderosos de la historia: Kohn Zencard, Bia Noir, Alice Voltia, John Quartz, Kairo Sensen, Will Sensen y otras leyendas.",
+      "rewardSkinName": "Corona del Coliseo Arcano"
+    }
+  },
+  "events": {
+    "event-crimson-altar": {
+      "title": "Altar del Eco Carmesí",
+      "subtitle": "Encrucijada de Sangre y Tinta",
+      "narration": "En el centro de un claro silencioso, un altar de obsidiana late al compás de tu grimorio. Runas antiguas ofrecen duplicar tu mejor carta a cambio de parte de tu vitalidad.",
+      "choices": [
+        {
+          "label": "Ofrecer Sangre al Altar",
+          "effectText": "Pierde 20% de Vida actual y duplica tu carta de mayor valor con edición Holo (+10 Burst)."
+        },
+        {
+          "label": "Disipar las Runas y Descansar",
+          "effectText": "Restaura con seguridad 25% de tu Vida Máx."
+        },
+        {
+          "label": "Recoger Monedas de Ofrenda",
+          "effectText": "Gana +$8 de Oro sin perturbar el altar."
+        }
+      ]
+    },
+    "event-crystal-spring": {
+      "title": "Manantial del Alba de Cristal",
+      "subtitle": "Santuario Olvidado",
+      "narration": "Aguas luminosas brotan sobre raíces de cuarzo resplandeciente. Beber devuelve el vigor; sumergir tu grimorio infunde fuerza elemental permanente.",
+      "choices": [
+        {
+          "label": "Beber del Manantial",
+          "effectText": "Restaura 35% de Vida Máx. y gana +40 de Vida Máx. permanente."
+        },
+        {
+          "label": "Consagrar tu Grimorio",
+          "effectText": "Gana +12 de Daño base permanente durante el resto de la expedición."
+        },
+        {
+          "label": "Recoger Ofrendas Sumergidas",
+          "effectText": "Gana +$10 de Oro y +40 de Escudo."
+        }
+      ]
+    },
+    "event-dwarven-forge": {
+      "title": "Forja Enana Abandonada",
+      "subtitle": "Brasas Eternas",
+      "narration": "Un yunque aún brilla con brasas rúnicas en una cueva de piedra. Puedes templar una carta noble o quemar lastre de tu mazo.",
+      "choices": [
+        {
+          "label": "Templar una Carta Noble",
+          "effectText": "Encanta una carta de alto valor con edición Foil (+50 Daño)."
+        },
+        {
+          "label": "Quemar Cartas Débiles",
+          "effectText": "Elimina permanentemente las 2 cartas de menor valor de tu mazo."
+        },
+        {
+          "label": "Recoger Chatarra Rúnica",
+          "effectText": "Gana +$12 de Oro para el próximo Bazar."
+        }
+      ]
+    },
+    "event-quartz-mirror": {
+      "title": "Espejo de John Quartz",
+      "subtitle": "Reflejo del Primer Mago",
+      "narration": "Un espejo flotante refleja una silueta enmascarada sosteniendo una carta Comodín brillante. Alcanzarla exige tributo de sangre o disciplina serena.",
+      "choices": [
+        {
+          "label": "Tocar el Reflejo Enmascarado",
+          "effectText": "Pierde 15% de Vida actual y añade +1 carta Comodín Arcano a tu mazo."
+        },
+        {
+          "label": "Meditar ante el Cristal",
+          "effectText": "Gana +2 de Burst base permanente durante el resto de la expedición."
+        },
+        {
+          "label": "Absorber la Barrera del Espejo",
+          "effectText": "Gana +120 de Escudo para el próximo combate."
+        }
+      ]
+    },
+    "event-sunken-library": {
+      "title": "Biblioteca Sumergida",
+      "subtitle": "Tomos Sellados",
+      "narration": "Estanterías secas sobreviven bajo una cúpula de vidrio arcano en el fondo del agua. Manuscritos prohibidos prometen rapidez, mejores robos o descanso.",
+      "choices": [
+        {
+          "label": "Descifrar el Manuscrito Prohibido",
+          "effectText": "Gana +1 Descarte máximo permanente durante el resto de la expedición."
+        },
+        {
+          "label": "Depurar el Índice del Grimorio",
+          "effectText": "Elimina 1 carta débil de tu mazo y gana +$6 de Oro."
+        },
+        {
+          "label": "Descansar bajo la Cúpula",
+          "effectText": "Restaura 30% de Vida Máx. y gana +50 de Escudo."
+        }
+      ]
+    },
+    "event-wandering-merchant": {
+      "title": "Mercader Errante de las Sombras",
+      "subtitle": "Bazar Clandestino",
+      "narration": "Un viajero encapuchado abre una bolsa de terciopelo llena de frascos relucientes y polvo estelar, ofreciendo gangas raras entre pisos.",
+      "choices": [
+        {
+          "label": "Contratar Hada Misteriosa ($8)",
+          "effectText": "Gasta $8 de Oro para reclutar un Hada Rara o Épica aleatoria en ranura Oculta (+1 ranura)."
+        },
+        {
+          "label": "Pulir Carta con Polvo Estelar ($10)",
+          "effectText": "Gasta $10 de Oro para encantar una carta aleatoria con edición Polychrome (×1.5 Burst)."
+        },
+        {
+          "label": "Rechazar y Continuar",
+          "effectText": "Conserva tu oro y recibe +$4 de Oro de despedida."
+        }
+      ]
+    },
+    "event-sleeping-observer": {
+      "title": "Estatua del Observador Durmiente",
+      "subtitle": "Apuesta del Abismo",
+      "narration": "Una estatua colosal de ojos violeta sostiene un cofre sellado. Forzar la cerradura puede darte riquezas o despertar su sello defensivo.",
+      "choices": [
+        {
+          "label": "Forzar la Cerradura",
+          "effectText": "60% de probabilidad de ganar +$22 de Oro; 40% de sufrir -20% de Vida actual."
+        },
+        {
+          "label": "Tomar Solo Monedas Caídas",
+          "effectText": "Recoge con seguridad +$7 de Oro sin tocar el sello."
+        },
+        {
+          "label": "Copiar la Runa Protectora",
+          "effectText": "Gana +90 de Escudo y +25 de Vida Máx."
+        }
+      ]
+    },
+    "event-alice-shrine": {
+      "title": "Santuario de Campo de la Prof.ª Alice",
+      "subtitle": "Notas de Campo",
+      "narration": "Un cofre ordenado con el sello de la Academia del Este descansa junto a una nota manuscrita de la Profesora Alice Voltia.",
+      "choices": [
+        {
+          "label": "Usar Suministros de la Academia",
+          "effectText": "Restaura 40% de Vida Máx. y gana +60 de Escudo."
+        },
+        {
+          "label": "Aplicar Tinta Holográfica",
+          "effectText": "Encanta una carta aleatoria del mazo con edición Holo (+10 Burst)."
+        },
+        {
+          "label": "Reclamar Bolsa de Expedición",
+          "effectText": "Gana +$11 de Oro."
+        }
+      ]
+    },
+    "event-time-rift": {
+      "title": "Grieta en el Tiempo",
+      "subtitle": "Ecos de Turnos Pasados",
+      "narration": "Arena dorada suspendida gira en el aire, doblando los segundos alrededor de tus dedos.",
+      "choices": [
+        {
+          "label": "Acelerar Reflejos de Mano",
+          "effectText": "Gana +1 Descarte máximo permanente y +8 de Daño base permanente."
+        },
+        {
+          "label": "Condensar Energía Temporal",
+          "effectText": "Gana +2 de Burst base permanente y +40 de Escudo."
+        },
+        {
+          "label": "Extraer Reliquias de la Grieta",
+          "effectText": "Gana +$14 de Oro."
+        }
+      ]
+    },
+    "event-colosseum-seal": {
+      "title": "Sello del Coliseo Antiguo",
+      "subtitle": "Estandarte de Campeones",
+      "narration": "Un estandarte de torneo desgastado permanece clavado en la piedra, vibrando con los vítores de antiguos campeones.",
+      "choices": [
+        {
+          "label": "Alzar el Estandarte",
+          "effectText": "Gana +15 de Daño base permanente y +60 de Escudo."
+        },
+        {
+          "label": "Depurar el Mazo",
+          "effectText": "Elimina 2 cartas débiles de tu mazo."
+        },
+        {
+          "label": "Saludar a los Campeones",
+          "effectText": "Restaura 30% de Vida Máx. y gana +$9 de Oro."
+        }
+      ]
+    }
+  }
+}

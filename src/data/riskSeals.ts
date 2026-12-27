@@ -1,5 +1,6 @@
 // Selos de Risco (Modificadores Opcionais de Expedição — estilo Ascensão/Pacto) — Card From Fate
 import type { AppLanguage } from '../i18n/translations';
+import { localizeRiskSeal } from '../i18n/localize';
 
 export type RiskSealId = 'less_discard' | 'tough_foes' | 'costly_bazaar' | 'blind_draw';
 
@@ -57,9 +58,8 @@ export function getRiskSealById(id: RiskSealId): RiskSealDef | undefined {
 }
 
 export function getRiskSealLabel(seal: RiskSealDef, lang: AppLanguage = 'pt-BR'): { name: string; desc: string } {
-  return lang === 'en-US'
-    ? { name: seal.nameEn, desc: seal.descEn }
-    : { name: seal.namePt, desc: seal.descPt };
+  const loc = localizeRiskSeal(lang, seal);
+  return { name: loc.name, desc: loc.description };
 }
 
 export function computeRiskXpBonusPct(activeSeals: readonly RiskSealId[] = []): number {

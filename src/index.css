@@ -29,6 +29,34 @@
   --text-primary: #f0e9d8;
 }
 
+/* Tipografia CJK limpa e legível sob demanda (Japonês e Chinês Tradicional) */
+:root[lang="ja-JP"] {
+  --font-pixel: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  --font-arcade: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-header: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+}
+
+:root[lang="zh-TW"] {
+  --font-pixel: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-arcade: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-header: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+:root[lang="ja-JP"] .ui-label,
+:root[lang="zh-TW"] .ui-label,
+:root[lang="ja-JP"] .font-pixel,
+:root[lang="zh-TW"] .font-pixel {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+:root[lang="ja-JP"] .ui-body,
+:root[lang="zh-TW"] .ui-body {
+  line-height: 1.55;
+}
+
 html,
 body {
   position: fixed;
@@ -1851,10 +1879,67 @@ textarea:focus-visible,
   .animate-boot-card-breathe,
   .animate-boot-star-pulse,
   .animate-boot-title-shimmer,
+  .animate-boot-title-slash,
+  .animate-boot-joker-holo,
   .animate-boot-bar-glint,
   .animate-boot-ring-burst {
     animation: none !important;
   }
+}
+
+/* Perspectiva 3D e Virada de Cartas na Abertura (GameLoadingSplash) */
+.cff-perspective-stage {
+  perspective: 1100px;
+}
+
+.cff-card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotateY(0deg);
+}
+
+.cff-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.cff-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cff-card-back {
+  transform: rotateY(0deg);
+}
+
+.cff-card-front {
+  transform: rotateY(180deg);
+}
+
+.duration-600 {
+  transition-duration: 620ms;
+}
+
+@keyframes bootTitleSlash {
+  0% { transform: translateX(-120%) skewX(-24deg); opacity: 0; }
+  20% { opacity: 1; }
+  60% { transform: translateX(460%) skewX(-24deg); opacity: 0; }
+  100% { transform: translateX(460%) skewX(-24deg); opacity: 0; }
+}
+
+.animate-boot-title-slash {
+  animation: bootTitleSlash 2.2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@keyframes bootJokerHolo {
+  0%, 100% { opacity: 0.25; transform: translateX(-18%) translateY(-10%); }
+  50% { opacity: 0.72; transform: translateX(18%) translateY(10%); }
+}
+
+.animate-boot-joker-holo {
+  animation: bootJokerHolo 2.1s ease-in-out infinite;
 }
 
 /* Animações da Tela de Carregamento Inicial (GameLoadingSplash) */
@@ -1937,6 +2022,8 @@ textarea:focus-visible,
 .reduced-motion-mode .animate-boot-card-breathe,
 .reduced-motion-mode .animate-boot-star-pulse,
 .reduced-motion-mode .animate-boot-title-shimmer,
+.reduced-motion-mode .animate-boot-title-slash,
+.reduced-motion-mode .animate-boot-joker-holo,
 .reduced-motion-mode .animate-boot-bar-glint,
 .reduced-motion-mode .animate-boot-ring-burst {
   animation: none !important;

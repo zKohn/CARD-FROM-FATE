@@ -10,7 +10,16 @@ import { getAscendedFormVisuals } from '../utils/combatHelpers';
 import { getItemFullTypeLabel, getRarityStyle } from '../utils/equipmentStyle';
 import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
-import { AppLanguage, t, translateHandCategory, translateSuitName } from '../i18n/translations';
+import {
+  AppLanguage,
+  localizeGrimoire,
+  t,
+  translateDeckTheme,
+  translateHandCategory,
+  translateRankTitle,
+  translateRarity,
+  translateSuitName
+} from '../i18n/translations';
 import {
   Heart,
   Shield,
@@ -137,6 +146,70 @@ function useStatBump(
 
   return { bumped, delta, animKey };
 }
+
+interface StatMatrixTileProps {
+  compact: boolean;
+  bgClass: string;
+  idleBorderClass: string;
+  bumpedClass: string;
+  labelClass: string;
+  valueClass: string;
+  bumped: boolean;
+  icon: React.ReactNode;
+  label: string;
+  displayValue: string;
+  badgeText: string | null;
+  badgeKey: string | number;
+  badgeClass: string;
+  badgeIcon: React.ReactNode;
+  overlayFx?: React.ReactNode;
+  fadeIn?: boolean;
+}
+
+const StatMatrixTile: React.FC<StatMatrixTileProps> = ({
+  compact,
+  bgClass,
+  idleBorderClass,
+  bumpedClass,
+  labelClass,
+  valueClass,
+  bumped,
+  icon,
+  label,
+  displayValue,
+  badgeText,
+  badgeKey,
+  badgeClass,
+  badgeIcon,
+  overlayFx,
+  fadeIn = false
+}) => (
+  <div
+    className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none ${bgClass} border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
+      fadeIn ? 'animate-fade-in ' : ''
+    }${bumped ? `scale-[1.03] -translate-y-0.5 brightness-115 z-20 ${bumpedClass}` : `scale-100 ${idleBorderClass}`}`}
+  >
+    {bumped && overlayFx}
+    {badgeText && (
+      <div
+        key={badgeKey}
+        className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap"
+      >
+        <span className={`font-pixel text-[10px] font-black px-2 py-0.5 border-2 flex items-center gap-1 ${badgeClass}`}>
+          {badgeIcon}
+          {badgeText}
+        </span>
+      </div>
+    )}
+    <div className={`flex items-center gap-1 text-[10px] font-pixel uppercase tracking-widest font-black ${labelClass}`}>
+      {icon}
+      <span>{label}</span>
+    </div>
+    <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : `${valueClass} mt-0.5`}`}>
+      {displayValue}
+    </span>
+  </div>
+);
 
 export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   player,
@@ -343,7 +416,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <span className="block ui-label text-amber-400 uppercase tracking-wider leading-tight">
-                MAGO {player.mageRank}
+                {translateRankTitle(language, player.mageRank, `MAGO ${player.mageRank}`)}
               </span>
               <div className="flex items-center justify-between gap-1">
                 <h3 className="ui-subtitle text-slate-100 leading-tight break-words">
@@ -456,7 +529,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {/* Subtítulo: Mão de Poker (Ex: PAR, DOIS PARES, TRINCA, FULL HOUSE) */}
             {pokerHandName && selectedCardsCount > 0 && (
               <div className="ui-label text-slate-300 uppercase tracking-wider flex items-center gap-1 mt-0.5">
-                <span className="text-amber-400 font-bold">{language === 'en-US' ? 'HAND:' : 'MÃO:'}</span>
+                <span className="text-amber-400 font-bold">{t(language, 'battle.handPrefix')}</span>
                 <span className="text-amber-200 font-bold">{translateHandCategory(language, pokerHandName as PokerHandCategory)}</span>
               </div>
             )}
@@ -464,160 +537,124 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
           {/* Matriz 2x2: [Dano | Burst] / [Vida | Escudo] com Efeitos Específicos por Atributo */}
           <div className={`grid grid-cols-2 ${compact ? 'gap-1.5' : 'gap-2'}`}>
-            {/* 1. DANO (Top-Left, Azul / Corte e Impacto) */}
-            <div
-              className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-blue-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
-                isDamageBumped
-                  ? 'scale-[1.03] -translate-y-0.5 border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(59,130,246,0.9)] brightness-115 z-20'
-                  : 'scale-100 border-blue-400'
-              }`}
-            >
-              {/* Feixe de corte diagonal contido na borda da caixa */}
-              {isDamageBumped && (
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-200/70 to-transparent animate-slash-sweep" />
-                </div>
-              )}
+            <StatMatrixTile
+              compact={compact}
+              bgClass="bg-blue-600"
+              idleBorderClass="border-blue-400"
+              bumpedClass="border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(59,130,246,0.9)]"
+              labelClass="text-blue-100"
+              valueClass="text-xl sm:text-2xl"
+              bumped={isDamageBumped}
+              icon={<Swords className="w-3 h-3 text-blue-200" />}
+              label={t(language, 'battle.damage')}
+              displayValue={activeDamage !== undefined ? formatGameNumber(activeDamage) : '0'}
+              badgeText={
+                baseDamageGain > 0
+                  ? `+${formatGameNumber(baseDamageGain)} BASE`
+                  : damageFx.delta !== null && damageFx.delta > 0
+                    ? `+${formatGameNumber(damageFx.delta)}`
+                    : null
+              }
+              badgeKey={baseDamageGain > 0 ? `base-dmg-${baseDamageGain}` : damageFx.animKey}
+              badgeClass="bg-blue-950 text-cyan-300 border-cyan-400 shadow-[0_0_12px_rgba(59,130,246,0.9)]"
+              badgeIcon={<Swords className="w-2.5 h-2.5" />}
+              overlayFx={
+                <>
+                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-200/70 to-transparent animate-slash-sweep" />
+                  </div>
+                  <div className="absolute inset-0 pointer-events-none">
+                    <span className="absolute top-0.5 left-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
+                    <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
+                    <span className="absolute bottom-0.5 left-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
+                    <span className="absolute bottom-0.5 right-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
+                  </div>
+                </>
+              }
+            />
 
-              {/* Indicador Flutuante (+X DANO) */}
-              {((damageFx.delta !== null && damageFx.delta > 0) || baseDamageGain > 0) && (
-                <div key={baseDamageGain > 0 ? `base-dmg-${baseDamageGain}` : damageFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
-                  <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-blue-950 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_12px_rgba(59,130,246,0.9)] flex items-center gap-1">
-                    <Swords className="w-2.5 h-2.5" />
-                    +{baseDamageGain > 0 ? `${formatGameNumber(baseDamageGain)} BASE` : formatGameNumber(damageFx.delta)}
-                  </span>
-                </div>
-              )}
-
-              {/* Faíscas de Impacto Azul */}
-              {isDamageBumped && (
-                <div className="absolute inset-0 pointer-events-none">
-                  <span className="absolute top-0.5 left-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
-                  <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
-                  <span className="absolute bottom-0.5 left-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
-                  <span className="absolute bottom-0.5 right-0.5 w-1.5 h-1.5 bg-cyan-200 rounded-full animate-ping" />
-                </div>
-              )}
-
-              <div className="flex items-center gap-1 text-[10px] font-pixel text-blue-100 uppercase tracking-widest font-black">
-                <Swords className="w-3 h-3 text-blue-200" />
-                <span>{t(language, 'battle.damage')}</span>
-              </div>
-              <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
-                {activeDamage !== undefined ? formatGameNumber(activeDamage) : 0}
-              </span>
-            </div>
-
-            {/* 2. BURST (Top-Right, Vermelho / Fogo e Chamas) */}
-            <div
-              className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-rose-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none ${
-                isBurstBumped
-                  ? 'scale-[1.03] -translate-y-0.5 border-amber-200 ring-2 ring-rose-300/80 shadow-[0_0_16px_rgba(244,63,94,0.95)] brightness-115 z-20'
-                  : 'scale-100 border-rose-400'
-              }`}
-            >
-              {/* Embers de Fogo subindo */}
-              {isBurstBumped && (
+            <StatMatrixTile
+              compact={compact}
+              bgClass="bg-rose-600"
+              idleBorderClass="border-rose-400"
+              bumpedClass="border-amber-200 ring-2 ring-rose-300/80 shadow-[0_0_16px_rgba(244,63,94,0.95)]"
+              labelClass="text-rose-100"
+              valueClass="text-xl sm:text-2xl"
+              bumped={isBurstBumped}
+              icon={<Zap className="w-3 h-3 text-rose-200" />}
+              label="BURST"
+              displayValue={activeBurst !== undefined ? `x${formatGameNumber(activeBurst)}` : 'x1'}
+              badgeText={
+                baseBurstGain > 0
+                  ? `+${formatGameNumber(baseBurstGain)} BASE`
+                  : burstFx.delta !== null && burstFx.delta > 0
+                    ? `+${formatGameNumber(burstFx.delta)}`
+                    : null
+              }
+              badgeKey={baseBurstGain > 0 ? `base-burst-${baseBurstGain}` : burstFx.animKey}
+              badgeClass="bg-rose-950 text-amber-300 border-amber-400 shadow-[0_0_12px_rgba(244,63,94,0.95)]"
+              badgeIcon={<Zap className="w-2.5 h-2.5 text-amber-400" />}
+              overlayFx={
                 <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 pointer-events-none flex gap-1 animate-flame-sparks">
                   <span className="w-1.5 h-1.5 bg-amber-300 rounded-full shadow-[0_0_6px_#fbbf24]" />
                   <span className="w-2 h-2 bg-rose-300 rounded-full shadow-[0_0_8px_#f43f5e]" />
                   <span className="w-1.5 h-1.5 bg-amber-400 rounded-full shadow-[0_0_6px_#f59e0b]" />
                 </div>
-              )}
+              }
+            />
 
-              {/* Indicador Flutuante (+X BURST) */}
-              {((burstFx.delta !== null && burstFx.delta > 0) || baseBurstGain > 0) && (
-                <div key={baseBurstGain > 0 ? `base-burst-${baseBurstGain}` : burstFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
-                  <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-rose-950 text-amber-300 border-2 border-amber-400 shadow-[0_0_12px_rgba(244,63,94,0.95)] flex items-center gap-1">
-                    <Zap className="w-2.5 h-2.5 text-amber-400" />
-                    +{baseBurstGain > 0 ? `${formatGameNumber(baseBurstGain)} BASE` : formatGameNumber(burstFx.delta)}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center gap-1 text-[10px] font-pixel text-rose-100 uppercase tracking-widest font-black">
-                <Zap className="w-3 h-3 text-rose-200" />
-                <span>BURST</span>
-              </div>
-              <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-xl sm:text-2xl mt-0.5'}`}>
-                {activeBurst !== undefined ? `x${formatGameNumber(activeBurst)}` : 'x1'}
-              </span>
-            </div>
-
-            {/* 3. VIDA (Bottom-Left, Verde / Cura e Luz Restauradora) */}
-            {(activeHeal && activeHeal > 0) ? (
-              <div
-                className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-emerald-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none animate-fade-in ${
-                  isHealBumped
-                    ? 'scale-[1.03] -translate-y-0.5 border-emerald-200 ring-2 ring-emerald-300/80 shadow-[0_0_16px_rgba(16,185,129,0.9)] brightness-115 z-20'
-                    : 'scale-100 border-emerald-400'
-                }`}
-              >
-                {/* Cruzes de Cura Flutuantes */}
-                {isHealBumped && (
+            {activeHeal && activeHeal > 0 ? (
+              <StatMatrixTile
+                compact={compact}
+                bgClass="bg-emerald-600"
+                idleBorderClass="border-emerald-400"
+                bumpedClass="border-emerald-200 ring-2 ring-emerald-300/80 shadow-[0_0_16px_rgba(16,185,129,0.9)]"
+                labelClass="text-emerald-100"
+                valueClass="text-lg sm:text-xl"
+                bumped={isHealBumped}
+                icon={<Heart className="w-3 h-3 text-emerald-200" />}
+                label={t(language, 'battle.heal')}
+                displayValue={`+${formatGameNumber(activeHeal)}`}
+                badgeText={healFx.delta !== null && healFx.delta > 0 ? `+${healFx.delta}` : null}
+                badgeKey={healFx.animKey}
+                badgeClass="bg-emerald-950 text-emerald-300 border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.9)]"
+                badgeIcon={<Heart className="w-2.5 h-2.5" />}
+                fadeIn
+                overlayFx={
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 pointer-events-none flex gap-1.5 animate-heal-sparkle">
                     <span className="font-pixel text-xs text-emerald-300 font-black drop-shadow">+</span>
                     <span className="font-pixel text-sm text-green-200 font-black drop-shadow">+</span>
                     <span className="font-pixel text-xs text-emerald-300 font-black drop-shadow">+</span>
                   </div>
-                )}
-
-                {/* Indicador Flutuante (+X VIDA) */}
-                {healFx.delta !== null && healFx.delta > 0 && (
-                  <div key={healFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
-                    <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-emerald-950 text-emerald-300 border-2 border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.9)] flex items-center gap-1">
-                      <Heart className="w-2.5 h-2.5" />
-                      +{healFx.delta}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1 text-[10px] font-pixel text-emerald-100 uppercase tracking-widest font-black">
-                  <Heart className="w-3 h-3 text-emerald-200" />
-                  <span>{t(language, 'battle.heal')}</span>
-                </div>
-                <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
-                  +{formatGameNumber(activeHeal)}
-                </span>
-              </div>
+                }
+              />
             ) : (
               <div className={`${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2 min-h-[46px]'} rounded-none bg-slate-950/40 border-2 border-dashed border-slate-800/80 flex items-center justify-center select-none`} />
             )}
 
-            {/* 4. ESCUDO (Bottom-Right, Ciano/Azul-Piscina / Barreira Rúnica) */}
-            {(activeShield && activeShield > 0) ? (
-              <div
-                className={`relative ${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2'} rounded-none bg-cyan-600 border-2 text-white flex flex-col items-center justify-center shadow-lg transition-all duration-150 transform overflow-visible select-none animate-fade-in ${
-                  isShieldBumped
-                    ? 'scale-[1.03] -translate-y-0.5 border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(6,182,212,0.9)] brightness-115 z-20'
-                    : 'scale-100 border-cyan-400'
-                }`}
-              >
-                {/* Ondas Expansivas de Barreira Égide contidas na caixa */}
-                {isShieldBumped && (
+            {activeShield && activeShield > 0 ? (
+              <StatMatrixTile
+                compact={compact}
+                bgClass="bg-cyan-600"
+                idleBorderClass="border-cyan-400"
+                bumpedClass="border-cyan-200 ring-2 ring-cyan-300/80 shadow-[0_0_16px_rgba(6,182,212,0.9)]"
+                labelClass="text-cyan-100"
+                valueClass="text-lg sm:text-xl"
+                bumped={isShieldBumped}
+                icon={<Shield className="w-3 h-3 text-cyan-200" />}
+                label={t(language, 'battle.shield')}
+                displayValue={`+${formatGameNumber(activeShield)}`}
+                badgeText={shieldFx.delta !== null && shieldFx.delta > 0 ? `+${formatGameNumber(shieldFx.delta)}` : null}
+                badgeKey={shieldFx.animKey}
+                badgeClass="bg-cyan-950 text-cyan-300 border-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.9)]"
+                badgeIcon={<Shield className="w-2.5 h-2.5" />}
+                fadeIn
+                overlayFx={
                   <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <div className="absolute inset-0 border-2 border-cyan-300 rounded-none animate-barrier-expand shadow-[0_0_12px_rgba(6,182,212,0.8)]" />
                   </div>
-                )}
-
-                {/* Indicador Flutuante (+X ESCUDO) */}
-                {shieldFx.delta !== null && shieldFx.delta > 0 && (
-                  <div key={shieldFx.animKey} className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none z-30 animate-stat-float whitespace-nowrap">
-                    <span className="font-pixel text-[9px] font-black px-2 py-0.5 bg-cyan-950 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.9)] flex items-center gap-1">
-                      <Shield className="w-2.5 h-2.5" />
-                      +{formatGameNumber(shieldFx.delta)}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1 text-[10px] font-pixel text-cyan-100 uppercase tracking-widest font-black">
-                  <Shield className="w-3 h-3 text-cyan-200" />
-                  <span>{t(language, 'battle.shield')}</span>
-                </div>
-                <span className={`font-header font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${compact ? 'text-sm mt-0' : 'text-lg sm:text-xl mt-0.5'}`}>
-                  +{formatGameNumber(activeShield)}
-                </span>
-              </div>
+                }
+              />
             ) : (
               <div className={`${compact ? 'p-0.5 min-h-[3.2rem]' : 'p-2 min-h-[46px]'} rounded-none bg-slate-950/40 border-2 border-dashed border-slate-800/80 flex items-center justify-center select-none`} />
             )}
@@ -667,7 +704,9 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               <ArcaneIcon id={player.equippedGrimoire?.id} type="grimoire" size="md" />
               <div className="flex-1 min-w-0">
                 <span className="block text-xs font-header font-bold text-slate-100 leading-snug break-words">
-                  {player.equippedGrimoire?.name || 'Grimório Élfico Comum'}
+                  {player.equippedGrimoire
+                    ? localizeGrimoire(language, player.equippedGrimoire).name
+                    : t(language, 'battle.activeGrimoire')}
                 </span>
                 {(() => {
                   const grRarity = player.equippedGrimoire?.rarity || 'common';
@@ -675,7 +714,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   const rStyle = getRarityStyle(grRarity);
                   return (
                     <span className={`block text-[10px] font-pixel mt-0.5 leading-tight ${rStyle.text}`}>
-                      {getItemFullTypeLabel('grimoire', grRarity)} • {DECK_THEMES[grTheme]?.name || 'Baralho Élfico'}
+                      {translateRarity(language, grRarity)} • {translateDeckTheme(language, grTheme)}
                     </span>
                   );
                 })()}

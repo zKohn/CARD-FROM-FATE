@@ -1,0 +1,2937 @@
+{
+  "dungeons": {
+    "dungeon-bosque-espinhos": {
+      "name": "The Forest of Silent Thorns",
+      "subtitle": "Outskirts of Eldoria — Beginner (3 Floors)",
+      "theme": "Wild Flora & Bandits",
+      "location": "Eldoria Woods, Human Realm",
+      "difficultyLabel": "Beginner (3 Floors)",
+      "description": "A once-peaceful woodland has been overrun by venomous flora and Aethelgard deserters. The villagers of Eldoria call for a mage—defeat the beasts and drive out Silas, the Traitor!",
+      "rewardTitle": "Guardian of Thorns",
+      "floors": [
+        {
+          "name": "The Poisoned Glade",
+          "description": "Carnivorous plants and thorn-creepers infest the forest entrance.",
+          "monster": {
+            "name": "Magic Plant",
+            "title": "Forest Guardian (Common, F)",
+            "intentName": "Thorn Sting",
+            "roleLabel": "Initial Foe"
+          }
+        },
+        {
+          "name": "Trail of the Corrupted Beast",
+          "description": "An iron-bristled boar has burrowed beneath the forest roots.",
+          "monster": {
+            "name": "Boar",
+            "title": "Enraged Beast (Cunning, E)",
+            "intentName": "Crushing Charge",
+            "roleLabel": "Strong Foe"
+          }
+        },
+        {
+          "name": "The Deserter’s Camp",
+          "description": "Silas, the Traitor Ranger, leads ambushes against supply caravans.",
+          "monster": {
+            "name": "Silas, the Traitor",
+            "title": "Former Aethelgard Warden (Cunning, E)",
+            "intentName": "Piercing Crossbow Shot",
+            "roleLabel": "Dungeon Boss"
+          }
+        }
+      ]
+    },
+    "dungeon-acampamento-ladroes": {
+      "name": "The Rift Bandits’ Camp",
+      "subtitle": "Eastern Rift Hills — Beginner (3 Floors)",
+      "theme": "Raiders & Mana Smuggling",
+      "location": "Rift Hills, Human Realm",
+      "difficultyLabel": "Beginner (3 Floors)",
+      "description": "Mana-crystal smugglers built an outpost to raid Academy convoys. The guild summoned mages to reclaim the roads and defeat Boris, Iron Fist.",
+      "rewardTitle": "Peacemaker of the Hills",
+      "floors": [
+        {
+          "name": "The Lookout Post",
+          "description": "Rogue scouts lie hidden along the rocky crags.",
+          "monster": {
+            "name": "Human",
+            "title": "Stealthy Scout (Common, F)",
+            "intentName": "Sneak Strike",
+            "roleLabel": "Initial Foe"
+          }
+        },
+        {
+          "name": "The Transmutation Tent",
+          "description": "A rogue alchemist refines forbidden explosive powders.",
+          "monster": {
+            "name": "Beastman",
+            "title": "Gunpowder Manipulator (Cunning, E)",
+            "intentName": "Greek Fire Flask",
+            "roleLabel": "Strong Foe"
+          }
+        },
+        {
+          "name": "The Central Pavilion",
+          "description": "Boris Iron Fist, leader of the smugglers, guards the looted coffers.",
+          "monster": {
+            "name": "Boris, Iron Fist",
+            "title": "Smuggler Leader (Strong, E)",
+            "intentName": "Seismic Iron Slam",
+            "roleLabel": "Dungeon Boss"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-facil": {
+      "name": "Cavern of Corrupted Roots",
+      "subtitle": "Southern Mountains — Easy (3 Floors)",
+      "theme": "Goblins & Magic Flora",
+      "location": "Southern Mountains",
+      "difficultyLabel": "Easy (3 Floors)",
+      "description": "A goblin colony led by the warrior Grak invaded the cavern and began tearing down the magic forest. Fight through the outer tunnels and halt Grak’s advance before the blight spreads!",
+      "unlockDescription": "Unlocked from the start.",
+      "rewardTitle": "Guardian of the Southern Woods",
+      "floors": [
+        {
+          "name": "The Stifling Entrance",
+          "description": "Armed goblin sentries guard the passage.",
+          "monster": {
+            "name": "Goblin",
+            "title": "Treacherous Sentry",
+            "intentName": "Crude Stab"
+          }
+        },
+        {
+          "name": "The Hall of Thorns",
+          "description": "Frenzied magical vegetation blocks the path.",
+          "monster": {
+            "name": "Magic Plant",
+            "title": "Wild Flora",
+            "intentName": "Vine Whip"
+          }
+        },
+        {
+          "name": "Grak’s Nest",
+          "description": "The warband chief guards the stolen supplies.",
+          "monster": {
+            "name": "Grak, the Goblin Chief",
+            "title": "Raider Chieftain",
+            "intentName": "Crushing Club"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-medio": {
+      "name": "Cavern of Corrupted Roots",
+      "subtitle": "Southern Mountains — Medium (4 Floors)",
+      "theme": "Goblins & Deep Roots",
+      "location": "Southern Mountains",
+      "difficultyLabel": "Medium (4 Floors)",
+      "description": "Now empowered by woodland shadows, Grak’s goblin colony has spread thorny nests across the cavern. Push into the deeper corridors and stop Grak, the Soulless!",
+      "unlockDescription": "Clear 2 expeditions to unlock Medium mode.",
+      "rewardTitle": "Nest Exterminator",
+      "floors": [
+        {
+          "name": "The Stifling Entrance",
+          "description": "Cunning goblins spring ambushes from the dark.",
+          "monster": {
+            "name": "Goblin",
+            "title": "Rift Ambusher",
+            "intentName": "Sneak Attack"
+          }
+        },
+        {
+          "name": "The Hall of Thorns",
+          "description": "Armored tree-trunks burst from the stone walls.",
+          "monster": {
+            "name": "Magic Plant",
+            "title": "Living Darkwood",
+            "intentName": "Toxic Thorns"
+          }
+        },
+        {
+          "name": "The Nest",
+          "description": "A ferocious pack of goblin warriors surrounds intruders.",
+          "monster": {
+            "name": "Goblin",
+            "title": "Ravenous Pack",
+            "intentName": "Coordinated Assault"
+          }
+        },
+        {
+          "name": "The Root Depths",
+          "description": "Grak now wears armor forged from stolen iron.",
+          "monster": {
+            "name": "Grak, the Soulless",
+            "title": "Tyrant of the Depths",
+            "intentName": "Demolishing Blow"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-dificil": {
+      "name": "Cavern of Corrupted Roots",
+      "subtitle": "Southern Mountains — Hard (5 Floors)",
+      "theme": "Deadwood King & Beastmen",
+      "location": "Southern Mountains",
+      "difficultyLabel": "Hard (5 Floors)",
+      "description": "Deep within the blighted cavern, Grak crowned himself King of the Deadwood, bolstered by healing spores and allied beasts. Break every forest defense and defeat the Goblin King at his peak!",
+      "unlockDescription": "Clear 4 expeditions and reach Full Mage rank for Hard mode.",
+      "rewardTitle": "Purifier of the Magic Forest",
+      "floors": [
+        {
+          "name": "The Stifling Entrance",
+          "description": "Goblins wielding reinforced iron weapons.",
+          "monster": {
+            "name": "Goblin",
+            "title": "Bloody Vanguard",
+            "intentName": "Curved Cleave"
+          }
+        },
+        {
+          "name": "The Hall of Thorns",
+          "description": "Colossal plants choke the air with poison.",
+          "monster": {
+            "name": "Magic Plant",
+            "title": "Botanical Nightmare",
+            "intentName": "Tectonic Snare"
+          }
+        },
+        {
+          "name": "The Hidden Nest",
+          "description": "Beastman assassins strike from the shadows.",
+          "monster": {
+            "name": "Beastman",
+            "title": "Hidden Valley Assassin",
+            "intentName": "Venomous Claws"
+          }
+        },
+        {
+          "name": "The Root Depths",
+          "description": "A titan woven from dark spores.",
+          "monster": {
+            "name": "Magic Plant",
+            "title": "Bestial Woodland Flora",
+            "intentName": "Crashing Trunks"
+          }
+        },
+        {
+          "name": "The Corrupted Heart",
+          "description": "Grak in his final form clad in mystic bark.",
+          "monster": {
+            "name": "Grak, King of the Deadwood",
+            "title": "Mutant Barbarian Sovereign",
+            "intentName": "Fury of Ancient Spores"
+          }
+        }
+      ]
+    },
+    "dungeon-cripta-subterranea": {
+      "name": "The Crypt of the Underground River",
+      "subtitle": "Eldoria Underground Aqueducts — Easy (3 Floors)",
+      "theme": "Deep Waters & Sea Wraiths",
+      "location": "Eldoria Aqueducts, Human Realm",
+      "difficultyLabel": "Easy (3 Floors)",
+      "description": "Flooded tunnels beneath the Capital have been tainted by dark magic, threatening to poison the aqueducts. Descend into the depths, purify the waters, and defeat the Siren ruling the crypt.",
+      "unlockDescription": "Clear at least 1 earlier expedition to earn the catacomb key.",
+      "rewardTitle": "Purifier of the Waters",
+      "floors": [
+        {
+          "name": "The Flooded Galleries",
+          "description": "Freshwater serpents tainted by toxic miasma swim through the currents.",
+          "monster": {
+            "name": "Serpent",
+            "title": "Aquatic Reptile (Cunning, E)",
+            "intentName": "Venomous Lunge"
+          }
+        },
+        {
+          "name": "The Old Sluice",
+          "description": "Eels crackling with bioelectric arcs patrol the iron floodgates.",
+          "monster": {
+            "name": "Eel",
+            "title": "Bioelectric Monster (Cunning, E)",
+            "intentName": "Voltaic Discharge"
+          }
+        },
+        {
+          "name": "Chamber of the Water Mirror",
+          "description": "The Corrupted Naiad guards the aqueduct channeling core.",
+          "monster": {
+            "name": "Siren",
+            "title": "Queen of Subterranean Waters (Strong, D)",
+            "intentName": "Drowning Vortex"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-facil": {
+      "name": "The Flooded Ruins of High-Tide",
+      "subtitle": "Sapphire Coast — Easy (3 Floors)",
+      "theme": "Tritons & Raging Seas",
+      "location": "Sapphire Coast",
+      "difficultyLabel": "Easy (3 Floors)",
+      "description": "Triton legions under General Thalassor have flooded the outer districts of the human port city. Fight through the sunken docks, rescue the citizens, and challenge the tide guardians!",
+      "unlockDescription": "Clear 1 expedition to unlock the ruins.",
+      "rewardTitle": "Savior of Sapphire Coast",
+      "floors": [
+        {
+          "name": "The Sunken Docks",
+          "description": "Giant sharks patrol the submerged piers.",
+          "monster": {
+            "name": "Shark",
+            "title": "Shipwreck Predator",
+            "intentName": "Ravenous Bite"
+          }
+        },
+        {
+          "name": "The Coral Market",
+          "description": "Sirens and apprentices cast resonant water spells.",
+          "monster": {
+            "name": "Triton",
+            "title": "Coral Guardian",
+            "intentName": "Hydro Burst"
+          }
+        },
+        {
+          "name": "Temple of Saltwater",
+          "description": "The commander of the maritime vanguard awaits.",
+          "monster": {
+            "name": "Triton",
+            "title": "Spear of the Depths",
+            "intentName": "Focused Tsunami"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-medio": {
+      "name": "The Flooded Ruins of High-Tide",
+      "subtitle": "Sapphire Coast — Medium (4 Floors)",
+      "theme": "Thalassor & Dominion of Waters",
+      "location": "Sapphire Coast",
+      "difficultyLabel": "Medium (4 Floors)",
+      "description": "Triton General Thalassor has marched into the heart of the port city, sinking entire districts while mending himself with ocean currents. Break the aquatic siege and defeat Thalassor, the Unyielding!",
+      "unlockDescription": "Clear 3 expeditions for Medium mode.",
+      "rewardTitle": "Master of the Reverse Tide",
+      "floors": [
+        {
+          "name": "The Sunken Docks",
+          "description": "Brutal sharks prowl the flooded streets.",
+          "monster": {
+            "name": "Shark",
+            "title": "Coast Devourer",
+            "intentName": "Abyssal Lunge"
+          }
+        },
+        {
+          "name": "The Coral Market",
+          "description": "Veteran triton spellcasters hold the plaza.",
+          "monster": {
+            "name": "Triton",
+            "title": "Torrent Summoner",
+            "intentName": "Lacerating Current"
+          }
+        },
+        {
+          "name": "Temple of Saltwater",
+          "description": "Tide specialists raise dense water barriers.",
+          "monster": {
+            "name": "Triton",
+            "title": "Abyssal Channeler",
+            "intentName": "Hypnotic Vortex"
+          }
+        },
+        {
+          "name": "The Throne of Tides",
+          "description": "Thalassor levitates above a towering maelstrom.",
+          "monster": {
+            "name": "Thalassor, the Unyielding",
+            "title": "Master of the Sea Storm",
+            "intentName": "Water Prison of a Thousand Cuts"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-dificil": {
+      "name": "The Flooded Ruins of High-Tide",
+      "subtitle": "Sapphire Coast — Hard (5 Floors)",
+      "theme": "Thalassor & Oceanic Fury",
+      "location": "Sapphire Coast",
+      "difficultyLabel": "Hard (5 Floors)",
+      "description": "Thalassor has ascended to Grand Master power amidst the sunken port ruins, summoning raging tides to sweep humanity from the coast. Face the Triton Commander’s oceanic fury at full strength!",
+      "unlockDescription": "Clear 5 expeditions and reach Specialist rank.",
+      "rewardTitle": "Legend of the Seven Seas",
+      "floors": [
+        {
+          "name": "The Sunken Docks",
+          "description": "Night-veil megalodons circle the harbor.",
+          "monster": {
+            "name": "Shark",
+            "title": "Epic Sea Beast",
+            "intentName": "Titanic Bite"
+          }
+        },
+        {
+          "name": "The Coral Market",
+          "description": "The triton honor guard blocks the avenue.",
+          "monster": {
+            "name": "Triton",
+            "title": "Crest Defender",
+            "intentName": "Ice Lance"
+          }
+        },
+        {
+          "name": "Temple of Saltwater",
+          "description": "Wraiths of drowned sailors haunt the nave.",
+          "monster": {
+            "name": "Soul Wraith",
+            "title": "Soul of the Depths",
+            "intentName": "Wail of the Deep"
+          }
+        },
+        {
+          "name": "The Throne of Tides",
+          "description": "Thalassor’s elite personal guard stands ready.",
+          "monster": {
+            "name": "Triton",
+            "title": "Abyssal Paladin Master",
+            "intentName": "Seven Seas Impact"
+          }
+        },
+        {
+          "name": "The Abyss of Ruins",
+          "description": "Thalassor stands at the zenith of aquatic power.",
+          "monster": {
+            "name": "Thalassor, the Oceanic Fury",
+            "title": "Grand Master of the Oceans",
+            "intentName": "Abyssal Collapse Megatsunami"
+          }
+        }
+      ]
+    },
+    "dungeon-ravina-ogros": {
+      "name": "Ravine of the Stone Ogres",
+      "subtitle": "Basalt Gorge — Medium (4 Floors)",
+      "theme": "Earth, Stone & Brute Force",
+      "location": "Basalt Gorge, Human Realm",
+      "difficultyLabel": "Medium (4 Floors)",
+      "description": "A clan of basalt ogres has sealed the mountain pass to the eastern cities. Merchants plead for aid: break through the ravine and defeat Gor’thak, the Patriarch.",
+      "unlockDescription": "Clear at least 2 expeditions to withstand seismic blows.",
+      "rewardTitle": "Basalt Breaker",
+      "floors": [
+        {
+          "name": "The Watch Cleft",
+          "description": "Ogre scouts patrol the ravine ledges hurling stones.",
+          "monster": {
+            "name": "Ogre",
+            "title": "Stone Warrior (Cunning, E)",
+            "intentName": "Stone Club Smash"
+          }
+        },
+        {
+          "name": "Terrace of Flying Boulders",
+          "description": "Heavy artillery hurling giant boulders from the cliffs above.",
+          "monster": {
+            "name": "Ogre",
+            "title": "Clan Bombardier (Strong, D)",
+            "intentName": "Monolith Hurl"
+          }
+        },
+        {
+          "name": "The Hammer Forge",
+          "description": "Grak, Wall-Breaker, leads the elite vanguard with his titanic hammer.",
+          "monster": {
+            "name": "Grak, the Destroyer",
+            "title": "Ogre Champion (Strong, D)",
+            "intentName": "Seismic Hammerblow"
+          }
+        },
+        {
+          "name": "Throne of Petrified Magma",
+          "description": "Gor’thak, the Tectonic Patriarch, rests upon a throne carved in basalt.",
+          "monster": {
+            "name": "Gor’thak, the Patriarch",
+            "title": "Monarch of Ancient Stone (Professional, C)",
+            "intentName": "Cataclysmic Fissure"
+          }
+        }
+      ]
+    },
+    "dungeon-refugio-costa": {
+      "name": "Refuge of the Coastal Alliance",
+      "subtitle": "Sapphire Fort, Bay of Thalassor — Medium (4 Floors)",
+      "theme": "Tritons, Deep Sea & Maritime Wardens",
+      "location": "Sapphire Fort, Human Realm / Deep Sea",
+      "difficultyLabel": "Medium (4 Floors)",
+      "description": "Sea raiders and hostile tritons have blockaded Sapphire Harbor. Answer the local navy’s call, break the coastal siege, and defeat Commander Thalassor.",
+      "unlockDescription": "Clear at least 3 expeditions to earn maritime clearance.",
+      "rewardTitle": "Champion of Sapphire",
+      "floors": [
+        {
+          "name": "The Coral Ramparts",
+          "description": "Triton soldiers wielding silver tridents watch the fortress gate.",
+          "monster": {
+            "name": "Triton",
+            "title": "Coast Guard (Strong, D)",
+            "intentName": "Silver Trident Thrust"
+          }
+        },
+        {
+          "name": "Courtyard of Tides",
+          "description": "Water sorceresses channel freezing currents to repel intruders.",
+          "monster": {
+            "name": "Triton",
+            "title": "Aquatic Mage (Strong, D)",
+            "intentName": "Pressurized Water Blade"
+          }
+        },
+        {
+          "name": "Pit of the Abyssal Sentinel",
+          "description": "A giant sapphire-scaled abyssal shark patrols the command antechamber.",
+          "monster": {
+            "name": "Shark",
+            "title": "Ocean Predator (Professional, C)",
+            "intentName": "Abyssal Bite"
+          }
+        },
+        {
+          "name": "Hall of the Great Trident",
+          "description": "Commander Thalassor personally tests any who dare challenge the Alliance.",
+          "monster": {
+            "name": "Thalassor, the Commander",
+            "title": "General of Maritime Forces (Specialist, C)",
+            "intentName": "Primordial Sapphire Tsunami"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-medio": {
+      "name": "The Ashen Pinnacle",
+      "subtitle": "Draconic Mountains — Medium (3 Floors)",
+      "theme": "Vulcano Council & Draconians",
+      "location": "Draconic Mountains",
+      "difficultyLabel": "Medium (3 Floors)",
+      "description": "Human expansion encroached upon draconian territory, prompting the Vulcano Council to declare war on mages. Halt the draconian advance and forge a new peace treaty between the races.",
+      "unlockDescription": "Clear 3 expeditions to ascend the volcano.",
+      "rewardTitle": "Acknowledged by Vulcano",
+      "floors": [
+        {
+          "name": "The Lava Slopes",
+          "description": "Dragons guard the volcanic ridges.",
+          "monster": {
+            "name": "Dragon",
+            "title": "Incandescent Winged Beast",
+            "intentName": "Incinerating Breath"
+          }
+        },
+        {
+          "name": "The Nest of Ashes",
+          "description": "Volcano, Fire of the Caldera, bars the ascent.",
+          "monster": {
+            "name": "Volcano, Fire of the Caldera",
+            "title": "Draconian Crater Guardian",
+            "intentName": "Solar Dragon Fist"
+          }
+        },
+        {
+          "name": "The Genesis Gates",
+          "description": "Magmus awaits with incandescent gauntlets.",
+          "monster": {
+            "name": "Magmus, the Magma Fist",
+            "title": "Draconian Guardian (Vulcano Council)",
+            "intentName": "Seismic Collapse Fist"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-dificil": {
+      "name": "The Ashen Pinnacle",
+      "subtitle": "Draconic Mountains — Hard (4 Floors)",
+      "theme": "Pyra & The Living Forge",
+      "location": "Draconic Mountains",
+      "difficultyLabel": "Hard (4 Floors)",
+      "description": "Human expansion encroached upon draconian territory, prompting the Vulcano Council to declare war on mages. Push to the Central Furnace and confront Pyra, the Living Forge.",
+      "unlockDescription": "Clear 5 expeditions and reach Specialist rank.",
+      "rewardTitle": "Survivor of the Draconic Furnace",
+      "floors": [
+        {
+          "name": "The Lava Slopes",
+          "description": "Ancient dragons patrol the scorching slopes.",
+          "monster": {
+            "name": "Dragon",
+            "title": "Dragon of Deep Flames",
+            "intentName": "Incinerating Breath"
+          }
+        },
+        {
+          "name": "The Nest of Ashes",
+          "description": "Volcano leads the draconian vanguard.",
+          "monster": {
+            "name": "Volcano, Fire of the Caldera",
+            "title": "Draconian Crater Guardian",
+            "intentName": "Solar Dragon Fist"
+          }
+        },
+        {
+          "name": "The Genesis Gates",
+          "description": "Magmus guards the entrance to the furnace.",
+          "monster": {
+            "name": "Magmus, the Magma Fist",
+            "title": "Draconic Vanguard Commander",
+            "intentName": "Faultline Slam"
+          }
+        },
+        {
+          "name": "The Central Furnace",
+          "description": "Pyra, the Living Forge, commands the war against mages.",
+          "monster": {
+            "name": "Pyra, the Living Forge",
+            "title": "Vulcano Councilor (A)",
+            "intentName": "Incandescent Forge Dance"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-expert": {
+      "name": "The Ashen Pinnacle",
+      "subtitle": "Draconic Mountains — Expert (5 Floors)",
+      "theme": "Igneous, Leader of Vulcano",
+      "location": "Draconic Mountains",
+      "difficultyLabel": "Expert (5 Floors)",
+      "description": "Climb to the summit of the Draconic Mountains and face the entire Vulcano Council—culminating in a duel against Igneous, the Ignition Genius, to seal lasting peace.",
+      "unlockDescription": "Clear 7 expeditions and reach Master rank.",
+      "rewardTitle": "Draconic Peace Treaty",
+      "floors": [
+        {
+          "name": "The Lava Slopes",
+          "description": "Elder dragons guard the approach to the caldera.",
+          "monster": {
+            "name": "Dragon",
+            "title": "Elder Crater Dragon",
+            "intentName": "Incinerating Breath"
+          }
+        },
+        {
+          "name": "The Nest of Ashes",
+          "description": "Volcano stands blazing amidst the ash.",
+          "monster": {
+            "name": "Volcano, Fire of the Caldera",
+            "title": "Draconian Crater Guardian",
+            "intentName": "Solar Dragon Fist"
+          }
+        },
+        {
+          "name": "The Genesis Gates",
+          "description": "Magmus holds the volcanic gates.",
+          "monster": {
+            "name": "Magmus, the Magma Fist",
+            "title": "Draconic Vanguard Commander",
+            "intentName": "Faultline Slam"
+          }
+        },
+        {
+          "name": "The Central Furnace",
+          "description": "Pyra fights with redoubled fervor.",
+          "monster": {
+            "name": "Pyra, the Living Forge",
+            "title": "Vulcano Councilor",
+            "intentName": "Spontaneous Ignition"
+          }
+        },
+        {
+          "name": "The Volcano Altar",
+          "description": "Igneous stands at the pinnacle of draconic might.",
+          "monster": {
+            "name": "Igneous, the Ignition Genius",
+            "title": "Supreme Leader of Vulcano (S)",
+            "intentName": "Volcanic Supernova Cataclysm"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-elfico": {
+      "name": "Forbidden Wood of the Ancient Elves",
+      "subtitle": "Whispering Forest — Medium-High (4 Floors)",
+      "theme": "Elvish Magic, Air & Illusions",
+      "location": "Whispering Forest, Human Realm / Spirit Border",
+      "difficultyLabel": "Medium (4 Floors)",
+      "description": "The Forbidden Wood sealed its barriers and illusions as darkness spread. Prove your arcane worth to the elven guardians and earn High Priestess Elenari’s respect.",
+      "unlockDescription": "Clear at least 4 expeditions to honor elven traditions.",
+      "rewardTitle": "Ally of the Elves",
+      "floors": [
+        {
+          "name": "Veil of Hanging Leaves",
+          "description": "Cloaked sentries watch from the highest boughs.",
+          "monster": {
+            "name": "Elf",
+            "title": "Woodland Watcher (Strong, D)",
+            "intentName": "Whistling Wind Arrow"
+          }
+        },
+        {
+          "name": "Glade of Emerald Mirrors",
+          "description": "Elven illusionists weave mirages to confound trespassers.",
+          "monster": {
+            "name": "Elf",
+            "title": "Mirage Weaver (Professional, C)",
+            "intentName": "Emerald Photon Burst"
+          }
+        },
+        {
+          "name": "Circle of Elven Menhirs",
+          "description": "The Archdruid of the Primordial Tree calls forth cosmic roots.",
+          "monster": {
+            "name": "Elf",
+            "title": "Ancient Yew Warden (Professional, C)",
+            "intentName": "Mother-Tree Thorns"
+          }
+        },
+        {
+          "name": "Pavilion of the High Priestess",
+          "description": "High Priestess Elenari of the Whispers tests the purity of your spirit.",
+          "monster": {
+            "name": "Elenari, High Priestess",
+            "title": "Lady of the Eternal Wood (Specialist, B)",
+            "intentName": "Astral Petal Storm"
+          }
+        }
+      ]
+    },
+    "dungeon-fenda-espectros": {
+      "name": "Escape of the Fallen Angel Alban",
+      "subtitle": "Northern Desert & Spirit Rift — Hard (5 Floors)",
+      "theme": "Alban’s Uprising, Vengeful Souls & Spirit Rift",
+      "location": "Northern Desert, Human Realm • Spirit Rift",
+      "difficultyLabel": "Hard (5 Floors)",
+      "description": "The fallen angel Alban leads an uprising to wipe out mages, blaming Kohn Zencard and Bia Noir for sealing him 300 years ago. Escaping his seal, he tore open a rift linking the Spirit Realm to the Northern Desert, marching with an army of vengeful souls.",
+      "unlockDescription": "Requires 5 cleared expeditions and Specialist rank to confront Alban’s spirit host.",
+      "rewardTitle": "Container of Alban",
+      "floors": [
+        {
+          "name": "Sand Road",
+          "description": "Vengeful souls march along the dune road toward human cities.",
+          "monster": {
+            "name": "Shadow Wraith",
+            "title": "Rift Scout (Professional, C)",
+            "intentName": "Chilling Spectral Touch"
+          }
+        },
+        {
+          "name": "Scorching Sands",
+          "description": "Spirit flames heat the dunes where soul wraiths gather.",
+          "monster": {
+            "name": "Soul Wraith",
+            "title": "Ethereal Flame Entity (Professional, C)",
+            "intentName": "Ectoplasmic Blaze"
+          }
+        },
+        {
+          "name": "Salt Flats",
+          "description": "Cursed spirits of ancient wars lurk across the white desert crust.",
+          "monster": {
+            "name": "Evil Goblin Spirit",
+            "title": "Cursed Raider (Specialist, B)",
+            "intentName": "Spectral Ambush"
+          }
+        },
+        {
+          "name": "Great Northern Canyon",
+          "description": "A spiritual colossus guards the canyon walls leading to the open rift.",
+          "monster": {
+            "name": "Elder Giant Spirit",
+            "title": "Ancestral Colossus (Specialist, B)",
+            "intentName": "Canyon Crush"
+          }
+        },
+        {
+          "name": "Spirit Rift Gorge",
+          "description": "Before the rift uniting two realms, Alban commands his war against magekind.",
+          "monster": {
+            "name": "Alban, the Fallen Angel",
+            "title": "Leader of the Uprising (Master, A)",
+            "intentName": "Sentence of the Fallen Wing"
+          }
+        }
+      ]
+    },
+    "dungeon-sepulcro-dificil": {
+      "name": "The Sepulcher of Shadows",
+      "subtitle": "Siege of the Capital — Hard (5 Floors)",
+      "theme": "Shadow Organization & Capital Uprising",
+      "location": "Royal Capital, Human Realm",
+      "difficultyLabel": "Hard (5 Floors)",
+      "description": "Barbarian, human, and elven mages bitter over their defeat 300 years ago gathered in the ruins of the old Western Magic Academy and marched upon the Capital. Confront the Shadow Organization and stop the fall of order!",
+      "unlockDescription": "Clear 6 expeditions and reach Master rank.",
+      "rewardTitle": "Defender of the Capital",
+      "floors": [
+        {
+          "name": "Welcome to the Capital",
+          "description": "The Capital gates have been seized by scouts and Rive, Shadow 5.",
+          "monster": {
+            "name": "Rive, Shadow 5",
+            "title": "Shadow Vanguard (Master, A)",
+            "intentName": "Indigo Veil Blade"
+          }
+        },
+        {
+          "name": "Guild Hall",
+          "description": "Rifour, Shadow 4, commands the occupation of the Guild Hall.",
+          "monster": {
+            "name": "Rifour, Shadow 4",
+            "title": "Guild Inquisitor (Master, A)",
+            "intentName": "Crimson Flame of Exile"
+          }
+        },
+        {
+          "name": "Ministry of Magic",
+          "description": "Rothree, Shadow 3, seals off the Ministry of Magic archives.",
+          "monster": {
+            "name": "Rothree, Shadow 3",
+            "title": "Shadow Strategist (Master, A)",
+            "intentName": "Emerald Bastion"
+          }
+        },
+        {
+          "name": "Hall of the Mage King",
+          "description": "Rutwo, Shadow 2, stands watch in the Hall of the Mage King.",
+          "monster": {
+            "name": "Rutwo, Shadow 2",
+            "title": "Right Hand of the Uprising (Grand Master, A+)",
+            "intentName": "Abyssal Tide"
+          }
+        },
+        {
+          "name": "Throne Room of the Mage King",
+          "description": "Ryone, Shadow 1, leads the seizure of the Mage King’s Throne Room.",
+          "monster": {
+            "name": "Ryone, Shadow 1",
+            "title": "Supreme Shadow Commander (Grand Master, A+)",
+            "intentName": "Golden Eclipse Judgment"
+          }
+        }
+      ]
+    },
+    "dungeon-sepulcro-expert": {
+      "name": "The Sepulcher of Shadows",
+      "subtitle": "Siege of the Capital — Expert (5 Floors)",
+      "theme": "Shadow Organization & Void Observer",
+      "location": "Royal Capital, Human Realm",
+      "difficultyLabel": "Expert (5 Floors)",
+      "description": "The Shadow Organization has stormed the Capital—and to the guards’ horror, the true mastermind is a mighty Observer who escaped the Void: Ro, the Eye of the Apocalypse. Stop the Shadow Order before the realm collapses!",
+      "unlockDescription": "Clear 8 expeditions and reach Grand Master rank.",
+      "rewardTitle": "Savior of the Capital",
+      "floors": [
+        {
+          "name": "Welcome to the Capital",
+          "description": "Rifour, Shadow 4, defends the burning Capital gates.",
+          "monster": {
+            "name": "Rifour, Shadow 4",
+            "title": "Shadow Vanguard (Master, A)",
+            "intentName": "Crimson Flame of Exile"
+          }
+        },
+        {
+          "name": "Guild Hall",
+          "description": "Rothree, Shadow 3, holds the Guild Hall.",
+          "monster": {
+            "name": "Rothree, Shadow 3",
+            "title": "Shadow Strategist (Grand Master, A+)",
+            "intentName": "Emerald Bastion"
+          }
+        },
+        {
+          "name": "Ministry of Magic",
+          "description": "Rutwo, Shadow 2, rules the Ministry of Magic.",
+          "monster": {
+            "name": "Rutwo, Shadow 2",
+            "title": "Lord of the Depths (Grand Master, A+)",
+            "intentName": "Abyssal Tide"
+          }
+        },
+        {
+          "name": "Hall of the Mage King",
+          "description": "Ryone, Shadow 1, guards the doors to the Throne Room.",
+          "monster": {
+            "name": "Ryone, Shadow 1",
+            "title": "First Seat of Shadows (Superior, S)",
+            "intentName": "Golden Eclipse Judgment"
+          }
+        },
+        {
+          "name": "Throne Room of the Mage King",
+          "description": "Ro, the Eye of the Apocalypse, awaits upon the Capital throne.",
+          "monster": {
+            "name": "Ro, Eye of the Apocalypse",
+            "title": "Leader of Shadows (Observer, S)",
+            "intentName": "Mental Singularity Collapse"
+          }
+        }
+      ]
+    },
+    "dungeon-laboratorio-kairo": {
+      "name": "Corruption of Grand Master Kairo Sensen",
+      "subtitle": "Hidden Vaults of the Western Academy — Hard (5 Floors)",
+      "theme": "Transmutation, Chimeras & Forbidden Arcane Science",
+      "location": "Western Magic Academy Vaults, Human Realm / Void",
+      "difficultyLabel": "Hard (5 Floors)",
+      "description": "Humanity lost its most brilliant mage of the decade to Shadow corruption. The world’s greatest mages have been summoned to contain the looming catastrophe—become the savior and defeat Kairo Sensen!",
+      "unlockDescription": "Requires 6 cleared expeditions and Master rank to break the alchemical seals.",
+      "rewardTitle": "Scourge of Alchemy",
+      "floors": [
+        {
+          "name": "Tank of Primal Chimeras",
+          "description": "Shattered glass vats leak amniotic fluid from mutated homunculi.",
+          "monster": {
+            "name": "Human",
+            "title": "Kairo’s Mutated Disciple (Specialist, B)",
+            "intentName": "Synthetic Acid Claws"
+          }
+        },
+        {
+          "name": "Aether Automaton Workshop",
+          "description": "Metallic constructs powered by dark-mana cells march in formation.",
+          "monster": {
+            "name": "Beastman",
+            "title": "Kairo’s Hunter Subject (Specialist, B)",
+            "intentName": "Arcane Piercing Drill"
+          }
+        },
+        {
+          "name": "Den of the Trimorph Beast",
+          "description": "A winged giant chimera fusing lion, serpent, and basalt gargoyle.",
+          "monster": {
+            "name": "Abyssal Crawler",
+            "title": "Kairo’s Void Aberration (Master, A)",
+            "intentName": "Triple Elemental Breath"
+          }
+        },
+        {
+          "name": "Combat Testing Arena",
+          "description": "Albatraz Sensen blocks the approach to Kairo’s main chamber.",
+          "monster": {
+            "name": "Albatraz Sensen",
+            "title": "Guardian of Kairo’s Circle (Master, A)",
+            "intentName": "Dance of a Thousand Ethereal Blades"
+          }
+        },
+        {
+          "name": "Sanctum of Biological Singularity",
+          "description": "Kairo Sensen awaits beside the universal transmutation core.",
+          "monster": {
+            "name": "Kairo Sensen",
+            "title": "The Corrupted Spellcaster (Superior, A+)",
+            "intentName": "Primordial Matter Transmutation"
+          }
+        }
+      ]
+    },
+    "dungeon-vortice-vazio": {
+      "name": "The Abyssal Void Vortex",
+      "subtitle": "Eye of the Cosmic Abyss — Expert (5 Floors)",
+      "theme": "Gravity, Singularity & Dark Matter",
+      "location": "Eye of the Abyss, Void Realm",
+      "difficultyLabel": "Expert (5 Floors)",
+      "description": "A Void singularity threatens to swallow the dimensional border. Only the mightiest Grand Masters have been called to cross the rift and strike down the supreme Observer commanding the singularity.",
+      "unlockDescription": "Requires 8 cleared expeditions and Grand Master rank to survive cosmic gravity.",
+      "rewardTitle": "Scourge of the Void",
+      "floors": [
+        {
+          "name": "The Event Horizon",
+          "description": "Tentacles of dark matter burst through fractures in reality.",
+          "monster": {
+            "name": "Abyssal Crawler",
+            "title": "Cosmic Extension (Master, A)",
+            "intentName": "Gravitational Constriction"
+          }
+        },
+        {
+          "name": "Eclipse of Dead Stars",
+          "description": "Hooded heralds drift across platforms of antimatter.",
+          "monster": {
+            "name": "Void Reaper",
+            "title": "Vacuum Cultist (Master, A)",
+            "intentName": "Antimatter Ray"
+          }
+        },
+        {
+          "name": "Trench of Abyssal Tides",
+          "description": "A colossal Abyssal Crawler warps gravity with antimatter tendrils.",
+          "monster": {
+            "name": "Abyssal Crawler",
+            "title": "Devourer of the Depths (Grand Master, A+)",
+            "intentName": "Abyssal Horizon Crush"
+          }
+        },
+        {
+          "name": "Vanguard of Nothingness",
+          "description": "The Void Legion Commander advances in armor forged from black holes.",
+          "monster": {
+            "name": "Void Reaper",
+            "title": "General of Outer Shadows (Grand Master, A+)",
+            "intentName": "Stellar Black-Hole Strike"
+          }
+        },
+        {
+          "name": "Eye of the Supreme Singularity",
+          "description": "The Sovereign Observer rises at the core of non-existence, beholding every timeline.",
+          "monster": {
+            "name": "Observer",
+            "title": "Sovereign Eye of the Void (Superior, S)",
+            "intentName": "Gaze of Cosmic Annihilation"
+          }
+        }
+      ]
+    },
+    "dungeon-cupula-celestial": {
+      "name": "The Divine Assembly",
+      "subtitle": "Seat of the Deities — Supreme (6 Floors)",
+      "theme": "Sacred Light, Cosmic Justice & Deities",
+      "location": "Divine Assembly, Spirit Realm",
+      "difficultyLabel": "Supreme (6 Floors)",
+      "description": "The chief deities of the Spirit Realm convened in the Divine Assembly and voted to erase the human world. Cross Kohn Zencard’s portal, face the celestial guardians, and convince the gods—and Seraphim, the Supreme—to spare humanity before it is too late.",
+      "unlockDescription": "Requires 10 cleared expeditions and Superior rank to gain audience before the Tribunal.",
+      "rewardTitle": "Celestial Sovereign",
+      "floors": [
+        {
+          "name": "Gate of the Quartz Cherubim",
+          "description": "Sentinels carved from pure crystal judge all who enter with piercing beams.",
+          "monster": {
+            "name": "Angel",
+            "title": "Sacred Gate Guardian (Grand Master, A+)",
+            "intentName": "Crystalline Light Gladius"
+          }
+        },
+        {
+          "name": "Scale of Pure Aether",
+          "description": "The Archangel of the Cosmic Scale weighs the challenger’s magical sins.",
+          "monster": {
+            "name": "Guardian Beast",
+            "title": "Weigher of Souls (Grand Master, A+)",
+            "intentName": "Feather of Cosmic Judgment"
+          }
+        },
+        {
+          "name": "Sanctuary of Flaming Thrones",
+          "description": "Six-winged cherubim ringed with fiery wheels patrol the grand nave.",
+          "monster": {
+            "name": "Angel",
+            "title": "Living Flame of Creation (Superior, S)",
+            "intentName": "Solar White Inferno"
+          }
+        },
+        {
+          "name": "Tribunal of the Seven Inquisitors",
+          "description": "The Supreme Inquisitor decrees the annulment of all heresy.",
+          "monster": {
+            "name": "Kerubim, the Minister",
+            "title": "Deity of Spiritual Law (Superior, S)",
+            "intentName": "Decree of Magical Excommunication"
+          }
+        },
+        {
+          "name": "Antechamber of Judgment",
+          "description": "Arthur, the Judge, holds the unyielding scales of the Divine Assembly.",
+          "monster": {
+            "name": "Arthur, the Judge",
+            "title": "Deity of the Cosmic Balance (Superior, S)",
+            "intentName": "Pillar of Primordial Creation"
+          }
+        },
+        {
+          "name": "Supreme Throne of the Divine Assembly",
+          "description": "Seraphim, the Supreme, presides over the final verdict on humanity’s fate.",
+          "monster": {
+            "name": "Seraphim, the Supreme",
+            "title": "Supreme Celestial Deity (S+)",
+            "intentName": "Genesis of Supreme Celestial Judgment"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-espinhos-facil": {
+      "name": "The Forest of Silent Thorns",
+      "subtitle": "Outskirts of Eldoria — Easy (3 Floors)",
+      "theme": "Wild Flora & Bandits",
+      "location": "Eldoria Woods, Human Realm",
+      "difficultyLabel": "Easy (3 Floors)",
+      "description": "A once-peaceful woodland has been overrun by venomous flora and Aethelgard deserters. The villagers of Eldoria call for a mage—defeat the beasts and drive out Silas, the Traitor!",
+      "rewardTitle": "Guardian of Thorns",
+      "floors": [
+        {
+          "name": "The Poisoned Glade",
+          "description": "Carnivorous plants and thorn-creepers infest the forest entrance.",
+          "monster": {
+            "name": "Magic Plant",
+            "title": "Forest Guardian (Common, F)",
+            "intentName": "Thorn Sting",
+            "roleLabel": "Initial Foe"
+          }
+        },
+        {
+          "name": "Trail of the Corrupted Beast",
+          "description": "An iron-bristled boar has burrowed beneath the forest roots.",
+          "monster": {
+            "name": "Boar",
+            "title": "Enraged Beast (Cunning, E)",
+            "intentName": "Crushing Charge",
+            "roleLabel": "Strong Foe"
+          }
+        },
+        {
+          "name": "The Deserter’s Camp",
+          "description": "Silas, the Traitor Ranger, leads ambushes against supply caravans.",
+          "monster": {
+            "name": "Silas, the Traitor",
+            "title": "Former Aethelgard Warden (Cunning, E)",
+            "intentName": "Piercing Crossbow Shot",
+            "roleLabel": "Dungeon Boss"
+          }
+        }
+      ],
+      "unlockDescription": "Clear at least 1 expedition to face the enraged woodland."
+    },
+    "dungeon-acampamento-ladroes-facil": {
+      "name": "The Rift Bandits’ Camp",
+      "subtitle": "Eastern Rift Hills — Easy (3 Floors)",
+      "theme": "Raiders & Mana Smuggling",
+      "location": "Rift Hills, Human Realm",
+      "difficultyLabel": "Easy (3 Floors)",
+      "description": "Mana-crystal smugglers built an outpost to raid Academy convoys. The guild summoned mages to reclaim the roads and defeat Boris, Iron Fist.",
+      "rewardTitle": "Peacemaker of the Hills",
+      "floors": [
+        {
+          "name": "The Lookout Post",
+          "description": "Rogue scouts lie hidden along the rocky crags.",
+          "monster": {
+            "name": "Human",
+            "title": "Stealthy Scout (Common, F)",
+            "intentName": "Sneak Strike",
+            "roleLabel": "Initial Foe"
+          }
+        },
+        {
+          "name": "The Transmutation Tent",
+          "description": "A rogue alchemist refines forbidden explosive powders.",
+          "monster": {
+            "name": "Beastman",
+            "title": "Gunpowder Manipulator (Cunning, E)",
+            "intentName": "Greek Fire Flask",
+            "roleLabel": "Strong Foe"
+          }
+        },
+        {
+          "name": "The Central Pavilion",
+          "description": "Boris Iron Fist, leader of the smugglers, guards the looted coffers.",
+          "monster": {
+            "name": "Boris, Iron Fist",
+            "title": "Smuggler Leader (Strong, E)",
+            "intentName": "Seismic Iron Slam",
+            "roleLabel": "Dungeon Boss"
+          }
+        }
+      ],
+      "unlockDescription": "Clear at least 1 expedition to raid the reinforced camp."
+    },
+    "dungeon-cripta-subterranea-medio": {
+      "name": "The Crypt of the Underground River",
+      "subtitle": "Eldoria Underground Aqueducts — Medium (3 Floors)",
+      "theme": "Deep Waters & Sea Wraiths",
+      "location": "Eldoria Aqueducts, Human Realm",
+      "difficultyLabel": "Medium (3 Floors)",
+      "description": "Flooded tunnels beneath the Capital have been tainted by dark magic, threatening to poison the aqueducts. Descend into the depths, purify the waters, and defeat the Siren ruling the crypt.",
+      "unlockDescription": "Clear 3 expeditions to explore the deeper catacombs.",
+      "rewardTitle": "Purifier of the Waters",
+      "floors": [
+        {
+          "name": "The Flooded Galleries",
+          "description": "Freshwater serpents tainted by toxic miasma swim through the currents.",
+          "monster": {
+            "name": "Serpent",
+            "title": "Aquatic Reptile (Cunning, E)",
+            "intentName": "Venomous Lunge"
+          }
+        },
+        {
+          "name": "The Old Sluice",
+          "description": "Eels crackling with bioelectric arcs patrol the iron floodgates.",
+          "monster": {
+            "name": "Eel",
+            "title": "Bioelectric Monster (Cunning, E)",
+            "intentName": "Voltaic Discharge"
+          }
+        },
+        {
+          "name": "Chamber of the Water Mirror",
+          "description": "The Corrupted Naiad guards the aqueduct channeling core.",
+          "monster": {
+            "name": "Siren",
+            "title": "Queen of Subterranean Waters (Strong, D)",
+            "intentName": "Drowning Vortex"
+          }
+        }
+      ]
+    },
+    "dungeon-ravina-ogros-dificil": {
+      "name": "Ravine of the Stone Ogres",
+      "subtitle": "Basalt Gorge — Hard (4 Floors)",
+      "theme": "Earth, Stone & Brute Force",
+      "location": "Basalt Gorge, Human Realm",
+      "difficultyLabel": "Hard (4 Floors)",
+      "description": "A clan of basalt ogres has sealed the mountain pass to the eastern cities. Merchants plead for aid: break through the ravine and defeat Gor’thak, the Patriarch.",
+      "unlockDescription": "Clear 5 expeditions and reach Specialist rank to face the enraged clan.",
+      "rewardTitle": "Basalt Breaker",
+      "floors": [
+        {
+          "name": "The Watch Cleft",
+          "description": "Ogre scouts patrol the ravine ledges hurling stones.",
+          "monster": {
+            "name": "Ogre",
+            "title": "Stone Warrior (Cunning, E)",
+            "intentName": "Stone Club Smash"
+          }
+        },
+        {
+          "name": "Terrace of Flying Boulders",
+          "description": "Heavy artillery hurling giant boulders from the cliffs above.",
+          "monster": {
+            "name": "Ogre",
+            "title": "Clan Bombardier (Strong, D)",
+            "intentName": "Monolith Hurl"
+          }
+        },
+        {
+          "name": "The Hammer Forge",
+          "description": "Grak, Wall-Breaker, leads the elite vanguard with his titanic hammer.",
+          "monster": {
+            "name": "Grak, the Destroyer",
+            "title": "Ogre Champion (Strong, D)",
+            "intentName": "Seismic Hammerblow"
+          }
+        },
+        {
+          "name": "Throne of Petrified Magma",
+          "description": "Gor’thak, the Tectonic Patriarch, rests upon a throne carved in basalt.",
+          "monster": {
+            "name": "Gor’thak, the Patriarch",
+            "title": "Monarch of Ancient Stone (Professional, C)",
+            "intentName": "Cataclysmic Fissure"
+          }
+        }
+      ]
+    },
+    "dungeon-refugio-costa-dificil": {
+      "name": "Refuge of the Coastal Alliance",
+      "subtitle": "Sapphire Fort, Bay of Thalassor — Hard (4 Floors)",
+      "theme": "Tritons, Deep Sea & Maritime Wardens",
+      "location": "Sapphire Fort, Human Realm / Deep Sea",
+      "difficultyLabel": "Hard (4 Floors)",
+      "description": "Sea raiders and hostile tritons have blockaded Sapphire Harbor. Answer the local navy’s call, break the coastal siege, and defeat Commander Thalassor.",
+      "unlockDescription": "Clear 5 expeditions and reach Specialist rank to face the full naval blockade.",
+      "rewardTitle": "Champion of Sapphire",
+      "floors": [
+        {
+          "name": "The Coral Ramparts",
+          "description": "Triton soldiers wielding silver tridents watch the fortress gate.",
+          "monster": {
+            "name": "Triton",
+            "title": "Coast Guard (Strong, D)",
+            "intentName": "Silver Trident Thrust"
+          }
+        },
+        {
+          "name": "Courtyard of Tides",
+          "description": "Water sorceresses channel freezing currents to repel intruders.",
+          "monster": {
+            "name": "Triton",
+            "title": "Aquatic Mage (Strong, D)",
+            "intentName": "Pressurized Water Blade"
+          }
+        },
+        {
+          "name": "Pit of the Abyssal Sentinel",
+          "description": "A giant sapphire-scaled abyssal shark patrols the command antechamber.",
+          "monster": {
+            "name": "Shark",
+            "title": "Ocean Predator (Professional, C)",
+            "intentName": "Abyssal Bite"
+          }
+        },
+        {
+          "name": "Hall of the Great Trident",
+          "description": "Commander Thalassor personally tests any who dare challenge the Alliance.",
+          "monster": {
+            "name": "Thalassor, the Commander",
+            "title": "General of Maritime Forces (Specialist, C)",
+            "intentName": "Primordial Sapphire Tsunami"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-elfico-dificil": {
+      "name": "Forbidden Wood of the Ancient Elves",
+      "subtitle": "Whispering Forest — Hard (4 Floors)",
+      "theme": "Elvish Magic, Air & Illusions",
+      "location": "Whispering Forest, Human Realm / Spirit Border",
+      "difficultyLabel": "Hard (4 Floors)",
+      "description": "The Forbidden Wood sealed its barriers and illusions as darkness spread. Prove your arcane worth to the elven guardians and earn High Priestess Elenari’s respect.",
+      "unlockDescription": "Clear 6 expeditions and reach Specialist rank for Elenari’s greater trial.",
+      "rewardTitle": "Ally of the Elves",
+      "floors": [
+        {
+          "name": "Veil of Hanging Leaves",
+          "description": "Cloaked sentries watch from the highest boughs.",
+          "monster": {
+            "name": "Elf",
+            "title": "Woodland Watcher (Strong, D)",
+            "intentName": "Whistling Wind Arrow"
+          }
+        },
+        {
+          "name": "Glade of Emerald Mirrors",
+          "description": "Elven illusionists weave mirages to confound trespassers.",
+          "monster": {
+            "name": "Elf",
+            "title": "Mirage Weaver (Professional, C)",
+            "intentName": "Emerald Photon Burst"
+          }
+        },
+        {
+          "name": "Circle of Elven Menhirs",
+          "description": "The Archdruid of the Primordial Tree calls forth cosmic roots.",
+          "monster": {
+            "name": "Elf",
+            "title": "Ancient Yew Warden (Professional, C)",
+            "intentName": "Mother-Tree Thorns"
+          }
+        },
+        {
+          "name": "Pavilion of the High Priestess",
+          "description": "High Priestess Elenari of the Whispers tests the purity of your spirit.",
+          "monster": {
+            "name": "Elenari, High Priestess",
+            "title": "Lady of the Eternal Wood (Specialist, B)",
+            "intentName": "Astral Petal Storm"
+          }
+        }
+      ]
+    },
+    "dungeon-fenda-espectros-expert": {
+      "name": "Escape of the Fallen Angel Alban",
+      "subtitle": "Northern Desert & Spirit Rift — Expert (5 Floors)",
+      "theme": "Alban’s Uprising, Vengeful Souls & Spirit Rift",
+      "location": "Northern Desert, Human Realm • Spirit Rift",
+      "difficultyLabel": "Expert (5 Floors)",
+      "description": "The fallen angel Alban leads an uprising to wipe out mages, blaming Kohn Zencard and Bia Noir for sealing him 300 years ago. Escaping his seal, he tore open a rift linking the Spirit Realm to the Northern Desert, marching with an army of vengeful souls.",
+      "unlockDescription": "Clear 8 expeditions and reach Grand Master rank to contain Alban’s rift at peak power.",
+      "rewardTitle": "Container of Alban",
+      "floors": [
+        {
+          "name": "Sand Road",
+          "description": "Vengeful souls march along the dune road toward human cities.",
+          "monster": {
+            "name": "Shadow Wraith",
+            "title": "Rift Scout (Professional, C)",
+            "intentName": "Chilling Spectral Touch"
+          }
+        },
+        {
+          "name": "Scorching Sands",
+          "description": "Spirit flames heat the dunes where soul wraiths gather.",
+          "monster": {
+            "name": "Soul Wraith",
+            "title": "Ethereal Flame Entity (Professional, C)",
+            "intentName": "Ectoplasmic Blaze"
+          }
+        },
+        {
+          "name": "Salt Flats",
+          "description": "Cursed spirits of ancient wars lurk across the white desert crust.",
+          "monster": {
+            "name": "Evil Goblin Spirit",
+            "title": "Cursed Raider (Specialist, B)",
+            "intentName": "Spectral Ambush"
+          }
+        },
+        {
+          "name": "Great Northern Canyon",
+          "description": "A spiritual colossus guards the canyon walls leading to the open rift.",
+          "monster": {
+            "name": "Elder Giant Spirit",
+            "title": "Ancestral Colossus (Specialist, B)",
+            "intentName": "Canyon Crush"
+          }
+        },
+        {
+          "name": "Spirit Rift Gorge",
+          "description": "Before the rift uniting two realms, Alban commands his war against magekind.",
+          "monster": {
+            "name": "Alban, the Fallen Angel",
+            "title": "Leader of the Uprising (Master, A)",
+            "intentName": "Sentence of the Fallen Wing"
+          }
+        }
+      ]
+    },
+    "dungeon-laboratorio-kairo-expert": {
+      "name": "Corruption of Grand Master Kairo Sensen",
+      "subtitle": "Hidden Vaults of the Western Academy — Expert (5 Floors)",
+      "theme": "Transmutation, Chimeras & Forbidden Arcane Science",
+      "location": "Western Magic Academy Vaults, Human Realm / Void",
+      "difficultyLabel": "Expert (5 Floors)",
+      "description": "Humanity lost its most brilliant mage of the decade to Shadow corruption. The world’s greatest mages have been summoned to contain the looming catastrophe—become the savior and defeat Kairo Sensen!",
+      "unlockDescription": "Clear 9 expeditions and reach Grand Master rank to contain Kairo Sensen at full transmutation.",
+      "rewardTitle": "Scourge of Alchemy",
+      "floors": [
+        {
+          "name": "Tank of Primal Chimeras",
+          "description": "Shattered glass vats leak amniotic fluid from mutated homunculi.",
+          "monster": {
+            "name": "Human",
+            "title": "Kairo’s Mutated Disciple (Specialist, B)",
+            "intentName": "Synthetic Acid Claws"
+          }
+        },
+        {
+          "name": "Aether Automaton Workshop",
+          "description": "Metallic constructs powered by dark-mana cells march in formation.",
+          "monster": {
+            "name": "Beastman",
+            "title": "Kairo’s Hunter Subject (Specialist, B)",
+            "intentName": "Arcane Piercing Drill"
+          }
+        },
+        {
+          "name": "Den of the Trimorph Beast",
+          "description": "A winged giant chimera fusing lion, serpent, and basalt gargoyle.",
+          "monster": {
+            "name": "Abyssal Crawler",
+            "title": "Kairo’s Void Aberration (Master, A)",
+            "intentName": "Triple Elemental Breath"
+          }
+        },
+        {
+          "name": "Combat Testing Arena",
+          "description": "Albatraz Sensen blocks the approach to Kairo’s main chamber.",
+          "monster": {
+            "name": "Albatraz Sensen",
+            "title": "Guardian of Kairo’s Circle (Master, A)",
+            "intentName": "Dance of a Thousand Ethereal Blades"
+          }
+        },
+        {
+          "name": "Sanctum of Biological Singularity",
+          "description": "Kairo Sensen awaits beside the universal transmutation core.",
+          "monster": {
+            "name": "Kairo Sensen",
+            "title": "The Corrupted Spellcaster (Superior, A+)",
+            "intentName": "Primordial Matter Transmutation"
+          }
+        }
+      ]
+    },
+    "dungeon-vortice-vazio-supremo": {
+      "name": "The Abyssal Void Vortex",
+      "subtitle": "Eye of the Cosmic Abyss — Supreme (5 Floors)",
+      "theme": "Gravity, Singularity & Dark Matter",
+      "location": "Eye of the Abyss, Void Realm",
+      "difficultyLabel": "Supreme (5 Floors)",
+      "description": "A Void singularity threatens to swallow the dimensional border. Only the mightiest Grand Masters have been called to cross the rift and strike down the supreme Observer commanding the singularity.",
+      "unlockDescription": "Requires 10 cleared expeditions and Superior rank to face the supreme Void core.",
+      "rewardTitle": "Scourge of the Void",
+      "floors": [
+        {
+          "name": "The Event Horizon",
+          "description": "Tentacles of dark matter burst through fractures in reality.",
+          "monster": {
+            "name": "Abyssal Crawler",
+            "title": "Cosmic Extension (Master, A)",
+            "intentName": "Gravitational Constriction"
+          }
+        },
+        {
+          "name": "Eclipse of Dead Stars",
+          "description": "Hooded heralds drift across platforms of antimatter.",
+          "monster": {
+            "name": "Void Reaper",
+            "title": "Vacuum Cultist (Master, A)",
+            "intentName": "Antimatter Ray"
+          }
+        },
+        {
+          "name": "Trench of Abyssal Tides",
+          "description": "A colossal Abyssal Crawler warps gravity with antimatter tendrils.",
+          "monster": {
+            "name": "Abyssal Crawler",
+            "title": "Devourer of the Depths (Grand Master, A+)",
+            "intentName": "Abyssal Horizon Crush"
+          }
+        },
+        {
+          "name": "Vanguard of Nothingness",
+          "description": "The Void Legion Commander advances in armor forged from black holes.",
+          "monster": {
+            "name": "Void Reaper",
+            "title": "General of Outer Shadows (Grand Master, A+)",
+            "intentName": "Stellar Black-Hole Strike"
+          }
+        },
+        {
+          "name": "Eye of the Supreme Singularity",
+          "description": "The Sovereign Observer rises at the core of non-existence, beholding every timeline.",
+          "monster": {
+            "name": "Observer",
+            "title": "Sovereign Eye of the Void (Superior, S)",
+            "intentName": "Gaze of Cosmic Annihilation"
+          }
+        }
+      ]
+    },
+    "dungeon-cupula-celestial-expert": {
+      "name": "The Divine Assembly",
+      "subtitle": "Seat of the Deities — Expert (6 Floors)",
+      "theme": "Sacred Light, Cosmic Justice & Deities",
+      "location": "Divine Assembly, Spirit Realm",
+      "difficultyLabel": "Expert (6 Floors)",
+      "description": "The chief deities of the Spirit Realm convened in the Divine Assembly and voted to erase the human world. Cross Kohn Zencard’s portal, face the celestial guardians, and convince the gods—and Seraphim, the Supreme—to spare humanity before it is too late.",
+      "unlockDescription": "Requires 9 cleared expeditions and Grand Master rank to enter the Divine Assembly atrium.",
+      "rewardTitle": "Celestial Sovereign",
+      "floors": [
+        {
+          "name": "Gate of the Quartz Cherubim",
+          "description": "Sentinels carved from pure crystal judge all who enter with piercing beams.",
+          "monster": {
+            "name": "Angel",
+            "title": "Sacred Gate Guardian (Grand Master, A+)",
+            "intentName": "Crystalline Light Gladius"
+          }
+        },
+        {
+          "name": "Scale of Pure Aether",
+          "description": "The Archangel of the Cosmic Scale weighs the challenger’s magical sins.",
+          "monster": {
+            "name": "Guardian Beast",
+            "title": "Weigher of Souls (Grand Master, A+)",
+            "intentName": "Feather of Cosmic Judgment"
+          }
+        },
+        {
+          "name": "Sanctuary of Flaming Thrones",
+          "description": "Six-winged cherubim ringed with fiery wheels patrol the grand nave.",
+          "monster": {
+            "name": "Angel",
+            "title": "Living Flame of Creation (Superior, S)",
+            "intentName": "Solar White Inferno"
+          }
+        },
+        {
+          "name": "Tribunal of the Seven Inquisitors",
+          "description": "The Supreme Inquisitor decrees the annulment of all heresy.",
+          "monster": {
+            "name": "Kerubim, the Minister",
+            "title": "Deity of Spiritual Law (Superior, S)",
+            "intentName": "Decree of Magical Excommunication"
+          }
+        },
+        {
+          "name": "Antechamber of Judgment",
+          "description": "Arthur, the Judge, holds the unyielding scales of the Divine Assembly.",
+          "monster": {
+            "name": "Arthur, the Judge",
+            "title": "Deity of the Cosmic Balance (Superior, S)",
+            "intentName": "Pillar of Primordial Creation"
+          }
+        },
+        {
+          "name": "Supreme Throne of the Divine Assembly",
+          "description": "Seraphim, the Supreme, presides over the final verdict on humanity’s fate.",
+          "monster": {
+            "name": "Seraphim, the Supreme",
+            "title": "Supreme Celestial Deity (S+)",
+            "intentName": "Genesis of Supreme Celestial Judgment"
+          }
+        }
+      ]
+    }
+  },
+  "monstersById": {
+    "m-espinhos-rastejador": {
+      "name": "Magic Plant",
+      "title": "Forest Guardian (Common, F)",
+      "intentName": "Thorn Sting",
+      "roleLabel": "Initial Foe"
+    },
+    "m-espinhos-javali": {
+      "name": "Boar",
+      "title": "Enraged Beast (Cunning, E)",
+      "intentName": "Crushing Charge",
+      "roleLabel": "Strong Foe"
+    },
+    "m-boss-silas-espinhos": {
+      "name": "Silas, the Traitor",
+      "title": "Former Aethelgard Warden (Cunning, E)",
+      "intentName": "Piercing Crossbow Shot",
+      "roleLabel": "Dungeon Boss"
+    },
+    "m-ladroes-batedor": {
+      "name": "Human",
+      "title": "Stealthy Scout (Common, F)",
+      "intentName": "Sneak Strike",
+      "roleLabel": "Initial Foe"
+    },
+    "m-ladroes-alquimista": {
+      "name": "Beastman",
+      "title": "Gunpowder Manipulator (Cunning, E)",
+      "intentName": "Greek Fire Flask",
+      "roleLabel": "Strong Foe"
+    },
+    "m-boss-boris-ladroes": {
+      "name": "Boris, Iron Fist",
+      "title": "Smuggler Leader (Strong, E)",
+      "intentName": "Seismic Iron Slam",
+      "roleLabel": "Dungeon Boss"
+    },
+    "m-goblin-guarda-f": {
+      "name": "Goblin",
+      "title": "Treacherous Sentry",
+      "intentName": "Crude Stab"
+    },
+    "m-planta-magica-e": {
+      "name": "Magic Plant",
+      "title": "Wild Flora",
+      "intentName": "Vine Whip"
+    },
+    "m-boss-grak-d": {
+      "name": "Grak, the Goblin Chief",
+      "title": "Raider Chieftain",
+      "intentName": "Crushing Club"
+    },
+    "m-goblin-ardiloso-e": {
+      "name": "Goblin",
+      "title": "Rift Ambusher",
+      "intentName": "Sneak Attack"
+    },
+    "m-planta-magica-d": {
+      "name": "Magic Plant",
+      "title": "Living Darkwood",
+      "intentName": "Toxic Thorns"
+    },
+    "m-bando-goblins-d": {
+      "name": "Goblin",
+      "title": "Ravenous Pack",
+      "intentName": "Coordinated Assault"
+    },
+    "m-boss-grak-c": {
+      "name": "Grak, the Soulless",
+      "title": "Tyrant of the Depths",
+      "intentName": "Demolishing Blow"
+    },
+    "m-goblin-forte-d": {
+      "name": "Goblin",
+      "title": "Bloody Vanguard",
+      "intentName": "Curved Cleave"
+    },
+    "m-planta-epica-c": {
+      "name": "Magic Plant",
+      "title": "Botanical Nightmare",
+      "intentName": "Tectonic Snare"
+    },
+    "m-homem-fera-c": {
+      "name": "Beastman",
+      "title": "Hidden Valley Assassin",
+      "intentName": "Venomous Claws"
+    },
+    "m-planta-bestial-b": {
+      "name": "Magic Plant",
+      "title": "Bestial Woodland Flora",
+      "intentName": "Crashing Trunks"
+    },
+    "m-boss-grak-a": {
+      "name": "Grak, King of the Deadwood",
+      "title": "Mutant Barbarian Sovereign",
+      "intentName": "Fury of Ancient Spores"
+    },
+    "m-cripta-serpente": {
+      "name": "Serpent",
+      "title": "Aquatic Reptile (Cunning, E)",
+      "intentName": "Venomous Lunge"
+    },
+    "m-cripta-enguia": {
+      "name": "Eel",
+      "title": "Bioelectric Monster (Cunning, E)",
+      "intentName": "Voltaic Discharge"
+    },
+    "m-boss-naiade-corrompida": {
+      "name": "Siren",
+      "title": "Queen of Subterranean Waters (Strong, D)",
+      "intentName": "Drowning Vortex"
+    },
+    "m-tubarao-gigante-e": {
+      "name": "Shark",
+      "title": "Shipwreck Predator",
+      "intentName": "Ravenous Bite"
+    },
+    "m-tritao-aprendiz-d": {
+      "name": "Triton",
+      "title": "Coral Guardian",
+      "intentName": "Hydro Burst"
+    },
+    "m-boss-tritao-cmd-b": {
+      "name": "Triton",
+      "title": "Spear of the Depths",
+      "intentName": "Focused Tsunami"
+    },
+    "m-tubarao-forte-d": {
+      "name": "Shark",
+      "title": "Coast Devourer",
+      "intentName": "Abyssal Lunge"
+    },
+    "m-tritao-prof-c": {
+      "name": "Triton",
+      "title": "Torrent Summoner",
+      "intentName": "Lacerating Current"
+    },
+    "m-tritao-esp-b": {
+      "name": "Triton",
+      "title": "Abyssal Channeler",
+      "intentName": "Hypnotic Vortex"
+    },
+    "m-boss-thalassor-a": {
+      "name": "Thalassor, the Unyielding",
+      "title": "Master of the Sea Storm",
+      "intentName": "Water Prison of a Thousand Cuts"
+    },
+    "m-tubarao-epico-c": {
+      "name": "Shark",
+      "title": "Epic Sea Beast",
+      "intentName": "Titanic Bite"
+    },
+    "m-tritao-esp-2-b": {
+      "name": "Triton",
+      "title": "Crest Defender",
+      "intentName": "Ice Lance"
+    },
+    "m-espectro-marinheiro-b": {
+      "name": "Soul Wraith",
+      "title": "Soul of the Depths",
+      "intentName": "Wail of the Deep"
+    },
+    "m-guarda-elite-tritao-a": {
+      "name": "Triton",
+      "title": "Abyssal Paladin Master",
+      "intentName": "Seven Seas Impact"
+    },
+    "m-boss-thalassor-aplus": {
+      "name": "Thalassor, the Oceanic Fury",
+      "title": "Grand Master of the Oceans",
+      "intentName": "Abyssal Collapse Megatsunami"
+    },
+    "m-ogro-batedor": {
+      "name": "Ogre",
+      "title": "Stone Warrior (Cunning, E)",
+      "intentName": "Stone Club Smash"
+    },
+    "m-ogro-arremessador": {
+      "name": "Ogre",
+      "title": "Clan Bombardier (Strong, D)",
+      "intentName": "Monolith Hurl"
+    },
+    "m-grak-destruidor": {
+      "name": "Grak, the Destroyer",
+      "title": "Ogre Champion (Strong, D)",
+      "intentName": "Seismic Hammerblow"
+    },
+    "m-boss-gorthak-patriarca": {
+      "name": "Gor’thak, the Patriarch",
+      "title": "Monarch of Ancient Stone (Professional, C)",
+      "intentName": "Cataclysmic Fissure"
+    },
+    "m-costa-soldado-tritao": {
+      "name": "Triton",
+      "title": "Coast Guard (Strong, D)",
+      "intentName": "Silver Trident Thrust"
+    },
+    "m-costa-feiticeira-mares": {
+      "name": "Triton",
+      "title": "Aquatic Mage (Strong, D)",
+      "intentName": "Pressurized Water Blade"
+    },
+    "m-costa-tubarao-safira": {
+      "name": "Shark",
+      "title": "Ocean Predator (Professional, C)",
+      "intentName": "Abyssal Bite"
+    },
+    "m-boss-thalassor-comandante": {
+      "name": "Thalassor, the Commander",
+      "title": "General of Maritime Forces (Specialist, C)",
+      "intentName": "Primordial Sapphire Tsunami"
+    },
+    "m-dragao-encostas-c": {
+      "name": "Dragon",
+      "title": "Incandescent Winged Beast",
+      "intentName": "Incinerating Breath"
+    },
+    "m-volcano-draconiano-b": {
+      "name": "Volcano, Fire of the Caldera",
+      "title": "Draconian Crater Guardian",
+      "intentName": "Solar Dragon Fist"
+    },
+    "m-boss-magmus-aplus": {
+      "name": "Magmus, the Magma Fist",
+      "title": "Draconian Guardian (Vulcano Council)",
+      "intentName": "Seismic Collapse Fist"
+    },
+    "m-dragao-dificil-b": {
+      "name": "Dragon",
+      "title": "Dragon of Deep Flames",
+      "intentName": "Incinerating Breath"
+    },
+    "m-volcano-dificil-a": {
+      "name": "Volcano, Fire of the Caldera",
+      "title": "Draconian Crater Guardian",
+      "intentName": "Solar Dragon Fist"
+    },
+    "m-magmus-interm-aplus": {
+      "name": "Magmus, the Magma Fist",
+      "title": "Draconic Vanguard Commander",
+      "intentName": "Faultline Slam"
+    },
+    "m-boss-pyra-s": {
+      "name": "Pyra, the Living Forge",
+      "title": "Vulcano Councilor (A)",
+      "intentName": "Incandescent Forge Dance"
+    },
+    "m-dragao-exp-b": {
+      "name": "Dragon",
+      "title": "Elder Crater Dragon",
+      "intentName": "Incinerating Breath"
+    },
+    "m-volcano-draconiano-aplus": {
+      "name": "Volcano, Fire of the Caldera",
+      "title": "Draconian Crater Guardian",
+      "intentName": "Solar Dragon Fist"
+    },
+    "m-magmus-expert-aplus": {
+      "name": "Magmus, the Magma Fist",
+      "title": "Draconic Vanguard Commander",
+      "intentName": "Faultline Slam"
+    },
+    "m-pyra-expert-s": {
+      "name": "Pyra, the Living Forge",
+      "title": "Vulcano Councilor",
+      "intentName": "Spontaneous Ignition"
+    },
+    "m-boss-igneous-splus": {
+      "name": "Igneous, the Ignition Genius",
+      "title": "Supreme Leader of Vulcano (S)",
+      "intentName": "Volcanic Supernova Cataclysm"
+    },
+    "m-elfos-sentinela-ar": {
+      "name": "Elf",
+      "title": "Woodland Watcher (Strong, D)",
+      "intentName": "Whistling Wind Arrow"
+    },
+    "m-elfos-ilusionista": {
+      "name": "Elf",
+      "title": "Mirage Weaver (Professional, C)",
+      "intentName": "Emerald Photon Burst"
+    },
+    "m-elfos-arquidruida": {
+      "name": "Elf",
+      "title": "Ancient Yew Warden (Professional, C)",
+      "intentName": "Mother-Tree Thorns"
+    },
+    "m-boss-elenari-sacerdotisa": {
+      "name": "Elenari, High Priestess",
+      "title": "Lady of the Eternal Wood (Specialist, B)",
+      "intentName": "Astral Petal Storm"
+    },
+    "m-espectro-sombrio": {
+      "name": "Shadow Wraith",
+      "title": "Rift Scout (Professional, C)",
+      "intentName": "Chilling Spectral Touch"
+    },
+    "m-espectro-chamas-azuis": {
+      "name": "Soul Wraith",
+      "title": "Ethereal Flame Entity (Professional, C)",
+      "intentName": "Ectoplasmic Blaze"
+    },
+    "m-espirito-goblin-maligno": {
+      "name": "Evil Goblin Spirit",
+      "title": "Cursed Raider (Specialist, B)",
+      "intentName": "Spectral Ambush"
+    },
+    "m-espirito-gigante-anciao": {
+      "name": "Elder Giant Spirit",
+      "title": "Ancestral Colossus (Specialist, B)",
+      "intentName": "Canyon Crush"
+    },
+    "m-boss-alban-anjo-caido": {
+      "name": "Alban, the Fallen Angel",
+      "title": "Leader of the Uprising (Master, A)",
+      "intentName": "Sentence of the Fallen Wing"
+    },
+    "m-sombra-rive": {
+      "name": "Rive, Shadow 5",
+      "title": "Shadow Vanguard (Master, A)",
+      "intentName": "Indigo Veil Blade"
+    },
+    "m-sombra-rifour": {
+      "name": "Rifour, Shadow 4",
+      "title": "Shadow Vanguard (Master, A)",
+      "intentName": "Crimson Flame of Exile"
+    },
+    "m-sombra-rothree": {
+      "name": "Rothree, Shadow 3",
+      "title": "Shadow Strategist (Grand Master, A+)",
+      "intentName": "Emerald Bastion"
+    },
+    "m-sombra-rutwo": {
+      "name": "Rutwo, Shadow 2",
+      "title": "Lord of the Depths (Grand Master, A+)",
+      "intentName": "Abyssal Tide"
+    },
+    "m-sombra-ryone": {
+      "name": "Ryone, Shadow 1",
+      "title": "First Seat of Shadows (Superior, S)",
+      "intentName": "Golden Eclipse Judgment"
+    },
+    "m-boss-ro-splus": {
+      "name": "Ro, Eye of the Apocalypse",
+      "title": "Leader of Shadows (Observer, S)",
+      "intentName": "Mental Singularity Collapse"
+    },
+    "m-kairo-homunculo": {
+      "name": "Human",
+      "title": "Kairo’s Mutated Disciple (Specialist, B)",
+      "intentName": "Synthetic Acid Claws"
+    },
+    "m-kairo-automato": {
+      "name": "Beastman",
+      "title": "Kairo’s Hunter Subject (Specialist, B)",
+      "intentName": "Arcane Piercing Drill"
+    },
+    "m-kairo-quimera-trimorfa": {
+      "name": "Abyssal Crawler",
+      "title": "Kairo’s Void Aberration (Master, A)",
+      "intentName": "Triple Elemental Breath"
+    },
+    "m-albatraz-sensen": {
+      "name": "Albatraz Sensen",
+      "title": "Guardian of Kairo’s Circle (Master, A)",
+      "intentName": "Dance of a Thousand Ethereal Blades"
+    },
+    "m-boss-kairo-sensen-master": {
+      "name": "Kairo Sensen",
+      "title": "The Corrupted Spellcaster (Superior, A+)",
+      "intentName": "Primordial Matter Transmutation"
+    },
+    "m-vazio-tentaculo": {
+      "name": "Abyssal Crawler",
+      "title": "Cosmic Extension (Master, A)",
+      "intentName": "Gravitational Constriction"
+    },
+    "m-vazio-arauto-eclipse": {
+      "name": "Void Reaper",
+      "title": "Vacuum Cultist (Master, A)",
+      "intentName": "Antimatter Ray"
+    },
+    "m-vazio-devorador-profundezas": {
+      "name": "Abyssal Crawler",
+      "title": "Devourer of the Depths (Grand Master, A+)",
+      "intentName": "Abyssal Horizon Crush"
+    },
+    "m-vazio-comandante-legiao": {
+      "name": "Void Reaper",
+      "title": "General of Outer Shadows (Grand Master, A+)",
+      "intentName": "Stellar Black-Hole Strike"
+    },
+    "m-boss-observador-singularidade": {
+      "name": "Observer",
+      "title": "Sovereign Eye of the Void (Superior, S)",
+      "intentName": "Gaze of Cosmic Annihilation"
+    },
+    "m-celestial-sentinela-quartzo": {
+      "name": "Angel",
+      "title": "Sacred Gate Guardian (Grand Master, A+)",
+      "intentName": "Crystalline Light Gladius"
+    },
+    "m-celestial-arcanjo-balanca": {
+      "name": "Guardian Beast",
+      "title": "Weigher of Souls (Grand Master, A+)",
+      "intentName": "Feather of Cosmic Judgment"
+    },
+    "m-celestial-querubim-tronos": {
+      "name": "Angel",
+      "title": "Living Flame of Creation (Superior, S)",
+      "intentName": "Solar White Inferno"
+    },
+    "m-kerubim-ministro": {
+      "name": "Kerubim, the Minister",
+      "title": "Deity of Spiritual Law (Superior, S)",
+      "intentName": "Decree of Magical Excommunication"
+    },
+    "m-arthur-juiz": {
+      "name": "Arthur, the Judge",
+      "title": "Deity of the Cosmic Balance (Superior, S)",
+      "intentName": "Pillar of Primordial Creation"
+    },
+    "m-boss-serafim-supremo": {
+      "name": "Seraphim, the Supreme",
+      "title": "Supreme Celestial Deity (S+)",
+      "intentName": "Genesis of Supreme Celestial Judgment"
+    },
+    "m-boss-serafim": {
+      "name": "Seraphim, the Supreme",
+      "title": "Supreme Celestial Deity (S+)",
+      "intentName": "Genesis of Supreme Celestial Judgment"
+    },
+    "m-espinhos-rastejador-facil": {
+      "name": "Magic Plant",
+      "title": "Forest Guardian (Common, F)",
+      "intentName": "Thorn Sting",
+      "roleLabel": "Initial Foe"
+    },
+    "m-espinhos-javali-facil": {
+      "name": "Boar",
+      "title": "Enraged Beast (Cunning, E)",
+      "intentName": "Crushing Charge",
+      "roleLabel": "Strong Foe"
+    },
+    "m-boss-silas-espinhos-facil": {
+      "name": "Silas, the Traitor",
+      "title": "Former Aethelgard Warden (Cunning, E)",
+      "intentName": "Piercing Crossbow Shot",
+      "roleLabel": "Dungeon Boss"
+    },
+    "m-ladroes-batedor-facil": {
+      "name": "Human",
+      "title": "Stealthy Scout (Common, F)",
+      "intentName": "Sneak Strike",
+      "roleLabel": "Initial Foe"
+    },
+    "m-ladroes-alquimista-facil": {
+      "name": "Beastman",
+      "title": "Gunpowder Manipulator (Cunning, E)",
+      "intentName": "Greek Fire Flask",
+      "roleLabel": "Strong Foe"
+    },
+    "m-boss-boris-ladroes-facil": {
+      "name": "Boris, Iron Fist",
+      "title": "Smuggler Leader (Strong, E)",
+      "intentName": "Seismic Iron Slam",
+      "roleLabel": "Dungeon Boss"
+    },
+    "m-cripta-serpente-medio": {
+      "name": "Serpent",
+      "title": "Aquatic Reptile (Cunning, E)",
+      "intentName": "Venomous Lunge"
+    },
+    "m-cripta-enguia-medio": {
+      "name": "Eel",
+      "title": "Bioelectric Monster (Cunning, E)",
+      "intentName": "Voltaic Discharge"
+    },
+    "m-boss-naiade-corrompida-medio": {
+      "name": "Siren",
+      "title": "Queen of Subterranean Waters (Strong, D)",
+      "intentName": "Drowning Vortex"
+    },
+    "m-ogro-batedor-dificil": {
+      "name": "Ogre",
+      "title": "Stone Warrior (Cunning, E)",
+      "intentName": "Stone Club Smash"
+    },
+    "m-ogro-arremessador-dificil": {
+      "name": "Ogre",
+      "title": "Clan Bombardier (Strong, D)",
+      "intentName": "Monolith Hurl"
+    },
+    "m-grak-destruidor-dificil": {
+      "name": "Grak, the Destroyer",
+      "title": "Ogre Champion (Strong, D)",
+      "intentName": "Seismic Hammerblow"
+    },
+    "m-boss-gorthak-patriarca-dificil": {
+      "name": "Gor’thak, the Patriarch",
+      "title": "Monarch of Ancient Stone (Professional, C)",
+      "intentName": "Cataclysmic Fissure"
+    },
+    "m-costa-soldado-tritao-dificil": {
+      "name": "Triton",
+      "title": "Coast Guard (Strong, D)",
+      "intentName": "Silver Trident Thrust"
+    },
+    "m-costa-feiticeira-mares-dificil": {
+      "name": "Triton",
+      "title": "Aquatic Mage (Strong, D)",
+      "intentName": "Pressurized Water Blade"
+    },
+    "m-costa-tubarao-safira-dificil": {
+      "name": "Shark",
+      "title": "Ocean Predator (Professional, C)",
+      "intentName": "Abyssal Bite"
+    },
+    "m-boss-thalassor-comandante-dificil": {
+      "name": "Thalassor, the Commander",
+      "title": "General of Maritime Forces (Specialist, C)",
+      "intentName": "Primordial Sapphire Tsunami"
+    },
+    "m-elfos-sentinela-ar-dificil": {
+      "name": "Elf",
+      "title": "Woodland Watcher (Strong, D)",
+      "intentName": "Whistling Wind Arrow"
+    },
+    "m-elfos-ilusionista-dificil": {
+      "name": "Elf",
+      "title": "Mirage Weaver (Professional, C)",
+      "intentName": "Emerald Photon Burst"
+    },
+    "m-elfos-arquidruida-dificil": {
+      "name": "Elf",
+      "title": "Ancient Yew Warden (Professional, C)",
+      "intentName": "Mother-Tree Thorns"
+    },
+    "m-boss-elenari-sacerdotisa-dificil": {
+      "name": "Elenari, High Priestess",
+      "title": "Lady of the Eternal Wood (Specialist, B)",
+      "intentName": "Astral Petal Storm"
+    },
+    "m-espectro-sombrio-expert": {
+      "name": "Shadow Wraith",
+      "title": "Rift Scout (Professional, C)",
+      "intentName": "Chilling Spectral Touch"
+    },
+    "m-espectro-chamas-azuis-expert": {
+      "name": "Soul Wraith",
+      "title": "Ethereal Flame Entity (Professional, C)",
+      "intentName": "Ectoplasmic Blaze"
+    },
+    "m-espirito-goblin-maligno-expert": {
+      "name": "Evil Goblin Spirit",
+      "title": "Cursed Raider (Specialist, B)",
+      "intentName": "Spectral Ambush"
+    },
+    "m-espirito-gigante-anciao-expert": {
+      "name": "Elder Giant Spirit",
+      "title": "Ancestral Colossus (Specialist, B)",
+      "intentName": "Canyon Crush"
+    },
+    "m-boss-alban-anjo-caido-expert": {
+      "name": "Alban, the Fallen Angel",
+      "title": "Leader of the Uprising (Master, A)",
+      "intentName": "Sentence of the Fallen Wing"
+    },
+    "m-kairo-homunculo-expert": {
+      "name": "Human",
+      "title": "Kairo’s Mutated Disciple (Specialist, B)",
+      "intentName": "Synthetic Acid Claws"
+    },
+    "m-kairo-automato-expert": {
+      "name": "Beastman",
+      "title": "Kairo’s Hunter Subject (Specialist, B)",
+      "intentName": "Arcane Piercing Drill"
+    },
+    "m-kairo-quimera-trimorfa-expert": {
+      "name": "Abyssal Crawler",
+      "title": "Kairo’s Void Aberration (Master, A)",
+      "intentName": "Triple Elemental Breath"
+    },
+    "m-albatraz-sensen-expert": {
+      "name": "Albatraz Sensen",
+      "title": "Guardian of Kairo’s Circle (Master, A)",
+      "intentName": "Dance of a Thousand Ethereal Blades"
+    },
+    "m-boss-kairo-sensen-master-expert": {
+      "name": "Kairo Sensen",
+      "title": "The Corrupted Spellcaster (Superior, A+)",
+      "intentName": "Primordial Matter Transmutation"
+    },
+    "m-vazio-tentaculo-supremo": {
+      "name": "Abyssal Crawler",
+      "title": "Cosmic Extension (Master, A)",
+      "intentName": "Gravitational Constriction"
+    },
+    "m-vazio-arauto-eclipse-supremo": {
+      "name": "Void Reaper",
+      "title": "Vacuum Cultist (Master, A)",
+      "intentName": "Antimatter Ray"
+    },
+    "m-vazio-devorador-profundezas-supremo": {
+      "name": "Abyssal Crawler",
+      "title": "Devourer of the Depths (Grand Master, A+)",
+      "intentName": "Abyssal Horizon Crush"
+    },
+    "m-vazio-comandante-legiao-supremo": {
+      "name": "Void Reaper",
+      "title": "General of Outer Shadows (Grand Master, A+)",
+      "intentName": "Stellar Black-Hole Strike"
+    },
+    "m-boss-observador-singularidade-supremo": {
+      "name": "Observer",
+      "title": "Sovereign Eye of the Void (Superior, S)",
+      "intentName": "Gaze of Cosmic Annihilation"
+    },
+    "m-celestial-sentinela-quartzo-expert": {
+      "name": "Angel",
+      "title": "Sacred Gate Guardian (Grand Master, A+)",
+      "intentName": "Crystalline Light Gladius"
+    },
+    "m-celestial-arcanjo-balanca-expert": {
+      "name": "Guardian Beast",
+      "title": "Weigher of Souls (Grand Master, A+)",
+      "intentName": "Feather of Cosmic Judgment"
+    },
+    "m-celestial-querubim-tronos-expert": {
+      "name": "Angel",
+      "title": "Living Flame of Creation (Superior, S)",
+      "intentName": "Solar White Inferno"
+    },
+    "m-kerubim-ministro-expert": {
+      "name": "Kerubim, the Minister",
+      "title": "Deity of Spiritual Law (Superior, S)",
+      "intentName": "Decree of Magical Excommunication"
+    },
+    "m-arthur-juiz-expert": {
+      "name": "Arthur, the Judge",
+      "title": "Deity of the Cosmic Balance (Superior, S)",
+      "intentName": "Pillar of Primordial Creation"
+    },
+    "m-boss-serafim-supremo-expert": {
+      "name": "Seraphim, the Supreme",
+      "title": "Supreme Celestial Deity (S+)",
+      "intentName": "Genesis of Supreme Celestial Judgment"
+    }
+  },
+  "missions": {
+    "simple-win-dungeon": {
+      "title": "Conquer Expeditions",
+      "description": "Complete 5 expeditions by defeating the final floor boss."
+    },
+    "simple-cast-spells": {
+      "title": "Tireless Spellcaster",
+      "description": "Cast 50 spells (poker hands) in expedition battles."
+    },
+    "simple-defeat-enemies": {
+      "title": "Hunter of the Depths",
+      "description": "Defeat 20 opponents across expedition stages or floors."
+    },
+    "simple-joker-awakening": {
+      "title": "Awakening of the Joker",
+      "description": "Transform 5 times into any Joker form (Elemental, Shadow, Light, or Void) during combat."
+    },
+    "simple-discard-cards": {
+      "title": "Card Strategist",
+      "description": "Perform 50 tactical discards during expedition battles."
+    },
+    "simple-wake-dragon": {
+      "title": "Waking the Sleeping Dragon",
+      "description": "Unleash 20 cataclysmic-shake spells or top-tier special spells."
+    },
+    "long-tutorial-complete": {
+      "title": "Graduate the Battle Academy",
+      "description": "Complete all 4 lessons of the Battle Academy with Professor Alice Voltia."
+    },
+    "endless-floor-5": {
+      "title": "Endless Ascent: Floor 5",
+      "description": "Defeat the Floor 5 Guardian in the Endless Tower for the first time."
+    },
+    "endless-floor-10": {
+      "title": "Endless Ascent: Floor 10",
+      "description": "Defeat the Floor 10 Guardian in the Endless Tower for the first time."
+    },
+    "endless-floor-15": {
+      "title": "Endless Ascent: Floor 15",
+      "description": "Defeat the Floor 15 Guardian in the Endless Tower for the first time."
+    },
+    "endless-floor-20": {
+      "title": "Endless Ascent: Floor 20",
+      "description": "Defeat the Floor 20 Guardian in the Endless Tower for the first time."
+    },
+    "tournament-win-facil": {
+      "title": "Student Tournament",
+      "description": "Win the Grand Final of the Student Tournament and earn the title \"Student Champion\"."
+    },
+    "tournament-win-medio": {
+      "title": "Local Tournament",
+      "description": "Win the Grand Final of the Local Tournament and earn the title \"Local Champion\"."
+    },
+    "tournament-win-dificil": {
+      "title": "Regional Tournament",
+      "description": "Win the Grand Final of the Regional Tournament and earn the title \"Regional Champion\"."
+    },
+    "tournament-win-expert": {
+      "title": "World Tournament",
+      "description": "Win the Grand Final of the World Tournament and earn the title \"World Champion\"."
+    },
+    "tournament-win-supremo": {
+      "title": "Tournament of Legends",
+      "description": "Win the Grand Final of the Tournament of Legends and earn the title \"Supreme Tournament Legend\"."
+    },
+    "special-egg-egg-colosseum-banner": {
+      "title": "Secret: Colosseum Herald Horn",
+      "description": "Discover the clickable secret \"Colosseum Herald Horn\" hidden in the arena."
+    },
+    "special-egg-egg-eldoria-rune": {
+      "title": "Secret: Wildflower of Eldoria",
+      "description": "Discover the clickable secret \"Wildflower of Eldoria\" hidden in the scenery."
+    },
+    "special-egg-egg-pinaculo-flame": {
+      "title": "Secret: Forge Metal Shard",
+      "description": "Discover the clickable secret \"Forge Metal Shard\" hidden in the scenery."
+    },
+    "special-egg-egg-void-eye": {
+      "title": "Secret: Raven of the Singularity",
+      "description": "Discover the clickable secret \"Raven of the Singularity\" hidden in the scenery."
+    },
+    "special-egg-egg-sepulcro-relic": {
+      "title": "Secret: Withered Eclipse Leaf",
+      "description": "Discover the clickable secret \"Withered Eclipse Leaf\" hidden in the scenery."
+    },
+    "special-egg-egg-celestial-sigil": {
+      "title": "Secret: Golden Bird of the Zenith",
+      "description": "Discover the clickable secret \"Golden Bird of the Zenith\" hidden in the scenery."
+    },
+    "special-egg-egg-abyss-pearl": {
+      "title": "Secret: Shell of the Depths",
+      "description": "Discover the clickable secret \"Shell of the Depths\" hidden in the scenery."
+    },
+    "special-egg-egg-academy-emblem": {
+      "title": "Secret: Loose Academy Crest",
+      "description": "Discover the clickable secret \"Loose Academy Crest\" hidden in the scenery."
+    },
+    "special-all-easter-eggs": {
+      "title": "Master of Hidden Secrets",
+      "description": "Discover all 8 clickable Easter Eggs hidden across the game’s arenas."
+    },
+    "special-kairo-with-kairo": {
+      "title": "Mirror of Truth",
+      "description": "Defeat Kairo Sensen while wielding Kairo Sensen’s Radiant Grimoire."
+    },
+    "special-kairo-with-kohn": {
+      "title": "The Final Seal",
+      "description": "Defeat Kairo Sensen while wielding Kohn Zencard’s Void Grimoire."
+    },
+    "special-serafim-one-hand-expert": {
+      "title": "Instant Verdict (Expert)",
+      "description": "Defeat Seraphim in the Divine Assembly (Expert) in a single hand."
+    },
+    "special-serafim-one-hand-supremo": {
+      "title": "Instant Verdict (Supreme)",
+      "description": "Defeat Seraphim in the Divine Assembly (Supreme) in a single hand."
+    },
+    "special-alban-with-bia": {
+      "title": "Grudge of the Night",
+      "description": "Defeat Alban, the Fallen Angel, wielding Bia Noir’s Shadow Grimoire."
+    },
+    "special-alban-with-kohn": {
+      "title": "Prison of the Abyss",
+      "description": "Defeat Alban, the Fallen Angel, wielding Kohn Zencard’s Void Grimoire."
+    },
+    "special-elenari-with-quartz": {
+      "title": "Echo of the Ancient Wood",
+      "description": "Defeat High Priestess Elenari wielding John Quartz’s Elvish Grimoire."
+    },
+    "special-ryone-with-bia": {
+      "title": "Crown of the Eclipse",
+      "description": "Clear the Sepulcher of Shadows wielding Bia Noir’s Shadow Grimoire."
+    },
+    "special-score-10k": {
+      "title": "Arcane Strike: 10K",
+      "description": "Reach 10,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-30k": {
+      "title": "Arcane Strike: 30K",
+      "description": "Reach 30,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-50k": {
+      "title": "Arcane Strike: 50K",
+      "description": "Reach 50,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-100k": {
+      "title": "Arcane Strike: 100K",
+      "description": "Reach 100,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-300k": {
+      "title": "Arcane Strike: 300K",
+      "description": "Reach 300,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-500k": {
+      "title": "Arcane Strike: 500K",
+      "description": "Reach 500,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-1m": {
+      "title": "Arcane Strike: 1M",
+      "description": "Reach 1,000,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-5m": {
+      "title": "Arcane Strike: 5M",
+      "description": "Reach 5,000,000 damage in a single hand outside Training Mode."
+    },
+    "special-score-10m": {
+      "title": "Arcane Strike: 10M",
+      "description": "Reach 10,000,000 damage in a single hand outside Training Mode."
+    },
+    "special-lottery-winner": {
+      "title": "Lottery Winner",
+      "description": "Play 7 Three of a Kind hands made of 7s."
+    },
+    "special-quad-fours": {
+      "title": "Quartet of Fours",
+      "description": "Play a Four of a Kind made of 4s."
+    },
+    "special-three-musketeers": {
+      "title": "The Three Musketeers",
+      "description": "Play a Three of a Kind made of 3s."
+    },
+    "special-two-ducks": {
+      "title": "Two Little Ducks",
+      "description": "Play a Pair made of 2s."
+    },
+    "special-circus-clown": {
+      "title": "Circus Clown",
+      "description": "Lose a battle while still at full HP."
+    },
+    "special-no-aces": {
+      "title": "No Aces",
+      "description": "Win an entire expedition without playing a single Ace (A)."
+    }
+  },
+  "missionTemplates": {
+    "clearTitle": "Conquer: {dungeon}",
+    "clearDesc": "Complete the expedition {dungeon} by defeating its final boss.",
+    "noFairiesTitle": "Lone Mage: {dungeon}",
+    "noFairiesDesc": "Complete {dungeon} without equipping any Fairies.",
+    "noContractsTitle": "Unbound: {dungeon}",
+    "noContractsDesc": "Complete {dungeon} without signing any Bazaar Contracts.",
+    "lowHandsTitle": "Swift Clear: {dungeon}",
+    "lowHandsDesc": "Complete {dungeon} using {hands} hands or fewer in total."
+  },
+  "achievements": {
+    "ach-first-expedition": {
+      "title": "First Arcane Step",
+      "description": "Complete your first expedition on any difficulty."
+    },
+    "ach-ten-expeditions": {
+      "title": "Rift Explorer",
+      "description": "Clear 10 distinct expeditions."
+    },
+    "ach-all-expeditions": {
+      "title": "Conqueror of the Realms",
+      "description": "Clear every available expedition on the map."
+    },
+    "ach-mage-superior": {
+      "title": "Supreme Rank",
+      "description": "Reach the highest rank of Superior Mage."
+    },
+    "ach-academy-graduate": {
+      "title": "Academy Freshman",
+      "description": "Complete all 4 lessons of the Eastern Battle Academy."
+    },
+    "ach-puzzle-master": {
+      "title": "Academy Strategist",
+      "description": "Solve all 8 single-turn Tactical Puzzles at the Academy."
+    },
+    "ach-slayer-50": {
+      "title": "Arena Scout",
+      "description": "Defeat 50 enemies in combat."
+    },
+    "ach-dmg-10k": {
+      "title": "10K Rupture",
+      "description": "Deal 10,000 or more damage in a single spell."
+    },
+    "ach-dmg-100k": {
+      "title": "100K Cataclysm",
+      "description": "Deal 100,000 or more damage in a single spell."
+    },
+    "ach-dmg-1m": {
+      "title": "Millionaire Legend",
+      "description": "Surpass 1,000,000 damage in a single cast."
+    },
+    "ach-streak-5": {
+      "title": "Unstoppable Streak",
+      "description": "Achieve a streak of 5 consecutive expedition victories."
+    },
+    "ach-endless-10": {
+      "title": "Endless Survivor",
+      "description": "Reach Floor 10 in the Endless Tower."
+    },
+    "ach-endless-20": {
+      "title": "Sovereign of Eternity",
+      "description": "Reach Floor 20 in the Endless Tower."
+    },
+    "ach-tournament-first": {
+      "title": "Colosseum Champion",
+      "description": "Win your first Magic Tournament."
+    },
+    "ach-tournament-supreme": {
+      "title": "Supreme Arena Archmage",
+      "description": "Win the Magic Tournament on Supreme difficulty."
+    },
+    "ach-pure-run": {
+      "title": "Lone Mage",
+      "description": "Win an entire expedition without equipping a single Fairy."
+    },
+    "ach-grimoires-half": {
+      "title": "Arcane Librarian",
+      "description": "Collect 8 different Grimoires."
+    },
+    "ach-grimoires-all": {
+      "title": "Keeper of the 17 Tomes",
+      "description": "Collect all 17 canonical Grimoires in the game."
+    },
+    "ach-all-poker-hands": {
+      "title": "Master of Fate’s Hands",
+      "description": "Cast all 10 poker hand categories."
+    },
+    "ach-bestiary-complete": {
+      "title": "Chronicler of the Three Realms",
+      "description": "Register every Bestiary species across all 3 dimensions."
+    },
+    "ach-easter-eggs-all": {
+      "title": "Eyes Beyond the Veil",
+      "description": "Find all hidden Easter Eggs across the arenas."
+    },
+    "ach-secret-kairo-mirror": {
+      "title": "New Genius of Light",
+      "description": "Defeat Kairo Sensen wielding Kairo Sensen’s Radiant Grimoire."
+    },
+    "ach-secret-kairo-kohn": {
+      "title": "New Kohn Zencard",
+      "description": "Defeat Kairo Sensen wielding Kohn Zencard’s Void Grimoire."
+    },
+    "ach-secret-serafim-oneshot": {
+      "title": "Instant Judgment",
+      "description": "Defeat Seraphim in the Divine Assembly with a single hand."
+    }
+  },
+  "titles": {
+    "Aniquilador Celestial": {
+      "label": "Celestial Annihilator",
+      "description": "Defeated Seraphim in the Divine Assembly (Supreme) in a single hand."
+    },
+    "Caçador de Segredos": {
+      "label": "Secret Hunter",
+      "description": "Found every hidden Easter Egg across the game’s arenas."
+    },
+    "Carrasco do Serafim": {
+      "label": "Seraphim’s Executioner",
+      "description": "Defeated Seraphim in the Divine Assembly in a single hand."
+    },
+    "Guardião do Plano Espiritual": {
+      "label": "Guardian of the Spirit Realm",
+      "description": "Cataloged every celestial species of the Spirit Realm in the Bestiary."
+    },
+    "Herdeiro de Bia Noir": {
+      "label": "Heir of Bia Noir",
+      "description": "Triumphed wielding Bia Noir’s Shadow Grimoire in a legendary duel."
+    },
+    "Lenda Suprema do Torneio": {
+      "label": "Supreme Tournament Legend",
+      "description": "Won the Tournament of Legends Grand Final outlasting 31 mages."
+    },
+    "Novo Gênio da Luz": {
+      "label": "New Genius of Light",
+      "description": "Defeated Kairo Sensen wielding Kairo Sensen’s own Radiant Grimoire."
+    },
+    "Novo Kohn Zencard": {
+      "label": "New Kohn Zencard",
+      "description": "Defeated Kairo Sensen wielding Kohn Zencard’s Void Grimoire."
+    },
+    "Sem Ás": {
+      "label": "No Aces",
+      "description": "Won an entire expedition without playing a single Ace."
+    },
+    "Soberano Celestial": {
+      "label": "Celestial Sovereign",
+      "description": "Conquered The Divine Assembly (Supreme, 6 Floors)."
+    },
+    "Campeão Mundial": {
+      "label": "World Champion",
+      "description": "Won the World Tournament Grand Final outlasting 31 mages."
+    },
+    "Campeão Regional": {
+      "label": "Regional Champion",
+      "description": "Won the Regional Tournament Grand Final outlasting 31 mages."
+    },
+    "Contensor de Alban": {
+      "label": "Container of Alban",
+      "description": "Conquered Escape of the Fallen Angel Alban (Hard, 5 Floors)."
+    },
+    "Defensor da Capital": {
+      "label": "Defender of the Capital",
+      "description": "Conquered The Sepulcher of Shadows (Hard, 5 Floors)."
+    },
+    "Estrategista da Academia": {
+      "label": "Academy Strategist",
+      "description": "Solved all 8 Academy Tactical Puzzles in a single turn."
+    },
+    "Flagelo da Alquimia": {
+      "label": "Scourge of Alchemy",
+      "description": "Conquered Corruption of Grand Master Kairo Sensen (5 Floors)."
+    },
+    "Flagelo do Vazio": {
+      "label": "Scourge of the Void",
+      "description": "Conquered The Abyssal Void Vortex (Expert, 5 Floors)."
+    },
+    "Herdeiro de John Quartz": {
+      "label": "Heir of John Quartz",
+      "description": "Defeated Elenari wielding John Quartz’s Elvish Grimoire."
+    },
+    "Lenda dos Sete Mares": {
+      "label": "Legend of the Seven Seas",
+      "description": "Conquered The Flooded Ruins of High-Tide (Hard, 5 Floors)."
+    },
+    "Purificador da Floresta Mágica": {
+      "label": "Purifier of the Magic Forest",
+      "description": "Conquered Cavern of Corrupted Roots (Hard, 5 Floors)."
+    },
+    "Quarteto de Quatros": {
+      "label": "Quartet of Fours",
+      "description": "Cast a Four of a Kind made of 4s."
+    },
+    "Salvador da Capital": {
+      "label": "Savior of the Capital",
+      "description": "Conquered The Sepulcher of Shadows (Expert, 5 Floors)."
+    },
+    "Soberano do Vazio": {
+      "label": "Sovereign of the Void",
+      "description": "Cataloged every abyssal entity of the Void Realm in the Bestiary."
+    },
+    "Sobrevivente da Fornalha Dracônica": {
+      "label": "Survivor of the Draconic Furnace",
+      "description": "Conquered The Ashen Pinnacle (Hard, 4 Floors)."
+    },
+    "Tratado de Paz Dracônico": {
+      "label": "Draconic Peace Treaty",
+      "description": "Conquered The Ashen Pinnacle (Expert, 5 Floors)."
+    },
+    "Vencedor da Loteria": {
+      "label": "Lottery Winner",
+      "description": "Cast 7 Three of a Kind hands made exclusively of 7s."
+    },
+    "Aliado dos Elfos": {
+      "label": "Ally of the Elves",
+      "description": "Conquered Forbidden Wood of the Ancient Elves (4 Floors)."
+    },
+    "Campeão de Safira": {
+      "label": "Champion of Sapphire",
+      "description": "Conquered Refuge of the Coastal Alliance (Medium, 4 Floors)."
+    },
+    "Campeão Local": {
+      "label": "Local Champion",
+      "description": "Won the Local Tournament Grand Final outlasting 31 mages."
+    },
+    "Coração de Fênix": {
+      "label": "Phoenix Heart",
+      "description": "Discovered the hidden scenery secret \"Forge Metal Shard\"."
+    },
+    "Escriba do Eclipse": {
+      "label": "Eclipse Scribe",
+      "description": "Discovered the hidden scenery secret \"Withered Eclipse Leaf\"."
+    },
+    "Exterminador do Ninho": {
+      "label": "Nest Exterminator",
+      "description": "Conquered Cavern of Corrupted Roots (Medium, 4 Floors)."
+    },
+    "Guardador do Bosque": {
+      "label": "Woodland Keeper",
+      "description": "Discovered the hidden scenery secret \"Wildflower of Eldoria\"."
+    },
+    "Mergulhador Arcano": {
+      "label": "Arcane Diver",
+      "description": "Discovered the hidden scenery secret \"Shell of the Depths\"."
+    },
+    "Mestre da Maré Reversa": {
+      "label": "Master of the Reverse Tide",
+      "description": "Conquered The Flooded Ruins of High-Tide (Medium, 4 Floors)."
+    },
+    "Mestre do Plano Humano": {
+      "label": "Master of the Human Realm",
+      "description": "Cataloged every Human Realm species in the Arcane Bestiary."
+    },
+    "Observador do Abismo": {
+      "label": "Watcher of the Abyss",
+      "description": "Discovered the hidden scenery secret \"Raven of the Singularity\"."
+    },
+    "Olhar de Campeão": {
+      "label": "Champion’s Gaze",
+      "description": "Discovered the hidden scenery secret \"Colosseum Herald Horn\"."
+    },
+    "Os Três Mosqueteiros": {
+      "label": "The Three Musketeers",
+      "description": "Cast a Three of a Kind made of 3s."
+    },
+    "Portador do Zênite": {
+      "label": "Bearer of the Zenith",
+      "description": "Discovered the hidden scenery secret \"Golden Bird of the Zenith\"."
+    },
+    "Quebrador de Basalto": {
+      "label": "Basalt Breaker",
+      "description": "Conquered Ravine of the Stone Ogres (Medium, 4 Floors)."
+    },
+    "Reconhecido por Vulcano": {
+      "label": "Acknowledged by Vulcano",
+      "description": "Conquered The Ashen Pinnacle (Medium, 3 Floors)."
+    },
+    "Relíquia da Academia": {
+      "label": "Academy Relic",
+      "description": "Discovered the hidden scenery secret \"Loose Academy Crest\"."
+    },
+    "Calouro da Academia": {
+      "label": "Academy Freshman",
+      "description": "Completed all 4 practical lessons at the Eastern Battle Academy."
+    },
+    "Campeão Estudantil": {
+      "label": "Student Champion",
+      "description": "Won the Student Tournament Grand Final outlasting 31 mages."
+    },
+    "Dois Patinhos na Lagoa": {
+      "label": "Two Little Ducks",
+      "description": "Cast a Pair made of 2s."
+    },
+    "Guardião dos Bosques do Sul": {
+      "label": "Guardian of the Southern Woods",
+      "description": "Conquered Cavern of Corrupted Roots (Easy, 3 Floors)."
+    },
+    "Guardião dos Espinhos": {
+      "label": "Guardian of Thorns",
+      "description": "Conquered The Forest of Silent Thorns (Beginner, 3 Floors)."
+    },
+    "Pacificador das Colinas": {
+      "label": "Peacemaker of the Hills",
+      "description": "Conquered The Rift Bandits’ Camp (Beginner, 3 Floors)."
+    },
+    "Palhaço de Circo": {
+      "label": "Circus Clown",
+      "description": "Defeated by running out of hands while still at full HP."
+    },
+    "Purificador das Águas": {
+      "label": "Purifier of the Waters",
+      "description": "Conquered The Crypt of the Underground River (Easy, 3 Floors)."
+    },
+    "Salvador da Costa de Safira": {
+      "label": "Savior of Sapphire Coast",
+      "description": "Conquered The Flooded Ruins of High-Tide (Easy, 3 Floors)."
+    }
+  },
+  "tournaments": {
+    "facil": {
+      "label": "Student Tournament",
+      "rewardTitle": "Student Champion",
+      "description": "A tournament among Academy students. Young mages, direct tactics, and core fundamentals."
+    },
+    "medio": {
+      "label": "Local Tournament",
+      "rewardTitle": "Local Champion",
+      "description": "A clash among top local mages and veteran guild duelists."
+    },
+    "dificil": {
+      "label": "Regional Tournament",
+      "rewardTitle": "Regional Champion",
+      "description": "A contest among the strongest mages across the region, mastering illusions and seals."
+    },
+    "expert": {
+      "label": "World Tournament",
+      "rewardTitle": "World Champion",
+      "description": "The fiercest living mages in the world today. Absolute precision required."
+    },
+    "supremo": {
+      "label": "Tournament of Legends",
+      "rewardTitle": "Supreme Tournament Legend",
+      "description": "The mightiest mages in history: Kohn Zencard, Bia Noir, Alice Voltia, John Quartz, Kairo Sensen, Will Sensen, and other legends.",
+      "rewardSkinName": "Crown of the Arcane Colosseum"
+    }
+  },
+  "events": {
+    "event-crimson-altar": {
+      "title": "Altar of the Crimson Echo",
+      "subtitle": "Crossroads of Blood and Ink",
+      "narration": "At the center of a quiet glade, an obsidian altar pulses in sync with your grimoire. Ancient runes offer to duplicate your strongest card in exchange for part of your vitality.",
+      "choices": [
+        {
+          "label": "Offer Blood to the Altar",
+          "effectText": "Lose 20% current HP and duplicate your highest-rank card with Holo edition (+10 Burst)."
+        },
+        {
+          "label": "Dispel the Runes & Rest",
+          "effectText": "Safely restore 25% of your Max HP."
+        },
+        {
+          "label": "Gather Tribute Coins",
+          "effectText": "Gain +$8 Gold without disturbing the altar."
+        }
+      ]
+    },
+    "event-crystal-spring": {
+      "title": "Spring of the Crystal Dawn",
+      "subtitle": "Forgotten Sanctuary",
+      "narration": "Luminous waters spill over glowing quartz roots. Drinking restores vigor, while submerging your grimoire infuses permanent elemental strength.",
+      "choices": [
+        {
+          "label": "Drink from the Spring",
+          "effectText": "Restore 35% Max HP and gain +40 permanent Max HP."
+        },
+        {
+          "label": "Consecrate Your Grimoire",
+          "effectText": "Gain +12 permanent base Damage for the rest of the expedition."
+        },
+        {
+          "label": "Collect Sunken Offerings",
+          "effectText": "Gain +$10 Gold and +40 Shield."
+        }
+      ]
+    },
+    "event-dwarven-forge": {
+      "title": "Abandoned Dwarven Forge",
+      "subtitle": "Eternal Embers",
+      "narration": "An anvil still glows with runic embers inside a stone cavern. You can temper a prized card or burn deadweight out of your deck.",
+      "choices": [
+        {
+          "label": "Temper a Noble Card",
+          "effectText": "Enchant a high-rank card with Foil edition (+50 Damage)."
+        },
+        {
+          "label": "Burn Weak Cards",
+          "effectText": "Permanently remove the 2 lowest-rank cards from your deck."
+        },
+        {
+          "label": "Salvage Runic Scrap",
+          "effectText": "Gain +$12 Gold for the next Bazaar."
+        }
+      ]
+    },
+    "event-quartz-mirror": {
+      "title": "Mirror of John Quartz",
+      "subtitle": "Reflection of the First Mage",
+      "narration": "A floating mirror reflects a masked silhouette holding a gleaming Joker card. Reaching through demands a tribute of blood—or serene discipline.",
+      "choices": [
+        {
+          "label": "Touch the Masked Reflection",
+          "effectText": "Lose 15% current HP and add +1 Arcane Joker card to your deck."
+        },
+        {
+          "label": "Meditate Before the Crystal",
+          "effectText": "Gain +2 permanent base Burst for the rest of the expedition."
+        },
+        {
+          "label": "Absorb the Mirror Barrier",
+          "effectText": "Gain +120 Shield for the next combat."
+        }
+      ]
+    },
+    "event-sunken-library": {
+      "title": "Sunken Library",
+      "subtitle": "Sealed Tomes",
+      "narration": "Dry shelves survive beneath an arcane glass dome deep underwater. Forbidden manuscripts promise speed, sharper draws, or peaceful rest.",
+      "choices": [
+        {
+          "label": "Decipher the Forbidden Script",
+          "effectText": "Gain +1 permanent max Discard for the rest of the expedition."
+        },
+        {
+          "label": "Prune the Grimoire Index",
+          "effectText": "Remove 1 weak card from your deck and gain +$6 Gold."
+        },
+        {
+          "label": "Rest Beneath the Dome",
+          "effectText": "Restore 30% Max HP and gain +50 Shield."
+        }
+      ]
+    },
+    "event-wandering-merchant": {
+      "title": "Wandering Shadow Merchant",
+      "subtitle": "Clandestine Bazaar",
+      "narration": "A cloaked traveler opens a velvet satchel lined with glittering bottles and stardust, offering rare bargains between floors.",
+      "choices": [
+        {
+          "label": "Hire a Mystery Fairy ($8)",
+          "effectText": "Spend $8 Gold to recruit a random Rare or Epic Fairy in a guaranteed Hidden slot (+1 slot)."
+        },
+        {
+          "label": "Polish Card with Stardust ($10)",
+          "effectText": "Spend $10 Gold to enchant a random card with Polychrome edition (×1.5 Burst)."
+        },
+        {
+          "label": "Decline & Move On",
+          "effectText": "Keep your gold and gain +$4 Gold as a parting gift."
+        }
+      ]
+    },
+    "event-sleeping-observer": {
+      "title": "Statue of the Sleeping Observer",
+      "subtitle": "Wager of the Abyss",
+      "narration": "A colossal violet-eyed statue cradles a sealed treasure coffer. Forcing the lock could yield riches—or awaken its defensive ward.",
+      "choices": [
+        {
+          "label": "Force the Coffer Lock",
+          "effectText": "60% chance to win +$22 Gold; 40% chance to suffer -20% current HP."
+        },
+        {
+          "label": "Take Only Fallen Coins",
+          "effectText": "Safely gather +$7 Gold without touching the seal."
+        },
+        {
+          "label": "Copy the Protection Rune",
+          "effectText": "Gain +90 Shield and +25 Max HP."
+        }
+      ]
+    },
+    "event-alice-shrine": {
+      "title": "Prof. Alice’s Field Shrine",
+      "subtitle": "Field Notes",
+      "narration": "A tidy supply chest stamped with the Eastern Academy seal sits beside a handwritten note from Professor Alice Voltia.",
+      "choices": [
+        {
+          "label": "Use Academy Supplies",
+          "effectText": "Restore 40% Max HP and gain +60 Shield."
+        },
+        {
+          "label": "Apply Holographic Ink",
+          "effectText": "Enchant a random deck card with Holo edition (+10 Burst)."
+        },
+        {
+          "label": "Claim Expedition Pouch",
+          "effectText": "Gain +$11 Gold."
+        }
+      ]
+    },
+    "event-time-rift": {
+      "title": "Rift in Time",
+      "subtitle": "Echoes of Past Turns",
+      "narration": "Suspended golden sand spirals in midair, bending seconds around your fingertips.",
+      "choices": [
+        {
+          "label": "Quicken Hand Reflexes",
+          "effectText": "Gain +1 permanent max Discard and +8 permanent base Damage."
+        },
+        {
+          "label": "Condense Temporal Energy",
+          "effectText": "Gain +2 permanent base Burst and +40 Shield."
+        },
+        {
+          "label": "Pull Relics from the Rift",
+          "effectText": "Gain +$14 Gold."
+        }
+      ]
+    },
+    "event-colosseum-seal": {
+      "title": "Seal of the Ancient Colosseum",
+      "subtitle": "Banner of Champions",
+      "narration": "A weathered tournament standard stands planted in stone, humming with the cheers of past champions.",
+      "choices": [
+        {
+          "label": "Raise the Standard",
+          "effectText": "Gain +15 permanent base Damage and +60 Shield."
+        },
+        {
+          "label": "Hone the Deck",
+          "effectText": "Remove 2 weak cards from your deck."
+        },
+        {
+          "label": "Salute the Champions",
+          "effectText": "Restore 30% Max HP and gain +$9 Gold."
+        }
+      ]
+    }
+  }
+}

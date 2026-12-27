@@ -85,7 +85,8 @@ import {
 import type { RunSummaryData } from './components/RunSummaryCard';
 import type { LegalTab } from './components/LegalModal';
 import type { CardForgeAction } from './components/AdventureShopModal';
-import { AppLanguage, t } from './i18n/translations';
+import { AppLanguage, SUPPORTED_LANGUAGES, loadLocale, localizeDungeon, localizeSpell, t } from './i18n/translations';
+import { LocaleProvider } from './i18n/LocaleContext';
 import { PwaUpdateHandle, registerPwaServiceWorker } from './utils/pwa';
 import {
   ExpeditionEventChoice,
@@ -100,6 +101,26 @@ import {
 } from './data/riskSeals';
 import { BossBanterTrigger, pickBossBanterLine } from './data/bossBanter';
 import { setHapticsEnabled } from './utils/haptics';
+import {
+  DailyChallengeSpec,
+  computeDailyScore,
+  getDailyChallengeSpec,
+  seededShuffle
+} from './data/dailyChallenge';
+import {
+  ArenaWeatherRule,
+  getArenaWeatherDisplay,
+  resolveArenaWeatherRule
+} from './data/arenaWeather';
+import {
+  DIFFICULTY_INTENSITY,
+  getFloorWeatherProfile,
+  resolveExpeditionSceneKey
+} from './data/expeditionScenes';
+import {
+  FloorTransitionBanner,
+  FloorTransitionBannerInfo
+} from './components/FloorTransitionBanner';
 import {
   loadAccountState,
   saveAccountState,
@@ -242,6 +263,9 @@ const PatchNotesModal = lazy(() =>
 const SettingsModal = lazy(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
 );
+const DailyChallengeModal = lazy(() =>
+  import('./components/DailyChallengeModal').then((m) => ({ default: m.DailyChallengeModal }))
+);
 const AudioSettingsModal = lazy(() =>
   import('./components/AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal }))
 );
@@ -329,6 +353,70 @@ export function syncAdventureWithGrimoire(
   nextAdv.maxFairies = Math.max(5 + hiddenCount, nextAdv.fairies.length);
 
   return { nextAdv, bonusMaxHpFromGrimoire };
+}
+
+function hydratePlayerFromAccountAndRun(
+  profile: ReturnType<typeof loadMageProfile>,
+  account: ReturnType<typeof loadAccountState>,
+  savedRun: ReturnType<typeof loadActiveRun>
+): CharacterState {
+  const activeGrimoire =
+    savedRun?.activeDungeon?.mode === 'daily' && savedRun.activeDungeon.dailyDateKey
+      ? getDailyChallengeSpec(savedRun.activeDungeon.dailyDateKey).grimoire
+      : account.equippedGrimoire;
+  const gStats = getGrimoireStats(activeGrimoire);
+  const rankStats = getRankStats(account.mageRank);
+  const startMaxHp = 300 + rankStats.bonusMaxHp;
+  const startDiscards = gStats.discards + rankStats.bonusDiscards;
+
+  const baseState: CharacterState = {
+    name: profile.name,
+    race: (profile.avatarConfig.race as CharacterState['race']) || 'Elfo',
+    avatarConfig: profile.avatarConfig,
+    maxHp: startMaxHp,
+    hp: startMaxHp,
+    shield: 0,
+    baseDamage: 0,
+    form: 'BASIC',
+    hasTransformed: false,
+    deckTheme: activeGrimoire.deckTheme,
+    discardsLeft: startDiscards,
+    maxDiscards: startDiscards,
+    maxSpells: gStats.maxSpells + rankStats.bonusHands,
+    spellsLeft: gStats.maxSpells + rankStats.bonusHands,
+    mageRank: account.mageRank,
+    mageXp: account.mageXp,
+    nextRankXp: MAGE_RANKS[account.mageRank].xpNeeded,
+    equippedGrimoire: activeGrimoire,
+    grimoireInventory: account.grimoireInventory,
+    unlockedTitles: account.unlockedTitles || [],
+    activeTitle: account.activeTitle || '',
+    adventureState: createEmptyAdventureState(),
+    burstCharge: 0,
+    isBurstActive: false,
+    burstTurnsLeft: 0
+  };
+
+  if (!savedRun) return baseState;
+
+  const { nextAdv } = syncAdventureWithGrimoire(savedRun.playerCombat.adventureState, activeGrimoire);
+  // Preserva o maxHp real da run salva (evita resetar pactos como Fragilidade/Reserva Vital ao recarregar)
+  const preservedMaxHp = Math.max(1, savedRun.playerCombat.maxHp || startMaxHp);
+  const syncedDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdv.bonusDiscards || 0);
+  const syncedSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdv.extraHandsBonus || 0);
+  return {
+    ...baseState,
+    ...savedRun.playerCombat,
+    maxHp: preservedMaxHp,
+    hp: Math.min(preservedMaxHp, Math.max(1, savedRun.playerCombat.hp)),
+    maxDiscards: syncedDiscards,
+    discardsLeft: Math.min(syncedDiscards, savedRun.playerCombat.discardsLeft),
+    maxSpells: syncedSpells,
+    spellsLeft: Math.min(syncedSpells, Math.max(1, savedRun.playerCombat.spellsLeft)),
+    adventureState: nextAdv,
+    equippedGrimoire: activeGrimoire,
+    deckTheme: activeGrimoire.deckTheme
+  };
 }
 
 export const App: React.FC = () => {
@@ -510,7 +598,18 @@ export const App: React.FC = () => {
   const [isSaveSlotModalOpen, setIsSaveSlotModalOpen] = useState(false);
   const [saveSlotRefreshToken, setSaveSlotRefreshToken] = useState(0);
   const [language, setLanguage] = useState<AppLanguage>(() => initialPrefsRef.current.language || 'pt-BR');
+  const [, setLocaleReadyTick] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void loadLocale(language).then(() => {
+      if (active) setLocaleReadyTick((n) => n + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [language]);
   const [isBootSplashVisible, setIsBootSplashVisible] = useState(true);
+  const [introMusicHandedOff, setIntroMusicHandedOff] = useState(false);
   const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => Boolean(initialPrefsRef.current.reducedMotion));
@@ -520,6 +619,12 @@ export const App: React.FC = () => {
   const [maxRiskSealsClearedByDungeon, setMaxRiskSealsClearedByDungeon] = useState<Record<string, number>>(
     () => loadAccountState().maxRiskSealsClearedByDungeon || {}
   );
+  const [dailyChallengeRecords, setDailyChallengeRecords] = useState(
+    () => loadAccountState().dailyChallengeRecords || {}
+  );
+  const [isDailyModalOpen, setIsDailyModalOpen] = useState(false);
+  const todayDailySpec = useMemo(() => getDailyChallengeSpec(), []);
+  const [floorTransitionBanner, setFloorTransitionBanner] = useState<FloorTransitionBannerInfo | null>(null);
   const [bossBanter, setBossBanter] = useState<string | null>(null);
   const bossBanterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | null>(null);
@@ -756,74 +861,19 @@ export const App: React.FC = () => {
   }, []);
 
   // Player State with validated localStorage persistence + active run hydration
-  const [player, setPlayer] = useState<CharacterState>(() => {
-    const profile = loadMageProfile();
-    const account = loadAccountState();
-    const savedRun = initialSavedRunRef.current;
-    const gStats = getGrimoireStats(account.equippedGrimoire);
-    const rankStats = getRankStats(account.mageRank);
-    const startMaxHp = 300 + rankStats.bonusMaxHp;
-    const startDiscards = gStats.discards + rankStats.bonusDiscards;
-
-    const baseState: CharacterState = {
-      name: profile.name,
-      race: (profile.avatarConfig.race as CharacterState['race']) || 'Elfo',
-      avatarConfig: profile.avatarConfig,
-      maxHp: startMaxHp,
-      hp: startMaxHp,
-      shield: 0,
-      baseDamage: 0,
-      form: 'BASIC',
-      hasTransformed: false,
-      deckTheme: account.equippedGrimoire.deckTheme,
-      discardsLeft: startDiscards,
-      maxDiscards: startDiscards,
-      maxSpells: gStats.maxSpells,
-      spellsLeft: gStats.maxSpells,
-      mageRank: account.mageRank,
-      mageXp: account.mageXp,
-      nextRankXp: MAGE_RANKS[account.mageRank].xpNeeded,
-      equippedGrimoire: account.equippedGrimoire,
-      grimoireInventory: account.grimoireInventory,
-      unlockedTitles: account.unlockedTitles || [],
-      activeTitle: account.activeTitle || '',
-      adventureState: createEmptyAdventureState(),
-      burstCharge: 0,
-      isBurstActive: false,
-      burstTurnsLeft: 0
-    };
-
-    if (savedRun) {
-      const { nextAdv, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(
-        savedRun.playerCombat.adventureState,
-        account.equippedGrimoire
-      );
-      const syncedMaxHp = startMaxHp + bonusMaxHpFromGrimoire;
-      const syncedDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdv.bonusDiscards || 0);
-      const syncedSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdv.extraHandsBonus || 0);
-      return {
-        ...baseState,
-        ...savedRun.playerCombat,
-        maxHp: Math.max(syncedMaxHp, savedRun.playerCombat.maxHp),
-        hp: Math.min(Math.max(syncedMaxHp, savedRun.playerCombat.maxHp), savedRun.playerCombat.hp),
-        maxDiscards: syncedDiscards,
-        discardsLeft: Math.min(syncedDiscards, savedRun.playerCombat.discardsLeft),
-        maxSpells: syncedSpells,
-        spellsLeft: Math.min(syncedSpells, Math.max(1, savedRun.playerCombat.spellsLeft)),
-        adventureState: nextAdv,
-        deckTheme: account.equippedGrimoire.deckTheme
-      };
-    }
-
-    return baseState;
-  });
+  const [player, setPlayer] = useState<CharacterState>(() =>
+    hydratePlayerFromAccountAndRun(loadMageProfile(), loadAccountState(), initialSavedRunRef.current)
+  );
 
   // Persistência de conta e preferências
   useEffect(() => {
+    const ownedEquipped = player.grimoireInventory.some((g) => g.id === player.equippedGrimoire.id)
+      ? player.equippedGrimoire
+      : player.grimoireInventory[0] || GRIMOIRES[0];
     saveAccountState({
       mageXp: player.mageXp,
       mageRank: player.mageRank,
-      equippedGrimoire: player.equippedGrimoire,
+      equippedGrimoire: ownedEquipped,
       grimoireInventory: player.grimoireInventory,
       unlockedTitles: player.unlockedTitles || [],
       activeTitle: player.activeTitle || '',
@@ -839,7 +889,8 @@ export const App: React.FC = () => {
       tutorialCompletedStages,
       completedPuzzleIds,
       hasSeenOnboarding,
-      maxRiskSealsClearedByDungeon
+      maxRiskSealsClearedByDungeon,
+      dailyChallengeRecords
     });
   }, [
     player.mageXp,
@@ -860,7 +911,8 @@ export const App: React.FC = () => {
     tutorialCompletedStages,
     completedPuzzleIds,
     hasSeenOnboarding,
-    maxRiskSealsClearedByDungeon
+    maxRiskSealsClearedByDungeon,
+    dailyChallengeRecords
   ]);
 
   // Sincronização automática do registro unificado de conquistas com bridge Steamworks/Desktop
@@ -1056,219 +1108,151 @@ export const App: React.FC = () => {
     }
   }, [enqueueAchievement]);
 
-  const handleClaimMission = useCallback((mission: MissionDefinition) => {
-    setMissionsState((prev) => {
-      if (mission.kind === 'simples') {
-        const currentProg = prev.progressById[mission.id] || 0;
-        if (currentProg < mission.targetCount) return prev;
-        return {
-          ...prev,
-          progressById: {
-            ...prev.progressById,
-            [mission.id]: currentProg - mission.targetCount
-          },
-          completedCountById: {
-            ...prev.completedCountById,
-            [mission.id]: (prev.completedCountById[mission.id] || 0) + 1
-          }
-        };
-      }
-      if (prev.claimedMissionIds.includes(mission.id)) return prev;
-      return {
-        ...prev,
-        claimedMissionIds: [...prev.claimedMissionIds, mission.id],
-        completedCountById: {
-          ...prev.completedCountById,
-          [mission.id]: (prev.completedCountById[mission.id] || 0) + 1
-        }
-      };
-    });
-    const rewardGrimoire = getMissionRewardGrimoire(mission.rewardGrimoireId);
-    let leveledUpTo: MageRank | null = null;
-    setPlayer((prev) => {
-      const nextXp = prev.mageXp + mission.rewardXp;
-      let nextRank = prev.mageRank;
-      let nextThreshold = prev.nextRankXp;
-      while (nextXp >= nextThreshold) {
-        const up = getNextRank(nextRank);
-        if (!up) break;
-        nextRank = up;
-        nextThreshold = MAGE_RANKS[nextRank].xpNeeded;
-      }
-      if (nextRank !== prev.mageRank) {
-        leveledUpTo = nextRank;
-      }
-      const rankStats = getRankStats(nextRank);
-      const nextMaxHp = 300 + rankStats.bonusMaxHp;
-      const nextInventory = rewardGrimoire && !prev.grimoireInventory.some((g) => g.id === rewardGrimoire.id)
-        ? [...prev.grimoireInventory, rewardGrimoire]
-        : prev.grimoireInventory;
-      const nextTitles =
-        mission.rewardTitle && !prev.unlockedTitles?.includes(mission.rewardTitle)
-          ? [...(prev.unlockedTitles || []), mission.rewardTitle]
-          : prev.unlockedTitles || [];
-      return {
-        ...prev,
-        mageXp: nextXp,
-        mageRank: nextRank,
-        nextRankXp: nextThreshold,
-        maxHp: Math.max(prev.maxHp, nextMaxHp),
-        grimoireInventory: nextInventory,
-        unlockedTitles: nextTitles
-      };
-    });
+  const claimEligibleMissions = useCallback(
+    (missions: MissionDefinition[], singleMode: boolean) => {
+      if (missions.length === 0) return;
+      const currentState = missionsStateRef.current;
+      const nextProg = { ...currentState.progressById };
+      const nextCount = { ...currentState.completedCountById };
+      const nextClaimed = new Set(currentState.claimedMissionIds);
+      const completedSet = new Set(currentState.completedMissionIds);
+      const eligible: MissionDefinition[] = [];
 
-    if (mission.rewardTitle && !playerRef.current.unlockedTitles?.includes(mission.rewardTitle)) {
-      enqueueAchievement({
-        dedupeKey: `title-${mission.rewardTitle}`,
-        category: 'title',
-        badgeLabel: 'TÍTULO CONQUISTADO',
-        title: mission.rewardTitle,
-        subtitle: `Recompensa da missão ${mission.title}`,
-        accent: 'amber'
-      });
-    }
-
-    if (leveledUpTo) {
-      setRankUpBanner(leveledUpTo);
-      sounds.playVictory();
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.45 } });
-      window.setTimeout(() => setRankUpBanner(null), 3200);
-    }
-
-    if (rewardGrimoire) {
-      const chestTier =
-        rewardGrimoire.rarity === 'unique' || rewardGrimoire.rarity === 'legendary'
-          ? 'ancestral'
-          : rewardGrimoire.rarity === 'epic' || rewardGrimoire.rarity === 'rare'
-            ? 'noble'
-            : 'apprentice';
-      setChestModalState({
-        isOpen: true,
-        tier: chestTier,
-        chestName: `Conquista de Missão: ${mission.title}`,
-        item: rewardGrimoire,
-        isBattleReward: false
-      });
-    }
-  }, []);
-
-  const handleClaimAllMissions = useCallback((missions: MissionDefinition[]) => {
-    if (missions.length === 0) return;
-    setMissionsState((prev) => {
-      const nextProg = { ...prev.progressById };
-      const nextCount = { ...prev.completedCountById };
-      const nextClaimed = new Set(prev.claimedMissionIds);
       for (const m of missions) {
         if (m.kind === 'simples') {
           const cur = nextProg[m.id] || 0;
           if (cur >= m.targetCount) {
             nextProg[m.id] = cur - m.targetCount;
             nextCount[m.id] = (nextCount[m.id] || 0) + 1;
+            eligible.push(m);
           }
-        } else if (!nextClaimed.has(m.id)) {
+        } else if (completedSet.has(m.id) && !nextClaimed.has(m.id)) {
           nextClaimed.add(m.id);
           nextCount[m.id] = (nextCount[m.id] || 0) + 1;
+          eligible.push(m);
         }
       }
-      return {
-        ...prev,
+
+      if (eligible.length === 0) return;
+
+      const updatedMissionsState = {
+        ...currentState,
         progressById: nextProg,
         completedCountById: nextCount,
         claimedMissionIds: Array.from(nextClaimed)
       };
-    });
+      // Atualiza a ref sincronamente antes do setState para impedir duplo clique / XP infinito
+      missionsStateRef.current = updatedMissionsState;
+      setMissionsState(updatedMissionsState);
 
-    const totalXp = missions.reduce((sum, m) => sum + m.rewardXp, 0);
-    const rewardChests: Array<{
-      tier: 'apprentice' | 'noble' | 'ancestral' | 'battle_loot';
-      chestName?: string;
-      item: GrimoireItem;
-    }> = [];
-    const seenGrimIds = new Set<string>();
-    for (const m of missions) {
-      const grim = getMissionRewardGrimoire(m.rewardGrimoireId);
-      if (grim && !seenGrimIds.has(grim.id)) {
-        seenGrimIds.add(grim.id);
-        const tier =
-          grim.rarity === 'unique' || grim.rarity === 'legendary'
-            ? 'ancestral'
-            : grim.rarity === 'epic' || grim.rarity === 'rare'
-              ? 'noble'
-              : 'apprentice';
-        rewardChests.push({
-          tier,
-          chestName: `Conquista de Missão: ${m.title}`,
-          item: grim
-        });
+      const totalXp = eligible.reduce((sum, m) => sum + m.rewardXp, 0);
+      const rewardChests: Array<{
+        tier: 'apprentice' | 'noble' | 'ancestral' | 'battle_loot';
+        chestName?: string;
+        item: GrimoireItem;
+      }> = [];
+      const seenGrimIds = new Set<string>();
+      for (const m of eligible) {
+        const grim = getMissionRewardGrimoire(m.rewardGrimoireId);
+        if (grim && !seenGrimIds.has(grim.id)) {
+          seenGrimIds.add(grim.id);
+          const tier =
+            grim.rarity === 'unique' || grim.rarity === 'legendary'
+              ? 'ancestral'
+              : grim.rarity === 'epic' || grim.rarity === 'rare'
+                ? 'noble'
+                : 'apprentice';
+          rewardChests.push({
+            tier,
+            chestName: `Conquista de Missão: ${m.title}`,
+            item: grim
+          });
+        }
       }
-    }
 
-    let leveledUpTo: MageRank | null = null;
-    setPlayer((prev) => {
-      const nextXp = prev.mageXp + totalXp;
-      let nextRank = prev.mageRank;
-      let nextThreshold = prev.nextRankXp;
-      while (nextXp >= nextThreshold) {
-        const up = getNextRank(nextRank);
-        if (!up) break;
-        nextRank = up;
-        nextThreshold = MAGE_RANKS[nextRank].xpNeeded;
-      }
-      if (nextRank !== prev.mageRank) {
-        leveledUpTo = nextRank;
-      }
-      const rankStats = getRankStats(nextRank);
-      const nextMaxHp = 300 + rankStats.bonusMaxHp;
-      const existingIds = new Set(prev.grimoireInventory.map((g) => g.id));
-      const newGrims = rewardChests.map((c) => c.item).filter((g) => !existingIds.has(g.id));
-      const rewardTitles = missions.map((m) => m.rewardTitle).filter((t): t is string => Boolean(t));
-      const nextTitles = Array.from(new Set([...(prev.unlockedTitles || []), ...rewardTitles]));
-      return {
-        ...prev,
-        mageXp: nextXp,
-        mageRank: nextRank,
-        nextRankXp: nextThreshold,
-        maxHp: Math.max(prev.maxHp, nextMaxHp),
-        grimoireInventory: newGrims.length > 0 ? [...prev.grimoireInventory, ...newGrims] : prev.grimoireInventory,
-        unlockedTitles: nextTitles
-      };
-    });
-
-    for (const m of missions) {
-      if (m.rewardTitle && !playerRef.current.unlockedTitles?.includes(m.rewardTitle)) {
-        enqueueAchievement({
-          dedupeKey: `title-${m.rewardTitle}`,
-          category: 'title',
-          badgeLabel: 'TÍTULO CONQUISTADO',
-          title: m.rewardTitle,
-          subtitle: `Recompensa da missão ${m.title}`,
-          accent: 'amber'
-        });
-      }
-    }
-
-    if (leveledUpTo) {
-      setRankUpBanner(leveledUpTo);
-      sounds.playRankUp();
-      confetti({ particleCount: 95, spread: 80, origin: { y: 0.45 } });
-      window.setTimeout(() => setRankUpBanner(null), 3200);
-    }
-
-    if (rewardChests.length > 0) {
-      const [first, ...rest] = rewardChests;
-      setChestModalState({
-        isOpen: true,
-        tier: first.tier,
-        chestName: first.chestName,
-        item: first.item,
-        isBattleReward: false
+      let leveledUpTo: MageRank | null = null;
+      setPlayer((prev) => {
+        const nextXp = prev.mageXp + totalXp;
+        let nextRank = prev.mageRank;
+        let nextThreshold = prev.nextRankXp;
+        while (nextXp >= nextThreshold) {
+          const up = getNextRank(nextRank);
+          if (!up) break;
+          nextRank = up;
+          nextThreshold = MAGE_RANKS[nextRank].xpNeeded;
+        }
+        if (nextRank !== prev.mageRank) {
+          leveledUpTo = nextRank;
+        }
+        const prevRankStats = getRankStats(prev.mageRank);
+        const nextRankStats = getRankStats(nextRank);
+        const rankHpDelta = Math.max(0, nextRankStats.bonusMaxHp - prevRankStats.bonusMaxHp);
+        // Durante run ativa (ex.: Fragilidade/Reserva Vital), soma apenas o delta de rank sem sobrescrever o pacto
+        const nextMaxHp = prev.adventureState.isActive
+          ? prev.maxHp + rankHpDelta
+          : Math.max(prev.maxHp, 300 + nextRankStats.bonusMaxHp);
+        const existingIds = new Set(prev.grimoireInventory.map((g) => g.id));
+        const newGrims = rewardChests.map((c) => c.item).filter((g) => !existingIds.has(g.id));
+        const rewardTitles = eligible.map((m) => m.rewardTitle).filter((t): t is string => Boolean(t));
+        const nextTitles = Array.from(new Set([...(prev.unlockedTitles || []), ...rewardTitles]));
+        return {
+          ...prev,
+          mageXp: nextXp,
+          mageRank: nextRank,
+          nextRankXp: nextThreshold,
+          maxHp: nextMaxHp,
+          grimoireInventory: newGrims.length > 0 ? [...prev.grimoireInventory, ...newGrims] : prev.grimoireInventory,
+          unlockedTitles: nextTitles
+        };
       });
-      if (rest.length > 0) {
-        setChestQueue((prev) => [...prev, ...rest]);
+
+      for (const m of eligible) {
+        if (m.rewardTitle && !playerRef.current.unlockedTitles?.includes(m.rewardTitle)) {
+          enqueueAchievement({
+            dedupeKey: `title-${m.rewardTitle}`,
+            category: 'title',
+            badgeLabel: 'TÍTULO CONQUISTADO',
+            title: m.rewardTitle,
+            subtitle: `Recompensa da missão ${m.title}`,
+            accent: 'amber'
+          });
+        }
       }
-    }
-  }, []);
+
+      if (leveledUpTo) {
+        setRankUpBanner(leveledUpTo);
+        if (singleMode) sounds.playVictory();
+        else sounds.playRankUp();
+        confetti({ particleCount: singleMode ? 90 : 95, spread: singleMode ? 75 : 80, origin: { y: 0.45 } });
+        window.setTimeout(() => setRankUpBanner(null), 3200);
+      }
+
+      if (rewardChests.length > 0) {
+        const [first, ...rest] = rewardChests;
+        setChestModalState({
+          isOpen: true,
+          tier: first.tier,
+          chestName: first.chestName,
+          item: first.item,
+          isBattleReward: false
+        });
+        if (rest.length > 0) {
+          setChestQueue((prev) => [...prev, ...rest]);
+        }
+      }
+    },
+    [enqueueAchievement]
+  );
+
+  const handleClaimMission = useCallback(
+    (mission: MissionDefinition) => claimEligibleMissions([mission], true),
+    [claimEligibleMissions]
+  );
+
+  const handleClaimAllMissions = useCallback(
+    (missions: MissionDefinition[]) => claimEligibleMissions(missions, false),
+    [claimEligibleMissions]
+  );
 
   const handleClaimBestiaryDimension = useCallback((dimension: BeingDimension, titleReward: string) => {
     setClaimedBestiaryDimensions((prev) => (prev.includes(dimension) ? prev : [...prev, dimension]));
@@ -1478,6 +1462,78 @@ export const App: React.FC = () => {
     setHand(nextHand);
   }, [sortMode, isTrainingMode]);
 
+  // Clima Tático de Arena (Item 6): ativo em Expedições, Torre Infinita, Torneio e Desafio Diário
+  const currentArenaWeather = useMemo<ArenaWeatherRule | null>(() => {
+    if (isTrainingMode || activePuzzle || academySession || !activeDungeon?.isDungeonActive) {
+      return null;
+    }
+    const sceneKey = resolveExpeditionSceneKey(activeDungeon.dungeonId, false);
+    const diff = activeDungeon.difficulty || 'iniciante';
+    const fxLevel = (DIFFICULTY_INTENSITY[diff] || DIFFICULTY_INTENSITY.iniciante).fxLevel;
+    const weatherProfile = getFloorWeatherProfile(
+      sceneKey,
+      activeDungeon.currentFloor || 1,
+      fxLevel,
+      activeDungeon.dungeonId
+    );
+    return resolveArenaWeatherRule(weatherProfile);
+  }, [activeDungeon, isTrainingMode, activePuzzle, academySession]);
+
+  const recordDailyRunOutcome = useCallback(
+    (victory: boolean) => {
+      if (activeDungeon?.mode !== 'daily' || !activeDungeon.dailyDateKey) return;
+      const dateKey = activeDungeon.dailyDateKey;
+      const floorsCleared = victory
+        ? activeDungeon.totalFloors
+        : Math.max(0, (activeDungeon.currentFloor || 1) - 1);
+      const hpRatio =
+        playerRef.current.maxHp > 0
+          ? Math.max(0, playerHpRef.current / playerRef.current.maxHp)
+          : 0;
+      const score = computeDailyScore({
+        floorsCleared,
+        totalFloors: activeDungeon.totalFloors || 4,
+        totalDamageDealt: runTelemetryRef.current.totalDamageDealt,
+        maxHit: runTelemetryRef.current.maxSingleHit,
+        handsPlayed: missionRunRef.current.handsPlayed,
+        remainingHpRatio: hpRatio,
+        victory,
+        riskSealsCount: activeDungeon.activeRiskSeals?.length || 0
+      });
+
+      setDailyChallengeRecords((prev) => {
+        const existing = prev[dateKey];
+        const nextRecord = {
+          dateKey,
+          bestScore: Math.max(existing?.bestScore || 0, score),
+          victory: Boolean(existing?.victory || victory),
+          maxHit: Math.max(existing?.maxHit || 0, runTelemetryRef.current.maxSingleHit),
+          floorsCleared: Math.max(existing?.floorsCleared || 0, floorsCleared),
+          handsPlayed:
+            existing && existing.bestScore > score ? existing.handsPlayed : missionRunRef.current.handsPlayed,
+          grimoireId: playerRef.current.equippedGrimoire.id,
+          dungeonId: activeDungeon.dungeonId,
+          updatedAtIso: new Date().toISOString()
+        };
+        return { ...prev, [dateKey]: nextRecord };
+      });
+
+      enqueueAchievement({
+        dedupeKey: `daily-score-${dateKey}-${score}`,
+        category: 'mission',
+        badgeLabel: language === 'en-US' ? 'DAILY ARCANE RUN' : 'DESAFIO DIÁRIO REGISTRADO',
+        title: `${score.toLocaleString(language === 'en-US' ? 'en-US' : 'pt-BR')} PTS`,
+        subtitle: victory
+          ? language === 'en-US'
+            ? 'Daily Victory! Share your score in the Daily menu.'
+            : 'Vitória Diária! Compartilhe seu resultado no menu Diário.'
+          : `${language === 'en-US' ? 'Floor' : 'Andar'} ${floorsCleared}/${activeDungeon.totalFloors}`,
+        accent: 'amber'
+      });
+    },
+    [activeDungeon, enqueueAchievement, language]
+  );
+
   // Hook de Fluxo de Combate & Pontuação
   const battle = useBattleFlow({
     player,
@@ -1518,6 +1574,7 @@ export const App: React.FC = () => {
     setNewlyUnlockedDungeons,
     setChestModalState,
     disabledFairySlot,
+    arenaWeather: currentArenaWeather,
     isTrainingMode,
     onTrainingDamage: (dmg) => {
       setTrainingStats((prev) => ({
@@ -1658,6 +1715,9 @@ export const App: React.FC = () => {
     },
     onBattleDefeat: () => {
       if (activePuzzleRef.current) return;
+      if (activeDungeon?.mode === 'daily') {
+        recordDailyRunOutcome(false);
+      }
       if (!isTrainingMode && !academySessionRef.current && playerRef.current.hp >= playerRef.current.maxHp) {
         markMissionsCompleted(['special-circus-clown']);
       }
@@ -1711,11 +1771,33 @@ export const App: React.FC = () => {
       if (!isTrainingMode && !activePuzzleRef.current && damage > 0) {
         runTelemetryRef.current.maxSingleHit = Math.max(runTelemetryRef.current.maxSingleHit, damage);
         runTelemetryRef.current.totalDamageDealt += damage;
-        setCareerStats((prev) => ({
-          ...prev,
-          maxSingleHit: Math.max(prev.maxSingleHit, damage),
-          totalDamageDealt: prev.totalDamageDealt + damage
-        }));
+        setCareerStats((prev) => {
+          const isNewBestHit = damage > prev.maxSingleHit;
+          const nextBestHitRecord = isNewBestHit
+            ? {
+                damage,
+                spellName: impactMeta?.spellName || 'Feitiço Arcano',
+                handCategory: impactMeta?.handCategory || 'Carta Alta',
+                dominantSuit: impactMeta?.dominantSuit || 'F',
+                cards: (impactMeta?.cards || []).map((c) => ({
+                  rank: c.rank,
+                  suit: c.suit,
+                  edition: c.edition
+                })),
+                form: impactMeta?.form || playerRef.current.form,
+                grimoireName: playerRef.current.equippedGrimoire?.name || 'Grimório Élfico',
+                fairyNames: playerRef.current.adventureState.fairies.map((f) => f.name),
+                enemyName: impactMeta?.enemyName || enemyStateRef.current.name,
+                recordedAtIso: new Date().toISOString()
+              }
+            : prev.bestHitRecord;
+          return {
+            ...prev,
+            maxSingleHit: Math.max(prev.maxSingleHit, damage),
+            totalDamageDealt: prev.totalDamageDealt + damage,
+            bestHitRecord: nextBestHitRecord
+          };
+        });
         const reachedScoreIds = SCORE_MILESTONE_DEFS
           .filter((m) => damage >= m.threshold)
           .map((m) => m.id);
@@ -1771,6 +1853,9 @@ export const App: React.FC = () => {
       if (!isTrainingMode) {
         incrementSimpleProgress('simple-joker-awakening', 1);
       }
+    },
+    onDailyCompleted: () => {
+      recordDailyRunOutcome(true);
     },
     onDungeonCompleted: (dungeonId) => {
       const { usedFairies, usedContracts, usedAce, handsPlayed } = missionRunRef.current;
@@ -2073,6 +2158,11 @@ export const App: React.FC = () => {
 
   // Orquestra Adaptativa — alterna movimentos sinfônicos conforme contexto (adiado se estiver conjurando)
   useEffect(() => {
+    if (isBootSplashVisible && !introMusicHandedOff) {
+      sounds.setMusicMode('off');
+      return;
+    }
+
     const isMenuModalOpen =
       isDungeonModalOpen ||
       isTournamentModalOpen ||
@@ -2142,7 +2232,9 @@ export const App: React.FC = () => {
     activeDungeon?.mode,
     activeDungeon?.currentFloor,
     activeDungeon?.totalFloors,
-    activeDungeon?.currentStage
+    activeDungeon?.currentStage,
+    isBootSplashVisible,
+    introMusicHandedOff
   ]);
 
   // Hook de Economia / Loja de Aventura
@@ -2404,7 +2496,7 @@ export const App: React.FC = () => {
     setCurrentScreen('title');
   }, [resetCombatUiState, setTurnCount]);
 
-  // Inicializador compartilhado de combate (Expedição, Torre Infinita e Torneio)
+  // Inicializador compartilhado de combate (Expedição, Torre Infinita, Desafio Diário e Torneio)
   const initializeCombatEncounter = useCallback((params: {
     dungeonId: string;
     floorNumber: number;
@@ -2413,6 +2505,11 @@ export const App: React.FC = () => {
     activeDungeonState: ActiveDungeonState;
     enemyState: Enemy;
     bossDialogue: BossDialogueEntry | null;
+    grimoireOverride?: GrimoireItem;
+    initialFairiesOverride?: FairyItem[];
+    initialCoinsOverride?: number;
+    deterministicDeckSeed?: number;
+    floorBannerInfo?: Omit<FloorTransitionBannerInfo, 'id'> | null;
   }) => {
     const {
       dungeonId,
@@ -2421,11 +2518,16 @@ export const App: React.FC = () => {
       isNewRun,
       activeDungeonState,
       enemyState,
-      bossDialogue
+      bossDialogue,
+      grimoireOverride,
+      initialFairiesOverride,
+      initialCoinsOverride,
+      deterministicDeckSeed,
+      floorBannerInfo
     } = params;
     const currentPlayer = playerRef.current;
     const prevAdv = currentPlayer.adventureState;
-    const grimoire = currentPlayer.equippedGrimoire;
+    const grimoire = grimoireOverride || currentPlayer.equippedGrimoire;
     const gStats = getGrimoireStats(grimoire);
     const rankStats = getRankStats(currentPlayer.mageRank);
     const activeTheme = grimoire.deckTheme || 'elfico';
@@ -2440,7 +2542,7 @@ export const App: React.FC = () => {
 
     const startMaxHpBase = 300 + rankStats.bonusMaxHp;
     const { updatedFairies: rolledRoundFairies, logs: mimicRoundLogs } = isNewRun
-      ? { updatedFairies: [], logs: [] as string[] }
+      ? { updatedFairies: initialFairiesOverride ? [...initialFairiesOverride] : [], logs: [] as string[] }
       : rollMimicFairies(prevAdv.fairies || [], FAIRIES_CATALOG);
 
     const rawAdvState: AdventureRunState = isNewRun
@@ -2449,7 +2551,9 @@ export const App: React.FC = () => {
           isActive: true,
           dungeonId,
           floorNumber: 1,
-          currentStage: stageNumber
+          currentStage: stageNumber,
+          fairies: initialFairiesOverride ? [...initialFairiesOverride] : [],
+          coins: initialCoinsOverride ?? 0
         }
       : {
           ...prevAdv,
@@ -2491,6 +2595,8 @@ export const App: React.FC = () => {
 
     setPlayer((prev) => ({
       ...prev,
+      equippedGrimoire: grimoireOverride || prev.equippedGrimoire,
+      deckTheme: activeTheme,
       hp: currentHp,
       maxHp: currentMaxHp,
       baseDamage: 0,
@@ -2507,9 +2613,15 @@ export const App: React.FC = () => {
       adventureState: nextAdventureState
     }));
 
-    const runFullDeck = isNewRun
+    const baseRunDeck = isNewRun
       ? createDeck52(activeTheme, grimoire.jokersAdded)
-      : shuffleDeck(fullDeckRef.current);
+      : fullDeckRef.current;
+    const runFullDeck =
+      deterministicDeckSeed !== undefined
+        ? seededShuffle(baseRunDeck, deterministicDeckSeed)
+        : isNewRun
+          ? baseRunDeck
+          : shuffleDeck(baseRunDeck);
     const maxHandSize = getEffectiveMaxHandSize(getPlayerMaxHandSize(activeFairies), modifier);
     const { drawn, newDeck } = drawCards(runFullDeck, [], maxHandSize);
     const initialHand = sortCardsHelper(drawn, sortMode);
@@ -2539,6 +2651,14 @@ export const App: React.FC = () => {
     setNewlyUnlockedDungeons([]);
     resetCombatUiState(1);
     setActiveBossDialogue(bossDialogue);
+    if (floorBannerInfo && stageNumber === 1) {
+      setFloorTransitionBanner({
+        id: `floor-banner-${Date.now()}-${floorNumber}`,
+        ...floorBannerInfo
+      });
+    } else {
+      setFloorTransitionBanner(null);
+    }
     setCurrentScreen('battle');
 
     for (const log of mimicRoundLogs) {
@@ -2557,16 +2677,35 @@ export const App: React.FC = () => {
     }
   }, [sortMode, resetCombatUiState, language]);
 
-  // Inicializa um andar e fase de Masmorra (3 fases por andar)
-  const startDungeonFloor = useCallback((dungeonId: string, floorNumber: number, stageNumber: 1 | 2 | 3 = 1, riskSealsOverride?: RiskSealId[]) => {
+  // Inicializa um andar e fase de Masmorra (3 fases por andar — suporta também Desafio Diário com seed fixa)
+  const startDungeonFloor = useCallback((
+    dungeonId: string,
+    floorNumber: number,
+    stageNumber: 1 | 2 | 3 = 1,
+    riskSealsOverride?: RiskSealId[],
+    dailyMeta?: {
+      dateKey: string;
+      seedNumber: number;
+      grimoireOverride?: GrimoireItem;
+      startingFairy?: FairyItem;
+      startingCoins?: number;
+    }
+  ) => {
     const dungeon = getDungeonById(dungeonId);
     if (!dungeon) return;
     const floor = dungeon.floors.find((f) => f.floorNumber === floorNumber);
     if (!floor) return;
 
+    const isDailyRun = Boolean(dailyMeta) || activeDungeon?.mode === 'daily';
+    const effectiveDailyDate = dailyMeta?.dateKey || activeDungeon?.dailyDateKey;
+    const effectiveDailySeed = dailyMeta?.seedNumber ?? activeDungeon?.dailySeed;
+
     const currentPlayer = playerRef.current;
-    const activeTheme = currentPlayer.equippedGrimoire.deckTheme || 'elfico';
-    const runSeed = `${dungeonId}:${currentPlayer.clearedDungeonIds?.length || 0}`;
+    const effectiveGrimoire = dailyMeta?.grimoireOverride || currentPlayer.equippedGrimoire;
+    const activeTheme = effectiveGrimoire.deckTheme || 'elfico';
+    const runSeed = isDailyRun && effectiveDailySeed !== undefined
+      ? `daily:${effectiveDailyDate}:${effectiveDailySeed}`
+      : `${dungeonId}:${currentPlayer.clearedDungeonIds?.length || 0}`;
     const rawFloorMonster = getMonsterForFloorAndStage(floor, stageNumber, dungeon.theme, runSeed);
     const sealsForRun = riskSealsOverride ?? activeDungeon?.activeRiskSeals ?? [];
     const enemyHpMult = computeRiskEnemyHpMultiplier(sealsForRun);
@@ -2583,11 +2722,35 @@ export const App: React.FC = () => {
       dungeonId
     });
 
+    const sceneKey = resolveExpeditionSceneKey(dungeonId, false);
+    const fxLevel = (DIFFICULTY_INTENSITY[dungeon.difficulty] || DIFFICULTY_INTENSITY.iniciante).fxLevel;
+    const floorWeather = resolveArenaWeatherRule(
+      getFloorWeatherProfile(sceneKey, floorNumber, fxLevel, dungeonId)
+    );
+
     initializeCombatEncounter({
       dungeonId,
       floorNumber,
       stageNumber,
       isNewRun: floorNumber === 1 && stageNumber === 1,
+      grimoireOverride: dailyMeta?.grimoireOverride,
+      initialFairiesOverride: dailyMeta?.startingFairy ? [dailyMeta.startingFairy] : undefined,
+      initialCoinsOverride: dailyMeta?.startingCoins,
+      deterministicDeckSeed:
+        isDailyRun && effectiveDailySeed !== undefined
+          ? effectiveDailySeed + floorNumber * 31 + stageNumber * 7
+          : undefined,
+      floorBannerInfo:
+        stageNumber === 1
+          ? {
+              dungeonName: isDailyRun
+                ? `${language === 'en-US' ? 'DAILY RUN' : 'DESAFIO DIÁRIO'} (${effectiveDailyDate || ''})`
+                : dungeon.name,
+              floorLabel: `${language === 'en-US' ? 'FLOOR' : 'ANDAR'} ${floorNumber}/${dungeon.totalFloors}`,
+              environmentName: floor.name,
+              weather: floorWeather
+            }
+          : null,
       activeDungeonState: {
         dungeonId,
         difficulty: dungeon.difficulty,
@@ -2596,6 +2759,12 @@ export const App: React.FC = () => {
         clearedFloors: floorNumber - 1,
         isDungeonActive: true,
         currentStage: stageNumber,
+        mode: isDailyRun ? 'daily' : 'expedition',
+        customTitle: isDailyRun
+          ? `${language === 'en-US' ? 'Daily Run' : 'Desafio Diário'} • ${dungeon.name}`
+          : undefined,
+        dailyDateKey: effectiveDailyDate,
+        dailySeed: effectiveDailySeed,
         activeRiskSeals: sealsForRun
       },
       enemyState: {
@@ -2632,11 +2801,25 @@ export const App: React.FC = () => {
     if (!preserveRunState && floorNumber === 1 && stageNumber === 1) {
       resetRunTelemetry();
     }
+    const endlessFxLevel = (DIFFICULTY_INTENSITY[difficulty] || DIFFICULTY_INTENSITY.medio).fxLevel;
+    const endlessWeather = resolveArenaWeatherRule(
+      getFloorWeatherProfile('torre_infinita', floorNumber, endlessFxLevel, 'endless-tower')
+    );
+
     initializeCombatEncounter({
       dungeonId: 'endless-tower',
       floorNumber,
       stageNumber,
       isNewRun: !preserveRunState && floorNumber === 1 && stageNumber === 1,
+      floorBannerInfo:
+        stageNumber === 1
+          ? {
+              dungeonName: language === 'en-US' ? 'ENDLESS TOWER' : 'TORRE INFINITA',
+              floorLabel: `${language === 'en-US' ? 'FLOOR' : 'ANDAR'} ${floorNumber}`,
+              environmentName: floorName || location,
+              weather: endlessWeather
+            }
+          : null,
       activeDungeonState: {
         dungeonId: 'endless-tower',
         difficulty,
@@ -3065,6 +3248,20 @@ export const App: React.FC = () => {
     startDungeonFloor(dungeonId, 1, 1, riskSeals || []);
   };
 
+  const handleStartDailyChallenge = (spec: DailyChallengeSpec) => {
+    missionRunRef.current = { usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 };
+    resetRunTelemetry();
+    setIsDailyModalOpen(false);
+    setIsTrainingMode(false);
+    startDungeonFloor(spec.dungeon.id, 1, 1, spec.riskSeals, {
+      dateKey: spec.dateKey,
+      seedNumber: spec.seedNumber,
+      grimoireOverride: spec.grimoire,
+      startingFairy: spec.startingFairy,
+      startingCoins: spec.startingCoins
+    });
+  };
+
   // Modo Desafio Tático da Academia (Item 7 — 8 Puzzles de 1 Turno)
   const handleStartAcademyPuzzle = useCallback(
     (puzzle: AcademyPuzzleDef) => {
@@ -3344,6 +3541,11 @@ export const App: React.FC = () => {
 
   // Item 4: Forja de Cartas no Bazar (Remover / Foil / Holo / Polychrome / Transmutar Naipe)
   const handleForgeCard = (action: CardForgeAction) => {
+    if (action.kind === 'remove' && fullDeckRef.current.length <= 20) {
+      sounds.playUnequip();
+      addFloatingText('⚠️ Baralho no mínimo seguro (20 cartas)!', 'text-amber-300 font-black', false);
+      return;
+    }
     if (!handleSpendCoins(action.cost)) return;
     if (action.kind === 'remove') {
       setFullDeck((prev) => prev.filter((c) => c.id !== action.cardId));
@@ -3382,6 +3584,7 @@ export const App: React.FC = () => {
 
   // Item 5: Resolução de escolhas nos Eventos Aleatórios de Encruzilhada
   const handleSelectExpeditionEventChoice = (choice: ExpeditionEventChoice) => {
+    if (expeditionEventResult !== null) return;
     const out = choice.outcome;
     if (out.kind === 'heal_and_shield') {
       const parts: string[] = [];
@@ -3538,6 +3741,7 @@ export const App: React.FC = () => {
           ...prev,
           adventureState: {
             ...prev.adventureState,
+            maxFairies: prev.adventureState.maxFairies + 1,
             fairies: [...prev.adventureState.fairies, { ...picked, specialEffect: 'hidden' }]
           }
         }));
@@ -3584,10 +3788,35 @@ export const App: React.FC = () => {
     setLastTournamentHeal(0);
     setBattleEndStatus(null);
     setIsAdventureShopOpen(false);
-    setPlayer((prev) => ({
-      ...prev,
-      adventureState: createEmptyAdventureState()
-    }));
+    setPlayer((prev) => {
+      const savedAccount = loadAccountState();
+      const restoredGrimoire =
+        prev.grimoireInventory.some((g) => g.id === savedAccount.equippedGrimoire.id)
+          ? savedAccount.equippedGrimoire
+          : prev.grimoireInventory[0] || GRIMOIRES[0];
+      const rankStats = getRankStats(prev.mageRank);
+      const gStats = getGrimoireStats(restoredGrimoire);
+      const baseMaxHp = 300 + rankStats.bonusMaxHp;
+      const baseDiscards = gStats.discards + rankStats.bonusDiscards;
+      const baseSpells = gStats.maxSpells + rankStats.bonusHands;
+      playerHpRef.current = baseMaxHp;
+      playerSpellsLeftRef.current = baseSpells;
+      return {
+        ...prev,
+        equippedGrimoire: restoredGrimoire,
+        deckTheme: restoredGrimoire.deckTheme,
+        maxHp: baseMaxHp,
+        hp: baseMaxHp,
+        shield: 0,
+        form: 'BASIC',
+        hasTransformed: false,
+        maxDiscards: baseDiscards,
+        discardsLeft: baseDiscards,
+        maxSpells: baseSpells,
+        spellsLeft: baseSpells,
+        adventureState: createEmptyAdventureState()
+      };
+    });
     setCurrentScreen('title');
   };
 
@@ -3635,6 +3864,8 @@ export const App: React.FC = () => {
     setActivePortraitFrame('classic');
     setActiveCastStyle('standard');
     setDiscoveredEasterEggs([]);
+    setMaxRiskSealsClearedByDungeon({});
+    setDailyChallengeRecords({});
     setPlayer({
       name: profile.name,
       race: (profile.avatarConfig.race as CharacterState['race']) || 'Elfo',
@@ -3683,60 +3914,9 @@ export const App: React.FC = () => {
     const cleared = loadClearedDungeonIds(nextSlot);
     const missions = loadMissionsState(nextSlot);
     const savedRun = loadActiveRun(nextSlot);
-    const gStats = getGrimoireStats(account.equippedGrimoire);
-    const rankStats = getRankStats(account.mageRank);
-    const startMaxHp = 300 + rankStats.bonusMaxHp;
-    const startDiscards = gStats.discards + rankStats.bonusDiscards;
+    const hydratedPlayer = hydratePlayerFromAccountAndRun(profile, account, savedRun);
 
-    const basePlayerState: CharacterState = {
-      name: profile.name,
-      race: (profile.avatarConfig.race as CharacterState['race']) || 'Elfo',
-      avatarConfig: profile.avatarConfig,
-      maxHp: startMaxHp,
-      hp: startMaxHp,
-      shield: 0,
-      baseDamage: 0,
-      form: 'BASIC',
-      hasTransformed: false,
-      deckTheme: account.equippedGrimoire.deckTheme,
-      discardsLeft: startDiscards,
-      maxDiscards: startDiscards,
-      maxSpells: gStats.maxSpells,
-      spellsLeft: gStats.maxSpells,
-      mageRank: account.mageRank,
-      mageXp: account.mageXp,
-      nextRankXp: MAGE_RANKS[account.mageRank].xpNeeded,
-      equippedGrimoire: account.equippedGrimoire,
-      grimoireInventory: account.grimoireInventory,
-      unlockedTitles: account.unlockedTitles || [],
-      activeTitle: account.activeTitle || '',
-      adventureState: createEmptyAdventureState(),
-      burstCharge: 0,
-      isBurstActive: false,
-      burstTurnsLeft: 0
-    };
-
-    let hydratedPlayer: CharacterState = basePlayerState;
     if (savedRun) {
-      const { nextAdv, bonusMaxHpFromGrimoire } = syncAdventureWithGrimoire(
-        savedRun.playerCombat.adventureState,
-        account.equippedGrimoire
-      );
-      const syncedMaxHp = startMaxHp + bonusMaxHpFromGrimoire;
-      const syncedDiscards = gStats.discards + rankStats.bonusDiscards + (nextAdv.bonusDiscards || 0);
-      const syncedSpells = gStats.maxSpells + rankStats.bonusHands + (nextAdv.extraHandsBonus || 0);
-      hydratedPlayer = {
-        ...basePlayerState,
-        ...savedRun.playerCombat,
-        maxHp: Math.max(syncedMaxHp, savedRun.playerCombat.maxHp),
-        hp: Math.min(Math.max(syncedMaxHp, savedRun.playerCombat.maxHp), savedRun.playerCombat.hp),
-        maxDiscards: syncedDiscards,
-        discardsLeft: Math.min(syncedDiscards, savedRun.playerCombat.discardsLeft),
-        maxSpells: syncedSpells,
-        spellsLeft: Math.min(syncedSpells, Math.max(1, savedRun.playerCombat.spellsLeft)),
-        adventureState: nextAdv,
-        deckTheme: account.equippedGrimoire.deckTheme
-      };
       setActiveDungeon(savedRun.activeDungeon);
       setEnemy(savedRun.enemy);
       enemyHpRef.current = savedRun.enemy.hp;
@@ -3778,6 +3958,8 @@ export const App: React.FC = () => {
     setActivePortraitFrame(account.activePortraitFrame || 'classic');
     setActiveCastStyle(account.activeCastStyle || 'standard');
     setDiscoveredEasterEggs(account.discoveredEasterEggs || []);
+    setMaxRiskSealsClearedByDungeon(account.maxRiskSealsClearedByDungeon || {});
+    setDailyChallengeRecords(account.dailyChallengeRecords || {});
     setActivePuzzle(null);
     setAcademySession(null);
     setActiveBossDialogue(null);
@@ -3809,7 +3991,7 @@ export const App: React.FC = () => {
     const unlocked = unlockAllAccountProgress(player.equippedGrimoire?.id);
     const gStats = getGrimoireStats(unlocked.equippedGrimoire);
     const rankStats = getRankStats(unlocked.mageRank);
-    const nextMaxHp = 200 + rankStats.bonusMaxHp;
+    const nextMaxHp = 300 + rankStats.bonusMaxHp;
     setClearedDungeonIds([...ALL_DUNGEON_IDS]);
     if (unlocked.clearedTournamentDifficulties) {
       setClearedTournamentDifficulties(unlocked.clearedTournamentDifficulties);
@@ -4241,6 +4423,7 @@ export const App: React.FC = () => {
   };
 
   return (
+    <LocaleProvider language={language} onChangeLanguage={setLanguage}>
     <div
       id="main-content"
       tabIndex={-1}
@@ -4438,7 +4621,11 @@ export const App: React.FC = () => {
           language={language}
           onToggleLanguage={() => {
             sounds.playClick();
-            setLanguage((prev) => (prev === 'pt-BR' ? 'en-US' : 'pt-BR'));
+            setLanguage((prev) => {
+              const idx = SUPPORTED_LANGUAGES.findIndex((l) => l.code === prev);
+              const next = SUPPORTED_LANGUAGES[(idx + 1) % SUPPORTED_LANGUAGES.length];
+              return next.code;
+            });
           }}
           onOpenPatchNotes={() => {
             sounds.playClick();
@@ -4448,6 +4635,12 @@ export const App: React.FC = () => {
             sounds.playClick();
             setIsSettingsOpen(true);
           }}
+          onOpenDailyChallenge={() => {
+            sounds.playClick();
+            setIsDailyModalOpen(true);
+          }}
+          dailyCompletedToday={Boolean(dailyChallengeRecords[todayDailySpec.dateKey]?.victory)}
+          dailyBestScoreToday={dailyChallengeRecords[todayDailySpec.dateKey]?.bestScore || 0}
         />
       )}
 
@@ -4464,7 +4657,7 @@ export const App: React.FC = () => {
             onUpdateCharacter={handleUpdateCharacter}
             onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}
             onResetProgress={handleResetProgress}
-            onUnlockAll={handleUnlockAllProgress}
+            onUnlockAll={import.meta.env.DEV ? handleUnlockAllProgress : undefined}
             clearedDungeonIds={clearedDungeonIds}
             clearedTournamentDifficulties={clearedTournamentDifficulties}
             careerStats={careerStats}
@@ -4480,6 +4673,7 @@ export const App: React.FC = () => {
             onSelectPortraitFrame={setActivePortraitFrame}
             activeCastStyle={activeCastStyle}
             onSelectCastStyle={setActiveCastStyle}
+            language={language}
           />
         </Suspense>
       )}
@@ -4587,12 +4781,12 @@ export const App: React.FC = () => {
               isScoringSequence && scoringMeta
                 ? scoringMeta.spellName
                 : activeSpell
-                  ? activeSpell.name
+                  ? localizeSpell(language, activeSpell).name
                   : dominantSuit && handCategory
                     ? `${handCategory} (${SUIT_NAME_MAP[dominantSuit] || dominantSuit})`
                     : selectedCards.length > 0
                       ? (handCategory || 'Avaliando Mão...')
-                      : 'Nenhuma Mão'
+                      : t(language, 'battle.noHand')
             }
             pokerHandName={isScoringSequence && scoringMeta ? scoringMeta.handCategory : (handCategory || '')}
             dominantSuit={isScoringSequence && scoringMeta ? scoringMeta.dominantSuit : dominantSuit}
@@ -4600,8 +4794,8 @@ export const App: React.FC = () => {
               isScoringSequence && scoringMeta
                 ? scoringMeta.spellName
                 : activeSpell
-                  ? activeSpell.name
-                  : (handCategory || 'Nenhuma Mão')
+                  ? localizeSpell(language, activeSpell).name
+                  : (handCategory || t(language, 'battle.noHand'))
             }
             isScoringSequence={isScoringSequence}
             floatingTexts={floatingTexts}
@@ -4712,21 +4906,37 @@ export const App: React.FC = () => {
                 const activeDungeonObj = activeDungeon && activeDungeon.mode !== 'endless' && activeDungeon.mode !== 'tournament'
                   ? getDungeonById(activeDungeon.dungeonId)
                   : null;
-                const activeFloorObj = activeDungeonObj?.floors.find(
+                const locActiveDungeon = activeDungeonObj ? localizeDungeon(language, activeDungeonObj) : null;
+                const activeFloorObj = locActiveDungeon?.floors.find(
                   (f) => f.floorNumber === activeDungeon?.currentFloor
                 );
               
-  return (
-                  <ExpeditionLocationPlaque
-                    dungeonId={activeDungeon?.dungeonId}
-                    difficulty={activeDungeon?.difficulty || activeDungeonObj?.difficulty || 'iniciante'}
-                    location={activeDungeon?.customLocation || activeDungeonObj?.location}
-                    floorName={activeDungeon?.customFloorName || activeFloorObj?.name}
-                    floorNumber={activeDungeon?.currentFloor}
-                    totalFloors={activeDungeon?.mode === 'endless' ? undefined : activeDungeon?.totalFloors}
-                    isTrainingMode={isTrainingMode}
-                    compact={isMobileLandscape}
-                  />
+                return (
+                  <div className="flex flex-col items-center gap-1.5">
+                    <ExpeditionLocationPlaque
+                      dungeonId={activeDungeon?.dungeonId}
+                      difficulty={activeDungeon?.difficulty || activeDungeonObj?.difficulty || 'iniciante'}
+                      location={activeDungeon?.customLocation || locActiveDungeon?.location}
+                      floorName={activeDungeon?.customFloorName || activeFloorObj?.name}
+                      floorNumber={activeDungeon?.currentFloor}
+                      totalFloors={activeDungeon?.mode === 'endless' ? undefined : activeDungeon?.totalFloors}
+                      isTrainingMode={isTrainingMode}
+                      compact={isMobileLandscape}
+                    />
+                    {currentArenaWeather && (() => {
+                      const wd = getArenaWeatherDisplay(currentArenaWeather, language);
+                      return (
+                        <div
+                          title={`${wd.name} — ${wd.shortRule}`}
+                          className={`pointer-events-auto px-2.5 py-0.5 border flex items-center gap-1.5 backdrop-blur-sm shadow-lg ${currentArenaWeather.accentClass}`}
+                        >
+                          <SuitIcon suit={currentArenaWeather.accentSuit} size={13} />
+                          <span className="ui-label font-bold">{wd.name}:</span>
+                          <span className="ui-body text-slate-100 hidden sm:inline">{wd.shortRule}</span>
+                        </div>
+                      );
+                    })()}
+                  </div>
                 );
               })()}
             </div>
@@ -4748,7 +4958,7 @@ export const App: React.FC = () => {
                   <div className={`font-pixel text-amber-300 uppercase tracking-widest font-black animate-pulse bg-slate-950/95 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.5)] flex items-center gap-1.5 ${isMobileLandscape ? 'text-[9px] px-2.5 py-0.5' : 'text-xs sm:text-sm px-4 py-1.5 gap-2'}`}>
                     <Sparkles className={`${isMobileLandscape ? 'w-3 h-3' : 'w-4 h-4'} text-amber-400`} />
                     <span className={`text-white font-header font-black ${isMobileLandscape ? 'text-[11px]' : 'text-sm sm:text-base'}`}>
-                      {(scoringMeta?.spellName || activeSpell?.name || handCategory || 'FEITIÇO').toUpperCase()}
+                      {(scoringMeta?.spellName || (activeSpell ? localizeSpell(language, activeSpell).name : '') || handCategory || 'FEITIÇO').toUpperCase()}
                     </span>
                     {(scoringMeta?.handCategory || handCategory) && (
                       <span className={`text-amber-400 font-pixel ${isMobileLandscape ? 'text-[9px]' : 'text-xs'}`}>
@@ -5064,7 +5274,13 @@ export const App: React.FC = () => {
                 ? handleContinueToEndlessFromExpedition
                 : undefined
             }
-            dungeonName={activeDungeon?.customTitle || (activeDungeon ? getDungeonById(activeDungeon.dungeonId)?.name : DUNGEONS[0].name)}
+            dungeonName={
+              activeDungeon?.customTitle ||
+              (() => {
+                const dObj = activeDungeon ? getDungeonById(activeDungeon.dungeonId) : DUNGEONS[0];
+                return dObj ? localizeDungeon(language, dObj).name : DUNGEONS[0].name;
+              })()
+            }
             currentFloor={activeDungeon?.currentFloor || 1}
             totalFloors={activeDungeon?.totalFloors || DUNGEONS[0].totalFloors}
             isDungeonBoss={
@@ -5821,7 +6037,24 @@ export const App: React.FC = () => {
               if (patch.colorblindSuits !== undefined) setColorblindSuits(patch.colorblindSuits);
               if (patch.hapticsEnabled !== undefined) setHapticsEnabledState(patch.hapticsEnabled);
             }}
+            onReplayIntro={() => {
+              setIsSettingsOpen(false);
+              setIntroMusicHandedOff(false);
+              setIsBootSplashVisible(true);
+            }}
             onClose={() => setIsSettingsOpen(false)}
+          />
+        )}
+
+        {isDailyModalOpen && (
+          <DailyChallengeModal
+            isOpen={isDailyModalOpen}
+            spec={todayDailySpec}
+            todayRecord={dailyChallengeRecords[todayDailySpec.dateKey] || null}
+            totalDailyVictories={Object.values(dailyChallengeRecords).filter((r) => r.victory).length}
+            language={language}
+            onStartDaily={handleStartDailyChallenge}
+            onClose={() => setIsDailyModalOpen(false)}
           />
         )}
 
@@ -5833,14 +6066,29 @@ export const App: React.FC = () => {
         )}
       </Suspense>
 
+      <FloorTransitionBanner
+        banner={floorTransitionBanner}
+        language={language}
+        reducedMotion={reducedMotion}
+        onDone={() => setFloorTransitionBanner(null)}
+      />
+
       {isBootSplashVisible && (
         <GameLoadingSplash
           language={language}
           reducedMotion={reducedMotion}
-          onComplete={() => setIsBootSplashVisible(false)}
+          onHandOffMenuMusic={() => {
+            setIntroMusicHandedOff(true);
+            sounds.setMusicMode('menu');
+          }}
+          onComplete={() => {
+            setIntroMusicHandedOff(true);
+            setIsBootSplashVisible(false);
+          }}
         />
       )}
     </div>
+    </LocaleProvider>
   );
 };
 

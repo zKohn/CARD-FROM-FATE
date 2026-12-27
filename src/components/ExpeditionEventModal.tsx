@@ -1,6 +1,6 @@
 import React from 'react';
 import { ExpeditionEventChoice, ExpeditionEventDef } from '../data/expeditionEvents';
-import { AppLanguage, t } from '../i18n/translations';
+import { AppLanguage, localizeEvent, t } from '../i18n/translations';
 import { sounds } from '../audio/soundSystem';
 import { Compass, Sparkles, Coins } from 'lucide-react';
 
@@ -50,6 +50,7 @@ export const ExpeditionEventModal: React.FC<ExpeditionEventModalProps> = ({
   onContinue
 }) => {
   if (!event) return null;
+  const locEvent = localizeEvent(language, event);
   const style = ACCENT_CLASSES[event.accent];
 
   const getChoiceCost = (choice: ExpeditionEventChoice): number => {
@@ -76,9 +77,9 @@ export const ExpeditionEventModal: React.FC<ExpeditionEventModalProps> = ({
               <span>{t(language, 'event.badge')}</span>
             </span>
             <h2 id="expedition-event-title" className={`ui-title ${style.title}`}>
-              {event.title}
+              {locEvent.title}
             </h2>
-            <p className="ui-label text-slate-400">{event.subtitle}</p>
+            <p className="ui-label text-slate-400">{locEvent.subtitle}</p>
           </div>
           <div className="px-2.5 py-1.5 bg-slate-900 border border-amber-500/50 flex items-center gap-1.5 shrink-0">
             <Coins className="w-4 h-4 text-amber-400" aria-hidden="true" />
@@ -88,7 +89,7 @@ export const ExpeditionEventModal: React.FC<ExpeditionEventModalProps> = ({
 
         {/* Narração */}
         <p className="ui-body text-slate-200 leading-relaxed bg-slate-950/75 border border-slate-800 p-3.5">
-          {event.narration}
+          {locEvent.narration}
         </p>
 
         {/* Escolhas ou Resultado */}
@@ -111,7 +112,7 @@ export const ExpeditionEventModal: React.FC<ExpeditionEventModalProps> = ({
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">
-            {event.choices.map((choice) => {
+            {locEvent.choices.map((choice) => {
               const cost = getChoiceCost(choice);
               const disabled = cost > 0 && playerCoins < cost;
               return (

@@ -68,15 +68,30 @@ export function useRunEconomy({
     return true;
   };
 
-  const handleBuyFairy = (fairy: FairyItem) => {
-    const adv = player.adventureState;
+  const mapAllDeckPiles = (fn: (c: Card) => Card) => {
+    setFullDeck((prev) => prev.map(fn));
+    setDeck((prev) => prev.map(fn));
+    setHand((prev) => prev.map(fn));
+    setDiscardPile((prev) => prev.map(fn));
+  };
+
+  const filterAllDeckPiles = (pred: (c: Card) => boolean) => {
+    setFullDeck((prev) => prev.filter(pred));
+    setDeck((prev) => prev.filter(pred));
+    setHand((prev) => prev.filter(pred));
+    setDiscardPile((prev) => prev.filter(pred));
+  };
+
+  const handleBuyFairy = (fairy: FairyItem, priceOverride?: number) => {
+    const adv = playerRef.current.adventureState;
+    const effectiveCost = priceOverride ?? fairy.costCoins;
     const allowDuplicates = adv.allowDuplicateFairies || adv.contractsSigned?.includes('contract-duplicata-fadas');
     if (!allowDuplicates && adv.fairies.some((cf) => cf.id === fairy.id || cf.name === fairy.name)) {
       addFloatingText('⚠️ VOCÊ JÁ POSSUI ESSA FADA!', 'text-amber-400 font-bold', false);
       return;
     }
     const minCoins = getMinAllowedCoins(adv.fairies);
-    if (adv.coins - fairy.costCoins < minCoins) return;
+    if (adv.coins - effectiveCost < minCoins) return;
     const effectiveFairy: FairyItem = adv.allPurchasedFairiesHidden
       ? { ...fairy, specialEffect: 'hidden' }
       : fairy;
@@ -101,7 +116,7 @@ export function useRunEconomy({
       ...prev,
       adventureState: {
         ...prev.adventureState,
-        coins: prev.adventureState.coins - fairy.costCoins,
+        coins: prev.adventureState.coins - effectiveCost,
         fairies: nextFairies,
         maxFairies: isHiddenFairy ? prev.adventureState.maxFairies + 1 : prev.adventureState.maxFairies
       }
@@ -118,6 +133,13 @@ export function useRunEconomy({
 
   const handleSellFairy = (fairy: FairyItem, slotIndex?: number) => {
     const refund = Math.max(1, Math.floor(fairy.costCoins / 2));
+    // Impede exploit de vender a fada de crédito enquanto estiver em dívida ativa
+    const currentAdv = playerRef.current.adventureState;
+    if (getFairyBehaviorKey(fairy) === 'cartao_credito' && currentAdv.coins + refund < 0) {
+      sounds.playUnequip();
+      addFloatingText('⚠️ Quite sua dívida antes de vender o Cartão de Crédito Arcano!', 'text-rose-400 font-bold', false, 'rule');
+      return;
+    }
     setPlayer((prev) => {
       const targetIdx = slotIndex !== undefined ? slotIndex : prev.adventureState.fairies.findIndex((f) => f.id === fairy.id);
       if (targetIdx < 0) return prev;
@@ -159,20 +181,41 @@ export function useRunEconomy({
 
   const handleBuyContract = (
     contract: ContractItem,
-    options?: { cardId?: string; cardIds?: string[]; newSuit?: Card['suit'] }
+    options?: { cardId?: string; cardIds?: string[]; newSuit?: Card['suit'] },
+    priceOverride?: number
   ) => {
-    const minCoins = getMinAllowedCoins(player.adventureState.fairies);
-    if (player.adventureState.coins - contract.costCoins < minCoins) return;
+    const advSnapshot = playerRef.current.adventureState;
+    const effectiveCost = priceOverride ?? contract.costCoins;
+    const minCoins = getMinAllowedCoins(advSnapshot.fairies);
+    if (advSnapshot.coins - effectiveCost < minCoins) return;
 
     const actionType = contract.action.type;
-    if (actionType === 'destroy_fairy_for_power' && player.adventureState.fairies.length === 0) {
+    if (actionType === 'destroy_fairy_for_power' && advSnapshot.fairies.length === 0) {
       addFloatingText('⚠️ Você precisa ter ao menos 1 Fada equipada para este contrato!', 'text-rose-400 font-bold', false);
       return;
     }
-    const currentVacantSlots = Math.max(0, (player.adventureState.maxFairies || 5) - player.adventureState.fairies.length);
-    if (actionType === 'empty_slots_gold_thin_suit' && currentVacantSlots === 0) {
-      addFloatingText('⚠️ Requer ao menos 1 slot de Fada vago!', 'text-rose-400 font-bold', false);
+    if (
+      actionType === 'gain_fairy' &&
+      !advSnapshot.allPurchasedFairiesHidden &&
+      advSnapshot.fairies.length >= (advSnapshot.maxFairies || 5)
+    ) {
+      addFloatingText('⚠️ SLOTS DE FADA CHEIOS!', 'text-rose-400 font-bold', false);
       return;
+    }
+    const currentVacantSlots = Math.max(0, (advSnapshot.maxFairies || 5) - advSnapshot.fairies.length);
+    if (actionType === 'empty_slots_gold_thin_suit') {
+      if (currentVacantSlots === 0) {
+        addFloatingText('⚠️ Requer ao menos 1 slot de Fada vago!', 'text-rose-400 font-bold', false);
+        return;
+      }
+      const presentNonJokerSuits = Array.from(new Set(fullDeck.filter((c) => c.suit !== 'JOKER').map((c) => c.suit)));
+      const validSuitsToExtinguish = presentNonJokerSuits.filter(
+        (s) => fullDeck.filter((c) => c.suit !== s).length >= 15
+      );
+      if (presentNonJokerSuits.length <= 1 || validSuitsToExtinguish.length === 0) {
+        addFloatingText('⚠️ Baralho pequeno demais para extinguir outro naipe!', 'text-rose-400 font-bold', false);
+        return;
+      }
     }
 
     const targetCardIds = (
@@ -186,10 +229,7 @@ export function useRunEconomy({
 
     if (actionType === 'remove_card') {
       if (targetCardIds.length === 0 || fullDeck.length - targetCardIds.length < 20) return;
-      setFullDeck((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
-      setDeck((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
-      setHand((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
-      setDiscardPile((prev) => prev.filter((c) => !targetIdSet.has(c.id)));
+      filterAllDeckPiles((c) => !targetIdSet.has(c.id));
       sounds.playDiscard();
       addFloatingText(`🗑️ ${targetCardIds.length} CARTA(S) REMOVIDA(S) DO BARALHO!`, 'text-rose-300 font-bold', false);
     } else if (actionType === 'duplicate_card' || actionType === 'shrine_sacrifice_duplicate') {
@@ -215,11 +255,7 @@ export function useRunEconomy({
     } else if (actionType === 'change_card_suit') {
       if (targetCardIds.length === 0 || !options?.newSuit) return;
       const newSuit = options.newSuit;
-      const updateCard = (c: Card) => (targetIdSet.has(c.id) ? { ...c, suit: newSuit } : c);
-      setFullDeck((prev) => prev.map(updateCard));
-      setDeck((prev) => prev.map(updateCard));
-      setHand((prev) => prev.map(updateCard));
-      setDiscardPile((prev) => prev.map(updateCard));
+      mapAllDeckPiles((c) => (targetIdSet.has(c.id) ? { ...c, suit: newSuit } : c));
       sounds.playEquip();
       addFloatingText(
         `🎨 ${targetCardIds.length} CARTA(S) ALTERADA(S) PARA ${SUIT_NAME_MAP[newSuit] || newSuit}!`,
@@ -246,10 +282,7 @@ export function useRunEconomy({
         }
         upgradedCards = picked;
         const upgradedMap = new Map(picked.map((c) => [c.id, c]));
-        setFullDeck((d) => d.map((c) => upgradedMap.get(c.id) || c));
-        setDeck((d) => d.map((c) => upgradedMap.get(c.id) || c));
-        setHand((h) => h.map((c) => upgradedMap.get(c.id) || c));
-        setDiscardPile((dp) => dp.map((c) => upgradedMap.get(c.id) || c));
+        mapAllDeckPiles((c) => upgradedMap.get(c.id) || c);
 
         const editionLabel = editionType === 'poly' ? 'POWERFUL (x1.5 Burst)' : editionType === 'foil' ? 'DAMAGE (+50 Dano)' : 'BURST (+10 Burst)';
         addFloatingText(`✨ ${picked.length} CARTAS TRANSMUTADAS EM ${editionLabel}!`, 'text-cyan-300 font-bold', false);
@@ -267,13 +300,12 @@ export function useRunEconomy({
       setFullDeck((d) => [...d, addedJokerCard!]);
       setDeck((d) => shuffleDeck([...d, addedJokerCard!]));
     } else if (actionType === 'empty_slots_gold_thin_suit') {
-      const presentSuits = Array.from(new Set(fullDeck.filter((c) => c.suit !== 'JOKER').map((c) => c.suit)));
+      const presentSuits = Array.from(new Set(fullDeck.filter((c) => c.suit !== 'JOKER').map((c) => c.suit))).filter(
+        (s) => fullDeck.filter((c) => c.suit !== s).length >= 15
+      );
       if (presentSuits.length > 0) {
         removedSuit = presentSuits[Math.floor(Math.random() * presentSuits.length)];
-        setFullDeck((d) => d.filter((c) => c.suit !== removedSuit));
-        setDeck((d) => d.filter((c) => c.suit !== removedSuit));
-        setHand((h) => h.filter((c) => c.suit !== removedSuit));
-        setDiscardPile((dp) => dp.filter((c) => c.suit !== removedSuit));
+        filterAllDeckPiles((c) => c.suit !== removedSuit);
       }
       sounds.playComboChime(false);
     } else if (actionType === 'fragility_pact') {
@@ -284,15 +316,14 @@ export function useRunEconomy({
 
     let suitExtinctMsg: string | null = null;
     if (actionType === 'empty_slots_gold_thin_suit' && removedSuit) {
-      const vacantSlots = Math.max(0, (player.adventureState.maxFairies || 5) - player.adventureState.fairies.length);
       const suitName = SUIT_NAME_MAP[removedSuit] || removedSuit;
-      suitExtinctMsg = `🔥 PACTO ELEMENTAL: +$${vacantSlots * 20} Moedas! Naipe ${suitName} extinto!`;
+      suitExtinctMsg = `🔥 PACTO ELEMENTAL: +$${currentVacantSlots * 20} Moedas! Naipe ${suitName} extinto!`;
     }
 
     setPlayer((prev) => {
       const nextAdv = {
         ...prev.adventureState,
-        coins: prev.adventureState.coins - contract.costCoins,
+        coins: prev.adventureState.coins - effectiveCost,
         contractsSigned: [...prev.adventureState.contractsSigned, contract.id],
         consumablesUsedCount: (prev.adventureState.consumablesUsedCount || 0) + 1
       };
@@ -363,12 +394,21 @@ export function useRunEconomy({
         }
       } else if (actionType === 'gain_fairy') {
         const remaining = FAIRIES.filter((f) => !nextAdv.fairies.some((cf) => cf.id === f.id));
-        if (remaining.length > 0 && nextAdv.fairies.length < nextAdv.maxFairies) {
-          nextAdv.fairies = [...nextAdv.fairies, remaining[0]];
+        const picked = remaining[Math.floor(Math.random() * remaining.length)];
+        if (picked && (nextAdv.allPurchasedFairiesHidden || nextAdv.fairies.length < nextAdv.maxFairies)) {
+          const gained = nextAdv.allPurchasedFairiesHidden ? { ...picked, specialEffect: 'hidden' as const } : picked;
+          nextAdv.fairies = [...nextAdv.fairies, gained];
+          if (gained.specialEffect === 'hidden') {
+            nextAdv.maxFairies = (nextAdv.maxFairies || 5) + 1;
+          }
         }
       } else if (actionType === 'destroy_fairy_for_power') {
         if (nextAdv.fairies.length > 0) {
+          const sacrificed = nextAdv.fairies[0];
           nextAdv.fairies = nextAdv.fairies.slice(1);
+          if (sacrificed.specialEffect === 'hidden') {
+            nextAdv.maxFairies = Math.max(5, (nextAdv.maxFairies || 5) - 1);
+          }
           nextMaxHp += 20;
           nextHp += 20;
           nextAdv.coins += 12;
@@ -450,7 +490,11 @@ export function useRunEconomy({
         nextMaxDiscards += 1;
         nextDiscardsLeft += 1;
         playerSpellsLeftRef.current = nextSpellsLeft;
-      } else if (actionType === 'positional_hand_burst_growth' || actionType === 'positional_card_dmg_growth') {
+      } else if (
+        actionType === 'positional_hand_burst_growth' ||
+        actionType === 'positional_card_dmg_growth' ||
+        actionType === 'positional_shield_to_dmg'
+      ) {
         sounds.playComboChime(false);
       }
 

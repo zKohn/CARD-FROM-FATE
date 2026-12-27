@@ -46,6 +46,7 @@ import {
 import { createAudioCueHandler } from '../vfx/audioCueBridge';
 import { triggerHaptic } from '../utils/haptics';
 import { BossBanterTrigger } from '../data/bossBanter';
+import { ArenaWeatherRule, computeArenaWeatherSpellBonus } from '../data/arenaWeather';
 
 export interface CardPopupBadge {
   text: string;
@@ -118,6 +119,12 @@ interface UseBattleFlowOptions {
       enemyHpAfter: number;
       enemyMaxHp: number;
       isPowerfulBlow: boolean;
+      spellName?: string;
+      handCategory?: PokerHandCategory;
+      dominantSuit?: CardSuit;
+      cards?: Card[];
+      form?: FormType;
+      enemyName?: string;
     }
   ) => void;
   onMaxShakeSpell?: () => void;
@@ -127,6 +134,7 @@ interface UseBattleFlowOptions {
   onJokerTransformed?: (form: FormType) => void;
   onStageVictory?: (defeatedEnemy: Enemy) => void;
   onDungeonCompleted?: (dungeonId: string) => void;
+  onDailyCompleted?: () => void;
   onEndlessFloorCleared?: (floorNumber: number) => void;
   onTournamentCompleted?: (difficulty: TournamentDifficulty) => void;
   onTournamentHeal?: (amount: number) => void;
@@ -145,6 +153,7 @@ interface UseBattleFlowOptions {
     playerAlive: boolean;
   }) => Promise<void> | void;
   onBossBanter?: (trigger: BossBanterTrigger) => void;
+  arenaWeather?: ArenaWeatherRule | null;
   disabledFairySlot?: number | null;
 }
 
@@ -204,12 +213,14 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     onJokerTransformed,
     onStageVictory,
     onDungeonCompleted,
+    onDailyCompleted,
     onEndlessFloorCleared,
     onTournamentCompleted,
     onTournamentHeal,
     onPlayerSpellResolved,
     onEnemyTurnResolved,
-    onBossBanter
+    onBossBanter,
+    arenaWeather = null
   } = opts;
 
   const lastCastMetaRef = useRef<{
@@ -365,6 +376,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const isFloorBoss = currentStage === 3;
     const isTournamentMode = currentMode === 'tournament';
     const isEndlessMode = currentMode === 'endless';
+    const isDailyMode = currentMode === 'daily';
     const isDungeonFinalBoss = isEndlessMode
       ? false
       : isTournamentMode
@@ -374,7 +386,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     const baseCoins = currentStage === 1 ? 3 : currentStage === 2 ? 4 : 5;
     const handsBonus = Math.max(0, player.spellsLeft);
-    const interest = Math.min(5, Math.floor(player.adventureState.coins / 5));
+    const interest = Math.max(0, Math.min(5, Math.floor(player.adventureState.coins / 5)));
     earnedCoins = baseCoins + handsBonus + interest;
 
     setLastCoinsBreakdown({
@@ -416,6 +428,12 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         } else {
           tournamentHealGain = Math.max(1, Math.round(player.maxHp * 0.25));
           onTournamentHeal?.(tournamentHealGain);
+        }
+      } else if (isDailyMode) {
+        setNewlyUnlockedDungeons([]);
+        if (isFloorBoss && isDungeonFinalBoss) {
+          clearActiveRun();
+          onDailyCompleted?.();
         }
       } else {
         const dungeon = getDungeonById(activeDungeon.dungeonId);
@@ -924,6 +942,63 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     // 3. Pontuação Sequencial das Cartas (com popups na própria carta + respeito a Eclipse/Silenciamento)
     let currentShieldTrack = resolvedSpell.shield || 0;
     let currentHealTrack = Math.max(0, resolvedSpell.lifeImprove || 0);
+    const applyFairyStepEffect = (slotIdx: number, st: (typeof fairyEval.steps)[number]) => {
+      if (st.addedDamage && st.addedDamage > 0) {
+        currentDamage += st.addedDamage;
+        setScoringDisplayDamage(currentDamage);
+        sounds.playDamageAdd(1.4);
+        setFairyPopups((prev) => ({
+          ...prev,
+          [slotIdx]: { text: `+${st.addedDamage} DANO`, type: 'damage' }
+        }));
+      }
+      if (st.addedBurst && st.addedBurst > 0) {
+        currentBurst += st.addedBurst;
+        setScoringDisplayBurst(currentBurst);
+        sounds.playBurstAdd(1.3);
+        setFairyPopups((prev) => ({
+          ...prev,
+          [slotIdx]: { text: `+${st.addedBurst} BURST`, type: 'burst' }
+        }));
+      }
+      if (st.multipliedBy && st.multipliedBy > 1) {
+        currentBurst = Math.round(currentBurst * st.multipliedBy * 10) / 10;
+        setScoringDisplayBurst(currentBurst);
+        sounds.playBurstAdd(1.5);
+        setFairyPopups((prev) => ({
+          ...prev,
+          [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
+        }));
+      }
+      if (st.addedShield && st.addedShield > 0) {
+        currentShieldTrack += st.addedShield;
+        setScoringDisplayShield(currentShieldTrack);
+        sounds.playShieldAdd();
+        addFloatingText(`🛡️ +${st.addedShield} ESCUDO (${st.fairyName || 'Fada'})!`, 'text-cyan-300 font-black', false);
+        setFairyPopups((prev) => ({
+          ...prev,
+          [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
+        }));
+      }
+      if (st.addedHeal && st.addedHeal > 0) {
+        currentHealTrack += st.addedHeal;
+        setScoringDisplayHeal(currentHealTrack);
+        sounds.playLifeAdd();
+        addFloatingText(`💚 +${st.addedHeal} VIDA (${st.fairyName || 'Fada'})!`, 'text-emerald-300 font-black', false);
+        setFairyPopups((prev) => ({
+          ...prev,
+          [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
+        }));
+      }
+      if (st.addedCoins && st.addedCoins > 0) {
+        sounds.playCardSelect(1, true);
+        addFloatingText(`🪙 +$${st.addedCoins} OURO (${st.fairyName || 'Fada'})!`, 'text-amber-300 font-black', false);
+        setFairyPopups((prev) => ({
+          ...prev,
+          [slotIdx]: { text: `+$${st.addedCoins} OURO`, type: 'xburst' }
+        }));
+      }
+    };
     let scoringCardIdx = 0;
     for (const card of cardsToScorePlay) {
       setActiveScoringCardId(card.id);
@@ -989,62 +1064,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
             await waitCombat(180);
           }
           sounds.playComboChime(false);
-
-          if (st.addedDamage && st.addedDamage > 0) {
-            currentDamage += st.addedDamage;
-            setScoringDisplayDamage(currentDamage);
-            sounds.playDamageAdd(1.4);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedDamage} DANO`, type: 'damage' }
-            }));
-          }
-          if (st.addedBurst && st.addedBurst > 0) {
-            currentBurst += st.addedBurst;
-            setScoringDisplayBurst(currentBurst);
-            sounds.playBurstAdd(1.3);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedBurst} BURST`, type: 'burst' }
-            }));
-          }
-          if (st.multipliedBy && st.multipliedBy > 1) {
-            currentBurst = Math.round(currentBurst * st.multipliedBy * 10) / 10;
-            setScoringDisplayBurst(currentBurst);
-            sounds.playBurstAdd(1.5);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
-            }));
-          }
-          if (st.addedShield && st.addedShield > 0) {
-            currentShieldTrack += st.addedShield;
-            setScoringDisplayShield(currentShieldTrack);
-            sounds.playShieldAdd();
-            addFloatingText(`🛡️ +${st.addedShield} ESCUDO (${st.fairyName || 'Fada'})!`, 'text-cyan-300 font-black', false);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
-            }));
-          }
-          if (st.addedHeal && st.addedHeal > 0) {
-            currentHealTrack += st.addedHeal;
-            setScoringDisplayHeal(currentHealTrack);
-            sounds.playLifeAdd();
-            addFloatingText(`💚 +${st.addedHeal} VIDA (${st.fairyName || 'Fada'})!`, 'text-emerald-300 font-black', false);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
-            }));
-          }
-          if (st.addedCoins && st.addedCoins > 0) {
-            sounds.playCardSelect(1, true);
-            addFloatingText(`🪙 +$${st.addedCoins} OURO (${st.fairyName || 'Fada'})!`, 'text-amber-300 font-black', false);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+$${st.addedCoins} OURO`, type: 'xburst' }
-            }));
-          }
+          applyFairyStepEffect(slotIdx, st);
           await waitCombat(560);
           setActiveScoringFairySlot(null);
           setFairyPopups({});
@@ -1069,61 +1089,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         sounds.playComboChime(false);
 
         for (const st of fSteps) {
-          if (st.addedDamage && st.addedDamage > 0) {
-            currentDamage += st.addedDamage;
-            setScoringDisplayDamage(currentDamage);
-            sounds.playDamageAdd(1.4);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedDamage} DANO`, type: 'damage' }
-            }));
-          }
-          if (st.addedBurst && st.addedBurst > 0) {
-            currentBurst += st.addedBurst;
-            setScoringDisplayBurst(currentBurst);
-            sounds.playBurstAdd(1.3);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedBurst} BURST`, type: 'burst' }
-            }));
-          }
-          if (st.multipliedBy && st.multipliedBy > 1) {
-            currentBurst = Math.round(currentBurst * st.multipliedBy * 10) / 10;
-            setScoringDisplayBurst(currentBurst);
-            sounds.playBurstAdd(1.5);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `x${st.multipliedBy} BURST`, type: 'xburst' }
-            }));
-          }
-          if (st.addedShield && st.addedShield > 0) {
-            currentShieldTrack += st.addedShield;
-            setScoringDisplayShield(currentShieldTrack);
-            sounds.playShieldAdd();
-            addFloatingText(`🛡️ +${st.addedShield} ESCUDO (${st.fairyName || 'Fada'})!`, 'text-cyan-300 font-black', false);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
-            }));
-          }
-          if (st.addedHeal && st.addedHeal > 0) {
-            currentHealTrack += st.addedHeal;
-            setScoringDisplayHeal(currentHealTrack);
-            sounds.playLifeAdd();
-            addFloatingText(`💚 +${st.addedHeal} VIDA (${st.fairyName || 'Fada'})!`, 'text-emerald-300 font-black', false);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
-            }));
-          }
-          if (st.addedCoins && st.addedCoins > 0) {
-            sounds.playCardSelect(1, true);
-            addFloatingText(`🪙 +$${st.addedCoins} OURO (${st.fairyName || 'Fada'})!`, 'text-amber-300 font-black', false);
-            setFairyPopups((prev) => ({
-              ...prev,
-              [slotIdx]: { text: `+$${st.addedCoins} OURO`, type: 'xburst' }
-            }));
-          }
+          applyFairyStepEffect(slotIdx, st);
           await waitCombat(580);
         }
         setActiveScoringFairySlot(null);
@@ -1144,6 +1110,41 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           coins: prev.adventureState.coins + fairyEval.coinsBonus
         }
       }));
+    }
+
+    // 4.5. Clima Tático de Arena (bônus elemental do ambiente do andar)
+    const weatherBonus = computeArenaWeatherSpellBonus(
+      arenaWeather,
+      resolvedDominantSuit,
+      cardsToScorePlay
+    );
+    if (arenaWeather && weatherBonus.triggered) {
+      const parts: string[] = [];
+      if (weatherBonus.damageDelta !== 0) {
+        currentDamage = Math.max(1, currentDamage + weatherBonus.damageDelta);
+        setScoringDisplayDamage(currentDamage);
+        parts.push(`${weatherBonus.damageDelta > 0 ? '+' : ''}${weatherBonus.damageDelta} DANO`);
+        if (weatherBonus.damageDelta > 0) sounds.playDamageAdd(1.25);
+      }
+      if (weatherBonus.burstDelta !== 0) {
+        currentBurst = Math.max(1, currentBurst + weatherBonus.burstDelta);
+        setScoringDisplayBurst(currentBurst);
+        parts.push(`+${weatherBonus.burstDelta} BURST`);
+        sounds.playBurstAdd(1.25);
+      }
+      if (weatherBonus.shieldDelta > 0) {
+        parts.push(`+${weatherBonus.shieldDelta} ESCUDO`);
+      }
+      if (weatherBonus.healDelta > 0) {
+        parts.push(`+${weatherBonus.healDelta} VIDA`);
+      }
+      addFloatingText(
+        `CLIMA (${arenaWeather.namePt.toUpperCase()}): ${parts.join(' • ')}`,
+        'text-sky-300 font-black',
+        false,
+        'rule'
+      );
+      await waitCombat(320);
     }
 
     // 5. Ativação da Forma Joker Ascendida no Lançamento (Dano, Burst, Vida, Escudo) + Conversões
@@ -1175,8 +1176,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(340);
     }
 
-    const baseLifeDelta = (resolvedSpell.lifeImprove || 0) + (fairyEval.healBonus || 0);
-    if (fairyEval.healBonus && fairyEval.healBonus > 0) {
+    const baseLifeDelta =
+      (resolvedSpell.lifeImprove || 0) + (fairyEval.healBonus || 0) + weatherBonus.healDelta;
+    if ((fairyEval.healBonus && fairyEval.healBonus > 0) || weatherBonus.healDelta > 0) {
       setScoringDisplayHeal(Math.max(0, baseLifeDelta));
       await waitCombat(240);
     }
@@ -1184,8 +1186,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
     const jokerHealAdded = Math.max(0, effectiveLifeDelta) - Math.max(0, baseLifeDelta);
 
-    const baseShieldGain = (resolvedSpell.shield || 0) + fairyEval.shieldBonus;
-    if (fairyEval.shieldBonus > 0) {
+    const baseShieldGain =
+      (resolvedSpell.shield || 0) + fairyEval.shieldBonus + weatherBonus.shieldDelta;
+    if (fairyEval.shieldBonus > 0 || weatherBonus.shieldDelta > 0) {
       setScoringDisplayShield(Math.max(0, baseShieldGain));
       await waitCombat(240);
     }
@@ -1548,6 +1551,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
             emitBossBanter('cataclysm_hit');
           }
         }
+        const castMeta = lastCastMetaRef.current;
         onPlayerDamageDealt?.(effectiveIncoming, {
           enemyHpBefore: startHp,
           enemyHpAfter: targetHp,
@@ -1555,7 +1559,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           isPowerfulBlow:
             isOverkill ||
             Boolean(attackFX.isSpecialSpell) ||
-            effectiveIncoming / targetMaxHp >= 0.25
+            effectiveIncoming / targetMaxHp >= 0.25,
+          spellName: castMeta?.spellName || attackFX.comboName || 'Feitiço Arcano',
+          handCategory: castMeta?.handCategory,
+          dominantSuit: castMeta?.dominantSuit,
+          cards: playedCardsThisCastRef.current,
+          form: playerRef.current.form,
+          enemyName: enemy.name
         });
 
         setEnemy((prev) => {

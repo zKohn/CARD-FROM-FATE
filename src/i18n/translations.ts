@@ -1,310 +1,399 @@
-// Sistema de Internacionalização Completo (PT-BR / EN-US) — Card From Fate
+// Sistema de Internacionalização Multi-Idioma (PT-BR, EN-US, ES-ES, ZH-TW, JA-JP) — Card From Fate
+// PT-BR é canônico inline (0 KB extra). Demais idiomas são carregados sob demanda via code-splitting.
 import type {
+  BeingDimension,
+  BeingForm,
+  BeingPower,
   CardSuit,
   ContractItem,
+  DeckTheme,
   DungeonDifficulty,
+  EquipmentRarity,
   FairyItem,
   GrimoireItem,
   MageRank,
   PokerHandCategory
 } from '../types';
+import {
+  SUPPORTED_LANGUAGES,
+  isSupportedLanguage,
+  type AppLanguage,
+  type LanguageMeta
+} from './types';
+import { getLoadedLocalePack, loadLocale, registerLocalePack } from './localeLoader';
+import {
+  localizeAchievement,
+  localizeArenaWeather,
+  localizeBossDialogue,
+  localizeContract,
+  localizeDungeon,
+  localizeEvent,
+  localizeFairy,
+  localizeGrimoire,
+  localizeLuckDuck,
+  localizeMission,
+  localizeMonster,
+  localizePuzzle,
+  localizeRiskSeal,
+  localizeSpell,
+  localizeTitle,
+  localizeTournamentDifficulty
+} from './localize';
 
-export type AppLanguage = 'pt-BR' | 'en-US';
-
-const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
-  'pt-BR': {
-    // Top bar & Menus
-    'nav.profileSlot': 'PERFIL {slot}',
-    'nav.guide': 'GUIA',
-    'nav.audio': 'SONS',
-    'nav.settings': 'OPÇÕES',
-    'nav.fullscreen': 'TELA CHEIA',
-    'nav.exitFullscreen': 'SAIR',
-    'nav.patchNotes': 'NOVIDADES',
-    'nav.language': 'PT',
-    // Title Screen Modes
-    'title.subtitle': 'RPG ROGUELIKE DE CARTAS & FEITIÇOS',
-    'title.tagline': 'Crie feitiços através de 7 naipes arcanos e derrote feras, magos e seres ancestrais para salvar o mundo humano da destruição',
-    'title.continueRun': 'CONTINUAR AVENTURA',
-    'title.continue': 'CONTINUAR',
-    'title.playExpedition': 'JOGAR / ESCOLHER EXPEDIÇÃO',
-    'title.explore': 'EXPLORAR',
-    'title.expeditions': 'EXPEDIÇÕES',
-    'title.expeditionsDesc': 'Explore masmorras elementais, derrote chefes e conquiste grimórios raros.',
-    'title.tournament': 'TORNEIO DE MAGIA',
-    'title.tournamentDesc': 'Fase de grupos e mata-mata no Coliseu Arcano narrado por Luck Duck.',
-    'title.tournamentLocked': 'Requer missão de nível Médio',
-    'title.endless': 'BATALHA INFINITA',
-    'title.endlessSub': 'Escala Infinita • Bazar',
-    'title.endlessDesc': 'Escalamento infinito sem limites. Recorde: Andar {floor}.',
-    'title.academy': 'ACADEMIA DE BATALHA DO LESTE',
-    'title.academySub': '(Tutorial de Jogos)',
-    'title.academyDesc': 'Tutorial do jogo e 8 Desafios Táticos de 1 turno com a Prof.ª Alice Voltia.',
-    'title.training': 'MODO TREINO',
-    'title.trainingSub': 'Espantalho & Fadas',
-    'title.trainingDesc': 'Teste combinações de fadas, contratos e grimórios livremente.',
-    'title.missions': 'MISSÕES',
-    'title.missionsSub': 'Desafios & Grimórios',
-    'title.profile': 'PERFIL DO MAGO',
-    'title.profileSub': 'Grimórios & Visual',
-    'title.character': 'PERFIL & GRIMÓRIOS',
-    'title.spells': 'FEITIÇOS',
-    'title.spellsSub': '7 Naipes + Poker',
-    'title.grimoire': 'LIVRO DE FEITIÇOS',
-    'title.legal': 'Privacidade & Termos',
-    // Dungeon Modal
-    'dungeon.title': 'EXPEDIÇÕES',
-    'dungeon.start': 'INICIAR',
-    'dungeon.locked': 'BLOQUEADA',
-    // Battle HUD
-    'battle.hands': 'MÃOS',
-    'battle.discards': 'DESCARTES',
-    'battle.activeHand': 'MÃO ATIVA',
-    'battle.scoring': 'PONTUANDO...',
-    'battle.evaluating': 'Avaliando Mão...',
-    'battle.noHand': 'Nenhuma Mão',
-    'battle.damage': 'DANO',
-    'battle.heal': 'VIDA',
-    'battle.shield': 'ESCUDO',
-    'battle.enemy_shield': 'ESCUDO DO INIMIGO:',
-    'battle.gold': 'DINHEIRO',
-    'battle.activeGrimoire': 'GRIMÓRIO ATIVO',
-    'battle.activeContracts': 'CONTRATOS ATIVOS',
-    'battle.expeditionsBtn': 'MASMORRAS ARCANAS',
-    'hud.hands': 'MÃOS',
-    'hud.discards': 'DESCARTES',
-    'hud.activeHand': 'MÃO ATIVA',
-    'hud.noHand': 'Nenhuma Mão',
-    'hud.damage': 'DANO',
-    'hud.burst': 'BURST',
-    'hud.coins': 'DINHEIRO',
-    'hud.shield': 'ESCUDO ÉGIDE',
-    'hud.activeGrimoire': 'GRIMÓRIO ATIVO',
-    'hud.contracts': 'CONTRATOS ATIVOS',
-    'hud.dungeons': 'MASMORRAS ARCANAS',
-    'hud.audioVolumes': 'ÁUDIO & VOLUMES',
-    'hud.deck': 'BARALHO',
-    'hud.playHand': 'JOGAR MÃO',
-    'hud.discard': 'DESCARTAR',
-    'hud.sort': 'ORDEM',
-    'hud.sortRank': 'VALOR',
-    'hud.sortSuit': 'NAIPE',
-    // Save Slots & Transfer
-    'slots.title': 'SLOTS DE PERFIL (3 CONTAS)',
-    'slots.subtitle': 'Cada slot mantém progresso independente. Troque de conta, transfira via código ou resete apenas um slot preservando os demais.',
-    'slots.active': 'ATIVO',
-    'slots.empty': 'VAZIO',
-    'slots.saved': 'SALVO',
-    'slots.newJourney': 'Nova Jornada',
-    'slots.newJourneyDesc': 'Comece uma conta zerada do nível Aprendiz sem afetar seus outros perfis.',
-    'slots.continueProfile': 'CONTINUAR NESTE PERFIL',
-    'slots.startNewAccount': 'INICIAR NOVA CONTA',
-    'slots.loadProfile': 'CARREGAR PERFIL',
-    'slots.resetSlot': 'RESETAR SLOT {slot}',
-    'slots.transferBtn': 'TRANSFERIR (CÓDIGO)',
-    'slots.copyCode': 'COPIAR CÓDIGO DO PERFIL',
-    'slots.copied': 'CÓDIGO COPIADO!',
-    'slots.importCode': 'IMPORTAR CÓDIGO NESTE SLOT',
-    'slots.importPlaceholder': 'Cole o código CFF1:... exportado de outro dispositivo',
-    // Onboarding
-    'welcome.badge': 'BEM-VINDO A CARD FROM FATE',
-    'welcome.title': 'INICIE SUA JORNADA ARCANA',
-    'welcome.quote': '“Olá, jovem conjurador! Sou a Professora Alice Voltia. Escolha como deseja ser chamado na Academia — posso te guiar na sua primeira batalha agora mesmo!”',
-    'welcome.nameLabel': 'NOME DO SEU MAGO',
-    'welcome.startAcademy': 'COMEÇAR PELA ACADEMIA (RECOMENDADO)',
-    'welcome.skipMenu': 'IR DIRETO AO MENU PRINCIPAL',
-    // Bazaar Forge
-    'forge.tab': 'FORJA DE CARTAS',
-    'forge.title': 'FORJA DE ENCANTAMENTO & REMOÇÃO',
-    'forge.subtitle': 'Aprimore uma carta do seu baralho ou remova uma carta fraca (1 serviço por visita ao Bazar).',
-    'forge.used': 'FORJA JÁ UTILIZADA NESTA VISITA',
-    'forge.remove': 'REMOVER CARTA',
-    'forge.foil': 'FOIL (+50 DANO)',
-    'forge.holo': 'HOLO (+10 BURST)',
-    'forge.poly': 'POLY (×1,5 BURST)',
-    'forge.transmute': 'TRANSMUTAR NAIPE',
-    // Crossroads Event
-    'event.badge': 'ENCRUZILHADA DA EXPEDIÇÃO',
-    'event.continue': 'SEGUIR ADIANTE',
-    // Patch Notes & PWA
-    'patch.title': 'NOVIDADES & CRÉDITOS',
-    'patch.tabChangelog': 'NOTAS DA VERSÃO',
-    'patch.tabCredits': 'CRÉDITOS',
-    'pwa.updateAvailable': 'Nova versão disponível!',
-    'pwa.updateBtn': 'ATUALIZAR AGORA',
-    // Risk Seals
-    'risk.title': 'SELOS DE RISCO (OPCIONAIS)',
-    'risk.subtitle': 'Ative desafios extras nesta expedição já concluída para multiplicar o XP conquistado.',
-    'risk.bonus': '+{pct}% XP EXTRA',
-    'risk.none': 'Nenhum selo ativo (Padrão)',
-    'risk.bestRecord': 'RECORDE',
-    'risk.lockedHint': 'Conclua esta expedição ao menos uma vez para liberar os Selos de Risco (+20% a +90% XP).',
-    // Settings & Accessibility
-    'settings.title': 'CONFIGURAÇÕES & ACESSIBILIDADE',
-    'settings.subtitle': 'Personalize velocidade, conforto visual, desempenho em celulares e vibração tátil.',
-    'settings.language': 'Idioma da Interface',
-    'settings.languageDesc': 'Alterna textos de menus, combate, guias e eventos entre Português e Inglês.',
-    'settings.speed': 'Velocidade de Combate',
-    'settings.speedDesc': '1x Padrão • 2x Rápido • 3x Turbo para veteranos.',
-    'settings.reducedMotion': 'Movimento Reduzido',
-    'settings.reducedMotionDesc': 'Desativa tremores intensos (screen-shake), flashes e animações fortes de Cut-in.',
-    'settings.batterySaver': 'Modo Economia de Bateria',
-    'settings.batterySaverDesc': 'Reduz partículas atmosféricas de fundo para celulares mais antigos ou economizar bateria.',
-    'settings.colorblind': 'Alto Contraste / Daltonismo nos Naipes',
-    'settings.colorblindDesc': 'Reforça saturação, contornos e distinção visual entre os 7 naipes elementais.',
-    'settings.haptics': 'Vibração Tátil (Celular)',
-    'settings.hapticsDesc': 'Pulso leve de vibração em impactos críticos, transformações Joker e vitórias (Android).',
-    'settings.on': 'ATIVADO',
-    'settings.off': 'DESATIVADO'
-  },
-  'en-US': {
-    // Top bar & Menus
-    'nav.profileSlot': 'PROFILE {slot}',
-    'nav.guide': 'GUIDE',
-    'nav.audio': 'AUDIO',
-    'nav.settings': 'SETTINGS',
-    'nav.fullscreen': 'FULLSCREEN',
-    'nav.exitFullscreen': 'EXIT',
-    'nav.patchNotes': 'PATCH NOTES',
-    'nav.language': 'EN',
-    // Title Screen Modes
-    'title.subtitle': 'ARCANE POKER DECKBUILDER ROGUELIKE',
-    'title.tagline': 'Weave spells across 7 arcane suits and defeat beasts, mages and ancient bosses to save the human realm',
-    'title.continueRun': 'CONTINUE RUN',
-    'title.continue': 'CONTINUE',
-    'title.playExpedition': 'PLAY / CHOOSE EXPEDITION',
-    'title.explore': 'EXPLORE',
-    'title.expeditions': 'EXPEDITIONS',
-    'title.expeditionsDesc': 'Explore elemental dungeons, defeat bosses and earn rare grimoires.',
-    'title.tournament': 'MAGIC TOURNAMENT',
-    'title.tournamentDesc': 'Group stage & knockout brackets in the Arcane Colosseum hosted by Luck Duck.',
-    'title.tournamentLocked': 'Requires a Medium expedition clear',
-    'title.endless': 'ENDLESS TOWER',
-    'title.endlessSub': 'Infinite Scaling • Bazaar',
-    'title.endlessDesc': 'Infinite scaling climb. Best record: Floor {floor}.',
-    'title.academy': 'EASTERN BATTLE ACADEMY',
-    'title.academySub': '(Game Tutorial)',
-    'title.academyDesc': 'Guided tutorial & 8 single-turn Tactical Puzzles with Prof. Alice Voltia.',
-    'title.training': 'TRAINING MODE',
-    'title.trainingSub': 'Scarecrow & Fairies',
-    'title.trainingDesc': 'Freely experiment with fairies, contracts and grimoires.',
-    'title.missions': 'MISSIONS',
-    'title.missionsSub': 'Challenges & Grimoires',
-    'title.profile': 'MAGE PROFILE',
-    'title.profileSub': 'Grimoires & Look',
-    'title.character': 'PROFILE & GRIMOIRES',
-    'title.spells': 'SPELLS',
-    'title.spellsSub': '7 Suits + Poker',
-    'title.grimoire': 'SPELLBOOK',
-    'title.legal': 'Privacy & Terms',
-    // Dungeon Modal
-    'dungeon.title': 'EXPEDITIONS',
-    'dungeon.start': 'START',
-    'dungeon.locked': 'LOCKED',
-    // Battle HUD
-    'battle.hands': 'HANDS',
-    'battle.discards': 'DISCARDS',
-    'battle.activeHand': 'ACTIVE HAND',
-    'battle.scoring': 'SCORING...',
-    'battle.evaluating': 'Evaluating Hand...',
-    'battle.noHand': 'No Hand',
-    'battle.damage': 'DMG',
-    'battle.heal': 'HEAL',
-    'battle.shield': 'SHIELD',
-    'battle.enemy_shield': 'ENEMY SHIELD:',
-    'battle.gold': 'GOLD',
-    'battle.activeGrimoire': 'ACTIVE GRIMOIRE',
-    'battle.activeContracts': 'ACTIVE CONTRACTS',
-    'battle.expeditionsBtn': 'ARCANE EXPEDITIONS',
-    'hud.hands': 'HANDS',
-    'hud.discards': 'DISCARDS',
-    'hud.activeHand': 'ACTIVE HAND',
-    'hud.noHand': 'No Hand',
-    'hud.damage': 'DAMAGE',
-    'hud.burst': 'BURST',
-    'hud.coins': 'COINS',
-    'hud.shield': 'AEGIS SHIELD',
-    'hud.activeGrimoire': 'ACTIVE GRIMOIRE',
-    'hud.contracts': 'ACTIVE CONTRACTS',
-    'hud.dungeons': 'ARCANE DUNGEONS',
-    'hud.audioVolumes': 'AUDIO & VOLUMES',
-    'hud.deck': 'DECK',
-    'hud.playHand': 'PLAY HAND',
-    'hud.discard': 'DISCARD',
-    'hud.sort': 'SORT',
-    'hud.sortRank': 'RANK',
-    'hud.sortSuit': 'SUIT',
-    // Save Slots & Transfer
-    'slots.title': 'PROFILE SLOTS (3 ACCOUNTS)',
-    'slots.subtitle': 'Each slot stores independent progress. Switch profiles, transfer via code, or reset one slot safely.',
-    'slots.active': 'ACTIVE',
-    'slots.empty': 'EMPTY',
-    'slots.saved': 'SAVED',
-    'slots.newJourney': 'New Journey',
-    'slots.newJourneyDesc': 'Start a fresh Apprentice profile without touching your other slots.',
-    'slots.continueProfile': 'CONTINUE THIS PROFILE',
-    'slots.startNewAccount': 'START NEW PROFILE',
-    'slots.loadProfile': 'LOAD PROFILE',
-    'slots.resetSlot': 'RESET SLOT {slot}',
-    'slots.transferBtn': 'TRANSFER (CODE)',
-    'slots.copyCode': 'COPY PROFILE CODE',
-    'slots.copied': 'CODE COPIED!',
-    'slots.importCode': 'IMPORT CODE INTO SLOT',
-    'slots.importPlaceholder': 'Paste the CFF1:... code exported from another device',
-    // Onboarding
-    'welcome.badge': 'WELCOME TO CARD FROM FATE',
-    'welcome.title': 'BEGIN YOUR ARCANE JOURNEY',
-    'welcome.quote': '“Welcome, young spellcaster! I am Professor Alice Voltia. Choose your mage name — I can guide you through your first battle right now!”',
-    'welcome.nameLabel': 'YOUR MAGE NAME',
-    'welcome.startAcademy': 'START AT THE ACADEMY (RECOMMENDED)',
-    'welcome.skipMenu': 'GO STRAIGHT TO MAIN MENU',
-    // Bazaar Forge
-    'forge.tab': 'CARD FORGE',
-    'forge.title': 'CARD ENCHANTMENT & REMOVAL FORGE',
-    'forge.subtitle': 'Upgrade a card in your deck or remove a weak card (1 service per Bazaar visit).',
-    'forge.used': 'FORGE ALREADY USED THIS VISIT',
-    'forge.remove': 'REMOVE CARD',
-    'forge.foil': 'FOIL (+50 DMG)',
-    'forge.holo': 'HOLO (+10 BURST)',
-    'forge.poly': 'POLY (×1.5 BURST)',
-    'forge.transmute': 'TRANSMUTE SUIT',
-    // Crossroads Event
-    'event.badge': 'EXPEDITION CROSSROADS',
-    'event.continue': 'PRESS ONWARD',
-    // Patch Notes & PWA
-    'patch.title': 'PATCH NOTES & CREDITS',
-    'patch.tabChangelog': 'CHANGELOG',
-    'patch.tabCredits': 'CREDITS',
-    'pwa.updateAvailable': 'New version available!',
-    'pwa.updateBtn': 'UPDATE NOW',
-    // Risk Seals
-    'risk.title': 'RISK SEALS (OPTIONAL)',
-    'risk.subtitle': 'Enable extra challenges on this cleared expedition to multiply your XP reward.',
-    'risk.bonus': '+{pct}% EXTRA XP',
-    'risk.none': 'No active seals (Standard)',
-    'risk.bestRecord': 'RECORD',
-    'risk.lockedHint': 'Clear this expedition at least once to unlock optional Risk Seals (+20% to +90% XP).',
-    // Settings & Accessibility
-    'settings.title': 'SETTINGS & ACCESSIBILITY',
-    'settings.subtitle': 'Customize combat speed, visual comfort, mobile battery performance and haptic feedback.',
-    'settings.language': 'Interface Language',
-    'settings.languageDesc': 'Switch menus, battle HUD, guides and events between Portuguese and English.',
-    'settings.speed': 'Combat Speed',
-    'settings.speedDesc': '1x Standard • 2x Fast • 3x Turbo for veterans.',
-    'settings.reducedMotion': 'Reduced Motion',
-    'settings.reducedMotionDesc': 'Disables intense screen-shake, flashes and heavy Cut-in motion.',
-    'settings.batterySaver': 'Battery Saver Mode',
-    'settings.batterySaverDesc': 'Reduces background weather particles for older phones or longer battery life.',
-    'settings.colorblind': 'High-Contrast / Colorblind Suits',
-    'settings.colorblindDesc': 'Boosts suit contrast, outlines and visual separation across all 7 elemental suits.',
-    'settings.haptics': 'Haptic Vibration (Mobile)',
-    'settings.hapticsDesc': 'Subtle vibration pulse on heavy impacts, Joker ascensions and victories (Android).',
-    'settings.on': 'ON',
-    'settings.off': 'OFF'
-  }
+export type { AppLanguage, LanguageMeta };
+export {
+  SUPPORTED_LANGUAGES,
+  isSupportedLanguage,
+  loadLocale,
+  getLoadedLocalePack,
+  registerLocalePack,
+  localizeAchievement,
+  localizeArenaWeather,
+  localizeBossDialogue,
+  localizeContract,
+  localizeDungeon,
+  localizeEvent,
+  localizeFairy,
+  localizeGrimoire,
+  localizeLuckDuck,
+  localizeMission,
+  localizeMonster,
+  localizePuzzle,
+  localizeRiskSeal,
+  localizeSpell,
+  localizeTitle,
+  localizeTournamentDifficulty
 };
 
-const HAND_CATEGORY_EN: Record<PokerHandCategory, string> = {
+export const PT_UI_STRINGS: Record<string, string> = {
+  // Top bar & Menus
+  'nav.profileSlot': 'PERFIL {slot}',
+  'nav.guide': 'GUIA',
+  'nav.audio': 'SONS',
+  'nav.settings': 'OPÇÕES',
+  'nav.fullscreen': 'TELA CHEIA',
+  'nav.exitFullscreen': 'SAIR',
+  'nav.patchNotes': 'NOVIDADES',
+  'nav.language': 'PT',
+  'nav.back': 'VOLTAR',
+  'nav.close': 'FECHAR',
+  'nav.cancel': 'CANCELAR',
+  'nav.confirm': 'CONFIRMAR',
+  'nav.loadingLocale': 'Carregando idioma...',
+  // Title Screen Modes
+  'title.subtitle': 'RPG ROGUELIKE DE CARTAS & FEITIÇOS',
+  'title.tagline': 'Crie feitiços através de 7 naipes arcanos e derrote feras, magos e seres ancestrais para salvar o mundo humano da destruição',
+  'title.continueRun': 'CONTINUAR AVENTURA',
+  'title.continue': 'CONTINUAR',
+  'title.playExpedition': 'JOGAR / ESCOLHER EXPEDIÇÃO',
+  'title.explore': 'EXPLORAR',
+  'title.expeditions': 'EXPEDIÇÕES',
+  'title.expeditionsDesc': 'Explore masmorras elementais, derrote chefes e conquiste grimórios raros.',
+  'title.tournament': 'TORNEIO DE MAGIA',
+  'title.tournamentDesc': 'Fase de grupos e mata-mata no Coliseu Arcano narrado por Luck Duck.',
+  'title.tournamentLocked': 'Requer missão de nível Médio',
+  'title.endless': 'BATALHA INFINITA',
+  'title.endlessSub': 'Escala Infinita • Bazar',
+  'title.endlessDesc': 'Escalamento infinito sem limites. Recorde: Andar {floor}.',
+  'title.academy': 'ACADEMIA DE BATALHA DO LESTE',
+  'title.academySub': '(Tutorial de Jogos)',
+  'title.academyDesc': 'Tutorial do jogo e 8 Desafios Táticos de 1 turno com a Prof.ª Alice Voltia.',
+  'title.training': 'MODO TREINO',
+  'title.trainingSub': 'Espantalho & Fadas',
+  'title.trainingDesc': 'Teste combinações de fadas, contratos e grimórios livremente.',
+  'title.missions': 'MISSÕES',
+  'title.missionsSub': 'Desafios & Grimórios',
+  'title.profile': 'PERFIL DO MAGO',
+  'title.profileSub': 'Grimórios & Visual',
+  'title.character': 'PERFIL & GRIMÓRIOS',
+  'title.spells': 'FEITIÇOS',
+  'title.spellsSub': '7 Naipes + Poker',
+  'title.grimoire': 'LIVRO DE FEITIÇOS',
+  'title.legal': 'Privacidade & Termos',
+  'title.dailyChallenge': 'DESAFIO DIÁRIO',
+  'title.dailySub': 'Semente Fixa • Hoje',
+  'title.dailyCleared': 'CONCLUÍDO HOJE',
+  // Dungeon Modal
+  'dungeon.title': 'EXPEDIÇÕES',
+  'dungeon.subtitle': 'Escolha uma masmorra para enfrentar seus andares, derrotar o chefe e conquistar tesouros.',
+  'dungeon.start': 'INICIAR',
+  'dungeon.startExpedition': 'INICIAR EXPEDIÇÃO',
+  'dungeon.locked': 'BLOQUEADA',
+  'dungeon.completed': 'CONCLUÍDA',
+  'dungeon.floors': '{count} Andares',
+  'dungeon.floorLabel': 'ANDAR {n}',
+  'dungeon.location': 'LOCAL',
+  'dungeon.theme': 'TEMA',
+  'dungeon.bossRank': 'PATAMAR DO CHEFE',
+  'dungeon.enemies': 'INIMIGOS DA EXPEDIÇÃO',
+  'dungeon.rewards': 'RECOMPENSAS DE CONCLUSÃO',
+  'dungeon.allDifficulties': 'TODAS',
+  'dungeon.filterLabel': 'FILTRAR DIFICULDADE',
+  'dungeon.unlockRequirement': 'REQUISITO PARA LIBERAR',
+  'dungeon.noSelection': 'Selecione uma expedição à esquerda para ver seus detalhes.',
+  // Battle HUD
+  'battle.hands': 'MÃOS',
+  'battle.discards': 'DESCARTES',
+  'battle.activeHand': 'MÃO ATIVA',
+  'battle.scoring': 'PONTUANDO...',
+  'battle.evaluating': 'Avaliando Mão...',
+  'battle.noHand': 'Nenhuma Mão',
+  'battle.damage': 'DANO',
+  'battle.heal': 'VIDA',
+  'battle.shield': 'ESCUDO',
+  'battle.enemy_shield': 'ESCUDO DO INIMIGO:',
+  'battle.gold': 'DINHEIRO',
+  'battle.activeGrimoire': 'GRIMÓRIO ATIVO',
+  'battle.activeContracts': 'CONTRATOS ATIVOS',
+  'battle.expeditionsBtn': 'MASMORRAS ARCANAS',
+  'battle.handPrefix': 'MÃO:',
+  'battle.magePrefix': 'MAGO',
+  'battle.nextIntent': 'PRÓXIMA AÇÃO',
+  'battle.clearSelection': 'LIMPAR',
+  'battle.rotatePhone': 'GIRE O CELULAR PARA BATALHAR',
+  'battle.trainingArena': 'Arena de Treino • Espaço Arcano',
+  'battle.scarecrowField': 'Campo do Espantalho',
+  'battle.freeMode': 'Modo Livre',
+  'common.floor': 'Andar',
+  'common.floors': 'Andares',
+  'hud.hands': 'MÃOS',
+  'hud.discards': 'DESCARTES',
+  'hud.activeHand': 'MÃO ATIVA',
+  'hud.noHand': 'Nenhuma Mão',
+  'hud.damage': 'DANO',
+  'hud.burst': 'BURST',
+  'hud.coins': 'DINHEIRO',
+  'hud.shield': 'ESCUDO ÉGIDE',
+  'hud.activeGrimoire': 'GRIMÓRIO ATIVO',
+  'hud.contracts': 'CONTRATOS ATIVOS',
+  'hud.dungeons': 'MASMORRAS ARCANAS',
+  'hud.audioVolumes': 'ÁUDIO & VOLUMES',
+  'hud.deck': 'BARALHO',
+  'hud.playHand': 'JOGAR MÃO',
+  'hud.discard': 'DESCARTAR',
+  'hud.sort': 'ORDEM',
+  'hud.sortRank': 'VALOR',
+  'hud.sortSuit': 'NAIPE',
+  // Bazaar / Shop
+  'bazaar.title': 'BAZAR DA AVENTURA',
+  'bazaar.shortTitle': 'BAZAR',
+  'bazaar.subtitle': 'Compre fadas arcanas para sinergias e contratos espectrais permanentes.',
+  'bazaar.floorStage': 'ANDAR {floor} • FASE {stage}/3',
+  'bazaar.runGold': 'OURO DA RUN',
+  'bazaar.riskTax': '+{pct}% TAXA DE RISCO',
+  'bazaar.equippedFairies': 'FADAS EQUIPADAS ({count} / {max})',
+  'bazaar.leftToRight': 'Ativam rigorosamente da ESQUERDA para a DIREITA',
+  'bazaar.fairiesForSale': 'FADAS À VENDA (MÁX. 3)',
+  'bazaar.contractsFixed': 'CONTRATOS ARCANOS (2 FIXOS)',
+  'bazaar.reroll': 'REROLL (${cost})',
+  'bazaar.buy': 'COMPRAR',
+  'bazaar.owned': 'JÁ ADQUIRIDA',
+  'bazaar.purchased': 'COMPRADA',
+  'bazaar.slotsFull': 'Slots Cheios',
+  'bazaar.fullShort': 'CHEIO',
+  'bazaar.hiddenSlot': 'OCULTA (+1 SLOT)',
+  'bazaar.createsSlot': 'Cria seu próprio Slot!',
+  'bazaar.sign': 'ASSINAR',
+  'bazaar.signed': 'ASSINADO',
+  'bazaar.commonContract': 'COMUM',
+  'bazaar.epicContract': 'ÉPICO',
+  'bazaar.emptySlot': 'SLOT #{n}',
+  'bazaar.empty': 'Vazio',
+  'bazaar.proceed': 'AVANÇAR',
+  'bazaar.stage2': 'FASE 2/3: DESAFIO MAIOR',
+  'bazaar.stage3': 'FASE 3/3: CHEFE DO ANDAR',
+  'bazaar.nextFloor': 'ANDAR {floor} • FASE 1/3',
+  'bazaar.finishExpedition': 'CONCLUIR EXPEDIÇÃO',
+  'bazaar.confirmForge': 'CONFIRMAR FORJA (${cost})',
+  'bazaar.newSuit': 'NOVO NAIPE:',
+  // Battle End
+  'battleEnd.victory': 'VITÓRIA!',
+  'battleEnd.defeat': 'DERROTA',
+  'battleEnd.expeditionClear': 'EXPEDIÇÃO CONCLUÍDA!',
+  'battleEnd.stageReward': 'RECOMPENSA DA FASE',
+  'battleEnd.baseGold': 'Base da Fase',
+  'battleEnd.handsBonus': 'Mãos Restantes',
+  'battleEnd.interest': 'Juros (Ouro)',
+  'battleEnd.totalGold': 'TOTAL RECEBIDO',
+  'battleEnd.enterBazaar': 'IR AO BAZAR DA AVENTURA',
+  'battleEnd.returnTitle': 'VOLTAR AO MENU',
+  'battleEnd.retry': 'TENTAR NOVAMENTE',
+  'battleEnd.noHands': 'Suas mãos acabaram antes de derrotar o oponente.',
+  'battleEnd.noCards': 'Seu baralho ficou sem cartas disponíveis.',
+  'battleEnd.hpZero': 'Sua vida chegou a zero durante o combate.',
+  // Missions & Achievements
+  'missions.title': 'MISSÕES & CONQUISTAS',
+  'missions.tabSimple': 'Simples',
+  'missions.tabExpedition': 'Expedições',
+  'missions.tabLong': 'Longas',
+  'missions.tabSpecial': 'Especiais',
+  'missions.tabAchievements': 'Conquistas',
+  'missions.claim': 'RESGATAR',
+  'missions.claimAll': 'RESGATAR TUDO ({count})',
+  'missions.claimed': 'RESGATADA',
+  'missions.inProgress': 'EM ANDAMENTO',
+  'missions.progress': 'PROGRESSO',
+  'missions.rewards': 'RECOMPENSAS',
+  // Character / Grimoire / Deck
+  'character.title': 'PERFIL DO MAGO',
+  'character.tabGrimoires': 'Grimórios',
+  'character.tabAppearance': 'Visual',
+  'character.tabTitles': 'Títulos',
+  'character.tabStats': 'Carreira',
+  'character.equipped': 'USO',
+  'character.equip': 'EQUIPAR',
+  'character.locked': 'BLOQUEADO',
+  'deck.title': 'BARALHO',
+  'deck.tabCards': 'CARTAS',
+  'deck.tabContracts': 'CONTRATOS',
+  'deck.total': 'TOTAL DO BARALHO',
+  'deck.drawPile': 'NO MONTE (COMPRA)',
+  'deck.all': 'TODAS',
+  'deck.available': 'DISPONÍVEIS',
+  'deck.played': 'JÁ JOGADAS',
+  'deck.allSuits': 'TODOS NAIPES',
+  'grimoire.title': 'LIVRO DE FEITIÇOS',
+  'grimoire.allowed': 'PERMITIDO',
+  'grimoire.blocked': 'EXIGE GRIMÓRIO SUPERIOR',
+  // Tournament
+  'tournament.title': 'TORNEIO DE MAGIA',
+  'tournament.subtitle': '32 Magos • Fase de Grupos (6 rodadas) + Mata-Mata até a Grande Final no Coliseu Arcano.',
+  'tournament.start': 'INSCREVER-SE NO TORNEIO',
+  'tournament.locked': 'VENÇA O TORNEIO ANTERIOR',
+  'tournament.champion': 'CAMPEÃO ATUAL',
+  // Save Slots & Transfer
+  'slots.title': 'SLOTS DE PERFIL (3 CONTAS)',
+  'slots.subtitle': 'Cada slot mantém progresso independente. Troque de conta, transfira via código ou resete apenas um slot preservando os demais.',
+  'slots.active': 'ATIVO',
+  'slots.empty': 'VAZIO',
+  'slots.saved': 'SALVO',
+  'slots.newJourney': 'Nova Jornada',
+  'slots.newJourneyDesc': 'Comece uma conta zerada do nível Aprendiz sem afetar seus outros perfis.',
+  'slots.continueProfile': 'CONTINUAR NESTE PERFIL',
+  'slots.startNewAccount': 'INICIAR NOVA CONTA',
+  'slots.loadProfile': 'CARREGAR PERFIL',
+  'slots.resetSlot': 'RESETAR SLOT {slot}',
+  'slots.transferBtn': 'TRANSFERIR (CÓDIGO)',
+  'slots.copyCode': 'COPIAR CÓDIGO DO PERFIL',
+  'slots.copied': 'CÓDIGO COPIADO!',
+  'slots.importCode': 'IMPORTAR CÓDIGO NESTE SLOT',
+  'slots.importPlaceholder': 'Cole o código CFF1:... exportado de outro dispositivo',
+  // Onboarding
+  'welcome.badge': 'BEM-VINDO A CARD FROM FATE',
+  'welcome.title': 'INICIE SUA JORNADA ARCANA',
+  'welcome.quote': '“Olá, jovem conjurador! Sou a Professora Alice Voltia. Escolha como deseja ser chamado na Academia — posso te guiar na sua primeira batalha agora mesmo!”',
+  'welcome.nameLabel': 'NOME DO SEU MAGO',
+  'welcome.startAcademy': 'COMEÇAR PELA ACADEMIA (RECOMENDADO)',
+  'welcome.skipMenu': 'IR DIRETO AO MENU PRINCIPAL',
+  // Bazaar Forge
+  'forge.tab': 'FORJA DE CARTAS',
+  'forge.title': 'FORJA DE ENCANTAMENTO & REMOÇÃO',
+  'forge.subtitle': 'Aprimore uma carta do seu baralho ou remova uma carta fraca (1 serviço por visita ao Bazar).',
+  'forge.used': 'FORJA JÁ UTILIZADA NESTA VISITA',
+  'forge.remove': 'REMOVER CARTA',
+  'forge.foil': 'FOIL (+50 DANO)',
+  'forge.holo': 'HOLO (+10 BURST)',
+  'forge.poly': 'POLY (×1,5 BURST)',
+  'forge.transmute': 'TRANSMUTAR NAIPE',
+  // Crossroads Event
+  'event.badge': 'ENCRUZILHADA DA EXPEDIÇÃO',
+  'event.continue': 'SEGUIR ADIANTE',
+  // Patch Notes & PWA
+  'patch.title': 'NOVIDADES & CRÉDITOS',
+  'patch.tabChangelog': 'NOTAS DA VERSÃO',
+  'patch.tabCredits': 'CRÉDITOS',
+  'pwa.updateAvailable': 'Nova versão disponível!',
+  'pwa.updateBtn': 'ATUALIZAR AGORA',
+  // Risk Seals
+  'risk.title': 'SELOS DE RISCO (OPCIONAIS)',
+  'risk.subtitle': 'Ative desafios extras nesta expedição já concluída para multiplicar o XP conquistado.',
+  'risk.bonus': '+{pct}% XP EXTRA',
+  'risk.none': 'Nenhum selo ativo (Padrão)',
+  'risk.bestRecord': 'RECORDE',
+  'risk.lockedHint': 'Conclua esta expedição ao menos uma vez para liberar os Selos de Risco (+20% a +90% XP).',
+  // Settings & Accessibility
+  'settings.title': 'CONFIGURAÇÕES & ACESSIBILIDADE',
+  'settings.subtitle': 'Personalize idioma, velocidade, conforto visual, desempenho em celulares e vibração tátil.',
+  'settings.language': 'Idioma do Jogo',
+  'settings.languageDesc': 'Carrega tradução completa sob demanda sem pesar o jogo (PT, EN, ES, 繁中, 日本語).',
+  'settings.speed': 'Velocidade de Combate',
+  'settings.speedDesc': '1x Padrão • 2x Rápido • 3x Turbo para veteranos.',
+  'settings.reducedMotion': 'Movimento Reduzido',
+  'settings.reducedMotionDesc': 'Desativa tremores intensos (screen-shake), flashes e animações fortes de Cut-in.',
+  'settings.batterySaver': 'Modo Economia de Bateria',
+  'settings.batterySaverDesc': 'Reduz partículas atmosféricas de fundo para celulares mais antigos ou economizar bateria.',
+  'settings.colorblind': 'Alto Contraste / Daltonismo nos Naipes',
+  'settings.colorblindDesc': 'Reforça saturação, contornos e distinção visual entre os 7 naipes elementais.',
+  'settings.haptics': 'Vibração Tátil (Celular)',
+  'settings.hapticsDesc': 'Pulso leve de vibração em impactos críticos, transformações Joker e vitórias (Android).',
+  'settings.on': 'ATIVADO',
+  'settings.off': 'DESATIVADO'
+};
+
+// Fallback síncrono enxuto para EN-US (usado apenas antes do chunk assíncrono terminar de baixar ou em testes síncronos)
+const EN_SYNC_FALLBACK: Record<string, string> = {
+  'nav.profileSlot': 'PROFILE {slot}',
+  'nav.guide': 'GUIDE',
+  'nav.audio': 'AUDIO',
+  'nav.settings': 'SETTINGS',
+  'nav.fullscreen': 'FULLSCREEN',
+  'nav.exitFullscreen': 'EXIT',
+  'nav.patchNotes': 'PATCH NOTES',
+  'nav.language': 'EN',
+  'title.expeditions': 'EXPEDITIONS',
+  'title.endlessDesc': 'Infinite scaling climb. Best record: Floor {floor}.',
+  'hud.playHand': 'PLAY HAND',
+  'hud.discard': 'DISCARD',
+  'hud.sort': 'SORT',
+  'hud.sortRank': 'RANK',
+  'hud.sortSuit': 'SUIT',
+  'battle.hands': 'HANDS',
+  'battle.discards': 'DISCARDS',
+  'battle.damage': 'DMG',
+  'battle.heal': 'HEAL',
+  'battle.shield': 'SHIELD',
+  'battle.gold': 'GOLD',
+  'battle.activeHand': 'ACTIVE HAND',
+  'battle.noHand': 'No Hand',
+  'battle.scoring': 'SCORING...',
+  'battle.evaluating': 'Evaluating Hand...',
+  'battle.activeGrimoire': 'ACTIVE GRIMOIRE',
+  'battle.activeContracts': 'ACTIVE CONTRACTS',
+  'battle.expeditionsBtn': 'ARCANE EXPEDITIONS',
+  'forge.title': 'CARD ENCHANTMENT & REMOVAL FORGE',
+  'forge.remove': 'REMOVE CARD',
+  'forge.foil': 'FOIL (+50 DMG)',
+  'forge.holo': 'HOLO (+10 BURST)',
+  'forge.poly': 'POLY (×1.5 BURST)',
+  'forge.transmute': 'TRANSMUTE SUIT',
+  'settings.title': 'SETTINGS & ACCESSIBILITY',
+  'settings.on': 'ON',
+  'settings.off': 'OFF'
+};
+
+const PT_SUITS: Record<CardSuit, string> = {
+  W: 'Água',
+  E: 'Terra',
+  F: 'Fogo',
+  A: 'Ar',
+  L: 'Luz',
+  S: 'Sombra',
+  V: 'Vazio',
+  JOKER: 'Joker'
+};
+
+const EN_SUITS: Record<CardSuit, string> = {
+  W: 'Water',
+  E: 'Earth',
+  F: 'Fire',
+  A: 'Air',
+  L: 'Light',
+  S: 'Shadow',
+  V: 'Void',
+  JOKER: 'Joker'
+};
+
+const EN_HAND_CATEGORIES: Record<PokerHandCategory, string> = {
   'Royal Flush': 'Royal Flush',
   'Straight Flush': 'Straight Flush',
   Quadra: 'Four of a Kind',
@@ -318,18 +407,7 @@ const HAND_CATEGORY_EN: Record<PokerHandCategory, string> = {
   'Transformação Joker': 'Joker Ascension'
 };
 
-const SUIT_NAME_EN: Record<CardSuit, string> = {
-  W: 'Water',
-  E: 'Earth',
-  F: 'Fire',
-  A: 'Air',
-  L: 'Light',
-  S: 'Shadow',
-  V: 'Void',
-  JOKER: 'Joker'
-};
-
-const RANK_TITLE_EN: Record<MageRank, string> = {
+const EN_RANKS: Record<MageRank, string> = {
   APRENDIZ: 'Apprentice Mage',
   COMPLETO: 'Full Mage',
   ESPECIALISTA: 'Specialist Mage',
@@ -338,7 +416,16 @@ const RANK_TITLE_EN: Record<MageRank, string> = {
   SUPERIOR: 'Superior Mage'
 };
 
-const DIFFICULTY_EN: Record<DungeonDifficulty, string> = {
+const PT_DIFFICULTIES: Record<DungeonDifficulty, string> = {
+  iniciante: 'Iniciante',
+  facil: 'Fácil',
+  medio: 'Médio',
+  dificil: 'Difícil',
+  expert: 'Expert',
+  supremo: 'Supremo'
+};
+
+const EN_DIFFICULTIES: Record<DungeonDifficulty, string> = {
   iniciante: 'Beginner',
   facil: 'Easy',
   medio: 'Medium',
@@ -347,19 +434,71 @@ const DIFFICULTY_EN: Record<DungeonDifficulty, string> = {
   supremo: 'Supreme'
 };
 
+const PT_RARITIES: Record<EquipmentRarity, string> = {
+  common: 'Comum',
+  rare: 'Raro',
+  epic: 'Épico',
+  legendary: 'Lendário',
+  unique: 'Único'
+};
+
+const EN_RARITIES: Record<EquipmentRarity, string> = {
+  common: 'Common',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+  unique: 'Unique'
+};
+
+const PT_DECK_THEMES: Record<DeckTheme, string> = {
+  elfico: 'Baralho Élfico',
+  sombrio: 'Baralho Sombrio',
+  iluminado: 'Baralho Iluminado',
+  vazio: 'Baralho do Vazio'
+};
+
+const EN_DECK_THEMES: Record<DeckTheme, string> = {
+  elfico: 'Elvish Deck',
+  sombrio: 'Shadow Deck',
+  iluminado: 'Radiant Light Deck',
+  vazio: 'Void Deck'
+};
+
+const PT_DIMENSIONS: Record<BeingDimension, string> = {
+  humana: 'Dimensão Humana',
+  vazio: 'Dimensão do Vazio',
+  espiritual: 'Dimensão Espiritual'
+};
+
+const EN_DIMENSIONS: Record<BeingDimension, string> = {
+  humana: 'Human Realm',
+  vazio: 'Void Realm',
+  espiritual: 'Spirit Realm'
+};
+
 export function t(
   lang: AppLanguage,
   key: string,
   vars?: Record<string, string | number>
 ): string {
-  const dict = TRANSLATIONS[lang] || TRANSLATIONS['pt-BR'];
-  let text = dict[key] ?? TRANSLATIONS['pt-BR'][key] ?? key;
+  let text: string | undefined;
+  if (lang === 'pt-BR') {
+    text = PT_UI_STRINGS[key];
+  } else {
+    const pack = getLoadedLocalePack(lang);
+    text =
+      pack?.ui.strings[key] ??
+      getLoadedLocalePack('en-US')?.ui.strings[key] ??
+      EN_SYNC_FALLBACK[key] ??
+      PT_UI_STRINGS[key];
+  }
+  let out = text ?? key;
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
-      text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+      out = out.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
     }
   }
-  return text;
+  return out;
 }
 
 export function translateHandCategory(
@@ -367,46 +506,97 @@ export function translateHandCategory(
   category: PokerHandCategory | null | undefined
 ): string {
   if (!category) return '';
-  if (lang === 'en-US') return HAND_CATEGORY_EN[category] || category;
-  return category;
+  if (lang === 'pt-BR') return category;
+  return (
+    getLoadedLocalePack(lang)?.ui.handCategories[category] ??
+    getLoadedLocalePack('en-US')?.ui.handCategories[category] ??
+    EN_HAND_CATEGORIES[category] ??
+    category
+  );
 }
 
 export function translateSuitName(lang: AppLanguage, suit: CardSuit): string {
-  if (lang === 'en-US') return SUIT_NAME_EN[suit] || suit;
-  const pt: Record<CardSuit, string> = {
-    W: 'Água',
-    E: 'Terra',
-    F: 'Fogo',
-    A: 'Ar',
-    L: 'Luz',
-    S: 'Sombra',
-    V: 'Vazio',
-    JOKER: 'Joker'
-  };
-  return pt[suit] || suit;
+  if (lang === 'pt-BR') return PT_SUITS[suit] || suit;
+  return (
+    getLoadedLocalePack(lang)?.ui.suits[suit] ??
+    getLoadedLocalePack('en-US')?.ui.suits[suit] ??
+    EN_SUITS[suit] ??
+    suit
+  );
 }
 
 export function translateRankTitle(lang: AppLanguage, rank: MageRank, fallbackPt: string): string {
-  if (lang === 'en-US') return RANK_TITLE_EN[rank] || fallbackPt;
-  return fallbackPt;
+  if (lang === 'pt-BR') return fallbackPt;
+  return (
+    getLoadedLocalePack(lang)?.ui.ranks[rank] ??
+    getLoadedLocalePack('en-US')?.ui.ranks[rank] ??
+    EN_RANKS[rank] ??
+    fallbackPt
+  );
 }
 
 export function translateDifficulty(lang: AppLanguage, diff: DungeonDifficulty): string {
-  if (lang === 'en-US') return DIFFICULTY_EN[diff] || diff;
-  const pt: Record<DungeonDifficulty, string> = {
-    iniciante: 'Iniciante',
-    facil: 'Fácil',
-    medio: 'Médio',
-    dificil: 'Difícil',
-    expert: 'Expert',
-    supremo: 'Supremo'
-  };
-  return pt[diff] || diff;
+  if (lang === 'pt-BR') return PT_DIFFICULTIES[diff] || diff;
+  return (
+    getLoadedLocalePack(lang)?.ui.difficulties[diff] ??
+    getLoadedLocalePack('en-US')?.ui.difficulties[diff] ??
+    EN_DIFFICULTIES[diff] ??
+    diff
+  );
 }
 
-/** Tradução automática limpa de termos mecânicos PT-BR -> EN-US para descrições de Fadas, Contratos e Grimórios. */
+export function translateRarity(lang: AppLanguage, rarity: EquipmentRarity): string {
+  if (lang === 'pt-BR') return PT_RARITIES[rarity] || rarity;
+  return (
+    getLoadedLocalePack(lang)?.ui.rarities[rarity] ??
+    getLoadedLocalePack('en-US')?.ui.rarities[rarity] ??
+    EN_RARITIES[rarity] ??
+    rarity
+  );
+}
+
+export function translateDeckTheme(lang: AppLanguage, theme: DeckTheme): string {
+  if (lang === 'pt-BR') return PT_DECK_THEMES[theme] || theme;
+  return (
+    getLoadedLocalePack(lang)?.ui.deckThemes[theme] ??
+    getLoadedLocalePack('en-US')?.ui.deckThemes[theme] ??
+    EN_DECK_THEMES[theme] ??
+    theme
+  );
+}
+
+export function translateDimension(lang: AppLanguage, dim: BeingDimension): string {
+  if (lang === 'pt-BR') return PT_DIMENSIONS[dim] || dim;
+  return (
+    getLoadedLocalePack(lang)?.ui.dimensions[dim] ??
+    getLoadedLocalePack('en-US')?.ui.dimensions[dim] ??
+    EN_DIMENSIONS[dim] ??
+    dim
+  );
+}
+
+export function translateBeingForm(lang: AppLanguage, form: BeingForm): string {
+  if (lang === 'pt-BR') return form;
+  return getLoadedLocalePack(lang)?.ui.beingForms[form] ?? form;
+}
+
+export function translateBeingPower(lang: AppLanguage, power: BeingPower): string {
+  if (lang === 'pt-BR') return power;
+  return getLoadedLocalePack(lang)?.ui.beingPowers[power] ?? power;
+}
+
+/**
+ * Fallback mecânico leve (usado apenas se uma string dinâmica ainda não estiver no pacote do idioma).
+ * Para todos os itens canônicos, prefira `localizeFairy`, `localizeContract`, `localizeGrimoire`, `localizeDungeon`.
+ */
 export function translateGameMechanicText(lang: AppLanguage, text: string): string {
-  if (lang !== 'en-US' || !text) return text;
+  if (lang === 'pt-BR' || !text) return text;
+  if (lang !== 'en-US') {
+    const pack = getLoadedLocalePack(lang);
+    const exact = pack?.ui.strings[`mech.${text}`];
+    if (exact) return exact;
+  }
+  if (lang !== 'en-US') return text;
   const replacements: ReadonlyArray<[RegExp, string]> = [
     [/Grimório Comum/gi, 'Common Grimoire'],
     [/Grimório Raro/gi, 'Rare Grimoire'],
@@ -481,22 +671,25 @@ export function translateGameMechanicText(lang: AppLanguage, text: string): stri
 }
 
 export function formatFairyText(lang: AppLanguage, fairy: FairyItem): { name: string; description: string } {
+  const loc = localizeFairy(lang, fairy);
   return {
-    name: fairy.name,
-    description: translateGameMechanicText(lang, fairy.description)
+    name: loc.name,
+    description: loc.description !== fairy.description ? loc.description : translateGameMechanicText(lang, fairy.description)
   };
 }
 
 export function formatContractText(lang: AppLanguage, contract: ContractItem): { name: string; description: string } {
+  const loc = localizeContract(lang, contract);
   return {
-    name: contract.name,
-    description: translateGameMechanicText(lang, contract.description)
+    name: loc.name,
+    description: loc.description !== contract.description ? loc.description : translateGameMechanicText(lang, contract.description)
   };
 }
 
 export function formatGrimoireText(lang: AppLanguage, grimoire: GrimoireItem): { name: string; description: string } {
+  const loc = localizeGrimoire(lang, grimoire);
   return {
-    name: grimoire.name,
-    description: translateGameMechanicText(lang, grimoire.description)
+    name: loc.name,
+    description: loc.description !== grimoire.description ? loc.description : translateGameMechanicText(lang, grimoire.description)
   };
 }

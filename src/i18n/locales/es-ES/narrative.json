@@ -1,0 +1,62 @@
+{
+  "puzzles": {
+    "puzzle-01-fairy-order": {
+      "title": "Poder de Palo y Valor",
+      "objective": "Derrota al Muñeco Rúnico I en una sola jugada.",
+      "hint": "¡Una Doble Pareja también contiene una Pareja (activando todas las hadas de Pareja) y puntúa las 4 cartas con Fuego como palo dominante! Juega ambos Ases de Fuego junto con ambos 4 de Agua.",
+      "solutionSummary": "Doble Pareja (A-A Fuego + 4-4 Agua) activa todas las hadas de Pareja y maximiza el daño (2.200).",
+      "enemyName": "Muñeco Rúnico I"
+    },
+    "puzzle-02-mirror-right": {
+      "title": "El Espejo a la Derecha",
+      "objective": "Reordena tus Hadas y derrota al Gólem de Prueba en 1 mano.",
+      "hint": "Plano Arcano copia el Hada situada inmediatamente a su DERECHA. Coloca +12 Burst a la izquierda, luego Plano Arcano seguido de El Trío Sagrado (×3 Burst) a la derecha.",
+      "solutionSummary": "Orden: +12 Burst → Plano Arcano → Trío Sagrado (×3 × ×3 = ×9 Burst, 9.180 de daño).",
+      "enemyName": "Gólem de Prueba"
+    },
+    "puzzle-03-surgical-discard": {
+      "title": "Descarte Quirúrgico",
+      "objective": "Usa tu descarte para formar un Color letal contra el Centinela de Ceniza.",
+      "hint": "Descarta las 3 cartas que no son de Fuego para robar la 5.ª carta de Fuego y activar Cumbre Mística (+15 Burst con 0 descartes). Mantén +Burst a la izquierda de La Tribu Elemental (×2).",
+      "solutionSummary": "Descarta 3 cartas de otro palo → 0 descartes activa Cumbre Mística + Color de Fuego (5.376 de daño).",
+      "enemyName": "Centinela de Ceniza"
+    },
+    "puzzle-04-kings-court": {
+      "title": "Corte de los Reyes",
+      "objective": "Derrota al Caballero de Bronce aprovechando las cartas conservadas en mano.",
+      "hint": "Centinela del Último Aliento se activa en la última mano (+120 Daño, +25 Burst), Barón Noble da ×1.5 Burst por cada Rey EN MANO e Ímpetu Concentrado da ×3 Burst al puntuar 1 carta. ¡Juega solo el As de Fuego!",
+      "solutionSummary": "Conserva los 3 Reyes en mano y juega solo el As de Fuego (35.863 de daño).",
+      "enemyName": "Caballero de Bronce"
+    },
+    "puzzle-05-blackboard": {
+      "title": "Simetría Polar",
+      "objective": "Combina Pizarra Arcana y Vasija de los Cuatro Elementos en 1 turno.",
+      "hint": "Pizarra Arcana da ×3 Burst si TODAS las cartas en mano son de Tierra (E) o Aire (A). Descarta el 2 de Agua y juega la Escalera 10-9-8-7-6 con los 4 palos (Vasija = ×3).",
+      "solutionSummary": "Descarta 2 de Agua → juega Escalera de 4 palos dejando solo Tierra/Aire en mano (11.340 de daño).",
+      "enemyName": "Escriba del Eclipse"
+    },
+    "puzzle-06-aegis-detonation": {
+      "title": "Detonación Égida",
+      "objective": "Convierte tu enorme Escudo en daño y Burst letales contra el Coloso Solar.",
+      "hint": "Con el Grimorio Iluminado, el Pacto de la Chispa Luminosa suma tu Escudo al Daño de Luz, y Singularidad de Cuarzo convierte todo el Escudo en Burst al puntuar 1 sola carta. ¡Juega solo 1 As de Luz!",
+      "solutionSummary": "Juega un solo As de Luz para convertir el Escudo en Daño y Burst (21.879 de daño).",
+      "enemyName": "Coloso Solar"
+    },
+    "puzzle-07-echo-chain": {
+      "title": "Cadena de Ecos",
+      "objective": "Encadena Plano Arcano y Tormenta de Ideas para destruir al Guardián Espejado.",
+      "hint": "Tormenta de Ideas copia el Hada más a la IZQUIERDA; Plano Arcano copia la de su DERECHA. Orden: Acróbata (×3) 1.ª, Último Aliento 2.ª, luego Plano y Tormenta (×3 × ×3 × ×3), ¡y juega la Pareja de Ases!",
+      "solutionSummary": "Acróbata → Último Aliento → Plano → Tormenta + Pareja de Ases (46.512 de daño).",
+      "enemyName": "Guardián Espejado"
+    },
+    "puzzle-08-alice-exam": {
+      "title": "Examen Final de la Prof.ª Alice",
+      "objective": "Supera las cartas de Agua silenciadas y vence al Autómata de la Prof.ª Alice en 1 turno.",
+      "hint": "¡Agua está silenciada! Descarta las 3 cartas de Agua para robar el 3.er As y quedar con 0 descartes. Pon Cumbre Mística (+15 Burst) a la izquierda para que Tormenta la copie (+30 Burst antes de multiplicar) y Plano justo antes del Trío Sagrado (×3 × ×3 = ×9) con Trío de Ases.",
+      "solutionSummary": "Descarta Agua → Trío de Ases con Cumbre → Tormenta → +100 Daño → Plano → Trío Sagrado (51.345 de daño).",
+      "enemyName": "Autómata de la Prof.ª Alice"
+    }
+  },
+  "bossDialogues": {},
+  "luckDuck": {}
+}

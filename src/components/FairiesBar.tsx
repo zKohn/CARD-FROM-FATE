@@ -6,6 +6,9 @@ import { Sparkles } from 'lucide-react';
 import { formatPositionalDescription } from '../utils/positionalSuits';
 import { getFairyBehaviorKey, getFairyCounterBadge, resolveEffectiveFairy } from '../utils/fairiesEngine';
 import { sounds } from '../audio/soundSystem';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeFairy } from '../i18n/localize';
+import { translateRarity } from '../i18n/translations';
 
 export { getFairyCounterBadge };
 
@@ -54,6 +57,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
   combatSpeed = 1,
   compact = false
 }) => {
+  const { language } = useLocale();
   const [liveDrag, setLiveDrag] = useState<{
     origIndex: number;
     targetIndex: number;
@@ -458,6 +462,8 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
           ? resolveEffectiveFairy(fairies[0], 0, fairies)
           : null;
     const badge = getFairyCounterBadge(fairy);
+    const locFairy = localizeFairy(language, fairy);
+    const locCopied = fairy.copiedFairy ? localizeFairy(language, fairy.copiedFairy) : null;
 
     return createPortal(
       <div
@@ -490,7 +496,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
         >
           <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2 gap-2">
             <span className="ui-subtitle text-amber-300">
-              {fairy.name}
+              {locFairy.name}
             </span>
             <div className="flex items-center gap-1 shrink-0">
               {fairy.specialEffect === 'hidden' && (
@@ -499,7 +505,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                 </span>
               )}
               <span className="ui-label px-1.5 py-0.5 uppercase bg-amber-950 text-amber-300 border border-amber-500">
-                {fairy.rarity || 'COMUM'}
+                {translateRarity(language, fairy.rarity || 'common')}
               </span>
             </div>
           </div>
@@ -514,7 +520,7 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             <span>HABILIDADE:</span>
           </div>
           <p className="ui-body text-slate-100">
-            {formatPositionalDescription(fairy.description, deckTheme)}
+            {formatPositionalDescription(locFairy.description, deckTheme, language)}
           </p>
 
           {(Boolean(fairy.accumulatedDamage) || Boolean(fairy.accumulatedBurst) || (fairy.accumulatedXBurst || 1) > 1 || Boolean(fairy.triggerCount)) && (
@@ -529,13 +535,13 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
             </div>
           )}
 
-          {fairy.copiedFairy && (
+          {fairy.copiedFairy && locCopied && (
             <div className="mt-2 p-2 bg-purple-950/70 border border-purple-400/80 shadow-[0_0_10px_rgba(168,85,247,0.3)]">
               <div className="font-pixel text-[9px] text-purple-300 font-bold mb-1">
-                🎭 COPIANDO NESTA RODADA: {fairy.copiedFairy.name}
+                🎭 COPIANDO NESTA RODADA: {locCopied.name}
               </div>
               <p className="text-[11px] font-body text-purple-100 leading-snug">
-                {formatPositionalDescription(fairy.copiedFairy.description, deckTheme)}
+                {formatPositionalDescription(locCopied.description, deckTheme, language)}
               </p>
             </div>
           )}

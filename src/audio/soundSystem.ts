@@ -1777,6 +1777,306 @@ class SoundManager {
     this.orchestra.playJokerAwakeningStinger();
   }
 
+  // ===== ABERTURA CINEMATOGRÁFICA EM LÁ MENOR (HARMONIZADA COM "PRELÚDIO DO GRIMÓRIO") =====
+
+  public isAudioRunning(): boolean {
+    return Boolean(this.ctx && this.ctx.state === 'running');
+  }
+
+  public isAllAudioMuted(): boolean {
+    return this.masterVolume <= 0 || (!this.enabled && !this.musicEnabled);
+  }
+
+  public async tryUnlockIntroAudio(): Promise<boolean> {
+    if (this.isAllAudioMuted()) return false;
+    try {
+      this.initCtx();
+      if (!this.ctx) return false;
+      if (this.ctx.state === 'suspended') {
+        await this.ctx.resume();
+      }
+      return this.ctx.state === 'running';
+    } catch {
+      return false;
+    }
+  }
+
+  private createIntroReverbBus(ctx: AudioContext): GainNode {
+    const input = ctx.createGain();
+    const masterOut = ctx.createGain();
+    const introLevel = this.masterVolume * Math.max(this.musicVolume, this.sfxVolume * 0.9) * 0.62;
+    masterOut.gain.setValueAtTime(Math.max(0.0001, Math.min(0.85, introLevel)), ctx.currentTime);
+
+    const warmFilter = ctx.createBiquadFilter();
+    warmFilter.type = 'lowpass';
+    warmFilter.frequency.setValueAtTime(4800, ctx.currentTime);
+
+    // Reverberação suave de sala de concerto (2 atrasos musicais)
+    const delayA = ctx.createDelay(1.0);
+    delayA.delayTime.setValueAtTime(0.19, ctx.currentTime);
+    const fbA = ctx.createGain();
+    fbA.gain.setValueAtTime(0.28, ctx.currentTime);
+
+    const delayB = ctx.createDelay(1.0);
+    delayB.delayTime.setValueAtTime(0.31, ctx.currentTime);
+    const fbB = ctx.createGain();
+    fbB.gain.setValueAtTime(0.22, ctx.currentTime);
+
+    const wetGain = ctx.createGain();
+    wetGain.gain.setValueAtTime(0.32, ctx.currentTime);
+
+    input.connect(warmFilter);
+    warmFilter.connect(masterOut);
+    warmFilter.connect(delayA);
+    delayA.connect(fbA);
+    fbA.connect(delayA);
+    delayA.connect(wetGain);
+
+    warmFilter.connect(delayB);
+    delayB.connect(fbB);
+    fbB.connect(delayB);
+    delayB.connect(wetGain);
+
+    wetGain.connect(masterOut);
+    masterOut.connect(ctx.destination);
+    return input;
+  }
+
+  /** Ato I: Drone grave quente em Lá menor (A1+E2+A2) + centelha cristalina E5/A5. */
+  public playIntroAwakening() {
+    if (this.isAllAudioMuted()) return;
+    this.initCtx();
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const bus = this.createIntroReverbBus(ctx);
+
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.setValueAtTime(220, now);
+    padFilter.frequency.exponentialRampToValueAtTime(1250, now + 1.55);
+    padFilter.frequency.exponentialRampToValueAtTime(460, now + 2.5);
+    padFilter.connect(bus);
+
+    const droneNotes: Array<{ freq: number; type: OscillatorType; gain: number }> = [
+      { freq: 55.0, type: 'sine', gain: 0.24 }, // A1
+      { freq: 82.41, type: 'triangle', gain: 0.14 }, // E2
+      { freq: 110.0, type: 'sawtooth', gain: 0.08 }, // A2
+      { freq: 220.0, type: 'triangle', gain: 0.09 } // A3
+    ];
+    for (const n of droneNotes) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = n.type;
+      osc.frequency.setValueAtTime(n.freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(n.gain, now + 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.55);
+      osc.connect(g);
+      g.connect(padFilter);
+      osc.start(now);
+      osc.stop(now + 2.6);
+    }
+
+    // Centelhas místicas iniciais (E5 -> A5, harmonizadas com Prelúdio do Grimório)
+    [659.25, 880.0].forEach((freq, idx) => {
+      const t0 = now + 0.12 + idx * 0.22;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.11, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(t0);
+      osc.stop(t0 + 1.2);
+    });
+  }
+
+  /** Ato II: Virada 3D de cada carta elemental — estalo de papel + nota ascendente de harpa em Lá menor. */
+  public playIntroCardFlip(suitIndex: number) {
+    if (this.isAllAudioMuted()) return;
+    this.initCtx();
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const bus = this.createIntroReverbBus(ctx);
+
+    // 1. Estalo sutil de carta girando no ar
+    const noiseLen = Math.floor(ctx.sampleRate * 0.04);
+    const buffer = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (noiseLen * 0.28));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1600 + suitIndex * 180, now);
+    bp.Q.setValueAtTime(2.2, now);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.13, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(bus);
+    noise.start(now);
+
+    // 2. Harpa / Piano harmônico subindo exatamente na melodia de Prelúdio do Grimório (Lá menor)
+    const aMinorScale = [220.0, 261.63, 329.63, 392.0, 440.0, 493.88, 523.25];
+    const freq = aMinorScale[Math.max(0, Math.min(aMinorScale.length - 1, suitIndex))];
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc1.type = 'triangle';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.28, now);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.16, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+    osc1.connect(g);
+    osc2.connect(g2);
+    g2.connect(g);
+    g.connect(bus);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.9);
+    osc2.stop(now + 0.9);
+  }
+
+  /** Ato III: Tensão harmônica dominante (Mi menor / E7sus4) quando o Coringa central desperta. */
+  public playIntroJokerSeal() {
+    if (this.isAllAudioMuted()) return;
+    this.initCtx();
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const bus = this.createIntroReverbBus(ctx);
+
+    const swellFilter = ctx.createBiquadFilter();
+    swellFilter.type = 'lowpass';
+    swellFilter.frequency.setValueAtTime(420, now);
+    swellFilter.frequency.exponentialRampToValueAtTime(3400, now + 0.82);
+    swellFilter.connect(bus);
+
+    // Acorde dominante E7sus4 -> preparação nobre que resolve direto em Lá menor
+    [82.41, 164.81, 246.94, 329.63, 440.0, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      const peak = idx < 2 ? 0.09 : 0.085;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+      osc.connect(g);
+      g.connect(swellFilter);
+      osc.start(now);
+      osc.stop(now + 1.3);
+    });
+  }
+
+  /**
+   * Clímax (100%) e Abertura dos Portais:
+   * Resolução grandiosa em Lá menor (tímpano A1 + glissando de harpa + cordas sustentadas 3.2s + whoosh de portal)
+   * projetada para fundir-se suavemente ao 1º compasso de "Prelúdio do Grimório" na Home Page.
+   */
+  public playIntroGateReveal() {
+    if (this.isAllAudioMuted()) return;
+    this.initCtx();
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const bus = this.createIntroReverbBus(ctx);
+
+    // 1. Tímpano aveludado em Lá grave (A1 = 55 Hz)
+    const timpOsc = ctx.createOscillator();
+    const timpGain = ctx.createGain();
+    timpOsc.type = 'sine';
+    timpOsc.frequency.setValueAtTime(68, now);
+    timpOsc.frequency.exponentialRampToValueAtTime(55.0, now + 0.14);
+    timpGain.gain.setValueAtTime(0.001, now);
+    timpGain.gain.linearRampToValueAtTime(0.34, now + 0.02);
+    timpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    timpOsc.connect(timpGain);
+    timpGain.connect(bus);
+    timpOsc.start(now);
+    timpOsc.stop(now + 1.0);
+
+    // 2. Whoosh cinematográfico da abertura dos portais
+    const whooshLen = Math.floor(ctx.sampleRate * 0.55);
+    const wBuf = ctx.createBuffer(1, whooshLen, ctx.sampleRate);
+    const wData = wBuf.getChannelData(0);
+    for (let i = 0; i < whooshLen; i++) {
+      const env = Math.sin((i / whooshLen) * Math.PI);
+      wData[i] = (Math.random() * 2 - 1) * env;
+    }
+    const wSrc = ctx.createBufferSource();
+    wSrc.buffer = wBuf;
+    const wFilt = ctx.createBiquadFilter();
+    wFilt.type = 'bandpass';
+    wFilt.frequency.setValueAtTime(280, now);
+    wFilt.frequency.exponentialRampToValueAtTime(1500, now + 0.22);
+    wFilt.frequency.exponentialRampToValueAtTime(340, now + 0.55);
+    wFilt.Q.setValueAtTime(1.4, now);
+    const wGain = ctx.createGain();
+    wGain.gain.setValueAtTime(0.18, now);
+    wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    wSrc.connect(wFilt);
+    wFilt.connect(wGain);
+    wGain.connect(bus);
+    wSrc.start(now);
+
+    // 3. Glissando majestoso de Harpa/Piano em Lá menor (exatamente as notas do Prelúdio do Grimório)
+    const glissNotes = [110.0, 164.81, 220.0, 261.63, 329.63, 392.0, 440.0, 523.25, 659.25, 880.0];
+    glissNotes.forEach((freq, idx) => {
+      const t0 = now + 0.03 + idx * 0.036;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = idx < 4 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.13 - idx * 0.006, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(t0);
+      osc.stop(t0 + 1.6);
+    });
+
+    // 4. Cama de Cordas sustentada em Lá menor (3.3s) para fundir suavemente na entrada da música da Home
+    const strFilter = ctx.createBiquadFilter();
+    strFilter.type = 'lowpass';
+    strFilter.frequency.setValueAtTime(1600, now);
+    strFilter.frequency.exponentialRampToValueAtTime(620, now + 3.2);
+    strFilter.connect(bus);
+
+    [220.0, 261.63, 329.63, 440.0].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.085, now + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.25);
+      osc.connect(g);
+      g.connect(strFilter);
+      osc.start(now);
+      osc.stop(now + 3.3);
+    });
+  }
+
   // ===== TORNEIO DE MAGIA: PÚBLICO DO COLISEU & CHAVEAMENTO =====
 
   playBracketAdvance() {

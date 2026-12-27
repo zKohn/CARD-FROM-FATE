@@ -1,0 +1,1249 @@
+{
+  "fairies": {
+    "fairy-01-mares-primordiais": {
+      "name": "Fairy of Primordial Tides",
+      "title": "Guardian of the First Element",
+      "description": "Scored cards of Positional Suit 1 grant +3 Burst.",
+      "lore": "Born from the first purified droplets, she amplifies the primordial flow of any grimoire."
+    },
+    "fairy-02-raizes-teluricas": {
+      "name": "Fairy of Telluric Roots",
+      "title": "Sentinel of the Second Element",
+      "description": "Scored cards of Positional Suit 2 grant +3 Burst.",
+      "lore": "Anchors the caster’s magical foundation through the telluric balance of the second domain."
+    },
+    "fairy-03-chamas-puras": {
+      "name": "Fairy of Pure Flames",
+      "title": "Lady of the Third Element",
+      "description": "Scored cards of Positional Suit 3 grant +3 Burst.",
+      "lore": "The inextinguishable heat of central embers burns through every spell of the third suit."
+    },
+    "fairy-04-ventos-cortantes": {
+      "name": "Fairy of Cutting Winds",
+      "title": "Breeze of the Fourth Element",
+      "description": "Scored cards of Positional Suit 4 grant +3 Burst.",
+      "lore": "Bestows swiftness and an ethereal edge upon blades of the fourth suit."
+    },
+    "fairy-09-quadro-negro-arcano": {
+      "name": "Arcane Blackboard",
+      "title": "Ethereal Polarity",
+      "description": "×3 Burst if all cards held in hand belong to Polarity B (Positional Suits 2 or 4).",
+      "lore": "Reveals forgotten theorems whenever the mage keeps only elements of the second polarity in hand."
+    },
+    "fairy-10-fada-borrada": {
+      "name": "Fairy of Unified Polarity",
+      "title": "Prismatic Mirror",
+      "description": "Suits 1 & 3 count as the same suit (Polarity A); Suits 2 & 4 count as the same suit (Polarity B) for Flushes.",
+      "lore": "Dissolves elemental borders, uniting harmonic suits under a single resonance."
+    },
+    "fairy-11-fortaleza-castelo": {
+      "name": "Fortress Sentinel",
+      "title": "Elemental Bastion",
+      "description": "Permanently gains +3 Damage for each card of the Primary Suit discarded.",
+      "lore": "Raises arcane ramparts with every essential card sacrificed."
+    },
+    "fairy-12-oraculo-ancestral": {
+      "name": "Ancestral Oracle",
+      "title": "Prophet of Ages",
+      "description": "Each scored card of the floor’s Primary Suit grants ×1.5 Burst.",
+      "lore": "Foretells the cycles of fate and channels a searing torrent through the chosen suit."
+    },
+    "fairy-13-vaso-quatro-elementos": {
+      "name": "Vessel of the Four Elements",
+      "title": "Perfect Alchemy",
+      "description": "×3 Burst if the hand scores cards from all 4 positional suits of the active deck at once.",
+      "lore": "When all four winds, tides, flames, and stones converge, the aether reaches absolute resonance."
+    },
+    "fairy-15-jolly-par": {
+      "name": "Jolly Fairy of Pairs",
+      "title": "Song of the Twins",
+      "description": "+8 Burst if the played hand contains a Pair.",
+      "lore": "Celebrates the synchronized dance of two cards in harmony."
+    },
+    "fairy-16-zany-trinca": {
+      "name": "Zany Fairy of Triples",
+      "title": "Triple Triumph",
+      "description": "+12 Burst if the played hand contains Three of a Kind.",
+      "lore": "Three matching forces weave a playful, chaotic whirlwind."
+    },
+    "fairy-17-mad-dois-pares": {
+      "name": "Furious Fairy of Two Pair",
+      "title": "Dual Balance",
+      "description": "+10 Burst if the played hand contains Two Pair.",
+      "lore": "Two colliding currents amplify each other into raw arcane output."
+    },
+    "fairy-18-crazy-sequencia": {
+      "name": "Wandering Fairy of Straights",
+      "title": "Aligned Steps",
+      "description": "+12 Burst if the played hand contains a Straight.",
+      "lore": "A spiral staircase of magic leading straight to the spire’s summit."
+    },
+    "fairy-19-droll-flush": {
+      "name": "Mirthful Fairy of Flushes",
+      "title": "Elemental Unity",
+      "description": "+10 Burst if the played hand contains a Flush.",
+      "lore": "When every spirit hails from the same house, laughter rings twice as loud."
+    },
+    "fairy-20-sly-damage-par": {
+      "name": "Sly Fairy of Pairs",
+      "title": "Twin Strike",
+      "description": "+50 Damage if the played hand contains a Pair.",
+      "lore": "A fox’s swiftness turns humble pairs into lethal thrusts."
+    },
+    "fairy-21-wily-damage-trinca": {
+      "name": "Wily Fairy of Triples",
+      "title": "Triple Impact",
+      "description": "+100 Damage if the played hand contains Three of a Kind.",
+      "lore": "The wisdom of three moons drives the spell with crushing weight."
+    },
+    "fairy-22-clever-dois-pares": {
+      "name": "Clever Fairy of Two Pair",
+      "title": "Runic Crossroad",
+      "description": "+80 Damage if the played hand contains Two Pair.",
+      "lore": "Links twin arcane nodes to unleash a concussive discharge."
+    },
+    "fairy-23-devious-sequencia": {
+      "name": "Devious Fairy of Straights",
+      "title": "Unbroken Chain",
+      "description": "+100 Damage if the played hand contains a Straight.",
+      "lore": "Every link in the chain compounds the force of the next strike."
+    },
+    "fairy-24-crafty-flush": {
+      "name": "Crafty Fairy of Flushes",
+      "title": "Monochrome Torrent",
+      "description": "+80 Damage if the played hand contains a Flush.",
+      "lore": "The purity of a single suit condenses into sheer impact mass."
+    },
+    "fairy-25-half-pequeno-feitico": {
+      "name": "Fairy of Minor Spells",
+      "title": "Compact Potency",
+      "description": "+20 Burst if the played hand has 3 or fewer cards in total.",
+      "lore": "With fewer cards cast, mana density reaches an explosive peak."
+    },
+    "fairy-26-fibonacci": {
+      "name": "Spirit of Fibonacci",
+      "title": "Sacred Geometry",
+      "description": "Scored Ace, 2, 3, 5, or 8 cards each grant +8 Burst.",
+      "lore": "Nature’s golden spiral etched directly into sacred numbered cards."
+    },
+    "fairy-27-paridade-steven": {
+      "name": "Even Steven",
+      "title": "Steady Symmetry",
+      "description": "Scored even-ranked cards (10, 8, 6, 4, 2) each grant +4 Burst.",
+      "lore": "The symmetry of even numbers lays unshakable foundations for your multiplier."
+    },
+    "fairy-28-imparidade-todd": {
+      "name": "Odd Todd",
+      "title": "Fierce Asymmetry",
+      "description": "Scored odd-ranked cards (Ace, 9, 7, 5, 3) each grant +31 Damage.",
+      "lore": "The sharp imbalance of odd numbers slices through enemy armor like daggers."
+    },
+    "fairy-29-supernova": {
+      "name": "Arcane Supernova",
+      "title": "Astral Memory",
+      "description": "+1 Burst for each time the current poker hand has been played this expedition.",
+      "lore": "Repeated mastery of a single incantation builds heat until detonation."
+    },
+    "fairy-30-andarilho-disciplinado": {
+      "name": "Disciplined Wanderer",
+      "title": "Austere Path",
+      "description": "Gains +1 Burst per hand played without scoring face cards (resets to +0 if a face card scores).",
+      "lore": "The discipline of humble mages scorns the crowns of nobility."
+    },
+    "fairy-31-corredor-maratona": {
+      "name": "Tireless Runner",
+      "title": "Swift Stride",
+      "description": "Permanently gains +15 Damage every time a Straight is played during the run.",
+      "lore": "Every step covered sharpens the mage’s offensive cadence."
+    },
+    "fairy-32-mochileiro-veterano": {
+      "name": "Veteran Hiker",
+      "title": "Rune Engraver",
+      "description": "Every scored card permanently gains +5 extra Damage etched onto it.",
+      "lore": "Battle after battle, your cards grow more seasoned and razor-sharp."
+    },
+    "fairy-33-duende-verde": {
+      "name": "Green Imp",
+      "title": "Thrifty Trickster",
+      "description": "Gains +1 Burst per hand played and loses -1 Burst for each discard used.",
+      "lore": "Rewards bold spellcasters who play the hand fate dealt without hesitation."
+    },
+    "fairy-34-cubo-sagrado": {
+      "name": "Runic Cube",
+      "title": "Square Geometry",
+      "description": "Permanently gains +12 Damage every time a hand scores exactly 4 cards.",
+      "lore": "Four sides, four vertices, unyielding perfection."
+    },
+    "fairy-35-holograma-ancestral": {
+      "name": "Mystic Hologram",
+      "title": "Cumulative Projection",
+      "description": "Permanently gains +×0.15 Burst every time you win a combat this expedition.",
+      "lore": "Its translucent silhouette grows denser with every foe felled in the dungeon."
+    },
+    "fairy-36-obelisco-do-destino": {
+      "name": "Obelisk of Fate",
+      "title": "Monolith of Variety",
+      "description": "Gains +×0.2 Burst per consecutive hand played without repeating your most-played poker hand.",
+      "lore": "The monolith crumbles back to ×1 whenever the caster falls into routine."
+    },
+    "fairy-37-cartomante-astral": {
+      "name": "Astral Fortune-Teller",
+      "title": "Reader of Stars",
+      "description": "+1 permanent Burst for every Contract signed this expedition.",
+      "lore": "Fate sealed in parchment reinforces every line of your incantations."
+    },
+    "fairy-38-fogueira-do-acampamento": {
+      "name": "Expedition Campfire",
+      "title": "Warmth of Sacrifice",
+      "description": "Gains +×0.25 Burst for each Fairy sold at the Bazaar this expedition (resets upon defeating the Floor Boss).",
+      "lore": "The campfire burns old relics into roaring flames."
+    },
+    "fairy-39-pequenino-duas-estrelas": {
+      "name": "Wee Twin-Star",
+      "title": "Smallest of Titans",
+      "description": "Permanently gains +8 Damage every time a 2-rank card scores.",
+      "lore": "Underestimated by all, this sprite lifts humble numbers to colossal heights."
+    },
+    "fairy-40-vampiro-sedento": {
+      "name": "Vampiric Fairy",
+      "title": "Arcane Leech",
+      "description": "Permanently gains +×0.1 Burst every time you restore HP during a spell.",
+      "lore": "Feeds upon restored vitality in combat to amass dark potency."
+    },
+    "fairy-41-dupla-perfeita": {
+      "name": "The Perfect Duo",
+      "title": "Binary Resonance",
+      "description": "×2 Burst if the played hand contains a Pair.",
+      "lore": "When two spirits ring in unison, damage doubles in pure resonance."
+    },
+    "fairy-42-trio-sagrado": {
+      "name": "The Sacred Trio",
+      "title": "Trinity Pact",
+      "description": "×3 Burst if the played hand contains Three of a Kind.",
+      "lore": "Triangular harmony stabilizes the mana core and triples impact force."
+    },
+    "fairy-43-familia-unida": {
+      "name": "The United Family",
+      "title": "Quadruple Bastion",
+      "description": "×4 Burst if the played hand contains Four of a Kind.",
+      "lore": "Four kindred souls marching together unleash an elemental cataclysm."
+    },
+    "fairy-44-ordem-das-estrelas": {
+      "name": "Order of the Stars",
+      "title": "Sequential Constellation",
+      "description": "×3 Burst if the played hand contains a Straight.",
+      "lore": "Stars aligned in a straight path channel pure astral radiance."
+    },
+    "fairy-45-tribo-elemental": {
+      "name": "The Elemental Tribe",
+      "title": "Monolithic Totem",
+      "description": "×2 Burst if the played hand contains a Flush.",
+      "lore": "A sacred totem honoring the purity of a single elemental bloodline."
+    },
+    "fairy-46-acrobata-audaz": {
+      "name": "Abyss Acrobat",
+      "title": "Leap of Faith",
+      "description": "×3 Burst on the final remaining hand of combat.",
+      "lore": "At the edge of the abyss with no second chance, the acrobat takes the ultimate leap."
+    },
+    "fairy-47-trapaceiro-de-sorte": {
+      "name": "Combat Trickster",
+      "title": "Repeat Strike",
+      "description": "×3 Burst if the played hand category was already cast earlier in this combat.",
+      "lore": "Mastering a strike and landing it twice shatters any opponent’s guard."
+    },
+    "fairy-48-duble-destemido": {
+      "name": "Fearless Stuntman",
+      "title": "Extreme Audacity",
+      "description": "+250 flat Damage, but reduces your maximum hand size by -2.",
+      "lore": "Charges straight into the fray, trading room to maneuver for raw impact."
+    },
+    "fairy-49-cartao-fidelidade": {
+      "name": "Fate Loyalty Card",
+      "title": "Arcane Stamp",
+      "description": "×4 Burst on every 6th hand played during the expedition.",
+      "lore": "A persistent caster is rewarded with a devastating surge every sixth spell."
+    },
+    "fairy-50-cavendish-abencoada": {
+      "name": "Golden Nectar",
+      "title": "Celestial Fruit",
+      "description": "Constant ×3 Burst. 1-in-1000 chance to perish at the end of a floor.",
+      "lore": "A rare fruit whose golden pulp brims with astonishing power and resilience."
+    },
+    "fairy-51-estencil-do-vazio": {
+      "name": "Void Stencil",
+      "title": "Spiritual Vacuum",
+      "description": "Grants +×1 Burst per empty Fairy slot (Void Stencil itself counts as empty).",
+      "lore": "Emptiness is not absence—it is infinite potential for channeling."
+    },
+    "fairy-52-quatro-dedos": {
+      "name": "Mystic Four Fingers",
+      "title": "Line Shortener",
+      "description": "Flushes and Straights only require 4 cards to form.",
+      "lore": "Bends the classical rules of cartomancy for rapid incantations."
+    },
+    "fairy-53-mimico-das-sombras": {
+      "name": "Shadow Mimic",
+      "title": "Arcane Chameleon",
+      "description": "Each round, copies the ability of a random Fairy equipped in your slots.",
+      "lore": "Assumes the form and power of another spirit every new battle."
+    },
+    "fairy-54-cartao-de-credito": {
+      "name": "Loan Pouch",
+      "title": "Merchants’ Pact",
+      "description": "Allows going into debt down to -$20 gold in the Adventure Bazaar.",
+      "lore": "Arcane merchants trust your survival enough to accept blood IOUs."
+    },
+    "fairy-55-estandarte-de-guerra": {
+      "name": "War Banner",
+      "title": "Standard of Hope",
+      "description": "+30 Damage for each discard remaining when the spell is cast.",
+      "lore": "Conserving tactical resources lifts the morale of your entire retinue."
+    },
+    "fairy-56-cume-mistico": {
+      "name": "Mystic Summit",
+      "title": "Peak Solitude",
+      "description": "+15 Burst when you have exactly 0 discards remaining.",
+      "lore": "Atop the mountain with no retreat, the caster’s mind achieves supreme focus."
+    },
+    "fairy-57-barao-nobre": {
+      "name": "Noble Baron",
+      "title": "Sovereign of High Cards",
+      "description": "Each King held in hand grants ×1.5 Burst.",
+      "lore": "Royalty sheltered inside the keep commands victory from the throne."
+    },
+    "fairy-58-atirar-na-lua": {
+      "name": "Celestial Shot",
+      "title": "Silver Arrow",
+      "description": "Each Queen held in hand grants +13 Burst.",
+      "lore": "The grace of celestial queens blesses the caster’s hand from above."
+    },
+    "fairy-59-planta-baixa": {
+      "name": "Arcane Blueprint",
+      "title": "Mirror to the Right",
+      "description": "Perfectly copies the abilities and bonuses of the Fairy immediately to its right.",
+      "lore": "A living parchment that traces and replicates the arcane anatomy of its neighbor."
+    },
+    "fairy-60-tempestade-de-ideias": {
+      "name": "Brainstorm",
+      "title": "Primordial Echo",
+      "description": "Perfectly copies the abilities and bonuses of the leftmost Fairy.",
+      "lore": "Links with the first spirit in line, duplicating its primordial essence."
+    },
+    "fairy-63-baluarte-ancestral": {
+      "name": "Ancestral Bulwark",
+      "title": "Fortress Transmutation",
+      "description": "Remaining Shield at the end of a round permanently converts into bonus Max HP.",
+      "lore": "Dense mana that withstood enemy blows permanently fuses with the mage’s lifeforce."
+    },
+    "fairy-64-ressonancia-curativa": {
+      "name": "Healing Resonance",
+      "title": "Harmony of Spirits",
+      "description": "Whenever any Fairy triggers during a spell, restore +15 HP.",
+      "lore": "The activating echo of companion fairies sparks a steady restorative pulse."
+    },
+    "fairy-65-singularidade-baluarte": {
+      "name": "Quartz Singularity",
+      "title": "Aegis Detonation",
+      "description": "If the hand scores only 1 card, converts all current Shield into Burst right after Shield is counted.",
+      "lore": "Sacrifices your entire protective barrier to supercharge a single catastrophic blast."
+    },
+    "fairy-67-vampirismo-arcano": {
+      "name": "Arcane Vampirism",
+      "title": "Blood Transmutation",
+      "description": "Converts all HP healing directly into combat Damage.",
+      "lore": "Rejects bodily mending to channel every drop of lifeforce into raw destruction."
+    },
+    "fairy-68-impeto-concentrado": {
+      "name": "Focused Impetus",
+      "title": "Precision Focus",
+      "description": "Multiplies Burst by (4 minus the number of scored cards), minimum ×1.",
+      "lore": "The tighter the incantation, the more devastating its multiplier amplification."
+    },
+    "fairy-69-vitalidade-infinita": {
+      "name": "Infinite Vitality",
+      "title": "Mana Overflow",
+      "description": "Allows gained HP to exceed your expedition Max HP cap.",
+      "lore": "Shatters mortal limits, accumulating pure vitality beyond any natural ceiling."
+    },
+    "fairy-70-caos-final": {
+      "name": "Fairy of Final Chaos",
+      "title": "Chaotic Singularity",
+      "description": "Each played card has a 1-in-3 chance to score again, chaining up to 10 retriggers.",
+      "lore": "At the eye of the chaos storm, every spell echoes in an unpredictable cascade."
+    },
+    "fairy-95-alquimista-descarte": {
+      "name": "Discard Alchemist",
+      "title": "Forge of Triage",
+      "description": "Permanently gains +8 Damage whenever you discard at least Three of a Kind.",
+      "lore": "Distills discarded combinations into relentless accumulated offense."
+    },
+    "fairy-96-ultimo-suspiro": {
+      "name": "Last Breath Sentinel",
+      "title": "Final Fury",
+      "description": "On the final hand of the round, grants +120 Damage and +25 Burst.",
+      "lore": "When only one spell remains, all arcane reserves erupt in a decisive strike."
+    },
+    "fairy-97-biblioteca-viva": {
+      "name": "Guardian of the Arcane Pile",
+      "title": "Echo of the Grimoire",
+      "description": "Grants +3 Damage for each card remaining in your draw pile.",
+      "lore": "The deeper the deck still waiting to be drawn, the mightier the spell channeled."
+    },
+    "fairy-05-rubi-elemental-s1": {
+      "name": "Gem of the First Aether",
+      "title": "Ruby of the 1st Focus",
+      "description": "Scored cards of Positional Suit 1 grant +$1 expedition gold.",
+      "lore": "Turns the force radiated by the elemental suit into pure material essence."
+    },
+    "fairy-06-pedra-sangue-vital": {
+      "name": "Vital Bloodstone I",
+      "title": "Scarlet Heart (1st Suit)",
+      "description": "Scored cards of Positional Suit 1 have a 50% chance to grant ×1.5 Burst.",
+      "lore": "Pulses with ancient vigor whenever the grimoire’s attuned element strikes."
+    },
+    "fairy-07-ponta-flecha-runica-s1": {
+      "name": "Runic Arrowhead I",
+      "title": "Pierce of the 1st Element",
+      "description": "Scored cards of Positional Suit 1 grant +50 Damage.",
+      "lore": "Forged from dense ores that concentrate the weight of strikes from the chosen domain."
+    },
+    "fairy-08-agata-onix-abissal-s1": {
+      "name": "Abyssal Onyx Agate I",
+      "title": "Gem of the 1st Vortex",
+      "description": "Scored cards of Positional Suit 1 grant +40 Damage and +3 Burst.",
+      "lore": "A translucent gem capturing the suit’s currents to intensify both impact and burst."
+    },
+    "fairy-14-visao-dupla-s1": {
+      "name": "Double Vision I",
+      "title": "Mystic Conjunction (1st Suit)",
+      "description": "×2 Burst if the hand contains a scored card of Positional Suit 1 and a card of any other suit.",
+      "lore": "Reveals the unseen layers bridging elemental currents and solid matter."
+    },
+    "fairy-61-guarda-rocha-s1": {
+      "name": "Stone Ward I",
+      "title": "Bulwark of the 1st Suit",
+      "description": "Each scored card of Positional Suit 1 grants +25 Shield.",
+      "lore": "A tiny stone sentinel that raises protective wards with every attuned elemental surge."
+    },
+    "fairy-62-seiva-vital-s1": {
+      "name": "Vital Sap I",
+      "title": "Drops of the 1st Element",
+      "description": "Each scored card of Positional Suit 1 restores +20 HP.",
+      "lore": "Channels the freshness of the elemental suit directly to mend the caster’s wounds."
+    },
+    "fairy-66-nutricao-celeste-s1": {
+      "name": "Celestial Nourishment I",
+      "title": "Blessing of the 1st Element",
+      "description": "Each played card of Positional Suit 1 restores 25 HP.",
+      "lore": "Even non-scoring cards offer their soothing dew if they belong to the attuned suit."
+    },
+    "fairy-05-rubi-elemental-s2": {
+      "name": "Gem of the Second Aether",
+      "title": "Ruby of the 2nd Focus",
+      "description": "Scored cards of Positional Suit 2 grant +$1 expedition gold.",
+      "lore": "Turns the force radiated by the elemental suit into pure material essence."
+    },
+    "fairy-06-pedra-sangue-vital-s2": {
+      "name": "Vital Bloodstone II",
+      "title": "Scarlet Heart (2nd Suit)",
+      "description": "Scored cards of Positional Suit 2 have a 50% chance to grant ×1.5 Burst.",
+      "lore": "Pulses with ancient vigor whenever the grimoire’s attuned element strikes."
+    },
+    "fairy-07-ponta-flecha-runica": {
+      "name": "Runic Arrowhead II",
+      "title": "Pierce of the 2nd Element",
+      "description": "Scored cards of Positional Suit 2 grant +50 Damage.",
+      "lore": "Forged from dense ores that concentrate the weight of strikes from the chosen domain."
+    },
+    "fairy-08-agata-onix-abissal-s2": {
+      "name": "Abyssal Onyx Agate II",
+      "title": "Gem of the 2nd Vortex",
+      "description": "Scored cards of Positional Suit 2 grant +40 Damage and +3 Burst.",
+      "lore": "A translucent gem capturing the suit’s currents to intensify both impact and burst."
+    },
+    "fairy-14-visao-dupla-s2": {
+      "name": "Double Vision II",
+      "title": "Mystic Conjunction (2nd Suit)",
+      "description": "×2 Burst if the hand contains a scored card of Positional Suit 2 and a card of any other suit.",
+      "lore": "Reveals the unseen layers bridging elemental currents and solid matter."
+    },
+    "fairy-61-guarda-rocha-s2": {
+      "name": "Stone Ward II",
+      "title": "Bulwark of the 2nd Suit",
+      "description": "Each scored card of Positional Suit 2 grants +25 Shield.",
+      "lore": "A tiny stone sentinel that raises protective wards with every attuned elemental surge."
+    },
+    "fairy-62-seiva-vital-s2": {
+      "name": "Vital Sap II",
+      "title": "Drops of the 2nd Element",
+      "description": "Each scored card of Positional Suit 2 restores +20 HP.",
+      "lore": "Channels the freshness of the elemental suit directly to mend the caster’s wounds."
+    },
+    "fairy-66-nutricao-celeste-s2": {
+      "name": "Celestial Nourishment II",
+      "title": "Blessing of the 2nd Element",
+      "description": "Each played card of Positional Suit 2 restores 25 HP.",
+      "lore": "Even non-scoring cards offer their soothing dew if they belong to the attuned suit."
+    },
+    "fairy-05-rubi-elemental": {
+      "name": "Gem of the Third Aether",
+      "title": "Ruby of the 3rd Focus",
+      "description": "Scored cards of Positional Suit 3 grant +$1 expedition gold.",
+      "lore": "Turns the force radiated by the elemental suit into pure material essence."
+    },
+    "fairy-06-pedra-sangue-vital-s3": {
+      "name": "Vital Bloodstone III",
+      "title": "Scarlet Heart (3rd Suit)",
+      "description": "Scored cards of Positional Suit 3 have a 50% chance to grant ×1.5 Burst.",
+      "lore": "Pulses with ancient vigor whenever the grimoire’s attuned element strikes."
+    },
+    "fairy-07-ponta-flecha-runica-s3": {
+      "name": "Runic Arrowhead III",
+      "title": "Pierce of the 3rd Element",
+      "description": "Scored cards of Positional Suit 3 grant +50 Damage.",
+      "lore": "Forged from dense ores that concentrate the weight of strikes from the chosen domain."
+    },
+    "fairy-08-agata-onix-abissal-s3": {
+      "name": "Abyssal Onyx Agate III",
+      "title": "Gem of the 3rd Vortex",
+      "description": "Scored cards of Positional Suit 3 grant +40 Damage and +3 Burst.",
+      "lore": "A translucent gem capturing the suit’s currents to intensify both impact and burst."
+    },
+    "fairy-14-visao-dupla-s3": {
+      "name": "Double Vision III",
+      "title": "Mystic Conjunction (3rd Suit)",
+      "description": "×2 Burst if the hand contains a scored card of Positional Suit 3 and a card of any other suit.",
+      "lore": "Reveals the unseen layers bridging elemental currents and solid matter."
+    },
+    "fairy-61-guarda-rocha": {
+      "name": "Stone Ward III",
+      "title": "Bulwark of the 3rd Suit",
+      "description": "Each scored card of Positional Suit 3 grants +25 Shield.",
+      "lore": "A tiny stone sentinel that raises protective wards with every attuned elemental surge."
+    },
+    "fairy-62-seiva-vital-s3": {
+      "name": "Vital Sap III",
+      "title": "Drops of the 3rd Element",
+      "description": "Each scored card of Positional Suit 3 restores +20 HP.",
+      "lore": "Channels the freshness of the elemental suit directly to mend the caster’s wounds."
+    },
+    "fairy-66-nutricao-celeste-s3": {
+      "name": "Celestial Nourishment III",
+      "title": "Blessing of the 3rd Element",
+      "description": "Each played card of Positional Suit 3 restores 25 HP.",
+      "lore": "Even non-scoring cards offer their soothing dew if they belong to the attuned suit."
+    },
+    "fairy-05-rubi-elemental-s4": {
+      "name": "Gem of the Fourth Aether",
+      "title": "Ruby of the 4th Focus",
+      "description": "Scored cards of Positional Suit 4 grant +$1 expedition gold.",
+      "lore": "Turns the force radiated by the elemental suit into pure material essence."
+    },
+    "fairy-06-pedra-sangue-vital-s4": {
+      "name": "Vital Bloodstone IV",
+      "title": "Scarlet Heart (4th Suit)",
+      "description": "Scored cards of Positional Suit 4 have a 50% chance to grant ×1.5 Burst.",
+      "lore": "Pulses with ancient vigor whenever the grimoire’s attuned element strikes."
+    },
+    "fairy-07-ponta-flecha-runica-s4": {
+      "name": "Runic Arrowhead IV",
+      "title": "Pierce of the 4th Element",
+      "description": "Scored cards of Positional Suit 4 grant +50 Damage.",
+      "lore": "Forged from dense ores that concentrate the weight of strikes from the chosen domain."
+    },
+    "fairy-08-agata-onix-abissal": {
+      "name": "Abyssal Onyx Agate IV",
+      "title": "Gem of the 4th Vortex",
+      "description": "Scored cards of Positional Suit 4 grant +40 Damage and +3 Burst.",
+      "lore": "A translucent gem capturing the suit’s currents to intensify both impact and burst."
+    },
+    "fairy-14-visao-dupla": {
+      "name": "Double Vision IV",
+      "title": "Mystic Conjunction (4th Suit)",
+      "description": "×2 Burst if the hand contains a scored card of Positional Suit 4 and a card of any other suit.",
+      "lore": "Reveals the unseen layers bridging elemental currents and solid matter."
+    },
+    "fairy-61-guarda-rocha-s4": {
+      "name": "Stone Ward IV",
+      "title": "Bulwark of the 4th Suit",
+      "description": "Each scored card of Positional Suit 4 grants +25 Shield.",
+      "lore": "A tiny stone sentinel that raises protective wards with every attuned elemental surge."
+    },
+    "fairy-62-seiva-vital": {
+      "name": "Vital Sap IV",
+      "title": "Drops of the 4th Element",
+      "description": "Each scored card of Positional Suit 4 restores +20 HP.",
+      "lore": "Channels the freshness of the elemental suit directly to mend the caster’s wounds."
+    },
+    "fairy-66-nutricao-celeste": {
+      "name": "Celestial Nourishment IV",
+      "title": "Blessing of the 4th Element",
+      "description": "Each played card of Positional Suit 4 restores 25 HP.",
+      "lore": "Even non-scoring cards offer their soothing dew if they belong to the attuned suit."
+    }
+  },
+  "grimoires": {
+    "gr-com-elfico": {
+      "name": "Common Elvish Grimoire",
+      "material": "Pressed Leaves & Birch Wood",
+      "description": "Common Grimoire • 4-Element Elvish Deck. Allows spells up to Full House. 3 Hands & 3 Discards.",
+      "lore": "The standard grimoire bestowed upon every young elf and apprentice mage to master the 52 cards of nature’s fundamental flows."
+    },
+    "gr-rar-elfico": {
+      "name": "Elvish Grimoire of the Four Roots",
+      "material": "Sacred Maple Bark & Green Linen",
+      "description": "Rare Grimoire • Elvish Deck. Allows elemental spells up to Four of a Kind. 3 Hands & 3 Discards.",
+      "lore": "Channels the deep roots of ancient woods, deepening command over elemental quartets."
+    },
+    "gr-epi-elfico": {
+      "name": "Elvish Grimoire of the Ancient Oak",
+      "material": "Millennial Oak Heartwood & Elvish Runes",
+      "description": "Epic Grimoire • Elvish Deck. Allows spells up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "lore": "Its leaves bloom in combat, weaving Joker cards into natural transmutation spells."
+    },
+    "gr-leg-elfico": {
+      "name": "True Elvish Grimoire",
+      "material": "Living World-Tree Branches & Mana Dew",
+      "description": "Legendary Grimoire • Elvish Deck. Allows spells up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "lore": "A legendary binding holding the memory of every elven forest, granting mastery over nature’s supreme sequences."
+    },
+    "gr-uni-elfico": {
+      "name": "John Quartz’s Elvish Grimoire",
+      "material": "John Quartz’s Four-Dimensional Chromatic Essence",
+      "description": "Unique Grimoire • Elvish Deck. Allows all hands up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "lore": "The legendary tome forged by John Quartz after awakening the primordial Elemental Joker and the three dimensional avatars (Shadow, Light, and Void)."
+    },
+    "gr-rar-sombrio": {
+      "name": "Lost Shadow Grimoire",
+      "material": "Giant Bat Leather & Obsidian Ink",
+      "description": "Rare Grimoire • Shadow Deck (replaces Water with Shadow). Innate Shadow Echo Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
+      "lore": "Wielded by arcane infiltrators and assassins to cloak their intent and unleash lethal quartets under cover of night."
+    },
+    "gr-epi-sombrio": {
+      "name": "Shadow Grimoire of the Starless Night",
+      "material": "Spectral Silver & Underworld Silk",
+      "description": "Epic Grimoire • Shadow Deck. Innate Shadow Echo Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "lore": "Draws the essence of a starless sky, conjuring illusory Jokers that bend to any hand."
+    },
+    "gr-leg-sombrio": {
+      "name": "Shadow Grimoire of the Final Eclipse",
+      "material": "Volcanic Basalt Plates & Dead Star Ash",
+      "description": "Legendary Grimoire • Shadow Deck. Innate Shadow Echo Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "lore": "Imbued with the darkness of a swallowed sun, guiding supreme hands beneath a veil of invisibility."
+    },
+    "gr-uni-sombrio": {
+      "name": "Bia Noir’s Shadow Grimoire",
+      "material": "Fragment of Bia Noir’s Eternal Night",
+      "description": "Unique Grimoire • Shadow Deck. Innate Shadow Echo Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "lore": "The personal grimoire of Bia Noir, Empress of Eternal Night, who cataloged forbidden shadow arts alongside Kohn Zencard."
+    },
+    "gr-rar-iluminado": {
+      "name": "Radiant Grimoire of Dawn",
+      "material": "Alabaster Plates & Luminescent Silk",
+      "description": "Rare Grimoire • Radiant Light Deck (replaces Fire with Light). Innate Radiant Spark Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
+      "lore": "Refracts dawn’s first light into four parallel beams, purifying the arena with resplendent quartets."
+    },
+    "gr-epi-aurora": {
+      "name": "Radiant Grimoire of Invincibility",
+      "material": "Golden Papyrus & Luminescent Silk",
+      "description": "Epic Grimoire • Radiant Light Deck. Innate Radiant Spark Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "lore": "Blessed by temples of eternal light, wrapping its wielder in sacred Jokers and unbreakable wards."
+    },
+    "gr-leg-iluminado": {
+      "name": "Grimoire Illuminated by Celestial Angels",
+      "material": "Solar-Forged Gold & Archangel Crystal",
+      "description": "Legendary Grimoire • Radiant Light Deck. Innate Radiant Spark Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "lore": "Consecrated by the celestial court, dispelling all shadow and unleashing divine royal spells."
+    },
+    "gr-uni-iluminado": {
+      "name": "Kairo Sensen’s Radiant Grimoire",
+      "material": "Sealed Solar Relic of House Sensen",
+      "description": "Unique Grimoire • Radiant Light Deck. Innate Radiant Spark Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "lore": "The tome of light refined by Kairo Sensen before his fall. Its absolute brilliance commands the sacred deck with 8 Jokers."
+    },
+    "gr-rar-vazio": {
+      "name": "Echoing Void Grimoire",
+      "material": "Stellar Obsidian & Comet Dust",
+      "description": "Rare Grimoire • Void Deck (replaces Earth with Void). Innate Void Echo Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
+      "lore": "Abyssal echoes resonate across its pages, drawing matching cards together into potent vacuum quartets."
+    },
+    "gr-epi-vazio": {
+      "name": "Void Grimoire of the Singularity",
+      "material": "Black-Hole Prism Fibers & Blue Platinum",
+      "description": "Epic Grimoire • Void Deck. Innate Void Echo Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "lore": "Its binding generates a gravitational pull that draws dimensional Jokers into the deck."
+    },
+    "gr-leg-vazio": {
+      "name": "Void Grimoire of the Gravitational Abyss",
+      "material": "Dark-Matter Plates & Prism Fibers",
+      "description": "Legendary Grimoire • Void Deck. Innate Void Echo Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "lore": "Forged in the dimensional rift between the human realm and the gravitational abyss, distorting the flow of battle."
+    },
+    "gr-uni-kohn": {
+      "name": "Kohn Zencard’s Void Grimoire",
+      "material": "Fragment of Kohn Zencard’s Event Horizon",
+      "description": "Unique Grimoire • Void Deck. Innate Void Echo Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "lore": "The legendary grimoire with which Kohn Zencard sealed Kairo Sensen and forged a link to the absolute abyss."
+    }
+  },
+  "contracts": {
+    "contract-primeiro-golpe": {
+      "name": "First Strike Pact",
+      "description": "+15 base Damage on the first spell cast in each combat this run.",
+      "lore": "Channels a duelist’s momentum into a fierce opening blow."
+    },
+    "contract-escudo-quartzo": {
+      "name": "Crystal Aegis Pact",
+      "description": "+20 starting Shield granted at the beginning of each combat this run.",
+      "lore": "A glassy sheen of mana condenses around the mage when danger nears."
+    },
+    "contract-vigor-eterno": {
+      "name": "Minor Vitality Contract",
+      "description": "Gain +40 permanent Max HP this run and restore 40 HP.",
+      "lore": "A pact with guardian spirits that reinforces the caster’s vitality."
+    },
+    "contract-foco-cinetico": {
+      "name": "Swift Wind Contract",
+      "description": "Gain +1 permanent max Discard this run.",
+      "lore": "A minor rune of agility etched onto your arcane glove."
+    },
+    "contract-pocao-vital": {
+      "name": "Elixir of Instant Mending",
+      "description": "Immediately restores 60 current HP (up to Max HP).",
+      "lore": "An invigorating tonic bottled by dungeon apothecaries."
+    },
+    "contract-bolsa-mercador": {
+      "name": "Small Fortune Pact",
+      "description": "Immediately receive +$12 Gold to invest in your expedition.",
+      "lore": "An advance offered by the subterranean merchants’ guild."
+    },
+    "contract-com-maos-arcanas": {
+      "name": "Nimble Hands Pact",
+      "description": "Grants +1 permanent Hand per combat this run.",
+      "lore": "Accelerates your casting cadence for an extra spell every fight."
+    },
+    "contract-com-descarte-extra": {
+      "name": "Rapid Renewal Pact",
+      "description": "Grants +1 permanent Discard and +8 base Damage to all spells this run.",
+      "lore": "Recycles unwanted cards while charging upcoming strikes with extra power."
+    },
+    "contract-com-foco-duplo": {
+      "name": "Tactical Flow Pact",
+      "description": "Grants +1 permanent Hand and +1 permanent Discard per combat this run.",
+      "lore": "Balances offense and card selection for consistent combos in long dungeons."
+    },
+    "contract-com-descarte-duplo": {
+      "name": "Heavy Triage Pact",
+      "description": "Grants +2 permanent Discards per combat this run.",
+      "lore": "Expands your tactical options by cycling through the deck with surgical precision."
+    },
+    "contract-com-maos-e-dano": {
+      "name": "Precise Caster Pact",
+      "description": "Grants +1 permanent Hand and +10 base Damage to all spells this run.",
+      "lore": "Every extra arcane gesture carries lethal accuracy against tough guardians."
+    },
+    "contract-com-dano-base": {
+      "name": "Runic Blade Pact",
+      "description": "Grants +12 permanent base Damage to all spells this run.",
+      "lore": "Infuses elemental cards with steady raw power on every cast."
+    },
+    "contract-com-escudo-mao": {
+      "name": "Arcane Guard Pact",
+      "description": "Grants +1 permanent Discard and +20 starting Shield each combat.",
+      "lore": "Raises a protective barrier while reshaping the cards in your hand."
+    },
+    "contract-com-barreira-viva": {
+      "name": "Minor Bastion Pact",
+      "description": "Grants +40 permanent starting Shield and +20 Max HP this run.",
+      "lore": "Condenses defensive mana before the first enemy blow while fortifying vigor."
+    },
+    "contract-com-folego-vital": {
+      "name": "Arcane Breath Pact",
+      "description": "Grants +1 permanent Hand, +30 Max HP, and restores 30 HP.",
+      "lore": "Broadens both the mage’s physical stamina and magical endurance."
+    },
+    "contract-com-impulso-inicial": {
+      "name": "Elemental Surge Pact",
+      "description": "Grants +2 permanent base Burst to all spells this run.",
+      "lore": "Permanently heightens your grimoire’s elemental resonance and Burst multiplier."
+    },
+    "contract-remover-carta": {
+      "name": "Deck Purification Pact",
+      "description": "Choose and permanently remove up to 3 cards from your deck this run.",
+      "lore": "Trimming weak cards from your grimoire sharpens every draw."
+    },
+    "contract-duplicar-carta": {
+      "name": "Arcane Mirror Pact",
+      "description": "Choose and permanently duplicate up to 3 cards in your deck this run.",
+      "lore": "Reflects a prized card in a dimensional mirror to multiply its presence."
+    },
+    "contract-trocar-naipe": {
+      "name": "Suit Transmutation Pact",
+      "description": "Choose up to 3 cards in your deck and permanently change their suit.",
+      "lore": "Aligns a card’s elemental flow to fuel Flushes and positional suits."
+    },
+    "contract-forja-laminada": {
+      "name": "Iron Transmutation",
+      "description": "Turns 5 random cards in your deck into FOIL Edition (+50 flat Damage when scored)!",
+      "lore": "Enchants five cards with refined arcane iron."
+    },
+    "contract-aura-holografica": {
+      "name": "Platinum Transmutation",
+      "description": "Turns 5 random cards in your deck into HOLO Edition (+10 flat Burst when scored)!",
+      "lore": "Engraves a concentrated platinum prism onto five cards in your deck."
+    },
+    "contract-chama-policromatica": {
+      "name": "Adamantium Transmutation",
+      "description": "Turns 5 random cards in your deck into POLYCHROME Edition (×1.5 Burst when scored)!",
+      "lore": "Bathes five cards in celestial adamantium, making their power multiplicative."
+    },
+    "contract-invocacao-jokers": {
+      "name": "Arcane Joker Summoning",
+      "description": "Adds 1 Arcane Joker card to your expedition deck!",
+      "lore": "Tears reality to pull in a fragment of John Quartz that bends spell rules."
+    },
+    "contract-furor-sangrento": {
+      "name": "Vital Sacrifice Bargain",
+      "description": "Sacrifice 15 current HP to gain +1 Discard and +10 starting Shield every combat.",
+      "lore": "Offered blood sharpens tactical reflexes and raises a protective barrier."
+    },
+    "contract-duplicata-fadas": {
+      "name": "Twin Fairies Pact",
+      "description": "Allows buying and rolling duplicate copies of the same Fairy in the Adventure Bazaar!",
+      "lore": "Breaks the seal of singularity, letting the same spirit manifest multiple times."
+    },
+    "contract-sacrificio-fada": {
+      "name": "Fairy Farewell Pact",
+      "description": "Release 1 Fairy from your squad to gain +20 Max HP and +$12 Gold.",
+      "lore": "The spirit’s parting essence nourishes your body and crystallizes into wealth."
+    },
+    "contract-pacto-fragilidade": {
+      "name": "Pact of Extreme Fragility",
+      "description": "Sets Max HP to 1, but grants +60 permanent starting Shield at the start of every combat!",
+      "lore": "Trades mortal flesh for an unbreakable shell of pure crystal."
+    },
+    "contract-pacto-sacrificio-elemental": {
+      "name": "Elemental Sacrifice Pact",
+      "description": "Gain +$20 Gold per empty Fairy slot, but permanently extinguish one random suit from your deck!",
+      "lore": "An entire element dissolves into nothingness in exchange for overflowing coffers."
+    },
+    "contract-pacto-reserva-vital": {
+      "name": "Vital Reserve Pact",
+      "description": "Grants +2 extra Hands per combat this run, but halves your Max HP!",
+      "lore": "Burns lifeforce to slow the rhythm of battle and unleash more spells."
+    },
+    "contract-natureza": {
+      "name": "Contract of Nature",
+      "description": "Adds +3 Hands, +2 Discards, and +600 Shield.",
+      "lore": "The primal might of elven forests raises a living fortress around the mage."
+    },
+    "contract-sombra": {
+      "name": "Contract of Shadow",
+      "description": "Turns every purchased Fairy into Hidden (+1 slot) and grants +1 Hand.",
+      "lore": "Shadows conceal each allied spirit, opening boundless space in your squad."
+    },
+    "contract-salvacao": {
+      "name": "Contract of Salvation",
+      "description": "Grants +300 bonus Max HP and +3 Hands.",
+      "lore": "Divine light blesses the body and multiplies arcane stamina in battle."
+    },
+    "contract-vazio": {
+      "name": "Contract of the Void",
+      "description": "Grants +100 Shield every round and +3 Discards.",
+      "lore": "The vacuum absorbs enemy strikes and constantly refreshes your hand."
+    },
+    "contract-eco-sombra": {
+      "name": "Shadow Echo Pact",
+      "description": "Every card of Positional Suit 1 (Shadow) permanently adds +6 base Damage to spells this run.",
+      "lore": "Each dark card woven into your casts deepens the raw power of every spell thereafter."
+    },
+    "contract-eco-vazio": {
+      "name": "Void Echo Pact",
+      "description": "Every hand played of Positional Suit 2 permanently increases base Burst by +1 this run.",
+      "lore": "The gravity of the second flow warps incantations, raising base Burst with each hand."
+    },
+    "contract-eco-luz": {
+      "name": "Radiant Spark Pact",
+      "description": "When casting spells of Positional Suit 3, adds your entire current Shield to spell Damage on release.",
+      "lore": "Every mote of light channeled converts your active barrier into pure offensive impact."
+    },
+    "contract-santuario-quebrado": {
+      "name": "Broken Shrine Pact",
+      "description": "Sacrifice 25% of your current HP to duplicate up to 2 chosen cards from your deck.",
+      "lore": "Amid ruined stone, spilled blood echoes into flawless copies of your grimoire."
+    },
+    "contract-sangue-arcano": {
+      "name": "Arcane Blood Pact",
+      "description": "Reduces Max HP by 20% (min. 100 HP) in exchange for +20 permanent base Damage and +3 base Burst this expedition.",
+      "lore": "Condenses the caster’s vitality into relentless offensive power until journey’s end."
+    },
+    "contract-oferenda-sangue": {
+      "name": "Blood Offering Pact",
+      "description": "Sacrifice 25% of your current HP to gain +1 Fairy Slot, +1 Hand, and +1 Discard this expedition.",
+      "lore": "A daring offering that welcomes another spirit ally and accelerates deck mastery."
+    }
+  },
+  "spells": {
+    "1": {
+      "name": "Piercing Bubbles",
+      "cards": "High Card - Water"
+    },
+    "2": {
+      "name": "Water Jet",
+      "cards": "One Pair - Water"
+    },
+    "3": {
+      "name": "Hydro Cannon",
+      "cards": "Two Pair - Water"
+    },
+    "4": {
+      "name": "Ice Blade",
+      "cards": "Three of a Kind - Water"
+    },
+    "5": {
+      "name": "Deep Freeze",
+      "cards": "Straight - Water"
+    },
+    "6": {
+      "name": "Poseidon’s Slash",
+      "cards": "Flush - Water"
+    },
+    "7": {
+      "name": "Frost Dragon",
+      "cards": "Full House - Water"
+    },
+    "8": {
+      "name": "Sunken Prison - Lockdown",
+      "cards": "Four of a Kind - Water"
+    },
+    "9": {
+      "name": "Wrath of Poseidon - Thousand Cuts",
+      "cards": "Straight Flush - Water"
+    },
+    "10": {
+      "name": "Primordial Deluge - Megatsunami",
+      "cards": "Royal Flush - Water"
+    },
+    "11": {
+      "name": "Boulder",
+      "cards": "High Card - Earth"
+    },
+    "12": {
+      "name": "Stone Volley",
+      "cards": "One Pair - Earth"
+    },
+    "13": {
+      "name": "Rock Bombardment",
+      "cards": "Two Pair - Earth"
+    },
+    "14": {
+      "name": "Razor Roots",
+      "cards": "Three of a Kind - Earth"
+    },
+    "15": {
+      "name": "Tectonic Tremor",
+      "cards": "Straight - Earth"
+    },
+    "16": {
+      "name": "Awakening of the Petrified Golem",
+      "cards": "Flush - Earth"
+    },
+    "17": {
+      "name": "Tectonic Fury of Ruin",
+      "cards": "Full House - Earth"
+    },
+    "18": {
+      "name": "Colossus Meteor - Obliterate",
+      "cards": "Four of a Kind - Earth"
+    },
+    "19": {
+      "name": "Tectonic Judgment - Collapse",
+      "cards": "Straight Flush - Earth"
+    },
+    "20": {
+      "name": "Titan’s Awakening - Catastrophe",
+      "cards": "Royal Flush - Earth"
+    },
+    "21": {
+      "name": "Ember",
+      "cards": "High Card - Fire"
+    },
+    "22": {
+      "name": "Fireball",
+      "cards": "One Pair - Fire"
+    },
+    "23": {
+      "name": "Flame Cannon",
+      "cards": "Two Pair - Fire"
+    },
+    "24": {
+      "name": "Explosive Salvo",
+      "cards": "Three of a Kind - Fire"
+    },
+    "25": {
+      "name": "Pillar of Flames",
+      "cards": "Straight - Fire"
+    },
+    "26": {
+      "name": "Meteor Rush",
+      "cards": "Flush - Fire"
+    },
+    "27": {
+      "name": "Dragonfire",
+      "cards": "Full House - Fire"
+    },
+    "28": {
+      "name": "Judgment of Fire - Burn",
+      "cards": "Four of a Kind - Fire"
+    },
+    "29": {
+      "name": "Rise, Elder Dragon - Incinerate",
+      "cards": "Straight Flush - Fire"
+    },
+    "30": {
+      "name": "Supernova Catalysis - Detonate",
+      "cards": "Royal Flush - Fire"
+    },
+    "31": {
+      "name": "Air Gust",
+      "cards": "High Card - Air"
+    },
+    "32": {
+      "name": "Gale Force",
+      "cards": "One Pair - Air"
+    },
+    "33": {
+      "name": "Aerial Vortex",
+      "cards": "Two Pair - Air"
+    },
+    "34": {
+      "name": "Wind Blades",
+      "cards": "Three of a Kind - Air"
+    },
+    "35": {
+      "name": "Shredding Tornado",
+      "cards": "Straight - Air"
+    },
+    "36": {
+      "name": "Eye of the Storm",
+      "cards": "Flush - Air"
+    },
+    "37": {
+      "name": "Sonic Serpent Rush",
+      "cards": "Full House - Air"
+    },
+    "38": {
+      "name": "Dimensional Slash - Calamity",
+      "cards": "Four of a Kind - Air"
+    },
+    "39": {
+      "name": "Zephyr’s Breath - Eradicate",
+      "cards": "Straight Flush - Air"
+    },
+    "40": {
+      "name": "Divine Breath - End of Times",
+      "cards": "Royal Flush - Air"
+    },
+    "41": {
+      "name": "Ray of Light",
+      "cards": "High Card - Light"
+    },
+    "42": {
+      "name": "Minor Blessing",
+      "cards": "One Pair - Light"
+    },
+    "43": {
+      "name": "Greater Blessing",
+      "cards": "Two Pair - Light"
+    },
+    "44": {
+      "name": "Radiant Sacred Shield",
+      "cards": "Three of a Kind - Light"
+    },
+    "45": {
+      "name": "Piercing Spear of Light",
+      "cards": "Straight - Light"
+    },
+    "46": {
+      "name": "Divine Pressure",
+      "cards": "Flush - Light"
+    },
+    "47": {
+      "name": "Purifying Beam of Light",
+      "cards": "Full House - Light"
+    },
+    "48": {
+      "name": "Summon the Angels - Purge",
+      "cards": "Four of a Kind - Light"
+    },
+    "49": {
+      "name": "Celestial Judgment - Ascend",
+      "cards": "Straight Flush - Light"
+    },
+    "50": {
+      "name": "Radiant Genesis - Obliterate",
+      "cards": "Royal Flush - Light"
+    },
+    "51": {
+      "name": "Haunt",
+      "cards": "High Card - Shadow"
+    },
+    "52": {
+      "name": "Dark Beam",
+      "cards": "One Pair - Shadow"
+    },
+    "53": {
+      "name": "Obscure Cannon",
+      "cards": "Two Pair - Shadow"
+    },
+    "54": {
+      "name": "Awakening of Souls",
+      "cards": "Three of a Kind - Shadow"
+    },
+    "55": {
+      "name": "Summon of 100 Corpses",
+      "cards": "Straight - Shadow"
+    },
+    "56": {
+      "name": "Shadow Rift",
+      "cards": "Flush - Shadow"
+    },
+    "57": {
+      "name": "Curse of Darkness",
+      "cards": "Full House - Shadow"
+    },
+    "58": {
+      "name": "Shadow Graveyard - Exterminate",
+      "cards": "Four of a Kind - Shadow"
+    },
+    "59": {
+      "name": "Curse of Fallen Gods - Requiem",
+      "cards": "Straight Flush - Shadow"
+    },
+    "60": {
+      "name": "Eclipse of Darkness - End of Times",
+      "cards": "Royal Flush - Shadow"
+    },
+    "61": {
+      "name": "Echo",
+      "cards": "High Card - Void"
+    },
+    "62": {
+      "name": "Horizontal Sever",
+      "cards": "One Pair - Void"
+    },
+    "63": {
+      "name": "Dimensional Distortion",
+      "cards": "Two Pair - Void"
+    },
+    "64": {
+      "name": "Spatial Rift",
+      "cards": "Three of a Kind - Void"
+    },
+    "65": {
+      "name": "Gaze of the Abyss",
+      "cards": "Straight - Void"
+    },
+    "66": {
+      "name": "Singularity",
+      "cards": "Flush - Void"
+    },
+    "67": {
+      "name": "Eye of the End",
+      "cards": "Full House - Void"
+    },
+    "68": {
+      "name": "Spatial Collapse - Annihilation",
+      "cards": "Four of a Kind - Void"
+    },
+    "69": {
+      "name": "Black Hole - Implode",
+      "cards": "Straight Flush - Void"
+    },
+    "70": {
+      "name": "Absolute Void - Vanish",
+      "cards": "Royal Flush - Void"
+    },
+    "71": {
+      "name": "Ascension: ELEMENTAL JOKER",
+      "cards": "Joker Ascension - Water/Earth/Fire/Air"
+    },
+    "72": {
+      "name": "Ascension: SHADOW JOKER",
+      "cards": "Joker Ascension - Shadow"
+    },
+    "73": {
+      "name": "Ascension: LIGHT JOKER",
+      "cards": "Joker Ascension - Light"
+    },
+    "74": {
+      "name": "Ascension: VOID JOKER",
+      "cards": "Joker Ascension - Void"
+    }
+  },
+  "riskSeals": {
+    "less_discard": {
+      "name": "Seal of Scarcity",
+      "description": "-1 Discard per round for the entire expedition."
+    },
+    "tough_foes": {
+      "name": "Seal of the Colossus",
+      "description": "All enemies gain +25% Maximum HP."
+    },
+    "costly_bazaar": {
+      "name": "Seal of Greed",
+      "description": "Bazaar Fairies, Contracts, and Forge cost +25% more."
+    },
+    "blind_draw": {
+      "name": "Seal of Mist",
+      "description": "2 cards in your opening hand each battle start face-down."
+    }
+  },
+  "arenaWeather": {
+    "fire_embers": {
+      "name": "Volcanic Embers",
+      "summary": "Fire cards +8 DMG • Water -4 DMG"
+    },
+    "rain_storm": {
+      "name": "Torrential Storm",
+      "summary": "Water cards +8 DMG • Fire -4 DMG"
+    },
+    "water_falls": {
+      "name": "Mystic Falls",
+      "summary": "Water spells grant +14 Shield"
+    },
+    "underwater": {
+      "name": "Abyssal Pressure",
+      "summary": "Water +6 DMG/card • Air spells +2 Burst"
+    },
+    "sand_wind": {
+      "name": "Sandstorm",
+      "summary": "Earth cards +8 DMG • Air +6 DMG"
+    },
+    "wind_leaves": {
+      "name": "Forest Gale",
+      "summary": "Air +8 DMG/card • Earth spells +12 Heal"
+    },
+    "spores_drip": {
+      "name": "Ancient Spores",
+      "summary": "Earth & Shadow cards +6 DMG"
+    },
+    "runes_arcane": {
+      "name": "Runic Resonance",
+      "summary": "All spells gain +2 base Burst"
+    },
+    "void_vortex": {
+      "name": "Void Vortex",
+      "summary": "Void cards +10 DMG • Void spells +2 Burst"
+    },
+    "celestial_rays": {
+      "name": "Celestial Rays",
+      "summary": "Light cards +8 DMG • Light spells +12 Heal"
+    },
+    "soul_flames": {
+      "name": "Soul Flames",
+      "summary": "Shadow cards +8 DMG • Shadow spells +2 Burst"
+    }
+  }
+}

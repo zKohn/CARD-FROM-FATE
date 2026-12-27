@@ -13,6 +13,8 @@ import { getEasterEggsForScene, SceneEasterEgg } from '../data/cosmeticsAndEaste
 import { SceneAtmosphereCanvas } from './SceneAtmosphereCanvas';
 import { SceneAmbientDetailsLayer, SceneInteractivePropsLayer } from './SceneLivingDetails';
 import { sounds } from '../audio/soundSystem';
+import { useLocale } from '../i18n/LocaleContext';
+import { t, translateDifficulty, translateDimension } from '../i18n/translations';
 
 export { getExpeditionShaderTint, resolveExpeditionSceneKey };
 
@@ -1343,22 +1345,24 @@ export const ExpeditionLocationPlaque: React.FC<ExpeditionLocationPlaqueProps> =
   isTrainingMode = false,
   compact = false
 }) => {
+  const { language } = useLocale();
   const sceneKey = resolveExpeditionSceneKey(dungeonId, isTrainingMode);
   const pal = EXPEDITION_PALETTES[sceneKey];
   const intensity = DIFFICULTY_INTENSITY[difficulty] || DIFFICULTY_INTENSITY.iniciante;
+  const localizedDiff = translateDifficulty(language, difficulty);
 
   const displayRegion = isTrainingMode
-    ? 'Arena de Treino • Espaço Arcano'
-    : location || 'Dimensão Humana';
+    ? t(language, 'battle.trainingArena')
+    : location || translateDimension(language, 'humana');
   const displayFloor = isTrainingMode
-    ? 'Campo do Espantalho'
+    ? t(language, 'battle.scarecrowField')
     : floorName || '';
   const floorMeta =
     !isTrainingMode && floorNumber && totalFloors
-      ? `Andar ${floorNumber}/${totalFloors} • ${intensity.label}`
+      ? `${t(language, 'common.floor')} ${floorNumber}/${totalFloors} • ${localizedDiff}`
       : isTrainingMode
-        ? 'Modo Livre'
-        : intensity.label;
+        ? t(language, 'battle.freeMode')
+        : localizedDiff || intensity.label;
 
   return (
     <div

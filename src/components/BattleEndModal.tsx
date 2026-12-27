@@ -8,6 +8,9 @@ import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { getRarityStyle, getItemFullTypeLabel } from '../utils/equipmentStyle';
 import { ArcaneIcon } from './ArcaneIcon';
 import { RunSummaryCard, RunSummaryData } from './RunSummaryCard';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeDungeon, localizeGrimoire, localizeTitle } from '../i18n/localize';
+import { t, translateDifficulty, translateRankTitle, translateRarity } from '../i18n/translations';
 import {
   Trophy,
   Skull,
@@ -177,6 +180,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   runSummary = null
 }) => {
   const isMobileLandscape = useMobileLandscape();
+  const { language } = useLocale();
   const isTournamentMode = gameMode === 'tournament';
   const isEndlessMode = gameMode === 'endless';
   const isTournamentChampion = isTournamentMode && isDungeonBoss;
@@ -463,7 +467,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
             {tournamentRewardTitle && (
               <div className="flex items-center justify-center gap-2 ui-label text-amber-200">
                 <Award className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-                <span>TÍTULO: <strong className="text-yellow-300">{tournamentRewardTitle}</strong></span>
+                <span>TÍTULO: <strong className="text-yellow-300">{localizeTitle(language, tournamentRewardTitle).label}</strong></span>
               </div>
             )}
             {unlockedCardSkinName && (
@@ -480,7 +484,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
           <div className="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center gap-2 text-amber-200 text-xs font-pixel shadow-md animate-pulse">
             <Award className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="text-amber-400/90">NOVO TÍTULO ARCANO:</span>
-            <strong className="text-yellow-300 uppercase tracking-wider font-bold">«{dungeonRewardTitle}»</strong>
+            <strong className="text-yellow-300 uppercase tracking-wider font-bold">«{localizeTitle(language, dungeonRewardTitle).label}»</strong>
           </div>
         )}
 
@@ -540,12 +544,12 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
             )}
 
             {/* Rank-up Announcement */}
-            {didRankUp && newRankInfo && (
+            {didRankUp && newRankInfo && newRank && (
               <div className="bg-gradient-to-r from-amber-950/90 via-orange-950/80 to-purple-950/90 border-2 border-amber-400 p-3 rounded-xl animate-pulse">
                 <div className="flex items-center gap-2 mb-1">
                   <Award className="w-5 h-5 text-amber-400 shrink-0" />
                   <span className="font-header font-black text-sm text-amber-300">
-                    AVANÇO DE NÍVEL DE MAGO: {newRankInfo.title}!
+                    {translateRankTitle(language, newRank, newRankInfo.title)}!
                   </span>
                 </div>
                 <p className="text-xs text-slate-200 font-body">
@@ -581,7 +585,8 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
             {/* Equipment Loot Drop (No Boss) */}
             {droppedItem && (() => {
               const rStyle = getRarityStyle(droppedItem.rarity);
-              const fullTypeLabel = getItemFullTypeLabel('grimoire', droppedItem.rarity);
+              const locDrop = localizeGrimoire(language, droppedItem);
+              const fullTypeLabel = translateRarity(language, droppedItem.rarity);
               return (
                 <div className="border-t border-slate-800 pt-3">
                   <div className="flex items-center justify-between mb-1.5">
@@ -599,17 +604,17 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                       <div className="text-left">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-header font-bold text-xs sm:text-sm text-slate-100">
-                            {droppedItem.name}
+                            {locDrop.name}
                           </span>
                           <span className={`font-pixel text-[10px] px-1.5 py-0.5 rounded border font-bold ${rStyle.bg} ${rStyle.border}`}>
                             {fullTypeLabel}
                           </span>
                         </div>
                         <p className="text-[11px] text-amber-300 font-body font-semibold">
-                          {droppedItem.description}
+                          {locDrop.description}
                         </p>
                         <p className="text-[9px] text-slate-400 font-body italic truncate max-w-[200px] sm:max-w-[260px]">
-                          "{droppedItem.material}"
+                          "{locDrop.material}"
                         </p>
                       </div>
                     </div>
@@ -640,7 +645,9 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                   <span>✨ {unlockedDungeons.length} Nova(s) Expedição(ões) Liberada(s)!</span>
                 </div>
                 <div className="grid grid-cols-1 gap-2">
-                  {unlockedDungeons.map((d) => (
+                  {unlockedDungeons.map((d) => {
+                    const locD = localizeDungeon(language, d);
+                    return (
                     <div
                       key={d.id}
                       className="p-2.5 rounded-xl border border-emerald-500/50 bg-gradient-to-r from-emerald-950/60 to-slate-900 flex items-center justify-between gap-2 shadow-sm"
@@ -651,12 +658,12 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                         </span>
                         <div className="min-w-0 text-left">
                           <div className="font-header font-bold text-xs text-emerald-200 truncate">
-                            {d.name}
+                            {locD.name}
                           </div>
                           <div className="text-[10px] text-slate-400 font-pixel flex items-center gap-1.5">
-                            <span className="text-emerald-400 font-semibold">{d.difficultyLabel}</span>
+                            <span className="text-emerald-400 font-semibold">{translateDifficulty(language, d.difficulty)}</span>
                             <span>•</span>
-                            <span>{d.totalFloors} Andares</span>
+                            <span>{d.totalFloors} {t(language, 'common.floors')}</span>
                           </div>
                         </div>
                       </div>
@@ -664,7 +671,8 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                         LIBERADA!
                       </span>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               </div>
             )}

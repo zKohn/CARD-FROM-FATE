@@ -17,7 +17,14 @@ import {
   computeRiskXpBonusPct,
   getRiskSealLabel
 } from '../data/riskSeals';
-import { AppLanguage, t, translateDifficulty } from '../i18n/translations';
+import {
+  AppLanguage,
+  localizeDungeon,
+  localizeRiskSeal,
+  t,
+  translateBeingForm,
+  translateDifficulty
+} from '../i18n/translations';
 import {
   Castle,
   X,
@@ -130,6 +137,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
 
   const selectedDungeon =
     currentGroup.variants.find((v) => v.id === activeVariantId) || currentGroup.variants[0];
+  const localizedDungeon = localizeDungeon(language, selectedDungeon);
 
   const handlePrev = () => {
     sounds.playCardSelect();
@@ -174,7 +182,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
     claimedMissionIds
   );
   const completionStyle = completionInfo.tier ? getPrestigeTierStyle(completionInfo.tier) : null;
-  const bossFloor = selectedDungeon.floors[selectedDungeon.floors.length - 1];
+  const bossFloor = localizedDungeon.floors[localizedDungeon.floors.length - 1];
 
   const getFloorBossCrown = (index: number, total: number) => {
     if (index === total - 1) {
@@ -332,27 +340,27 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     {isActive ? (
                       <>
                         <Play className="w-3 h-3 fill-current" aria-hidden="true" />
-                        <span>CONTINUAR</span>
+                        <span>{t(language, 'title.continue')}</span>
                       </>
                     ) : selectedUnlockStatus.unlocked ? (
                       <>
                         <Play className="w-3 h-3 fill-current" aria-hidden="true" />
-                        <span>INICIAR</span>
+                        <span>{t(language, 'dungeon.start')}</span>
                       </>
                     ) : (
                       <>
                         <Lock className="w-3 h-3" aria-hidden="true" />
-                        <span>BLOQUEADA</span>
+                        <span>{t(language, 'dungeon.locked')}</span>
                       </>
                     )}
                   </span>
                   <div className="relative z-10 flex flex-col items-center">
                     <h2 className="ui-title text-amber-300 leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                      {currentGroup.name}
+                      {localizedDungeon.name}
                     </h2>
                     <p className="ui-body text-slate-200 flex items-center justify-center gap-1 mt-1 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
                       <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>{selectedDungeon.location}</span>
+                      <span>{localizedDungeon.location}</span>
                     </p>
                   </div>
                 </button>
@@ -467,7 +475,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                 {!selectedUnlockStatus.unlocked && (
                   <div className="p-2.5 bg-rose-950/60 border border-rose-500/60 text-rose-200 ui-body flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                    <span>{selectedUnlockStatus.reason}</span>
+                    <span>{localizedDungeon.unlockRequirement?.description || selectedUnlockStatus.reason}</span>
                   </div>
                 )}
 
@@ -498,7 +506,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                       <div className="grid grid-cols-2 gap-1.5">
                         {RISK_SEALS.map((seal) => {
                           const active = selectedRiskSeals.includes(seal.id);
-                          const { name: sealName, desc: sealDesc } = getRiskSealLabel(seal, language);
+                          const { name: sealName, description: sealDesc } = localizeRiskSeal(language, seal);
                           return (
                             <button
                               key={seal.id}
@@ -610,26 +618,27 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
             <div className="md:col-span-7 game-well p-3.5 sm:p-5 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin space-y-3">
               <div className="border-b border-slate-800 pb-3">
                 <span className="ui-label text-amber-400 uppercase block mb-1">
-                  SOBRE A AVENTURA
+                  {t(language, 'dungeon.theme')}: {localizedDungeon.theme}
                 </span>
                 <p className="ui-body text-slate-200">
-                  {selectedDungeon.description}
+                  {localizedDungeon.description}
                 </p>
-                {selectedDungeon.completionReward.title && (
+                {localizedDungeon.completionReward.title && (
                   <div className="mt-2 ui-label text-slate-300">
-                    Título de Conquista: <strong className="text-amber-300">{selectedDungeon.completionReward.title}</strong>
+                    {t(language, 'dungeon.rewards')}: <strong className="text-amber-300">{localizedDungeon.completionReward.title}</strong>
                   </div>
                 )}
               </div>
 
               <div>
                 <span className="ui-label text-slate-400 uppercase block mb-2">
-                  CHEFES DOS ANDARES ({selectedDungeon.totalFloors} ANDARES)
+                  {t(language, 'dungeon.enemies')} ({t(language, 'dungeon.floors', { count: localizedDungeon.totalFloors })})
                 </span>
 
                 <div className="space-y-2">
-                  {selectedDungeon.floors.map((floor, idx) => {
-                    const bossCrown = getFloorBossCrown(idx, selectedDungeon.totalFloors);
+                  {localizedDungeon.floors.map((floor, idx) => {
+                    const bossCrown = getFloorBossCrown(idx, localizedDungeon.totalFloors);
+                    const origFloor = selectedDungeon.floors[idx];
                     return (
                       <div
                         key={floor.floorNumber}
@@ -641,7 +650,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                           </span>
                           <div className="w-9 h-9 bg-slate-900 border border-slate-700 shrink-0 overflow-hidden flex items-center justify-center">
                             <AnimePortrait
-                              config={getMonsterAvatarConfig(floor.monster.id, floor.monster.name)}
+                              config={getMonsterAvatarConfig(origFloor.monster.id, origFloor.monster.name)}
                               size="sm"
                               showEnergyAura={false}
                             />
@@ -654,7 +663,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                               </span>
                             </div>
                             <span className="ui-body text-slate-400 block truncate">
-                              {floor.name} • {floor.monster.beingForm || 'Monstro'} ({floor.monster.powerLevel || 'F'})
+                              {floor.name} • {translateBeingForm(language, floor.monster.beingForm || 'Monstro')} ({floor.monster.powerLevel || 'F'})
                             </span>
                           </div>
                         </div>

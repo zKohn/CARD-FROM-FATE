@@ -1,405 +1,126 @@
 import { GrimoireItem, FairyItem, ContractItem, FairySpecialEffect } from '../types';
 import { FAIRIES_CATALOG } from './fairies';
 
+const gr = (
+  id: string,
+  name: string,
+  rarity: GrimoireItem['rarity'],
+  requiredRank: GrimoireItem['requiredRank'],
+  icon: string,
+  material: string,
+  elementSuit: GrimoireItem['elementSuit'],
+  deckTheme: GrimoireItem['deckTheme'],
+  maxHandAllowed: GrimoireItem['maxHandAllowed'],
+  maxSpells: number,
+  discards: number,
+  jokersAdded: number,
+  costGems: number,
+  description: string,
+  lore: string,
+  extra: Partial<GrimoireItem> = {}
+): GrimoireItem => ({
+  id,
+  name,
+  rarity,
+  requiredRank,
+  icon,
+  material,
+  description,
+  lore,
+  elementSuit,
+  deckTheme,
+  maxHandAllowed,
+  maxSpells,
+  discards,
+  jokersAdded,
+  costGems,
+  ...extra
+});
+
+const ct = (
+  id: string,
+  name: string,
+  type: ContractItem['type'],
+  icon: string,
+  costCoins: number,
+  description: string,
+  lore: string,
+  action: ContractItem['action']
+): ContractItem => ({ id, name, type, icon, description, lore, costCoins, action });
+
 // =========================================================================
 // CATÁLOGO DE GRIMÓRIOS CANÔNICOS (17 GRIMÓRIOS)
 // =========================================================================
-// Regras Canônicas Estritas (alinhadas a getGrimoireStats):
-// - Comum (apenas Élfico): até Full House | 3 Mãos | 3 Descartes | 0 Jokers
-// - Raro: até Quadra | 3 Mãos | 3 Descartes | 0 Jokers
-// - Épico: até Straight Flush | 4 Mãos | 3 Descartes | 4 Jokers
-// - Lendário: até Royal Flush | 4 Mãos | 3 Descartes | 6 Jokers
-// - Único: até Royal Flush | 5 Mãos | 3 Descartes | 8 Jokers
-// * Os grimórios NÃO adicionam atributos extras ao combate (sem Dano, HP ou Agilidade).
-// * O efeito é exclusivamente sobre as regras do baralho, mãos permitidas e Jokers!
-
 export const GRIMOIRES: GrimoireItem[] = [
-  // =========================================================================
-  // 1. TEMA ÉLFICO (Baralho da Natureza: Água W, Terra E, Fogo F, Ar A)
-  // =========================================================================
-  {
-    id: 'gr-com-elfico',
-    name: 'Grimório Élfico Comum',
-    rarity: 'common',
-    requiredRank: 'APRENDIZ',
-    icon: '📗',
-    material: 'Folhas Prensadas e Madeira de Bétula',
-    description: 'Grimório Comum • Baralho Élfico dos 4 Elementos. Permite feitiços até Full House. 3 Mãos e 3 Descartes.',
-    lore: 'O grimório padrão entregue a todo jovem elfo e mago aprendiz para dominar as 52 cartas dos fluxos fundamentais da natureza.',
-    elementSuit: 'W',
-    deckTheme: 'elfico',
-    maxHandAllowed: 'Full House',
-    maxSpells: 3,
-    discards: 3,
-    jokersAdded: 0,
-    costGems: 0
-  },
-  {
-    id: 'gr-rar-elfico',
-    name: 'Grimório Élfico das Quatro Raízes',
-    rarity: 'rare',
-    requiredRank: 'COMPLETO',
-    icon: '🌿',
-    material: 'Casca de Bordo Sagrado e Linho Verde',
-    description: 'Grimório Raro • Baralho Élfico. Permite feitiços elementais até Quadra. 3 Mãos e 3 Descartes.',
-    lore: 'Canaliza as raízes profundas dos bosques ancestrais, aprofundando o domínio sobre quartetos elementais.',
-    elementSuit: 'E',
-    deckTheme: 'elfico',
-    maxHandAllowed: 'Quadra',
-    maxSpells: 3,
-    discards: 3,
-    jokersAdded: 0,
-    costGems: 80
-  },
-  {
-    id: 'gr-epi-elfico',
-    name: 'Grimório Élfico do Carvalho Ancestral',
-    rarity: 'epic',
-    requiredRank: 'ESPECIALISTA',
-    icon: '🌳',
-    material: 'Cerne de Carvalho Milenar e Runas Élficas',
-    description: 'Grimório Épico • Baralho Élfico. Permite feitiços até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.',
-    lore: 'As folhas deste grimório florescem em batalha, introduzindo cartas Coringa para feitiços de transmutação natural.',
-    elementSuit: 'W',
-    deckTheme: 'elfico',
-    maxHandAllowed: 'Straight Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 4,
-    costGems: 180
-  },
-  {
-    id: 'gr-leg-elfico',
-    name: 'Grimório Élfico Verdadeiro',
-    rarity: 'legendary',
-    requiredRank: 'MESTRE',
-    icon: '✨',
-    material: 'Galhos Vivos da Árvore-Mundo e Orvalho de Mana',
-    description: 'Grimório Lendário • Baralho Élfico. Permite feitiços até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.',
-    lore: 'Encadernação lendária que contém a memória de todas as florestas élficas. Concede maestria em sequências supremas da natureza.',
-    elementSuit: 'A',
-    deckTheme: 'elfico',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 6,
-    costGems: 320
-  },
-  {
-    id: 'gr-uni-elfico',
-    name: 'Grimório Élfico de John Quartz',
-    rarity: 'unique',
-    requiredRank: 'GRANDE_MESTRE',
-    icon: '🃏',
-    material: 'Essência Cromática Tetradimensional de John Quartz',
-    description: 'Grimório Único • Baralho Élfico. Permite todas as mãos até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.',
-    lore: 'O lendário grimório forjado por John Quartz após despertar o Elemental Joker primordial e os três avatares dimensionais (Shadow, Light e Void). Permite transmutar o baralho élfico em perfeição absoluta.',
-    elementSuit: 'W',
-    deckTheme: 'elfico',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 5,
-    discards: 3,
-    jokersAdded: 8,
-    costGems: 750
-  },
-
-  // =========================================================================
-  // 2. TEMA SOMBRIO (Baralho das Trevas: Sombra S, Terra E, Fogo F, Ar A)
-  // =========================================================================
-  {
-    id: 'gr-rar-sombrio',
-    name: 'Grimório Sombrio Perdido',
-    rarity: 'rare',
-    requiredRank: 'COMPLETO',
-    icon: '🔮',
-    material: 'Couro de Morcego Gigante e Tinta de Obsidiana',
-    description: 'Grimório Raro • Baralho Sombrio (substitui Água por Sombra). Pacto Eco Sombrio inato. Até Quadra. 3 Mãos e 3 Descartes.',
-    lore: 'Utilizado por infiltradores e assassinos arcanos para ocultar suas intenções e desferir quartetos fatais sob a noite.',
-    elementSuit: 'S',
-    deckTheme: 'sombrio',
-    maxHandAllowed: 'Quadra',
-    maxSpells: 3,
-    discards: 3,
-    jokersAdded: 0,
-    costGems: 90
-  },
-  {
-    id: 'gr-epi-sombrio',
-    name: 'Grimório Sombrio da Noite Sem Estrelas',
-    rarity: 'epic',
-    requiredRank: 'ESPECIALISTA',
-    icon: '🌒',
-    material: 'Prata Espectral e Fios de Teia do Submundo',
-    description: 'Grimório Épico • Baralho Sombrio. Pacto Eco Sombrio inato. Até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.',
-    lore: 'Encadernação que extrai a essência de um céu sem astros, manifestando coringas ilusórios que se adaptam a qualquer mão.',
-    elementSuit: 'S',
-    deckTheme: 'sombrio',
-    maxHandAllowed: 'Straight Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 4,
-    costGems: 190
-  },
-  {
-    id: 'gr-leg-sombrio',
-    name: 'Grimório Sombrio do Eclipse Final',
-    rarity: 'legendary',
-    requiredRank: 'MESTRE',
-    icon: '🖤',
-    material: 'Placas de Basalto Vulcânico e Cinzas de Estrela Morta',
-    description: 'Grimório Lendário • Baralho Sombrio. Pacto Eco Sombrio inato. Até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.',
-    lore: 'Imbuído com a escuridão do sol tragado no eclipse final, este grimório guia mãos supremas sob o manto da invisibilidade.',
-    elementSuit: 'S',
-    deckTheme: 'sombrio',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 6,
-    costGems: 320
-  },
-  {
-    id: 'gr-uni-sombrio',
-    name: 'Grimório Sombrio de Bia Noir',
-    rarity: 'unique',
-    requiredRank: 'GRANDE_MESTRE',
-    icon: '🗝️',
-    material: 'Fragmento da Noite Eterna de Bia Noir',
-    description: 'Grimório Único • Baralho Sombrio. Pacto Eco Sombrio inato. Até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.',
-    lore: 'O grimório pessoal de Bia Noir, a Imperatriz da Noite Eterna, que catalogou os feitiços proibidos das sombras e lutou ao lado de Kohn Zencard.',
-    elementSuit: 'S',
-    deckTheme: 'sombrio',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 5,
-    discards: 3,
-    jokersAdded: 8,
-    costGems: 550
-  },
-
-  // =========================================================================
-  // 3. TEMA ILUMINADO (Baralho Sagrado: Água W, Terra E, Luz L, Ar A)
-  // =========================================================================
-  {
-    id: 'gr-rar-iluminado',
-    name: 'Grimório Iluminado da Aurora',
-    rarity: 'rare',
-    requiredRank: 'COMPLETO',
-    icon: '🔆',
-    material: 'Placas de Alabastro e Seda Luminescente',
-    description: 'Grimório Raro • Baralho Iluminado (substitui Fogo por Luz). Pacto Centelha Luminosa inato. Até Quadra. 3 Mãos e 3 Descartes.',
-    lore: 'Refrata a primeira luz da aurora em quatro feixes paralelos, purificando a arena com quartetos resplandecentes.',
-    elementSuit: 'L',
-    deckTheme: 'iluminado',
-    maxHandAllowed: 'Quadra',
-    maxSpells: 3,
-    discards: 3,
-    jokersAdded: 0,
-    costGems: 90
-  },
-  {
-    id: 'gr-epi-aurora',
-    name: 'Grimório Iluminado da Invencibilidade',
-    rarity: 'epic',
-    requiredRank: 'ESPECIALISTA',
-    icon: '✨',
-    material: 'Papiro Dourado e Seda Luminescente',
-    description: 'Grimório Épico • Baralho Iluminado. Pacto Centelha Luminosa inato. Até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.',
-    lore: 'Abençoado pelos templos da luz eterna, envolve seu portador com coringas sagrados e barreiras inquebráveis.',
-    elementSuit: 'L',
-    deckTheme: 'iluminado',
-    maxHandAllowed: 'Straight Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 4,
-    costGems: 190
-  },
-  {
-    id: 'gr-leg-iluminado',
-    name: 'Grimório Iluminado pelos Anjos Celestiais',
-    rarity: 'legendary',
-    requiredRank: 'MESTRE',
-    icon: '☀️',
-    material: 'Ouro Forjado Solar e Cristal dos Arcanjos',
-    description: 'Grimório Lendário • Baralho Iluminado. Pacto Centelha Luminosa inato. Até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.',
-    lore: 'Consagrado pela corte dos anjos celestiais, dissipa qualquer treva circundante e libera feitiços divinos em escala real.',
-    elementSuit: 'L',
-    deckTheme: 'iluminado',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 6,
-    costGems: 320
-  },
-  {
-    id: 'gr-uni-iluminado',
-    name: 'Grimório Iluminado de Kairo Sensen',
-    rarity: 'unique',
-    requiredRank: 'GRANDE_MESTRE',
-    icon: '🕊️',
-    material: 'Relíquia Solar Selada da Linhagem Sensen',
-    description: 'Grimório Único • Baralho Iluminado. Pacto Centelha Luminosa inato. Até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.',
-    lore: 'O tomo de luz refinado por Kairo Sensen antes de sua corrupção. Seu brilho absoluto domina o baralho sagrado com 8 Coringas.',
-    elementSuit: 'L',
-    deckTheme: 'iluminado',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 5,
-    discards: 3,
-    jokersAdded: 8,
-    costGems: 550
-  },
-
-  // =========================================================================
-  // 4. TEMA VAZIO (Baralho Cósmico: Água W, Vazio V, Fogo F, Ar A)
-  // =========================================================================
-  {
-    id: 'gr-rar-vazio',
-    name: 'Grimório do Vazio Ecoante',
-    rarity: 'rare',
-    requiredRank: 'COMPLETO',
-    icon: '🪐',
-    material: 'Vidro Vulcânico Estelar e Poeira de Cometa',
-    description: 'Grimório Raro • Baralho do Vazio (substitui Terra por Vazio). Pacto Eco do Vazio inato. Até Quadra. 3 Mãos e 3 Descartes.',
-    lore: 'Ecos do abismo ressoam em suas páginas, atraindo cartas idênticas para formar poderosas quadras do vácuo.',
-    elementSuit: 'V',
-    deckTheme: 'vazio',
-    maxHandAllowed: 'Quadra',
-    maxSpells: 3,
-    discards: 3,
-    jokersAdded: 0,
-    costGems: 100
-  },
-  {
-    id: 'gr-epi-vazio',
-    name: 'Grimório do Vazio da Singularidade',
-    rarity: 'epic',
-    requiredRank: 'ESPECIALISTA',
-    icon: '🌠',
-    material: 'Fibras Prismáticas de Buraco Negro e Platina Azul',
-    description: 'Grimório Épico • Baralho do Vazio. Pacto Eco do Vazio inato. Até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.',
-    lore: 'Sua encadernação gera um campo de atração gravitacional que puxa Coringas dimensionais para o baralho.',
-    elementSuit: 'V',
-    deckTheme: 'vazio',
-    maxHandAllowed: 'Straight Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 4,
-    costGems: 200
-  },
-  {
-    id: 'gr-leg-vazio',
-    name: 'Grimório do Vazio do Abismo Gravitacional',
-    rarity: 'legendary',
-    requiredRank: 'MESTRE',
-    icon: '🌀',
-    material: 'Placas de Matéria Escura e Fibras Prismáticas',
-    description: 'Grimório Lendário • Baralho do Vazio. Pacto Eco do Vazio inato. Até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.',
-    lore: 'Forjado na fenda dimensional entre o mundo humano e o abismo gravitacional, capaz de distorcer o fluxo temporal das batalhas.',
-    elementSuit: 'V',
-    deckTheme: 'vazio',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 4,
-    discards: 3,
-    jokersAdded: 6,
-    costGems: 340
-  },
-  {
-    id: 'gr-uni-kohn',
-    name: 'Grimório do Vazio de Kohn Zencard',
-    rarity: 'unique',
-    requiredRank: 'GRANDE_MESTRE',
-    icon: '🌌',
-    material: 'Fragmento do Horizonte de Eventos de Kohn Zencard',
-    description: 'Grimório Único • Baralho do Vazio. Pacto Eco do Vazio inato. Até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.',
-    lore: 'O lendário grimório com o qual Kohn Zencard selou Kairo Sensen e estabeleceu conexão com o abismo absoluto.',
-    elementSuit: 'V',
-    deckTheme: 'vazio',
-    maxHandAllowed: 'Royal Flush',
-    maxSpells: 5,
-    discards: 3,
-    jokersAdded: 8,
-    costGems: 600
-  }
+  gr("gr-com-elfico", "Grimório Élfico Comum", "common", "APRENDIZ", "📗", "Folhas Prensadas e Madeira de Bétula", "W", "elfico", "Full House", 3, 3, 0, 0, "Grimório Comum • Baralho Élfico dos 4 Elementos. Permite feitiços até Full House. 3 Mãos e 3 Descartes.", "O grimório padrão entregue a todo jovem elfo e mago aprendiz para dominar as 52 cartas dos fluxos fundamentais da natureza."),
+  gr("gr-rar-elfico", "Grimório Élfico das Quatro Raízes", "rare", "COMPLETO", "🌿", "Casca de Bordo Sagrado e Linho Verde", "E", "elfico", "Quadra", 3, 3, 0, 80, "Grimório Raro • Baralho Élfico. Permite feitiços elementais até Quadra. 3 Mãos e 3 Descartes.", "Canaliza as raízes profundas dos bosques ancestrais, aprofundando o domínio sobre quartetos elementais."),
+  gr("gr-epi-elfico", "Grimório Élfico do Carvalho Ancestral", "epic", "ESPECIALISTA", "🌳", "Cerne de Carvalho Milenar e Runas Élficas", "W", "elfico", "Straight Flush", 4, 3, 4, 180, "Grimório Épico • Baralho Élfico. Permite feitiços até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.", "As folhas deste grimório florescem em batalha, introduzindo cartas Coringa para feitiços de transmutação natural."),
+  gr("gr-leg-elfico", "Grimório Élfico Verdadeiro", "legendary", "MESTRE", "✨", "Galhos Vivos da Árvore-Mundo e Orvalho de Mana", "A", "elfico", "Royal Flush", 4, 3, 6, 320, "Grimório Lendário • Baralho Élfico. Permite feitiços até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.", "Encadernação lendária que contém a memória de todas as florestas élficas. Concede maestria em sequências supremas da natureza."),
+  gr("gr-uni-elfico", "Grimório Élfico de John Quartz", "unique", "GRANDE_MESTRE", "🃏", "Essência Cromática Tetradimensional de John Quartz", "W", "elfico", "Royal Flush", 5, 3, 8, 750, "Grimório Único • Baralho Élfico. Permite todas as mãos até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.", "O lendário grimório forjado por John Quartz após despertar o Elemental Joker primordial e os três avatares dimensionais (Shadow, Light e Void). Permite transmutar o baralho élfico em perfeição absoluta."),
+  gr("gr-rar-sombrio", "Grimório Sombrio Perdido", "rare", "COMPLETO", "🔮", "Couro de Morcego Gigante e Tinta de Obsidiana", "S", "sombrio", "Quadra", 3, 3, 0, 90, "Grimório Raro • Baralho Sombrio (substitui Água por Sombra). Pacto Eco Sombrio inato. Até Quadra. 3 Mãos e 3 Descartes.", "Utilizado por infiltradores e assassinos arcanos para ocultar suas intenções e desferir quartetos fatais sob a noite."),
+  gr("gr-epi-sombrio", "Grimório Sombrio da Noite Sem Estrelas", "epic", "ESPECIALISTA", "🌒", "Prata Espectral e Fios de Teia do Submundo", "S", "sombrio", "Straight Flush", 4, 3, 4, 190, "Grimório Épico • Baralho Sombrio. Pacto Eco Sombrio inato. Até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.", "Encadernação que extrai a essência de um céu sem astros, manifestando coringas ilusórios que se adaptam a qualquer mão."),
+  gr("gr-leg-sombrio", "Grimório Sombrio do Eclipse Final", "legendary", "MESTRE", "🖤", "Placas de Basalto Vulcânico e Cinzas de Estrela Morta", "S", "sombrio", "Royal Flush", 4, 3, 6, 320, "Grimório Lendário • Baralho Sombrio. Pacto Eco Sombrio inato. Até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.", "Imbuído com a escuridão do sol tragado no eclipse final, este grimório guia mãos supremas sob o manto da invisibilidade."),
+  gr("gr-uni-sombrio", "Grimório Sombrio de Bia Noir", "unique", "GRANDE_MESTRE", "🗝️", "Fragmento da Noite Eterna de Bia Noir", "S", "sombrio", "Royal Flush", 5, 3, 8, 550, "Grimório Único • Baralho Sombrio. Pacto Eco Sombrio inato. Até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.", "O grimório pessoal de Bia Noir, a Imperatriz da Noite Eterna, que catalogou os feitiços proibidos das sombras e lutou ao lado de Kohn Zencard."),
+  gr("gr-rar-iluminado", "Grimório Iluminado da Aurora", "rare", "COMPLETO", "🔆", "Placas de Alabastro e Seda Luminescente", "L", "iluminado", "Quadra", 3, 3, 0, 90, "Grimório Raro • Baralho Iluminado (substitui Fogo por Luz). Pacto Centelha Luminosa inato. Até Quadra. 3 Mãos e 3 Descartes.", "Refrata a primeira luz da aurora em quatro feixes paralelos, purificando a arena com quartetos resplandecentes."),
+  gr("gr-epi-aurora", "Grimório Iluminado da Invencibilidade", "epic", "ESPECIALISTA", "✨", "Papiro Dourado e Seda Luminescente", "L", "iluminado", "Straight Flush", 4, 3, 4, 190, "Grimório Épico • Baralho Iluminado. Pacto Centelha Luminosa inato. Até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.", "Abençoado pelos templos da luz eterna, envolve seu portador com coringas sagrados e barreiras inquebráveis."),
+  gr("gr-leg-iluminado", "Grimório Iluminado pelos Anjos Celestiais", "legendary", "MESTRE", "☀️", "Ouro Forjado Solar e Cristal dos Arcanjos", "L", "iluminado", "Royal Flush", 4, 3, 6, 320, "Grimório Lendário • Baralho Iluminado. Pacto Centelha Luminosa inato. Até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.", "Consagrado pela corte dos anjos celestiais, dissipa qualquer treva circundante e libera feitiços divinos em escala real."),
+  gr("gr-uni-iluminado", "Grimório Iluminado de Kairo Sensen", "unique", "GRANDE_MESTRE", "🕊️", "Relíquia Solar Selada da Linhagem Sensen", "L", "iluminado", "Royal Flush", 5, 3, 8, 550, "Grimório Único • Baralho Iluminado. Pacto Centelha Luminosa inato. Até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.", "O tomo de luz refinado por Kairo Sensen antes de sua corrupção. Seu brilho absoluto domina o baralho sagrado com 8 Coringas."),
+  gr("gr-rar-vazio", "Grimório do Vazio Ecoante", "rare", "COMPLETO", "🪐", "Vidro Vulcânico Estelar e Poeira de Cometa", "V", "vazio", "Quadra", 3, 3, 0, 100, "Grimório Raro • Baralho do Vazio (substitui Terra por Vazio). Pacto Eco do Vazio inato. Até Quadra. 3 Mãos e 3 Descartes.", "Ecos do abismo ressoam em suas páginas, atraindo cartas idênticas para formar poderosas quadras do vácuo."),
+  gr("gr-epi-vazio", "Grimório do Vazio da Singularidade", "epic", "ESPECIALISTA", "🌠", "Fibras Prismáticas de Buraco Negro e Platina Azul", "V", "vazio", "Straight Flush", 4, 3, 4, 200, "Grimório Épico • Baralho do Vazio. Pacto Eco do Vazio inato. Até Straight Flush. 4 Mãos, 3 Descartes e 4 Coringas.", "Sua encadernação gera um campo de atração gravitacional que puxa Coringas dimensionais para o baralho."),
+  gr("gr-leg-vazio", "Grimório do Vazio do Abismo Gravitacional", "legendary", "MESTRE", "🌀", "Placas de Matéria Escura e Fibras Prismáticas", "V", "vazio", "Royal Flush", 4, 3, 6, 340, "Grimório Lendário • Baralho do Vazio. Pacto Eco do Vazio inato. Até Royal Flush. 4 Mãos, 3 Descartes e 6 Coringas.", "Forjado na fenda dimensional entre o mundo humano e o abismo gravitacional, capaz de distorcer o fluxo temporal das batalhas."),
+  gr("gr-uni-kohn", "Grimório do Vazio de Kohn Zencard", "unique", "GRANDE_MESTRE", "🌌", "Fragmento do Horizonte de Eventos de Kohn Zencard", "V", "vazio", "Royal Flush", 5, 3, 8, 600, "Grimório Único • Baralho do Vazio. Pacto Eco do Vazio inato. Até Royal Flush. 5 Mãos, 3 Descartes e 8 Coringas.", "O lendário grimório com o qual Kohn Zencard selou Kairo Sensen e estabeleceu conexão com o abismo absoluto.")
 ];
-
-// =========================================================================
-// CATÁLOGO DE FADAS BASE (Regras Puras: Dano Somado, Burst Multiplicado)
-// =========================================================================
-// Efeitos especiais extras (Burst 2x, Damage +100, Hidden +1 Slot) são
-// sorteados ALEATORIAMENTE ao gerar cada fada na loja (estilo edições do Arcano).
 
 export const FAIRIES: FairyItem[] = FAIRIES_CATALOG;
 
 /**
- * Instancia uma fada com Efeito Especial aleatório estilo Arcano (Edições):
- * - 94% 'none' (Padrão: Apenas as regras canônicas da Fada)
- * - 6% 'hidden' (+1 Fada permitida / Slot extra permanente na run - estilo Negative)
+ * Instancia uma fada com Efeito Especial aleatório (6% Oculta = +1 slot permanente).
  */
 export function instantiateFairyWithRandomEdition(baseFairy: FairyItem): FairyItem {
-  const roll = Math.random();
-  const specialEffect: FairySpecialEffect = roll < 0.06 ? 'hidden' : 'none';
-  const extraCost = specialEffect === 'hidden' ? 3 : 0;
-
+  const specialEffect: FairySpecialEffect = Math.random() < 0.06 ? 'hidden' : 'none';
   return {
     ...baseFairy,
-    costCoins: baseFairy.costCoins + extraCost,
+    costCoins: baseFairy.costCoins + (specialEffect === 'hidden' ? 3 : 0),
     specialEffect
   };
 }
 
-// =========================================================================
-// CATÁLOGO DE CONTRATOS (Pactos e Contratos Arcanos da Aventura)
-// =========================================================================
-// Tipos:
-// - Comum: Aura cinzenta, bônus diretos com pequeno custo
-// - Especial: Pactos ancestrais de alto risco e poder extremo
-
-
 /**
- * Rola a raridade de uma oferta de Fada segundo as probabilidades:
- * - 72% Comum
- * - 20% Rara
- * - 7% Épica
- * - 1% Lendária
+ * Rola a raridade de uma oferta de Fada no Bazar:
+ * 72% Comum | 20% Rara | 7% Épica | 0.75% Lendária | 0.25% Única (Fada do Caos Final)
  */
-export function rollFairyRarity(): 'common' | 'rare' | 'epic' | 'legendary' {
+export function rollFairyRarity(): FairyItem['rarity'] {
   const roll = Math.random();
   if (roll < 0.72) return 'common';
   if (roll < 0.92) return 'rare';
   if (roll < 0.99) return 'epic';
-  return 'legendary';
+  if (roll < 0.9975) return 'legendary';
+  return 'unique';
 }
 
-/**
- * Sorteia uma fada da loja respeitando as probabilidades de raridade
- */
 export function rollShopFairy(unownedFairies: FairyItem[], excludedIds: Set<string> = new Set()): FairyItem | null {
   const available = unownedFairies.filter((f) => !excludedIds.has(f.id));
   if (available.length === 0) return null;
 
   const targetRarity = rollFairyRarity();
-
-  const fallbackOrder: Record<'common' | 'rare' | 'epic' | 'legendary', ('common' | 'rare' | 'epic' | 'legendary')[]> = {
-    legendary: ['legendary', 'epic', 'rare', 'common'],
-    epic: ['epic', 'rare', 'common', 'legendary'],
-    rare: ['rare', 'common', 'epic', 'legendary'],
-    common: ['common', 'rare', 'epic', 'legendary']
+  const fallbackOrder: Record<FairyItem['rarity'], FairyItem['rarity'][]> = {
+    unique: ['unique', 'legendary', 'epic', 'rare', 'common'],
+    legendary: ['legendary', 'epic', 'rare', 'common', 'unique'],
+    epic: ['epic', 'rare', 'common', 'legendary', 'unique'],
+    rare: ['rare', 'common', 'epic', 'legendary', 'unique'],
+    common: ['common', 'rare', 'epic', 'legendary', 'unique']
   };
 
   for (const rarity of fallbackOrder[targetRarity]) {
     const pool = available.filter((f) => f.rarity === rarity);
     if (pool.length > 0) {
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      return instantiateFairyWithRandomEdition(chosen);
+      return instantiateFairyWithRandomEdition(pool[Math.floor(Math.random() * pool.length)]);
     }
   }
 
-  const fallback = available[Math.floor(Math.random() * available.length)];
-  return instantiateFairyWithRandomEdition(fallback);
+  return instantiateFairyWithRandomEdition(available[Math.floor(Math.random() * available.length)]);
 }
 
-/**
- * Gera as ofertas de Fadas da loja (3 fadas distintas ponderadas por raridade).
- * Exclui fadas que o jogador já possui ou já comprou nesta visita, a não ser que haja um contrato que permita (allowDuplicates = true).
- */
 export function generateShopFairies(
   currentFairies: FairyItem[],
   count: number = 3,
@@ -410,9 +131,7 @@ export function generateShopFairies(
   const unowned = allowDuplicates
     ? FAIRIES
     : FAIRIES.filter(
-        (f) =>
-          !currentFairies.some((cf) => cf.id === f.id || cf.name === f.name) &&
-          !excludedSet.has(f.id)
+        (f) => !currentFairies.some((cf) => cf.id === f.id || cf.name === f.name) && !excludedSet.has(f.id)
       );
   const chosen: FairyItem[] = [];
   const chosenIds = new Set<string>();
@@ -424,26 +143,16 @@ export function generateShopFairies(
       chosenIds.add(fairy.id);
     }
   }
-
   return chosen;
 }
 
-/**
- * Rola a raridade de um Contrato segundo as probabilidades:
- * - 60% Comum
- * - 25% Especial
- * - 15% Épico
- */
 export function rollContractType(): 'common' | 'special' | 'epic' {
   const roll = Math.random();
-  if (roll < 0.60) return 'common';
+  if (roll < 0.6) return 'common';
   if (roll < 0.85) return 'special';
   return 'epic';
 }
 
-/**
- * Gera as ofertas de Contratos da loja (2 contratos distintos ponderados por tipo)
- */
 export function generateShopContracts(count: number = 2, excludedIds: string[] = []): ContractItem[] {
   const excludedSet = new Set(excludedIds);
   const chosen: ContractItem[] = [];
@@ -454,524 +163,57 @@ export function generateShopContracts(count: number = 2, excludedIds: string[] =
     const available = CONTRACTS.filter((c) => !chosenIds.has(c.id) && !excludedSet.has(c.id));
     if (available.length === 0) break;
 
-    let pool = available.filter((c) => c.type === targetType);
-    if (pool.length === 0) {
-      pool = available;
-    }
-
+    const typedPool = available.filter((c) => c.type === targetType);
+    const pool = typedPool.length > 0 ? typedPool : available;
     const selected = pool[Math.floor(Math.random() * pool.length)];
     if (selected) {
       chosen.push(selected);
       chosenIds.add(selected.id);
     }
   }
-
   return chosen;
 }
 
 export const CONTRACTS: ContractItem[] = [
-  // 1. CONTRATOS COMUNS (Aura cinzenta / Estabilidade equilibrada)
-  {
-    id: 'contract-primeiro-golpe',
-    name: 'Pacto do Primeiro Golpe',
-    type: 'common',
-    icon: '🗡️',
-    description: '+15 de Dano base no primeiro feitiço conjurado em cada combate desta aventura.',
-    lore: 'Canaliza o ímpeto dos duelistas arcanos para desferir um impacto inicial vigoroso.',
-    costCoins: 7,
-    action: {
-      type: 'first_hand_dmg',
-      statBonus: { damage: 15 }
-    }
-  },
-  {
-    id: 'contract-escudo-quartzo',
-    name: 'Pacto da Égide Cristalina',
-    type: 'common',
-    icon: '🛡️',
-    description: '+20 de Escudo protetor concedido no início de cada combate desta aventura.',
-    lore: 'Uma camada vítrea de mana condensa em volta do mago ao pressentir o perigo.',
-    costCoins: 6,
-    action: {
-      type: 'initial_shield',
-      statBonus: { shield: 20 }
-    }
-  },
-  {
-    id: 'contract-vigor-eterno',
-    name: 'Contrato de Vitalidade Menor',
-    type: 'common',
-    icon: '📜',
-    description: 'Ganha +40 de Vida Máxima permanente nesta aventura e restaura 40 de Vida.',
-    lore: 'Pacto firmado com espíritos guardiões que reforçam a integridade vital do mago.',
-    costCoins: 7,
-    action: {
-      type: 'buff_stats',
-      statBonus: { maxHp: 40 }
-    }
-  },
-  {
-    id: 'contract-foco-cinetico',
-    name: 'Contrato do Vento Célere',
-    type: 'common',
-    icon: '🌪️',
-    description: 'Ganha +1 Descarte máximo permanente nesta aventura.',
-    lore: 'Uma runa menor de agilidade gravada na luva arcana.',
-    costCoins: 7,
-    action: {
-      type: 'buff_stats',
-      statBonus: { discards: 1 }
-    }
-  },
-  {
-    id: 'contract-pocao-vital',
-    name: 'Elixir de Restauração Imediata',
-    type: 'common',
-    icon: '🧪',
-    description: 'Restaura 60 de Vida atual imediatamente (não ultrapassa o limite máximo).',
-    lore: 'Um tônico revigorante engarrafado por boticários das masmorras.',
-    costCoins: 5,
-    action: {
-      type: 'heal',
-      statBonus: { hp: 60 }
-    }
-  },
-  {
-    id: 'contract-bolsa-mercador',
-    name: 'Pacto da Pequena Fortuna',
-    type: 'common',
-    icon: '💰',
-    description: 'Recebe +$12 de Ouro imediatamente para investir na sua expedição.',
-    lore: 'Um adiantamento concedido pela guilda dos mercadores subterrâneos.',
-    costCoins: 7,
-    action: {
-      type: 'coins',
-      statBonus: { coins: 12 }
-    }
-  },
-  {
-    id: 'contract-com-maos-arcanas',
-    name: 'Pacto das Mãos Ágeis',
-    type: 'common',
-    icon: '✋',
-    description: 'Concede +1 Mão permanente por combate nesta aventura.',
-    lore: 'Acelera o fluxo de conjuração do mago para lançar um feitiço adicional a cada turno.',
-    costCoins: 8,
-    action: {
-      type: 'buff_stats',
-      statBonus: { maxSpells: 1 }
-    }
-  },
-  {
-    id: 'contract-com-descarte-extra',
-    name: 'Pacto da Renovação Rápida',
-    type: 'common',
-    icon: '🔄',
-    description: 'Concede +1 Descarte permanente e +8 de Dano base em todos os feitiços desta aventura.',
-    lore: 'Permite reciclar cartas indesejadas enquanto carrega os próximos golpes com energia extra.',
-    costCoins: 9,
-    action: {
-      type: 'buff_stats',
-      statBonus: { discards: 1, damage: 8 }
-    }
-  },
-  {
-    id: 'contract-com-foco-duplo',
-    name: 'Pacto do Fluxo Tático',
-    type: 'common',
-    icon: '⚡',
-    description: 'Concede +1 Mão e +1 Descarte permanentes por combate nesta aventura.',
-    lore: 'Equilibra ataque e seleção de cartas para manter combos consistentes em masmorras longas.',
-    costCoins: 11,
-    action: {
-      type: 'buff_stats',
-      statBonus: { maxSpells: 1, discards: 1 }
-    }
-  },
-  {
-    id: 'contract-com-descarte-duplo',
-    name: 'Pacto da Triagem Bruta',
-    type: 'common',
-    icon: '🃏',
-    description: 'Concede +2 Descartes permanentes por combate nesta aventura.',
-    lore: 'Abre o leque de possibilidades táticas ao renovar o baralho com maior precisão.',
-    costCoins: 10,
-    action: {
-      type: 'buff_stats',
-      statBonus: { discards: 2 }
-    }
-  },
-  {
-    id: 'contract-com-maos-e-dano',
-    name: 'Pacto do Conjurador Preciso',
-    type: 'common',
-    icon: '🎯',
-    description: 'Concede +1 Mão permanente e +10 de Dano base em todos os feitiços nesta aventura.',
-    lore: 'Cada gesto arcano adicional carrega precisão letal contra guardiões resistentes.',
-    costCoins: 11,
-    action: {
-      type: 'buff_stats',
-      statBonus: { maxSpells: 1, damage: 10 }
-    }
-  },
-  {
-    id: 'contract-com-dano-base',
-    name: 'Pacto da Lâmina Rúnica',
-    type: 'common',
-    icon: '⚔️',
-    description: 'Concede +12 de Dano base permanente em todos os feitiços desta aventura.',
-    lore: 'Impregna as cartas elementais com força bruta constante em cada conjuração.',
-    costCoins: 8,
-    action: {
-      type: 'buff_stats',
-      statBonus: { damage: 12 }
-    }
-  },
-  {
-    id: 'contract-com-escudo-mao',
-    name: 'Pacto da Guarda Arcana',
-    type: 'common',
-    icon: '🔰',
-    description: 'Concede +1 Descarte permanente e +20 de Escudo inicial em cada combate.',
-    lore: 'Ergue uma barreira protetora enquanto reorganiza as cartas na mão.',
-    costCoins: 9,
-    action: {
-      type: 'buff_stats',
-      statBonus: { discards: 1, shield: 20 }
-    }
-  },
-  {
-    id: 'contract-com-barreira-viva',
-    name: 'Pacto do Bastião Menor',
-    type: 'common',
-    icon: '🧱',
-    description: 'Concede +40 de Escudo inicial permanente e +20 de Vida Máxima nesta aventura.',
-    lore: 'Condensa mana defensiva antes do primeiro golpe inimigo e reforça o vigor do conjurador.',
-    costCoins: 10,
-    action: {
-      type: 'buff_stats',
-      statBonus: { shield: 40, maxHp: 20 }
-    }
-  },
-  {
-    id: 'contract-com-folego-vital',
-    name: 'Pacto do Fôlego Arcano',
-    type: 'common',
-    icon: '💚',
-    description: 'Concede +1 Mão permanente, +30 de Vida Máxima e restaura 30 de Vida.',
-    lore: 'Amplia a resistência física e o fôlego mágico do conjurador.',
-    costCoins: 10,
-    action: {
-      type: 'buff_stats',
-      statBonus: { maxSpells: 1, maxHp: 30 }
-    }
-  },
-  {
-    id: 'contract-com-impulso-inicial',
-    name: 'Pacto do Ímpeto Elemental',
-    type: 'common',
-    icon: '🔥',
-    description: 'Concede +2 de Burst base permanente em todos os feitiços desta aventura.',
-    lore: 'Acelera permanentemente a ressonância elemental do grimório, elevando o multiplicador de Burst.',
-    costCoins: 9,
-    action: {
-      type: 'buff_stats',
-      statBonus: { burst: 2 }
-    }
-  },
-  {
-    id: 'contract-remover-carta',
-    name: 'Pacto da Purificação do Baralho',
-    type: 'common',
-    icon: '🗑️',
-    description: 'Escolha e remova permanentemente até 3 cartas do seu baralho nesta aventura.',
-    lore: 'Enxugar o grimório de cartas indesejadas aumenta a precisão dos feitiços em cada mão.',
-    costCoins: 6,
-    action: {
-      type: 'remove_card'
-    }
-  },
-  {
-    id: 'contract-duplicar-carta',
-    name: 'Pacto do Espelho Arcano',
-    type: 'common',
-    icon: '✨',
-    description: 'Escolha e duplique permanentemente até 3 cartas do seu baralho nesta aventura.',
-    lore: 'Reflete uma carta poderosa no espelho dimensional, multiplicando sua presença no baralho.',
-    costCoins: 9,
-    action: {
-      type: 'duplicate_card'
-    }
-  },
-  {
-    id: 'contract-trocar-naipe',
-    name: 'Pacto da Transmutação de Naipe',
-    type: 'common',
-    icon: '🎨',
-    description: 'Escolha até 3 cartas do seu baralho e altere permanentemente o naipe delas.',
-    lore: 'Alinha o fluxo elemental de uma carta para fortalecer combinações de Flush e naipes posicionais.',
-    costCoins: 7,
-    action: {
-      type: 'change_card_suit'
-    }
-  },
-
-  // 2. CONTRATOS ÉPICOS (Pactos Ancestrais de Alto Poder — Mínimo de 7 moedas a mais que os comuns)
-  {
-    id: 'contract-forja-laminada',
-    name: 'Transmutação do Ferro',
-    type: 'epic',
-    icon: '✨',
-    description: 'Converte 5 cartas aleatórias do seu baralho em Edição DAMAGE (+50 Dano fixo ao pontuar)!',
-    lore: 'Encanta as lâminas de cinco cartas do seu baralho com ferro arcano refinado.',
-    costCoins: 15,
-    action: {
-      type: 'convert_cards_foil'
-    }
-  },
-  {
-    id: 'contract-aura-holografica',
-    name: 'Transmutação Platina',
-    type: 'epic',
-    icon: '🔮',
-    description: 'Converte 5 cartas aleatórias do seu baralho em Edição BURST (+10 Burst fixo ao pontuar)!',
-    lore: 'Grava um prisma de platina concentrado na superfície de cinco cartas do seu baralho.',
-    costCoins: 16,
-    action: {
-      type: 'convert_cards_holo'
-    }
-  },
-  {
-    id: 'contract-chama-policromatica',
-    name: 'Transmutação Adamantium',
-    type: 'epic',
-    icon: '🌈',
-    description: 'Converte 5 cartas aleatórias do seu baralho em Edição POWERFUL (x1.5 Burst ao pontuar)!',
-    lore: 'Mergulha cinco cartas físicas do baralho em adamantium celestial, tornando seus fluxos multiplicativos.',
-    costCoins: 18,
-    action: {
-      type: 'convert_cards_poly'
-    }
-  },
-  {
-    id: 'contract-invocacao-jokers',
-    name: 'Invocação do Coringa Arcano',
-    type: 'epic',
-    icon: '🃏',
-    description: 'Adiciona 1 Carta Joker (Coringa Arcano) ao seu baralho da aventura!',
-    lore: 'Rasga a realidade para puxar um avatar de John Quartz que flexibiliza feitiços.',
-    costCoins: 16,
-    action: {
-      type: 'add_jokers'
-    }
-  },
-  {
-    id: 'contract-furor-sangrento',
-    name: 'Barganha do Sacrifício Vital',
-    type: 'epic',
-    icon: '🩸',
-    description: 'Sacrifica 15 de Vida atual para ganhar +1 Descarte e +10 de Escudo no início de cada combate.',
-    lore: 'O sangue oferecido aguça os reflexos táticos e ergue uma barreira de proteção.',
-    costCoins: 15,
-    action: {
-      type: 'speed_surge',
-      sacrificeType: 'lose_hp',
-      sacrificeAmount: 15
-    }
-  },
-  {
-    id: 'contract-duplicata-fadas',
-    name: 'Pacto das Fadas Gêmeas',
-    type: 'epic',
-    icon: '👥',
-    description: 'Permite comprar e sortear cópias duplicadas da mesma Fada no Bazar da Aventura!',
-    lore: 'Quebra o selo de singularidade das almas arcanas, permitindo que a mesma entidade se manifeste repetidamente.',
-    costCoins: 15,
-    action: {
-      type: 'allow_duplicate_fairies'
-    }
-  },
-  {
-    id: 'contract-sacrificio-fada',
-    name: 'Pacto da Despedida da Fada',
-    type: 'epic',
-    icon: '💀',
-    description: 'Liberta 1 Fada da sua equipe para receber +20 de Vida Máxima e +$12 de Ouro.',
-    lore: 'A essência deixada pela fada nutre o corpo do conjurador e materializa riquezas.',
-    costCoins: 15,
-    action: {
-      type: 'destroy_fairy_for_power',
-      sacrificeType: 'destroy_random_fairy'
-    }
-  },
-  {
-    id: 'contract-pacto-fragilidade',
-    name: 'Pacto da Fragilidade Extrema',
-    type: 'epic',
-    icon: '💎',
-    description: 'Reduz a Vida Máxima para 1, mas concede +60 de Escudo inicial permanente no início de todo combate!',
-    lore: 'Troca toda a resistência de carne e osso por um envoltório de cristal puro e inquebrável.',
-    costCoins: 16,
-    action: {
-      type: 'fragility_pact'
-    }
-  },
-  {
-    id: 'contract-pacto-sacrificio-elemental',
-    name: 'Pacto do Sacrifício Elemental',
-    type: 'epic',
-    icon: '🔥',
-    description: 'Ganha +$20 de Ouro para cada slot de fada vago, mas extingue permanentemente um naipe aleatório do baralho!',
-    lore: 'Um elemento inteiro da criação se desfaz no vazio em troca de cofres repletos de moedas.',
-    costCoins: 17,
-    action: {
-      type: 'empty_slots_gold_thin_suit'
-    }
-  },
-  {
-    id: 'contract-pacto-reserva-vital',
-    name: 'Pacto da Reserva Vital',
-    type: 'epic',
-    icon: '⏳',
-    description: 'Concede +2 Mãos adicionais por combate nesta aventura, mas reduz sua Vida Máxima pela metade!',
-    lore: 'Consome a vitalidade do conjurador para desacelerar o fluxo do combate e permitir mais conjurações.',
-    costCoins: 17,
-    action: {
-      type: 'hands_for_half_hp'
-    }
-  },
-  {
-    id: 'contract-natureza',
-    name: 'Contrato da Natureza',
-    type: 'epic',
-    icon: '🌿',
-    description: 'Adiciona +3 mãos, +2 descartes e 600 de escudo.',
-    lore: 'A força primordial das florestas élficas ergue uma muralha viva ao redor do mago.',
-    costCoins: 25,
-    action: {
-      type: 'nature_pact'
-    }
-  },
-  {
-    id: 'contract-sombra',
-    name: 'Contrato da Sombra',
-    type: 'epic',
-    icon: '🌑',
-    description: 'Transforma todas as fadas que comprar em Hidden e ganha +1 mão.',
-    lore: 'As sombras ocultam cada espírito aliado, abrindo espaço infinito na equipe.',
-    costCoins: 25,
-    action: {
-      type: 'shadow_pact'
-    }
-  },
-  {
-    id: 'contract-salvacao',
-    name: 'Contrato da Salvação',
-    type: 'epic',
-    icon: '☀️',
-    description: 'Recebe 300 de vida máxima extra e +3 mãos.',
-    lore: 'A luz divina abençoa o corpo e multiplica o fôlego arcano em batalha.',
-    costCoins: 25,
-    action: {
-      type: 'salvation_pact'
-    }
-  },
-  {
-    id: 'contract-vazio',
-    name: 'Contrato do Vazio',
-    type: 'epic',
-    icon: '🌌',
-    description: 'Recebe 100 de escudo a cada rodada e +3 descartes.',
-    lore: 'O vácuo absorve os golpes inimigos e renova continuamente as cartas na mão.',
-    costCoins: 25,
-    action: {
-      type: 'void_pact'
-    }
-  },
-  {
-    id: 'contract-eco-sombra',
-    name: 'Pacto do Eco Sombrio',
-    type: 'epic',
-    icon: '🌑',
-    description: 'Todas as cartas do Naipe Posicional 1 (Sombrio) adicionam permanentemente +6 ao Dano base dos feitiços nesta aventura.',
-    lore: 'Cada carta sombria gravada na conjuração aprofunda o poder bruto de todos os feitiços seguintes.',
-    costCoins: 25,
-    action: {
-      type: 'positional_card_dmg_growth',
-      targetSlot: 1,
-      amount: 6
-    }
-  },
-  {
-    id: 'contract-eco-vazio',
-    name: 'Pacto do Eco do Vazio',
-    type: 'epic',
-    icon: '🌌',
-    description: 'Todas as mãos jogadas do Naipe Posicional 2 aumentam permanentemente em +1 o contador de Burst base dos feitiços nesta aventura.',
-    lore: 'A gravidade do segundo fluxo curva a própria estrutura dos encantamentos, elevando o Burst base a cada mão.',
-    costCoins: 25,
-    action: {
-      type: 'positional_hand_burst_growth',
-      targetSlot: 2,
-      amount: 1
-    }
-  },
-  {
-    id: 'contract-eco-luz',
-    name: 'Pacto da Centelha Luminosa',
-    type: 'epic',
-    icon: '☀️',
-    description: 'Ao conjurar feitiços do Naipe Posicional 3, soma toda a sua quantidade de Escudo atual ao Dano do feitiço no momento do lançamento.',
-    lore: 'Cada partícula de luz canalizada converte a proteção da barreira ativa em impacto puro no instante da conjuração.',
-    costCoins: 25,
-    action: {
-      type: 'positional_shield_to_dmg',
-      targetSlot: 3,
-      amount: 1
-    }
-  },
-  {
-    id: 'contract-santuario-quebrado',
-    name: 'Pacto do Santuário Quebrado',
-    type: 'epic',
-    icon: '⛩️',
-    description: 'Sacrifica 25% da vida atual para duplicar até 2 cartas escolhidas do baralho.',
-    lore: 'Nas ruínas do santuário, o sangue derramado ecoa em cópias perfeitas do seu grimório.',
-    costCoins: 14,
-    action: {
-      type: 'shrine_sacrifice_duplicate',
-      sacrificeType: 'lose_hp_pct',
-      sacrificeAmount: 25
-    }
-  },
-  {
-    id: 'contract-sangue-arcano',
-    name: 'Pacto do Sangue Arcano',
-    type: 'epic',
-    icon: '🩸',
-    description: 'Reduz a Vida Máxima em 20% (mín. 100 HP) em troca de +20 Dano Base e +3 Burst Base permanentes nesta expedição.',
-    lore: 'Condensa a vitalidade do conjurador em pura força ofensiva até o fim da jornada.',
-    costCoins: 16,
-    action: {
-      type: 'blood_arcane_power',
-      sacrificeType: 'lose_hp_pct',
-      sacrificeAmount: 20
-    }
-  },
-  {
-    id: 'contract-oferenda-sangue',
-    name: 'Pacto da Oferenda de Sangue',
-    type: 'epic',
-    icon: '⚔️',
-    description: 'Sacrifica 25% da vida atual para ganhar +1 Slot de Fada, +1 Mão e +1 Descarte nesta expedição.',
-    lore: 'Uma oferenda audaciosa que abre espaço para novos espíritos aliados e acelera seu domínio do baralho.',
-    costCoins: 18,
-    action: {
-      type: 'blood_fairy_slot',
-      sacrificeType: 'lose_hp_pct',
-      sacrificeAmount: 25
-    }
-  }
+  ct("contract-primeiro-golpe", "Pacto do Primeiro Golpe", "common", "🗡️", 7, "+15 de Dano base no primeiro feitiço conjurado em cada combate desta aventura.", "Canaliza o ímpeto dos duelistas arcanos para desferir um impacto inicial vigoroso.", {"type":"first_hand_dmg","statBonus":{"damage":15}}),
+  ct("contract-escudo-quartzo", "Pacto da Égide Cristalina", "common", "🛡️", 6, "+20 de Escudo protetor concedido no início de cada combate desta aventura.", "Uma camada vítrea de mana condensa em volta do mago ao pressentir o perigo.", {"type":"initial_shield","statBonus":{"shield":20}}),
+  ct("contract-vigor-eterno", "Contrato de Vitalidade Menor", "common", "📜", 7, "Ganha +40 de Vida Máxima permanente nesta aventura e restaura 40 de Vida.", "Pacto firmado com espíritos guardiões que reforçam a integridade vital do mago.", {"type":"buff_stats","statBonus":{"maxHp":40}}),
+  ct("contract-foco-cinetico", "Contrato do Vento Célere", "common", "🌪️", 7, "Ganha +1 Descarte máximo permanente nesta aventura.", "Uma runa menor de agilidade gravada na luva arcana.", {"type":"buff_stats","statBonus":{"discards":1}}),
+  ct("contract-pocao-vital", "Elixir de Restauração Imediata", "common", "🧪", 5, "Restaura 60 de Vida atual imediatamente (não ultrapassa o limite máximo).", "Um tônico revigorante engarrafado por boticários das masmorras.", {"type":"heal","statBonus":{"hp":60}}),
+  ct("contract-bolsa-mercador", "Pacto da Pequena Fortuna", "common", "💰", 7, "Recebe +$12 de Ouro imediatamente para investir na sua expedição.", "Um adiantamento concedido pela guilda dos mercadores subterrâneos.", {"type":"coins","statBonus":{"coins":12}}),
+  ct("contract-com-maos-arcanas", "Pacto das Mãos Ágeis", "common", "✋", 8, "Concede +1 Mão permanente por combate nesta aventura.", "Acelera o fluxo de conjuração do mago para lançar um feitiço adicional a cada turno.", {"type":"buff_stats","statBonus":{"maxSpells":1}}),
+  ct("contract-com-descarte-extra", "Pacto da Renovação Rápida", "common", "🔄", 9, "Concede +1 Descarte permanente e +8 de Dano base em todos os feitiços desta aventura.", "Permite reciclar cartas indesejadas enquanto carrega os próximos golpes com energia extra.", {"type":"buff_stats","statBonus":{"discards":1,"damage":8}}),
+  ct("contract-com-foco-duplo", "Pacto do Fluxo Tático", "common", "⚡", 11, "Concede +1 Mão e +1 Descarte permanentes por combate nesta aventura.", "Equilibra ataque e seleção de cartas para manter combos consistentes em masmorras longas.", {"type":"buff_stats","statBonus":{"maxSpells":1,"discards":1}}),
+  ct("contract-com-descarte-duplo", "Pacto da Triagem Bruta", "common", "🃏", 10, "Concede +2 Descartes permanentes por combate nesta aventura.", "Abre o leque de possibilidades táticas ao renovar o baralho com maior precisão.", {"type":"buff_stats","statBonus":{"discards":2}}),
+  ct("contract-com-maos-e-dano", "Pacto do Conjurador Preciso", "common", "🎯", 11, "Concede +1 Mão permanente e +10 de Dano base em todos os feitiços nesta aventura.", "Cada gesto arcano adicional carrega precisão letal contra guardiões resistentes.", {"type":"buff_stats","statBonus":{"maxSpells":1,"damage":10}}),
+  ct("contract-com-dano-base", "Pacto da Lâmina Rúnica", "common", "⚔️", 8, "Concede +12 de Dano base permanente em todos os feitiços desta aventura.", "Impregna as cartas elementais com força bruta constante em cada conjuração.", {"type":"buff_stats","statBonus":{"damage":12}}),
+  ct("contract-com-escudo-mao", "Pacto da Guarda Arcana", "common", "🔰", 9, "Concede +1 Descarte permanente e +20 de Escudo inicial em cada combate.", "Ergue uma barreira protetora enquanto reorganiza as cartas na mão.", {"type":"buff_stats","statBonus":{"discards":1,"shield":20}}),
+  ct("contract-com-barreira-viva", "Pacto do Bastião Menor", "common", "🧱", 10, "Concede +40 de Escudo inicial permanente e +20 de Vida Máxima nesta aventura.", "Condensa mana defensiva antes do primeiro golpe inimigo e reforça o vigor do conjurador.", {"type":"buff_stats","statBonus":{"shield":40,"maxHp":20}}),
+  ct("contract-com-folego-vital", "Pacto do Fôlego Arcano", "common", "💚", 10, "Concede +1 Mão permanente, +30 de Vida Máxima e restaura 30 de Vida.", "Amplia a resistência física e o fôlego mágico do conjurador.", {"type":"buff_stats","statBonus":{"maxSpells":1,"maxHp":30}}),
+  ct("contract-com-impulso-inicial", "Pacto do Ímpeto Elemental", "common", "🔥", 9, "Concede +2 de Burst base permanente em todos os feitiços desta aventura.", "Acelera permanentemente a ressonância elemental do grimório, elevando o multiplicador de Burst.", {"type":"buff_stats","statBonus":{"burst":2}}),
+  ct("contract-remover-carta", "Pacto da Purificação do Baralho", "common", "🗑️", 6, "Escolha e remova permanentemente até 3 cartas do seu baralho nesta aventura.", "Enxugar o grimório de cartas indesejadas aumenta a precisão dos feitiços em cada mão.", {"type":"remove_card"}),
+  ct("contract-duplicar-carta", "Pacto do Espelho Arcano", "common", "✨", 9, "Escolha e duplique permanentemente até 3 cartas do seu baralho nesta aventura.", "Reflete uma carta poderosa no espelho dimensional, multiplicando sua presença no baralho.", {"type":"duplicate_card"}),
+  ct("contract-trocar-naipe", "Pacto da Transmutação de Naipe", "common", "🎨", 7, "Escolha até 3 cartas do seu baralho e altere permanentemente o naipe delas.", "Alinha o fluxo elemental de uma carta para fortalecer combinações de Flush e naipes posicionais.", {"type":"change_card_suit"}),
+  ct("contract-forja-laminada", "Transmutação do Ferro", "epic", "✨", 15, "Converte 5 cartas aleatórias do seu baralho em Edição DAMAGE (+50 Dano fixo ao pontuar)!", "Encanta as lâminas de cinco cartas do seu baralho com ferro arcano refinado.", {"type":"convert_cards_foil"}),
+  ct("contract-aura-holografica", "Transmutação Platina", "epic", "🔮", 16, "Converte 5 cartas aleatórias do seu baralho em Edição BURST (+10 Burst fixo ao pontuar)!", "Grava um prisma de platina concentrado na superfície de cinco cartas do seu baralho.", {"type":"convert_cards_holo"}),
+  ct("contract-chama-policromatica", "Transmutação Adamantium", "epic", "🌈", 18, "Converte 5 cartas aleatórias do seu baralho em Edição POWERFUL (x1.5 Burst ao pontuar)!", "Mergulha cinco cartas físicas do baralho em adamantium celestial, tornando seus fluxos multiplicativos.", {"type":"convert_cards_poly"}),
+  ct("contract-invocacao-jokers", "Invocação do Coringa Arcano", "epic", "🃏", 16, "Adiciona 1 Carta Joker (Coringa Arcano) ao seu baralho da aventura!", "Rasga a realidade para puxar um avatar de John Quartz que flexibiliza feitiços.", {"type":"add_jokers"}),
+  ct("contract-furor-sangrento", "Barganha do Sacrifício Vital", "epic", "🩸", 15, "Sacrifica 15 de Vida atual para ganhar +1 Descarte e +10 de Escudo no início de cada combate.", "O sangue oferecido aguça os reflexos táticos e ergue uma barreira de proteção.", {"type":"speed_surge","sacrificeType":"lose_hp","sacrificeAmount":15}),
+  ct("contract-duplicata-fadas", "Pacto das Fadas Gêmeas", "epic", "👥", 15, "Permite comprar e sortear cópias duplicadas da mesma Fada no Bazar da Aventura!", "Quebra o selo de singularidade das almas arcanas, permitindo que a mesma entidade se manifeste repetidamente.", {"type":"allow_duplicate_fairies"}),
+  ct("contract-sacrificio-fada", "Pacto da Despedida da Fada", "epic", "💀", 15, "Liberta 1 Fada da sua equipe para receber +20 de Vida Máxima e +$12 de Ouro.", "A essência deixada pela fada nutre o corpo do conjurador e materializa riquezas.", {"type":"destroy_fairy_for_power","sacrificeType":"destroy_random_fairy"}),
+  ct("contract-pacto-fragilidade", "Pacto da Fragilidade Extrema", "epic", "💎", 16, "Reduz a Vida Máxima para 1, mas concede +60 de Escudo inicial permanente no início de todo combate!", "Troca toda a resistência de carne e osso por um envoltório de cristal puro e inquebrável.", {"type":"fragility_pact"}),
+  ct("contract-pacto-sacrificio-elemental", "Pacto do Sacrifício Elemental", "epic", "🔥", 17, "Ganha +$20 de Ouro para cada slot de fada vago, mas extingue permanentemente um naipe aleatório do baralho!", "Um elemento inteiro da criação se desfaz no vazio em troca de cofres repletos de moedas.", {"type":"empty_slots_gold_thin_suit"}),
+  ct("contract-pacto-reserva-vital", "Pacto da Reserva Vital", "epic", "⏳", 17, "Concede +2 Mãos adicionais por combate nesta aventura, mas reduz sua Vida Máxima pela metade!", "Consome a vitalidade do conjurador para desacelerar o fluxo do combate e permitir mais conjurações.", {"type":"hands_for_half_hp"}),
+  ct("contract-natureza", "Contrato da Natureza", "epic", "🌿", 25, "Adiciona +3 mãos, +2 descartes e 600 de escudo.", "A força primordial das florestas élficas ergue uma muralha viva ao redor do mago.", {"type":"nature_pact"}),
+  ct("contract-sombra", "Contrato da Sombra", "epic", "🌑", 25, "Transforma todas as fadas que comprar em Hidden e ganha +1 mão.", "As sombras ocultam cada espírito aliado, abrindo espaço infinito na equipe.", {"type":"shadow_pact"}),
+  ct("contract-salvacao", "Contrato da Salvação", "epic", "☀️", 25, "Recebe 300 de vida máxima extra e +3 mãos.", "A luz divina abençoa o corpo e multiplica o fôlego arcano em batalha.", {"type":"salvation_pact"}),
+  ct("contract-vazio", "Contrato do Vazio", "epic", "🌌", 25, "Recebe 100 de escudo a cada rodada e +3 descartes.", "O vácuo absorve os golpes inimigos e renova continuamente as cartas na mão.", {"type":"void_pact"}),
+  ct("contract-eco-sombra", "Pacto do Eco Sombrio", "epic", "🌑", 25, "Todas as cartas do Naipe Posicional 1 (Sombrio) adicionam permanentemente +6 ao Dano base dos feitiços nesta aventura.", "Cada carta sombria gravada na conjuração aprofunda o poder bruto de todos os feitiços seguintes.", {"type":"positional_card_dmg_growth","targetSlot":1,"amount":6}),
+  ct("contract-eco-vazio", "Pacto do Eco do Vazio", "epic", "🌌", 25, "Todas as mãos jogadas do Naipe Posicional 2 aumentam permanentemente em +1 o contador de Burst base dos feitiços nesta aventura.", "A gravidade do segundo fluxo curva a própria estrutura dos encantamentos, elevando o Burst base a cada mão.", {"type":"positional_hand_burst_growth","targetSlot":2,"amount":1}),
+  ct("contract-eco-luz", "Pacto da Centelha Luminosa", "epic", "☀️", 25, "Ao conjurar feitiços do Naipe Posicional 3, soma toda a sua quantidade de Escudo atual ao Dano do feitiço no momento do lançamento.", "Cada partícula de luz canalizada converte a proteção da barreira ativa em impacto puro no instante da conjuração.", {"type":"positional_shield_to_dmg","targetSlot":3,"amount":1}),
+  ct("contract-santuario-quebrado", "Pacto do Santuário Quebrado", "epic", "⛩️", 14, "Sacrifica 25% da vida atual para duplicar até 2 cartas escolhidas do baralho.", "Nas ruínas do santuário, o sangue derramado ecoa em cópias perfeitas do seu grimório.", {"type":"shrine_sacrifice_duplicate","sacrificeType":"lose_hp_pct","sacrificeAmount":25}),
+  ct("contract-sangue-arcano", "Pacto do Sangue Arcano", "epic", "🩸", 16, "Reduz a Vida Máxima em 20% (mín. 100 HP) em troca de +20 Dano Base e +3 Burst Base permanentes nesta expedição.", "Condensa a vitalidade do conjurador em pura força ofensiva até o fim da jornada.", {"type":"blood_arcane_power","sacrificeType":"lose_hp_pct","sacrificeAmount":20}),
+  ct("contract-oferenda-sangue", "Pacto da Oferenda de Sangue", "epic", "⚔️", 18, "Sacrifica 25% da vida atual para ganhar +1 Slot de Fada, +1 Mão e +1 Descarte nesta expedição.", "Uma oferenda audaciosa que abre espaço para novos espíritos aliados e acelera seu domínio do baralho.", {"type":"blood_fairy_slot","sacrificeType":"lose_hp_pct","sacrificeAmount":25})
 ];
 
 export function getGrimoireById(id: string): GrimoireItem | undefined {

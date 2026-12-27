@@ -61,18 +61,21 @@
   <body class="bg-slate-950 text-slate-100 overflow-x-hidden select-none">
     <!-- Instant zero-blank pre-mount arcane splash (removido automaticamente quando React monta GameLoadingSplash) -->
     <div id="cff-boot-shell" role="status" aria-label="Carregando Card From Fate">
-      <svg width="180" height="180" viewBox="0 0 240 240" aria-hidden="true">
+      <svg width="210" height="210" viewBox="0 0 240 240" aria-hidden="true">
         <g class="cff-spin">
-          <circle cx="120" cy="120" r="102" fill="none" stroke="rgba(251,191,36,0.5)" stroke-width="1.8" stroke-dasharray="16 8 4 8" />
-          <circle cx="120" cy="120" r="88" fill="none" stroke="rgba(192,132,252,0.35)" stroke-width="1.2" />
+          <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="1.8" stroke-dasharray="20 8 4 8" />
+          <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(192,132,252,0.38)" stroke-width="1.1" />
         </g>
         <g class="cff-spin-rev">
-          <circle cx="120" cy="120" r="72" fill="none" stroke="rgba(251,191,36,0.38)" stroke-width="1.4" stroke-dasharray="6 6" />
+          <circle cx="120" cy="120" r="78" fill="none" stroke="rgba(251,191,36,0.42)" stroke-width="1.4" stroke-dasharray="6 6" />
+          <rect x="65" y="65" width="110" height="110" fill="none" stroke="rgba(251,191,36,0.24)" stroke-width="1.2" />
+          <rect x="65" y="65" width="110" height="110" fill="none" stroke="rgba(168,85,247,0.3)" stroke-width="1.2" transform="rotate(45 120 120)" />
         </g>
-        <path d="M120 76 L130 110 L164 120 L130 130 L120 164 L110 130 L76 120 L110 110 Z" fill="#fbbf24" stroke="#fef9c3" stroke-width="2" />
-        <circle cx="120" cy="120" r="6" fill="#ffffff" />
+        <rect x="96" y="84" width="48" height="72" fill="#0f172a" stroke="#fbbf24" stroke-width="2" />
+        <path d="M120 96 L126 114 L144 120 L126 126 L120 144 L114 126 L96 120 L114 114 Z" fill="#fbbf24" />
+        <circle cx="120" cy="120" r="4" fill="#ffffff" />
       </svg>
-      <div style="font-weight:900;letter-spacing:0.14em;font-size:22px;color:#fcd34d;text-shadow:0 4px 18px rgba(251,191,36,0.35);">CARD FROM FATE</div>
+      <div style="font-weight:900;letter-spacing:0.16em;font-size:22px;color:#fcd34d;text-shadow:0 4px 20px rgba(251,191,36,0.45);">CARD FROM FATE</div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

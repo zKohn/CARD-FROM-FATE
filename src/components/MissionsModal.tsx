@@ -18,6 +18,8 @@ import { ArcaneIcon } from './ArcaneIcon';
 import { TitleBadge } from './TitleBadge';
 import { getMissionPrestigeTier, getPrestigeTierStyle } from '../utils/tierRarity';
 import { sounds } from '../audio/soundSystem';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizeGrimoire, localizeMission, t, translateRarity } from '../i18n/translations';
 import { X, ScrollText, Check, Gift, Sparkles } from 'lucide-react';
 
 interface MissionsModalProps {
@@ -49,6 +51,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   onClaimMission,
   onClaimAllMissions
 }) => {
+  const { language } = useLocale();
   const isMobileLandscape = useMobileLandscape();
   const [activeTab, setActiveTab] = useState<MissionTabType>('simples');
   const [selectedId, setSelectedId] = useState<string>(SIMPLE_MISSIONS[0]?.id || '');
@@ -364,6 +367,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
               </div>
             ) : (
               visibleMissions.map((m) => {
+                const locM = localizeMission(language, m);
                 const ready = isMissionReady(m);
                 const claimed = m.kind !== 'simples' && claimedSet.has(m.id);
                 const masked = isMissionMasked(m);
@@ -375,7 +379,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                   <button
                     key={m.id}
                     type="button"
-                    title={ready && !claimed ? 'Clique 2x para resgatar recompensa' : undefined}
+                    title={ready && !claimed ? t(language, 'missions.claim') : undefined}
                     onClick={() => {
                       sounds.playCardSelect();
                       setSelectedId(m.id);
@@ -399,7 +403,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                       <span className="ui-subtitle block truncate">
                         {masked
                           ? `??? • ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
-                          : `${m.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
+                          : `${locM.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
                       </span>
                       <span className={`ui-label px-1.5 py-0.5 border inline-block ${tierStyle.badge}`}>
                         {tierStyle.shortLabel}
@@ -428,13 +432,15 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
 
           {/* Right: Selected Mission Detail Panel */}
           {selectedMission && (() => {
+            const locSelected = localizeMission(language, selectedMission);
+            const locRewardGrimoire = rewardGrimoire ? localizeGrimoire(language, rewardGrimoire) : null;
             const selectedTierStyle = getPrestigeTierStyle(getMissionPrestigeTier(selectedMission));
             return (
             <div className={`md:col-span-7 game-well border-2 ${selectedTierStyle.border} ${selectedTierStyle.glow} p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin`}>
               <div className="space-y-3">
                 <div className="border-b border-slate-800 pb-2.5 flex items-center justify-between gap-2 flex-wrap">
                   <h2 className={`ui-title ${isSelectedMasked ? 'text-purple-200 tracking-wider' : selectedTierStyle.text}`}>
-                    {isSelectedMasked ? '???' : selectedMission.title}
+                    {isSelectedMasked ? '???' : locSelected.title}
                   </h2>
                   <span className={`ui-label px-2 py-0.5 border shrink-0 ${selectedTierStyle.badge}`}>
                     {selectedTierStyle.shortLabel}
@@ -443,12 +449,12 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
 
                 <div>
                   <span className="ui-label text-slate-400 uppercase block mb-1">
-                    OBJETIVO
+                    {t(language, 'missions.progress')}
                   </span>
                   <p className={`ui-body ${isSelectedMasked ? 'text-purple-300/90 tracking-widest' : 'text-slate-200'}`}>
                     {isSelectedMasked
                       ? `${selectedMission.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ ᚲᛖᚾᚨᛉ ᚷᛖᛒᛟ'} ???`
-                      : selectedMission.description}
+                      : locSelected.description}
                   </p>
                 </div>
 
@@ -513,14 +519,14 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                               NOVO GRIMÓRIO DESBLOQUEADO
                             </span>
                             <span className={`ui-label px-1.5 py-0.5 border ${rewardGrimoireStyle.bg} ${rewardGrimoireStyle.border}`}>
-                              {getItemFullTypeLabel('grimoire', rewardGrimoire.rarity).toUpperCase()}
+                              {translateRarity(language, rewardGrimoire.rarity).toUpperCase()}
                             </span>
                           </div>
                           <span className="ui-subtitle text-slate-100 block truncate">
-                            {rewardGrimoire.name}
+                            {locRewardGrimoire?.name || rewardGrimoire.name}
                           </span>
                           <span className="ui-body text-slate-400 block">
-                            {rewardGrimoire.description}
+                            {locRewardGrimoire?.description || rewardGrimoire.description}
                           </span>
                         </div>
                       </div>
@@ -543,10 +549,10 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                   }`}
                 >
                   {isSelectedClaimed
-                    ? 'RECOMPENSA RESGATADA'
+                    ? t(language, 'missions.claimed')
                     : isSelectedReady
-                      ? 'RESGATAR RECOMPENSA'
-                      : 'MISSÃO EM ANDAMENTO'}
+                      ? t(language, 'missions.claim')
+                      : t(language, 'missions.inProgress')}
                 </button>
               </div>
             </div>

@@ -359,7 +359,7 @@ export interface ContractItem {
 // SKINS DE CARTA & ESTATÍSTICAS DE CARREIRA
 // =========================================================================
 
-export type GameMode = 'expedition' | 'endless' | 'tournament';
+export type GameMode = 'expedition' | 'endless' | 'tournament' | 'daily';
 
 export type TournamentDifficulty = 'facil' | 'medio' | 'dificil' | 'expert' | 'supremo';
 
@@ -451,6 +451,31 @@ export type CastStyleId =
   | 'abyssal_vortex'
   | 'crimson_judgment';
 
+export interface BestHitRecord {
+  damage: number;
+  spellName: string;
+  handCategory: PokerHandCategory;
+  dominantSuit: CardSuit;
+  cards: Array<{ rank: CardRank; suit: CardSuit; edition?: CardEdition }>;
+  form: FormType;
+  grimoireName: string;
+  fairyNames: string[];
+  enemyName: string;
+  recordedAtIso: string;
+}
+
+export interface DailyChallengeRecord {
+  dateKey: string;
+  bestScore: number;
+  victory: boolean;
+  maxHit: number;
+  floorsCleared: number;
+  handsPlayed: number;
+  grimoireId: string;
+  dungeonId: string;
+  updatedAtIso: string;
+}
+
 export interface CareerStats {
   maxSingleHit: number;
   totalDamageDealt: number;
@@ -463,6 +488,7 @@ export interface CareerStats {
   handsPlayedByCategory: Partial<Record<PokerHandCategory, number>>;
   bestEndlessFloor?: number;
   tournamentsWon?: number;
+  bestHitRecord?: BestHitRecord | null;
 }
 
 // =========================================================================
@@ -687,4 +713,6 @@ export interface ActiveDungeonState {
   customFloorName?: string;
   triggeredEventIds?: string[];
   activeRiskSeals?: Array<'less_discard' | 'tough_foes' | 'costly_bazaar' | 'blind_draw'>;
+  dailyDateKey?: string;
+  dailySeed?: number;
 }

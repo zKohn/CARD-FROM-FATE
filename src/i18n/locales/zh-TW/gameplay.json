@@ -1,0 +1,1249 @@
+{
+  "fairies": {
+    "fairy-01-mares-primordiais": {
+      "name": "原初潮汐精靈",
+      "title": "第一元素守護者",
+      "description": "計分的順位花色 1 卡牌賦予 +3 爆發倍率。",
+      "lore": "誕生於最初的純淨水滴，能放大任何魔導書的原初魔力之流。"
+    },
+    "fairy-02-raizes-teluricas": {
+      "name": "地脈根源精靈",
+      "title": "第二元素哨兵",
+      "description": "計分的順位花色 2 卡牌賦予 +3 爆發倍率。",
+      "lore": "以第二領域的大地平衡穩固施法者的魔力根基。"
+    },
+    "fairy-03-chamas-puras": {
+      "name": "純淨烈焰精靈",
+      "title": "第三元素女士",
+      "description": "計分的順位花色 3 卡牌賦予 +3 爆發倍率。",
+      "lore": "核心餘燼的不滅熱度在第三花色的每次施法中熊熊燃燒。"
+    },
+    "fairy-04-ventos-cortantes": {
+      "name": "疾風利刃精靈",
+      "title": "第四元素微風",
+      "description": "計分的順位花色 4 卡牌賦予 +3 爆發倍率。",
+      "lore": "為第四花色的魔法賦予極速與虛靈般的銳利鋒芒。"
+    },
+    "fairy-09-quadro-negro-arcano": {
+      "name": "奧術黑板",
+      "title": "乙太極性",
+      "description": "若留在手牌中的所有牌皆屬於極性 B（順位花色 2 或 4），獲得 ×3 爆發倍率。",
+      "lore": "當法師手中僅保留第二極性的元素時，遺忘的奧術定理將隨之顯現。"
+    },
+    "fairy-10-fada-borrada": {
+      "name": "統一極性精靈",
+      "title": "稜鏡之影",
+      "description": "組成同花時，花色 1 與 3 視為同一花色（極性 A）；花色 2 與 4 視為同一花色（極性 B）。",
+      "lore": "消弭元素疆界，將和諧的花色凝聚於同一共鳴之中。"
+    },
+    "fairy-11-fortaleza-castelo": {
+      "name": "要塞哨兵",
+      "title": "元素壁壘",
+      "description": "每棄掉一張主花色卡牌，永久獲得 +3 傷害。",
+      "lore": "以每一次核心卡牌的捨棄築起無懈可擊的奧術城牆。"
+    },
+    "fairy-12-oraculo-ancestral": {
+      "name": "遠古神諭者",
+      "title": "歲月先知",
+      "description": "每張計分的主花色卡牌賦予 ×1.5 爆發倍率。",
+      "lore": "洞悉命運的輪迴，透過天選花色引導熾熱的魔力洪流。"
+    },
+    "fairy-13-vaso-quatro-elementos": {
+      "name": "四元素聖瓶",
+      "title": "完美煉金術",
+      "description": "若本次出牌同時計分牌組中全部 4 種順位花色，獲得 ×3 爆發倍率。",
+      "lore": "當四種元素齊聚一堂，乙太便會達到絕對共鳴。"
+    },
+    "fairy-15-jolly-par": {
+      "name": "歡樂一對精靈",
+      "title": "雙子之歌",
+      "description": "若打出的牌型包含一對，獲得 +8 爆發倍率。",
+      "lore": "為兩張和諧共舞的卡牌獻上歡快頌歌。"
+    },
+    "fairy-16-zany-trinca": {
+      "name": "頑皮三條精靈",
+      "title": "三重凱旋",
+      "description": "若打出的牌型包含三條，獲得 +12 爆發倍率。",
+      "lore": "三股相同力量交織成活潑而狂野的魔力旋風。"
+    },
+    "fairy-17-mad-dois-pares": {
+      "name": "狂怒兩對精靈",
+      "title": "雙重均衡",
+      "description": "若打出的牌型包含兩對，獲得 +10 爆發倍率。",
+      "lore": "兩股交鋒的能量彼此增幅，化作純粹的奧術爆發。"
+    },
+    "fairy-18-crazy-sequencia": {
+      "name": "漫遊順子精靈",
+      "title": "連貫階梯",
+      "description": "若打出的牌型包含順子，獲得 +12 爆發倍率。",
+      "lore": "如通往高塔之巔的螺旋魔階，步步為營直貫蒼穹。"
+    },
+    "fairy-19-droll-flush": {
+      "name": "詼諧同花精靈",
+      "title": "元素齊心",
+      "description": "若打出的牌型包含同花，獲得 +10 爆發倍率。",
+      "lore": "當所有元素同屬一脈，笑聲與魔力便會加倍迴盪。"
+    },
+    "fairy-20-sly-damage-par": {
+      "name": "狡黠一對精靈",
+      "title": "雙重突刺",
+      "description": "若打出的牌型包含一對，獲得 +50 傷害。",
+      "lore": "如靈狐般迅捷，將平凡的一對轉化為致命穿刺。"
+    },
+    "fairy-21-wily-damage-trinca": {
+      "name": "機智三條精靈",
+      "title": "三重重擊",
+      "description": "若打出的牌型包含三條，獲得 +100 傷害。",
+      "lore": "三輪明月的智慧為咒語灌注雷霆萬鈞之勢。"
+    },
+    "fairy-22-clever-dois-pares": {
+      "name": "聰慧兩對精靈",
+      "title": "符文交匯",
+      "description": "若打出的牌型包含兩對，獲得 +80 傷害。",
+      "lore": "連結成對的奧術節點，釋放強烈的衝擊波。"
+    },
+    "fairy-23-devious-sequencia": {
+      "name": "詭譎順子精靈",
+      "title": "不絕鎖鏈",
+      "description": "若打出的牌型包含順子，獲得 +100 傷害。",
+      "lore": "每一環相扣的力量都在下一次擊發中倍增。"
+    },
+    "fairy-24-crafty-flush": {
+      "name": "巧手同花精靈",
+      "title": "純色洪流",
+      "description": "若打出的牌型包含同花，獲得 +80 傷害。",
+      "lore": "單一花色的純度凝聚為無堅不摧的衝擊質量。"
+    },
+    "fairy-25-half-pequeno-feitico": {
+      "name": "微型法術精靈",
+      "title": "濃縮威能",
+      "description": "若本次打出的卡牌總數為 3 張或以下，獲得 +20 爆發倍率。",
+      "lore": "出牌越精簡，魔力密度越能飆升至爆發極限。"
+    },
+    "fairy-26-fibonacci": {
+      "name": "費波那契之靈",
+      "title": "神聖幾何",
+      "description": "計分的 A、2、3、5 或 8 卡牌每張賦予 +8 爆發倍率。",
+      "lore": "自然界的黃金螺旋直接銘刻於神聖數字卡牌之中。"
+    },
+    "fairy-27-paridade-steven": {
+      "name": "偶數史蒂文",
+      "title": "穩固對稱",
+      "description": "計分的偶數卡牌（10、8、6、4、2）每張賦予 +4 爆發倍率。",
+      "lore": "偶數的對稱美感為你的倍率築起堅實根基。"
+    },
+    "fairy-28-imparidade-todd": {
+      "name": "奇數陶德",
+      "title": "銳利非對稱",
+      "description": "計分的奇數卡牌（A、9、7、5、3）每張賦予 +31 傷害。",
+      "lore": "奇數的凌厲不平衡如匕首般劈開敵軍防線。"
+    },
+    "fairy-29-supernova": {
+      "name": "奧術超新星",
+      "title": "星界記憶",
+      "description": "本次遠征中每打出過一次目前牌型，便賦予 +1 爆發倍率。",
+      "lore": "反覆淬鍊同一種咒式，讓熱度不斷累積直至爆發。"
+    },
+    "fairy-30-andarilho-disciplinado": {
+      "name": "自律行者",
+      "title": "樸實之道",
+      "description": "每打出一次未計分人頭牌（J、Q、K）的牌型便獲得 +1 爆發倍率（計分人頭牌時歸零）。",
+      "lore": "謙遜法師的紀律不屑貴族皇冠，專注於樸實無華的威力。"
+    },
+    "fairy-31-corredor-maratona": {
+      "name": "不倦跑者",
+      "title": "疾行步伐",
+      "description": "本次遠征中每打出一次順子，永久獲得 +15 傷害。",
+      "lore": "每一步奔馳都在磨礪施法者的進攻節奏。"
+    },
+    "fairy-32-mochileiro-veterano": {
+      "name": "資深旅人",
+      "title": "符文銘刻師",
+      "description": "每張計分卡牌永久銘刻 +5 額外傷害。",
+      "lore": "歷經一場場激戰，你的卡牌將越發老練而鋒利。"
+    },
+    "fairy-33-duende-verde": {
+      "name": "翡翠小鬼",
+      "title": "節儉頑童",
+      "description": "每次出牌獲得 +1 爆發倍率，但每次棄牌會失去 -1 爆發倍率。",
+      "lore": "獎賞果斷接納命運手牌、毫不猶豫施法的勇者。"
+    },
+    "fairy-34-cubo-sagrado": {
+      "name": "符文立方",
+      "title": "正方幾何",
+      "description": "每當出牌剛好計分 4 張卡牌時，永久獲得 +12 傷害。",
+      "lore": "四邊四頂，恆久不變的絕對結構。"
+    },
+    "fairy-35-holograma-ancestral": {
+      "name": "神秘全像",
+      "title": "累積投影",
+      "description": "本次遠征中每贏得一場戰鬥，永久獲得 +×0.15 爆發倍率。",
+      "lore": "隨著地下城中倒下的敵人越多，其半透明輪廓便越發凝實。"
+    },
+    "fairy-36-obelisco-do-destino": {
+      "name": "命運方尖碑",
+      "title": "多變巨石",
+      "description": "連續打出非「最常使用牌型」的手牌時，每次獲得 +×0.2 爆發倍率。",
+      "lore": "一旦施法者陷入慣性套路，方尖碑便會重置回 ×1。"
+    },
+    "fairy-37-cartomante-astral": {
+      "name": "星界占卜師",
+      "title": "讀星者",
+      "description": "本次遠征中每簽訂一份契約，永久獲得 +1 爆發倍率。",
+      "lore": "封印於羊皮紙上的命運將強化你的每一行咒語。"
+    },
+    "fairy-38-fogueira-do-acampamento": {
+      "name": "遠征營火",
+      "title": "獻祭之暖",
+      "description": "本次遠征中每在市集出售一隻精靈，獲得 +×0.25 爆發倍率（擊敗樓層首領後重置）。",
+      "lore": "營火燃盡舊日遺物，化作熊熊烈焰。"
+    },
+    "fairy-39-pequenino-duas-estrelas": {
+      "name": "雙星小不點",
+      "title": "微小巨人",
+      "description": "每當點數 2 的卡牌計分時，永久獲得 +8 傷害。",
+      "lore": "雖遭眾人輕視，它卻能將微小的數字推上巍峨高峰。"
+    },
+    "fairy-40-vampiro-sedento": {
+      "name": "吸血精靈",
+      "title": "奧術水蛭",
+      "description": "每當在施法期間回復生命值時，永久獲得 +×0.1 爆發倍率。",
+      "lore": "啜飲戰鬥中回復的生命力，累積深沉的暗影威能。"
+    },
+    "fairy-41-dupla-perfeita": {
+      "name": "完美雙人組",
+      "title": "二元共鳴",
+      "description": "若打出的牌型包含一對，獲得 ×2 爆發倍率。",
+      "lore": "當兩股靈魂同聲共鳴，傷害將在純粹諧律中翻倍。"
+    },
+    "fairy-42-trio-sagrado": {
+      "name": "神聖三重奏",
+      "title": "三位契約",
+      "description": "若打出的牌型包含三條，獲得 ×3 爆發倍率。",
+      "lore": "三角和諧穩固魔力核心，使衝擊威力倍增為三倍。"
+    },
+    "fairy-43-familia-unida": {
+      "name": "同心家族",
+      "title": "四重壁壘",
+      "description": "若打出的牌型包含鐵支，獲得 ×4 爆發倍率。",
+      "lore": "四股血脈相連的靈魂並肩齊發，掀起元素天災。"
+    },
+    "fairy-44-ordem-das-estrelas": {
+      "name": "群星秩序",
+      "title": "連貫星象",
+      "description": "若打出的牌型包含順子，獲得 ×3 爆發倍率。",
+      "lore": "排成直線的星辰引動純粹的星界光輝。"
+    },
+    "fairy-45-tribo-elemental": {
+      "name": "元素部族",
+      "title": "單色圖騰",
+      "description": "若打出的牌型包含同花，獲得 ×2 爆發倍率。",
+      "lore": "歌頌單一元素純粹血脈的神聖圖騰。"
+    },
+    "fairy-46-acrobata-audaz": {
+      "name": "深淵雜技師",
+      "title": "信仰之躍",
+      "description": "在戰鬥的最後一次出牌時，獲得 ×3 爆發倍率。",
+      "lore": "立於深淵邊緣、退無可退之際，雜技師縱身躍出致命一擊。"
+    },
+    "fairy-47-trapaceiro-de-sorte": {
+      "name": "戰場千手",
+      "title": "重覆打擊",
+      "description": "若打出的牌型類別在本場戰鬥中已施放過，獲得 ×3 爆發倍率。",
+      "lore": "將嫻熟的殺招連發兩次，足以粉碎任何對手的防禦。"
+    },
+    "fairy-48-duble-destemido": {
+      "name": "無畏替身",
+      "title": "極限膽識",
+      "description": "固定獲得 +250 傷害，但手牌上限減少 -2。",
+      "lore": "直衝火線，以犧牲騰挪空間換取驚人的破壞力。"
+    },
+    "fairy-49-cartao-fidelidade": {
+      "name": "命運集點卡",
+      "title": "奧術戳記",
+      "description": "本次遠征中每第 6 次出牌，獲得 ×4 爆發倍率。",
+      "lore": "持之以恆的施法者每六招便能迎來毀天滅地的爆發。"
+    },
+    "fairy-50-cavendish-abencoada": {
+      "name": "黃金甘露",
+      "title": "天界奇果",
+      "description": "常駐 ×3 爆發倍率。每層結束時有 1/1000 機率枯萎消散。",
+      "lore": "極為罕見的奇果，金黃果肉蘊含驚人的力量與韌性。"
+    },
+    "fairy-51-estencil-do-vazio": {
+      "name": "虛空鏤版",
+      "title": "靈魂真空",
+      "description": "每個空的精靈欄位賦予 +×1 爆發倍率（虛空鏤版本身也視作空位）。",
+      "lore": "空無並非匱乏，而是容納無限魔力的容器。"
+    },
+    "fairy-52-quatro-dedos": {
+      "name": "神秘四指",
+      "title": "捷徑秘法",
+      "description": "僅需 4 張卡牌即可組成同花與順子。",
+      "lore": "扭曲古典占牌法典，以極致效率發動高階咒術。"
+    },
+    "fairy-53-mimico-das-sombras": {
+      "name": "暗影擬態者",
+      "title": "奧術變色龍",
+      "description": "每回合隨機複製你欄位中另一隻已裝備精靈的能力。",
+      "lore": "每場新戰鬥都會化為另一位精靈的姿態與力量。"
+    },
+    "fairy-54-cartao-de-credito": {
+      "name": "借貸錢袋",
+      "title": "商會契約",
+      "description": "允許在冒險市集中賒帳至 -$20 金幣。",
+      "lore": "奧術商會對你的生還深具信心，甚至願意接受血契欠條。"
+    },
+    "fairy-55-estandarte-de-guerra": {
+      "name": "征戰軍旗",
+      "title": "希望之幟",
+      "description": "施法時每剩餘 1 次棄牌次數，獲得 +30 傷害。",
+      "lore": "留有餘力的戰術布局能鼓舞全隊士氣。"
+    },
+    "fairy-56-cume-mistico": {
+      "name": "秘境之巔",
+      "title": "孤峰凝神",
+      "description": "當剩餘棄牌次數剛好為 0 時，獲得 +15 爆發倍率。",
+      "lore": "登臨絕頂、斷絕後路時，法師的心智將進入至高專注。"
+    },
+    "fairy-57-barao-nobre": {
+      "name": "貴族男爵",
+      "title": "高牌君主",
+      "description": "每張留在手牌中的 K 賦予 ×1.5 爆發倍率。",
+      "lore": "坐鎮堡壘的王族能於王座之上運籌帷幄。"
+    },
+    "fairy-58-atirar-na-lua": {
+      "name": "逐月箭手",
+      "title": "銀白之箭",
+      "description": "每張留在手牌中的 Q 賦予 +13 爆發倍率。",
+      "lore": "天界王后的優雅從星穹垂降，祝福施法者的手牌。"
+    },
+    "fairy-59-planta-baixa": {
+      "name": "奧術藍圖",
+      "title": "右側之鏡",
+      "description": "完美複製緊鄰其右側那隻精靈的能力與加成。",
+      "lore": "一張活生生的羊皮紙，能完整臨摹右鄰的奧術構造。"
+    },
+    "fairy-60-tempestade-de-ideias": {
+      "name": "靈感風暴",
+      "title": "原初迴響",
+      "description": "完美複製最左側那隻精靈的能力與加成。",
+      "lore": "與隊列首位的精靈共鳴，完整再現其原初本質。"
+    },
+    "fairy-63-baluarte-ancestral": {
+      "name": "遠古壁壘",
+      "title": "堡壘轉化",
+      "description": "回合結束時剩餘的護盾將永久轉化為額外最大生命值。",
+      "lore": "抵禦敵擊的凝實魔力會永久融入法師的生命本源。"
+    },
+    "fairy-64-ressonancia-curativa": {
+      "name": "治癒共鳴",
+      "title": "精靈和諧",
+      "description": "施法期間每當任一精靈觸發時，回復 +15 生命值。",
+      "lore": "夥伴精靈的啟動迴響能激發源源不絕的療癒波動。"
+    },
+    "fairy-65-singularidade-baluarte": {
+      "name": "夸茲奇點",
+      "title": "聖盾爆裂",
+      "description": "若出牌僅計分 1 張卡牌，在結算護盾後立即將目前全部護盾轉化為爆發倍率。",
+      "lore": "犧牲整面防禦壁壘，為孤注一擲的終極爆發充能。"
+    },
+    "fairy-67-vampirismo-arcano": {
+      "name": "奧術吸血",
+      "title": "鮮血轉化",
+      "description": "將所有生命值回復量直接轉化為戰鬥傷害。",
+      "lore": "捨棄療傷，將每一滴生命之流化為純粹毀滅。"
+    },
+    "fairy-68-impeto-concentrado": {
+      "name": "凝神突擊",
+      "title": "精準聚焦",
+      "description": "使爆發倍率乘以（4 減去計分卡牌數），最低為 ×1。",
+      "lore": "咒語越凝練，倍率增幅越是驚人。"
+    },
+    "fairy-69-vitalidade-infinita": {
+      "name": "無盡生機",
+      "title": "魔力滿溢",
+      "description": "允許獲得的生命值突破本次遠征的最大生命上限。",
+      "lore": "打破凡俗枷鎖，讓純淨生機超越一切自然極限。"
+    },
+    "fairy-70-caos-final": {
+      "name": "終焉混沌精靈",
+      "title": "混沌奇點",
+      "description": "每張打出的卡牌有 1/3 機率再次計分，最多連鎖觸發 10 次。",
+      "lore": "在混沌風暴之眼中，每道咒語都會引發難以預測的連鎖迴響。"
+    },
+    "fairy-95-alquimista-descarte": {
+      "name": "棄牌煉金師",
+      "title": "篩選熔爐",
+      "description": "每當棄掉至少包含三條的組合時，永久獲得 +8 傷害。",
+      "lore": "將棄置的牌組提煉為持續累積的凌厲攻勢。"
+    },
+    "fairy-96-ultimo-suspiro": {
+      "name": "最後一息哨兵",
+      "title": "終局狂怒",
+      "description": "在回合的最後一次出牌時，賦予 +120 傷害與 +25 爆發倍率。",
+      "lore": "當只剩最後一道咒語時，所有奧術儲備將盡數爆發。"
+    },
+    "fairy-97-biblioteca-viva": {
+      "name": "秘術牌庫守衛",
+      "title": "魔導書迴響",
+      "description": "抽牌堆中每剩餘 1 張卡牌，賦予 +3 傷害。",
+      "lore": "尚待抽取的牌庫越深厚，引導出的魔力便越浩瀚。"
+    },
+    "fairy-05-rubi-elemental-s1": {
+      "name": "第一乙太寶石",
+      "title": "第一核心紅寶",
+      "description": "計分的順位花色 1 卡牌賦予 +$1 遠征金幣。",
+      "lore": "將元素花色散發的魔力凝結為實質財富。"
+    },
+    "fairy-06-pedra-sangue-vital": {
+      "name": "生命血石 I",
+      "title": "緋紅之心（第一花色）",
+      "description": "計分的順位花色 1 卡牌有 50% 機率賦予 ×1.5 爆發倍率。",
+      "lore": "每當魔導書對應的元素擊發時，便會搏動遠古生機。"
+    },
+    "fairy-07-ponta-flecha-runica-s1": {
+      "name": "符文箭鏃 I",
+      "title": "第一元素穿刺",
+      "description": "計分的順位花色 1 卡牌賦予 +50 傷害。",
+      "lore": "由緻密礦石鍛造而成，匯聚所選領域的沉重打擊力。"
+    },
+    "fairy-08-agata-onix-abissal-s1": {
+      "name": "深淵縞瑪瑙 I",
+      "title": "第一漩渦寶石",
+      "description": "計分的順位花色 1 卡牌賦予 +40 傷害與 +3 爆發倍率。",
+      "lore": "半透明寶石捕獲花色魔流，同時增幅傷害與爆發倍率。"
+    },
+    "fairy-14-visao-dupla-s1": {
+      "name": "雙重視界 I",
+      "title": "神秘交會（第一花色）",
+      "description": "若出牌包含順位花色 1 的計分牌及任一其他花色卡牌，獲得 ×2 爆發倍率。",
+      "lore": "揭開串聯元素之流與實體物質之間的隱秘層界。"
+    },
+    "fairy-61-guarda-rocha-s1": {
+      "name": "磐石守衛 I",
+      "title": "第一花色壁壘",
+      "description": "每張計分的順位花色 1 卡牌賦予 +25 護盾。",
+      "lore": "小小的岩石哨兵在每次元素湧動時築起堅實防護。"
+    },
+    "fairy-62-seiva-vital-s1": {
+      "name": "生命樹液 I",
+      "title": "第一元素甘露",
+      "description": "每張計分的順位花色 1 卡牌回復 +20 生命值。",
+      "lore": "將元素花色的清新之力直接引導至法師的傷口。"
+    },
+    "fairy-66-nutricao-celeste-s1": {
+      "name": "天界滋養 I",
+      "title": "第一元素祝福",
+      "description": "每張打出的順位花色 1 卡牌回復 25 生命值。",
+      "lore": "即使未計分，只要屬於對應花色亦會灑落療癒甘露。"
+    },
+    "fairy-05-rubi-elemental-s2": {
+      "name": "第二乙太寶石",
+      "title": "第二核心紅寶",
+      "description": "計分的順位花色 2 卡牌賦予 +$1 遠征金幣。",
+      "lore": "將元素花色散發的魔力凝結為實質財富。"
+    },
+    "fairy-06-pedra-sangue-vital-s2": {
+      "name": "生命血石 II",
+      "title": "緋紅之心（第二花色）",
+      "description": "計分的順位花色 2 卡牌有 50% 機率賦予 ×1.5 爆發倍率。",
+      "lore": "每當魔導書對應的元素擊發時，便會搏動遠古生機。"
+    },
+    "fairy-07-ponta-flecha-runica": {
+      "name": "符文箭鏃 II",
+      "title": "第二元素穿刺",
+      "description": "計分的順位花色 2 卡牌賦予 +50 傷害。",
+      "lore": "由緻密礦石鍛造而成，匯聚所選領域的沉重打擊力。"
+    },
+    "fairy-08-agata-onix-abissal-s2": {
+      "name": "深淵縞瑪瑙 II",
+      "title": "第二漩渦寶石",
+      "description": "計分的順位花色 2 卡牌賦予 +40 傷害與 +3 爆發倍率。",
+      "lore": "半透明寶石捕獲花色魔流，同時增幅傷害與爆發倍率。"
+    },
+    "fairy-14-visao-dupla-s2": {
+      "name": "雙重視界 II",
+      "title": "神秘交會（第二花色）",
+      "description": "若出牌包含順位花色 2 的計分牌及任一其他花色卡牌，獲得 ×2 爆發倍率。",
+      "lore": "揭開串聯元素之流與實體物質之間的隱秘層界。"
+    },
+    "fairy-61-guarda-rocha-s2": {
+      "name": "磐石守衛 II",
+      "title": "第二花色壁壘",
+      "description": "每張計分的順位花色 2 卡牌賦予 +25 護盾。",
+      "lore": "小小的岩石哨兵在每次元素湧動時築起堅實防護。"
+    },
+    "fairy-62-seiva-vital-s2": {
+      "name": "生命樹液 II",
+      "title": "第二元素甘露",
+      "description": "每張計分的順位花色 2 卡牌回復 +20 生命值。",
+      "lore": "將元素花色的清新之力直接引導至法師的傷口。"
+    },
+    "fairy-66-nutricao-celeste-s2": {
+      "name": "天界滋養 II",
+      "title": "第二元素祝福",
+      "description": "每張打出的順位花色 2 卡牌回復 25 生命值。",
+      "lore": "即使未計分，只要屬於對應花色亦會灑落療癒甘露。"
+    },
+    "fairy-05-rubi-elemental": {
+      "name": "第三乙太寶石",
+      "title": "第三核心紅寶",
+      "description": "計分的順位花色 3 卡牌賦予 +$1 遠征金幣。",
+      "lore": "將元素花色散發的魔力凝結為實質財富。"
+    },
+    "fairy-06-pedra-sangue-vital-s3": {
+      "name": "生命血石 III",
+      "title": "緋紅之心（第三花色）",
+      "description": "計分的順位花色 3 卡牌有 50% 機率賦予 ×1.5 爆發倍率。",
+      "lore": "每當魔導書對應的元素擊發時，便會搏動遠古生機。"
+    },
+    "fairy-07-ponta-flecha-runica-s3": {
+      "name": "符文箭鏃 III",
+      "title": "第三元素穿刺",
+      "description": "計分的順位花色 3 卡牌賦予 +50 傷害。",
+      "lore": "由緻密礦石鍛造而成，匯聚所選領域的沉重打擊力。"
+    },
+    "fairy-08-agata-onix-abissal-s3": {
+      "name": "深淵縞瑪瑙 III",
+      "title": "第三漩渦寶石",
+      "description": "計分的順位花色 3 卡牌賦予 +40 傷害與 +3 爆發倍率。",
+      "lore": "半透明寶石捕獲花色魔流，同時增幅傷害與爆發倍率。"
+    },
+    "fairy-14-visao-dupla-s3": {
+      "name": "雙重視界 III",
+      "title": "神秘交會（第三花色）",
+      "description": "若出牌包含順位花色 3 的計分牌及任一其他花色卡牌，獲得 ×2 爆發倍率。",
+      "lore": "揭開串聯元素之流與實體物質之間的隱秘層界。"
+    },
+    "fairy-61-guarda-rocha": {
+      "name": "磐石守衛 III",
+      "title": "第三花色壁壘",
+      "description": "每張計分的順位花色 3 卡牌賦予 +25 護盾。",
+      "lore": "小小的岩石哨兵在每次元素湧動時築起堅實防護。"
+    },
+    "fairy-62-seiva-vital-s3": {
+      "name": "生命樹液 III",
+      "title": "第三元素甘露",
+      "description": "每張計分的順位花色 3 卡牌回復 +20 生命值。",
+      "lore": "將元素花色的清新之力直接引導至法師的傷口。"
+    },
+    "fairy-66-nutricao-celeste-s3": {
+      "name": "天界滋養 III",
+      "title": "第三元素祝福",
+      "description": "每張打出的順位花色 3 卡牌回復 25 生命值。",
+      "lore": "即使未計分，只要屬於對應花色亦會灑落療癒甘露。"
+    },
+    "fairy-05-rubi-elemental-s4": {
+      "name": "第四乙太寶石",
+      "title": "第四核心紅寶",
+      "description": "計分的順位花色 4 卡牌賦予 +$1 遠征金幣。",
+      "lore": "將元素花色散發的魔力凝結為實質財富。"
+    },
+    "fairy-06-pedra-sangue-vital-s4": {
+      "name": "生命血石 IV",
+      "title": "緋紅之心（第四花色）",
+      "description": "計分的順位花色 4 卡牌有 50% 機率賦予 ×1.5 爆發倍率。",
+      "lore": "每當魔導書對應的元素擊發時，便會搏動遠古生機。"
+    },
+    "fairy-07-ponta-flecha-runica-s4": {
+      "name": "符文箭鏃 IV",
+      "title": "第四元素穿刺",
+      "description": "計分的順位花色 4 卡牌賦予 +50 傷害。",
+      "lore": "由緻密礦石鍛造而成，匯聚所選領域的沉重打擊力。"
+    },
+    "fairy-08-agata-onix-abissal": {
+      "name": "深淵縞瑪瑙 IV",
+      "title": "第四漩渦寶石",
+      "description": "計分的順位花色 4 卡牌賦予 +40 傷害與 +3 爆發倍率。",
+      "lore": "半透明寶石捕獲花色魔流，同時增幅傷害與爆發倍率。"
+    },
+    "fairy-14-visao-dupla": {
+      "name": "雙重視界 IV",
+      "title": "神秘交會（第四花色）",
+      "description": "若出牌包含順位花色 4 的計分牌及任一其他花色卡牌，獲得 ×2 爆發倍率。",
+      "lore": "揭開串聯元素之流與實體物質之間的隱秘層界。"
+    },
+    "fairy-61-guarda-rocha-s4": {
+      "name": "磐石守衛 IV",
+      "title": "第四花色壁壘",
+      "description": "每張計分的順位花色 4 卡牌賦予 +25 護盾。",
+      "lore": "小小的岩石哨兵在每次元素湧動時築起堅實防護。"
+    },
+    "fairy-62-seiva-vital": {
+      "name": "生命樹液 IV",
+      "title": "第四元素甘露",
+      "description": "每張計分的順位花色 4 卡牌回復 +20 生命值。",
+      "lore": "將元素花色的清新之力直接引導至法師的傷口。"
+    },
+    "fairy-66-nutricao-celeste": {
+      "name": "天界滋養 IV",
+      "title": "第四元素祝福",
+      "description": "每張打出的順位花色 4 卡牌回復 25 生命值。",
+      "lore": "即使未計分，只要屬於對應花色亦會灑落療癒甘露。"
+    }
+  },
+  "grimoires": {
+    "gr-com-elfico": {
+      "name": "普通精靈魔導書",
+      "material": "壓製樹葉與樺木",
+      "description": "普通魔導書 • 四元素精靈牌組。最高可施放葫蘆法術。3 次出牌與 3 次棄牌。",
+      "lore": "授予每位年輕精靈與見習法師的標準魔導書，用以掌握自然四元素的 52 張卡牌。"
+    },
+    "gr-rar-elfico": {
+      "name": "四根之精靈魔導書",
+      "material": "神聖楓木皮與翠綠亞麻",
+      "description": "稀有魔導書 • 精靈牌組。最高可施放鐵支法術。3 次出牌與 3 次棄牌。",
+      "lore": "引導古老森林的深層樹根，深化對四重元素組合的掌控。"
+    },
+    "gr-epi-elfico": {
+      "name": "古橡精靈魔導書",
+      "material": "千年橡木心材與精靈符文",
+      "description": "史詩魔導書 • 精靈牌組。最高可施放同花順。4 次出牌、3 次棄牌與 4 張鬼牌。",
+      "lore": "書頁在戰鬥中綻放新芽，將鬼牌織入自然轉化咒術之中。"
+    },
+    "gr-leg-elfico": {
+      "name": "真實精靈魔導書",
+      "material": "世界樹活枝與魔力朝露",
+      "description": "傳說魔導書 • 精靈牌組。最高可施放皇家同花順。4 次出牌、3 次棄牌與 6 張鬼牌。",
+      "lore": "承載所有精靈森林記憶的傳說秘典，駕馭自然界最崇高的連續咒式。"
+    },
+    "gr-uni-elfico": {
+      "name": "約翰・夸茲的精靈魔導書",
+      "material": "約翰・夸茲的四維虹彩精華",
+      "description": "唯一魔導書 • 精靈牌組。開放全牌型至皇家同花順。5 次出牌、3 次棄牌與 8 張鬼牌。",
+      "lore": "約翰・夸茲在喚醒原初元素鬼牌與三大次元化身後親手鍛造的傳說秘典。"
+    },
+    "gr-rar-sombrio": {
+      "name": "遺失暗影魔導書",
+      "material": "巨蝠皮革與黑曜墨水",
+      "description": "稀有魔導書 • 暗影牌組（以暗影取代水）。內建暗影迴響契約。最高至鐵支。3 次出牌與 3 次棄牌。",
+      "lore": "奧術潛行者與刺客在夜幕掩護下釋放致命鐵支的秘密典籍。"
+    },
+    "gr-epi-sombrio": {
+      "name": "無星之夜暗影魔導書",
+      "material": "幽靈銀與冥界絲綢",
+      "description": "史詩魔導書 • 暗影牌組。內建暗影迴響契約。最高至同花順。4 次出牌、3 次棄牌與 4 張鬼牌。",
+      "lore": "汲取無星夜空的精華，喚出可隨心變幻的幻影鬼牌。"
+    },
+    "gr-leg-sombrio": {
+      "name": "終末日蝕暗影魔導書",
+      "material": "火山玄武岩板與死星灰燼",
+      "description": "傳說魔導書 • 暗影牌組。內建暗影迴響契約。最高至皇家同花順。4 次出牌、3 次棄牌與 6 張鬼牌。",
+      "lore": "浸潤被吞噬烈日的餘暗，在無形帷幕下導引至高牌型。"
+    },
+    "gr-uni-sombrio": {
+      "name": "比亞・諾瓦爾的暗影魔導書",
+      "material": "比亞・諾瓦爾永夜碎片",
+      "description": "唯一魔導書 • 暗影牌組。內建暗影迴響契約。最高至皇家同花順。5 次出牌、3 次棄牌與 8 張鬼牌。",
+      "lore": "永夜女皇比亞・諾瓦爾的隨身秘典，她曾與孔恩・贊卡德共同編纂禁忌暗影秘術。"
+    },
+    "gr-rar-iluminado": {
+      "name": "黎明聖光魔導書",
+      "material": "雪花石膏板與發光絲綢",
+      "description": "稀有魔導書 • 聖光牌組（以光取代火）。內建光輝火花契約。最高至鐵支。3 次出牌與 3 次棄牌。",
+      "lore": "將破曉初光折射為四道平行光束，以璀璨鐵支淨化戰場。"
+    },
+    "gr-epi-aurora": {
+      "name": "無敵聖光魔導書",
+      "material": "黃金莎草紙與發光絲綢",
+      "description": "史詩魔導書 • 聖光牌組。內建光輝火花契約。最高至同花順。4 次出牌、3 次棄牌與 4 張鬼牌。",
+      "lore": "受永恆光殿祝聖，以神聖鬼牌與不滅護盾守護持有者。"
+    },
+    "gr-leg-iluminado": {
+      "name": "天界天使聖光魔導書",
+      "material": "太陽精金與大天使水晶",
+      "description": "傳說魔導書 • 聖光牌組。內建光輝火花契約。最高至皇家同花順。4 次出牌、3 次棄牌與 6 張鬼牌。",
+      "lore": "由天界議庭祝聖，驅散一切陰霾並降下神聖皇家咒術。"
+    },
+    "gr-uni-iluminado": {
+      "name": "凱羅・森森的聖光魔導書",
+      "material": "森森家族封印太陽聖遺物",
+      "description": "唯一魔導書 • 聖光牌組。內建光輝火花契約。最高至皇家同花順。5 次出牌、3 次棄牌與 8 張鬼牌。",
+      "lore": "凱羅・森森墮落前臻至完美的光之秘典，以 8 張鬼牌駕馭聖光牌組。"
+    },
+    "gr-rar-vazio": {
+      "name": "迴響虛空魔導書",
+      "material": "星辰黑曜石與彗星微塵",
+      "description": "稀有魔導書 • 虛空牌組（以虛空取代土）。內建虛空迴響契約。最高至鐵支。3 次出牌與 3 次棄牌。",
+      "lore": "深淵回音在書頁間震盪，將相同卡牌牽引成強大的真空鐵支。"
+    },
+    "gr-epi-vazio": {
+      "name": "奇點虛空魔導書",
+      "material": "黑洞稜鏡纖維與藍白金",
+      "description": "史詩魔導書 • 虛空牌組。內建虛空迴響契約。最高至同花順。4 次出牌、3 次棄牌與 4 張鬼牌。",
+      "lore": "書脊產生重力牽引，將次元鬼牌吸入牌組之中。"
+    },
+    "gr-leg-vazio": {
+      "name": "重力深淵虛空魔導書",
+      "material": "暗物質板片與稜鏡纖維",
+      "description": "傳說魔導書 • 虛空牌組。內建虛空迴響契約。最高至皇家同花順。4 次出牌、3 次棄牌與 6 張鬼牌。",
+      "lore": "鍛造於人界與重力深淵的次元裂隙之間，扭曲戰局流向。"
+    },
+    "gr-uni-kohn": {
+      "name": "孔恩・贊卡德的虛空魔導書",
+      "material": "孔恩・贊卡德事件視界碎片",
+      "description": "唯一魔導書 • 虛空牌組。內建虛空迴響契約。最高至皇家同花順。5 次出牌、3 次棄牌與 8 張鬼牌。",
+      "lore": "孔恩・贊卡德當年封印凱羅・森森、並與絕對深淵締契的傳奇魔導書。"
+    }
+  },
+  "contracts": {
+    "contract-primeiro-golpe": {
+      "name": "先手一擊契約",
+      "description": "本次冒險每場戰鬥打出的第一道法術獲得 +15 基礎傷害。",
+      "lore": "將決鬥者的先手氣勢灌注於首發攻勢。"
+    },
+    "contract-escudo-quartzo": {
+      "name": "水晶聖盾契約",
+      "description": "本次冒險每場戰鬥開始時獲得 +20 初始護盾。",
+      "lore": "危機逼近時，晶瑩魔力會自然凝結於法師周身。"
+    },
+    "contract-vigor-eterno": {
+      "name": "小幅生機契約",
+      "description": "本次冒險永久獲得 +40 最大生命值並回復 40 生命值。",
+      "lore": "與守護靈締結的契約，鞏固施法者的生命根基。"
+    },
+    "contract-foco-cinetico": {
+      "name": "疾風契約",
+      "description": "本次冒險永久獲得 +1 最大棄牌次數。",
+      "lore": "銘刻於奧術手套上的敏捷微符。"
+    },
+    "contract-pocao-vital": {
+      "name": "即時復原靈藥",
+      "description": "立即回復 60 目前生命值（不超過最大生命值）。",
+      "lore": "地下城藥劑師調配的強效活力藥水。"
+    },
+    "contract-bolsa-mercador": {
+      "name": "小額橫財契約",
+      "description": "立即獲得 +$12 金幣以投資本次遠征。",
+      "lore": "地下商會預先支付的冒險贊助金。"
+    },
+    "contract-com-maos-arcanas": {
+      "name": "靈巧雙手契約",
+      "description": "本次冒險每場戰鬥永久獲得 +1 出牌次數。",
+      "lore": "加快施法節奏，每戰多施展一道咒語。"
+    },
+    "contract-com-descarte-extra": {
+      "name": "迅速更新契約",
+      "description": "本次冒險永久獲得 +1 棄牌次數，所有法術 +8 基礎傷害。",
+      "lore": "汰換無用卡牌的同時，為下一擊蓄積額外威力。"
+    },
+    "contract-com-foco-duplo": {
+      "name": "戰術流轉契約",
+      "description": "本次冒險每場戰鬥永久獲得 +1 出牌次數與 +1 棄牌次數。",
+      "lore": "兼顧火力與調牌，在漫長遠征中穩定打出連招。"
+    },
+    "contract-com-descarte-duplo": {
+      "name": "深度篩選契約",
+      "description": "本次冒險每場戰鬥永久獲得 +2 棄牌次數。",
+      "lore": "以精準濾牌大幅拓展戰術選擇。"
+    },
+    "contract-com-maos-e-dano": {
+      "name": "精準施法契約",
+      "description": "本次冒險永久獲得 +1 出牌次數，所有法術 +10 基礎傷害。",
+      "lore": "每一次額外施法都帶著致命精準度。"
+    },
+    "contract-com-dano-base": {
+      "name": "符文之刃契約",
+      "description": "本次冒險所有法術永久獲得 +12 基礎傷害。",
+      "lore": "為元素卡牌灌注穩定而厚實的基礎破壞力。"
+    },
+    "contract-com-escudo-mao": {
+      "name": "奧術守衛契約",
+      "description": "永久獲得 +1 棄牌次數，每場戰鬥開始時獲得 +20 初始護盾。",
+      "lore": "調整手牌的同時築起防護屏障。"
+    },
+    "contract-com-barreira-viva": {
+      "name": "小型壁壘契約",
+      "description": "永久獲得 +40 初始護盾與 +20 最大生命值。",
+      "lore": "在敵人初次進攻前先行凝聚防禦魔力並強健體魄。"
+    },
+    "contract-com-folego-vital": {
+      "name": "奧術氣息契約",
+      "description": "永久獲得 +1 出牌次數、+30 最大生命值並回復 30 生命值。",
+      "lore": "同時擴展法師的體力與魔力續航。"
+    },
+    "contract-com-impulso-inicial": {
+      "name": "元素湧動契約",
+      "description": "本次冒險所有法術永久獲得 +2 基礎爆發倍率。",
+      "lore": "永久強化魔導書的元素共鳴與爆發倍率。"
+    },
+    "contract-remover-carta": {
+      "name": "牌組淨化契約",
+      "description": "本次冒險中選擇最多 3 張卡牌並從牌組永久移除。",
+      "lore": "精簡弱勢卡牌能讓每次抽牌都更加致命。"
+    },
+    "contract-duplicar-carta": {
+      "name": "奧術魔鏡契約",
+      "description": "本次冒險中選擇最多 3 張卡牌並永久複製加入牌組。",
+      "lore": "在次元之鏡中映照王牌，倍增其出現機率。"
+    },
+    "contract-trocar-naipe": {
+      "name": "花色轉化契約",
+      "description": "選擇牌組中最多 3 張卡牌並永久變更其花色。",
+      "lore": "校準卡牌的元素流向，助你輕鬆構築同花與順位組合。"
+    },
+    "contract-forja-laminada": {
+      "name": "精鐵轉化",
+      "description": "隨機將牌組中 5 張卡牌強化為 FOIL 閃箔版（計分時 +50 傷害）！",
+      "lore": "以精煉奧術鐵為五張卡牌附魔。"
+    },
+    "contract-aura-holografica": {
+      "name": "白金轉化",
+      "description": "隨機將牌組中 5 張卡牌強化為 HOLO 全息版（計分時 +10 爆發倍率）！",
+      "lore": "在五張卡牌上鐫刻濃縮白金稜鏡。"
+    },
+    "contract-chama-policromatica": {
+      "name": "精金轉化",
+      "description": "隨機將牌組中 5 張卡牌強化為 POLYCHROME 炫彩版（計分時 ×1.5 爆發倍率）！",
+      "lore": "以天界精金洗禮五張卡牌，賦予乘算神威。"
+    },
+    "contract-invocacao-jokers": {
+      "name": "奧術鬼牌召喚",
+      "description": "將 1 張奧術鬼牌加入你的遠征牌組！",
+      "lore": "撕裂現實，召來約翰・夸茲的鬼牌碎片改寫規則。"
+    },
+    "contract-furor-sangrento": {
+      "name": "生命獻祭交易",
+      "description": "犧牲 15 目前生命值，換取每戰 +1 棄牌次數與 +10 初始護盾。",
+      "lore": "獻出的鮮血讓戰術反應更銳利並築起護盾。"
+    },
+    "contract-duplicata-fadas": {
+      "name": "雙生精靈契約",
+      "description": "允許在冒險市集中購買並刷出重複的同一隻精靈！",
+      "lore": "打破唯一封印，令同一位精靈多次顯化。"
+    },
+    "contract-sacrificio-fada": {
+      "name": "精靈告別契約",
+      "description": "遣散隊伍中的 1 隻精靈，獲得 +20 最大生命值與 +$12 金幣。",
+      "lore": "臨別之際的精靈精華滋養身軀並凝結為金幣。"
+    },
+    "contract-pacto-fragilidade": {
+      "name": "極致脆弱契約",
+      "description": "將最大生命值設為 1，但每場戰鬥開始永久獲得 +60 初始護盾！",
+      "lore": "捨棄血肉之軀，換取純粹水晶的堅韌外殼。"
+    },
+    "contract-pacto-sacrificio-elemental": {
+      "name": "元素獻祭契約",
+      "description": "每個空精靈欄位獲得 +$20 金幣，但從牌組永久消滅一種隨機花色！",
+      "lore": "一整脈元素歸於虛無，換來滿溢金庫。"
+    },
+    "contract-pacto-reserva-vital": {
+      "name": "生命儲備契約",
+      "description": "本次冒險每場戰鬥獲得 +2 額外出牌次數，但最大生命值減半！",
+      "lore": "燃燒生命力放緩戰場節奏，換取連續施法機會。"
+    },
+    "contract-natureza": {
+      "name": "自然契約",
+      "description": "增加 +3 出牌次數、+2 棄牌次數與 +600 護盾。",
+      "lore": "精靈森林的原初之力在法師周圍築起活體要塞。"
+    },
+    "contract-sombra": {
+      "name": "暗影契約",
+      "description": "令之後購買的每隻精靈轉為隱藏欄位（+1 欄位）並賦予 +1 出牌次數。",
+      "lore": "暗影掩蔽每位精靈夥伴，開啟無垠隊列空間。"
+    },
+    "contract-salvacao": {
+      "name": "救贖契約",
+      "description": "賦予 +300 額外最大生命值與 +3 出牌次數。",
+      "lore": "神聖光輝祝福身軀，倍增奧術持久力。"
+    },
+    "contract-vazio": {
+      "name": "虛空契約",
+      "description": "每回合賦予 +100 護盾與 +3 棄牌次數。",
+      "lore": "真空吸收敵襲，並不斷刷新你的手牌。"
+    },
+    "contract-eco-sombra": {
+      "name": "暗影迴響契約",
+      "description": "每張順位花色 1（暗影）卡牌永久為法術增加 +6 基礎傷害。",
+      "lore": "每一次暗影交織都讓後續法術更加深沉致命。"
+    },
+    "contract-eco-vazio": {
+      "name": "虛空迴響契約",
+      "description": "每次打出順位花色 2 的牌型，永久提升 +1 基礎爆發倍率。",
+      "lore": "第二魔流的重力扭曲咒語，使基礎倍率層層攀升。"
+    },
+    "contract-eco-luz": {
+      "name": "光輝火花契約",
+      "description": "施放順位花色 3 法術時，將你目前全部護盾值直接加入法術傷害。",
+      "lore": "每道引導的光粒都將防禦壁壘化作純粹衝擊。"
+    },
+    "contract-santuario-quebrado": {
+      "name": "破碎聖所契約",
+      "description": "犧牲 25% 目前生命值，複製牌組中自選的最多 2 張卡牌。",
+      "lore": "在殘垣斷壁間，灑落鮮血映照出魔導書的完美複本。"
+    },
+    "contract-sangue-arcano": {
+      "name": "奧術鮮血契約",
+      "description": "降低 20% 最大生命值（最低保留 100），換取永久 +20 基礎傷害與 +3 基礎爆發倍率。",
+      "lore": "將生機濃縮為貫穿整趟遠征的熾烈攻勢。"
+    },
+    "contract-oferenda-sangue": {
+      "name": "血之獻禮契約",
+      "description": "犧牲 25% 目前生命值，於本次遠征獲得 +1 精靈欄位、+1 出牌次數與 +1 棄牌次數。",
+      "lore": "大膽獻祭，迎來新的精靈盟友並全面加速牌組運轉。"
+    }
+  },
+  "spells": {
+    "1": {
+      "name": "穿刺氣泡",
+      "cards": "高牌 - 水"
+    },
+    "2": {
+      "name": "激流水柱",
+      "cards": "一對 - 水"
+    },
+    "3": {
+      "name": "水壓加農砲",
+      "cards": "兩對 - 水"
+    },
+    "4": {
+      "name": "寒冰之刃",
+      "cards": "三條 - 水"
+    },
+    "5": {
+      "name": "極寒凍結",
+      "cards": "順子 - 水"
+    },
+    "6": {
+      "name": "波賽頓斬擊",
+      "cards": "同花 - 水"
+    },
+    "7": {
+      "name": "冰霜巨龍",
+      "cards": "葫蘆 - 水"
+    },
+    "8": {
+      "name": "深海囚籠 - 封鎖",
+      "cards": "鐵支 - 水"
+    },
+    "9": {
+      "name": "海神之怒 - 千刃斬",
+      "cards": "同花順 - 水"
+    },
+    "10": {
+      "name": "原初洪流 - 滅世海嘯",
+      "cards": "皇家同花順 - 水"
+    },
+    "11": {
+      "name": "飛石",
+      "cards": "高牌 - 土"
+    },
+    "12": {
+      "name": "碎岩齊射",
+      "cards": "一對 - 土"
+    },
+    "13": {
+      "name": "巨岩轟擊",
+      "cards": "兩對 - 土"
+    },
+    "14": {
+      "name": "剃刀樹根",
+      "cards": "三條 - 土"
+    },
+    "15": {
+      "name": "地殼震盪",
+      "cards": "順子 - 土"
+    },
+    "16": {
+      "name": "石化魔像覺醒",
+      "cards": "同花 - 土"
+    },
+    "17": {
+      "name": "毀滅地脈之怒",
+      "cards": "葫蘆 - 土"
+    },
+    "18": {
+      "name": "巨像隕石 - 湮滅",
+      "cards": "鐵支 - 土"
+    },
+    "19": {
+      "name": "地殼審判 - 崩塌",
+      "cards": "同花順 - 土"
+    },
+    "20": {
+      "name": "泰坦甦醒 - 天崩地裂",
+      "cards": "皇家同花順 - 土"
+    },
+    "21": {
+      "name": "餘燼",
+      "cards": "高牌 - 火"
+    },
+    "22": {
+      "name": "火球術",
+      "cards": "一對 - 火"
+    },
+    "23": {
+      "name": "烈焰加農砲",
+      "cards": "兩對 - 火"
+    },
+    "24": {
+      "name": "爆裂齊射",
+      "cards": "三條 - 火"
+    },
+    "25": {
+      "name": "烈火之柱",
+      "cards": "順子 - 火"
+    },
+    "26": {
+      "name": "流星奔襲",
+      "cards": "同花 - 火"
+    },
+    "27": {
+      "name": "龍息之炎",
+      "cards": "葫蘆 - 火"
+    },
+    "28": {
+      "name": "烈焰審判 - 焚盡",
+      "cards": "鐵支 - 火"
+    },
+    "29": {
+      "name": "甦醒吧，古龍 - 焚化",
+      "cards": "同花順 - 火"
+    },
+    "30": {
+      "name": "超新星催化 - 引爆",
+      "cards": "皇家同花順 - 火"
+    },
+    "31": {
+      "name": "疾風",
+      "cards": "高牌 - 風"
+    },
+    "32": {
+      "name": "狂風驟起",
+      "cards": "一對 - 風"
+    },
+    "33": {
+      "name": "空中漩渦",
+      "cards": "兩對 - 風"
+    },
+    "34": {
+      "name": "風刃亂舞",
+      "cards": "三條 - 風"
+    },
+    "35": {
+      "name": "撕裂龍捲",
+      "cards": "順子 - 風"
+    },
+    "36": {
+      "name": "風暴之眼",
+      "cards": "同花 - 風"
+    },
+    "37": {
+      "name": "音速巨蛇奔襲",
+      "cards": "葫蘆 - 風"
+    },
+    "38": {
+      "name": "次元斬裂 - 災厄",
+      "cards": "鐵支 - 風"
+    },
+    "39": {
+      "name": "西風之息 - 根除",
+      "cards": "同花順 - 風"
+    },
+    "40": {
+      "name": "神聖之息 - 終末之刻",
+      "cards": "皇家同花順 - 風"
+    },
+    "41": {
+      "name": "光之射線",
+      "cards": "高牌 - 光"
+    },
+    "42": {
+      "name": "微光祝福",
+      "cards": "一對 - 光"
+    },
+    "43": {
+      "name": "聖光祝福",
+      "cards": "兩對 - 光"
+    },
+    "44": {
+      "name": "璀璨聖盾",
+      "cards": "三條 - 光"
+    },
+    "45": {
+      "name": "貫穿光槍",
+      "cards": "順子 - 光"
+    },
+    "46": {
+      "name": "神聖威壓",
+      "cards": "同花 - 光"
+    },
+    "47": {
+      "name": "淨化光束",
+      "cards": "葫蘆 - 光"
+    },
+    "48": {
+      "name": "召喚眾天使 - 肅清",
+      "cards": "鐵支 - 光"
+    },
+    "49": {
+      "name": "天界審判 - 昇華",
+      "cards": "同花順 - 光"
+    },
+    "50": {
+      "name": "輝光創世 - 抹消",
+      "cards": "皇家同花順 - 光"
+    },
+    "51": {
+      "name": "幽影纏身",
+      "cards": "高牌 - 暗影"
+    },
+    "52": {
+      "name": "暗黑光束",
+      "cards": "一對 - 暗影"
+    },
+    "53": {
+      "name": "晦暗加農砲",
+      "cards": "兩對 - 暗影"
+    },
+    "54": {
+      "name": "萬魂覺醒",
+      "cards": "三條 - 暗影"
+    },
+    "55": {
+      "name": "百屍召喚",
+      "cards": "順子 - 暗影"
+    },
+    "56": {
+      "name": "暗影裂隙",
+      "cards": "同花 - 暗影"
+    },
+    "57": {
+      "name": "永暗詛咒",
+      "cards": "葫蘆 - 暗影"
+    },
+    "58": {
+      "name": "暗影墓園 - 滅絕",
+      "cards": "鐵支 - 暗影"
+    },
+    "59": {
+      "name": "墮神詛咒 - 安魂曲",
+      "cards": "同花順 - 暗影"
+    },
+    "60": {
+      "name": "永夜日蝕 - 終末之刻",
+      "cards": "皇家同花順 - 暗影"
+    },
+    "61": {
+      "name": "迴響",
+      "cards": "高牌 - 虛空"
+    },
+    "62": {
+      "name": "水平斷裂",
+      "cards": "一對 - 虛空"
+    },
+    "63": {
+      "name": "次元扭曲",
+      "cards": "兩對 - 虛空"
+    },
+    "64": {
+      "name": "空間裂縫",
+      "cards": "三條 - 虛空"
+    },
+    "65": {
+      "name": "深淵凝視",
+      "cards": "順子 - 虛空"
+    },
+    "66": {
+      "name": "奇點",
+      "cards": "同花 - 虛空"
+    },
+    "67": {
+      "name": "終末之眼",
+      "cards": "葫蘆 - 虛空"
+    },
+    "68": {
+      "name": "空間坍塌 - 湮滅",
+      "cards": "鐵支 - 虛空"
+    },
+    "69": {
+      "name": "黑洞 - 內爆",
+      "cards": "同花順 - 虛空"
+    },
+    "70": {
+      "name": "絕對虛空 - 歸無",
+      "cards": "皇家同花順 - 虛空"
+    },
+    "71": {
+      "name": "覺醒：元素鬼牌",
+      "cards": "鬼牌覺醒 - 水/土/火/風"
+    },
+    "72": {
+      "name": "覺醒：暗影鬼牌",
+      "cards": "鬼牌覺醒 - 暗影"
+    },
+    "73": {
+      "name": "覺醒：聖光鬼牌",
+      "cards": "鬼牌覺醒 - 光"
+    },
+    "74": {
+      "name": "覺醒：虛空鬼牌",
+      "cards": "鬼牌覺醒 - 虛空"
+    }
+  },
+  "riskSeals": {
+    "less_discard": {
+      "name": "匱乏封印",
+      "description": "整場遠征中每回合棄牌次數 -1。"
+    },
+    "tough_foes": {
+      "name": "巨像封印",
+      "description": "所有敵人獲得 +25% 最大生命值。"
+    },
+    "costly_bazaar": {
+      "name": "貪婪封印",
+      "description": "市集的精靈、契約與鍛造價格提高 +25%。"
+    },
+    "blind_draw": {
+      "name": "迷霧封印",
+      "description": "每場戰鬥起始手牌中有 2 張卡牌以蓋牌狀態發放。"
+    }
+  },
+  "arenaWeather": {
+    "fire_embers": {
+      "name": "火山餘燼",
+      "summary": "火卡牌 +8 傷害 • 水卡牌 -4 傷害"
+    },
+    "rain_storm": {
+      "name": "傾盆暴雨",
+      "summary": "水卡牌 +8 傷害 • 火卡牌 -4 傷害"
+    },
+    "water_falls": {
+      "name": "神秘飛瀑",
+      "summary": "水系法術賦予 +14 護盾"
+    },
+    "underwater": {
+      "name": "深淵水壓",
+      "summary": "水每張 +6 傷害 • 風系法術 +2 爆發倍率"
+    },
+    "sand_wind": {
+      "name": "狂暴沙塵",
+      "summary": "土卡牌 +8 傷害 • 風卡牌 +6 傷害"
+    },
+    "wind_leaves": {
+      "name": "森林疾風",
+      "summary": "風每張 +8 傷害 • 土系法術 +12 治癒"
+    },
+    "spores_drip": {
+      "name": "遠古孢子",
+      "summary": "土與暗影卡牌 +6 傷害"
+    },
+    "runes_arcane": {
+      "name": "符文共鳴",
+      "summary": "所有法術獲得 +2 基礎爆發倍率"
+    },
+    "void_vortex": {
+      "name": "虛空漩渦",
+      "summary": "虛空卡牌 +10 傷害 • 虛空法術 +2 爆發倍率"
+    },
+    "celestial_rays": {
+      "name": "天界光輝",
+      "summary": "光卡牌 +8 傷害 • 光系法術 +12 治癒"
+    },
+    "soul_flames": {
+      "name": "幽魂鬼火",
+      "summary": "暗影卡牌 +8 傷害 • 暗影法術 +2 爆發倍率"
+    }
+  }
+}

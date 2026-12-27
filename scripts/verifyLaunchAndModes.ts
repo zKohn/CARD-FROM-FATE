@@ -106,6 +106,18 @@ import {
   computeRiskXpMultiplier
 } from '../src/data/riskSeals';
 import { pickBossBanterLine } from '../src/data/bossBanter';
+import {
+  buildDailyShareText,
+  computeDailyScore,
+  getDailyChallengeSpec,
+  seededShuffle
+} from '../src/data/dailyChallenge';
+import {
+  ARENA_WEATHER_RULES,
+  computeArenaWeatherSpellBonus,
+  resolveArenaWeatherRule
+} from '../src/data/arenaWeather';
+import { buildBestHitShareText } from '../src/components/BestHitHallOfFameCard';
 import { isHapticsEnabled, setHapticsEnabled, triggerHaptic } from '../src/utils/haptics';
 import { ALL_FAIRY_ARCHETYPE_TAGS, getFairyArchetypeTags } from '../src/data/fairyTags';
 import {
@@ -116,13 +128,13 @@ import {
   translateRankTitle,
   translateSuitName
 } from '../src/i18n/translations';
-import { evaluateFairyPipeline } from '../src/utils/fairiesEngine';
+import { applyHologramOnCombatWin, evaluateFairyPipeline } from '../src/utils/fairiesEngine';
 import { getFairyById } from '../src/data/fairies';
 import { getDungeonById } from '../src/utils/dungeonEngine';
 import { getFormPassives } from '../src/utils/combatHelpers';
 import { evaluateBossHandConstraint } from '../src/utils/combatModifiers';
 import { isDungeonUnlocked } from '../src/utils/dungeonEngine';
-import { FAIRIES, CONTRACTS } from '../src/data/equipment';
+import { FAIRIES, CONTRACTS, rollShopFairy } from '../src/data/equipment';
 import { DEFAULT_MAGE_AVATAR } from '../src/data/avatars';
 import {
   CoreOrchestraTrackId,
@@ -1749,6 +1761,176 @@ check(
     translateRankTitle('en-US', 'SUPERIOR', 'Mago Superior') === 'Superior Mage' &&
     /Damage/i.test(translatedMechanic) &&
     /Shadow/i.test(translatedMechanic)
+);
+
+// 26. Itens 1, 6, 11, 12: Desafio Diário (Seed Fixa), Clima Tático de Arena e Hall of Fame (Maior Golpe)
+const dailyA = getDailyChallengeSpec('2026-12-26');
+const dailyA2 = getDailyChallengeSpec('2026-12-26');
+const dailyB = getDailyChallengeSpec('2026-12-28');
+const seededDeck1 = seededShuffle(['A', 'K', 'Q', 'J', '10', '9', '8'], dailyA.seedNumber);
+const seededDeck2 = seededShuffle(['A', 'K', 'Q', 'J', '10', '9', '8'], dailyA2.seedNumber);
+const dailyScoreWin = computeDailyScore({
+  floorsCleared: dailyA.dungeon.totalFloors,
+  totalFloors: dailyA.dungeon.totalFloors,
+  totalDamageDealt: 18500,
+  maxHit: 4200,
+  handsPlayed: 14,
+  remainingHpRatio: 0.8,
+  victory: true,
+  riskSealsCount: dailyA.riskSeals.length
+});
+const dailySharePt = buildDailyShareText(
+  dailyA,
+  {
+    dateKey: dailyA.dateKey,
+    bestScore: dailyScoreWin,
+    victory: true,
+    maxHit: 4200,
+    floorsCleared: dailyA.dungeon.totalFloors,
+    handsPlayed: 14,
+    grimoireId: dailyA.grimoire.id,
+    dungeonId: dailyA.dungeon.id,
+    updatedAtIso: '2026-12-26T17:00:00.000Z'
+  },
+  'pt-BR'
+);
+check(
+  'Desafio Diário gera spec e embaralhamento 100% determinísticos para a mesma data + fim de semana com 2 selos',
+  dailyA.seedNumber === dailyA2.seedNumber &&
+    dailyA.grimoire.id === dailyA2.grimoire.id &&
+    dailyA.dungeon.id === dailyA2.dungeon.id &&
+    dailyA.startingFairy.id === dailyA2.startingFairy.id &&
+    dailyA.isWeekendSpecial === true &&
+    dailyA.riskSeals.length === 2 &&
+    dailyB.isWeekendSpecial === false &&
+    dailyB.riskSeals.length === 1 &&
+    JSON.stringify(seededDeck1) === JSON.stringify(seededDeck2) &&
+    dailyScoreWin >= 2000 &&
+    dailySharePt.includes('#CardFromFateDaily')
+);
+
+const fireWeather = resolveArenaWeatherRule({
+  primary: 'fire_embers',
+  intensity: 1,
+  accent: '#fb923c',
+  secondaryAccent: '#f97316'
+});
+const sampleFireCard: Card = { id: 'wf1', suit: 'F', rank: 'A', value: 11, order: 14 };
+const sampleWaterCard: Card = { id: 'ww1', suit: 'W', rank: 'K', value: 10, order: 13 };
+const fireWeatherBonus = computeArenaWeatherSpellBonus(fireWeather, 'F', [sampleFireCard, sampleFireCard, sampleWaterCard]);
+const runicWeatherBonus = computeArenaWeatherSpellBonus(ARENA_WEATHER_RULES.runes_arcane, 'V', [sampleFireCard]);
+check(
+  'Clima Tático de Arena cobre todos os 11 efeitos e aplica bônus/penalidades elementais corretamente',
+  Object.keys(ARENA_WEATHER_RULES).length === 11 &&
+    fireWeatherBonus.damageDelta === 12 &&
+    fireWeatherBonus.triggered === true &&
+    runicWeatherBonus.burstDelta === 2
+);
+
+const sampleBestHit = {
+  damage: 98420,
+  spellName: 'Gênesis - O Fim Absoluto',
+  handCategory: 'Royal Flush' as const,
+  dominantSuit: 'V' as const,
+  cards: [
+    { rank: 'A' as const, suit: 'V' as const, edition: 'poly' as const },
+    { rank: 'K' as const, suit: 'V' as const, edition: 'holo' as const }
+  ],
+  form: 'VOID JOKER' as const,
+  grimoireName: 'Grimório do Vazio de Kohn',
+  fairyNames: ['Fada Singularidade'],
+  enemyName: 'Kairo Sensen',
+  recordedAtIso: '2026-12-26T17:10:00.000Z'
+};
+saveAccountState({
+  mageXp: 1200,
+  mageRank: 'MESTRE',
+  equippedGrimoire: GRIMOIRES[0],
+  grimoireInventory: [GRIMOIRES[0]],
+  careerStats: { ...DEFAULT_CAREER_STATS, maxSingleHit: 98420, bestHitRecord: sampleBestHit },
+  dailyChallengeRecords: {
+    '2026-12-26': {
+      dateKey: '2026-12-26',
+      bestScore: dailyScoreWin,
+      victory: true,
+      maxHit: 4200,
+      floorsCleared: dailyA.dungeon.totalFloors,
+      handsPlayed: 14,
+      grimoireId: dailyA.grimoire.id,
+      dungeonId: dailyA.dungeon.id,
+      updatedAtIso: '2026-12-26T17:10:00.000Z'
+    }
+  }
+});
+const reloadedHall = loadAccountState();
+const bestHitShareEn = buildBestHitShareText(sampleBestHit, 'en-US');
+check(
+  'Hall of Fame (BestHitRecord) e DailyChallengeRecords persistem no storage e geram cartão compartilhável',
+  reloadedHall.careerStats?.bestHitRecord?.damage === 98420 &&
+    reloadedHall.careerStats?.bestHitRecord?.enemyName === 'Kairo Sensen' &&
+    reloadedHall.dailyChallengeRecords?.['2026-12-26']?.bestScore === dailyScoreWin &&
+    bestHitShareEn.includes('Royal Flush') &&
+    bestHitShareEn.includes('Kairo Sensen')
+);
+
+// Auditoria de Regressão: Holograma Místico, Fada Única no Bazar e SKILL.md de Masmorras
+const holoBase = getFairyById('fairy-35-holograma-ancestral');
+const holoScaled = holoBase ? applyHologramOnCombatWin(applyHologramOnCombatWin([holoBase])) : [];
+check(
+  'Holograma Místico escala +X0.15 Burst por combate vencido',
+  holoScaled.length === 1 && Number((holoScaled[0].accumulatedXBurst || 0).toFixed(2)) === 1.3
+);
+
+const origRand = Math.random;
+Math.random = () => 0.999;
+const rolledUnique = rollShopFairy(FAIRIES);
+Math.random = origRand;
+check(
+  'Bazar consegue sortear a fada única Fada do Caos Final (rarity=unique)',
+  rolledUnique?.id === 'fairy-70-caos-final' && rolledUnique.rarity === 'unique'
+);
+
+const validDimensions = new Set(['humana', 'vazio', 'espiritual']);
+const validForms = new Set(['Humanoide', 'Monstro', 'Fera']);
+const validPowers = new Set([
+  'Mago',
+  'Manipulador',
+  'Criador',
+  'Alquimista',
+  'Não-usuário',
+  'Lutador',
+  'Assassino',
+  'Bárbaro',
+  'Monstro'
+]);
+const dungeonSkillViolations: string[] = [];
+for (const d of DUNGEONS) {
+  for (const fl of d.floors) {
+    const m = fl.monster;
+    if (!validDimensions.has(m.dimension)) dungeonSkillViolations.push(`${d.id}:dim=${m.dimension}`);
+    if (!validForms.has(m.beingForm)) dungeonSkillViolations.push(`${d.id}:form=${m.beingForm}`);
+    if (!validPowers.has(m.beingPower)) dungeonSkillViolations.push(`${d.id}:power=${m.beingPower}`);
+    if (m.name.toLowerCase().includes('observador') && (fl.floorNumber < 2 || m.floorRole !== 'boss')) {
+      dungeonSkillViolations.push(`${d.id}:observer-floor=${fl.floorNumber}`);
+    }
+  }
+}
+const clearedSim = new Set<string>();
+let progressMade = true;
+while (progressMade) {
+  progressMade = false;
+  for (const d of DUNGEONS) {
+    if (clearedSim.has(d.id)) continue;
+    if (isDungeonUnlocked(d, Array.from(clearedSim), 'SUPERIOR').unlocked) {
+      clearedSim.add(d.id);
+      progressMade = true;
+    }
+  }
+}
+check(
+  'Todas as 31 masmorras obedecem a SKILL.md (dimensões, formas, poderes, Observadores e alcançabilidade)',
+  dungeonSkillViolations.length === 0 && clearedSim.size === DUNGEONS.length,
+  dungeonSkillViolations.join(', ')
 );
 
 if (failures > 0) {

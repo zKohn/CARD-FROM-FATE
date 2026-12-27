@@ -1,0 +1,2937 @@
+{
+  "dungeons": {
+    "dungeon-bosque-espinhos": {
+      "name": "静寂なる茨の森",
+      "subtitle": "エルドリア郊外 — 初級（3階層）",
+      "theme": "野生魔草と盗賊団",
+      "location": "エルドリアの森・人間界",
+      "difficultyLabel": "初級（3階層）",
+      "description": "かつて穏やかだった森が毒草とエーテルガルドの脱走兵に占拠された。エルドリアの村人たちの要請に応え、魔獣を退けて裏切り者サイラスを追放せよ！",
+      "rewardTitle": "茨の守護者",
+      "floors": [
+        {
+          "name": "毒の空き地",
+          "description": "食人植物と毒茨が森の入口を覆い尽くしている。",
+          "monster": {
+            "name": "魔草",
+            "title": "森の番人（一般・F）",
+            "intentName": "茨の一刺し",
+            "roleLabel": "初戦の敵"
+          }
+        },
+        {
+          "name": "汚染された獣道",
+          "description": "鉄の剛毛を持つイノシシが森の根元に巣くっている。",
+          "monster": {
+            "name": "イノシシ",
+            "title": "激昂の魔獣（狡猾・E）",
+            "intentName": "粉砕突進",
+            "roleLabel": "強敵"
+          }
+        },
+        {
+          "name": "脱走兵の野営地",
+          "description": "裏切り者の斥候サイラスが補給隊への奇襲を指揮している。",
+          "monster": {
+            "name": "裏切り者サイラス",
+            "title": "元エーテルガルド番兵（狡猾・E）",
+            "intentName": "貫通クロスボウ",
+            "roleLabel": "ダンジョンボス"
+          }
+        }
+      ]
+    },
+    "dungeon-acampamento-ladroes": {
+      "name": "裂け目の盗賊野営地",
+      "subtitle": "東の裂け目丘陵 — 初級（3階層）",
+      "theme": "略奪者とマナ密輸",
+      "location": "裂け目丘陵・人間界",
+      "difficultyLabel": "初級（3階層）",
+      "description": "マナ結晶の密輸団が学院の輸送隊を襲撃する拠点を築いた。ギルドの依頼を受け街道を奪還し、鉄拳のボリスを打ち倒せ。",
+      "rewardTitle": "丘陵の調停者",
+      "floors": [
+        {
+          "name": "見張り台",
+          "description": "盗賊の斥候が岩陰に潜んでいる。",
+          "monster": {
+            "name": "人間",
+            "title": "隠密斥候（一般・F）",
+            "intentName": "不意打ち",
+            "roleLabel": "初戦の敵"
+          }
+        },
+        {
+          "name": "変成テント",
+          "description": "はぐれ錬金術師が禁制の爆薬を精製している。",
+          "monster": {
+            "name": "獣人",
+            "title": "火薬使い（狡猾・E）",
+            "intentName": "ギリシャ火のフラスコ",
+            "roleLabel": "強敵"
+          }
+        },
+        {
+          "name": "中央天幕",
+          "description": "密輸団の首領・鉄拳ボリスが奪った財宝を守っている。",
+          "monster": {
+            "name": "鉄拳ボリス",
+            "title": "密輸団の首領（強豪・E）",
+            "intentName": "震地鉄拳",
+            "roleLabel": "ダンジョンボス"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-facil": {
+      "name": "汚染された根の洞窟",
+      "subtitle": "南方山脈 — イージー（3階層）",
+      "theme": "ゴブリンと魔草",
+      "location": "南方山脈",
+      "difficultyLabel": "イージー（3階層）",
+      "description": "戦士グラク率いるゴブリン群が洞窟を占拠し、魔法の森を荒らし始めた。外周坑道を突破し、汚染が広がる前にグラクを止めよ！",
+      "unlockDescription": "初期から開放済み。",
+      "rewardTitle": "南森の守護者",
+      "floors": [
+        {
+          "name": "淀んだ入口",
+          "description": "武装したゴブリン見張りが通路を守っている。",
+          "monster": {
+            "name": "ゴブリン",
+            "title": "卑劣な番兵",
+            "intentName": "粗雑な突き"
+          }
+        },
+        {
+          "name": "茨の広間",
+          "description": "暴走した魔草が前方を塞いでいる。",
+          "monster": {
+            "name": "魔草",
+            "title": "野生の魔植",
+            "intentName": "蔓の鞭打ち"
+          }
+        },
+        {
+          "name": "グラクの巣窟",
+          "description": "戦団長が奪った物資を守っている。",
+          "monster": {
+            "name": "ゴブリン首領グラク",
+            "title": "略奪酋長",
+            "intentName": "粉砕棍棒"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-medio": {
+      "name": "汚染された根の洞窟",
+      "subtitle": "南方山脈 — ノーマル（4階層）",
+      "theme": "ゴブリンと深層の根",
+      "location": "南方山脈",
+      "difficultyLabel": "ノーマル（4階層）",
+      "description": "森の影に力を得たグラクの群れが洞窟中に茨の巣を張り巡らせた。奥深くへ進み、魂なきグラクを討て！",
+      "unlockDescription": "遠征を2回クリアしてノーマルを開放。",
+      "rewardTitle": "巣窟の殲滅者",
+      "floors": [
+        {
+          "name": "淀んだ入口",
+          "description": "狡猾なゴブリンが闇から奇襲を仕掛ける。",
+          "monster": {
+            "name": "ゴブリン",
+            "title": "裂け目の伏兵",
+            "intentName": "奇襲攻撃"
+          }
+        },
+        {
+          "name": "茨の広間",
+          "description": "装甲化した樹幹が岩壁から突き出す。",
+          "monster": {
+            "name": "魔草",
+            "title": "生ける黒木",
+            "intentName": "毒茨"
+          }
+        },
+        {
+          "name": "巣窟",
+          "description": "獰猛なゴブリン戦士の群れが侵入者を取り囲む。",
+          "monster": {
+            "name": "ゴブリン",
+            "title": "貪欲な戦団",
+            "intentName": "連携強襲"
+          }
+        },
+        {
+          "name": "根の深層",
+          "description": "グラクは奪った鉄で鍛えた鎧を纏っている。",
+          "monster": {
+            "name": "魂なきグラク",
+            "title": "深層の暴君",
+            "intentName": "破壊の一撃"
+          }
+        }
+      ]
+    },
+    "dungeon-raizes-dificil": {
+      "name": "汚染された根の洞窟",
+      "subtitle": "南方山脈 — ハード（5階層）",
+      "theme": "枯木王と獣人",
+      "location": "南方山脈",
+      "difficultyLabel": "ハード（5階層）",
+      "description": "汚染洞窟の最奥で枯木王を名乗ったグラクが、治癒胞子と獣人勢力を従えている。森の防壁を打ち破り、全盛期のゴブリン王を倒せ！",
+      "unlockDescription": "遠征を4回クリアし正魔導士ランクに到達でハード開放。",
+      "rewardTitle": "魔法の森の浄化者",
+      "floors": [
+        {
+          "name": "淀んだ入口",
+          "description": "強化鉄武器を振るうゴブリン精鋭。",
+          "monster": {
+            "name": "ゴブリン",
+            "title": "血濡れの前衛",
+            "intentName": "曲刀斬り"
+          }
+        },
+        {
+          "name": "茨の広間",
+          "description": "巨大な魔草が猛毒の霧を充満させる。",
+          "monster": {
+            "name": "魔草",
+            "title": "植物の悪夢",
+            "intentName": "地殻拘束"
+          }
+        },
+        {
+          "name": "隠された巣窟",
+          "description": "獣人の暗殺者が影から襲いかかる。",
+          "monster": {
+            "name": "獣人",
+            "title": "隠れ谷の暗殺者",
+            "intentName": "毒爪"
+          }
+        },
+        {
+          "name": "根の深層",
+          "description": "暗黒胞子から編まれた巨兵。",
+          "monster": {
+            "name": "魔草",
+            "title": "獣化の森植",
+            "intentName": "巨木叩きつけ"
+          }
+        },
+        {
+          "name": "汚染された心臓",
+          "description": "神秘の樹皮鎧を纏った最終形態のグラク。",
+          "monster": {
+            "name": "枯木王グラク",
+            "title": "変異蛮王",
+            "intentName": "太古胞子の激昂"
+          }
+        }
+      ]
+    },
+    "dungeon-cripta-subterranea": {
+      "name": "地下河川の納骨堂",
+      "subtitle": "エルドリア地下水路 — イージー（3階層）",
+      "theme": "深水と水棲亡霊",
+      "location": "エルドリア水路・人間界",
+      "difficultyLabel": "イージー（3階層）",
+      "description": "王都地下の水没坑道が黒魔術で汚染され、水道網が危機に瀕している。深部へ降りて水を浄化し、納骨堂を支配するセイレーンを討て。",
+      "unlockDescription": "先行遠征を1回以上クリアして地下墓地の鍵を入手。",
+      "rewardTitle": "水流の浄化者",
+      "floors": [
+        {
+          "name": "水没回廊",
+          "description": "毒瘴に侵された淡水大蛇が濁流を泳ぐ。",
+          "monster": {
+            "name": "大蛇",
+            "title": "水棲爬虫（狡猾・E）",
+            "intentName": "毒牙の突進"
+          }
+        },
+        {
+          "name": "古き水門",
+          "description": "生体電撃を帯びた大鰻が鉄門を巡回している。",
+          "monster": {
+            "name": "大鰻",
+            "title": "電撃魔獣（狡猾・E）",
+            "intentName": "高圧放電"
+          }
+        },
+        {
+          "name": "水鏡の間",
+          "description": "汚染された水の精が水路の魔力核を守っている。",
+          "monster": {
+            "name": "セイレーン",
+            "title": "地下水域の女王（強豪・D）",
+            "intentName": "溺死の渦"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-facil": {
+      "name": "満潮の水没遺跡",
+      "subtitle": "サファイア海岸 — イージー（3階層）",
+      "theme": "トリトンと荒れ狂う海",
+      "location": "サファイア海岸",
+      "difficultyLabel": "イージー（3階層）",
+      "description": "タラソール将軍率いるトリトン軍団が港町の外縁を水没させた。沈んだ桟橋を突破し住民を救い、潮の番人に挑め！",
+      "unlockDescription": "遠征を1回クリアして遺跡を開放。",
+      "rewardTitle": "サファイア海岸の救世主",
+      "floors": [
+        {
+          "name": "沈没桟橋",
+          "description": "巨大な鮫が水没した波止場を巡回している。",
+          "monster": {
+            "name": "大鮫",
+            "title": "難破船の捕食者",
+            "intentName": "貪欲な噛みつき"
+          }
+        },
+        {
+          "name": "珊瑚市場",
+          "description": "セイレーンと見習い術者が共鳴水魔術を唱える。",
+          "monster": {
+            "name": "トリトン",
+            "title": "珊瑚の番人",
+            "intentName": "ハイドロバースト"
+          }
+        },
+        {
+          "name": "塩水の神殿",
+          "description": "海上先遣隊の指揮官が待ち受ける。",
+          "monster": {
+            "name": "トリトン",
+            "title": "深海の槍",
+            "intentName": "収束津波"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-medio": {
+      "name": "満潮の水没遺跡",
+      "subtitle": "サファイア海岸 — ノーマル（4階層）",
+      "theme": "タラソールと水の支配",
+      "location": "サファイア海岸",
+      "difficultyLabel": "ノーマル（4階層）",
+      "description": "タラソール将軍が港都の中心部へ進軍し、海流で傷を癒やしながら街を沈めている。水没包囲網を打ち破り、不屈のタラソールを倒せ！",
+      "unlockDescription": "遠征を3回クリアしてノーマルを開放。",
+      "rewardTitle": "逆潮の達人",
+      "floors": [
+        {
+          "name": "沈没桟橋",
+          "description": "凶暴な鮫が水没街を徘徊している。",
+          "monster": {
+            "name": "大鮫",
+            "title": "海岸の喰らい手",
+            "intentName": "深淵の突進"
+          }
+        },
+        {
+          "name": "珊瑚市場",
+          "description": "歴戦のトリトン術士が広場を死守する。",
+          "monster": {
+            "name": "トリトン",
+            "title": "激流の召喚士",
+            "intentName": "切り裂く奔流"
+          }
+        },
+        {
+          "name": "塩水の神殿",
+          "description": "潮汐の専門家が厚い水壁を張り巡らせる。",
+          "monster": {
+            "name": "トリトン",
+            "title": "深淵の導き手",
+            "intentName": "催眠の渦"
+          }
+        },
+        {
+          "name": "潮汐の玉座",
+          "description": "タラソールが巨大な大渦の上に浮遊している。",
+          "monster": {
+            "name": "不屈のタラソール",
+            "title": "海嵐の覇者",
+            "intentName": "千刃の水牢"
+          }
+        }
+      ]
+    },
+    "dungeon-mare-dificil": {
+      "name": "満潮の水没遺跡",
+      "subtitle": "サファイア海岸 — ハード（5階層）",
+      "theme": "タラソールと海洋の激怒",
+      "location": "サファイア海岸",
+      "difficultyLabel": "ハード（5階層）",
+      "description": "大魔導士級の力を得たタラソールが怒涛の海嘯で海岸から人類を一掃しようとしている。全力の海洋の激怒に立ち向かえ！",
+      "unlockDescription": "遠征を5回クリアし熟練魔導士ランクに到達。",
+      "rewardTitle": "七海の伝説",
+      "floors": [
+        {
+          "name": "沈没桟橋",
+          "description": "夜帳のメガロドンが港を旋回する。",
+          "monster": {
+            "name": "大鮫",
+            "title": "伝説の海獣",
+            "intentName": "巨顎の噛み砕き"
+          }
+        },
+        {
+          "name": "珊瑚市場",
+          "description": "トリトン近衛隊が大通りを封鎖する。",
+          "monster": {
+            "name": "トリトン",
+            "title": "波頭の守護者",
+            "intentName": "氷槍"
+          }
+        },
+        {
+          "name": "塩水の神殿",
+          "description": "溺死した船乗りの怨霊が身廊を彷徨う。",
+          "monster": {
+            "name": "ソウルレイス",
+            "title": "深海の亡魂",
+            "intentName": "深淵の慟哭"
+          }
+        },
+        {
+          "name": "潮汐の玉座",
+          "description": "タラソール直属の精鋭近衛が立ち塞がる。",
+          "monster": {
+            "name": "トリトン",
+            "title": "深淵聖騎士長",
+            "intentName": "七海の衝撃"
+          }
+        },
+        {
+          "name": "遺跡の深淵",
+          "description": "タラソールが水魔術の頂点に君臨する。",
+          "monster": {
+            "name": "海洋の激怒タラソール",
+            "title": "海洋の大魔導士",
+            "intentName": "深淵崩壊メガ津波"
+          }
+        }
+      ]
+    },
+    "dungeon-ravina-ogros": {
+      "name": "岩オーガの渓谷",
+      "subtitle": "玄武岩峡谷 — ノーマル（4階層）",
+      "theme": "大地・巨岩と怪力",
+      "location": "玄武岩峡谷・人間界",
+      "difficultyLabel": "ノーマル（4階層）",
+      "description": "玄武岩オーガの一族が東の都市へ通じる峠を封鎖した。商隊の嘆願に応え渓谷を突破し、族長ゴル＝サクを倒せ。",
+      "unlockDescription": "震地攻撃に耐えるため遠征を2回以上クリア。",
+      "rewardTitle": "玄武岩砕き",
+      "floors": [
+        {
+          "name": "見張り裂谷",
+          "description": "オーガ斥候が崖上から岩を投げ下ろす。",
+          "monster": {
+            "name": "オーガ",
+            "title": "岩の戦士（狡猾・E）",
+            "intentName": "石棍棒強打"
+          }
+        },
+        {
+          "name": "飛岩の段丘",
+          "description": "重装投石兵が崖から巨岩を連射する。",
+          "monster": {
+            "name": "オーガ",
+            "title": "一族の砲手（強豪・D）",
+            "intentName": "巨石投擲"
+          }
+        },
+        {
+          "name": "戦鎚の鍛冶場",
+          "description": "壁砕きのグラクが巨鎚を掲げて先陣を切る。",
+          "monster": {
+            "name": "破壊者グラク",
+            "title": "オーガの闘士（強豪・D）",
+            "intentName": "震地ハンマー"
+          }
+        },
+        {
+          "name": "石化溶岩の玉座",
+          "description": "地殻の族長ゴル＝サクが玄武岩の玉座に鎮座する。",
+          "monster": {
+            "name": "族長ゴル＝サク",
+            "title": "太古巨岩の君主（上級・C）",
+            "intentName": "大災厄の地割れ"
+          }
+        }
+      ]
+    },
+    "dungeon-refugio-costa": {
+      "name": "沿岸同盟の砦",
+      "subtitle": "サファイア要塞・タラソール湾 — ノーマル（4階層）",
+      "theme": "トリトン・深海と海防隊",
+      "location": "サファイア要塞・人間界／深海",
+      "difficultyLabel": "ノーマル（4階層）",
+      "description": "海賊と敵対トリトンがサファイア港を封鎖した。海軍の要請に応えて海上封鎖を破り、指揮官タラソールを撃破せよ。",
+      "unlockDescription": "渡航許可を得るため遠征を3回以上クリア。",
+      "rewardTitle": "サファイアの覇者",
+      "floors": [
+        {
+          "name": "珊瑚の城壁",
+          "description": "銀の三叉槍を携えたトリトン兵が門を守る。",
+          "monster": {
+            "name": "トリトン",
+            "title": "沿岸衛兵（強豪・D）",
+            "intentName": "銀槍突き"
+          }
+        },
+        {
+          "name": "潮汐の中庭",
+          "description": "水魔導女が凍てつく海流で侵入者を押し返す。",
+          "monster": {
+            "name": "トリトン",
+            "title": "水棲魔導士（強豪・D）",
+            "intentName": "高圧水刃"
+          }
+        },
+        {
+          "name": "深淵番人の堀",
+          "description": "サファイア鱗の巨大深海鮫が司令前室を巡回する。",
+          "monster": {
+            "name": "大鮫",
+            "title": "海洋捕食者（上級・C）",
+            "intentName": "深淵の顎"
+          }
+        },
+        {
+          "name": "大三叉槍の間",
+          "description": "指揮官タラソールが自ら挑戦者を試す。",
+          "monster": {
+            "name": "指揮官タラソール",
+            "title": "海上軍団将軍（熟練・C）",
+            "intentName": "原初サファイア津波"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-medio": {
+      "name": "灰燼の尖峰",
+      "subtitle": "竜脈山脈 — ノーマル（3階層）",
+      "theme": "ヴルカノ評議会と竜人族",
+      "location": "竜脈山脈",
+      "difficultyLabel": "ノーマル（3階層）",
+      "description": "人類の拡大が竜人領を侵し、ヴルカノ評議会が魔導士へ宣戦布告した。竜人の進軍を止め、新たな和平条約を結べ。",
+      "unlockDescription": "火山へ登るため遠征を3回クリア。",
+      "rewardTitle": "ヴルカノに認められし者",
+      "floors": [
+        {
+          "name": "溶岩斜面",
+          "description": "灼熱の稜線を飛竜たちが守っている。",
+          "monster": {
+            "name": "ドラゴン",
+            "title": "白熱の翼獣",
+            "intentName": "焼尽ブレス"
+          }
+        },
+        {
+          "name": "灰の巣",
+          "description": "カルデラの炎ヴォルカノが登頂を阻む。",
+          "monster": {
+            "name": "カルデラの炎ヴォルカノ",
+            "title": "竜人火口守護者",
+            "intentName": "太陽竜拳"
+          }
+        },
+        {
+          "name": "創世の門",
+          "description": "白熱の篭手を纏うマグムスが待ち構える。",
+          "monster": {
+            "name": "溶岩拳マグムス",
+            "title": "竜人守護者（ヴルカノ評議会）",
+            "intentName": "震地崩壊拳"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-dificil": {
+      "name": "灰燼の尖峰",
+      "subtitle": "竜脈山脈 — ハード（4階層）",
+      "theme": "パイラと生ける炉",
+      "location": "竜脈山脈",
+      "difficultyLabel": "ハード（4階層）",
+      "description": "ヴルカノ評議会との戦火が激化。中央溶炉へ踏み込み、生ける炉パイラと対決せよ。",
+      "unlockDescription": "遠征を5回クリアし熟練魔導士ランクに到達。",
+      "rewardTitle": "竜炉の生還者",
+      "floors": [
+        {
+          "name": "溶岩斜面",
+          "description": "古竜が燃え盛る斜面を巡回する。",
+          "monster": {
+            "name": "ドラゴン",
+            "title": "深炎の古竜",
+            "intentName": "焼尽ブレス"
+          }
+        },
+        {
+          "name": "灰の巣",
+          "description": "ヴォルカノが竜人先遣隊を率いる。",
+          "monster": {
+            "name": "カルデラの炎ヴォルカノ",
+            "title": "竜人火口守護者",
+            "intentName": "太陽竜拳"
+          }
+        },
+        {
+          "name": "創世の門",
+          "description": "マグムスが溶炉の入口を死守する。",
+          "monster": {
+            "name": "溶岩拳マグムス",
+            "title": "竜人前衛指揮官",
+            "intentName": "断層強打"
+          }
+        },
+        {
+          "name": "中央溶炉",
+          "description": "生ける炉パイラが魔導士への総攻撃を指揮する。",
+          "monster": {
+            "name": "生ける炉パイラ",
+            "title": "ヴルカノ評議員（A）",
+            "intentName": "白熱溶炉の舞"
+          }
+        }
+      ]
+    },
+    "dungeon-pinaculo-expert": {
+      "name": "灰燼の尖峰",
+      "subtitle": "竜脈山脈 — エキスパート（5階層）",
+      "theme": "ヴルカノ首領イグニウス",
+      "location": "竜脈山脈",
+      "difficultyLabel": "エキスパート（5階層）",
+      "description": "竜脈山脈の頂へ登り、ヴルカノ評議会全員と決着をつけよ。最後には点火の天才イグニウスと一騎打ちし、恒久の和平を刻め。",
+      "unlockDescription": "遠征を7回クリアし魔導師範ランクに到達。",
+      "rewardTitle": "竜族和平条約",
+      "floors": [
+        {
+          "name": "溶岩斜面",
+          "description": "長老竜が火口への道を塞ぐ。",
+          "monster": {
+            "name": "ドラゴン",
+            "title": "火口の長老竜",
+            "intentName": "焼尽ブレス"
+          }
+        },
+        {
+          "name": "灰の巣",
+          "description": "ヴォルカノが灰嵐の中で燃え上がる。",
+          "monster": {
+            "name": "カルデラの炎ヴォルカノ",
+            "title": "竜人火口守護者",
+            "intentName": "太陽竜拳"
+          }
+        },
+        {
+          "name": "創世の門",
+          "description": "マグムスが火山巨門を守り抜く。",
+          "monster": {
+            "name": "溶岩拳マグムス",
+            "title": "竜人前衛指揮官",
+            "intentName": "断層強打"
+          }
+        },
+        {
+          "name": "中央溶炉",
+          "description": "パイラが倍増した闘志で立ち向かう。",
+          "monster": {
+            "name": "生ける炉パイラ",
+            "title": "ヴルカノ評議員",
+            "intentName": "自然発火"
+          }
+        },
+        {
+          "name": "火山の祭壇",
+          "description": "イグニウスが竜人の力の頂点に立つ。",
+          "monster": {
+            "name": "点火の天才イグニウス",
+            "title": "ヴルカノ最高指導者（S）",
+            "intentName": "火山超新星大災厄"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-elfico": {
+      "name": "古エルフの禁断の森",
+      "subtitle": "囁きの森 — ノーマル（4階層）",
+      "theme": "エルフ魔術・風と幻影",
+      "location": "囁きの森・人間界／霊界境界",
+      "difficultyLabel": "ノーマル（4階層）",
+      "description": "闇の広がりを受け、禁断の森は結界と幻影を閉ざした。エルフの守護者たちに秘術の力量を示し、大巫女エレナリの敬意を勝ち取れ。",
+      "unlockDescription": "エルフの伝統に敬意を示すため遠征を4回以上クリア。",
+      "rewardTitle": "エルフの盟友",
+      "floors": [
+        {
+          "name": "垂れ葉の帳",
+          "description": "外套の番兵が梢から侵入者を見下ろす。",
+          "monster": {
+            "name": "エルフ",
+            "title": "森の監視者（強豪・D）",
+            "intentName": "風切りの矢"
+          }
+        },
+        {
+          "name": "翠玉鏡の空き地",
+          "description": "エルフ幻術師が蜃気楼で侵入者を惑わす。",
+          "monster": {
+            "name": "エルフ",
+            "title": "蜃気楼の織り手（上級・C）",
+            "intentName": "翠玉光子爆裂"
+          }
+        },
+        {
+          "name": "エルフ巨石環",
+          "description": "原初の樹の大ドルイドが星界の根を呼び覚ます。",
+          "monster": {
+            "name": "エルフ",
+            "title": "古一位の番人（上級・C）",
+            "intentName": "母樹の茨"
+          }
+        },
+        {
+          "name": "大巫女の楼閣",
+          "description": "囁きの大巫女エレナリが魂の純粋さを試す。",
+          "monster": {
+            "name": "大巫女エレナリ",
+            "title": "永遠の森の貴婦人（熟練・B）",
+            "intentName": "星界花弁嵐"
+          }
+        }
+      ]
+    },
+    "dungeon-fenda-espectros": {
+      "name": "堕天使アルバンの脱獄",
+      "subtitle": "北方砂漠と霊界の裂け目 — ハード（5階層）",
+      "theme": "アルバンの反乱・復讐霊と霊界裂け目",
+      "location": "北方砂漠・人間界・霊界裂け目",
+      "difficultyLabel": "ハード（5階層）",
+      "description": "300年前にコーン・ゼンカードとビア・ノワールに封印された堕天使アルバンが脱獄。霊界と北方砂漠を繋ぐ裂け目を開き、復讐霊の軍勢で魔導士殲滅へ進軍する。",
+      "unlockDescription": "遠征5回クリア＆熟練魔導士ランク到達で開放。",
+      "rewardTitle": "アルバンの封印者",
+      "floors": [
+        {
+          "name": "砂丘街道",
+          "description": "復讐霊が砂丘沿いに人間の都市へ進軍する。",
+          "monster": {
+            "name": "シャドウレイス",
+            "title": "裂け目の斥候（上級・C）",
+            "intentName": "凍てつく霊触"
+          }
+        },
+        {
+          "name": "灼熱の砂海",
+          "description": "霊炎が砂丘を焼き、亡霊たちが集結する。",
+          "monster": {
+            "name": "ソウルレイス",
+            "title": "霊炎体（上級・C）",
+            "intentName": "エクトプラズム炎"
+          }
+        },
+        {
+          "name": "塩類平原",
+          "description": "古戦場の呪われた霊が白い塩原に潜む。",
+          "monster": {
+            "name": "邪悪ゴブリン霊",
+            "title": "呪われし略奪霊（熟練・B）",
+            "intentName": "霊界奇襲"
+          }
+        },
+        {
+          "name": "北方大峡谷",
+          "description": "霊体の巨像が裂け目へ続く峡谷壁を守る。",
+          "monster": {
+            "name": "古巨人霊",
+            "title": "太古の霊巨像（熟練・B）",
+            "intentName": "峡谷圧砕"
+          }
+        },
+        {
+          "name": "霊界裂け目の渓谷",
+          "description": "二界を繋ぐ裂け目の前で、アルバンが滅魔戦を指揮する。",
+          "monster": {
+            "name": "堕天使アルバン",
+            "title": "反乱の首領（師範・A）",
+            "intentName": "堕翼の宣告"
+          }
+        }
+      ]
+    },
+    "dungeon-sepulcro-dificil": {
+      "name": "影の霊廟",
+      "subtitle": "王都包囲戦 — ハード（5階層）",
+      "theme": "影の組織と王都反乱",
+      "location": "王都・人間界",
+      "difficultyLabel": "ハード（5階層）",
+      "description": "300年前の敗北に恨みを抱く蛮族・人間・エルフの魔導士たちが旧西方魔法学院跡に集結し、王都へ進軍した。影の組織を阻止せよ！",
+      "unlockDescription": "遠征6回クリア＆魔導師範ランク到達。",
+      "rewardTitle": "王都の防衛者",
+      "floors": [
+        {
+          "name": "王都正門",
+          "description": "王都門は斥候と影の第五席リヴに占拠された。",
+          "monster": {
+            "name": "リヴ・影5",
+            "title": "影の前衛（師範・A）",
+            "intentName": "藍帳の刃"
+          }
+        },
+        {
+          "name": "ギルドホール",
+          "description": "影の第四席リフォーがギルド占拠を指揮する。",
+          "monster": {
+            "name": "リフォー・影4",
+            "title": "ギルド審問官（師範・A）",
+            "intentName": "追放の紅蓮"
+          }
+        },
+        {
+          "name": "魔法省",
+          "description": "影の第三席ロスリーが魔法省書庫を封鎖する。",
+          "monster": {
+            "name": "ロスリー・影3",
+            "title": "影の軍師（師範・A）",
+            "intentName": "翠玉の砦"
+          }
+        },
+        {
+          "name": "魔導王の間",
+          "description": "影の第二席ルトゥが魔導王の間を固める。",
+          "monster": {
+            "name": "ルトゥ・影2",
+            "title": "反乱の右腕（大魔導士・A+）",
+            "intentName": "深淵の潮"
+          }
+        },
+        {
+          "name": "魔導王の玉座の間",
+          "description": "影の第一席ライオンが玉座占拠を主導する。",
+          "monster": {
+            "name": "ライオン・影1",
+            "title": "影最高司令官（大魔導士・A+）",
+            "intentName": "黄金蝕の裁き"
+          }
+        }
+      ]
+    },
+    "dungeon-sepulcro-expert": {
+      "name": "影の霊廟",
+      "subtitle": "王都包囲戦 — エキスパート（5階層）",
+      "theme": "影の組織と虚無の観測者",
+      "location": "王都・人間界",
+      "difficultyLabel": "エキスパート（5階層）",
+      "description": "影の組織が王都へ乱入。戦慄すべきことに真の黒幕は虚無界から逃れた強大な観測者「終末の瞳ロ」だった。王国崩壊の前に影教団を止めよ！",
+      "unlockDescription": "遠征8回クリア＆大魔導士ランク到達。",
+      "rewardTitle": "王都の救世主",
+      "floors": [
+        {
+          "name": "王都正門",
+          "description": "燃え上がる王都門を影4リフォーが守る。",
+          "monster": {
+            "name": "リフォー・影4",
+            "title": "影の前衛（師範・A）",
+            "intentName": "追放の紅蓮"
+          }
+        },
+        {
+          "name": "ギルドホール",
+          "description": "影3ロスリーがギルドホールを掌握する。",
+          "monster": {
+            "name": "ロスリー・影3",
+            "title": "影の軍師（大魔導士・A+）",
+            "intentName": "翠玉の砦"
+          }
+        },
+        {
+          "name": "魔法省",
+          "description": "影2ルトゥが魔法省を支配する。",
+          "monster": {
+            "name": "ルトゥ・影2",
+            "title": "深淵の領主（大魔導士・A+）",
+            "intentName": "深淵の潮"
+          }
+        },
+        {
+          "name": "魔導王の間",
+          "description": "影1ライオンが玉座の扉を死守する。",
+          "monster": {
+            "name": "ライオン・影1",
+            "title": "影の筆頭（至高・S）",
+            "intentName": "黄金蝕の裁き"
+          }
+        },
+        {
+          "name": "魔導王の玉座の間",
+          "description": "終末の瞳ロが王都の玉座に降臨している。",
+          "monster": {
+            "name": "終末の瞳ロ",
+            "title": "影の主（観測者・S）",
+            "intentName": "精神特異点崩壊"
+          }
+        }
+      ]
+    },
+    "dungeon-laboratorio-kairo": {
+      "name": "大魔導士カイロ・センセンの堕落",
+      "subtitle": "西方学院の隠し地下室 — ハード（5階層）",
+      "theme": "変成・キメラと禁断の秘術科学",
+      "location": "西方魔法学院地下室・人間界／虚無",
+      "difficultyLabel": "ハード（5階層）",
+      "description": "人類はこの十年で最も傑出した天才魔導士を影の汚染に奪われた。世界の精鋭が招集される中、救世主となりカイロ・センセンを止めよ！",
+      "unlockDescription": "錬金封印を解くため遠征6回クリア＆魔導師範ランク到達が必要。",
+      "rewardTitle": "錬金の災厄",
+      "floors": [
+        {
+          "name": "原初キメラ培養槽",
+          "description": "割れたガラス槽から変異ホムンクルスの培養液が溢れる。",
+          "monster": {
+            "name": "人間",
+            "title": "カイロの変異弟子（熟練・B）",
+            "intentName": "合成酸の爪"
+          }
+        },
+        {
+          "name": "エーテル機偶工房",
+          "description": "闇マナ電池で動く金属機偶が隊列を組んで行進する。",
+          "monster": {
+            "name": "獣人",
+            "title": "カイロの狩猟実験体（熟練・B）",
+            "intentName": "秘術貫通ドリル"
+          }
+        },
+        {
+          "name": "三形巨獣の巣",
+          "description": "獅子・大蛇・玄武ガーゴイルが融合した有翼キメラ。",
+          "monster": {
+            "name": "深淵の這う者",
+            "title": "カイロの虚無異形（師範・A）",
+            "intentName": "三重元素ブレス"
+          }
+        },
+        {
+          "name": "戦闘実験アリーナ",
+          "description": "アルバトラズ・センセンが主室への道を塞ぐ。",
+          "monster": {
+            "name": "アルバトラズ・センセン",
+            "title": "カイロの環の番人（師範・A）",
+            "intentName": "千刃霊舞"
+          }
+        },
+        {
+          "name": "生体特異点の聖域",
+          "description": "カイロ・センセンが万物変成核の傍らで待ち受ける。",
+          "monster": {
+            "name": "カイロ・センセン",
+            "title": "堕落せし術師（至高・A+）",
+            "intentName": "原初物質変成"
+          }
+        }
+      ]
+    },
+    "dungeon-vortice-vazio": {
+      "name": "深淵なる虚無の渦",
+      "subtitle": "宇宙深淵の瞳 — エキスパート（5階層）",
+      "theme": "重力・特異点と暗黒物質",
+      "location": "深淵の瞳・虚無界",
+      "difficultyLabel": "エキスパート（5階層）",
+      "description": "虚無の特異点が次元境界を呑み込もうとしている。最強の大魔導士たちだけが裂け目を越え、特異点を統べる至高の観測者討伐へ挑む。",
+      "unlockDescription": "宇宙重力に耐えるため遠征8回クリア＆大魔導士ランク到達が必要。",
+      "rewardTitle": "虚無の災厄",
+      "floors": [
+        {
+          "name": "事象の地平線",
+          "description": "現実の亀裂から暗黒物質の触手が伸びる。",
+          "monster": {
+            "name": "深淵の這う者",
+            "title": "宇宙延伸体（師範・A）",
+            "intentName": "重力圧殺"
+          }
+        },
+        {
+          "name": "死星の日蝕",
+          "description": "フードの先触れが反物質の足場を漂う。",
+          "monster": {
+            "name": "ヴォイドリーパー",
+            "title": "真空の狂信者（師範・A）",
+            "intentName": "反物質光線"
+          }
+        },
+        {
+          "name": "深淵潮流の海溝",
+          "description": "巨大な深淵の這う者が反物質触手で重力を歪める。",
+          "monster": {
+            "name": "深淵の這う者",
+            "title": "深層の喰らい手（大魔導士・A+）",
+            "intentName": "深淵地平線圧砕"
+          }
+        },
+        {
+          "name": "無の前衛",
+          "description": "ブラックホールの鎧を纏う虚無軍団長が迫る。",
+          "monster": {
+            "name": "ヴォイドリーパー",
+            "title": "外域影の将軍（大魔導士・A+）",
+            "intentName": "恒星ブラックホール撃"
+          }
+        },
+        {
+          "name": "至高特異点の瞳",
+          "description": "非存在の中核にて支配観測者が全時間線を見下ろす。",
+          "monster": {
+            "name": "観測者",
+            "title": "虚無の支配眼（至高・S）",
+            "intentName": "宇宙消滅の凝視"
+          }
+        }
+      ]
+    },
+    "dungeon-cupula-celestial": {
+      "name": "神聖議会",
+      "subtitle": "神々の座 — 至高（6階層）",
+      "theme": "聖光・宇宙的正義と神格",
+      "location": "神聖議会・霊界",
+      "difficultyLabel": "至高（6階層）",
+      "description": "霊界の主神たちが神聖議会で人間界の抹消を議決した。コーン・ゼンカードの門を潜り、天界守護者を突破し、手遅れになる前に神々と至高セラフィムへ人類存続を示せ。",
+      "unlockDescription": "法廷へ入るため遠征10回クリア＆至高魔導士ランク到達が必要。",
+      "rewardTitle": "天界の覇者",
+      "floors": [
+        {
+          "name": "石英智天使の門",
+          "description": "純粋水晶の番兵が鋭い光線で来訪者を裁く。",
+          "monster": {
+            "name": "天使",
+            "title": "聖門の守護者（大魔導士・A+）",
+            "intentName": "結晶光のグラディウス"
+          }
+        },
+        {
+          "name": "純粋エーテルの天秤",
+          "description": "宇宙天秤の大天使が挑戦者の魔術的罪を量る。",
+          "monster": {
+            "name": "守護聖獣",
+            "title": "魂の計量者（大魔導士・A+）",
+            "intentName": "宇宙審判の羽"
+          }
+        },
+        {
+          "name": "燃え盛る玉座の聖域",
+          "description": "火輪を纏う六翼の智天使が大聖堂を巡回する。",
+          "monster": {
+            "name": "天使",
+            "title": "創世の生ける炎（至高・S）",
+            "intentName": "太陽白炎地獄"
+          }
+        },
+        {
+          "name": "七大審問官の法廷",
+          "description": "最高審問官があらゆる異端の無効を宣言する。",
+          "monster": {
+            "name": "大臣ケルビム",
+            "title": "霊界法典の神（至高・S）",
+            "intentName": "魔術破門令"
+          }
+        },
+        {
+          "name": "審判の前室",
+          "description": "審判官アーサーが神聖議会の不動の天秤を掲げる。",
+          "monster": {
+            "name": "審判官アーサー",
+            "title": "宇宙均衡の神（至高・S）",
+            "intentName": "原初創世の柱"
+          }
+        },
+        {
+          "name": "神聖議会・至高の玉座",
+          "description": "至高セラフィムが人類の命運を決する最終裁定を下す。",
+          "monster": {
+            "name": "至高セラフィム",
+            "title": "至高天界神（S+）",
+            "intentName": "至高天界審判創世"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-espinhos-facil": {
+      "name": "静寂なる茨の森",
+      "subtitle": "エルドリア郊外 — イージー（3階層）",
+      "theme": "野生魔草と盗賊団",
+      "location": "エルドリアの森・人間界",
+      "difficultyLabel": "イージー（3階層）",
+      "description": "かつて穏やかだった森が毒草とエーテルガルドの脱走兵に占拠された。エルドリアの村人たちの要請に応え、魔獣を退けて裏切り者サイラスを追放せよ！",
+      "rewardTitle": "茨の守護者",
+      "floors": [
+        {
+          "name": "毒の空き地",
+          "description": "食人植物と毒茨が森の入口を覆い尽くしている。",
+          "monster": {
+            "name": "魔草",
+            "title": "森の番人（一般・F）",
+            "intentName": "茨の一刺し",
+            "roleLabel": "初戦の敵"
+          }
+        },
+        {
+          "name": "汚染された獣道",
+          "description": "鉄の剛毛を持つイノシシが森の根元に巣くっている。",
+          "monster": {
+            "name": "イノシシ",
+            "title": "激昂の魔獣（狡猾・E）",
+            "intentName": "粉砕突進",
+            "roleLabel": "強敵"
+          }
+        },
+        {
+          "name": "脱走兵の野営地",
+          "description": "裏切り者の斥候サイラスが補給隊への奇襲を指揮している。",
+          "monster": {
+            "name": "裏切り者サイラス",
+            "title": "元エーテルガルド番兵（狡猾・E）",
+            "intentName": "貫通クロスボウ",
+            "roleLabel": "ダンジョンボス"
+          }
+        }
+      ],
+      "unlockDescription": "激昂した森へ挑むため遠征を1回以上クリア。"
+    },
+    "dungeon-acampamento-ladroes-facil": {
+      "name": "裂け目の盗賊野営地",
+      "subtitle": "東の裂け目丘陵 — イージー（3階層）",
+      "theme": "略奪者とマナ密輸",
+      "location": "裂け目丘陵・人間界",
+      "difficultyLabel": "イージー（3階層）",
+      "description": "マナ結晶の密輸団が学院の輸送隊を襲撃する拠点を築いた。ギルドの依頼を受け街道を奪還し、鉄拳のボリスを打ち倒せ。",
+      "rewardTitle": "丘陵の調停者",
+      "floors": [
+        {
+          "name": "見張り台",
+          "description": "盗賊の斥候が岩陰に潜んでいる。",
+          "monster": {
+            "name": "人間",
+            "title": "隠密斥候（一般・F）",
+            "intentName": "不意打ち",
+            "roleLabel": "初戦の敵"
+          }
+        },
+        {
+          "name": "変成テント",
+          "description": "はぐれ錬金術師が禁制の爆薬を精製している。",
+          "monster": {
+            "name": "獣人",
+            "title": "火薬使い（狡猾・E）",
+            "intentName": "ギリシャ火のフラスコ",
+            "roleLabel": "強敵"
+          }
+        },
+        {
+          "name": "中央天幕",
+          "description": "密輸団の首領・鉄拳ボリスが奪った財宝を守っている。",
+          "monster": {
+            "name": "鉄拳ボリス",
+            "title": "密輸団の首領（強豪・E）",
+            "intentName": "震地鉄拳",
+            "roleLabel": "ダンジョンボス"
+          }
+        }
+      ],
+      "unlockDescription": "強化された野営地を襲撃するため遠征を1回以上クリア。"
+    },
+    "dungeon-cripta-subterranea-medio": {
+      "name": "地下河川の納骨堂",
+      "subtitle": "エルドリア地下水路 — ノーマル（3階層）",
+      "theme": "深水と水棲亡霊",
+      "location": "エルドリア水路・人間界",
+      "difficultyLabel": "ノーマル（3階層）",
+      "description": "王都地下の水没坑道が黒魔術で汚染され、水道網が危機に瀕している。深部へ降りて水を浄化し、納骨堂を支配するセイレーンを討て。",
+      "unlockDescription": "深層地下墓地へ進むため遠征を3回クリア。",
+      "rewardTitle": "水流の浄化者",
+      "floors": [
+        {
+          "name": "水没回廊",
+          "description": "毒瘴に侵された淡水大蛇が濁流を泳ぐ。",
+          "monster": {
+            "name": "大蛇",
+            "title": "水棲爬虫（狡猾・E）",
+            "intentName": "毒牙の突進"
+          }
+        },
+        {
+          "name": "古き水門",
+          "description": "生体電撃を帯びた大鰻が鉄門を巡回している。",
+          "monster": {
+            "name": "大鰻",
+            "title": "電撃魔獣（狡猾・E）",
+            "intentName": "高圧放電"
+          }
+        },
+        {
+          "name": "水鏡の間",
+          "description": "汚染された水の精が水路の魔力核を守っている。",
+          "monster": {
+            "name": "セイレーン",
+            "title": "地下水域の女王（強豪・D）",
+            "intentName": "溺死の渦"
+          }
+        }
+      ]
+    },
+    "dungeon-ravina-ogros-dificil": {
+      "name": "岩オーガの渓谷",
+      "subtitle": "玄武岩峡谷 — ハード（4階層）",
+      "theme": "大地・巨岩と怪力",
+      "location": "玄武岩峡谷・人間界",
+      "difficultyLabel": "ハード（4階層）",
+      "description": "玄武岩オーガの一族が東の都市へ通じる峠を封鎖した。商隊の嘆願に応え渓谷を突破し、族長ゴル＝サクを倒せ。",
+      "unlockDescription": "激怒の一族に挑むため遠征5回クリア＆熟練魔導士ランク到達。",
+      "rewardTitle": "玄武岩砕き",
+      "floors": [
+        {
+          "name": "見張り裂谷",
+          "description": "オーガ斥候が崖上から岩を投げ下ろす。",
+          "monster": {
+            "name": "オーガ",
+            "title": "岩の戦士（狡猾・E）",
+            "intentName": "石棍棒強打"
+          }
+        },
+        {
+          "name": "飛岩の段丘",
+          "description": "重装投石兵が崖から巨岩を連射する。",
+          "monster": {
+            "name": "オーガ",
+            "title": "一族の砲手（強豪・D）",
+            "intentName": "巨石投擲"
+          }
+        },
+        {
+          "name": "戦鎚の鍛冶場",
+          "description": "壁砕きのグラクが巨鎚を掲げて先陣を切る。",
+          "monster": {
+            "name": "破壊者グラク",
+            "title": "オーガの闘士（強豪・D）",
+            "intentName": "震地ハンマー"
+          }
+        },
+        {
+          "name": "石化溶岩の玉座",
+          "description": "地殻の族長ゴル＝サクが玄武岩の玉座に鎮座する。",
+          "monster": {
+            "name": "族長ゴル＝サク",
+            "title": "太古巨岩の君主（上級・C）",
+            "intentName": "大災厄の地割れ"
+          }
+        }
+      ]
+    },
+    "dungeon-refugio-costa-dificil": {
+      "name": "沿岸同盟の砦",
+      "subtitle": "サファイア要塞・タラソール湾 — ハード（4階層）",
+      "theme": "トリトン・深海と海防隊",
+      "location": "サファイア要塞・人間界／深海",
+      "difficultyLabel": "ハード（4階層）",
+      "description": "海賊と敵対トリトンがサファイア港を封鎖した。海軍の要請に応えて海上封鎖を破り、指揮官タラソールを撃破せよ。",
+      "unlockDescription": "完全封鎖を破るため遠征5回クリア＆熟練魔導士ランク到達。",
+      "rewardTitle": "サファイアの覇者",
+      "floors": [
+        {
+          "name": "珊瑚の城壁",
+          "description": "銀の三叉槍を携えたトリトン兵が門を守る。",
+          "monster": {
+            "name": "トリトン",
+            "title": "沿岸衛兵（強豪・D）",
+            "intentName": "銀槍突き"
+          }
+        },
+        {
+          "name": "潮汐の中庭",
+          "description": "水魔導女が凍てつく海流で侵入者を押し返す。",
+          "monster": {
+            "name": "トリトン",
+            "title": "水棲魔導士（強豪・D）",
+            "intentName": "高圧水刃"
+          }
+        },
+        {
+          "name": "深淵番人の堀",
+          "description": "サファイア鱗の巨大深海鮫が司令前室を巡回する。",
+          "monster": {
+            "name": "大鮫",
+            "title": "海洋捕食者（上級・C）",
+            "intentName": "深淵の顎"
+          }
+        },
+        {
+          "name": "大三叉槍の間",
+          "description": "指揮官タラソールが自ら挑戦者を試す。",
+          "monster": {
+            "name": "指揮官タラソール",
+            "title": "海上軍団将軍（熟練・C）",
+            "intentName": "原初サファイア津波"
+          }
+        }
+      ]
+    },
+    "dungeon-bosque-elfico-dificil": {
+      "name": "古エルフの禁断の森",
+      "subtitle": "囁きの森 — ハード（4階層）",
+      "theme": "エルフ魔術・風と幻影",
+      "location": "囁きの森・人間界／霊界境界",
+      "difficultyLabel": "ハード（4階層）",
+      "description": "闇の広がりを受け、禁断の森は結界と幻影を閉ざした。エルフの守護者たちに秘術の力量を示し、大巫女エレナリの敬意を勝ち取れ。",
+      "unlockDescription": "エレナリの上級試練のため遠征6回クリア＆熟練魔導士ランク到達。",
+      "rewardTitle": "エルフの盟友",
+      "floors": [
+        {
+          "name": "垂れ葉の帳",
+          "description": "外套の番兵が梢から侵入者を見下ろす。",
+          "monster": {
+            "name": "エルフ",
+            "title": "森の監視者（強豪・D）",
+            "intentName": "風切りの矢"
+          }
+        },
+        {
+          "name": "翠玉鏡の空き地",
+          "description": "エルフ幻術師が蜃気楼で侵入者を惑わす。",
+          "monster": {
+            "name": "エルフ",
+            "title": "蜃気楼の織り手（上級・C）",
+            "intentName": "翠玉光子爆裂"
+          }
+        },
+        {
+          "name": "エルフ巨石環",
+          "description": "原初の樹の大ドルイドが星界の根を呼び覚ます。",
+          "monster": {
+            "name": "エルフ",
+            "title": "古一位の番人（上級・C）",
+            "intentName": "母樹の茨"
+          }
+        },
+        {
+          "name": "大巫女の楼閣",
+          "description": "囁きの大巫女エレナリが魂の純粋さを試す。",
+          "monster": {
+            "name": "大巫女エレナリ",
+            "title": "永遠の森の貴婦人（熟練・B）",
+            "intentName": "星界花弁嵐"
+          }
+        }
+      ]
+    },
+    "dungeon-fenda-espectros-expert": {
+      "name": "堕天使アルバンの脱獄",
+      "subtitle": "北方砂漠と霊界の裂け目 — エキスパート（5階層）",
+      "theme": "アルバンの反乱・復讐霊と霊界裂け目",
+      "location": "北方砂漠・人間界・霊界裂け目",
+      "difficultyLabel": "エキスパート（5階層）",
+      "description": "300年前にコーン・ゼンカードとビア・ノワールに封印された堕天使アルバンが脱獄。霊界と北方砂漠を繋ぐ裂け目を開き、復讐霊の軍勢で魔導士殲滅へ進軍する。",
+      "unlockDescription": "全盛期のアルバン裂け目鎮圧のため遠征8回クリア＆大魔導士ランク到達。",
+      "rewardTitle": "アルバンの封印者",
+      "floors": [
+        {
+          "name": "砂丘街道",
+          "description": "復讐霊が砂丘沿いに人間の都市へ進軍する。",
+          "monster": {
+            "name": "シャドウレイス",
+            "title": "裂け目の斥候（上級・C）",
+            "intentName": "凍てつく霊触"
+          }
+        },
+        {
+          "name": "灼熱の砂海",
+          "description": "霊炎が砂丘を焼き、亡霊たちが集結する。",
+          "monster": {
+            "name": "ソウルレイス",
+            "title": "霊炎体（上級・C）",
+            "intentName": "エクトプラズム炎"
+          }
+        },
+        {
+          "name": "塩類平原",
+          "description": "古戦場の呪われた霊が白い塩原に潜む。",
+          "monster": {
+            "name": "邪悪ゴブリン霊",
+            "title": "呪われし略奪霊（熟練・B）",
+            "intentName": "霊界奇襲"
+          }
+        },
+        {
+          "name": "北方大峡谷",
+          "description": "霊体の巨像が裂け目へ続く峡谷壁を守る。",
+          "monster": {
+            "name": "古巨人霊",
+            "title": "太古の霊巨像（熟練・B）",
+            "intentName": "峡谷圧砕"
+          }
+        },
+        {
+          "name": "霊界裂け目の渓谷",
+          "description": "二界を繋ぐ裂け目の前で、アルバンが滅魔戦を指揮する。",
+          "monster": {
+            "name": "堕天使アルバン",
+            "title": "反乱の首領（師範・A）",
+            "intentName": "堕翼の宣告"
+          }
+        }
+      ]
+    },
+    "dungeon-laboratorio-kairo-expert": {
+      "name": "大魔導士カイロ・センセンの堕落",
+      "subtitle": "西方学院の隠し地下室 — エキスパート（5階層）",
+      "theme": "変成・キメラと禁断の秘術科学",
+      "location": "西方魔法学院地下室・人間界／虚無",
+      "difficultyLabel": "エキスパート（5階層）",
+      "description": "人類はこの十年で最も傑出した天才魔導士を影の汚染に奪われた。世界の精鋭が招集される中、救世主となりカイロ・センセンを止めよ！",
+      "unlockDescription": "完全変成のカイロ・センセンへ挑むため遠征9回クリア＆大魔導士ランク到達。",
+      "rewardTitle": "錬金の災厄",
+      "floors": [
+        {
+          "name": "原初キメラ培養槽",
+          "description": "割れたガラス槽から変異ホムンクルスの培養液が溢れる。",
+          "monster": {
+            "name": "人間",
+            "title": "カイロの変異弟子（熟練・B）",
+            "intentName": "合成酸の爪"
+          }
+        },
+        {
+          "name": "エーテル機偶工房",
+          "description": "闇マナ電池で動く金属機偶が隊列を組んで行進する。",
+          "monster": {
+            "name": "獣人",
+            "title": "カイロの狩猟実験体（熟練・B）",
+            "intentName": "秘術貫通ドリル"
+          }
+        },
+        {
+          "name": "三形巨獣の巣",
+          "description": "獅子・大蛇・玄武ガーゴイルが融合した有翼キメラ。",
+          "monster": {
+            "name": "深淵の這う者",
+            "title": "カイロの虚無異形（師範・A）",
+            "intentName": "三重元素ブレス"
+          }
+        },
+        {
+          "name": "戦闘実験アリーナ",
+          "description": "アルバトラズ・センセンが主室への道を塞ぐ。",
+          "monster": {
+            "name": "アルバトラズ・センセン",
+            "title": "カイロの環の番人（師範・A）",
+            "intentName": "千刃霊舞"
+          }
+        },
+        {
+          "name": "生体特異点の聖域",
+          "description": "カイロ・センセンが万物変成核の傍らで待ち受ける。",
+          "monster": {
+            "name": "カイロ・センセン",
+            "title": "堕落せし術師（至高・A+）",
+            "intentName": "原初物質変成"
+          }
+        }
+      ]
+    },
+    "dungeon-vortice-vazio-supremo": {
+      "name": "深淵なる虚無の渦",
+      "subtitle": "宇宙深淵の瞳 — 至高（5階層）",
+      "theme": "重力・特異点と暗黒物質",
+      "location": "深淵の瞳・虚無界",
+      "difficultyLabel": "至高（5階層）",
+      "description": "虚無の特異点が次元境界を呑み込もうとしている。最強の大魔導士たちだけが裂け目を越え、特異点を統べる至高の観測者討伐へ挑む。",
+      "unlockDescription": "至高の虚無中核へ挑むため遠征10回クリア＆至高魔導士ランク到達が必要。",
+      "rewardTitle": "虚無の災厄",
+      "floors": [
+        {
+          "name": "事象の地平線",
+          "description": "現実の亀裂から暗黒物質の触手が伸びる。",
+          "monster": {
+            "name": "深淵の這う者",
+            "title": "宇宙延伸体（師範・A）",
+            "intentName": "重力圧殺"
+          }
+        },
+        {
+          "name": "死星の日蝕",
+          "description": "フードの先触れが反物質の足場を漂う。",
+          "monster": {
+            "name": "ヴォイドリーパー",
+            "title": "真空の狂信者（師範・A）",
+            "intentName": "反物質光線"
+          }
+        },
+        {
+          "name": "深淵潮流の海溝",
+          "description": "巨大な深淵の這う者が反物質触手で重力を歪める。",
+          "monster": {
+            "name": "深淵の這う者",
+            "title": "深層の喰らい手（大魔導士・A+）",
+            "intentName": "深淵地平線圧砕"
+          }
+        },
+        {
+          "name": "無の前衛",
+          "description": "ブラックホールの鎧を纏う虚無軍団長が迫る。",
+          "monster": {
+            "name": "ヴォイドリーパー",
+            "title": "外域影の将軍（大魔導士・A+）",
+            "intentName": "恒星ブラックホール撃"
+          }
+        },
+        {
+          "name": "至高特異点の瞳",
+          "description": "非存在の中核にて支配観測者が全時間線を見下ろす。",
+          "monster": {
+            "name": "観測者",
+            "title": "虚無の支配眼（至高・S）",
+            "intentName": "宇宙消滅の凝視"
+          }
+        }
+      ]
+    },
+    "dungeon-cupula-celestial-expert": {
+      "name": "神聖議会",
+      "subtitle": "神々の座 — エキスパート（6階層）",
+      "theme": "聖光・宇宙的正義と神格",
+      "location": "神聖議会・霊界",
+      "difficultyLabel": "エキスパート（6階層）",
+      "description": "霊界の主神たちが神聖議会で人間界の抹消を議決した。コーン・ゼンカードの門を潜り、天界守護者を突破し、手遅れになる前に神々と至高セラフィムへ人類存続を示せ。",
+      "unlockDescription": "神聖議会前庭へ入るため遠征9回クリア＆大魔導士ランク到達が必要。",
+      "rewardTitle": "天界の覇者",
+      "floors": [
+        {
+          "name": "石英智天使の門",
+          "description": "純粋水晶の番兵が鋭い光線で来訪者を裁く。",
+          "monster": {
+            "name": "天使",
+            "title": "聖門の守護者（大魔導士・A+）",
+            "intentName": "結晶光のグラディウス"
+          }
+        },
+        {
+          "name": "純粋エーテルの天秤",
+          "description": "宇宙天秤の大天使が挑戦者の魔術的罪を量る。",
+          "monster": {
+            "name": "守護聖獣",
+            "title": "魂の計量者（大魔導士・A+）",
+            "intentName": "宇宙審判の羽"
+          }
+        },
+        {
+          "name": "燃え盛る玉座の聖域",
+          "description": "火輪を纏う六翼の智天使が大聖堂を巡回する。",
+          "monster": {
+            "name": "天使",
+            "title": "創世の生ける炎（至高・S）",
+            "intentName": "太陽白炎地獄"
+          }
+        },
+        {
+          "name": "七大審問官の法廷",
+          "description": "最高審問官があらゆる異端の無効を宣言する。",
+          "monster": {
+            "name": "大臣ケルビム",
+            "title": "霊界法典の神（至高・S）",
+            "intentName": "魔術破門令"
+          }
+        },
+        {
+          "name": "審判の前室",
+          "description": "審判官アーサーが神聖議会の不動の天秤を掲げる。",
+          "monster": {
+            "name": "審判官アーサー",
+            "title": "宇宙均衡の神（至高・S）",
+            "intentName": "原初創世の柱"
+          }
+        },
+        {
+          "name": "神聖議会・至高の玉座",
+          "description": "至高セラフィムが人類の命運を決する最終裁定を下す。",
+          "monster": {
+            "name": "至高セラフィム",
+            "title": "至高天界神（S+）",
+            "intentName": "至高天界審判創世"
+          }
+        }
+      ]
+    }
+  },
+  "monstersById": {
+    "m-espinhos-rastejador": {
+      "name": "魔草",
+      "title": "森の番人（一般・F）",
+      "intentName": "茨の一刺し",
+      "roleLabel": "初戦の敵"
+    },
+    "m-espinhos-javali": {
+      "name": "イノシシ",
+      "title": "激昂の魔獣（狡猾・E）",
+      "intentName": "粉砕突進",
+      "roleLabel": "強敵"
+    },
+    "m-boss-silas-espinhos": {
+      "name": "裏切り者サイラス",
+      "title": "元エーテルガルド番兵（狡猾・E）",
+      "intentName": "貫通クロスボウ",
+      "roleLabel": "ダンジョンボス"
+    },
+    "m-ladroes-batedor": {
+      "name": "人間",
+      "title": "隠密斥候（一般・F）",
+      "intentName": "不意打ち",
+      "roleLabel": "初戦の敵"
+    },
+    "m-ladroes-alquimista": {
+      "name": "獣人",
+      "title": "火薬使い（狡猾・E）",
+      "intentName": "ギリシャ火のフラスコ",
+      "roleLabel": "強敵"
+    },
+    "m-boss-boris-ladroes": {
+      "name": "鉄拳ボリス",
+      "title": "密輸団の首領（強豪・E）",
+      "intentName": "震地鉄拳",
+      "roleLabel": "ダンジョンボス"
+    },
+    "m-goblin-guarda-f": {
+      "name": "ゴブリン",
+      "title": "卑劣な番兵",
+      "intentName": "粗雑な突き"
+    },
+    "m-planta-magica-e": {
+      "name": "魔草",
+      "title": "野生の魔植",
+      "intentName": "蔓の鞭打ち"
+    },
+    "m-boss-grak-d": {
+      "name": "ゴブリン首領グラク",
+      "title": "略奪酋長",
+      "intentName": "粉砕棍棒"
+    },
+    "m-goblin-ardiloso-e": {
+      "name": "ゴブリン",
+      "title": "裂け目の伏兵",
+      "intentName": "奇襲攻撃"
+    },
+    "m-planta-magica-d": {
+      "name": "魔草",
+      "title": "生ける黒木",
+      "intentName": "毒茨"
+    },
+    "m-bando-goblins-d": {
+      "name": "ゴブリン",
+      "title": "貪欲な戦団",
+      "intentName": "連携強襲"
+    },
+    "m-boss-grak-c": {
+      "name": "魂なきグラク",
+      "title": "深層の暴君",
+      "intentName": "破壊の一撃"
+    },
+    "m-goblin-forte-d": {
+      "name": "ゴブリン",
+      "title": "血濡れの前衛",
+      "intentName": "曲刀斬り"
+    },
+    "m-planta-epica-c": {
+      "name": "魔草",
+      "title": "植物の悪夢",
+      "intentName": "地殻拘束"
+    },
+    "m-homem-fera-c": {
+      "name": "獣人",
+      "title": "隠れ谷の暗殺者",
+      "intentName": "毒爪"
+    },
+    "m-planta-bestial-b": {
+      "name": "魔草",
+      "title": "獣化の森植",
+      "intentName": "巨木叩きつけ"
+    },
+    "m-boss-grak-a": {
+      "name": "枯木王グラク",
+      "title": "変異蛮王",
+      "intentName": "太古胞子の激昂"
+    },
+    "m-cripta-serpente": {
+      "name": "大蛇",
+      "title": "水棲爬虫（狡猾・E）",
+      "intentName": "毒牙の突進"
+    },
+    "m-cripta-enguia": {
+      "name": "大鰻",
+      "title": "電撃魔獣（狡猾・E）",
+      "intentName": "高圧放電"
+    },
+    "m-boss-naiade-corrompida": {
+      "name": "セイレーン",
+      "title": "地下水域の女王（強豪・D）",
+      "intentName": "溺死の渦"
+    },
+    "m-tubarao-gigante-e": {
+      "name": "大鮫",
+      "title": "難破船の捕食者",
+      "intentName": "貪欲な噛みつき"
+    },
+    "m-tritao-aprendiz-d": {
+      "name": "トリトン",
+      "title": "珊瑚の番人",
+      "intentName": "ハイドロバースト"
+    },
+    "m-boss-tritao-cmd-b": {
+      "name": "トリトン",
+      "title": "深海の槍",
+      "intentName": "収束津波"
+    },
+    "m-tubarao-forte-d": {
+      "name": "大鮫",
+      "title": "海岸の喰らい手",
+      "intentName": "深淵の突進"
+    },
+    "m-tritao-prof-c": {
+      "name": "トリトン",
+      "title": "激流の召喚士",
+      "intentName": "切り裂く奔流"
+    },
+    "m-tritao-esp-b": {
+      "name": "トリトン",
+      "title": "深淵の導き手",
+      "intentName": "催眠の渦"
+    },
+    "m-boss-thalassor-a": {
+      "name": "不屈のタラソール",
+      "title": "海嵐の覇者",
+      "intentName": "千刃の水牢"
+    },
+    "m-tubarao-epico-c": {
+      "name": "大鮫",
+      "title": "伝説の海獣",
+      "intentName": "巨顎の噛み砕き"
+    },
+    "m-tritao-esp-2-b": {
+      "name": "トリトン",
+      "title": "波頭の守護者",
+      "intentName": "氷槍"
+    },
+    "m-espectro-marinheiro-b": {
+      "name": "ソウルレイス",
+      "title": "深海の亡魂",
+      "intentName": "深淵の慟哭"
+    },
+    "m-guarda-elite-tritao-a": {
+      "name": "トリトン",
+      "title": "深淵聖騎士長",
+      "intentName": "七海の衝撃"
+    },
+    "m-boss-thalassor-aplus": {
+      "name": "海洋の激怒タラソール",
+      "title": "海洋の大魔導士",
+      "intentName": "深淵崩壊メガ津波"
+    },
+    "m-ogro-batedor": {
+      "name": "オーガ",
+      "title": "岩の戦士（狡猾・E）",
+      "intentName": "石棍棒強打"
+    },
+    "m-ogro-arremessador": {
+      "name": "オーガ",
+      "title": "一族の砲手（強豪・D）",
+      "intentName": "巨石投擲"
+    },
+    "m-grak-destruidor": {
+      "name": "破壊者グラク",
+      "title": "オーガの闘士（強豪・D）",
+      "intentName": "震地ハンマー"
+    },
+    "m-boss-gorthak-patriarca": {
+      "name": "族長ゴル＝サク",
+      "title": "太古巨岩の君主（上級・C）",
+      "intentName": "大災厄の地割れ"
+    },
+    "m-costa-soldado-tritao": {
+      "name": "トリトン",
+      "title": "沿岸衛兵（強豪・D）",
+      "intentName": "銀槍突き"
+    },
+    "m-costa-feiticeira-mares": {
+      "name": "トリトン",
+      "title": "水棲魔導士（強豪・D）",
+      "intentName": "高圧水刃"
+    },
+    "m-costa-tubarao-safira": {
+      "name": "大鮫",
+      "title": "海洋捕食者（上級・C）",
+      "intentName": "深淵の顎"
+    },
+    "m-boss-thalassor-comandante": {
+      "name": "指揮官タラソール",
+      "title": "海上軍団将軍（熟練・C）",
+      "intentName": "原初サファイア津波"
+    },
+    "m-dragao-encostas-c": {
+      "name": "ドラゴン",
+      "title": "白熱の翼獣",
+      "intentName": "焼尽ブレス"
+    },
+    "m-volcano-draconiano-b": {
+      "name": "カルデラの炎ヴォルカノ",
+      "title": "竜人火口守護者",
+      "intentName": "太陽竜拳"
+    },
+    "m-boss-magmus-aplus": {
+      "name": "溶岩拳マグムス",
+      "title": "竜人守護者（ヴルカノ評議会）",
+      "intentName": "震地崩壊拳"
+    },
+    "m-dragao-dificil-b": {
+      "name": "ドラゴン",
+      "title": "深炎の古竜",
+      "intentName": "焼尽ブレス"
+    },
+    "m-volcano-dificil-a": {
+      "name": "カルデラの炎ヴォルカノ",
+      "title": "竜人火口守護者",
+      "intentName": "太陽竜拳"
+    },
+    "m-magmus-interm-aplus": {
+      "name": "溶岩拳マグムス",
+      "title": "竜人前衛指揮官",
+      "intentName": "断層強打"
+    },
+    "m-boss-pyra-s": {
+      "name": "生ける炉パイラ",
+      "title": "ヴルカノ評議員（A）",
+      "intentName": "白熱溶炉の舞"
+    },
+    "m-dragao-exp-b": {
+      "name": "ドラゴン",
+      "title": "火口の長老竜",
+      "intentName": "焼尽ブレス"
+    },
+    "m-volcano-draconiano-aplus": {
+      "name": "カルデラの炎ヴォルカノ",
+      "title": "竜人火口守護者",
+      "intentName": "太陽竜拳"
+    },
+    "m-magmus-expert-aplus": {
+      "name": "溶岩拳マグムス",
+      "title": "竜人前衛指揮官",
+      "intentName": "断層強打"
+    },
+    "m-pyra-expert-s": {
+      "name": "生ける炉パイラ",
+      "title": "ヴルカノ評議員",
+      "intentName": "自然発火"
+    },
+    "m-boss-igneous-splus": {
+      "name": "点火の天才イグニウス",
+      "title": "ヴルカノ最高指導者（S）",
+      "intentName": "火山超新星大災厄"
+    },
+    "m-elfos-sentinela-ar": {
+      "name": "エルフ",
+      "title": "森の監視者（強豪・D）",
+      "intentName": "風切りの矢"
+    },
+    "m-elfos-ilusionista": {
+      "name": "エルフ",
+      "title": "蜃気楼の織り手（上級・C）",
+      "intentName": "翠玉光子爆裂"
+    },
+    "m-elfos-arquidruida": {
+      "name": "エルフ",
+      "title": "古一位の番人（上級・C）",
+      "intentName": "母樹の茨"
+    },
+    "m-boss-elenari-sacerdotisa": {
+      "name": "大巫女エレナリ",
+      "title": "永遠の森の貴婦人（熟練・B）",
+      "intentName": "星界花弁嵐"
+    },
+    "m-espectro-sombrio": {
+      "name": "シャドウレイス",
+      "title": "裂け目の斥候（上級・C）",
+      "intentName": "凍てつく霊触"
+    },
+    "m-espectro-chamas-azuis": {
+      "name": "ソウルレイス",
+      "title": "霊炎体（上級・C）",
+      "intentName": "エクトプラズム炎"
+    },
+    "m-espirito-goblin-maligno": {
+      "name": "邪悪ゴブリン霊",
+      "title": "呪われし略奪霊（熟練・B）",
+      "intentName": "霊界奇襲"
+    },
+    "m-espirito-gigante-anciao": {
+      "name": "古巨人霊",
+      "title": "太古の霊巨像（熟練・B）",
+      "intentName": "峡谷圧砕"
+    },
+    "m-boss-alban-anjo-caido": {
+      "name": "堕天使アルバン",
+      "title": "反乱の首領（師範・A）",
+      "intentName": "堕翼の宣告"
+    },
+    "m-sombra-rive": {
+      "name": "リヴ・影5",
+      "title": "影の前衛（師範・A）",
+      "intentName": "藍帳の刃"
+    },
+    "m-sombra-rifour": {
+      "name": "リフォー・影4",
+      "title": "影の前衛（師範・A）",
+      "intentName": "追放の紅蓮"
+    },
+    "m-sombra-rothree": {
+      "name": "ロスリー・影3",
+      "title": "影の軍師（大魔導士・A+）",
+      "intentName": "翠玉の砦"
+    },
+    "m-sombra-rutwo": {
+      "name": "ルトゥ・影2",
+      "title": "深淵の領主（大魔導士・A+）",
+      "intentName": "深淵の潮"
+    },
+    "m-sombra-ryone": {
+      "name": "ライオン・影1",
+      "title": "影の筆頭（至高・S）",
+      "intentName": "黄金蝕の裁き"
+    },
+    "m-boss-ro-splus": {
+      "name": "終末の瞳ロ",
+      "title": "影の主（観測者・S）",
+      "intentName": "精神特異点崩壊"
+    },
+    "m-kairo-homunculo": {
+      "name": "人間",
+      "title": "カイロの変異弟子（熟練・B）",
+      "intentName": "合成酸の爪"
+    },
+    "m-kairo-automato": {
+      "name": "獣人",
+      "title": "カイロの狩猟実験体（熟練・B）",
+      "intentName": "秘術貫通ドリル"
+    },
+    "m-kairo-quimera-trimorfa": {
+      "name": "深淵の這う者",
+      "title": "カイロの虚無異形（師範・A）",
+      "intentName": "三重元素ブレス"
+    },
+    "m-albatraz-sensen": {
+      "name": "アルバトラズ・センセン",
+      "title": "カイロの環の番人（師範・A）",
+      "intentName": "千刃霊舞"
+    },
+    "m-boss-kairo-sensen-master": {
+      "name": "カイロ・センセン",
+      "title": "堕落せし術師（至高・A+）",
+      "intentName": "原初物質変成"
+    },
+    "m-vazio-tentaculo": {
+      "name": "深淵の這う者",
+      "title": "宇宙延伸体（師範・A）",
+      "intentName": "重力圧殺"
+    },
+    "m-vazio-arauto-eclipse": {
+      "name": "ヴォイドリーパー",
+      "title": "真空の狂信者（師範・A）",
+      "intentName": "反物質光線"
+    },
+    "m-vazio-devorador-profundezas": {
+      "name": "深淵の這う者",
+      "title": "深層の喰らい手（大魔導士・A+）",
+      "intentName": "深淵地平線圧砕"
+    },
+    "m-vazio-comandante-legiao": {
+      "name": "ヴォイドリーパー",
+      "title": "外域影の将軍（大魔導士・A+）",
+      "intentName": "恒星ブラックホール撃"
+    },
+    "m-boss-observador-singularidade": {
+      "name": "観測者",
+      "title": "虚無の支配眼（至高・S）",
+      "intentName": "宇宙消滅の凝視"
+    },
+    "m-celestial-sentinela-quartzo": {
+      "name": "天使",
+      "title": "聖門の守護者（大魔導士・A+）",
+      "intentName": "結晶光のグラディウス"
+    },
+    "m-celestial-arcanjo-balanca": {
+      "name": "守護聖獣",
+      "title": "魂の計量者（大魔導士・A+）",
+      "intentName": "宇宙審判の羽"
+    },
+    "m-celestial-querubim-tronos": {
+      "name": "天使",
+      "title": "創世の生ける炎（至高・S）",
+      "intentName": "太陽白炎地獄"
+    },
+    "m-kerubim-ministro": {
+      "name": "大臣ケルビム",
+      "title": "霊界法典の神（至高・S）",
+      "intentName": "魔術破門令"
+    },
+    "m-arthur-juiz": {
+      "name": "審判官アーサー",
+      "title": "宇宙均衡の神（至高・S）",
+      "intentName": "原初創世の柱"
+    },
+    "m-boss-serafim-supremo": {
+      "name": "至高セラフィム",
+      "title": "至高天界神（S+）",
+      "intentName": "至高天界審判創世"
+    },
+    "m-boss-serafim": {
+      "name": "至高セラフィム",
+      "title": "至高天界神（S+）",
+      "intentName": "至高天界審判創世"
+    },
+    "m-espinhos-rastejador-facil": {
+      "name": "魔草",
+      "title": "森の番人（一般・F）",
+      "intentName": "茨の一刺し",
+      "roleLabel": "初戦の敵"
+    },
+    "m-espinhos-javali-facil": {
+      "name": "イノシシ",
+      "title": "激昂の魔獣（狡猾・E）",
+      "intentName": "粉砕突進",
+      "roleLabel": "強敵"
+    },
+    "m-boss-silas-espinhos-facil": {
+      "name": "裏切り者サイラス",
+      "title": "元エーテルガルド番兵（狡猾・E）",
+      "intentName": "貫通クロスボウ",
+      "roleLabel": "ダンジョンボス"
+    },
+    "m-ladroes-batedor-facil": {
+      "name": "人間",
+      "title": "隠密斥候（一般・F）",
+      "intentName": "不意打ち",
+      "roleLabel": "初戦の敵"
+    },
+    "m-ladroes-alquimista-facil": {
+      "name": "獣人",
+      "title": "火薬使い（狡猾・E）",
+      "intentName": "ギリシャ火のフラスコ",
+      "roleLabel": "強敵"
+    },
+    "m-boss-boris-ladroes-facil": {
+      "name": "鉄拳ボリス",
+      "title": "密輸団の首領（強豪・E）",
+      "intentName": "震地鉄拳",
+      "roleLabel": "ダンジョンボス"
+    },
+    "m-cripta-serpente-medio": {
+      "name": "大蛇",
+      "title": "水棲爬虫（狡猾・E）",
+      "intentName": "毒牙の突進"
+    },
+    "m-cripta-enguia-medio": {
+      "name": "大鰻",
+      "title": "電撃魔獣（狡猾・E）",
+      "intentName": "高圧放電"
+    },
+    "m-boss-naiade-corrompida-medio": {
+      "name": "セイレーン",
+      "title": "地下水域の女王（強豪・D）",
+      "intentName": "溺死の渦"
+    },
+    "m-ogro-batedor-dificil": {
+      "name": "オーガ",
+      "title": "岩の戦士（狡猾・E）",
+      "intentName": "石棍棒強打"
+    },
+    "m-ogro-arremessador-dificil": {
+      "name": "オーガ",
+      "title": "一族の砲手（強豪・D）",
+      "intentName": "巨石投擲"
+    },
+    "m-grak-destruidor-dificil": {
+      "name": "破壊者グラク",
+      "title": "オーガの闘士（強豪・D）",
+      "intentName": "震地ハンマー"
+    },
+    "m-boss-gorthak-patriarca-dificil": {
+      "name": "族長ゴル＝サク",
+      "title": "太古巨岩の君主（上級・C）",
+      "intentName": "大災厄の地割れ"
+    },
+    "m-costa-soldado-tritao-dificil": {
+      "name": "トリトン",
+      "title": "沿岸衛兵（強豪・D）",
+      "intentName": "銀槍突き"
+    },
+    "m-costa-feiticeira-mares-dificil": {
+      "name": "トリトン",
+      "title": "水棲魔導士（強豪・D）",
+      "intentName": "高圧水刃"
+    },
+    "m-costa-tubarao-safira-dificil": {
+      "name": "大鮫",
+      "title": "海洋捕食者（上級・C）",
+      "intentName": "深淵の顎"
+    },
+    "m-boss-thalassor-comandante-dificil": {
+      "name": "指揮官タラソール",
+      "title": "海上軍団将軍（熟練・C）",
+      "intentName": "原初サファイア津波"
+    },
+    "m-elfos-sentinela-ar-dificil": {
+      "name": "エルフ",
+      "title": "森の監視者（強豪・D）",
+      "intentName": "風切りの矢"
+    },
+    "m-elfos-ilusionista-dificil": {
+      "name": "エルフ",
+      "title": "蜃気楼の織り手（上級・C）",
+      "intentName": "翠玉光子爆裂"
+    },
+    "m-elfos-arquidruida-dificil": {
+      "name": "エルフ",
+      "title": "古一位の番人（上級・C）",
+      "intentName": "母樹の茨"
+    },
+    "m-boss-elenari-sacerdotisa-dificil": {
+      "name": "大巫女エレナリ",
+      "title": "永遠の森の貴婦人（熟練・B）",
+      "intentName": "星界花弁嵐"
+    },
+    "m-espectro-sombrio-expert": {
+      "name": "シャドウレイス",
+      "title": "裂け目の斥候（上級・C）",
+      "intentName": "凍てつく霊触"
+    },
+    "m-espectro-chamas-azuis-expert": {
+      "name": "ソウルレイス",
+      "title": "霊炎体（上級・C）",
+      "intentName": "エクトプラズム炎"
+    },
+    "m-espirito-goblin-maligno-expert": {
+      "name": "邪悪ゴブリン霊",
+      "title": "呪われし略奪霊（熟練・B）",
+      "intentName": "霊界奇襲"
+    },
+    "m-espirito-gigante-anciao-expert": {
+      "name": "古巨人霊",
+      "title": "太古の霊巨像（熟練・B）",
+      "intentName": "峡谷圧砕"
+    },
+    "m-boss-alban-anjo-caido-expert": {
+      "name": "堕天使アルバン",
+      "title": "反乱の首領（師範・A）",
+      "intentName": "堕翼の宣告"
+    },
+    "m-kairo-homunculo-expert": {
+      "name": "人間",
+      "title": "カイロの変異弟子（熟練・B）",
+      "intentName": "合成酸の爪"
+    },
+    "m-kairo-automato-expert": {
+      "name": "獣人",
+      "title": "カイロの狩猟実験体（熟練・B）",
+      "intentName": "秘術貫通ドリル"
+    },
+    "m-kairo-quimera-trimorfa-expert": {
+      "name": "深淵の這う者",
+      "title": "カイロの虚無異形（師範・A）",
+      "intentName": "三重元素ブレス"
+    },
+    "m-albatraz-sensen-expert": {
+      "name": "アルバトラズ・センセン",
+      "title": "カイロの環の番人（師範・A）",
+      "intentName": "千刃霊舞"
+    },
+    "m-boss-kairo-sensen-master-expert": {
+      "name": "カイロ・センセン",
+      "title": "堕落せし術師（至高・A+）",
+      "intentName": "原初物質変成"
+    },
+    "m-vazio-tentaculo-supremo": {
+      "name": "深淵の這う者",
+      "title": "宇宙延伸体（師範・A）",
+      "intentName": "重力圧殺"
+    },
+    "m-vazio-arauto-eclipse-supremo": {
+      "name": "ヴォイドリーパー",
+      "title": "真空の狂信者（師範・A）",
+      "intentName": "反物質光線"
+    },
+    "m-vazio-devorador-profundezas-supremo": {
+      "name": "深淵の這う者",
+      "title": "深層の喰らい手（大魔導士・A+）",
+      "intentName": "深淵地平線圧砕"
+    },
+    "m-vazio-comandante-legiao-supremo": {
+      "name": "ヴォイドリーパー",
+      "title": "外域影の将軍（大魔導士・A+）",
+      "intentName": "恒星ブラックホール撃"
+    },
+    "m-boss-observador-singularidade-supremo": {
+      "name": "観測者",
+      "title": "虚無の支配眼（至高・S）",
+      "intentName": "宇宙消滅の凝視"
+    },
+    "m-celestial-sentinela-quartzo-expert": {
+      "name": "天使",
+      "title": "聖門の守護者（大魔導士・A+）",
+      "intentName": "結晶光のグラディウス"
+    },
+    "m-celestial-arcanjo-balanca-expert": {
+      "name": "守護聖獣",
+      "title": "魂の計量者（大魔導士・A+）",
+      "intentName": "宇宙審判の羽"
+    },
+    "m-celestial-querubim-tronos-expert": {
+      "name": "天使",
+      "title": "創世の生ける炎（至高・S）",
+      "intentName": "太陽白炎地獄"
+    },
+    "m-kerubim-ministro-expert": {
+      "name": "大臣ケルビム",
+      "title": "霊界法典の神（至高・S）",
+      "intentName": "魔術破門令"
+    },
+    "m-arthur-juiz-expert": {
+      "name": "審判官アーサー",
+      "title": "宇宙均衡の神（至高・S）",
+      "intentName": "原初創世の柱"
+    },
+    "m-boss-serafim-supremo-expert": {
+      "name": "至高セラフィム",
+      "title": "至高天界神（S+）",
+      "intentName": "至高天界審判創世"
+    }
+  },
+  "missions": {
+    "simple-win-dungeon": {
+      "title": "遠征制覇",
+      "description": "最終階層のボスを倒し、遠征を5回クリアする。"
+    },
+    "simple-cast-spells": {
+      "title": "不屈の詠唱者",
+      "description": "遠征バトルで呪文（ポーカーハンド）を50回詠唱する。"
+    },
+    "simple-defeat-enemies": {
+      "title": "深層の狩人",
+      "description": "遠征のステージまたは階層で敵を20体撃破する。"
+    },
+    "simple-joker-awakening": {
+      "title": "ジョーカー覚醒",
+      "description": "戦闘中にいずれかのジョーカー形態（エレメンタル・シャドウ・ライト・ヴォイド）へ5回変身する。"
+    },
+    "simple-discard-cards": {
+      "title": "カード戦術家",
+      "description": "遠征バトルで戦術的な捨て札を50回行う。"
+    },
+    "simple-wake-dragon": {
+      "title": "眠れる竜の目覚め",
+      "description": "大激震を伴う最高位呪文または特殊呪文を20回放つ。"
+    },
+    "long-tutorial-complete": {
+      "title": "バトル学院卒業",
+      "description": "アリス・ヴォルティア教授のバトル学院レッスン全4回を修了する。"
+    },
+    "endless-floor-5": {
+      "title": "無限昇天：第5階層",
+      "description": "無限の塔・第5階層の守護者を初めて撃破する。"
+    },
+    "endless-floor-10": {
+      "title": "無限昇天：第10階層",
+      "description": "無限の塔・第10階層の守護者を初めて撃破する。"
+    },
+    "endless-floor-15": {
+      "title": "無限昇天：第15階層",
+      "description": "無限の塔・第15階層の守護者を初めて撃破する。"
+    },
+    "endless-floor-20": {
+      "title": "無限昇天：第20階層",
+      "description": "無限の塔・第20階層の守護者を初めて撃破する。"
+    },
+    "tournament-win-facil": {
+      "title": "学生トーナメント",
+      "description": "学生トーナメント決勝に勝利し称号「学生王者」を獲得する。"
+    },
+    "tournament-win-medio": {
+      "title": "ローカルトーナメント",
+      "description": "ローカルトーナメント決勝に勝利し称号「地方王者」を獲得する。"
+    },
+    "tournament-win-dificil": {
+      "title": "リージョナルトーナメント",
+      "description": "リージョナルトーナメント決勝に勝利し称号「地域王者」を獲得する。"
+    },
+    "tournament-win-expert": {
+      "title": "ワールドトーナメント",
+      "description": "ワールドトーナメント決勝に勝利し称号「世界王者」を獲得する。"
+    },
+    "tournament-win-supremo": {
+      "title": "伝説トーナメント",
+      "description": "伝説トーナメント決勝に勝利し称号「トーナメント至高の伝説」を獲得する。"
+    },
+    "special-egg-egg-colosseum-banner": {
+      "title": "秘宝：コロシアム伝令の角笛",
+      "description": "闘技場に隠された仕掛け「コロシアム伝令の角笛」を発見する。"
+    },
+    "special-egg-egg-eldoria-rune": {
+      "title": "秘宝：エルドリアの野花",
+      "description": "背景に隠された仕掛け「エルドリアの野花」を発見する。"
+    },
+    "special-egg-egg-pinaculo-flame": {
+      "title": "秘宝：溶炉の金属片",
+      "description": "背景に隠された仕掛け「溶炉の金属片」を発見する。"
+    },
+    "special-egg-egg-void-eye": {
+      "title": "秘宝：特異点の渡り鴉",
+      "description": "背景に隠された仕掛け「特異点の渡り鴉」を発見する。"
+    },
+    "special-egg-egg-sepulcro-relic": {
+      "title": "秘宝：日蝕の枯葉",
+      "description": "背景に隠された仕掛け「日蝕の枯葉」を発見する。"
+    },
+    "special-egg-egg-celestial-sigil": {
+      "title": "秘宝：天頂の黄金鳥",
+      "description": "背景に隠された仕掛け「天頂の黄金鳥」を発見する。"
+    },
+    "special-egg-egg-abyss-pearl": {
+      "title": "秘宝：深海の貝殻",
+      "description": "背景に隠された仕掛け「深海の貝殻」を発見する。"
+    },
+    "special-egg-egg-academy-emblem": {
+      "title": "秘宝：外れかけた学院紋章",
+      "description": "背景に隠された仕掛け「外れかけた学院紋章」を発見する。"
+    },
+    "special-all-easter-eggs": {
+      "title": "隠し秘宝の達人",
+      "description": "全戦場に隠された8つのイースターエッグをすべて発見する。"
+    },
+    "special-kairo-with-kairo": {
+      "title": "真実の鏡",
+      "description": "「カイロ・センセンの光魔導書」を装備してカイロ・センセンを倒す。"
+    },
+    "special-kairo-with-kohn": {
+      "title": "最終封印",
+      "description": "「コーン・ゼンカードの虚無魔導書」を装備してカイロ・センセンを倒す。"
+    },
+    "special-serafim-one-hand-expert": {
+      "title": "瞬時の裁定（エキスパート）",
+      "description": "神聖議会（エキスパート）で至高セラフィムを1手で倒す。"
+    },
+    "special-serafim-one-hand-supremo": {
+      "title": "瞬時の裁定（至高）",
+      "description": "神聖議会（至高）で至高セラフィムを1手で倒す。"
+    },
+    "special-alban-with-bia": {
+      "title": "永夜の遺恨",
+      "description": "「ビア・ノワールの影魔導書」を装備して堕天使アルバンを倒す。"
+    },
+    "special-alban-with-kohn": {
+      "title": "深淵の牢獄",
+      "description": "「コーン・ゼンカードの虚無魔導書」を装備して堕天使アルバンを倒す。"
+    },
+    "special-elenari-with-quartz": {
+      "title": "古森の残響",
+      "description": "「ジョン・クォーツのエルフ魔導書」を装備して大巫女エレナリを倒す。"
+    },
+    "special-ryone-with-bia": {
+      "title": "日蝕の王冠",
+      "description": "「ビア・ノワールの影魔導書」を装備して影の霊廟をクリアする。"
+    },
+    "special-score-10k": {
+      "title": "秘術一撃：1万",
+      "description": "トレーニング以外で1手10,000ダメージを達成する。"
+    },
+    "special-score-30k": {
+      "title": "秘術一撃：3万",
+      "description": "トレーニング以外で1手30,000ダメージを達成する。"
+    },
+    "special-score-50k": {
+      "title": "秘術一撃：5万",
+      "description": "トレーニング以外で1手50,000ダメージを達成する。"
+    },
+    "special-score-100k": {
+      "title": "秘術一撃：10万",
+      "description": "トレーニング以外で1手100,000ダメージを達成する。"
+    },
+    "special-score-300k": {
+      "title": "秘術一撃：30万",
+      "description": "トレーニング以外で1手300,000ダメージを達成する。"
+    },
+    "special-score-500k": {
+      "title": "秘術一撃：50万",
+      "description": "トレーニング以外で1手500,000ダメージを達成する。"
+    },
+    "special-score-1m": {
+      "title": "秘術一撃：100万",
+      "description": "トレーニング以外で1手1,000,000ダメージを達成する。"
+    },
+    "special-score-5m": {
+      "title": "秘術一撃：500万",
+      "description": "トレーニング以外で1手5,000,000ダメージを達成する。"
+    },
+    "special-score-10m": {
+      "title": "秘術一撃：1000万",
+      "description": "トレーニング以外で1手10,000,000ダメージを達成する。"
+    },
+    "special-lottery-winner": {
+      "title": "宝くじ一等賞",
+      "description": "7のカードで構成されたスリーカードを7回プレイする。"
+    },
+    "special-quad-fours": {
+      "title": "四重の四",
+      "description": "4のカードで構成されたフォーカードをプレイする。"
+    },
+    "special-three-musketeers": {
+      "title": "三銃士",
+      "description": "3のカードで構成されたスリーカードをプレイする。"
+    },
+    "special-two-ducks": {
+      "title": "二羽の小鴨",
+      "description": "2のカードで構成されたワンペアをプレイする。"
+    },
+    "special-circus-clown": {
+      "title": "サーカスの道化師",
+      "description": "HP満タンのまま戦闘に敗北する。"
+    },
+    "special-no-aces": {
+      "title": "エースなし制覇",
+      "description": "A（エース）を1枚もプレイせずに遠征をクリアする。"
+    }
+  },
+  "missionTemplates": {
+    "clearTitle": "制覇：{dungeon}",
+    "clearDesc": "最終ボスを倒し、遠征「{dungeon}」をクリアする。",
+    "noFairiesTitle": "孤高の魔導士：{dungeon}",
+    "noFairiesDesc": "妖精を1体も装備せず「{dungeon}」をクリアする。",
+    "noContractsTitle": "無契約制覇：{dungeon}",
+    "noContractsDesc": "バザー契約を1件も結ばず「{dungeon}」をクリアする。",
+    "lowHandsTitle": "疾風攻略：{dungeon}",
+    "lowHandsDesc": "合計{hands}手以内で「{dungeon}」をクリアする。"
+  },
+  "achievements": {
+    "ach-first-expedition": {
+      "title": "秘術の第一歩",
+      "description": "任意の難易度で初めての遠征をクリアする。"
+    },
+    "ach-ten-expeditions": {
+      "title": "裂け目の探検家",
+      "description": "異なる遠征を10箇所クリアする。"
+    },
+    "ach-all-expeditions": {
+      "title": "諸界の征服者",
+      "description": "マップ上の全遠征をクリアする。"
+    },
+    "ach-mage-superior": {
+      "title": "至高の階位",
+      "description": "最高階位「至高魔導士」に到達する。"
+    },
+    "ach-academy-graduate": {
+      "title": "学院の新入生",
+      "description": "東方バトル学院の全4レッスンを修了する。"
+    },
+    "ach-puzzle-master": {
+      "title": "学院の戦術家",
+      "description": "学院の1ターン戦術パズル全8問を解く。"
+    },
+    "ach-slayer-50": {
+      "title": "闘技場の斥候",
+      "description": "戦闘で敵を50体撃破する。"
+    },
+    "ach-dmg-10k": {
+      "title": "1万突破",
+      "description": "1回の呪文で10,000以上のダメージを与える。"
+    },
+    "ach-dmg-100k": {
+      "title": "10万の大災厄",
+      "description": "1回の呪文で100,000以上のダメージを与える。"
+    },
+    "ach-dmg-1m": {
+      "title": "ミリオン伝説",
+      "description": "1回の詠唱で1,000,000ダメージを突破する。"
+    },
+    "ach-streak-5": {
+      "title": "止まらぬ連勝",
+      "description": "遠征5連勝を達成する。"
+    },
+    "ach-endless-10": {
+      "title": "無限の生還者",
+      "description": "無限の塔で第10階層に到達する。"
+    },
+    "ach-endless-20": {
+      "title": "永遠の覇者",
+      "description": "無限の塔で第20階層に到達する。"
+    },
+    "ach-tournament-first": {
+      "title": "コロシアム王者",
+      "description": "初めての魔法トーナメント優勝を果たす。"
+    },
+    "ach-tournament-supreme": {
+      "title": "至高闘技場の大魔導士",
+      "description": "至高難易度の魔法トーナメントで優勝する。"
+    },
+    "ach-pure-run": {
+      "title": "孤高の魔導士",
+      "description": "妖精を1体も装備せず遠征をクリアする。"
+    },
+    "ach-grimoires-half": {
+      "title": "秘術司書",
+      "description": "8種類の魔導書を収集する。"
+    },
+    "ach-grimoires-all": {
+      "title": "十七秘典の守護者",
+      "description": "全17種の正典魔導書をすべて収集する。"
+    },
+    "ach-all-poker-hands": {
+      "title": "運命の役マスター",
+      "description": "全10カテゴリのポーカーハンドを詠唱する。"
+    },
+    "ach-bestiary-complete": {
+      "title": "三界博物誌の編纂者",
+      "description": "三つの次元すべての図鑑種族を登録する。"
+    },
+    "ach-easter-eggs-all": {
+      "title": "帳を見抜く瞳",
+      "description": "戦場に隠された全イースターエッグを発見する。"
+    },
+    "ach-secret-kairo-mirror": {
+      "title": "新世代の光の天才",
+      "description": "カイロ・センセンの光魔導書でカイロ・センセンを撃破する。"
+    },
+    "ach-secret-kairo-kohn": {
+      "title": "新たなコーン・ゼンカード",
+      "description": "コーン・ゼンカードの虚無魔導書でカイロ・センセンを撃破する。"
+    },
+    "ach-secret-serafim-oneshot": {
+      "title": "瞬時の審判",
+      "description": "神聖議会で至高セラフィムを1手で倒す。"
+    }
+  },
+  "titles": {
+    "Aniquilador Celestial": {
+      "label": "天界の殲滅者",
+      "description": "神聖議会（至高）で至高セラフィムを1手で倒した。"
+    },
+    "Caçador de Segredos": {
+      "label": "秘宝の狩人",
+      "description": "全戦場の隠しイースターエッグを発見した。"
+    },
+    "Carrasco do Serafim": {
+      "label": "セラフィムの処刑人",
+      "description": "神聖議会で至高セラフィムを1手で倒した。"
+    },
+    "Guardião do Plano Espiritual": {
+      "label": "霊界の守護者",
+      "description": "図鑑で霊界の全天界種族を登録した。"
+    },
+    "Herdeiro de Bia Noir": {
+      "label": "ビア・ノワールの継承者",
+      "description": "ビア・ノワールの影魔導書を携え伝説の決闘に勝利した。"
+    },
+    "Lenda Suprema do Torneio": {
+      "label": "トーナメント至高の伝説",
+      "description": "31名の魔導士を退け伝説トーナメント決勝を制した。"
+    },
+    "Novo Gênio da Luz": {
+      "label": "新世代の光の天才",
+      "description": "カイロ・センセン自身の光魔導書でカイロ・センセンを破った。"
+    },
+    "Novo Kohn Zencard": {
+      "label": "新たなコーン・ゼンカード",
+      "description": "コーン・ゼンカードの虚無魔導書でカイロ・センセンを破った。"
+    },
+    "Sem Ás": {
+      "label": "エースなし制覇",
+      "description": "エースを1枚も使わず遠征をクリアした。"
+    },
+    "Soberano Celestial": {
+      "label": "天界の覇者",
+      "description": "神聖議会（至高・6階層）を制覇した。"
+    },
+    "Campeão Mundial": {
+      "label": "世界王者",
+      "description": "31名の魔導士を退けワールドトーナメント決勝を制した。"
+    },
+    "Campeão Regional": {
+      "label": "地域王者",
+      "description": "31名の魔導士を退けリージョナルトーナメント決勝を制した。"
+    },
+    "Contensor de Alban": {
+      "label": "アルバンの封印者",
+      "description": "堕天使アルバンの脱獄（ハード・5階層）を制覇した。"
+    },
+    "Defensor da Capital": {
+      "label": "王都の防衛者",
+      "description": "影の霊廟（ハード・5階層）を制覇した。"
+    },
+    "Estrategista da Academia": {
+      "label": "学院の戦術家",
+      "description": "学院の戦術パズル全8問を1ターンで解いた。"
+    },
+    "Flagelo da Alquimia": {
+      "label": "錬金の災厄",
+      "description": "大魔導士カイロ・センセンの堕落（5階層）を制覇した。"
+    },
+    "Flagelo do Vazio": {
+      "label": "虚無の災厄",
+      "description": "深淵なる虚無の渦（エキスパート・5階層）を制覇した。"
+    },
+    "Herdeiro de John Quartz": {
+      "label": "ジョン・クォーツの継承者",
+      "description": "ジョン・クォーツのエルフ魔導書で大巫女エレナリを破った。"
+    },
+    "Lenda dos Sete Mares": {
+      "label": "七海の伝説",
+      "description": "満潮の水没遺跡（ハード・5階層）を制覇した。"
+    },
+    "Purificador da Floresta Mágica": {
+      "label": "魔法の森の浄化者",
+      "description": "汚染された根の洞窟（ハード・5階層）を制覇した。"
+    },
+    "Quarteto de Quatros": {
+      "label": "四重の四",
+      "description": "4のカードでフォーカードを詠唱した。"
+    },
+    "Salvador da Capital": {
+      "label": "王都の救世主",
+      "description": "影の霊廟（エキスパート・5階層）を制覇した。"
+    },
+    "Soberano do Vazio": {
+      "label": "虚無の覇者",
+      "description": "図鑑で虚無界の全深淵存在を登録した。"
+    },
+    "Sobrevivente da Fornalha Dracônica": {
+      "label": "竜炉の生還者",
+      "description": "灰燼の尖峰（ハード・4階層）を制覇した。"
+    },
+    "Tratado de Paz Dracônico": {
+      "label": "竜族和平条約",
+      "description": "灰燼の尖峰（エキスパート・5階層）を制覇した。"
+    },
+    "Vencedor da Loteria": {
+      "label": "宝くじ一等賞",
+      "description": "7だけのスリーカードを7回詠唱した。"
+    },
+    "Aliado dos Elfos": {
+      "label": "エルフの盟友",
+      "description": "古エルフの禁断の森（4階層）を制覇した。"
+    },
+    "Campeão de Safira": {
+      "label": "サファイアの覇者",
+      "description": "沿岸同盟の砦（ノーマル・4階層）を制覇した。"
+    },
+    "Campeão Local": {
+      "label": "地方王者",
+      "description": "31名の魔導士を退けローカルトーナメント決勝を制した。"
+    },
+    "Coração de Fênix": {
+      "label": "不死鳥の心",
+      "description": "隠し仕掛け「溶炉の金属片」を発見した。"
+    },
+    "Escriba do Eclipse": {
+      "label": "日蝕の書記官",
+      "description": "隠し仕掛け「日蝕の枯葉」を発見した。"
+    },
+    "Exterminador do Ninho": {
+      "label": "巣窟の殲滅者",
+      "description": "汚染された根の洞窟（ノーマル・4階層）を制覇した。"
+    },
+    "Guardador do Bosque": {
+      "label": "森の番人",
+      "description": "隠し仕掛け「エルドリアの野花」を発見した。"
+    },
+    "Mergulhador Arcano": {
+      "label": "秘術ダイバー",
+      "description": "隠し仕掛け「深海の貝殻」を発見した。"
+    },
+    "Mestre da Maré Reversa": {
+      "label": "逆潮の達人",
+      "description": "満潮の水没遺跡（ノーマル・4階層）を制覇した。"
+    },
+    "Mestre do Plano Humano": {
+      "label": "人間界の達人",
+      "description": "図鑑で人間界の全種族を登録した。"
+    },
+    "Observador do Abismo": {
+      "label": "深淵の観測者",
+      "description": "隠し仕掛け「特異点の渡り鴉」を発見した。"
+    },
+    "Olhar de Campeão": {
+      "label": "王者の眼差し",
+      "description": "隠し仕掛け「コロシアム伝令の角笛」を発見した。"
+    },
+    "Os Três Mosqueteiros": {
+      "label": "三銃士",
+      "description": "3のカードでスリーカードを詠唱した。"
+    },
+    "Portador do Zênite": {
+      "label": "天頂の担い手",
+      "description": "隠し仕掛け「天頂の黄金鳥」を発見した。"
+    },
+    "Quebrador de Basalto": {
+      "label": "玄武岩砕き",
+      "description": "岩オーガの渓谷（ノーマル・4階層）を制覇した。"
+    },
+    "Reconhecido por Vulcano": {
+      "label": "ヴルカノに認められし者",
+      "description": "灰燼の尖峰（ノーマル・3階層）を制覇した。"
+    },
+    "Relíquia da Academia": {
+      "label": "学院の遺物",
+      "description": "隠し仕掛け「外れかけた学院紋章」を発見した。"
+    },
+    "Calouro da Academia": {
+      "label": "学院の新入生",
+      "description": "東方バトル学院の実践レッスン全4回を修了した。"
+    },
+    "Campeão Estudantil": {
+      "label": "学生王者",
+      "description": "31名の魔導士を退け学生トーナメント決勝を制した。"
+    },
+    "Dois Patinhos na Lagoa": {
+      "label": "二羽の小鴨",
+      "description": "2のカードでワンペアを詠唱した。"
+    },
+    "Guardião dos Bosques do Sul": {
+      "label": "南森の守護者",
+      "description": "汚染された根の洞窟（イージー・3階層）を制覇した。"
+    },
+    "Guardião dos Espinhos": {
+      "label": "茨の守護者",
+      "description": "静寂なる茨の森（初級・3階層）を制覇した。"
+    },
+    "Pacificador das Colinas": {
+      "label": "丘陵の調停者",
+      "description": "裂け目の盗賊野営地（初級・3階層）を制覇した。"
+    },
+    "Palhaço de Circo": {
+      "label": "サーカスの道化師",
+      "description": "HP満タンのまま残り手数切れで敗北した。"
+    },
+    "Purificador das Águas": {
+      "label": "水流の浄化者",
+      "description": "地下河川の納骨堂（イージー・3階層）を制覇した。"
+    },
+    "Salvador da Costa de Safira": {
+      "label": "サファイア海岸の救世主",
+      "description": "満潮の水没遺跡（イージー・3階層）を制覇した。"
+    }
+  },
+  "tournaments": {
+    "facil": {
+      "label": "学生トーナメント",
+      "rewardTitle": "学生王者",
+      "description": "学院生同士の大会。若き魔導士たちが基本戦術で競い合う。"
+    },
+    "medio": {
+      "label": "ローカルトーナメント",
+      "rewardTitle": "地方王者",
+      "description": "地元の実力派魔導士と歴戦のギルド決闘者が集う大会。"
+    },
+    "dificil": {
+      "label": "リージョナルトーナメント",
+      "rewardTitle": "地域王者",
+      "description": "幻術や封印を自在に操る地域屈指の強豪たちが競い合う。"
+    },
+    "expert": {
+      "label": "ワールドトーナメント",
+      "rewardTitle": "世界王者",
+      "description": "現代世界最強の魔導士が集う頂上決戦。一点のミスも許されない。"
+    },
+    "supremo": {
+      "label": "伝説トーナメント",
+      "rewardTitle": "トーナメント至高の伝説",
+      "description": "史上最強の魔導士たちが集結：コーン・ゼンカード、ビア・ノワール、アリス・ヴォルティア、ジョン・クォーツ、カイロ・センセン、ウィル・センセンほか伝説の面々。",
+      "rewardSkinName": "アルカナ闘技場の王冠"
+    }
+  },
+  "events": {
+    "event-crimson-altar": {
+      "title": "深紅残響の祭壇",
+      "subtitle": "血とインクの分岐路",
+      "narration": "静かな空き地の中央で、黒曜石の祭壇があなたの魔導書と呼応して脈打っている。古のルーンが生命力と引き換えに最強のカードを複製しようと囁く。",
+      "choices": [
+        {
+          "label": "祭壇に血を捧げる",
+          "effectText": "現在HPの20%を失い、最高ランクのカードをHOLO加工（バースト+10）付きで複製する。"
+        },
+        {
+          "label": "ルーンを鎮めて休息する",
+          "effectText": "安全に最大HPの25%を回復する。"
+        },
+        {
+          "label": "捧げられた硬貨を拾う",
+          "effectText": "祭壇に触れず+$8ゴールドを得る。"
+        }
+      ]
+    },
+    "event-crystal-spring": {
+      "title": "水晶黎明の泉",
+      "subtitle": "忘れられた聖域",
+      "narration": "輝く石英の根から清らかな泉が湧き出している。飲めば活力が戻り、魔導書を浸せば永続の元素力が宿る。",
+      "choices": [
+        {
+          "label": "泉の水を飲む",
+          "effectText": "最大HPの35%を回復し、永続で最大HP+40を獲得。"
+        },
+        {
+          "label": "魔導書を聖別する",
+          "effectText": "残りの遠征中、永続で基礎ダメージ+12を獲得。"
+        },
+        {
+          "label": "水底の供物を集める",
+          "effectText": "+$10ゴールドとシールド+40を獲得。"
+        }
+      ]
+    },
+    "event-dwarven-forge": {
+      "title": "打ち捨てられたドワーフの鍛冶場",
+      "subtitle": "消えぬ熾火",
+      "narration": "洞窟の奥で金床がいまもルーンの熾火に照らされている。切り札を鍛えるか、不要な札を焼き払うことができる。",
+      "choices": [
+        {
+          "label": "上位カードを鍛える",
+          "effectText": "高ランクのカード1枚にFOIL加工（ダメージ+50）を付与する。"
+        },
+        {
+          "label": "弱いカードを焼き払う",
+          "effectText": "デッキから最もランクの低い2枚を永続削除する。"
+        },
+        {
+          "label": "ルーン金属片を集める",
+          "effectText": "次のバザーに向けて+$12ゴールドを得る。"
+        }
+      ]
+    },
+    "event-quartz-mirror": {
+      "title": "ジョン・クォーツの鏡",
+      "subtitle": "始祖魔導士の映し身",
+      "narration": "宙に浮かぶ鏡に、輝くジョーカーを手にした仮面の影が映る。手を伸ばせば血の代償か、静謐な瞑想を求められる。",
+      "choices": [
+        {
+          "label": "仮面の映し身に触れる",
+          "effectText": "現在HPの15%を失い、デッキにアルカナ・ジョーカーを+1枚追加。"
+        },
+        {
+          "label": "水晶の前で瞑想する",
+          "effectText": "残りの遠征中、永続で基礎バースト+2を獲得。"
+        },
+        {
+          "label": "鏡の結界を吸収する",
+          "effectText": "次の戦闘に向けてシールド+120を獲得。"
+        }
+      ]
+    },
+    "event-sunken-library": {
+      "title": "水没図書館",
+      "subtitle": "封印の書架",
+      "narration": "深海の下、秘術ガラスのドーム内に乾いた書架が残されている。禁書は迅速な手札回し、整理、あるいは休息を約束する。",
+      "choices": [
+        {
+          "label": "禁じられた写本を解読する",
+          "effectText": "残りの遠征中、永続で最大交換回数+1を獲得。"
+        },
+        {
+          "label": "魔導書の索引を整理する",
+          "effectText": "弱いカード1枚を削除し+$6ゴールドを得る。"
+        },
+        {
+          "label": "ドームの下で休息する",
+          "effectText": "最大HPの30%を回復しシールド+50を獲得。"
+        }
+      ]
+    },
+    "event-wandering-merchant": {
+      "title": "影の行商人",
+      "subtitle": "闇バザー",
+      "narration": "外套を羽織った旅人が星屑と光る小瓶の詰まった鞄を開き、階層の合間に珍しい取引を持ちかける。",
+      "choices": [
+        {
+          "label": "謎の妖精を雇う（$8）",
+          "effectText": "$8ゴールドを支払い、レアまたはエピック妖精1体を確定隠し枠（+1スロット）で仲間にする。"
+        },
+        {
+          "label": "星屑でカードを磨く（$10）",
+          "effectText": "$10ゴールドを支払い、ランダムな1枚にPOLYCHROME加工（バースト×1.5）を付与。"
+        },
+        {
+          "label": "断って先へ進む",
+          "effectText": "資金を温存し、餞別として+$4ゴールドを受け取る。"
+        }
+      ]
+    },
+    "event-sleeping-observer": {
+      "title": "眠れる観測者の像",
+      "subtitle": "深淵の賭け",
+      "narration": "紫の瞳を持つ巨像が封印された宝箱を抱えている。こじ開ければ大金を得られるかもしれないが、防御結界が目覚める恐れもある。",
+      "choices": [
+        {
+          "label": "宝箱をこじ開ける",
+          "effectText": "60%の確率で+$22ゴールド獲得、40%の確率で現在HPの-20%ダメージ。"
+        },
+        {
+          "label": "落ちた硬貨だけ拾う",
+          "effectText": "封印に触れず安全に+$7ゴールドを得る。"
+        },
+        {
+          "label": "守護ルーンを写し取る",
+          "effectText": "シールド+90と最大HP+25を獲得。"
+        }
+      ]
+    },
+    "event-alice-shrine": {
+      "title": "アリス教授の野外補給箱",
+      "subtitle": "フィールドノート",
+      "narration": "東方学院の紋章が押された整然たる補給箱の脇に、アリス・ヴォルティア教授直筆のメモが置かれている。",
+      "choices": [
+        {
+          "label": "学院の補給物資を使う",
+          "effectText": "最大HPの40%を回復しシールド+60を獲得。"
+        },
+        {
+          "label": "ホロインクを塗る",
+          "effectText": "デッキのランダムな1枚にHOLO加工（バースト+10）を付与。"
+        },
+        {
+          "label": "遠征用ポーチを受け取る",
+          "effectText": "+$11ゴールドを獲得。"
+        }
+      ]
+    },
+    "event-time-rift": {
+      "title": "時の裂け目",
+      "subtitle": "過ぎ去りし手の残響",
+      "narration": "黄金の砂が空中で渦を巻き、指先の周りの時間感覚を緩やかに歪めている。",
+      "choices": [
+        {
+          "label": "手さばきを加速する",
+          "effectText": "永続で最大交換回数+1・基礎ダメージ+8を獲得。"
+        },
+        {
+          "label": "時間エネルギーを凝縮する",
+          "effectText": "永続で基礎バースト+2とシールド+40を獲得。"
+        },
+        {
+          "label": "裂け目から遺物を引き抜く",
+          "effectText": "+$14ゴールドを獲得。"
+        }
+      ]
+    },
+    "event-colosseum-seal": {
+      "title": "古き闘技場の封印",
+      "subtitle": "王者の旗印",
+      "narration": "風化した大会旗が岩に突き立ち、歴代王者たちの歓声の余韻を微かに響かせている。",
+      "choices": [
+        {
+          "label": "戦旗を掲げる",
+          "effectText": "永続で基礎ダメージ+15とシールド+60を獲得。"
+        },
+        {
+          "label": "デッキを研ぎ澄ます",
+          "effectText": "デッキから弱いカード2枚を削除する。"
+        },
+        {
+          "label": "王者たちに敬礼する",
+          "effectText": "最大HPの30%を回復し+$9ゴールドを獲得。"
+        }
+      ]
+    }
+  }
+}

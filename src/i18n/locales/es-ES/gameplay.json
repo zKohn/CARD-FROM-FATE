@@ -1,0 +1,1249 @@
+{
+  "fairies": {
+    "fairy-01-mares-primordiais": {
+      "name": "Hada de las Mareas Primordiales",
+      "title": "Guardiana del Primer Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 1 otorgan +3 de Burst.",
+      "lore": "Nacida de las primeras gotas purificadas, amplifica el flujo primordial de cualquier grimorio."
+    },
+    "fairy-02-raizes-teluricas": {
+      "name": "Hada de las Raíces Telúricas",
+      "title": "Centinela del Segundo Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 2 otorgan +3 de Burst.",
+      "lore": "Afianza los cimientos mágicos del conjurador mediante el equilibrio telúrico del segundo dominio."
+    },
+    "fairy-03-chamas-puras": {
+      "name": "Hada de las Llamas Puras",
+      "title": "Dama del Tercer Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 3 otorgan +3 de Burst.",
+      "lore": "El calor inextinguible de las brasas centrales arde en cada hechizo del tercer palo."
+    },
+    "fairy-04-ventos-cortantes": {
+      "name": "Hada de los Vientos Cortantes",
+      "title": "Brisa del Cuarto Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 4 otorgan +3 de Burst.",
+      "lore": "Confiere velocidad y un filo etéreo a las hojas del cuarto palo."
+    },
+    "fairy-09-quadro-negro-arcano": {
+      "name": "Pizarra Arcana",
+      "title": "Polaridad Etérea",
+      "description": "×3 de Burst si todas las cartas conservadas en la mano pertenecen a la Polaridad B (Palos Posicionales 2 o 4).",
+      "lore": "Revela teoremas olvidados cuando el mago solo conserva elementos de la segunda polaridad."
+    },
+    "fairy-10-fada-borrada": {
+      "name": "Hada de la Polaridad Unificada",
+      "title": "Espejo Prismático",
+      "description": "Los Palos 1 y 3 cuentan como el mismo palo (Polaridad A); los Palos 2 y 4 cuentan como el mismo palo (Polaridad B) para Color.",
+      "lore": "Disuelve las fronteras elementales y une palos armónicos bajo una sola resonancia."
+    },
+    "fairy-11-fortaleza-castelo": {
+      "name": "Centinela de la Fortaleza",
+      "title": "Bastión Elemental",
+      "description": "Gana permanentemente +3 de Daño por cada carta del Palo Primario descartada.",
+      "lore": "Alza murallas arcanas con cada carta esencial sacrificada."
+    },
+    "fairy-12-oraculo-ancestral": {
+      "name": "Oráculo Ancestral",
+      "title": "Profeta de las Eras",
+      "description": "Cada carta puntuada del Palo Primario del piso otorga ×1.5 de Burst.",
+      "lore": "Predice los ciclos del destino y canaliza un torrente abrasador a través del palo elegido."
+    },
+    "fairy-13-vaso-quatro-elementos": {
+      "name": "Vasija de los Cuatro Elementos",
+      "title": "Alquimia Perfecta",
+      "description": "×3 de Burst si la mano puntúa cartas de los 4 palos posicionales del mazo activo a la vez.",
+      "lore": "Cuando confluyen los cuatro vientos, mareas, llamas y piedras, el éter alcanza resonancia absoluta."
+    },
+    "fairy-15-jolly-par": {
+      "name": "Hada Alegre de la Pareja",
+      "title": "Canto de los Gemelos",
+      "description": "+8 de Burst si la mano jugada contiene una Pareja.",
+      "lore": "Celebra la danza sincronizada de dos cartas en armonía."
+    },
+    "fairy-16-zany-trinca": {
+      "name": "Hada Traviesa del Trío",
+      "title": "Triunfo Triple",
+      "description": "+12 de Burst si la mano jugada contiene un Trío.",
+      "lore": "Tres fuerzas idénticas tejen un torbellino juguetón y caótico."
+    },
+    "fairy-17-mad-dois-pares": {
+      "name": "Hada Furiosa de la Doble Pareja",
+      "title": "Equilibrio Dual",
+      "description": "+10 de Burst si la mano jugada contiene Doble Pareja.",
+      "lore": "Dos corrientes que chocan se amplifican mutuamente en energía arcana pura."
+    },
+    "fairy-18-crazy-sequencia": {
+      "name": "Hada Errante de la Escalera",
+      "title": "Pasos Alineados",
+      "description": "+12 de Burst si la mano jugada contiene una Escalera.",
+      "lore": "Una escalera de caracol mágica que asciende directa hasta la cima de la torre."
+    },
+    "fairy-19-droll-flush": {
+      "name": "Hada Risueña del Color",
+      "title": "Unidad Elemental",
+      "description": "+10 de Burst si la mano jugada contiene Color.",
+      "lore": "Cuando todos los espíritus pertenecen a la misma casa, la risa resuena el doble."
+    },
+    "fairy-20-sly-damage-par": {
+      "name": "Hada Astuta de la Pareja",
+      "title": "Golpe Gemelo",
+      "description": "+50 de Daño si la mano jugada contiene una Pareja.",
+      "lore": "La agilidad del zorro convierte modestas parejas en estocadas letales."
+    },
+    "fairy-21-wily-damage-trinca": {
+      "name": "Hada Sagaz del Trío",
+      "title": "Impacto Triple",
+      "description": "+100 de Daño si la mano jugada contiene un Trío.",
+      "lore": "La sabiduría de tres lunas impulsa el hechizo con un peso aplastante."
+    },
+    "fairy-22-clever-dois-pares": {
+      "name": "Hada Ingeniosa de la Doble Pareja",
+      "title": "Encrucijada Rúnica",
+      "description": "+80 de Daño si la mano jugada contiene Doble Pareja.",
+      "lore": "Conecta nodos arcanos gemelos para desatar una descarga contundente."
+    },
+    "fairy-23-devious-sequencia": {
+      "name": "Hada Taimada de la Escalera",
+      "title": "Cadena Inquebrantable",
+      "description": "+100 de Daño si la mano jugada contiene una Escalera.",
+      "lore": "Cada eslabón de la cadena multiplica la fuerza del golpe siguiente."
+    },
+    "fairy-24-crafty-flush": {
+      "name": "Hada Hábil del Color",
+      "title": "Torrente Monocromático",
+      "description": "+80 de Daño si la mano jugada contiene Color.",
+      "lore": "La pureza de un solo palo se condensa en pura masa de impacto."
+    },
+    "fairy-25-half-pequeno-feitico": {
+      "name": "Hada de los Hechizos Menores",
+      "title": "Potencia Compacta",
+      "description": "+20 de Burst si la mano jugada tiene 3 cartas o menos en total.",
+      "lore": "Con menos cartas lanzadas, la densidad de maná alcanza un pico explosivo."
+    },
+    "fairy-26-fibonacci": {
+      "name": "Espíritu de Fibonacci",
+      "title": "Geometría Sagrada",
+      "description": "Las cartas puntuadas de valor As, 2, 3, 5 u 8 otorgan +8 de Burst cada una.",
+      "lore": "La espiral áurea de la naturaleza grabada directamente en las cartas numeradas sagradas."
+    },
+    "fairy-27-paridade-steven": {
+      "name": "Esteban el Par",
+      "title": "Simetría Firme",
+      "description": "Las cartas puntuadas de valor par (10, 8, 6, 4, 2) otorgan +4 de Burst cada una.",
+      "lore": "La simetría de los números pares asienta bases inquebrantables para tu multiplicador."
+    },
+    "fairy-28-imparidade-todd": {
+      "name": "Tomás el Impar",
+      "title": "Asimetría Feroz",
+      "description": "Las cartas puntuadas de valor impar (As, 9, 7, 5, 3) otorgan +31 de Daño cada una.",
+      "lore": "El filo desigual de los números impares corta las armaduras enemigas como dagas."
+    },
+    "fairy-29-supernova": {
+      "name": "Supernova Arcana",
+      "title": "Memoria Astral",
+      "description": "+1 de Burst por cada vez que la mano de póquer actual se haya jugado en esta expedición.",
+      "lore": "Dominar una misma invocación una y otra vez acumula calor hasta la detonación."
+    },
+    "fairy-30-andarilho-disciplinado": {
+      "name": "Caminante Disciplinado",
+      "title": "Senda Austera",
+      "description": "Gana +1 de Burst por cada mano jugada sin puntuar figuras (se reinicia a +0 si puntúa una figura).",
+      "lore": "La disciplina de los magos humildes rechaza las coronas de la nobleza."
+    },
+    "fairy-31-corredor-maratona": {
+      "name": "Corredor Incansable",
+      "title": "Paso Veloz",
+      "description": "Gana permanentemente +15 de Daño cada vez que juegas una Escalera en la expedición.",
+      "lore": "Cada paso recorrido afila la cadencia ofensiva del mago."
+    },
+    "fairy-32-mochileiro-veterano": {
+      "name": "Excursionista Veterano",
+      "title": "Grabador de Runas",
+      "description": "Cada carta puntuada gana permanentemente +5 de Daño extra grabado en ella.",
+      "lore": "Batalla tras batalla, tus cartas se vuelven más curtidas y afiladas."
+    },
+    "fairy-33-duende-verde": {
+      "name": "Duende Verde",
+      "title": "Pícaro Ahorrador",
+      "description": "Gana +1 de Burst por cada mano jugada y pierde -1 de Burst por cada descarte usado.",
+      "lore": "Premia a los conjuradores audaces que juegan la mano del destino sin vacilar."
+    },
+    "fairy-34-cubo-sagrado": {
+      "name": "Cubo Rúnico",
+      "title": "Geometría Cuadrada",
+      "description": "Gana permanentemente +12 de Daño cada vez que una mano puntúa exactamente 4 cartas.",
+      "lore": "Cuatro lados, cuatro vértices, perfección inmutable."
+    },
+    "fairy-35-holograma-ancestral": {
+      "name": "Holograma Místico",
+      "title": "Proyección Acumulativa",
+      "description": "Gana permanentemente +×0.15 de Burst cada vez que vences un combate en esta expedición.",
+      "lore": "Su silueta translúcida se densifica con cada enemigo abatido en la mazmorra."
+    },
+    "fairy-36-obelisco-do-destino": {
+      "name": "Obelisco del Destino",
+      "title": "Monolito de la Variedad",
+      "description": "Gana +×0.2 de Burst por cada mano consecutiva jugada sin repetir tu mano de póquer más jugada.",
+      "lore": "El monolito vuelve a ×1 en cuanto el conjurador cae en la rutina."
+    },
+    "fairy-37-cartomante-astral": {
+      "name": "Cartomante Astral",
+      "title": "Lectora de Estrellas",
+      "description": "+1 de Burst permanente por cada Contrato firmado en esta expedición.",
+      "lore": "El destino sellado en pergamino refuerza cada verso de tus conjuros."
+    },
+    "fairy-38-fogueira-do-acampamento": {
+      "name": "Hoguera de Campamento",
+      "title": "Calor del Sacrificio",
+      "description": "Gana +×0.25 de Burst por cada Hada vendida en el Bazar esta expedición (se reinicia al vencer al Jefe de Piso).",
+      "lore": "La hoguera aviva viejas reliquias en llamas rugientes."
+    },
+    "fairy-39-pequenino-duas-estrelas": {
+      "name": "Pequeño Dos Estrellas",
+      "title": "El Menor de los Titanes",
+      "description": "Gana permanentemente +8 de Daño cada vez que puntúa una carta de valor 2.",
+      "lore": "Subestimado por todos, este espíritu eleva los números humildes a alturas colosales."
+    },
+    "fairy-40-vampiro-sedento": {
+      "name": "Hada Vampírica",
+      "title": "Sanguijuela Arcana",
+      "description": "Gana permanentemente +×0.1 de Burst cada vez que recuperas Vida durante un hechizo.",
+      "lore": "Se alimenta de la vitalidad restaurada en combate para acumular potencia sombría."
+    },
+    "fairy-41-dupla-perfeita": {
+      "name": "El Dúo Perfecto",
+      "title": "Resonancia Binaria",
+      "description": "×2 de Burst si la mano jugada contiene una Pareja.",
+      "lore": "Cuando dos espíritus resuenan al unísono, el daño se duplica en pura armonía."
+    },
+    "fairy-42-trio-sagrado": {
+      "name": "El Trío Sagrado",
+      "title": "Pacto de la Trinidad",
+      "description": "×3 de Burst si la mano jugada contiene un Trío.",
+      "lore": "La armonía triangular estabiliza el núcleo de maná y triplica la fuerza del impacto."
+    },
+    "fairy-43-familia-unida": {
+      "name": "La Familia Unida",
+      "title": "Bastión Cuádruple",
+      "description": "×4 de Burst si la mano jugada contiene un Póquer.",
+      "lore": "Cuatro almas afines marchando juntas desatan un cataclismo elemental."
+    },
+    "fairy-44-ordem-das-estrelas": {
+      "name": "Orden de las Estrellas",
+      "title": "Constelación Secuencial",
+      "description": "×3 de Burst si la mano jugada contiene una Escalera.",
+      "lore": "Estrellas alineadas en senda recta canalizan puro resplandor astral."
+    },
+    "fairy-45-tribo-elemental": {
+      "name": "La Tribu Elemental",
+      "title": "Tótem Monolítico",
+      "description": "×2 de Burst si la mano jugada contiene Color.",
+      "lore": "Un tótem sagrado que honra la pureza de un único linaje elemental."
+    },
+    "fairy-46-acrobata-audaz": {
+      "name": "Acróbata del Abismo",
+      "title": "Salto de Fe",
+      "description": "×3 de Burst en la última mano restante del combate.",
+      "lore": "Al borde del abismo y sin segunda oportunidad, el acróbata da el salto definitivo."
+    },
+    "fairy-47-trapaceiro-de-sorte": {
+      "name": "Embaucador de Combate",
+      "title": "Golpe Repetido",
+      "description": "×3 de Burst si la categoría de mano jugada ya fue lanzada antes en este combate.",
+      "lore": "Dominar un golpe y acertarlo dos veces hace añicos cualquier guardia."
+    },
+    "fairy-48-duble-destemido": {
+      "name": "Doble Intrépido",
+      "title": "Audacia Extrema",
+      "description": "+250 de Daño fijo, pero reduce el tamaño máximo de tu mano en -2.",
+      "lore": "Se lanza de lleno a la refriega, cambiando margen de maniobra por impacto brutal."
+    },
+    "fairy-49-cartao-fidelidade": {
+      "name": "Tarjeta de Fidelidad del Destino",
+      "title": "Sello Arcano",
+      "description": "×4 de Burst en cada 6.ª mano jugada durante la expedición.",
+      "lore": "El conjurador perseverante recibe un estallido devastador cada sexto hechizo."
+    },
+    "fairy-50-cavendish-abencoada": {
+      "name": "Néctar Dorado",
+      "title": "Fruto Celestial",
+      "description": "×3 de Burst constante. Probabilidad de 1 entre 1000 de marchitarse al terminar un piso.",
+      "lore": "Un fruto raro cuya pulpa dorada rebosa poder y tenacidad asombrosos."
+    },
+    "fairy-51-estencil-do-vazio": {
+      "name": "Plantilla del Vacío",
+      "title": "Vacío Espiritual",
+      "description": "Otorga +×1 de Burst por cada ranura de Hada vacía (la propia Plantilla cuenta como vacía).",
+      "lore": "El vacío no es ausencia, sino potencial infinito para canalizar energía."
+    },
+    "fairy-52-quatro-dedos": {
+      "name": "Cuatro Dedos Místicos",
+      "title": "Atajo de Líneas",
+      "description": "El Color y la Escalera solo requieren 4 cartas para formarse.",
+      "lore": "Doblega las reglas clásicas de la cartomancia para conjuros veloces."
+    },
+    "fairy-53-mimico-das-sombras": {
+      "name": "Mímico de las Sombras",
+      "title": "Camaleón Arcano",
+      "description": "Cada ronda copia la habilidad de un Hada aleatoria equipada en tus ranuras.",
+      "lore": "Adopta la forma y el poder de otro espíritu en cada nueva batalla."
+    },
+    "fairy-54-cartao-de-credito": {
+      "name": "Bolsa de Crédito",
+      "title": "Pacto de Mercaderes",
+      "description": "Permite endeudarse hasta -$20 de oro en el Bazar de Aventura.",
+      "lore": "Los mercaderes arcanos confían tanto en tu supervivencia que aceptan pagarés de sangre."
+    },
+    "fairy-55-estandarte-de-guerra": {
+      "name": "Estandarte de Guerra",
+      "title": "Bandera de Esperanza",
+      "description": "+30 de Daño por cada descarte restante al lanzar el hechizo.",
+      "lore": "Conservar recursos tácticos eleva la moral de todo tu séquito."
+    },
+    "fairy-56-cume-mistico": {
+      "name": "Cumbre Mística",
+      "title": "Soledad de la Cima",
+      "description": "+15 de Burst cuando te quedan exactamente 0 descartes.",
+      "lore": "En la cima de la montaña y sin retirada, la mente alcanza concentración suprema."
+    },
+    "fairy-57-barao-nobre": {
+      "name": "Barón Noble",
+      "title": "Soberano de las Altas Cartas",
+      "description": "Cada Rey (K) conservado en la mano otorga ×1.5 de Burst.",
+      "lore": "La realeza resguardada en el bastión comanda la victoria desde el trono."
+    },
+    "fairy-58-atirar-na-lua": {
+      "name": "Disparo Celestial",
+      "title": "Flecha de Plata",
+      "description": "Cada Reina (Q) conservada en la mano otorga +13 de Burst.",
+      "lore": "La gracia de las reinas celestiales bendice la mano del mago desde las alturas."
+    },
+    "fairy-59-planta-baixa": {
+      "name": "Plano Arcano",
+      "title": "Espejo a la Derecha",
+      "description": "Copia a la perfección las habilidades y bonificaciones del Hada situada inmediatamente a su derecha.",
+      "lore": "Un pergamino vivo que traza y replica la anatomía arcana de su vecina."
+    },
+    "fairy-60-tempestade-de-ideias": {
+      "name": "Tormenta de Ideas",
+      "title": "Eco Primordial",
+      "description": "Copia a la perfección las habilidades y bonificaciones del Hada más a la izquierda.",
+      "lore": "Se enlaza con el primer espíritu de la fila, duplicando su esencia primordial."
+    },
+    "fairy-63-baluarte-ancestral": {
+      "name": "Baluarte Ancestral",
+      "title": "Transmutación de Fortaleza",
+      "description": "El Escudo restante al final de una ronda se convierte permanentemente en Vida Máx. adicional.",
+      "lore": "El maná denso que resistió los golpes se funde para siempre con la fuerza vital del mago."
+    },
+    "fairy-64-ressonancia-curativa": {
+      "name": "Resonancia Curativa",
+      "title": "Armonía de Espíritus",
+      "description": "Cada vez que se active cualquier Hada durante un hechizo, recupera +15 de Vida.",
+      "lore": "El eco de las hadas compañeras despierta un pulso constante de curación."
+    },
+    "fairy-65-singularidade-baluarte": {
+      "name": "Singularidad de Cuarzo",
+      "title": "Detonación Égida",
+      "description": "Si la mano puntúa solo 1 carta, convierte todo tu Escudo actual en Burst justo tras contabilizar el Escudo.",
+      "lore": "Sacrifica toda tu barrera protectora para sobrecargar un único impacto catastrófico."
+    },
+    "fairy-67-vampirismo-arcano": {
+      "name": "Vampirismo Arcano",
+      "title": "Transmutación Sanguínea",
+      "description": "Convierte toda la curación de Vida directamente en Daño de combate.",
+      "lore": "Rechaza sanar el cuerpo para canalizar cada gota vital hacia la destrucción pura."
+    },
+    "fairy-68-impeto-concentrado": {
+      "name": "Ímpetu Concentrado",
+      "title": "Enfoque de Precisión",
+      "description": "Multiplica el Burst por (4 menos el número de cartas puntuadas), mínimo ×1.",
+      "lore": "Cuanto más concentrado el conjuro, más devastadora su amplificación."
+    },
+    "fairy-69-vitalidade-infinita": {
+      "name": "Vitalidad Infinita",
+      "title": "Desborde de Maná",
+      "description": "Permite que la Vida ganada supere tu límite de Vida Máx. de la expedición.",
+      "lore": "Rompe los límites mortales acumulando vitalidad pura más allá de cualquier techo natural."
+    },
+    "fairy-70-caos-final": {
+      "name": "Hada del Caos Final",
+      "title": "Singularidad Caótica",
+      "description": "Cada carta jugada tiene 1 entre 3 de probabilidad de puntuar de nuevo, encadenándose hasta 10 veces.",
+      "lore": "En el ojo de la tormenta del caos, cada hechizo retumba en una cascada impredecible."
+    },
+    "fairy-95-alquimista-descarte": {
+      "name": "Alquimista del Descarte",
+      "title": "Forja de Triaje",
+      "description": "Gana permanentemente +8 de Daño cada vez que descartas al menos un Trío.",
+      "lore": "Destila combinaciones descartadas en una ofensiva acumulada implacable."
+    },
+    "fairy-96-ultimo-suspiro": {
+      "name": "Centinela del Último Aliento",
+      "title": "Furia Final",
+      "description": "En la última mano de la ronda, otorga +120 de Daño y +25 de Burst.",
+      "lore": "Cuando solo resta un hechizo, todas las reservas arcanas estallan en un golpe decisivo."
+    },
+    "fairy-97-biblioteca-viva": {
+      "name": "Guardiana del Mazo Arcano",
+      "title": "Eco del Grimorio",
+      "description": "Otorga +3 de Daño por cada carta que quede en tu pila de robo.",
+      "lore": "Cuanto más profundo el mazo por robar, más poderoso el conjuro canalizado."
+    },
+    "fairy-05-rubi-elemental-s1": {
+      "name": "Gema del Primer Éter",
+      "title": "Rubí del 1.er Foco",
+      "description": "Las cartas puntuadas del Palo Posicional 1 otorgan +$1 de oro de expedición.",
+      "lore": "Convierte la fuerza irradiada por el palo elemental en pura esencia material."
+    },
+    "fairy-06-pedra-sangue-vital": {
+      "name": "Piedra de Sangre Vital I",
+      "title": "Corazón Escarlata (1.er Palo)",
+      "description": "Las cartas puntuadas del Palo Posicional 1 tienen 50% de probabilidad de otorgar ×1.5 de Burst.",
+      "lore": "Late con vigor ancestral cada vez que golpea el elemento afín del grimorio."
+    },
+    "fairy-07-ponta-flecha-runica-s1": {
+      "name": "Punta de Flecha Rúnica I",
+      "title": "Perforación del 1.er Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 1 otorgan +50 de Daño.",
+      "lore": "Forjada con minerales densos que concentran el peso de los golpes del dominio elegido."
+    },
+    "fairy-08-agata-onix-abissal-s1": {
+      "name": "Ágata Ónix Abisal I",
+      "title": "Gema del 1.er Vórtice",
+      "description": "Las cartas puntuadas del Palo Posicional 1 otorgan +40 de Daño y +3 de Burst.",
+      "lore": "Una gema translúcida que captura las corrientes del palo para intensificar impacto y burst."
+    },
+    "fairy-14-visao-dupla-s1": {
+      "name": "Visión Doble I",
+      "title": "Conjunción Mística (1.er Palo)",
+      "description": "×2 de Burst si la mano contiene una carta puntuada del Palo Posicional 1 y otra de cualquier otro palo.",
+      "lore": "Revela las capas ocultas que unen las corrientes elementales y la materia sólida."
+    },
+    "fairy-61-guarda-rocha-s1": {
+      "name": "Guarda de la Roca I",
+      "title": "Baluarte del 1.er Palo",
+      "description": "Cada carta puntuada del Palo Posicional 1 otorga +25 de Escudo.",
+      "lore": "Una pequeña centinela de piedra que alza barreras protectoras con cada oleada afín."
+    },
+    "fairy-62-seiva-vital-s1": {
+      "name": "Savia Vital I",
+      "title": "Gotas del 1.er Elemento",
+      "description": "Cada carta puntuada del Palo Posicional 1 restaura +20 de Vida.",
+      "lore": "Canaliza la frescura del palo elemental directamente para cerrar las heridas del mago."
+    },
+    "fairy-66-nutricao-celeste-s1": {
+      "name": "Nutrición Celestial I",
+      "title": "Bendición del 1.er Elemento",
+      "description": "Cada carta jugada del Palo Posicional 1 restaura 25 de Vida.",
+      "lore": "Incluso las cartas no puntuadas brindan su rocío sanador si pertenecen al palo afín."
+    },
+    "fairy-05-rubi-elemental-s2": {
+      "name": "Gema del Segundo Éter",
+      "title": "Rubí del 2.º Foco",
+      "description": "Las cartas puntuadas del Palo Posicional 2 otorgan +$1 de oro de expedición.",
+      "lore": "Convierte la fuerza irradiada por el palo elemental en pura esencia material."
+    },
+    "fairy-06-pedra-sangue-vital-s2": {
+      "name": "Piedra de Sangre Vital II",
+      "title": "Corazón Escarlata (2.º Palo)",
+      "description": "Las cartas puntuadas del Palo Posicional 2 tienen 50% de probabilidad de otorgar ×1.5 de Burst.",
+      "lore": "Late con vigor ancestral cada vez que golpea el elemento afín del grimorio."
+    },
+    "fairy-07-ponta-flecha-runica": {
+      "name": "Punta de Flecha Rúnica II",
+      "title": "Perforación del 2.º Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 2 otorgan +50 de Daño.",
+      "lore": "Forjada con minerales densos que concentran el peso de los golpes del dominio elegido."
+    },
+    "fairy-08-agata-onix-abissal-s2": {
+      "name": "Ágata Ónix Abisal II",
+      "title": "Gema del 2.º Vórtice",
+      "description": "Las cartas puntuadas del Palo Posicional 2 otorgan +40 de Daño y +3 de Burst.",
+      "lore": "Una gema translúcida que captura las corrientes del palo para intensificar impacto y burst."
+    },
+    "fairy-14-visao-dupla-s2": {
+      "name": "Visión Doble II",
+      "title": "Conjunción Mística (2.º Palo)",
+      "description": "×2 de Burst si la mano contiene una carta puntuada del Palo Posicional 2 y otra de cualquier otro palo.",
+      "lore": "Revela las capas ocultas que unen las corrientes elementales y la materia sólida."
+    },
+    "fairy-61-guarda-rocha-s2": {
+      "name": "Guarda de la Roca II",
+      "title": "Baluarte del 2.º Palo",
+      "description": "Cada carta puntuada del Palo Posicional 2 otorga +25 de Escudo.",
+      "lore": "Una pequeña centinela de piedra que alza barreras protectoras con cada oleada afín."
+    },
+    "fairy-62-seiva-vital-s2": {
+      "name": "Savia Vital II",
+      "title": "Gotas del 2.º Elemento",
+      "description": "Cada carta puntuada del Palo Posicional 2 restaura +20 de Vida.",
+      "lore": "Canaliza la frescura del palo elemental directamente para cerrar las heridas del mago."
+    },
+    "fairy-66-nutricao-celeste-s2": {
+      "name": "Nutrición Celestial II",
+      "title": "Bendición del 2.º Elemento",
+      "description": "Cada carta jugada del Palo Posicional 2 restaura 25 de Vida.",
+      "lore": "Incluso las cartas no puntuadas brindan su rocío sanador si pertenecen al palo afín."
+    },
+    "fairy-05-rubi-elemental": {
+      "name": "Gema del Tercer Éter",
+      "title": "Rubí del 3.er Foco",
+      "description": "Las cartas puntuadas del Palo Posicional 3 otorgan +$1 de oro de expedición.",
+      "lore": "Convierte la fuerza irradiada por el palo elemental en pura esencia material."
+    },
+    "fairy-06-pedra-sangue-vital-s3": {
+      "name": "Piedra de Sangre Vital III",
+      "title": "Corazón Escarlata (3.er Palo)",
+      "description": "Las cartas puntuadas del Palo Posicional 3 tienen 50% de probabilidad de otorgar ×1.5 de Burst.",
+      "lore": "Late con vigor ancestral cada vez que golpea el elemento afín del grimorio."
+    },
+    "fairy-07-ponta-flecha-runica-s3": {
+      "name": "Punta de Flecha Rúnica III",
+      "title": "Perforación del 3.er Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 3 otorgan +50 de Daño.",
+      "lore": "Forjada con minerales densos que concentran el peso de los golpes del dominio elegido."
+    },
+    "fairy-08-agata-onix-abissal-s3": {
+      "name": "Ágata Ónix Abisal III",
+      "title": "Gema del 3.er Vórtice",
+      "description": "Las cartas puntuadas del Palo Posicional 3 otorgan +40 de Daño y +3 de Burst.",
+      "lore": "Una gema translúcida que captura las corrientes del palo para intensificar impacto y burst."
+    },
+    "fairy-14-visao-dupla-s3": {
+      "name": "Visión Doble III",
+      "title": "Conjunción Mística (3.er Palo)",
+      "description": "×2 de Burst si la mano contiene una carta puntuada del Palo Posicional 3 y otra de cualquier otro palo.",
+      "lore": "Revela las capas ocultas que unen las corrientes elementales y la materia sólida."
+    },
+    "fairy-61-guarda-rocha": {
+      "name": "Guarda de la Roca III",
+      "title": "Baluarte del 3.er Palo",
+      "description": "Cada carta puntuada del Palo Posicional 3 otorga +25 de Escudo.",
+      "lore": "Una pequeña centinela de piedra que alza barreras protectoras con cada oleada afín."
+    },
+    "fairy-62-seiva-vital-s3": {
+      "name": "Savia Vital III",
+      "title": "Gotas del 3.er Elemento",
+      "description": "Cada carta puntuada del Palo Posicional 3 restaura +20 de Vida.",
+      "lore": "Canaliza la frescura del palo elemental directamente para cerrar las heridas del mago."
+    },
+    "fairy-66-nutricao-celeste-s3": {
+      "name": "Nutrición Celestial III",
+      "title": "Bendición del 3.er Elemento",
+      "description": "Cada carta jugada del Palo Posicional 3 restaura 25 de Vida.",
+      "lore": "Incluso las cartas no puntuadas brindan su rocío sanador si pertenecen al palo afín."
+    },
+    "fairy-05-rubi-elemental-s4": {
+      "name": "Gema del Cuarto Éter",
+      "title": "Rubí del 4.º Foco",
+      "description": "Las cartas puntuadas del Palo Posicional 4 otorgan +$1 de oro de expedición.",
+      "lore": "Convierte la fuerza irradiada por el palo elemental en pura esencia material."
+    },
+    "fairy-06-pedra-sangue-vital-s4": {
+      "name": "Piedra de Sangre Vital IV",
+      "title": "Corazón Escarlata (4.º Palo)",
+      "description": "Las cartas puntuadas del Palo Posicional 4 tienen 50% de probabilidad de otorgar ×1.5 de Burst.",
+      "lore": "Late con vigor ancestral cada vez que golpea el elemento afín del grimorio."
+    },
+    "fairy-07-ponta-flecha-runica-s4": {
+      "name": "Punta de Flecha Rúnica IV",
+      "title": "Perforación del 4.º Elemento",
+      "description": "Las cartas puntuadas del Palo Posicional 4 otorgan +50 de Daño.",
+      "lore": "Forjada con minerales densos que concentran el peso de los golpes del dominio elegido."
+    },
+    "fairy-08-agata-onix-abissal": {
+      "name": "Ágata Ónix Abisal IV",
+      "title": "Gema del 4.º Vórtice",
+      "description": "Las cartas puntuadas del Palo Posicional 4 otorgan +40 de Daño y +3 de Burst.",
+      "lore": "Una gema translúcida que captura las corrientes del palo para intensificar impacto y burst."
+    },
+    "fairy-14-visao-dupla": {
+      "name": "Visión Doble IV",
+      "title": "Conjunción Mística (4.º Palo)",
+      "description": "×2 de Burst si la mano contiene una carta puntuada del Palo Posicional 4 y otra de cualquier otro palo.",
+      "lore": "Revela las capas ocultas que unen las corrientes elementales y la materia sólida."
+    },
+    "fairy-61-guarda-rocha-s4": {
+      "name": "Guarda de la Roca IV",
+      "title": "Baluarte del 4.º Palo",
+      "description": "Cada carta puntuada del Palo Posicional 4 otorga +25 de Escudo.",
+      "lore": "Una pequeña centinela de piedra que alza barreras protectoras con cada oleada afín."
+    },
+    "fairy-62-seiva-vital": {
+      "name": "Savia Vital IV",
+      "title": "Gotas del 4.º Elemento",
+      "description": "Cada carta puntuada del Palo Posicional 4 restaura +20 de Vida.",
+      "lore": "Canaliza la frescura del palo elemental directamente para cerrar las heridas del mago."
+    },
+    "fairy-66-nutricao-celeste": {
+      "name": "Nutrición Celestial IV",
+      "title": "Bendición del 4.º Elemento",
+      "description": "Cada carta jugada del Palo Posicional 4 restaura 25 de Vida.",
+      "lore": "Incluso las cartas no puntuadas brindan su rocío sanador si pertenecen al palo afín."
+    }
+  },
+  "grimoires": {
+    "gr-com-elfico": {
+      "name": "Grimorio Élfico Común",
+      "material": "Hojas Prensadas y Madera de Abedul",
+      "description": "Grimorio Común • Mazo Élfico de 4 Elementos. Permite hechizos hasta Full. 3 Manos y 3 Descartes.",
+      "lore": "El grimorio estándar entregado a todo joven elfo y mago aprendiz para dominar las 52 cartas de los flujos naturales."
+    },
+    "gr-rar-elfico": {
+      "name": "Grimorio Élfico de las Cuatro Raíces",
+      "material": "Corteza de Arce Sagrado y Lino Verde",
+      "description": "Grimorio Raro • Mazo Élfico. Permite hechizos elementales hasta Póquer. 3 Manos y 3 Descartes.",
+      "lore": "Canaliza las raíces profundas de bosques antiguos, perfeccionando el dominio de cuartetos elementales."
+    },
+    "gr-epi-elfico": {
+      "name": "Grimorio Élfico del Roble Antiguo",
+      "material": "Corazón de Roble Milenario y Runas Élficas",
+      "description": "Grimorio Épico • Mazo Élfico. Permite hechizos hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "lore": "Sus hojas florecen en combate, tejiendo cartas Comodín dentro de conjuros naturales."
+    },
+    "gr-leg-elfico": {
+      "name": "Grimorio Élfico Verdadero",
+      "material": "Ramas Vivas del Árbol del Mundo y Rocío de Maná",
+      "description": "Grimorio Legendario • Mazo Élfico. Permite hechizos hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "lore": "Una obra legendaria que guarda la memoria de cada bosque élfico y el dominio de las secuencias supremas."
+    },
+    "gr-uni-elfico": {
+      "name": "Grimorio Élfico de John Quartz",
+      "material": "Esencia Cromática Tetradimensional de John Quartz",
+      "description": "Grimorio Único • Mazo Élfico. Permite todas las manos hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "lore": "El tomo legendario forjado por John Quartz tras despertar al Elemental Joker primordial y los tres avatares dimensionales."
+    },
+    "gr-rar-sombrio": {
+      "name": "Grimorio Sombrío Perdido",
+      "material": "Cuero de Murciélago Gigante y Tinta de Obsidiana",
+      "description": "Grimorio Raro • Mazo Sombrío (sustituye Agua por Sombra). Pacto del Eco Sombrío innato. Hasta Póquer. 3 Manos y 3 Descartes.",
+      "lore": "Empuñado por infiltrados y asesinos arcanos para ocultar sus intenciones bajo el velo nocturno."
+    },
+    "gr-epi-sombrio": {
+      "name": "Grimorio Sombrío de la Noche sin Estrellas",
+      "material": "Plata Espectral y Seda del Inframundo",
+      "description": "Grimorio Épico • Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "lore": "Extrae la esencia de un cielo sin astros e invoca Comodines ilusorios adaptables a cualquier mano."
+    },
+    "gr-leg-sombrio": {
+      "name": "Grimorio Sombrío del Eclipse Final",
+      "material": "Placas de Basalto Volcánico y Ceniza de Estrella Muerta",
+      "description": "Grimorio Legendario • Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "lore": "Imbuido con la penumbra de un sol devorado, guía manos supremas bajo un manto invisible."
+    },
+    "gr-uni-sombrio": {
+      "name": "Grimorio Sombrío de Bia Noir",
+      "material": "Fragmento de la Noche Eterna de Bia Noir",
+      "description": "Grimorio Único • Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "lore": "El grimorio personal de Bia Noir, Emperatriz de la Noche Eterna, quien catalogó las artes prohibidas junto a Kohn Zencard."
+    },
+    "gr-rar-iluminado": {
+      "name": "Grimorio Iluminado del Alba",
+      "material": "Placas de Alabastro y Seda Luminiscente",
+      "description": "Grimorio Raro • Mazo Iluminado (sustituye Fuego por Luz). Pacto de la Chispa Luminosa innato. Hasta Póquer. 3 Manos y 3 Descartes.",
+      "lore": "Refracta la primera luz del alba en cuatro haces paralelos que purifican la arena."
+    },
+    "gr-epi-aurora": {
+      "name": "Grimorio Iluminado de la Invencibilidad",
+      "material": "Papiro Dorado y Seda Luminiscente",
+      "description": "Grimorio Épico • Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "lore": "Bendecido por templos de luz eterna, rodea a su portador con Comodines sagrados y escudos inquebrantables."
+    },
+    "gr-leg-iluminado": {
+      "name": "Grimorio Iluminado por los Ángeles Celestiales",
+      "material": "Oro Forjado al Sol y Cristal de Arcángel",
+      "description": "Grimorio Legendario • Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "lore": "Consagrado por la corte celestial, disipa las sombras y desata conjuros reales divinos."
+    },
+    "gr-uni-iluminado": {
+      "name": "Grimorio Iluminado de Kairo Sensen",
+      "material": "Reliquia Solar Sellada de la Casa Sensen",
+      "description": "Grimorio Único • Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "lore": "El tomo de luz perfeccionado por Kairo Sensen antes de su caída. Su fulgor absoluto domina el mazo sagrado con 8 Comodines."
+    },
+    "gr-rar-vazio": {
+      "name": "Grimorio del Vacío Resonante",
+      "material": "Obsidiana Estelar y Polvo de Cometa",
+      "description": "Grimorio Raro • Mazo del Vacío (sustituye Tierra por Vacío). Pacto del Eco del Vacío innato. Hasta Póquer. 3 Manos y 3 Descartes.",
+      "lore": "Ecos abisales vibran en sus páginas, atrayendo cartas afines en potentes cuartetos de vacío."
+    },
+    "gr-epi-vazio": {
+      "name": "Grimorio del Vacío de la Singularidad",
+      "material": "Fibras de Prisma de Agujero Negro y Platino Azul",
+      "description": "Grimorio Épico • Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "lore": "Su encuadernación genera una atracción gravitatoria que arrastra Comodines dimensionales al mazo."
+    },
+    "gr-leg-vazio": {
+      "name": "Grimorio del Vacío del Abismo Gravitacional",
+      "material": "Placas de Materia Oscura y Fibras de Prisma",
+      "description": "Grimorio Legendario • Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "lore": "Forjado en la brecha dimensional entre el mundo humano y el abismo gravitacional."
+    },
+    "gr-uni-kohn": {
+      "name": "Grimorio del Vacío de Kohn Zencard",
+      "material": "Fragmento del Horizonte de Sucesos de Kohn Zencard",
+      "description": "Grimorio Único • Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "lore": "El grimorio legendario con el que Kohn Zencard selló a Kairo Sensen y forjó un vínculo con el abismo absoluto."
+    }
+  },
+  "contracts": {
+    "contract-primeiro-golpe": {
+      "name": "Pacto del Primer Golpe",
+      "description": "+15 de Daño base en el primer hechizo lanzado en cada combate de esta aventura.",
+      "lore": "Canaliza el ímpetu del duelista en un golpe inicial feroz."
+    },
+    "contract-escudo-quartzo": {
+      "name": "Pacto de la Égida de Cristal",
+      "description": "+20 de Escudo inicial al comienzo de cada combate de esta aventura.",
+      "lore": "Una película cristalina de maná envuelve al mago ante el peligro."
+    },
+    "contract-vigor-eterno": {
+      "name": "Contrato de Vitalidad Menor",
+      "description": "Gana +40 de Vida Máx. permanente en esta aventura y restaura 40 de Vida.",
+      "lore": "Un pacto con espíritus guardianes que refuerza la vitalidad del conjurador."
+    },
+    "contract-foco-cinetico": {
+      "name": "Contrato del Viento Veloz",
+      "description": "Gana +1 Descarte máximo permanente en esta aventura.",
+      "lore": "Una runa menor de agilidad grabada en tu guante arcano."
+    },
+    "contract-pocao-vital": {
+      "name": "Elixir de Curación Instantánea",
+      "description": "Restaura inmediatamente 60 de Vida actual (hasta tu Vida Máx.).",
+      "lore": "Un tónico vigorizante embotellado por boticarios de mazmorra."
+    },
+    "contract-bolsa-mercador": {
+      "name": "Pacto de la Pequeña Fortuna",
+      "description": "Recibe inmediatamente +$12 de Oro para invertir en tu expedición.",
+      "lore": "Un adelanto ofrecido por el gremio de mercaderes subterráneos."
+    },
+    "contract-com-maos-arcanas": {
+      "name": "Pacto de las Manos Ágiles",
+      "description": "Otorga +1 Mano permanente por combate en esta aventura.",
+      "lore": "Acelera tu cadencia de conjuro para lanzar un hechizo extra cada duelo."
+    },
+    "contract-com-descarte-extra": {
+      "name": "Pacto de la Renovación Rápida",
+      "description": "Otorga +1 Descarte permanente y +8 de Daño base a todos los hechizos.",
+      "lore": "Recicla cartas indeseadas mientras carga los próximos impactos."
+    },
+    "contract-com-foco-duplo": {
+      "name": "Pacto del Flujo Táctico",
+      "description": "Otorga +1 Mano y +1 Descarte permanentes por combate en esta aventura.",
+      "lore": "Equilibra ofensiva y selección de cartas para combos consistentes."
+    },
+    "contract-com-descarte-duplo": {
+      "name": "Pacto del Triaje Pesado",
+      "description": "Otorga +2 Descartes permanentes por combate en esta aventura.",
+      "lore": "Amplía tus opciones tácticas filtrando el mazo con precisión quirúrgica."
+    },
+    "contract-com-maos-e-dano": {
+      "name": "Pacto del Conjurador Preciso",
+      "description": "Otorga +1 Mano permanente y +10 de Daño base a todos los hechizos.",
+      "lore": "Cada gesto arcano extra conlleva precisión letal."
+    },
+    "contract-com-dano-base": {
+      "name": "Pacto de la Hoja Rúnica",
+      "description": "Otorga +12 de Daño base permanente a todos los hechizos en esta aventura.",
+      "lore": "Imbuye las cartas elementales de poder bruto constante."
+    },
+    "contract-com-escudo-mao": {
+      "name": "Pacto de la Guardia Arcana",
+      "description": "Otorga +1 Descarte permanente y +20 de Escudo inicial cada combate.",
+      "lore": "Alza una barrera protectora mientras renuevas tu mano."
+    },
+    "contract-com-barreira-viva": {
+      "name": "Pacto del Bastión Menor",
+      "description": "Otorga +40 de Escudo inicial y +20 de Vida Máx. permanentes.",
+      "lore": "Condensa maná defensivo antes del primer ataque enemigo."
+    },
+    "contract-com-folego-vital": {
+      "name": "Pacto del Aliento Arcano",
+      "description": "Otorga +1 Mano permanente, +30 de Vida Máx. y restaura 30 de Vida.",
+      "lore": "Amplía tanto el vigor físico como la resistencia mágica del mago."
+    },
+    "contract-com-impulso-inicial": {
+      "name": "Pacto del Impulso Elemental",
+      "description": "Otorga +2 de Burst base permanente a todos los hechizos en esta aventura.",
+      "lore": "Eleva de forma permanente la resonancia elemental y el multiplicador de tu grimorio."
+    },
+    "contract-remover-carta": {
+      "name": "Pacto de Purificación del Mazo",
+      "description": "Elige y elimina permanentemente hasta 3 cartas de tu mazo en esta aventura.",
+      "lore": "Descartar cartas débiles afina cada robo de tu grimorio."
+    },
+    "contract-duplicar-carta": {
+      "name": "Pacto del Espejo Arcano",
+      "description": "Elige y duplica permanentemente hasta 3 cartas de tu mazo en esta aventura.",
+      "lore": "Refleja una carta valiosa en un espejo dimensional para multiplicar su presencia."
+    },
+    "contract-trocar-naipe": {
+      "name": "Pacto de Transmutación de Palo",
+      "description": "Elige hasta 3 cartas de tu mazo y cambia permanentemente su palo.",
+      "lore": "Alinea el flujo elemental de una carta para potenciar Colores y palos posicionales."
+    },
+    "contract-forja-laminada": {
+      "name": "Transmutación de Hierro",
+      "description": "Convierte 5 cartas aleatorias de tu mazo en Edición FOIL (+50 de Daño fijo al puntuar).",
+      "lore": "Encanta cinco cartas con hierro arcano refinado."
+    },
+    "contract-aura-holografica": {
+      "name": "Transmutación de Platino",
+      "description": "Convierte 5 cartas aleatorias de tu mazo en Edición HOLO (+10 de Burst fijo al puntuar).",
+      "lore": "Graba un prisma concentrado de platino sobre cinco cartas del mazo."
+    },
+    "contract-chama-policromatica": {
+      "name": "Transmutación de Adamantio",
+      "description": "Convierte 5 cartas aleatorias de tu mazo en Edición POLYCHROME (×1.5 de Burst al puntuar).",
+      "lore": "Baña cinco cartas en adamantio celestial, volviendo su poder multiplicativo."
+    },
+    "contract-invocacao-jokers": {
+      "name": "Invocación de Comodín Arcano",
+      "description": "¡Añade 1 carta Comodín Arcano a tu mazo de expedición!",
+      "lore": "Rasga la realidad para atraer un fragmento de John Quartz que doblega las reglas."
+    },
+    "contract-furor-sangrento": {
+      "name": "Trato del Sacrificio Vital",
+      "description": "Sacrifica 15 de Vida actual para ganar +1 Descarte y +10 de Escudo inicial en cada combate.",
+      "lore": "La sangre ofrecida aguza los reflejos tácticos y erige una barrera protectora."
+    },
+    "contract-duplicata-fadas": {
+      "name": "Pacto de Hadas Gemelas",
+      "description": "¡Permite comprar y sacar copias repetidas de una misma Hada en el Bazar de Aventura!",
+      "lore": "Rompe el sello de singularidad y permite invocar varias veces al mismo espíritu."
+    },
+    "contract-sacrificio-fada": {
+      "name": "Pacto de Despedida del Hada",
+      "description": "Libera 1 Hada de tu equipo para ganar +20 de Vida Máx. y +$12 de Oro.",
+      "lore": "La esencia de despedida nutre tu cuerpo y cristaliza en riqueza."
+    },
+    "contract-pacto-fragilidade": {
+      "name": "Pacto de Fragilidad Extrema",
+      "description": "¡Fija tu Vida Máx. en 1, pero otorga +60 de Escudo inicial permanente en cada combate!",
+      "lore": "Cambia carne mortal por una coraza inquebrantable de cristal puro."
+    },
+    "contract-pacto-sacrificio-elemental": {
+      "name": "Pacto del Sacrificio Elemental",
+      "description": "¡Gana +$20 de Oro por cada ranura de Hada vacía, pero extingue un palo aleatorio de tu mazo!",
+      "lore": "Todo un elemento se desvanece a cambio de arcas rebosantes."
+    },
+    "contract-pacto-reserva-vital": {
+      "name": "Pacto de la Reserva Vital",
+      "description": "¡Otorga +2 Manos extra por combate en esta aventura, pero reduce tu Vida Máx. a la mitad!",
+      "lore": "Quema fuerza vital para ralentizar el combate y lanzar más hechizos."
+    },
+    "contract-natureza": {
+      "name": "Contrato de la Naturaleza",
+      "description": "Añade +3 Manos, +2 Descartes y +600 de Escudo.",
+      "lore": "El poder ancestral de los bosques élficos alza una fortaleza viva a tu alrededor."
+    },
+    "contract-sombra": {
+      "name": "Contrato de la Sombra",
+      "description": "Convierte cada Hada comprada en Oculta (+1 ranura) y otorga +1 Mano.",
+      "lore": "Las sombras ocultan a cada espíritu aliado abriendo espacio ilimitado."
+    },
+    "contract-salvacao": {
+      "name": "Contrato de la Salvación",
+      "description": "Otorga +300 de Vida Máx. adicional y +3 Manos.",
+      "lore": "La luz divina bendice el cuerpo y multiplica la resistencia arcana."
+    },
+    "contract-vazio": {
+      "name": "Contrato del Vacío",
+      "description": "Otorga +100 de Escudo en cada ronda y +3 Descartes.",
+      "lore": "El vacío absorbe golpes enemigos y renueva tu mano sin cesar."
+    },
+    "contract-eco-sombra": {
+      "name": "Pacto del Eco Sombrío",
+      "description": "Cada carta del Palo Posicional 1 (Sombra) suma permanentemente +6 al Daño base de los hechizos.",
+      "lore": "Cada carta oscura tejida profundiza la potencia de todos los hechizos siguientes."
+    },
+    "contract-eco-vazio": {
+      "name": "Pacto del Eco del Vacío",
+      "description": "Cada mano jugada del Palo Posicional 2 aumenta permanentemente en +1 el Burst base.",
+      "lore": "La gravedad del segundo flujo eleva el Burst base con cada mano."
+    },
+    "contract-eco-luz": {
+      "name": "Pacto de la Chispa Luminosa",
+      "description": "Al conjurar hechizos del Palo Posicional 3, suma todo tu Escudo actual al Daño del hechizo.",
+      "lore": "Cada destello canalizado transforma tu barrera activa en puro impacto ofensivo."
+    },
+    "contract-santuario-quebrado": {
+      "name": "Pacto del Santuario Quebrado",
+      "description": "Sacrifica el 25% de tu Vida actual para duplicar hasta 2 cartas elegidas de tu mazo.",
+      "lore": "Entre piedras en ruinas, la sangre vertida refleja copias perfectas de tu grimorio."
+    },
+    "contract-sangue-arcano": {
+      "name": "Pacto de Sangre Arcana",
+      "description": "Reduce la Vida Máx. en 20% (mín. 100) a cambio de +20 de Daño base y +3 de Burst base permanentes.",
+      "lore": "Condensa la vitalidad del mago en poder ofensivo implacable hasta el final."
+    },
+    "contract-oferenda-sangue": {
+      "name": "Pacto de la Ofrenda Sanguínea",
+      "description": "Sacrifica el 25% de tu Vida actual para ganar +1 Ranura de Hada, +1 Mano y +1 Descarte.",
+      "lore": "Una ofrenda audaz que atrae a otro espíritu aliado y acelera tu dominio del mazo."
+    }
+  },
+  "spells": {
+    "1": {
+      "name": "Burbujas Perforantes",
+      "cards": "Carta Alta - Agua"
+    },
+    "2": {
+      "name": "Chorro de Agua",
+      "cards": "Pareja - Agua"
+    },
+    "3": {
+      "name": "Hidrocañón",
+      "cards": "Doble Pareja - Agua"
+    },
+    "4": {
+      "name": "Hoja de Hielo",
+      "cards": "Trío - Agua"
+    },
+    "5": {
+      "name": "Congelación Profunda",
+      "cards": "Escalera - Agua"
+    },
+    "6": {
+      "name": "Corte de Poseidón",
+      "cards": "Color - Agua"
+    },
+    "7": {
+      "name": "Dragón Helado",
+      "cards": "Full - Agua"
+    },
+    "8": {
+      "name": "Prisión Sumergida - Confinamiento",
+      "cards": "Póquer - Agua"
+    },
+    "9": {
+      "name": "Ira de Poseidón - Mil Cortes",
+      "cards": "Escalera de Color - Agua"
+    },
+    "10": {
+      "name": "Diluvio Primordial - Megatsunami",
+      "cards": "Escalera Real - Agua"
+    },
+    "11": {
+      "name": "Pedrada",
+      "cards": "Carta Alta - Tierra"
+    },
+    "12": {
+      "name": "Ráfaga de Piedras",
+      "cards": "Pareja - Tierra"
+    },
+    "13": {
+      "name": "Bombardeo de Rocas",
+      "cards": "Doble Pareja - Tierra"
+    },
+    "14": {
+      "name": "Raíces Cortantes",
+      "cards": "Trío - Tierra"
+    },
+    "15": {
+      "name": "Temblor Tectónico",
+      "cards": "Escalera - Tierra"
+    },
+    "16": {
+      "name": "Despertar del Gólem Petrificado",
+      "cards": "Color - Tierra"
+    },
+    "17": {
+      "name": "Furia Tectónica de la Ruina",
+      "cards": "Full - Tierra"
+    },
+    "18": {
+      "name": "Meteoro Coloso - Obliterar",
+      "cards": "Póquer - Tierra"
+    },
+    "19": {
+      "name": "Juicio Tectónico - Colapso",
+      "cards": "Escalera de Color - Tierra"
+    },
+    "20": {
+      "name": "Despertar del Titán - Catástrofe",
+      "cards": "Escalera Real - Tierra"
+    },
+    "21": {
+      "name": "Brasa",
+      "cards": "Carta Alta - Fuego"
+    },
+    "22": {
+      "name": "Bola de Fuego",
+      "cards": "Pareja - Fuego"
+    },
+    "23": {
+      "name": "Cañón de Llamas",
+      "cards": "Doble Pareja - Fuego"
+    },
+    "24": {
+      "name": "Salva Explosiva",
+      "cards": "Trío - Fuego"
+    },
+    "25": {
+      "name": "Pilar de Llamas",
+      "cards": "Escalera - Fuego"
+    },
+    "26": {
+      "name": "Carrera Meteórica",
+      "cards": "Color - Fuego"
+    },
+    "27": {
+      "name": "Fuego de Dragón",
+      "cards": "Full - Fuego"
+    },
+    "28": {
+      "name": "Juicio del Fuego - Arder",
+      "cards": "Póquer - Fuego"
+    },
+    "29": {
+      "name": "Alza, Dragón Anciano - Incinerar",
+      "cards": "Escalera de Color - Fuego"
+    },
+    "30": {
+      "name": "Catálisis Supernova - Detonar",
+      "cards": "Escalera Real - Fuego"
+    },
+    "31": {
+      "name": "Ráfaga de Aire",
+      "cards": "Carta Alta - Aire"
+    },
+    "32": {
+      "name": "Vendaval",
+      "cards": "Pareja - Aire"
+    },
+    "33": {
+      "name": "Vórtice Aéreo",
+      "cards": "Doble Pareja - Aire"
+    },
+    "34": {
+      "name": "Hojas de Viento",
+      "cards": "Trío - Aire"
+    },
+    "35": {
+      "name": "Tornado Desgarrador",
+      "cards": "Escalera - Aire"
+    },
+    "36": {
+      "name": "Ojo de la Tormenta",
+      "cards": "Color - Aire"
+    },
+    "37": {
+      "name": "Embestida de Serpiente Sónica",
+      "cards": "Full - Aire"
+    },
+    "38": {
+      "name": "Corte Dimensional - Calamidad",
+      "cards": "Póquer - Aire"
+    },
+    "39": {
+      "name": "Aliento de Céfiro - Erradicar",
+      "cards": "Escalera de Color - Aire"
+    },
+    "40": {
+      "name": "Aliento Divino - Fin de los Tiempos",
+      "cards": "Escalera Real - Aire"
+    },
+    "41": {
+      "name": "Rayo de Luz",
+      "cards": "Carta Alta - Luz"
+    },
+    "42": {
+      "name": "Bendición Menor",
+      "cards": "Pareja - Luz"
+    },
+    "43": {
+      "name": "Bendición Mayor",
+      "cards": "Doble Pareja - Luz"
+    },
+    "44": {
+      "name": "Escudo Sagrado Radiante",
+      "cards": "Trío - Luz"
+    },
+    "45": {
+      "name": "Lanza Perforante de Luz",
+      "cards": "Escalera - Luz"
+    },
+    "46": {
+      "name": "Presión Divina",
+      "cards": "Color - Luz"
+    },
+    "47": {
+      "name": "Rayo Purificador de Luz",
+      "cards": "Full - Luz"
+    },
+    "48": {
+      "name": "Invocar a los Ángeles - Purgar",
+      "cards": "Póquer - Luz"
+    },
+    "49": {
+      "name": "Juicio Celestial - Ascender",
+      "cards": "Escalera de Color - Luz"
+    },
+    "50": {
+      "name": "Génesis Radiante - Obliterar",
+      "cards": "Escalera Real - Luz"
+    },
+    "51": {
+      "name": "Acecho",
+      "cards": "Carta Alta - Sombra"
+    },
+    "52": {
+      "name": "Rayo Oscuro",
+      "cards": "Pareja - Sombra"
+    },
+    "53": {
+      "name": "Cañón Tenebroso",
+      "cards": "Doble Pareja - Sombra"
+    },
+    "54": {
+      "name": "Despertar de las Almas",
+      "cards": "Trío - Sombra"
+    },
+    "55": {
+      "name": "Invocación de 100 Cadáveres",
+      "cards": "Escalera - Sombra"
+    },
+    "56": {
+      "name": "Grieta Sombría",
+      "cards": "Color - Sombra"
+    },
+    "57": {
+      "name": "Maldición de las Tinieblas",
+      "cards": "Full - Sombra"
+    },
+    "58": {
+      "name": "Cementerio de Sombras - Exterminar",
+      "cards": "Póquer - Sombra"
+    },
+    "59": {
+      "name": "Maldición de Dioses Caídos - Réquiem",
+      "cards": "Escalera de Color - Sombra"
+    },
+    "60": {
+      "name": "Eclipse de Tinieblas - Fin de los Tiempos",
+      "cards": "Escalera Real - Sombra"
+    },
+    "61": {
+      "name": "Eco",
+      "cards": "Carta Alta - Vacío"
+    },
+    "62": {
+      "name": "Corte Horizontal",
+      "cards": "Pareja - Vacío"
+    },
+    "63": {
+      "name": "Distorsión Dimensional",
+      "cards": "Doble Pareja - Vacío"
+    },
+    "64": {
+      "name": "Fisura Espacial",
+      "cards": "Trío - Vacío"
+    },
+    "65": {
+      "name": "Mirada del Abismo",
+      "cards": "Escalera - Vacío"
+    },
+    "66": {
+      "name": "Singularidad",
+      "cards": "Color - Vacío"
+    },
+    "67": {
+      "name": "Ojo del Fin",
+      "cards": "Full - Vacío"
+    },
+    "68": {
+      "name": "Colapso Espacial - Aniquilación",
+      "cards": "Póquer - Vacío"
+    },
+    "69": {
+      "name": "Agujero Negro - Implosionar",
+      "cards": "Escalera de Color - Vacío"
+    },
+    "70": {
+      "name": "Vacío Absoluto - Desvanecer",
+      "cards": "Escalera Real - Vacío"
+    },
+    "71": {
+      "name": "Ascensión: ELEMENTAL JOKER",
+      "cards": "Ascensión Joker - Agua/Tierra/Fuego/Aire"
+    },
+    "72": {
+      "name": "Ascensión: SHADOW JOKER",
+      "cards": "Ascensión Joker - Sombra"
+    },
+    "73": {
+      "name": "Ascensión: LIGHT JOKER",
+      "cards": "Ascensión Joker - Luz"
+    },
+    "74": {
+      "name": "Ascensión: VOID JOKER",
+      "cards": "Ascensión Joker - Vacío"
+    }
+  },
+  "riskSeals": {
+    "less_discard": {
+      "name": "Sello de la Escasez",
+      "description": "-1 Descarte por ronda durante toda la expedición."
+    },
+    "tough_foes": {
+      "name": "Sello del Coloso",
+      "description": "Todos los enemigos obtienen +25% de Vida Máxima."
+    },
+    "costly_bazaar": {
+      "name": "Sello de la Codicia",
+      "description": "Las Hadas, Contratos y la Forja del Bazar cuestan +25% más."
+    },
+    "blind_draw": {
+      "name": "Sello de la Niebla",
+      "description": "2 cartas de tu mano inicial en cada combate comienzan boca abajo."
+    }
+  },
+  "arenaWeather": {
+    "fire_embers": {
+      "name": "Brasas Volcánicas",
+      "summary": "Cartas de Fuego +8 Daño • Agua -4 Daño"
+    },
+    "rain_storm": {
+      "name": "Tormenta Torrencial",
+      "summary": "Cartas de Agua +8 Daño • Fuego -4 Daño"
+    },
+    "water_falls": {
+      "name": "Cascadas Místicas",
+      "summary": "Hechizos de Agua otorgan +14 de Escudo"
+    },
+    "underwater": {
+      "name": "Presión Abisal",
+      "summary": "Agua +6 Daño/carta • Hechizos de Aire +2 Burst"
+    },
+    "sand_wind": {
+      "name": "Tormenta de Arena",
+      "summary": "Cartas de Tierra +8 Daño • Aire +6 Daño"
+    },
+    "wind_leaves": {
+      "name": "Brisa del Bosque",
+      "summary": "Aire +8 Daño/carta • Hechizos de Tierra +12 Curación"
+    },
+    "spores_drip": {
+      "name": "Esporas Antiguas",
+      "summary": "Cartas de Tierra y Sombra +6 Daño"
+    },
+    "runes_arcane": {
+      "name": "Resonancia Rúnica",
+      "summary": "Todos los hechizos ganan +2 Burst base"
+    },
+    "void_vortex": {
+      "name": "Vórtice del Vacío",
+      "summary": "Cartas de Vacío +10 Daño • Hechizos de Vacío +2 Burst"
+    },
+    "celestial_rays": {
+      "name": "Rayos Celestiales",
+      "summary": "Cartas de Luz +8 Daño • Hechizos de Luz +12 Curación"
+    },
+    "soul_flames": {
+      "name": "Llamas Espectrales",
+      "summary": "Cartas de Sombra +8 Daño • Hechizos de Sombra +2 Burst"
+    }
+  }
+}

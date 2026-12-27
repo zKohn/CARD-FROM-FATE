@@ -5,7 +5,7 @@ import { AnimePortrait } from './AnimePortrait';
 import { getMonsterAvatarConfig } from '../data/avatars';
 import { Swords, Shield, Crown, MessageSquareQuote } from 'lucide-react';
 import { SuitIcon } from './SuitIcon';
-import { AppLanguage, t } from '../i18n/translations';
+import { AppLanguage, localizeMonster, t } from '../i18n/translations';
 
 interface OpponentCornerProps {
   enemy: Enemy;
@@ -39,6 +39,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   const enemyFloatingTexts = floatingTexts.filter((t) => t.isEnemy);
   const enemyStatFloatingTexts = enemyFloatingTexts.filter((t) => t.kind !== 'rule');
   const enemyRuleFloatingTexts = enemyFloatingTexts.filter((t) => t.kind === 'rule');
+  const localizedEnemy = localizeMonster(language, enemy);
   const rawAvatarConfig = enemy.avatarConfig || getMonsterAvatarConfig(enemy.id, enemy.name);
   const isHumanoidAvatar = !rawAvatarConfig.creatureForm || rawAvatarConfig.creatureForm === 'humanoid';
   const avatarConfig =
@@ -80,7 +81,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
               <MessageSquareQuote className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <div className="min-w-0">
                 <div className="ui-label text-amber-300 leading-none mb-1 truncate">
-                  {enemy.name}
+                  {localizedEnemy.name}
                 </div>
                 <p className="ui-body text-slate-100 italic leading-snug break-words">
                   "{banterText}"
@@ -159,9 +160,9 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             <div className="flex items-center justify-between gap-1.5">
               <h3
                 className="ui-subtitle text-slate-100 leading-tight truncate"
-                title={enemy.name}
+                title={localizedEnemy.name}
               >
-                {enemy.name}
+                {localizedEnemy.name}
               </h3>
               {bossCrown && (
                 <span
@@ -246,7 +247,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
                   {enemy.currentIntent.spellSuit && (
                     <SuitIcon suit={enemy.currentIntent.spellSuit} size={12} />
                   )}
-                  <span className="truncate">{enemy.currentIntent.name}</span>
+                  <span className="truncate">{localizedEnemy.currentIntent.name}</span>
                 </span>
                 {!compact && enemy.currentIntent.spellHandCategory && (
                   <span className="text-slate-400 shrink-0">

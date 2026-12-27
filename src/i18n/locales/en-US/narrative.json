@@ -1,0 +1,62 @@
+{
+  "puzzles": {
+    "puzzle-01-fairy-order": {
+      "title": "Power of Suit & Rank",
+      "objective": "Defeat Runic Dummy I in a single play.",
+      "hint": "Two Pair also contains a Pair (triggering all Pair fairies!) and scores all 4 cards with Fire as dominant suit. Play both Fire Aces together with both Water 4s!",
+      "solutionSummary": "Two Pair (Fire A-A + Water 4-4) triggers all Pair fairies and maximizes damage (2,200).",
+      "enemyName": "Runic Dummy I"
+    },
+    "puzzle-02-mirror-right": {
+      "title": "The Mirror to the Right",
+      "objective": "Reorder your Fairies and defeat the Trial Golem in 1 hand.",
+      "hint": "Arcane Blueprint copies the Fairy immediately to its RIGHT. Place +12 Burst on the left, then Blueprint followed by The Sacred Trio (×3 Burst) on the right!",
+      "solutionSummary": "Order: +12 Burst → Blueprint → Sacred Trio (×3 × ×3 = ×9 Burst, 9,180 damage).",
+      "enemyName": "Trial Golem"
+    },
+    "puzzle-03-surgical-discard": {
+      "title": "Surgical Discard",
+      "objective": "Use your discard to assemble a lethal Flush against the Ash Sentinel.",
+      "hint": "Discard the 3 non-Fire cards to draw the 5th Fire card and trigger Mystic Summit (+15 Burst at 0 discards). Keep +Burst to the left of Elemental Tribe (×2)!",
+      "solutionSummary": "Discard 3 off-suit cards → 0 discards triggers Mystic Summit + Fire Flush (5,376 damage).",
+      "enemyName": "Ash Sentinel"
+    },
+    "puzzle-04-kings-court": {
+      "title": "Court of Kings",
+      "objective": "Defeat the Bronze Knight by exploiting cards held in hand.",
+      "hint": "Last Breath Sentinel activates on the final hand (+120 DMG, +25 Burst), Noble Baron grants ×1.5 Burst per King HELD in hand, and Focused Impetus grants ×3 Burst when scoring 1 card. Play only the Fire Ace!",
+      "solutionSummary": "Hold all 3 Kings in hand and play only the Fire Ace (35,863 damage).",
+      "enemyName": "Bronze Knight"
+    },
+    "puzzle-05-blackboard": {
+      "title": "Polar Symmetry",
+      "objective": "Combine Arcane Blackboard and Vessel of the Four Elements in 1 turn.",
+      "hint": "Arcane Blackboard grants ×3 Burst if ALL cards held in hand are Earth (E) or Air (A). Discard the Water 2 and play the 10-9-8-7-6 Straight spanning all 4 suits (Vessel = ×3)!",
+      "solutionSummary": "Discard Water 2 → play 4-suit Straight leaving only Earth/Air in hand (11,340 damage).",
+      "enemyName": "Eclipse Scribe"
+    },
+    "puzzle-06-aegis-detonation": {
+      "title": "Aegis Detonation",
+      "objective": "Convert your massive Shield into lethal damage and Burst against the Solar Colossus.",
+      "hint": "With the Radiant Grimoire, Radiant Spark Pact adds your Shield to Light spell Damage, and Quartz Singularity converts all Shield into Burst when scoring only 1 card! Play just 1 Light Ace (not the Pair!).",
+      "solutionSummary": "Play a single Light Ace to convert Shield into both Damage and Burst (21,879 damage).",
+      "enemyName": "Solar Colossus"
+    },
+    "puzzle-07-echo-chain": {
+      "title": "Chain of Echoes",
+      "objective": "Chain Blueprint and Brainstorm to shatter the Mirrored Guardian.",
+      "hint": "Brainstorm copies the LEFTMOST Fairy; Blueprint copies the Fairy to its RIGHT. Order: Abyss Acrobat (×3) 1st, Last Breath Sentinel 2nd, then Blueprint and Brainstorm (×3 × ×3 × ×3), and play the Pair of Aces!",
+      "solutionSummary": "Acrobat → Last Breath → Blueprint → Brainstorm + Pair of Aces (46,512 damage).",
+      "enemyName": "Mirrored Guardian"
+    },
+    "puzzle-08-alice-exam": {
+      "title": "Prof. Alice’s Final Exam",
+      "objective": "Overcome silenced Water cards and defeat Prof. Alice’s Automaton in 1 turn.",
+      "hint": "Water is silenced! Discard the 3 Water cards to draw the 3rd Ace and hit 0 discards. Put Mystic Summit (+15 Burst) on the far left so Brainstorm copies it (+30 Burst before multiplying!) and Blueprint right before Sacred Trio (×3 × ×3 = ×9) with Three Aces!",
+      "solutionSummary": "Discard Water → Three Aces with Mystic Summit → Brainstorm → +100 DMG Fairy → Blueprint → Sacred Trio (51,345 damage).",
+      "enemyName": "Prof. Alice’s Automaton"
+    }
+  },
+  "bossDialogues": {},
+  "luckDuck": {}
+}

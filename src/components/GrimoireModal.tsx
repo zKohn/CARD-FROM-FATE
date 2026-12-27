@@ -8,6 +8,16 @@ import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { POKER_HAND_EXAMPLES } from '../data/pokerHandsGuide';
 import { PokerHandExampleStrip } from './PokerHandExampleStrip';
 import { SuitIcon } from './SuitIcon';
+import { useLocale } from '../i18n/LocaleContext';
+import {
+  localizeGrimoire,
+  localizeSpell,
+  t,
+  translateDeckTheme,
+  translateHandCategory,
+  translateRarity,
+  translateSuitName
+} from '../i18n/translations';
 import {
   BookOpen,
   X,
@@ -37,9 +47,11 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
   hand,
   equippedGrimoire
 }) => {
+  const { language } = useLocale();
   const isMobileLandscape = useMobileLandscape();
   const [activeSuitTab, setActiveSuitTab] = useState<'all' | 'poker_hands' | CardSuit>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const localizedGrimoire = equippedGrimoire ? localizeGrimoire(language, equippedGrimoire) : null;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -173,7 +185,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                 id="grimoire-modal-title"
                 className="ui-title text-amber-300 tracking-wide truncate"
               >
-                {equippedGrimoire ? equippedGrimoire.name : 'Grimório Élfico Comum'}
+                {localizedGrimoire ? localizedGrimoire.name : t(language, 'grimoire.title')}
               </h1>
               {(() => {
                 const grRarity = equippedGrimoire?.rarity || 'common';
@@ -181,7 +193,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                 const rStyle = getRarityStyle(grRarity);
                 return (
                   <p className={`ui-label ${rStyle.text} truncate`}>
-                    {getItemFullTypeLabel('grimoire', grRarity)} • {DECK_THEMES[grTheme]?.name || 'Baralho Élfico'}
+                    {translateRarity(language, grRarity)} • {translateDeckTheme(language, grTheme)}
                   </p>
                 );
               })()}
@@ -249,7 +261,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                   }`}
                 >
                   <SuitIcon suit={suitKey} size={12} />
-                  <span>{def.name}</span>
+                  <span>{translateSuitName(language, suitKey)}</span>
                 </button>
               );
             })}
@@ -285,7 +297,9 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-pixel text-[10px] text-emerald-400 font-bold">#{idx + 1}</span>
-                        <h3 className="font-header font-black text-base text-amber-300">{item.category}</h3>
+                        <h3 className="font-header font-black text-base text-amber-300">
+                          {translateHandCategory(language, item.category)}
+                        </h3>
                       </div>
                       <p className="text-xs text-slate-200 font-body mt-1 leading-snug">{item.summary}</p>
                     </div>
@@ -298,7 +312,9 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                   </p>
                 </div>
               ))
-            : displayedSpells.map((s) => (
+            : displayedSpells.map((rawSpell) => {
+            const s = localizeSpell(language, rawSpell);
+            return (
             <div
               key={s.id}
               className="bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 rounded-none p-3 shadow-md transition-all flex flex-col justify-between gap-1.5"
@@ -314,7 +330,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                 </div>
                 {/* Linha da mão aumentada */}
                 <div className="text-sm font-bold text-cyan-300 mt-1">
-                  🃏 Mão: <span className="text-white font-extrabold">{s.cards}</span>
+                  🃏 {t(language, 'battle.handPrefix')} <span className="text-white font-extrabold">{s.cards}</span>
                 </div>
               </div>
 
@@ -325,7 +341,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                   {s.damage > 0 ? (
                     <span className="text-amber-400 flex items-center gap-1.5 font-bold">
                       <Swords className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>Dano: +{s.damage}</span>
+                      <span>{t(language, 'battle.damage')}: +{s.damage}</span>
                       {s.damageImprove > 0 && (
                         <span className="text-[10px] text-amber-300/80 font-normal">
                           (+{s.damageImprove} perm)
@@ -340,7 +356,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                   {s.burst > 0 ? (
                     <span className="text-orange-400 flex items-center gap-1.5 font-bold">
                       <Zap className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-                      <span>Burst: x{s.burst}</span>
+                      <span>{t(language, 'hud.burst')}: x{s.burst}</span>
                     </span>
                   ) : null}
                 </div>
@@ -354,7 +370,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                       }`}
                     >
                       <Heart className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <span>Vida: {s.lifeImprove > 0 ? `+${s.lifeImprove}` : s.lifeImprove}</span>
+                      <span>{t(language, 'battle.heal')}: {s.lifeImprove > 0 ? `+${s.lifeImprove}` : s.lifeImprove}</span>
                     </span>
                   ) : null}
                 </div>
@@ -364,13 +380,14 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                   {s.shield > 0 ? (
                     <span className="text-cyan-400 flex items-center gap-1.5 font-bold">
                       <Shield className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span>Escudo: +{s.shield}</span>
+                      <span>{t(language, 'battle.shield')}: +{s.shield}</span>
                     </span>
                   ) : null}
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

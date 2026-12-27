@@ -5,6 +5,17 @@ import { ANCIENT_MAGE_AVATARS } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
 import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, Lock, LogOut, Play, Puzzle, RotateCcw, Trophy, X } from 'lucide-react';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizePuzzle, localizeTitle } from '../i18n/localize';
+import { translateDifficulty } from '../i18n/translations';
+import type { DungeonDifficulty } from '../types';
+
+const PUZZLE_DIFF_TO_DUNGEON: Record<AcademyPuzzleDef['difficulty'], DungeonDifficulty> = {
+  'Básico': 'iniciante',
+  'Intermediário': 'medio',
+  'Avançado': 'dificil',
+  'Mestre': 'expert'
+};
 
 interface AcademyPickerModalProps {
   isOpen: boolean;
@@ -23,6 +34,7 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
   onStartPuzzle,
   onClose
 }) => {
+  const { language } = useLocale();
   const [tab, setTab] = useState<'lessons' | 'puzzles'>('lessons');
   if (!isOpen) return null;
   const aliceBase = ANCIENT_MAGE_AVATARS['alice-voltia'];
@@ -119,7 +131,7 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
               <span className="ui-body text-amber-100 flex items-center gap-2 min-w-0 flex-1">
                 <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
                 <span>
-                  Quebra-cabeças de 1 turno: vença o chefe usando ordem das fadas, copiadoras, descartes cirúrgicos e contratos! Resolva todos os 8 para o título <strong className="text-amber-300">{PUZZLE_MASTER_TITLE}</strong>.
+                  Quebra-cabeças de 1 turno: vença o chefe usando ordem das fadas, copiadoras, descartes cirúrgicos e contratos! Resolva todos os 8 para o título <strong className="text-amber-300">{localizeTitle(language, PUZZLE_MASTER_TITLE).label}</strong>.
                 </span>
               </span>
               {allPuzzlesDone && (
@@ -132,6 +144,7 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {ACADEMY_PUZZLES.map((pz) => {
                 const done = completedPuzzleIds.includes(pz.id);
+                const locPz = localizePuzzle(language, pz);
                 return (
                   <div
                     key={pz.id}
@@ -144,16 +157,16 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="ui-subtitle text-amber-200 truncate">
-                          #{pz.number} — {pz.title}
+                          #{pz.number} — {locPz.title}
                         </span>
                         <div className="flex items-center gap-1 shrink-0">
                           <span className={`ui-label px-1.5 py-0.5 border ${diffBadgeClass(pz.difficulty)}`}>
-                            {pz.difficulty}
+                            {translateDifficulty(language, PUZZLE_DIFF_TO_DUNGEON[pz.difficulty])}
                           </span>
                           {done && <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-label="Resolvido" />}
                         </div>
                       </div>
-                      <p className="ui-body text-slate-300 leading-snug">{pz.objective}</p>
+                      <p className="ui-body text-slate-300 leading-snug">{locPz.objective}</p>
                       <div className="flex items-center gap-3 ui-label text-slate-400 pt-0.5">
                         <span>HP Alvo: <strong className="text-rose-300">{pz.enemyHp.toLocaleString('pt-BR')}</strong></span>
                         <span>•</span>
@@ -437,6 +450,8 @@ export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
   onRetry,
   onExit
 }) => {
+  const { language } = useLocale();
+  const locPz = localizePuzzle(language, puzzle);
   return (
     <div className="fixed top-2 left-1/2 -translate-x-1/2 z-[45] max-w-2xl w-[calc(100vw-1rem)] pointer-events-none">
       <div className="pointer-events-auto game-bevel bg-slate-950/95 border-2 border-amber-400/85 px-3 py-2 flex flex-col gap-1.5 shadow-xl">
@@ -444,9 +459,9 @@ export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
           <Puzzle className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <span className="ui-label text-amber-300 block truncate uppercase">
-              DESAFIO #{puzzle.number} • {puzzle.title} ({puzzle.difficulty})
+              #{puzzle.number} • {locPz.title} ({translateDifficulty(language, PUZZLE_DIFF_TO_DUNGEON[puzzle.difficulty])})
             </span>
-            <span className="ui-body text-slate-200 block truncate">{puzzle.objective}</span>
+            <span className="ui-body text-slate-200 block truncate">{locPz.objective}</span>
           </div>
           <button
             type="button"
@@ -486,7 +501,7 @@ export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
         </div>
         {showHint && (
           <div className="px-2.5 py-1.5 bg-amber-950/45 border border-amber-500/50 text-amber-100 ui-body leading-snug">
-            {puzzle.hint}
+            {locPz.hint}
           </div>
         )}
       </div>

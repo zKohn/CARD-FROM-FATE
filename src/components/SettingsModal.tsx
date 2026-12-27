@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppLanguage, t } from '../i18n/translations';
+import { AppLanguage, SUPPORTED_LANGUAGES, t } from '../i18n/translations';
 import { sounds } from '../audio/soundSystem';
 import { triggerHaptic } from '../utils/haptics';
 import {
@@ -7,6 +7,7 @@ import {
   Eye,
   FastForward,
   Globe,
+  Play,
   Settings,
   Sparkles,
   Vibrate,
@@ -26,6 +27,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   settings: AccessibilitySettingsState;
   onChange: (patch: Partial<AccessibilitySettingsState>) => void;
+  onReplayIntro?: () => void;
   onClose: () => void;
 }
 
@@ -33,6 +35,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   settings,
   onChange,
+  onReplayIntro,
   onClose
 }) => {
   if (!isOpen) return null;
@@ -113,7 +116,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        {/* Idioma PT-BR / EN-US */}
+        {/* Seletor Multi-Idioma (PT, EN, ES, 繁體中文, 日本語) */}
         <div className="p-3 bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
             <div className="w-8 h-8 bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
@@ -124,22 +127,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <p className="ui-body text-slate-400 leading-snug">{t(lang, 'settings.languageDesc')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {(['pt-BR', 'en-US'] as const).map((code) => (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {SUPPORTED_LANGUAGES.map((meta) => (
               <button
-                key={code}
+                key={meta.code}
                 type="button"
                 onClick={() => {
                   sounds.playCardSelect();
-                  onChange({ language: code });
+                  onChange({ language: meta.code });
                 }}
-                className={`px-3 py-1.5 border-2 ui-label font-black cursor-pointer ${
-                  settings.language === code
+                className={`px-2.5 py-1.5 border-2 ui-label font-black cursor-pointer transition-colors ${
+                  settings.language === meta.code
                     ? 'bg-indigo-500 border-indigo-200 text-slate-950'
                     : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-indigo-400'
                 }`}
+                title={meta.nativeName}
               >
-                {code === 'pt-BR' ? 'PT-BR' : 'EN-US'}
+                {meta.nativeName}
               </button>
             ))}
           </div>
@@ -213,6 +217,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             if (next) triggerHaptic('tap');
           }}
         />
+
+        {onReplayIntro && (
+          <div className="pt-2 border-t border-slate-800 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                sounds.unlockAudio();
+                sounds.playClick();
+                onReplayIntro();
+              }}
+              className="px-4 py-2 border-2 border-amber-400/80 bg-amber-950/75 hover:bg-amber-900/90 text-amber-200 ui-label font-black flex items-center gap-2 cursor-pointer transition-colors"
+            >
+              <Play className="w-4 h-4 fill-amber-300 text-amber-300" aria-hidden="true" />
+              <span>{lang === 'en-US' ? 'REPLAY OPENING INTRO' : 'REVER ABERTURA CINEMATOGRÁFICA'}</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
