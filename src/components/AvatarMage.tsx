@@ -49,7 +49,7 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
       case 'water':
         return 'from-cyan-500 via-sky-400 to-blue-600 shadow-[0_0_25px_rgba(2,132,199,0.85)]';
       case 'earth':
-        return 'from-emerald-500 via-green-400 to-teal-600 shadow-[0_0_25px_rgba(22,163,74,0.85)]';
+        return 'from-amber-800 via-yellow-800 to-stone-700 shadow-[0_0_25px_rgba(146,64,14,0.88)]';
       case 'air':
         return 'from-teal-500 via-emerald-400 to-cyan-500 shadow-[0_0_25px_rgba(13,148,136,0.85)]';
       case 'light':

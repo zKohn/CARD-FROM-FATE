@@ -38,7 +38,7 @@ function getKiPalette(
     case 'water':
       return { core: '#e0f2fe', mid: '#38bdf8', outer: '#0284c7', hasLightning: false };
     case 'earth':
-      return { core: '#dcfce7', mid: '#4ade80', outer: '#15803d', hasLightning: false };
+      return { core: '#e7c697', mid: '#9a5b25', outer: '#5c3317', hasLightning: false };
     case 'air':
       return { core: '#ccfbf1', mid: '#2dd4bf', outer: '#0f766e', hasLightning: false };
     case 'light':
@@ -80,6 +80,7 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
     }
 
     const isWater = (!formOverlay || formOverlay === 'BASIC') && elementAura === 'water';
+    const isEarth = (!formOverlay || formOverlay === 'BASIC') && elementAura === 'earth';
     if (isWater && layer === 'front') {
       ctx.clearRect(0, 0, W, H);
       return;
@@ -90,26 +91,101 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
     const logicalSize = 256;
 
     // Partículas persistentes para movimento fluido
-    const baseCount = isWater ? 34 : layer === 'back' ? 18 : 14;
-    const particleCount = isMobileLight ? Math.max(8, Math.round(baseCount * 0.55)) : baseCount;
-    const particles = Array.from({ length: particleCount }, () => {
-      const startX = isWater ? logicalSize * 0.08 + Math.random() * logicalSize * 0.84 : logicalSize * 0.14 + Math.random() * logicalSize * 0.72;
+    const baseCount = isWater ? 34 : isEarth ? (layer === 'back' ? 22 : 4) : layer === 'back' ? 18 : 14;
+    const particleCount = isMobileLight ? Math.max(isEarth && layer === 'front' ? 2 : 8, Math.round(baseCount * 0.55)) : baseCount;
+    const pickEarthFrontEdgeX = () =>
+      Math.random() < 0.5
+        ? logicalSize * (0.04 + Math.random() * 0.17)
+        : logicalSize * (0.79 + Math.random() * 0.17);
+    const particles = Array.from({ length: particleCount }, (_, idx) => {
+      const startX = isWater
+        ? logicalSize * 0.08 + Math.random() * logicalSize * 0.84
+        : isEarth
+          ? layer === 'front'
+            ? pickEarthFrontEdgeX()
+            : logicalSize * 0.06 + Math.random() * logicalSize * 0.88
+          : logicalSize * 0.14 + Math.random() * logicalSize * 0.72;
+      // Polígono angular irregular para fragmentos de pedra (Terra)
+      const vertexCount = 5 + (idx % 2);
+      const rockVerts = Array.from({ length: vertexCount }, (__, vi) => {
+        const ang = (vi / vertexCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+        const rad = 0.68 + Math.random() * 0.45;
+        return { ang, rad };
+      });
+      const rockTones = ['#7c4d2b', '#633b1f', '#8f5e38', '#573620', '#73533d'];
       return {
         x: startX,
         baseX: startX,
         y: Math.random() * (logicalSize + 20),
-        vy: isWater ? 0.24 + Math.random() * 0.4 : 1.2 + Math.random() * 2.4,
-        vx: (Math.random() - 0.5) * 0.8,
-        swayAmp: isWater ? 5 + Math.random() * 9 : 1.2,
+        vy: isWater
+          ? 0.24 + Math.random() * 0.4
+          : isEarth
+            ? (layer === 'back' ? 0.6 + Math.random() * 0.95 : 0.85 + Math.random() * 1.1)
+            : 1.2 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * (isEarth ? 0.45 : 0.8),
+        swayAmp: isWater ? 5 + Math.random() * 9 : isEarth ? (layer === 'front' ? 2 + Math.random() * 2.5 : 3.5 + Math.random() * 5) : 1.2,
         size: isWater
           ? 3.5 + Math.random() * 9
-          : layer === 'back'
-            ? 4 + Math.random() * 10
-            : 1.5 + Math.random() * 2.5,
-        alpha: isWater ? 0.55 + Math.random() * 0.4 : 0.3 + Math.random() * 0.7,
-        phase: Math.random() * Math.PI * 2
+          : isEarth
+            ? (layer === 'back' ? 6.5 + Math.random() * 9 : 2.2 + Math.random() * 2.4)
+            : layer === 'back'
+              ? 4 + Math.random() * 10
+              : 1.5 + Math.random() * 2.5,
+        alpha: isWater ? 0.55 + Math.random() * 0.4 : isEarth ? (layer === 'back' ? 0.88 + Math.random() * 0.12 : 0.72 + Math.random() * 0.2) : 0.3 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * (layer === 'back' ? 0.045 : 0.08),
+        rockVerts,
+        rockFill: rockTones[idx % rockTones.length]
       };
     });
+
+    const drawEarthRock = (
+      px: number,
+      py: number,
+      r: number,
+      rot: number,
+      alpha: number,
+      verts: Array<{ ang: number; rad: number }>,
+      fill: string
+    ) => {
+      const edgeFade = Math.min(1, Math.max(0, py / 26)) * Math.min(1, Math.max(0, (H + 10 - py) / 24));
+      const finalAlpha = alpha * edgeFade;
+      if (finalAlpha <= 0.02) return;
+
+      ctx.save();
+      ctx.globalAlpha = finalAlpha;
+      ctx.translate(px, py);
+      ctx.rotate(rot);
+
+      // Corpo angular da pedra
+      ctx.beginPath();
+      verts.forEach((v, i) => {
+        const vx = Math.cos(v.ang) * r * v.rad;
+        const vy = Math.sin(v.ang) * r * v.rad;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = '#29170b';
+      ctx.lineWidth = r > 7 ? 1.8 : 1.2;
+      ctx.stroke();
+
+      // Faceta iluminada para dar volume rochoso
+      if (verts.length >= 3) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(verts[0].ang) * r * verts[0].rad * 0.85, Math.sin(verts[0].ang) * r * verts[0].rad * 0.85);
+        ctx.lineTo(Math.cos(verts[1].ang) * r * verts[1].rad * 0.85, Math.sin(verts[1].ang) * r * verts[1].rad * 0.85);
+        ctx.closePath();
+        ctx.fillStyle = '#c89b6c';
+        ctx.globalAlpha = finalAlpha * 0.55;
+        ctx.fill();
+      }
+      ctx.restore();
+    };
 
     const drawWaterBubble = (px: number, py: number, r: number, alpha: number) => {
       const edgeFade = Math.min(1, Math.max(0, py / 34)) * Math.min(1, Math.max(0, (H + 8 - py) / 28));
@@ -159,7 +235,7 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, logicalSize, logicalSize);
 
-        // Labaredas verticais estilizadas ou bolhas ascendentes suaves (Água)
+        // Labaredas verticais estilizadas, bolhas (Água) ou pedaços de pedra subindo (Terra)
         ctx.globalAlpha = 0.85;
         for (const p of particles) {
           p.y -= p.vy;
@@ -171,6 +247,14 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
             const wobbleX = p.baseX + Math.sin(t * 0.65 + p.phase) * p.swayAmp;
             const breatheR = p.size * (1 + Math.sin(t * 0.9 + p.phase) * 0.05);
             drawWaterBubble(wobbleX, p.y, breatheR, p.alpha * 0.82);
+          } else if (isEarth) {
+            p.rotation += p.rotSpeed;
+            if (p.y < -20) {
+              p.y = H + 14;
+              p.baseX = W * 0.08 + Math.random() * W * 0.84;
+            }
+            const driftX = p.baseX + Math.sin(t * 0.55 + p.phase) * p.swayAmp;
+            drawEarthRock(driftX, p.y, p.size, p.rotation, p.alpha * 0.92, p.rockVerts, p.rockFill);
           } else {
             p.x += Math.sin(t + p.phase) * 0.9;
             if (p.y < -20) {
@@ -184,8 +268,8 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
           }
         }
       } else {
-        // Camada frontal: bolhas suaves (Água) ou faíscas ascendentes e arcos elétricos
-        ctx.globalCompositeOperation = isWater ? 'source-over' : 'screen';
+        // Camada frontal: bolhas (Água), fragmentos de pedra voando (Terra) ou faíscas/raios
+        ctx.globalCompositeOperation = isWater || isEarth ? 'source-over' : 'screen';
         for (const p of particles) {
           if (isWater) {
             p.y -= p.vy * 1.15;
@@ -196,6 +280,15 @@ export const KiAuraCanvas: React.FC<KiAuraCanvasProps> = ({
             const wobbleX = p.baseX + Math.sin(t * 0.7 + p.phase) * p.swayAmp;
             const breatheR = p.size * (1 + Math.sin(t * 1.0 + p.phase) * 0.05);
             drawWaterBubble(wobbleX, p.y, breatheR, p.alpha);
+          } else if (isEarth) {
+            p.y -= p.vy * 1.1;
+            p.rotation += p.rotSpeed;
+            if (p.y < -16) {
+              p.y = H + 10;
+              p.baseX = pickEarthFrontEdgeX();
+            }
+            const driftX = p.baseX + Math.sin(t * 0.75 + p.phase) * p.swayAmp;
+            drawEarthRock(driftX, p.y, p.size, p.rotation, p.alpha * 0.85, p.rockVerts, p.rockFill);
           } else {
             p.y -= p.vy * 1.4;
             p.x += p.vx + Math.sin(t * 1.5 + p.phase) * 0.5;

@@ -705,28 +705,74 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           ) : (
             <g id="ears-human">
-              {/* Orelha Humana Esquerda: Compacta, Arredondada (Y: 58..74, X: 30..37) */}
+              {/* Orelha Humana Esquerda: curva anatômica anime integrada à linha do rosto (sem costura vertical) */}
               <path
-                d="M 37,58 C 30,58 29,66 31,74 C 34,75 37,73 37,71 Z"
+                d="M 36.8,57.5 C 32,56.2 29.4,60.2 30.2,66 C 30.8,70.6 33.2,74.6 36.4,74.8 C 37.8,74.9 38.8,73.6 39.5,71.8 L 38.5,58 Z"
                 fill={skinBase}
-                stroke={skinOutline}
-                strokeWidth="1.5"
               />
               <path
-                d="M 35,62 C 32,62 31,66 33,70 Z"
+                d="M 36.2,60.8 C 33.4,60.4 32,63.2 32.6,66.8 C 33.1,69.5 34.8,71.4 36.6,71.2 C 37.2,68.6 37,64.2 36.2,60.8 Z"
                 fill={skinShadow}
+                opacity={0.58}
+              />
+              <path
+                d="M 36.6,57.6 C 32,56.3 29.4,60.2 30.2,66 C 30.8,70.6 33.2,74.6 36.4,74.8 C 37.6,74.8 38.6,73.8 39.2,72.2"
+                fill="none"
+                stroke={skinOutline}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 35.8,61.2 C 33.2,60.8 32,63.4 32.8,66.6 C 33.3,68.6 34.7,69.6 35.8,69"
+                fill="none"
+                stroke={skinOutline}
+                strokeWidth="1.05"
+                strokeLinecap="round"
+                opacity={0.78}
+              />
+              <path
+                d="M 35.2,65.2 Q 33.9,66.6 35.1,68.2"
+                fill="none"
+                stroke={skinOutline}
+                strokeWidth="1"
+                strokeLinecap="round"
+                opacity={0.72}
               />
 
-              {/* Orelha Humana Direita: Compacta, Arredondada (Y: 58..74, X: 91..98) */}
+              {/* Orelha Humana Direita: espelho exato integrado à mandíbula */}
               <path
-                d="M 91,58 C 98,58 99,66 97,74 C 94,75 91,73 91,71 Z"
+                d="M 91.2,57.5 C 96,56.2 98.6,60.2 97.8,66 C 97.2,70.6 94.8,74.6 91.6,74.8 C 90.2,74.9 89.2,73.6 88.5,71.8 L 89.5,58 Z"
                 fill={skinBase}
-                stroke={skinOutline}
-                strokeWidth="1.5"
               />
               <path
-                d="M 93,62 C 96,62 97,66 95,70 Z"
+                d="M 91.8,60.8 C 94.6,60.4 96,63.2 95.4,66.8 C 94.9,69.5 93.2,71.4 91.4,71.2 C 90.8,68.6 91,64.2 91.8,60.8 Z"
                 fill={skinShadow}
+                opacity={0.58}
+              />
+              <path
+                d="M 91.4,57.6 C 96,56.3 98.6,60.2 97.8,66 C 97.2,70.6 94.8,74.6 91.6,74.8 C 90.4,74.8 89.4,73.8 88.8,72.2"
+                fill="none"
+                stroke={skinOutline}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 92.2,61.2 C 94.8,60.8 96,63.4 95.2,66.6 C 94.7,68.6 93.3,69.6 92.2,69"
+                fill="none"
+                stroke={skinOutline}
+                strokeWidth="1.05"
+                strokeLinecap="round"
+                opacity={0.78}
+              />
+              <path
+                d="M 92.8,65.2 Q 94.1,66.6 92.9,68.2"
+                fill="none"
+                stroke={skinOutline}
+                strokeWidth="1"
+                strokeLinecap="round"
+                opacity={0.72}
               />
             </g>
           )}
