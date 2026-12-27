@@ -457,19 +457,33 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
               <span>ELIMINADO — SAIR</span>
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={coinActive || Boolean(pendingTb)}
-              onClick={() => {
-                sounds.playClick();
-                onEnterArena();
-              }}
-              className="arcade-btn px-5 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-slate-950 border-2 border-amber-200 ui-subtitle font-black flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>ENTRAR NA ARENA</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </button>
+            <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={coinActive || Boolean(pendingTb)}
+                onClick={() => {
+                  sounds.playUnequip();
+                  onExitEliminated();
+                }}
+                className="px-3 py-2 bg-slate-900 hover:bg-rose-950 disabled:opacity-45 border border-rose-500/70 text-rose-200 ui-label flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>DESISTIR</span>
+              </button>
+              <button
+                type="button"
+                disabled={coinActive || Boolean(pendingTb)}
+                onClick={() => {
+                  sounds.playClick();
+                  onEnterArena();
+                }}
+                className="arcade-btn px-5 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-slate-950 border-2 border-amber-200 ui-subtitle font-black flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>ENTRAR NA ARENA</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
           )}
         </div>
 

@@ -186,33 +186,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <span>{t(language, 'nav.guide')}</span>
           </button>
 
-          {/* Audio & Volumes Menu Button */}
-          <button
-            type="button"
-            onClick={onOpenAudioMenu}
-            aria-label="Abrir menu de volumes"
-            className={`px-3.5 py-2 rounded-none border-2 ui-label flex items-center gap-2 transition-all cursor-pointer ${
-              !isAudioMuted
-                ? 'bg-amber-950 border-amber-500 text-amber-200 hover:bg-amber-900'
-                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
-            }`}
-            title={t(language, 'nav.audio')}
-          >
-            {isAudioMuted ? <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
-            <span className="hidden sm:inline">{t(language, 'nav.audio')}</span>
-          </button>
-
-          {/* Settings & Accessibility Button */}
+          {/* Settings & Audio Button */}
           {onOpenSettings && (
             <button
               type="button"
               onClick={onOpenSettings}
               aria-label={t(language, 'settings.title')}
-              className="px-3 py-2 rounded-none border-2 border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-amber-400 text-slate-200 hover:text-amber-200 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-none border-2 border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-amber-400 text-slate-200 hover:text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
               title={t(language, 'settings.title')}
             >
               <SlidersHorizontal className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-              <span className="hidden lg:inline">{t(language, 'nav.settings')}</span>
+              <span className="hidden sm:inline">{t(language, 'nav.settings')}</span>
             </button>
           )}
 

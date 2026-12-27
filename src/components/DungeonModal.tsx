@@ -478,65 +478,6 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                     <span>{localizedDungeon.unlockRequirement?.description || selectedUnlockStatus.reason}</span>
                   </div>
                 )}
-
-                {/* Selos de Risco (Modificadores Opcionais em expedições já concluídas) */}
-                {!isActive && (
-                  <div className="game-well p-2.5 space-y-2 border border-rose-500/40">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="ui-label text-rose-300 flex items-center gap-1.5">
-                        <Flame className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                        <span>{t(language, 'risk.title')}</span>
-                      </span>
-                      {isCleared ? (
-                        <span className="ui-label text-amber-300">
-                          {activeSealBonusPct > 0
-                            ? `+${activeSealBonusPct}% XP`
-                            : bestRiskSealsCleared > 0
-                              ? `${t(language, 'risk.bestRecord')}: ${bestRiskSealsCleared}/4`
-                              : '0/4'}
-                        </span>
-                      ) : (
-                        <span className="ui-label text-slate-400 flex items-center gap-1">
-                          <Lock className="w-3 h-3" />
-                          <span>{language === 'en-US' ? 'Clear first' : 'Conclua antes'}</span>
-                        </span>
-                      )}
-                    </div>
-                    {isCleared ? (
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {RISK_SEALS.map((seal) => {
-                          const active = selectedRiskSeals.includes(seal.id);
-                          const { name: sealName, description: sealDesc } = localizeRiskSeal(language, seal);
-                          return (
-                            <button
-                              key={seal.id}
-                              type="button"
-                              onClick={() => toggleRiskSeal(seal.id)}
-                              title={sealDesc}
-                              className={`p-1.5 border text-left transition-all cursor-pointer ${
-                                active
-                                  ? 'bg-rose-950/85 border-rose-400 text-rose-100 shadow-[0_0_10px_rgba(244,63,94,0.3)]'
-                                  : 'bg-slate-900/75 border-slate-700/80 text-slate-300 hover:border-rose-400/60'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="ui-label truncate">{sealName}</span>
-                                <span className="ui-num text-amber-300 shrink-0">+{seal.xpBonusPct}%</span>
-                              </div>
-                              <p className="ui-body text-slate-400 leading-tight line-clamp-2 mt-0.5">
-                                {sealDesc}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="ui-body text-slate-400 leading-snug">
-                        {t(language, 'risk.lockedHint')}
-                      </p>
-                    )}
-                  </div>
-                )}
               </div>
 
               {/* Action Buttons */}

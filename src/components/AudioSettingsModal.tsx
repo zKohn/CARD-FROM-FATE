@@ -29,6 +29,15 @@ const EVENT_PREVIEW_OPTIONS: Array<{ id: OrchestraTrackId; label: string }> = [
   { id: 'demo_dies_irae', label: 'Dies Irae (Verdi)' }
 ];
 
+export interface AudioSettingsPanelProps {
+  volumes: AudioVolumes;
+  onChangeVolumes: (next: AudioVolumes) => void;
+  activeTrack?: { title: string; inspiration: string } | null;
+  onOpenVfxLab?: () => void;
+  onClose?: () => void;
+  isActive?: boolean;
+}
+
 interface AudioSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -44,13 +53,13 @@ const DEFAULT_AUDIO_VOLUMES: AudioVolumes = {
   music: 0.85
 };
 
-export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
-  isOpen,
-  onClose,
+export const AudioSettingsPanel: React.FC<AudioSettingsPanelProps> = ({
   volumes,
   onChangeVolumes,
   activeTrack,
-  onOpenVfxLab
+  onOpenVfxLab,
+  onClose,
+  isActive = true
 }) => {
   const prevVolumesRef = useRef<AudioVolumes>({ ...DEFAULT_AUDIO_VOLUMES });
   const [previewTrack, setPreviewTrack] = useState<OrchestraTrackId | null>(null);
@@ -58,7 +67,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
   const [stemToggles, setStemToggles] = useState<Record<StemRole, boolean>>(() => sounds.getStemToggles());
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isActive) return;
     if (volumes.master > 0) prevVolumesRef.current.master = volumes.master;
     if (volumes.music > 0) prevVolumesRef.current.music = volumes.music;
     if (volumes.sfx > 0) prevVolumesRef.current.sfx = volumes.sfx;
@@ -72,28 +81,18 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
       if (next.coreReady) window.clearInterval(timer);
     }, 500);
     return () => window.clearInterval(timer);
-  }, [isOpen]);
+  }, [isActive]);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isActive) {
       sounds.setMusicPreviewTrack(null);
       setPreviewTrack(null);
       return;
     }
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKey);
     return () => {
-      window.removeEventListener('keydown', handleKey);
       sounds.setMusicPreviewTrack(null);
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [isActive]);
 
   const displayedTrack = previewTrack ? sounds.getActiveOrchestraTrack() : activeTrack;
 
@@ -275,6 +274,133 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
   const isMutedAll = volumes.master <= 0;
 
   return (
+    <div className="space-y-3">
+      {/* Sliders */}
+      <div className="space-y-3">
+        {rows.map((row) => {
+          const pct = Math.round(volumes[row.key] * 100);
+          const muted = pct <= 0 || (row.key !== 'master' && masterMuted);
+          return (
+            <div
+              key={row.key}
+              className="p-3 border border-slate-800 bg-slate-900/70 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleMuteChannel(row.key)}
+                    aria-label={volumes[row.key] > 0 ? `Silenciar ${row.label}` : `Ativar ${row.label}`}
+                    aria-pressed={volumes[row.key] <= 0}
+                    className={`p-1.5 border transition-colors cursor-pointer shrink-0 ${
+                      muted
+                        ? 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'
+                        : 'border-amber-500/50 bg-slate-950 hover:border-amber-400'
+                    }`}
+                  >
+                    {row.icon}
+                  </button>
+                  <div className="min-w-0">
+                    <label htmlFor={`volume-${row.key}`} className={`ui-subtitle block ${muted ? 'text-slate-400' : row.accent}`}>
+                      {row.label}
+                    </label>
+                    <p className="ui-body text-slate-400">{row.hint}</p>
+                  </div>
+                </div>
+                <span className={`ui-num shrink-0 min-w-[3.25rem] text-right ${muted ? 'text-slate-500' : 'text-slate-100'}`}>
+                  {pct}%
+                </span>
+              </div>
+
+              <input
+                id={`volume-${row.key}`}
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={pct}
+                onChange={(e) => updateChannel(row.key, Number(e.target.value))}
+                onPointerUp={row.previewOnRelease ? handlePreviewSfx : undefined}
+                onKeyUp={row.previewOnRelease ? handlePreviewSfx : undefined}
+                className={`w-full h-2 bg-slate-800 cursor-pointer ${row.trackAccent}`}
+              />
+
+              {row.extra}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer Actions */}
+      <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toggleMuteChannel('master')}
+            className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-rose-500/70 hover:text-rose-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isMutedAll ? 'Ativar Som' : 'Silenciar Tudo'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              prevVolumesRef.current = { ...DEFAULT_AUDIO_VOLUMES };
+              onChangeVolumes({ ...DEFAULT_AUDIO_VOLUMES });
+              (['base', 'percussion', 'choir', 'brass'] as StemRole[]).forEach((r) => {
+                sounds.setStemEnabled(r, true);
+              });
+              setStemToggles({ base: true, percussion: true, choir: true, brass: true });
+              setTimeout(() => sounds.playVolumePreview(), 30);
+            }}
+            className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-amber-500/70 hover:text-amber-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Padrão</span>
+          </button>
+          {onOpenVfxLab && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose?.();
+                onOpenVfxLab();
+              }}
+              className="px-3 py-1.5 border border-indigo-500/70 bg-indigo-950/70 hover:bg-indigo-900 text-indigo-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Testar VFX</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
+  isOpen,
+  onClose,
+  volumes,
+  onChangeVolumes,
+  activeTrack,
+  onOpenVfxLab
+}) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+  const isMutedAll = volumes.master <= 0;
+
+  return (
     <div
       className="fixed inset-0 z-[75] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3"
       role="dialog"
@@ -286,7 +412,6 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
         className="w-full max-w-md max-h-[calc(var(--app-height,100svh)*0.88)] overflow-y-auto overflow-x-hidden scrollbar-thin bg-slate-950 border-2 border-amber-500/70 shadow-2xl p-4 sm:p-5 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 border border-amber-500/60 bg-amber-950/50 flex items-center justify-center shrink-0">
@@ -315,111 +440,14 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
           </button>
         </div>
 
-        {/* Sliders */}
-        <div className="space-y-3">
-          {rows.map((row) => {
-            const pct = Math.round(volumes[row.key] * 100);
-            const muted = pct <= 0 || (row.key !== 'master' && masterMuted);
-            return (
-              <div
-                key={row.key}
-                className="p-3 border border-slate-800 bg-slate-900/70 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleMuteChannel(row.key)}
-                      aria-label={volumes[row.key] > 0 ? `Silenciar ${row.label}` : `Ativar ${row.label}`}
-                      aria-pressed={volumes[row.key] <= 0}
-                      className={`p-1.5 border transition-colors cursor-pointer shrink-0 ${
-                        muted
-                          ? 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'
-                          : 'border-amber-500/50 bg-slate-950 hover:border-amber-400'
-                      }`}
-                    >
-                      {row.icon}
-                    </button>
-                    <div className="min-w-0">
-                      <label htmlFor={`volume-${row.key}`} className={`ui-subtitle block ${muted ? 'text-slate-400' : row.accent}`}>
-                        {row.label}
-                      </label>
-                      <p className="ui-body text-slate-400">{row.hint}</p>
-                    </div>
-                  </div>
-                  <span className={`ui-num shrink-0 min-w-[3.25rem] text-right ${muted ? 'text-slate-500' : 'text-slate-100'}`}>
-                    {pct}%
-                  </span>
-                </div>
-
-                <input
-                  id={`volume-${row.key}`}
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={pct}
-                  onChange={(e) => updateChannel(row.key, Number(e.target.value))}
-                  onPointerUp={row.previewOnRelease ? handlePreviewSfx : undefined}
-                  onKeyUp={row.previewOnRelease ? handlePreviewSfx : undefined}
-                  className={`w-full h-2 bg-slate-800 cursor-pointer ${row.trackAccent}`}
-                />
-
-                {row.extra}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Footer Actions */}
-        <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => toggleMuteChannel('master')}
-              className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-rose-500/70 hover:text-rose-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isMutedAll ? 'Ativar Som' : 'Silenciar Tudo'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                prevVolumesRef.current = { ...DEFAULT_AUDIO_VOLUMES };
-                onChangeVolumes({ ...DEFAULT_AUDIO_VOLUMES });
-                (['base', 'percussion', 'choir', 'brass'] as StemRole[]).forEach((r) => {
-                  sounds.setStemEnabled(r, true);
-                });
-                setStemToggles({ base: true, percussion: true, choir: true, brass: true });
-                setTimeout(() => sounds.playVolumePreview(), 30);
-              }}
-              className="px-3 py-1.5 border border-slate-700 bg-slate-900 hover:border-amber-500/70 hover:text-amber-200 text-slate-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Padrão</span>
-            </button>
-            {onOpenVfxLab && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenVfxLab();
-                }}
-                className="px-3 py-1.5 border border-indigo-500/70 bg-indigo-950/70 hover:bg-indigo-900 text-indigo-200 ui-label flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Testar VFX</span>
-              </button>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 border border-amber-500 bg-amber-950/90 hover:bg-amber-900 text-amber-200 ui-label transition-colors cursor-pointer"
-          >
-            Fechar
-          </button>
-        </div>
+        <AudioSettingsPanel
+          volumes={volumes}
+          onChangeVolumes={onChangeVolumes}
+          activeTrack={activeTrack}
+          onOpenVfxLab={onOpenVfxLab}
+          onClose={onClose}
+          isActive={isOpen}
+        />
       </div>
     </div>
   );

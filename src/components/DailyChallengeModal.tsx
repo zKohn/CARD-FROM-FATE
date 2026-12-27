@@ -179,26 +179,8 @@ export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
-            <span className="ui-label text-rose-300 flex items-center gap-1 mr-1">
-              <Flame className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
-              <span>{isEn ? 'ACTIVE SEALS:' : 'SELOS ATIVOS:'}</span>
-            </span>
-            {spec.riskSeals.map((sealId) => {
-              const def = getRiskSealById(sealId);
-              if (!def) return null;
-              const { name, description: desc } = localizeRiskSeal(language, def);
-              return (
-                <span
-                  key={sealId}
-                  title={desc}
-                  className="ui-label px-2 py-0.5 bg-rose-950/75 border border-rose-400/75 text-rose-200"
-                >
-                  {name} (+{def.xpBonusPct}% XP)
-                </span>
-              );
-            })}
-            <span className="ui-label px-2 py-0.5 bg-amber-950/70 border border-amber-500/60 text-amber-200 ml-auto">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-slate-800/80">
+            <span className="ui-label px-2 py-0.5 bg-amber-950/70 border border-amber-500/60 text-amber-200">
               +${spec.startingCoins} {isEn ? 'START GOLD' : 'OURO INICIAL'}
             </span>
           </div>

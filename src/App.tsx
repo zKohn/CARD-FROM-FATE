@@ -266,9 +266,6 @@ const SettingsModal = lazy(() =>
 const DailyChallengeModal = lazy(() =>
   import('./components/DailyChallengeModal').then((m) => ({ default: m.DailyChallengeModal }))
 );
-const AudioSettingsModal = lazy(() =>
-  import('./components/AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal }))
-);
 const VfxDevPanel = lazy(() =>
   import('./vfx/VfxDevPanel').then((m) => ({ default: m.VfxDevPanel }))
 );
@@ -612,6 +609,7 @@ export const App: React.FC = () => {
   const [introMusicHandedOff, setIntroMusicHandedOff] = useState(false);
   const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'general' | 'audio'>('general');
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => Boolean(initialPrefsRef.current.reducedMotion));
   const [batterySaver, setBatterySaver] = useState<boolean>(() => Boolean(initialPrefsRef.current.batterySaver));
   const [colorblindSuits, setColorblindSuits] = useState<boolean>(() => Boolean(initialPrefsRef.current.colorblindSuits));
@@ -788,7 +786,16 @@ export const App: React.FC = () => {
     sfx: initialPrefsRef.current.sfxVolume ?? 0.8,
     music: initialPrefsRef.current.musicVolume ?? (initialPrefsRef.current.musicEnabled === false ? 0 : 0.85)
   }));
-  const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
+  const openAudioSettings = () => {
+    sounds.unlockAudio();
+    setSettingsTab('audio');
+    setIsSettingsOpen(true);
+  };
+  const openGeneralSettings = () => {
+    sounds.playClick();
+    setSettingsTab('general');
+    setIsSettingsOpen(true);
+  };
   const [isVfxLabOpen, setIsVfxLabOpen] = useState(false);
   const isAudioMuted =
     audioVolumes.master <= 0 || (audioVolumes.sfx <= 0 && audioVolumes.music <= 0);
@@ -1574,7 +1581,7 @@ export const App: React.FC = () => {
     setNewlyUnlockedDungeons,
     setChestModalState,
     disabledFairySlot,
-    arenaWeather: currentArenaWeather,
+    arenaWeather: null,
     isTrainingMode,
     onTrainingDamage: (dmg) => {
       setTrainingStats((prev) => ({
@@ -3242,10 +3249,10 @@ export const App: React.FC = () => {
     });
   }, [handleExitAcademy]);
 
-  const handleStartDungeon = (dungeonId: string, riskSeals?: RiskSealId[]) => {
+  const handleStartDungeon = (dungeonId: string, _riskSeals?: RiskSealId[]) => {
     missionRunRef.current = { usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 };
     resetRunTelemetry();
-    startDungeonFloor(dungeonId, 1, 1, riskSeals || []);
+    startDungeonFloor(dungeonId, 1, 1, []);
   };
 
   const handleStartDailyChallenge = (spec: DailyChallengeSpec) => {
@@ -3253,7 +3260,7 @@ export const App: React.FC = () => {
     resetRunTelemetry();
     setIsDailyModalOpen(false);
     setIsTrainingMode(false);
-    startDungeonFloor(spec.dungeon.id, 1, 1, spec.riskSeals, {
+    startDungeonFloor(spec.dungeon.id, 1, 1, [], {
       dateKey: spec.dateKey,
       seedNumber: spec.seedNumber,
       grimoireOverride: spec.grimoire,
@@ -4280,7 +4287,7 @@ export const App: React.FC = () => {
     isGrimoireOpen ||
     isGuideOpen ||
     isDeckModalOpen ||
-    isAudioMenuOpen ||
+    isSettingsOpen ||
     isVfxLabOpen ||
     legalModalTab !== null ||
     chestModalState.isOpen ||
@@ -4606,10 +4613,7 @@ export const App: React.FC = () => {
           clearedTournamentDifficulties={clearedTournamentDifficulties}
           tutorialCompletedStages={tutorialCompletedStages}
           isAudioMuted={isAudioMuted}
-          onOpenAudioMenu={() => {
-            sounds.unlockAudio();
-            setIsAudioMenuOpen(true);
-          }}
+          onOpenAudioMenu={openAudioSettings}
           isFullscreen={isFullscreen}
           onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
           activeSaveSlot={activeSaveSlot}
@@ -4631,10 +4635,7 @@ export const App: React.FC = () => {
             sounds.playClick();
             setIsPatchNotesOpen(true);
           }}
-          onOpenSettings={() => {
-            sounds.playClick();
-            setIsSettingsOpen(true);
-          }}
+          onOpenSettings={openGeneralSettings}
           onOpenDailyChallenge={() => {
             sounds.playClick();
             setIsDailyModalOpen(true);
@@ -4730,6 +4731,19 @@ export const App: React.FC = () => {
               else if (isTrainingMode) handleExitTraining();
               else setCurrentScreen('title');
             }}
+            onForfeitRun={
+              !activePuzzle && !academySession && !isTrainingMode && activeDungeon?.isDungeonActive
+                ? () => {
+                    const wasTournament = activeDungeon.mode === 'tournament';
+                    handleExitDungeon();
+                    addFloatingText(
+                      wasTournament ? 'Torneio abandonado.' : 'Partida abandonada.',
+                      'text-rose-400 font-bold',
+                      false
+                    );
+                  }
+                : undefined
+            }
             activeDungeon={
               activeDungeon?.isDungeonActive
                 ? {
@@ -4741,14 +4755,8 @@ export const App: React.FC = () => {
                 : null
             }
             isAudioMuted={isAudioMuted}
-            onOpenAudioMenu={() => {
-              sounds.unlockAudio();
-              setIsAudioMenuOpen(true);
-            }}
-            onOpenSettings={() => {
-              sounds.playClick();
-              setIsSettingsOpen(true);
-            }}
+            onOpenAudioMenu={openAudioSettings}
+            onOpenSettings={openGeneralSettings}
             language={language}
             isFullscreen={isFullscreen}
             onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
@@ -4923,19 +4931,6 @@ export const App: React.FC = () => {
                       isTrainingMode={isTrainingMode}
                       compact={isMobileLandscape}
                     />
-                    {currentArenaWeather && (() => {
-                      const wd = getArenaWeatherDisplay(currentArenaWeather, language);
-                      return (
-                        <div
-                          title={`${wd.name} — ${wd.shortRule}`}
-                          className={`pointer-events-auto px-2.5 py-0.5 border flex items-center gap-1.5 backdrop-blur-sm shadow-lg ${currentArenaWeather.accentClass}`}
-                        >
-                          <SuitIcon suit={currentArenaWeather.accentSuit} size={13} />
-                          <span className="ui-label font-bold">{wd.name}:</span>
-                          <span className="ui-body text-slate-100 hidden sm:inline">{wd.shortRule}</span>
-                        </div>
-                      );
-                    })()}
                   </div>
                 );
               })()}
@@ -5337,21 +5332,8 @@ export const App: React.FC = () => {
               setCurrentScreen('battle');
             }}
             onAbandonTournament={() => {
-              clearActiveRun();
-              clearTournamentBroadcast();
-              setTournamentBracket(null);
-              lastRecordedTournamentRoundRef.current = null;
-              setSavedShopOffer(null);
-              setActiveDungeon(null);
-              setActiveBossDialogue(null);
               setIsTournamentModalOpen(false);
-              setIsAdventureShopOpen(false);
-              setBattleEndStatus(null);
-              setCurrentScreen('title');
-              setPlayer((prev) => ({
-                ...prev,
-                adventureState: createEmptyAdventureState()
-              }));
+              handleExitDungeon();
               addFloatingText('Torneio abandonado.', 'text-rose-400 font-bold', false);
             }}
           />
@@ -5654,10 +5636,10 @@ export const App: React.FC = () => {
             onBuyFairy={handleBuyFairy}
             onSellFairy={handleSellFairy}
             onBuyContract={handleBuyContract}
-            onForgeCard={academySession?.phase === 'bazar' ? undefined : handleForgeCard}
+            onForgeCard={undefined}
             onSpendCoins={handleSpendCoins}
             language={language}
-            priceMultiplier={computeRiskPriceMultiplier(activeDungeon?.activeRiskSeals)}
+            priceMultiplier={1}
             onNextFloor={academySession?.phase === 'bazar' ? handleCompleteAcademyBazar : handleProceedToNextFloorAfterShop}
             deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
             signedContractIds={player.adventureState.contractsSigned}
@@ -5956,17 +5938,6 @@ export const App: React.FC = () => {
           />
         )}
 
-        {isAudioMenuOpen && (
-          <AudioSettingsModal
-            isOpen={isAudioMenuOpen}
-            onClose={() => setIsAudioMenuOpen(false)}
-            volumes={audioVolumes}
-            onChangeVolumes={setAudioVolumes}
-            activeTrack={sounds.getActiveOrchestraTrack()}
-            onOpenVfxLab={() => setIsVfxLabOpen(true)}
-          />
-        )}
-
         {isSaveSlotModalOpen && (
           <SaveSlotModal
             isOpen={isSaveSlotModalOpen}
@@ -6021,6 +5992,7 @@ export const App: React.FC = () => {
         {isSettingsOpen && (
           <SettingsModal
             isOpen={isSettingsOpen}
+            initialTab={settingsTab}
             settings={{
               language,
               combatSpeed,
@@ -6037,6 +6009,10 @@ export const App: React.FC = () => {
               if (patch.colorblindSuits !== undefined) setColorblindSuits(patch.colorblindSuits);
               if (patch.hapticsEnabled !== undefined) setHapticsEnabledState(patch.hapticsEnabled);
             }}
+            audioVolumes={audioVolumes}
+            onChangeAudioVolumes={setAudioVolumes}
+            activeTrack={sounds.getActiveOrchestraTrack()}
+            onOpenVfxLab={() => setIsVfxLabOpen(true)}
             onReplayIntro={() => {
               setIsSettingsOpen(false);
               setIntroMusicHandedOff(false);

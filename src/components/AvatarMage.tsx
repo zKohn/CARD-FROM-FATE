@@ -95,40 +95,48 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
   const containerSizes = {
     small: 'w-12 h-12',
     medium: 'w-16 h-16 sm:w-20 sm:h-20',
-    large: 'w-24 h-24 sm:w-28 sm:h-28'
+    large: 'w-32 h-32 sm:w-40 sm:h-40'
   }[size];
 
-  const pixelSizeMap: Record<'small' | 'medium' | 'large', 'sm' | 'md' | 'xl'> = {
-    small: 'sm',
-    medium: 'md',
-    large: 'xl'
-  };
+  const hoverExpandClass =
+    size === 'large'
+      ? 'group-hover:-inset-2'
+      : size === 'medium'
+        ? 'group-hover:-inset-1.5'
+        : 'group-hover:-inset-1';
+
+  const auraExpandClass =
+    size === 'large'
+      ? 'group-hover:-inset-4'
+      : size === 'medium'
+        ? 'group-hover:-inset-3.5'
+        : 'group-hover:-inset-3';
 
   return (
-    <div className="relative group">
+    <div className={`relative group shrink-0 ${containerSizes}`}>
       {/* Borda giratória especial quando o Mago está Ascendido em Joker */}
       {visuals.isAscended && (
         <div
-          className={`absolute -inset-2.5 rounded-2xl bg-gradient-to-r ${visuals.auraGradient} animate-ascended-frame opacity-85 blur-[2px] pointer-events-none`}
+          className={`absolute -inset-2.5 ${auraExpandClass} rounded-2xl bg-gradient-to-r ${visuals.auraGradient} animate-ascended-frame opacity-85 blur-[2px] pointer-events-none transition-[inset] duration-200 ease-out`}
         />
       )}
 
       {/* Energia Ki Extravagante (Grimório Épico+ ou Forma Joker Ascendida) */}
       {hasEnergy && !visuals.isAscended && (
         <div
-          className={`absolute -inset-2 rounded-2xl bg-gradient-to-t ${getKiGlow()} animate-pulse opacity-75 blur-xs pointer-events-none transition-all duration-500`}
+          className={`absolute -inset-2 ${auraExpandClass} rounded-2xl bg-gradient-to-t ${getKiGlow()} animate-pulse opacity-75 blur-xs pointer-events-none transition-[inset,opacity] duration-200 ease-out`}
         />
       )}
 
-      {/* Main Avatar Box with Pixel Art */}
+      {/* Main Avatar Box — expande o quadrado inteiro via inset (zoom vetorial nítido, sem desfoque e sem empurrar layout) */}
       <div
-        className={`${containerSizes} rounded-2xl ${current.bg} border-2 ${
+        className={`absolute inset-0 ${hoverExpandClass} rounded-2xl ${current.bg} border-2 ${
           portraitFrame !== 'classic'
             ? `${frameStyle.borderClass} ${frameStyle.glowClass} ${frameStyle.animated ? 'animate-frame-shimmer' : ''}`
             : `${current.border} ${current.aura}`
         } ${
           isRecoiling ? 'animate-recoil ring-4 ring-rose-500' : ''
-        } flex flex-col items-center justify-between p-1 relative overflow-hidden transition-all duration-300 shadow-xl`}
+        } flex items-center justify-center p-0 overflow-hidden transition-[inset,box-shadow,border-color] duration-200 ease-out shadow-xl group-hover:z-20`}
       >
         {(visuals.isAscended || portraitFrame !== 'classic') && (
           <>
@@ -142,11 +150,15 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
             )}
           </>
         )}
-        {/* Pixel Art Mage Avatar */}
-        <div className="flex-1 flex items-center justify-center filter drop-shadow select-none transform group-hover:scale-105 transition-transform">
+        {/* Anime Mage Portrait (zoom vetorial nítido junto ao quadrado via width/height) */}
+        <div
+          className={`flex items-center justify-center shrink-0 select-none ${
+            size === 'large' ? 'w-[104%] h-[104%]' : 'w-[114%] h-[114%]'
+          }`}
+        >
           <AnimePortrait
             config={effectiveConfig}
-            size={pixelSizeMap[size]}
+            size="fill"
             formOverlay={form}
             isBurstActive={isBurstActive}
             grimoireRarity={grimoireRarity}
@@ -154,15 +166,6 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
             combatAnim={isRecoiling ? 'hit' : combatAnim}
           />
         </div>
-
-        {/* Form Mini Badge at Bottom (apenas em formas Joker ascendidas) */}
-        {visuals.isAscended && (
-          <div className={`w-full ${current.badgeBg} py-0.5 text-center rounded border-t shrink-0 shadow-sm`}>
-            <span className="text-[10px] font-pixel font-bold block truncate px-1">
-              {current.badgeText}
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );

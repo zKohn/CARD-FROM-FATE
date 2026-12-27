@@ -747,14 +747,26 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               </>
             )
           ) : canContinueTournamentGroup && isTournamentMode ? (
-            <button
-              onClick={onAdvanceDungeonFloor || onNextStage}
-              className={`arcade-btn w-full ${isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'} rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl`}
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>IR PARA O BAZAR &amp; VER TABELA</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <>
+              <button
+                onClick={onAdvanceDungeonFloor || onNextStage}
+                className={`arcade-btn w-full ${isMobileLandscape ? 'py-2 px-4 text-xs' : 'py-3.5 px-6 text-sm'} rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-header font-black uppercase tracking-wider border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer shadow-xl`}
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>IR PARA O BAZAR &amp; VER TABELA</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              {onExitDungeon && (
+                <button
+                  type="button"
+                  onClick={onExitDungeon}
+                  className="arcade-btn w-full sm:w-auto py-3 px-4 rounded-2xl bg-slate-900 hover:bg-rose-950 text-rose-200 font-header font-bold text-xs uppercase border border-rose-500/70 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>DESISTIR</span>
+                </button>
+              )}
+            </>
           ) : (
             <button
               onClick={onExitDungeon}

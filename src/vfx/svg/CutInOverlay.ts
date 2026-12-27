@@ -130,12 +130,12 @@ export class CutInOverlay {
     const reduced = Boolean(payload.reducedMotion);
     const defaultDur = hasTwoScreens
       ? reduced
-        ? 1850
-        : 2200
+        ? 2100
+        : 2600
       : reduced
-        ? 1350
+        ? 1500
         : spec.durationMs;
-    const durationMs = Math.max(1200, Math.min(2400, payload.durationMs ?? defaultDur));
+    const durationMs = Math.max(1200, Math.min(3000, payload.durationMs ?? defaultDur));
     const filterId = `vfx-svg-cutin-filter-${++this.seq}`;
     let activePhrase = phase1Phrase;
     let inSecondPhase = false;
@@ -410,7 +410,7 @@ export class CutInOverlay {
 
       if (hasTwoScreens && phase2Phrase) {
         // ===== SEQUÊNCIA DE 2 TELAS PRETAS COM TRANSIÇÃO ÉPICA DE CORTE DIMENSIONAL =====
-        const transitionStartMs = Math.round(durationMs * 0.4);
+        const transitionStartMs = Math.round(durationMs * 0.36);
         const phase2EnterMs = transitionStartMs + (reduced ? 120 : 230);
 
         // Transição entre Tela 1 e Tela 2: corte diagonal luminoso + fechamento rítmico + saída da Frase 1

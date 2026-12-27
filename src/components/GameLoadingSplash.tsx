@@ -3,7 +3,7 @@ import { CardSuit } from '../types';
 import { AppLanguage } from '../i18n/translations';
 import { SuitCardFrame, SuitIcon } from './SuitIcon';
 import { sounds } from '../audio/soundSystem';
-import { Sparkles, Volume2 } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 interface GameLoadingSplashProps {
   language: AppLanguage;
@@ -148,14 +148,8 @@ interface SuitRipple {
 
 function getActSubtitle(
   progress: number,
-  awaitingGateTap: boolean,
   lang: AppLanguage
 ): string {
-  if (awaitingGateTap) {
-    return lang === 'en-US'
-      ? 'THE GRIMOIRE AWAITS YOUR TOUCH'
-      : 'O GRIMÓRIO AGUARDA SEU TOQUE';
-  }
   if (lang === 'en-US') {
     if (progress < 24) return 'ACT I • UNSEALING THE ANCIENT GRIMOIRE';
     if (progress < 66) return 'ACT II • AWAKENING THE 7 PRIMORDIAL SUITS';
@@ -206,7 +200,7 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
   onComplete
 }) => {
   const [progress, setProgress] = useState(6);
-  const [phase, setPhase] = useState<'awakening' | 'ready_gate' | 'climax' | 'curtain_open'>('awakening');
+  const [phase, setPhase] = useState<'awakening' | 'climax' | 'curtain_open'>('awakening');
   const [audioUnlocked, setAudioUnlocked] = useState(() => sounds.isAudioRunning());
   const [canSkip, setCanSkip] = useState(false);
   const [viewport, setViewport] = useState(() => ({
@@ -216,7 +210,7 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const progressRef = useRef(6);
-  const phaseRef = useRef<'awakening' | 'ready_gate' | 'climax' | 'curtain_open'>('awakening');
+  const phaseRef = useRef<'awakening' | 'climax' | 'curtain_open'>('awakening');
   const audioUnlockedRef = useRef(audioUnlocked);
   const firedAwakeningSfxRef = useRef(false);
   const firedFlipSetRef = useRef<Set<number>>(new Set());
@@ -386,7 +380,7 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
     scheduleTimer(() => setCanSkip(true), 350);
 
     const tickProgress = (now: number) => {
-      if (doneRef.current || phaseRef.current === 'ready_gate') return;
+      if (doneRef.current) return;
       const elapsed = now - startTs;
       const t = Math.min(1, elapsed / minShowcaseMs);
       const eased = t < 0.74 ? (t / 0.74) * 0.78 : 0.78 + ((t - 0.74) / 0.26) * 0.22;
@@ -396,16 +390,8 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
       progressRef.current = next;
 
       if ((assetsReady && elapsed >= minShowcaseMs) || elapsed >= hardCapMs) {
-        // Se áudio já está ativo (ou usuário silenciou tudo), abre os portais automaticamente com transição musical suave!
-        // Se o navegador bloqueou autoplay até o 1º clique, aguarda o toque épico no portal para garantir o som da abertura!
-        if (audioUnlockedRef.current || sounds.isAudioRunning() || sounds.isAllAudioMuted()) {
-          executeGateOpenFinale(true);
-        } else {
-          setProgress(100);
-          progressRef.current = 100;
-          setPhase('ready_gate');
-          phaseRef.current = 'ready_gate';
-        }
+        // Entra diretamente com som e transição musical suave, sem pausar para perguntar.
+        executeGateOpenFinale(true);
         return;
       }
       rafId = requestAnimationFrame(tickProgress);
@@ -415,24 +401,19 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [executeGateOpenFinale, reducedMotion, scheduleTimer]);
 
-  // Interação do usuário: desbloqueia áudio imediatamente; no portal pronto (ou após skip) dispara o clímax sonoro
+  // Interação do usuário: desbloqueia áudio imediatamente (se o navegador ainda não permitiu) e permite pular a intro
   const handleUserEngage = useCallback(() => {
     if (doneRef.current) return;
-    const wasLocked = !audioUnlockedRef.current && !sounds.isAudioRunning();
-    if (wasLocked && !sounds.isAllAudioMuted()) {
+    if (!audioUnlockedRef.current && !sounds.isAudioRunning() && !sounds.isAllAudioMuted()) {
       sounds.unlockAudio();
       setAudioUnlocked(true);
       audioUnlockedRef.current = true;
-      // Se tocou cedo durante Ato I/II, desperta o áudio imediatamente sem pular o espetáculo!
-      if (phaseRef.current === 'awakening' && progressRef.current < 82) {
-        if (!firedAwakeningSfxRef.current) {
-          firedAwakeningSfxRef.current = true;
-          sounds.playIntroAwakening();
-        }
-        return;
+      if (phaseRef.current === 'awakening' && !firedAwakeningSfxRef.current) {
+        firedAwakeningSfxRef.current = true;
+        sounds.playIntroAwakening();
       }
     }
-    if (phaseRef.current === 'ready_gate' || canSkip) {
+    if (canSkip) {
       executeGateOpenFinale(true);
     }
   }, [canSkip, executeGateOpenFinale]);
@@ -776,7 +757,6 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
 
   const isCurtainOpen = phase === 'curtain_open';
   const isClimax = phase === 'climax';
-  const isReadyGate = phase === 'ready_gate';
   const isCompactHeight = viewport.h < 500;
   const maxFanSpreadPx = Math.min(186, Math.max(94, Math.round(viewport.w * 0.24)));
   const fanSpreadFactor = Math.min(1, Math.max(0, (progress - 12) / 48));
@@ -1143,7 +1123,7 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
               className={`font-pixel text-2xl sm:text-4xl md:text-5xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-400 to-rose-400 transition-all duration-700 ${
                 progress >= 16 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
               } ${
-                isClimax || isReadyGate
+                isClimax
                   ? 'brightness-125 drop-shadow-[0_0_28px_rgba(251,191,36,0.85)]'
                   : 'drop-shadow-[0_4px_20px_rgba(251,191,36,0.4)]'
               }`}
@@ -1192,81 +1172,36 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
           </div>
         )}
 
-        {/* ZONA INFERIOR: Barra de Carregamento OU Portal Interativo com Desbloqueio Sonoro */}
+        {/* ZONA INFERIOR: Barra de Carregamento Automática (entra direto com som) */}
         <div className="relative z-20 w-full max-w-sm sm:max-w-md space-y-2">
-          {isReadyGate ? (
-            <div className="flex flex-col items-center gap-2 animate-fade-in">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleUserEngage();
-                }}
-                className="arcade-btn w-full px-5 py-3 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 border-2 border-amber-100 ui-subtitle font-black flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_32px_rgba(251,191,36,0.65)] animate-pulse"
-              >
-                <Volume2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {language === 'en-US'
-                    ? 'OPEN THE GRIMOIRE (WITH SOUND)'
-                    : 'ABRIR O GRIMÓRIO (COM SOM)'}
-                </span>
-                <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  executeGateOpenFinale(false);
-                }}
-                className="ui-label text-slate-400 hover:text-slate-200 underline underline-offset-4 cursor-pointer"
-              >
-                {language === 'en-US' ? 'Enter silently' : 'Entrar sem som'}
-              </button>
+          <div className="flex items-center justify-between gap-2">
+            <span className="ui-label text-amber-200/95 truncate">
+              {getActSubtitle(progress, language)}
+            </span>
+            <span className="ui-num text-amber-300 shrink-0 tabular-nums">{progress}%</span>
+          </div>
+
+          <div className="w-full h-3 bg-slate-950/95 border-2 border-amber-400/75 p-0.5 overflow-hidden shadow-[0_0_24px_rgba(245,158,11,0.35)]">
+            <div
+              className="h-full bg-gradient-to-r from-sky-400 via-amber-300 to-purple-500 transition-[width] duration-150 ease-out relative overflow-hidden"
+              style={{ width: `${progress}%` }}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/75 to-transparent animate-boot-bar-glint"
+              />
             </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <span className="ui-label text-amber-200/95 truncate">
-                  {getActSubtitle(progress, false, language)}
-                </span>
-                <span className="ui-num text-amber-300 shrink-0 tabular-nums">{progress}%</span>
-              </div>
+          </div>
 
-              <div className="w-full h-3 bg-slate-950/95 border-2 border-amber-400/75 p-0.5 overflow-hidden shadow-[0_0_24px_rgba(245,158,11,0.35)]">
-                <div
-                  className="h-full bg-gradient-to-r from-sky-400 via-amber-300 to-purple-500 transition-[width] duration-150 ease-out relative overflow-hidden"
-                  style={{ width: `${progress}%` }}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/75 to-transparent animate-boot-bar-glint"
-                  />
-                </div>
-              </div>
-
-              <div className="h-5 flex items-center justify-center pt-0.5">
-                {!audioUnlocked && !sounds.isAllAudioMuted() ? (
-                  <span className="ui-label text-amber-300/90 flex items-center gap-1.5 animate-pulse">
-                    <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>
-                      {language === 'en-US'
-                        ? 'Tap anywhere to awaken audio'
-                        : 'Toque na tela para despertar o som'}
-                    </span>
-                  </span>
-                ) : (
-                  canSkip &&
-                  !isCurtainOpen && (
-                    <span className="ui-label text-slate-400 animate-fade-in">
-                      {language === 'en-US'
-                        ? 'Tap or press Enter to skip'
-                        : 'Toque ou pressione Enter para pular'}
-                    </span>
-                  )
-                )}
-              </div>
-            </>
-          )}
+          <div className="h-5 flex items-center justify-center pt-0.5">
+            {canSkip && !isCurtainOpen && (
+              <span className="ui-label text-slate-400 animate-fade-in">
+                {language === 'en-US'
+                  ? 'Tap or press Enter to skip'
+                  : 'Toque ou pressione Enter para pular'}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>

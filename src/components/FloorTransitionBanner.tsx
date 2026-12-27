@@ -73,12 +73,6 @@ export const FloorTransitionBanner: React.FC<FloorTransitionBannerProps> = ({
         <h2 className="font-pixel text-lg sm:text-2xl text-slate-100 mt-1.5 drop-shadow-[0_2px_10px_rgba(251,191,36,0.35)]">
           {banner.environmentName}
         </h2>
-
-        <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 border bg-slate-900/90 border-slate-700/90">
-          <SuitIcon suit={banner.weather.accentSuit} size={15} />
-          <span className="ui-label text-amber-200">{weatherDisplay.name}:</span>
-          <span className="ui-body text-slate-200">{weatherDisplay.shortRule}</span>
-        </div>
       </div>
     </div>
   );

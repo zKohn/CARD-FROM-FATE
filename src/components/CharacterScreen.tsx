@@ -428,13 +428,13 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           </div>
 
           {/* Avatar Graphic aumentado + botão apenas com ícone de paleta (sem texto "PERSONALIZAR") */}
-          <div className={`flex items-center justify-center ${isMobileLandscape ? 'py-1' : 'py-3'}`}>
+          <div className={`flex items-center justify-center ${isMobileLandscape ? 'py-1.5' : 'py-4'}`}>
             <button
               type="button"
               onClick={() => setIsCustomizerOpen(true)}
               aria-label="Personalizar Mago"
               title="Personalizar Mago"
-              className="relative cursor-pointer transition-transform hover:scale-105 group"
+              className="relative cursor-pointer transition-[filter] hover:brightness-110 group"
             >
               <AvatarMage
                 form={player.form}
@@ -445,8 +445,8 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 grimoireRarity={equipped?.rarity}
                 portraitFrame={activePortraitFrame}
               />
-              <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-slate-900 group-hover:bg-amber-500 text-amber-300 group-hover:text-slate-950 border-2 border-amber-400 flex items-center justify-center shadow-lg transition-colors z-20">
-                <Palette className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-slate-900 group-hover:bg-amber-500 text-amber-300 group-hover:text-slate-950 border-2 border-amber-400 flex items-center justify-center shadow-lg transition-colors z-20">
+                <Palette className="w-4 h-4" aria-hidden="true" />
               </span>
             </button>
           </div>

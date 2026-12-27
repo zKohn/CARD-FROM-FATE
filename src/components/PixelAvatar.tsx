@@ -906,13 +906,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <>
               <path d="M 38,51 L 55,56" stroke={hairOutline} strokeWidth="2.4" strokeLinecap="round" fill="none" />
               <path d="M 73,56 L 90,51" stroke={hairOutline} strokeWidth="2.4" strokeLinecap="round" fill="none" />
-              {/* Símbolo de irritação anime (💢) */}
-              <g id="expr-anger-mark" transform="translate(96, 38)">
-                <path d="M -5,-5 Q -1,-1 -5,3" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M 5,-5 Q 1,-1 5,3" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M -4,-7 Q 0,-3 4,-7" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M -4,5 Q 0,1 4,5" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
-              </g>
             </>
           )}
 
@@ -920,12 +913,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <>
               <path d="M 40,55 C 44,54 50,55 54,56" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
               <path d="M 74,56 C 78,55 84,54 88,55" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-              {/* Letras flutuantes Zzz */}
-              <g id="expr-sleepy-zzz" fill="#93c5fd" fontFamily="monospace" fontWeight="900">
-                <text x="92" y="40" fontSize="9">z</text>
-                <text x="98" y="31" fontSize="11">Z</text>
-                <text x="106" y="21" fontSize="13">Z</text>
-              </g>
             </>
           )}
 
@@ -942,12 +929,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <>
               <path d="M 40,54 L 53,51" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
               <path d="M 75,51 L 88,54" stroke={hairOutline} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-              {/* Estrelas de tontura */}
-              <g id="expr-ko-stars" fill="#fde047" stroke="#b45309" strokeWidth="0.6">
-                <circle cx="96" cy="36" r="2.2" />
-                <circle cx="104" cy="43" r="1.6" />
-                <path d="M 88,28 A 10 3.5 0 0 1 108,34" fill="none" stroke="#fde047" strokeWidth="1.1" strokeDasharray="3 2" />
-              </g>
             </>
           )}
 
@@ -955,12 +936,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <>
               <path d="M 40,53 L 54,52" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
               <path d="M 74,49 Q 81,46 88,50" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
-              {/* Bolinhas de pensamento */}
-              <g id="expr-thinking-dots" fill="#f8fafc" stroke="#475569" strokeWidth="0.9">
-                <circle cx="94" cy="42" r="2" />
-                <circle cx="100" cy="34" r="3" />
-                <ellipse cx="106" cy="24" rx="6.5" ry="5" />
-              </g>
             </>
           )}
 
@@ -968,16 +943,6 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             <>
               <path d="M 39,49 Q 47,45 55,49" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
               <path d="M 73,49 Q 81,45 89,49" stroke={hairOutline} strokeWidth="1.9" strokeLinecap="round" fill="none" />
-              {/* Lâmpada dourada de ideia brilhante */}
-              <g id="expr-eureka-bulb" transform="translate(100, 24)">
-                <line x1="0" y1="-12" x2="0" y2="-16" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
-                <line x1="-9" y1="-7" x2="-12" y2="-10" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" />
-                <line x1="9" y1="-7" x2="12" y2="-10" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" />
-                <line x1="-11" y1="2" x2="-14" y2="2" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
-                <line x1="11" y1="2" x2="14" y2="2" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M -5,5 A 7 7 0 1 1 5,5 L 3.5,9 L -3.5,9 Z" fill="#fef08a" stroke="#d97706" strokeWidth="1.3" />
-                <rect x="-3" y="9" width="6" height="3.2" rx="1" fill="#94a3b8" stroke="#334155" strokeWidth="0.9" />
-              </g>
             </>
           )}
 
@@ -3038,6 +3003,54 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         </g>
           </>
         )}
+
+        {/* Efeitos de expressão em primeiro plano (sempre à frente de cabelos, coroas, chapéus e acessórios) */}
+        <g id="layer-emotion-fx-foreground" pointerEvents="none">
+          {expression === 'annoyed' && (
+            <g id="expr-anger-mark" transform="translate(96, 38)">
+              <path d="M -5,-5 Q -1,-1 -5,3" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M 5,-5 Q 1,-1 5,3" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M -4,-7 Q 0,-3 4,-7" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M -4,5 Q 0,1 4,5" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+            </g>
+          )}
+
+          {expression === 'sleepy' && (
+            <g id="expr-sleepy-zzz" fill="#93c5fd" stroke="#0f172a" strokeWidth="0.5" fontFamily="monospace" fontWeight="900">
+              <text x="92" y="40" fontSize="9">z</text>
+              <text x="98" y="31" fontSize="11">Z</text>
+              <text x="106" y="21" fontSize="13">Z</text>
+            </g>
+          )}
+
+          {expression === 'knocked_out' && (
+            <g id="expr-ko-stars" fill="#fde047" stroke="#b45309" strokeWidth="0.6">
+              <circle cx="96" cy="36" r="2.2" />
+              <circle cx="104" cy="43" r="1.6" />
+              <path d="M 88,28 A 10 3.5 0 0 1 108,34" fill="none" stroke="#fde047" strokeWidth="1.1" strokeDasharray="3 2" />
+            </g>
+          )}
+
+          {expression === 'thinking' && (
+            <g id="expr-thinking-dots" fill="#f8fafc" stroke="#475569" strokeWidth="0.9">
+              <circle cx="94" cy="42" r="2" />
+              <circle cx="100" cy="34" r="3" />
+              <ellipse cx="106" cy="24" rx="6.5" ry="5" />
+            </g>
+          )}
+
+          {expression === 'eureka' && (
+            <g id="expr-eureka-bulb" transform="translate(100, 24)">
+              <line x1="0" y1="-12" x2="0" y2="-16" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="-9" y1="-7" x2="-12" y2="-10" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" />
+              <line x1="9" y1="-7" x2="12" y2="-10" stroke="#fde047" strokeWidth="1.6" strokeLinecap="round" />
+              <line x1="-11" y1="2" x2="-14" y2="2" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
+              <line x1="11" y1="2" x2="14" y2="2" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M -5,5 A 7 7 0 1 1 5,5 L 3.5,9 L -3.5,9 Z" fill="#fef08a" stroke="#d97706" strokeWidth="1.3" />
+              <rect x="-3" y="9" width="6" height="3.2" rx="1" fill="#94a3b8" stroke="#334155" strokeWidth="0.9" />
+            </g>
+          )}
+        </g>
       </svg>
     </div>
   );

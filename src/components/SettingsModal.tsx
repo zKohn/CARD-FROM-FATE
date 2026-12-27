@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppLanguage, SUPPORTED_LANGUAGES, t } from '../i18n/translations';
-import { sounds } from '../audio/soundSystem';
+import { AudioVolumes, sounds } from '../audio/soundSystem';
+import { AudioSettingsPanel } from './AudioSettingsModal';
 import { triggerHaptic } from '../utils/haptics';
 import {
   BatteryCharging,
@@ -11,6 +12,7 @@ import {
   Settings,
   Sparkles,
   Vibrate,
+  Volume2,
   X
 } from 'lucide-react';
 
@@ -23,23 +25,56 @@ export interface AccessibilitySettingsState {
   hapticsEnabled: boolean;
 }
 
+export type SettingsTab = 'general' | 'audio';
+
 interface SettingsModalProps {
   isOpen: boolean;
+  initialTab?: SettingsTab;
   settings: AccessibilitySettingsState;
   onChange: (patch: Partial<AccessibilitySettingsState>) => void;
+  audioVolumes?: AudioVolumes;
+  onChangeAudioVolumes?: (next: AudioVolumes) => void;
+  activeTrack?: { title: string; inspiration: string } | null;
+  onOpenVfxLab?: () => void;
   onReplayIntro?: () => void;
   onClose: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
+  initialTab = 'general',
   settings,
   onChange,
+  audioVolumes,
+  onChangeAudioVolumes,
+  activeTrack,
+  onOpenVfxLab,
   onReplayIntro,
   onClose
 }) => {
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
   const lang = settings.language;
+  const hasAudioTab = Boolean(audioVolumes && onChangeAudioVolumes);
 
   const ToggleRow: React.FC<{
     icon: React.ReactNode;
@@ -115,6 +150,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {/* Abas: Geral | Som */}
+        {hasAudioTab && (
+          <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playCardSelect();
+                setActiveTab('general');
+              }}
+              className={`px-3.5 py-1.5 border-2 ui-label font-black flex items-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === 'general'
+                  ? 'bg-cyan-500 border-cyan-200 text-slate-950'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-400'
+              }`}
+            >
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>GERAL</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sounds.unlockAudio();
+                sounds.playCardSelect();
+                setActiveTab('audio');
+              }}
+              className={`px-3.5 py-1.5 border-2 ui-label font-black flex items-center gap-1.5 cursor-pointer transition-colors ${
+                activeTab === 'audio'
+                  ? 'bg-amber-400 border-amber-200 text-slate-950'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400'
+              }`}
+            >
+              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t(lang, 'nav.audio')}</span>
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'audio' && audioVolumes && onChangeAudioVolumes ? (
+          <AudioSettingsPanel
+            volumes={audioVolumes}
+            onChangeVolumes={onChangeAudioVolumes}
+            activeTrack={activeTrack}
+            onOpenVfxLab={onOpenVfxLab}
+            onClose={onClose}
+            isActive={isOpen && activeTab === 'audio'}
+          />
+        ) : (
+        <>
 
         {/* Seletor Multi-Idioma (PT, EN, ES, 繁體中文, 日本語) */}
         <div className="p-3 bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3 flex-wrap">
@@ -233,6 +317,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span>{lang === 'en-US' ? 'REPLAY OPENING INTRO' : 'REVER ABERTURA CINEMATOGRÁFICA'}</span>
             </button>
           </div>
+        )}
+        </>
         )}
       </div>
     </div>
