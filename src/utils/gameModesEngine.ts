@@ -197,7 +197,7 @@ export function generateTournamentSpellIntent(
     shieldValue: shieldValue > 0 ? shieldValue : undefined,
     healValue: healValue > 0 ? healValue : undefined,
     damageImprove: damageImprove > 0 ? damageImprove : undefined,
-    description: `${handCategory} (${suitLabel}): ${effectParts.join(' • ')}`
+    description: `${handCategory} (${suitLabel}): ${effectParts.join(', ')}`
   };
 }
 
@@ -278,14 +278,14 @@ export function generateTournamentOpponent(
     monster,
     modifier,
     roundName,
-    location: `Coliseu Arcano • ${info.label}`
+    location: `Coliseu Arcano: ${info.label}`
   };
 }
 
 const ENDLESS_DIMENSIONS: { dim: BeingDimension; label: string }[] = [
-  { dim: 'humana', label: 'Torre Infinita • Estrato Material' },
-  { dim: 'vazio', label: 'Torre Infinita • Fenda do Abismo' },
-  { dim: 'espiritual', label: 'Torre Infinita • Salão Astral' }
+  { dim: 'humana', label: 'Torre Infinita: Estrato Material' },
+  { dim: 'vazio', label: 'Torre Infinita: Fenda do Abismo' },
+  { dim: 'espiritual', label: 'Torre Infinita: Salão Astral' }
 ];
 
 const ENDLESS_GUARDIANS_BY_DIM: Record<
@@ -386,7 +386,7 @@ export function generateEndlessEncounter(
       modifier,
       difficulty,
       location: dimInfo.label,
-      floorName: `Andar ${safeFloor} • Eco de ${picked.boss.name.split(',')[0]}`
+      floorName: `Andar ${safeFloor}: Eco de ${picked.boss.name.split(',')[0]}`
     };
   }
 
@@ -429,6 +429,6 @@ export function generateEndlessEncounter(
     modifier,
     difficulty,
     location: dimInfo.label,
-    floorName: `Andar ${safeFloor} • Espiral Infinita`
+    floorName: `Andar ${safeFloor}: Espiral Infinita`
   };
 }

@@ -68,7 +68,7 @@ export const FloorTransitionBanner: React.FC<FloorTransitionBannerProps> = ({
         />
 
         <div className="ui-label text-amber-400 tracking-[0.22em] uppercase">
-          {banner.dungeonName} • {banner.floorLabel}
+          {banner.dungeonName}, {banner.floorLabel}
         </div>
         <h2 className="font-pixel text-lg sm:text-2xl text-slate-100 mt-1.5 drop-shadow-[0_2px_10px_rgba(251,191,36,0.35)]">
           {banner.environmentName}

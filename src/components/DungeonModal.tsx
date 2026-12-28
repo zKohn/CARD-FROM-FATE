@@ -223,7 +223,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
               </h1>
               {!isMobileLandscape && (
                 <p className="ui-body text-slate-400 mt-0.5">
-                  {language === 'en-US' ? 'Browse expeditions and select difficulty • Cleared:' : 'Navegue pelas expedições e selecione a dificuldade • Conquistadas:'}{' '}
+                  {language === 'en-US' ? 'Browse expeditions and select difficulty, Cleared:' : 'Navegue pelas expedições e selecione a dificuldade, Conquistadas:'}{' '}
                   <strong className="text-amber-400 ui-num">{clearedDungeonIds.length}</strong>/{DUNGEONS.length}
                 </p>
               )}
@@ -405,7 +405,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                           }`}
                           title={
                             variantTierStyle
-                              ? `${DIFF_LABELS[variant.difficulty]} • ${variantTierStyle.label} (${variantTierInfo.completedRequirements}/3 requisitos)`
+                              ? `${DIFF_LABELS[variant.difficulty]}, ${variantTierStyle.label} (${variantTierInfo.completedRequirements}/3 requisitos)`
                               : DIFF_LABELS[variant.difficulty]
                           }
                         >
@@ -541,7 +541,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                         <Play className="w-4 h-4 fill-slate-950" />
                         <span>
                           {t(language, 'dungeon.start')} ({translateDifficulty(language, selectedDungeon.difficulty).toUpperCase()}
-                          {effectiveSealsToLaunch.length > 0 ? ` • ${effectiveSealsToLaunch.length} ${language === 'en-US' ? 'SEALS' : 'SELOS'}` : ''})
+                          {effectiveSealsToLaunch.length > 0 ? `, ${effectiveSealsToLaunch.length} ${language === 'en-US' ? 'SEALS' : 'SELOS'}` : ''})
                         </span>
                       </>
                     ) : (
@@ -604,7 +604,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                               </span>
                             </div>
                             <span className="ui-body text-slate-400 block truncate">
-                              {floor.name} • {translateBeingForm(language, floor.monster.beingForm || 'Monstro')} ({floor.monster.powerLevel || 'F'})
+                              {floor.name}, {translateBeingForm(language, floor.monster.beingForm || 'Monstro')} ({floor.monster.powerLevel || 'F'})
                             </span>
                           </div>
                         </div>

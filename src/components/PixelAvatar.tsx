@@ -289,9 +289,9 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         <div className="absolute -inset-3 rounded-3xl bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400 animate-spin opacity-90 blur-sm pointer-events-none" />
       )}
 
-      {/* SVG Modular de Alta Fidelidade (Grid 128x128, Fundo 100% Transparente, Sem Bordas de UI) */}
+      {/* SVG Modular de Alta Fidelidade (Grid 128x128 com padding interno uniforme contra cortes) */}
       <svg
-        viewBox="0 0 128 128"
+        viewBox="-12 -14 152 152"
         role="img"
         aria-label={`Retrato de ${cfg.name || cfg.race || 'Mago'}`}
         className="w-full h-full relative z-10"

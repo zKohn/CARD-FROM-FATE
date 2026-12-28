@@ -202,7 +202,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   CENTRAL LEGAL, PRIVACIDADE & LGPD
                 </h2>
                 <p className="text-xs text-slate-300 font-body">
-                  {LEGAL_CONFIG.gameName} • Classificação {LEGAL_CONFIG.ageRating} • Atualizado em {LEGAL_CONFIG.effectiveDate}
+                  {LEGAL_CONFIG.gameName}, Classificação {LEGAL_CONFIG.ageRating}, Atualizado em {LEGAL_CONFIG.effectiveDate}
                 </p>
               </div>
             </div>

@@ -24,7 +24,7 @@ export function buildBestHitShareText(
       `Damage: ${formatGameNumber(record.damage)} DMG`,
       `Spell: ${record.spellName} (${handLabel})`,
       `Cards: ${cardsText}`,
-      `Grimoire: ${record.grimoireName}${record.form !== 'BASIC' ? ` • Form: ${record.form}` : ''}`,
+      `Grimoire: ${record.grimoireName}${record.form !== 'BASIC' ? `, Form: ${record.form}` : ''}`,
       `Target: ${record.enemyName}`,
       `#CardFromFate`
     ].join('\n');
@@ -34,7 +34,7 @@ export function buildBestHitShareText(
     `Dano: ${formatGameNumber(record.damage)} DMG`,
     `Feitiço: ${record.spellName} (${handLabel})`,
     `Cartas: ${cardsText}`,
-    `Grimório: ${record.grimoireName}${record.form !== 'BASIC' ? ` • Forma: ${record.form}` : ''}`,
+    `Grimório: ${record.grimoireName}${record.form !== 'BASIC' ? `, Forma: ${record.form}` : ''}`,
     `Alvo: ${record.enemyName}`,
     `#CardFromFate`
   ].join('\n');
@@ -83,7 +83,7 @@ export const BestHitHallOfFameCard: React.FC<BestHitHallOfFameCardProps> = ({
         <div>
           <div className="ui-label text-amber-300 flex items-center gap-1.5">
             <Crown className="w-4 h-4 text-amber-400 fill-amber-400" aria-hidden="true" />
-            <span>{isEn ? 'HALL OF FAME • CAREER BEST HIT' : 'HALL DA FAMA • MAIOR GOLPE DA CARREIRA'}</span>
+            <span>{isEn ? 'HALL OF FAME: CAREER BEST HIT' : 'HALL DA FAMA: MAIOR GOLPE DA CARREIRA'}</span>
           </div>
           <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
             <span className="font-pixel text-2xl sm:text-3xl text-amber-300 drop-shadow-[0_2px_12px_rgba(251,191,36,0.5)]">
@@ -156,7 +156,7 @@ export const BestHitHallOfFameCard: React.FC<BestHitHallOfFameCardProps> = ({
             <span>{isEn ? 'FORM / FAIRIES' : 'FORMA / FADAS'}</span>
           </span>
           <span className="ui-body text-purple-200 truncate block">
-            {record.form !== 'BASIC' ? record.form : isEn ? 'Base Form' : 'Forma Base'} •{' '}
+            {record.form !== 'BASIC' ? record.form : isEn ? 'Base Form' : 'Forma Base'}, {' '}
             {record.fairyNames.length > 0 ? record.fairyNames.slice(0, 3).join(', ') : isEn ? 'No fairies' : 'Sem fadas'}
           </span>
         </div>

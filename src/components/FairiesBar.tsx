@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FairyItem, DeckTheme } from '../types';
 import { ArcaneIcon } from './ArcaneIcon';
+import { HiddenFairyKiAura } from './HiddenFairyKiAura';
 import { Sparkles } from 'lucide-react';
 import { formatPositionalDescription } from '../utils/positionalSuits';
 import { getFairyBehaviorKey, getFairyCounterBadge, resolveEffectiveFairy } from '../utils/fairiesEngine';
@@ -748,25 +749,18 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                       isTriggering
                         ? 'border-amber-400 ring-4 ring-amber-400/60 bg-gradient-to-b from-amber-950/90 to-slate-900 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
                         : isHidden
-                          ? 'bg-gradient-to-br from-zinc-700/90 via-slate-600/85 to-zinc-800/95 border-slate-300/90 ring-1 ring-slate-200/40 shadow-[0_0_12px_rgba(203,213,225,0.35)]'
+                          ? 'bg-sky-950/95 border-sky-300 ring-1 ring-cyan-200/60 shadow-[0_0_16px_rgba(125,211,252,0.55)]'
                           : `bg-slate-900/95 ${getRarityBorder(fairy.rarity)}`
                     }`}
                   >
-                    {isHidden && (
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.20)_0%,transparent_48%,rgba(148,163,184,0.24)_100%)] pointer-events-none z-10"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
+                    {isHidden && <HiddenFairyKiAura />}
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none z-[1]" />
 
                     <div
                       className={`w-full h-full z-10 transition-transform group-hover:scale-105 flex items-center justify-center ${
                         disabledFairySlot === index
                           ? 'grayscale brightness-50 contrast-125 opacity-60'
-                          : isHidden
-                            ? 'grayscale contrast-125 brightness-95 opacity-90'
-                            : ''
+                          : ''
                       }`}
                     >
                       <ArcaneIcon

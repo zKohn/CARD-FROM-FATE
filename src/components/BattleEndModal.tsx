@@ -247,16 +247,16 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
         modalDesc = `Excelente duelo contra ${monsterName}! Recupere fôlego no Bazar antes da próxima chave do torneio.`;
       }
     } else if (isEndlessMode) {
-      modalTitle = `TORRE INFINITA • ANDAR ${currentFloor} (FASE ${currentStage}/3) SUPERADA!`;
+      modalTitle = `TORRE INFINITA: FASE ${currentStage}/3 - ANDAR ${currentFloor} SUPERADA!`;
       modalDesc = `Você derrotou ${monsterName}! Visite o Bazar e continue subindo a espiral infinita.`;
     } else if (isDungeonBoss) {
       modalTitle = 'EXPEDIÇÃO CONCLUÍDA!';
       modalDesc = `Parabéns, nobre Conjurador! Você triunfou perante ${monsterName} e purificou completamente os ${totalFloors} Andares de ${dungeonName || 'Masmorra'}!`;
     } else if (currentStage === 1) {
-      modalTitle = `ANDAR ${currentFloor} • FASE 1/3 (DESAFIO MENOR) VENCIDA!`;
+      modalTitle = `FASE 1/3 - ANDAR ${currentFloor} (DESAFIO MENOR) VENCIDA!`;
       modalDesc = `Você superou o Desafio Menor perante ${monsterName}! O Bazar da Aventura está aberto antes do Desafio Maior.`;
     } else if (currentStage === 2) {
-      modalTitle = `ANDAR ${currentFloor} • FASE 2/3 (DESAFIO MAIOR) VENCIDA!`;
+      modalTitle = `FASE 2/3 - ANDAR ${currentFloor} (DESAFIO MAIOR) VENCIDA!`;
       modalDesc = `Desafio Maior purificado! Fortaleça suas fadas na loja antes de encarar o Chefe do Andar ${currentFloor}!`;
     } else {
       modalTitle = `CHEFE DO ANDAR ${currentFloor}/${totalFloors} DERROTADO!`;
@@ -275,8 +275,8 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
         : isTournamentMode
           ? `Seu caminho no Coliseu terminou diante de ${monsterName} (${tournamentRoundName || `Rodada ${currentFloor}/10`}).`
           : isEndlessMode
-            ? `Sua ascensão na Torre Infinita parou diante de ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3).`
-            : `Sua expedição foi interrompida perante ${monsterName} no Andar ${currentFloor} (Fase ${currentStage}/3) de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
+            ? `Sua ascensão na Torre Infinita parou diante de ${monsterName} na Fase ${currentStage}/3 - Andar ${currentFloor}.`
+            : `Sua expedição foi interrompida perante ${monsterName} na Fase ${currentStage}/3 - Andar ${currentFloor} de ${dungeonName || 'Masmorra'}. Ajuste suas fadas e tente novamente!`;
   }
 
   return (
@@ -366,7 +366,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 <span>PROGRESSO DA EXPEDIÇÃO</span>
                 <span className="ui-num shrink-0">
                   {isEndlessMode
-                    ? `ANDAR ${currentFloor} SUPERADO • ∞`
+                    ? `ANDAR ${currentFloor} SUPERADO, ∞`
                     : `ANDAR ${currentFloor}/${totalFloors} SUPERADO`}
                 </span>
               </div>
@@ -664,7 +664,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                           </div>
                           <div className="text-[10px] text-slate-400 font-pixel flex items-center gap-1.5">
                             <span className="text-emerald-400 font-semibold">{translateDifficulty(language, d.difficulty)}</span>
-                            <span>•</span>
+                            <span>,</span>
                             <span>{d.totalFloors} {t(language, 'common.floors')}</span>
                           </div>
                         </div>

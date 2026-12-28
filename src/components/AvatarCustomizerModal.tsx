@@ -3,7 +3,10 @@ import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
 import {
   CosmeticUnlockContext,
   UNLOCKABLE_ACCESSORIES,
-  UNLOCKABLE_ROBES
+  UNLOCKABLE_EXPRESSIONS,
+  UNLOCKABLE_HAIR_STYLES,
+  UNLOCKABLE_ROBES,
+  UNLOCKABLE_ROBE_COLORS
 } from '../data/cosmeticsAndEasterEggs';
 import { AnimePortrait } from './AnimePortrait';
 import { sounds } from '../audio/soundSystem';
@@ -57,7 +60,8 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     clearedTournamentDifficulties: [],
     discoveredEasterEggs: [],
     bestEndlessFloor: 0,
-    playerRank: 'APRENDIZ'
+    playerRank: 'APRENDIZ',
+    claimedMissionIds: []
   };
 
   useEffect(() => {
@@ -83,34 +87,39 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Safira Marinha', color: '#0284c7', shadow: '#075985' }
   ];
 
-  const hairStyleOptions: { id: AvatarConfig['hairStyle']; label: string }[] = [
+  const hairStyleOptions: {
+    id: AvatarConfig['hairStyle'];
+    label: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
+    // 10 estilos iniciais desbloqueados
     { id: 'spiky', label: 'Espinhos Flamejantes' },
     { id: 'classic_short', label: 'Corte Simples Tradicional' },
-    { id: 'mohawk', label: 'Moicano Guerreiro' },
-    { id: 'undercut_fade', label: 'Undercut Moderno' },
     { id: 'short_neat', label: 'Curto Afilado' },
     { id: 'flowing_elf', label: 'Esvoaçante Élfico' },
-    { id: 'wizard_beard', label: 'Barba de Arquimago' },
     { id: 'ponytail', label: 'Rabo de Cavalo Alto' },
-    { id: 'wild_mane', label: 'Juba Selvagem' },
-    { id: 'braids', label: 'Tranças Rúnicas' },
-    { id: 'bald_runes', label: 'Monge' },
-    { id: 'twin_tails', label: 'Maria-Chiquinha Mágica' },
     { id: 'bob_bangs', label: 'Chanel com Franja Reta' },
     { id: 'long_wavy', label: 'Ondulado Longo Majestoso' },
-    { id: 'sage_topknot', label: 'Coque Místico' },
     { id: 'messy_curls', label: 'Cachos Completos' },
     { id: 'side_swept', label: 'Franja Lateral Assimétrica' },
-    { id: 'afro_cloud', label: 'Black Power' },
-    { id: 'dual_bun', label: 'Coques Duplos' },
     { id: 'short_beard', label: 'Curto + Barba Cerrada' },
-    { id: 'goatee_mage', label: 'Despojado + Cavanhaque Arcano' },
-    { id: 'imperial_mustache', label: 'Clássico + Bigode Imperial' },
-    { id: 'viking_braids', label: 'Guerreiro + Barba Trançada' },
-    { id: 'handlebar_bald', label: 'Careca + Bigode Robusto' }
+    // 14 estilos desbloqueáveis como recompensa de missões
+    ...UNLOCKABLE_HAIR_STYLES.map((hs) => ({
+      id: hs.id,
+      label: hs.label,
+      locked: !hs.isUnlocked(ctx),
+      unlockHint: hs.unlockLabel
+    }))
   ];
 
-  const expressionOptions: { id: NonNullable<AvatarConfig['expression']>; label: string }[] = [
+  const expressionOptions: {
+    id: NonNullable<AvatarConfig['expression']>;
+    label: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
+    // 10 expressões iniciais desbloqueadas
     { id: 'heroic', label: 'Confiante' },
     { id: 'focused', label: 'Focado' },
     { id: 'smiling', label: 'Amigável' },
@@ -119,16 +128,15 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { id: 'calm', label: 'Sereno' },
     { id: 'glance_left', label: 'Olhar à Esquerda' },
     { id: 'glance_right', label: 'Olhar à Direita' },
-    { id: 'wink_smirk', label: 'Piscadela Confiante' },
-    { id: 'cheeky_tongue', label: 'Moleque' },
-    { id: 'surprised', label: 'Surpreso' },
-    { id: 'kawaii_cute', label: 'Fofo' },
-    { id: 'annoyed', label: 'Irritado' },
-    { id: 'sleepy', label: 'Sonolento' },
     { id: 'cordial', label: 'Cordial' },
-    { id: 'knocked_out', label: 'Eliminado' },
-    { id: 'thinking', label: 'Pensativo' },
-    { id: 'eureka', label: 'Ideia Brilhante' }
+    { id: 'surprised', label: 'Surpreso' },
+    // 8 expressões desbloqueáveis como recompensa de missões
+    ...UNLOCKABLE_EXPRESSIONS.map((ex) => ({
+      id: ex.id,
+      label: ex.label,
+      locked: !ex.isUnlocked(ctx),
+      unlockHint: ex.unlockLabel
+    }))
   ];
 
   const hairColorOptions = [
@@ -180,7 +188,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     }))
   ];
 
-  const robeColorOptions = [
+  const robeColorOptions: {
+    label: string;
+    color: string;
+    trim: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
+    // 10 cores iniciais desbloqueadas
     { label: 'Carmesim', color: '#b91c1c', trim: '#fde047' },
     { label: 'Laranja', color: '#ea580c', trim: '#fed7aa' },
     { label: 'Azul Real', color: '#1d4ed8', trim: '#93c5fd' },
@@ -191,7 +206,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Alvo Puro', color: '#e2e8f0', trim: '#b45309' },
     { label: 'Vinho Real', color: '#881337', trim: '#f43f5e' },
     { label: 'Oceânico', color: '#0e7490', trim: '#67e8f9' },
-    { label: 'Basalto', color: '#451a03', trim: '#f97316' }
+    // Cores extras desbloqueáveis por missões
+    ...UNLOCKABLE_ROBE_COLORS.map((rc) => ({
+      label: rc.label,
+      color: rc.color,
+      trim: rc.trim,
+      locked: !rc.isUnlocked(ctx),
+      unlockHint: rc.unlockLabel
+    }))
   ];
 
   const accessoryOptions: {
@@ -224,7 +246,10 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     }))
   ];
 
+  const unlockedHairOptions = hairStyleOptions.filter((h) => !h.locked);
+  const unlockedExpressionOptions = expressionOptions.filter((ex) => !ex.locked);
   const unlockedRobeOptions = robeStyleOptions.filter((r) => !r.locked);
+  const unlockedRobeColorOptions = robeColorOptions.filter((rc) => !rc.locked);
   const unlockedAccessoryOptions = accessoryOptions.filter((a) => !a.locked);
 
   const energyOptions: {
@@ -272,14 +297,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   const handleRandomize = () => {
     sounds.playCardSelect();
     const randomSkin = skinOptions[Math.floor(Math.random() * skinOptions.length)];
-    const randomHair = hairStyleOptions[Math.floor(Math.random() * hairStyleOptions.length)];
+    const randomHair = unlockedHairOptions[Math.floor(Math.random() * unlockedHairOptions.length)];
     const randomHairColor = hairColorOptions[Math.floor(Math.random() * hairColorOptions.length)];
     const randomEye = eyeColorOptions[Math.floor(Math.random() * eyeColorOptions.length)];
     const randomRobe = unlockedRobeOptions[Math.floor(Math.random() * unlockedRobeOptions.length)];
-    const randomRobeColor = robeColorOptions[Math.floor(Math.random() * robeColorOptions.length)];
+    const randomRobeColor = unlockedRobeColorOptions[Math.floor(Math.random() * unlockedRobeColorOptions.length)];
     const randomAcc = unlockedAccessoryOptions[Math.floor(Math.random() * unlockedAccessoryOptions.length)];
     const randomAura = unlockedEnergyOptions[Math.floor(Math.random() * unlockedEnergyOptions.length)];
-    const randomExpr = expressionOptions[Math.floor(Math.random() * expressionOptions.length)];
+    const randomExpr = unlockedExpressionOptions[Math.floor(Math.random() * unlockedExpressionOptions.length)];
 
     const races: ('Humano' | 'Elfo')[] = ['Humano', 'Elfo'];
     const randomRace = races[Math.floor(Math.random() * races.length)];
@@ -420,8 +445,8 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
               {/* Big Live Avatar Display (>= 40% da seção esquerda, sem bloco de texto interno) */}
               <div className="flex-1 min-h-[46%] w-full flex items-center justify-center p-2 sm:p-3 rounded-2xl bg-slate-950 border-2 border-slate-800 relative overflow-hidden shadow-2xl">
-                <div className={`${isMobileLandscape ? 'h-full max-h-[195px] aspect-square p-2 rounded-xl' : 'w-56 h-56 sm:w-64 sm:h-64 p-3 rounded-2xl'} bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_28px_rgba(251,191,36,0.28)] flex items-center justify-center`}>
-                  <AnimePortrait config={config} size="3xl" className="!w-full !h-full" showEnergyAura={true} />
+                <div className={`${isMobileLandscape ? 'h-full max-h-[195px] aspect-square rounded-xl' : 'w-56 h-56 sm:w-64 sm:h-64 rounded-2xl'} relative overflow-hidden p-0 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400/90 shadow-[0_0_28px_rgba(251,191,36,0.28)] flex items-center justify-center`}>
+                  <AnimePortrait config={config} size="fill" className="w-full h-full" showEnergyAura={true} />
                 </div>
               </div>
             </div>
@@ -453,13 +478,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
             <div className="p-4 overflow-y-auto overflow-x-hidden space-y-4 flex-1 scrollbar-thin text-left">
                 {/* 1. Tom de Pele */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
                     1. TOM DE PELE & CARACTERÍSTICAS
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {skinOptions.map((s, idx) => (
                       <button
                         key={idx}
+                        type="button"
                         onClick={() => {
                           sounds.playCardSelect();
                           setConfig((prev) => ({
@@ -486,24 +512,31 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
                 {/* 2. Estilo de Cabelo */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
-                    2. ESTILO DE CABELO & BARBA
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
+                    2. ESTILO DE CABELO & BARBA ({unlockedHairOptions.length}/{hairStyleOptions.length})
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {hairStyleOptions.map((h) => (
                       <button
                         key={h.id}
+                        type="button"
+                        disabled={Boolean(h.locked)}
+                        title={h.locked ? h.unlockHint : h.label}
                         onClick={() => {
+                          if (h.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, hairStyle: h.id }));
                         }}
-                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer ${
-                          config.hairStyle === h.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all flex items-center justify-between gap-1.5 ${
+                          h.locked
+                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                            : config.hairStyle === h.id
+                              ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold cursor-pointer'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 cursor-pointer'
                         }`}
                       >
-                        {h.label}
+                        <span className="truncate">{h.label}</span>
+                        {h.locked && <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                       </button>
                     ))}
                   </div>
@@ -511,13 +544,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
                 {/* 3. Cor do Cabelo */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
                     3. COR DO CABELO
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {hairColorOptions.map((hc, idx) => (
                       <button
                         key={idx}
+                        type="button"
                         onClick={() => {
                           sounds.playCardSelect();
                           setConfig((prev) => ({
@@ -544,24 +578,31 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
                 {/* 4. Expressão Facial & Olhar */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
-                    4. EXPRESSÃO FACIAL & TEMPERAMENTO
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
+                    4. EXPRESSÃO FACIAL & TEMPERAMENTO ({unlockedExpressionOptions.length}/{expressionOptions.length})
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {expressionOptions.map((ex) => (
                       <button
                         key={ex.id}
+                        type="button"
+                        disabled={Boolean(ex.locked)}
+                        title={ex.locked ? ex.unlockHint : ex.label}
                         onClick={() => {
+                          if (ex.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, expression: ex.id }));
                         }}
-                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all cursor-pointer flex items-center gap-1.5 ${
-                          (config.expression || 'heroic') === ex.id
-                            ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                        className={`p-2 rounded-xl border text-xs font-header text-left transition-all flex items-center justify-between gap-1.5 ${
+                          ex.locked
+                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed'
+                            : (config.expression || 'heroic') === ex.id
+                              ? 'bg-amber-950/80 border-amber-400 text-amber-300 font-bold cursor-pointer'
+                              : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700 cursor-pointer'
                         }`}
                       >
                         <span className="truncate">{ex.label}</span>
+                        {ex.locked && <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
                       </button>
                     ))}
                   </div>
@@ -569,7 +610,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
                 {/* 5. Cor dos Olhos */}
                 <div>
-                  <label className="font-pixel text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5">
+                  <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
                     5. COR DOS OLHOS & BRILHO MÁGICO
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -605,7 +646,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                 {/* 6. Traje / Manto */}
                 <div>
                   <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
-                    6. MANTO & TÚNICA
+                    6. MANTO & TÚNICA ({unlockedRobeOptions.length}/{robeStyleOptions.length})
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {robeStyleOptions.map((rb) => (
@@ -637,7 +678,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                 {/* 7. Acessório */}
                 <div>
                   <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
-                    7. ACESSÓRIO & CHAPÉU
+                    7. ACESSÓRIO & CHAPÉU ({unlockedAccessoryOptions.length}/{accessoryOptions.filter((a) => a.id !== 'mask').length})
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {accessoryOptions.map((acc) => (
@@ -669,14 +710,16 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                 {/* 8. Cor das Vestimentas (Roupa + Acessório) */}
                 <div>
                   <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
-                    8. COR DAS VESTIMENTAS (ROUPA + ACESSÓRIO)
+                    8. COR DAS VESTIMENTAS ({unlockedRobeColorOptions.length}/{robeColorOptions.length})
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {robeColorOptions.map((rc, idx) => (
                       <button
                         key={idx}
                         type="button"
+                        disabled={Boolean(rc.locked)}
                         onClick={() => {
+                          if (rc.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({
                             ...prev,
@@ -685,17 +728,21 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                             accessoryColor: rc.color
                           }));
                         }}
-                        className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
-                          config.robeColor === rc.color
-                            ? 'ring-2 ring-amber-400 border-white scale-110'
-                            : 'border-slate-700 hover:border-slate-500'
+                        className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all ${
+                          rc.locked
+                            ? 'border-slate-800 opacity-50 cursor-not-allowed'
+                            : config.robeColor === rc.color
+                              ? 'ring-2 ring-amber-400 border-white scale-110 cursor-pointer'
+                              : 'border-slate-700 hover:border-slate-500 cursor-pointer'
                         }`}
                         style={{ backgroundColor: rc.color }}
-                        title={rc.label}
+                        title={rc.locked ? rc.unlockHint : rc.label}
                       >
-                        {config.robeColor === rc.color && (
+                        {rc.locked ? (
+                          <Lock className="w-3.5 h-3.5 text-slate-200 drop-shadow" />
+                        ) : config.robeColor === rc.color ? (
                           <Check className="w-4 h-4 text-white stroke-[3]" />
-                        )}
+                        ) : null}
                       </button>
                     ))}
                   </div>

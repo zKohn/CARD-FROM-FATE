@@ -587,103 +587,103 @@
     "gr-com-elfico": {
       "name": "Common Elvish Grimoire",
       "material": "Pressed Leaves & Birch Wood",
-      "description": "Common Grimoire • 4-Element Elvish Deck. Allows spells up to Full House. 3 Hands & 3 Discards.",
+      "description": "Common Grimoire: 4-Element Elvish Deck. Allows spells up to Full House. 3 Hands & 3 Discards.",
       "lore": "The standard grimoire bestowed upon every young elf and apprentice mage to master the 52 cards of nature’s fundamental flows."
     },
     "gr-rar-elfico": {
       "name": "Elvish Grimoire of the Four Roots",
       "material": "Sacred Maple Bark & Green Linen",
-      "description": "Rare Grimoire • Elvish Deck. Allows elemental spells up to Four of a Kind. 3 Hands & 3 Discards.",
+      "description": "Rare Grimoire: Elvish Deck. Allows elemental spells up to Four of a Kind. 3 Hands & 3 Discards.",
       "lore": "Channels the deep roots of ancient woods, deepening command over elemental quartets."
     },
     "gr-epi-elfico": {
       "name": "Elvish Grimoire of the Ancient Oak",
       "material": "Millennial Oak Heartwood & Elvish Runes",
-      "description": "Epic Grimoire • Elvish Deck. Allows spells up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "description": "Epic Grimoire: Elvish Deck. Allows spells up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
       "lore": "Its leaves bloom in combat, weaving Joker cards into natural transmutation spells."
     },
     "gr-leg-elfico": {
       "name": "True Elvish Grimoire",
       "material": "Living World-Tree Branches & Mana Dew",
-      "description": "Legendary Grimoire • Elvish Deck. Allows spells up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "description": "Legendary Grimoire: Elvish Deck. Allows spells up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
       "lore": "A legendary binding holding the memory of every elven forest, granting mastery over nature’s supreme sequences."
     },
     "gr-uni-elfico": {
       "name": "John Quartz’s Elvish Grimoire",
       "material": "John Quartz’s Four-Dimensional Chromatic Essence",
-      "description": "Unique Grimoire • Elvish Deck. Allows all hands up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "description": "Unique Grimoire: Elvish Deck. Allows all hands up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
       "lore": "The legendary tome forged by John Quartz after awakening the primordial Elemental Joker and the three dimensional avatars (Shadow, Light, and Void)."
     },
     "gr-rar-sombrio": {
       "name": "Lost Shadow Grimoire",
       "material": "Giant Bat Leather & Obsidian Ink",
-      "description": "Rare Grimoire • Shadow Deck (replaces Water with Shadow). Innate Shadow Echo Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
+      "description": "Rare Grimoire: Shadow Deck (replaces Water with Shadow). Innate Shadow Echo Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
       "lore": "Wielded by arcane infiltrators and assassins to cloak their intent and unleash lethal quartets under cover of night."
     },
     "gr-epi-sombrio": {
       "name": "Shadow Grimoire of the Starless Night",
       "material": "Spectral Silver & Underworld Silk",
-      "description": "Epic Grimoire • Shadow Deck. Innate Shadow Echo Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "description": "Epic Grimoire: Shadow Deck. Innate Shadow Echo Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
       "lore": "Draws the essence of a starless sky, conjuring illusory Jokers that bend to any hand."
     },
     "gr-leg-sombrio": {
       "name": "Shadow Grimoire of the Final Eclipse",
       "material": "Volcanic Basalt Plates & Dead Star Ash",
-      "description": "Legendary Grimoire • Shadow Deck. Innate Shadow Echo Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "description": "Legendary Grimoire: Shadow Deck. Innate Shadow Echo Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
       "lore": "Imbued with the darkness of a swallowed sun, guiding supreme hands beneath a veil of invisibility."
     },
     "gr-uni-sombrio": {
       "name": "Bia Noir’s Shadow Grimoire",
       "material": "Fragment of Bia Noir’s Eternal Night",
-      "description": "Unique Grimoire • Shadow Deck. Innate Shadow Echo Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "description": "Unique Grimoire: Shadow Deck. Innate Shadow Echo Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
       "lore": "The personal grimoire of Bia Noir, Empress of Eternal Night, who cataloged forbidden shadow arts alongside Kohn Zencard."
     },
     "gr-rar-iluminado": {
       "name": "Radiant Grimoire of Dawn",
       "material": "Alabaster Plates & Luminescent Silk",
-      "description": "Rare Grimoire • Radiant Light Deck (replaces Fire with Light). Innate Radiant Spark Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
+      "description": "Rare Grimoire: Radiant Light Deck (replaces Fire with Light). Innate Radiant Spark Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
       "lore": "Refracts dawn’s first light into four parallel beams, purifying the arena with resplendent quartets."
     },
     "gr-epi-aurora": {
       "name": "Radiant Grimoire of Invincibility",
       "material": "Golden Papyrus & Luminescent Silk",
-      "description": "Epic Grimoire • Radiant Light Deck. Innate Radiant Spark Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "description": "Epic Grimoire: Radiant Light Deck. Innate Radiant Spark Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
       "lore": "Blessed by temples of eternal light, wrapping its wielder in sacred Jokers and unbreakable wards."
     },
     "gr-leg-iluminado": {
       "name": "Grimoire Illuminated by Celestial Angels",
       "material": "Solar-Forged Gold & Archangel Crystal",
-      "description": "Legendary Grimoire • Radiant Light Deck. Innate Radiant Spark Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "description": "Legendary Grimoire: Radiant Light Deck. Innate Radiant Spark Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
       "lore": "Consecrated by the celestial court, dispelling all shadow and unleashing divine royal spells."
     },
     "gr-uni-iluminado": {
       "name": "Kairo Sensen’s Radiant Grimoire",
       "material": "Sealed Solar Relic of House Sensen",
-      "description": "Unique Grimoire • Radiant Light Deck. Innate Radiant Spark Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "description": "Unique Grimoire: Radiant Light Deck. Innate Radiant Spark Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
       "lore": "The tome of light refined by Kairo Sensen before his fall. Its absolute brilliance commands the sacred deck with 8 Jokers."
     },
     "gr-rar-vazio": {
       "name": "Echoing Void Grimoire",
       "material": "Stellar Obsidian & Comet Dust",
-      "description": "Rare Grimoire • Void Deck (replaces Earth with Void). Innate Void Echo Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
+      "description": "Rare Grimoire: Void Deck (replaces Earth with Void). Innate Void Echo Pact. Up to Four of a Kind. 3 Hands & 3 Discards.",
       "lore": "Abyssal echoes resonate across its pages, drawing matching cards together into potent vacuum quartets."
     },
     "gr-epi-vazio": {
       "name": "Void Grimoire of the Singularity",
       "material": "Black-Hole Prism Fibers & Blue Platinum",
-      "description": "Epic Grimoire • Void Deck. Innate Void Echo Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
+      "description": "Epic Grimoire: Void Deck. Innate Void Echo Pact. Up to Straight Flush. 4 Hands, 3 Discards & 4 Jokers.",
       "lore": "Its binding generates a gravitational pull that draws dimensional Jokers into the deck."
     },
     "gr-leg-vazio": {
       "name": "Void Grimoire of the Gravitational Abyss",
       "material": "Dark-Matter Plates & Prism Fibers",
-      "description": "Legendary Grimoire • Void Deck. Innate Void Echo Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
+      "description": "Legendary Grimoire: Void Deck. Innate Void Echo Pact. Up to Royal Flush. 4 Hands, 3 Discards & 6 Jokers.",
       "lore": "Forged in the dimensional rift between the human realm and the gravitational abyss, distorting the flow of battle."
     },
     "gr-uni-kohn": {
       "name": "Kohn Zencard’s Void Grimoire",
       "material": "Fragment of Kohn Zencard’s Event Horizon",
-      "description": "Unique Grimoire • Void Deck. Innate Void Echo Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
+      "description": "Unique Grimoire: Void Deck. Innate Void Echo Pact. Up to Royal Flush. 5 Hands, 3 Discards & 8 Jokers.",
       "lore": "The legendary grimoire with which Kohn Zencard sealed Kairo Sensen and forged a link to the absolute abyss."
     }
   },
@@ -1203,11 +1203,11 @@
   "arenaWeather": {
     "fire_embers": {
       "name": "Volcanic Embers",
-      "summary": "Fire cards +8 DMG • Water -4 DMG"
+      "summary": "Fire cards +8 DMG, Water -4 DMG"
     },
     "rain_storm": {
       "name": "Torrential Storm",
-      "summary": "Water cards +8 DMG • Fire -4 DMG"
+      "summary": "Water cards +8 DMG, Fire -4 DMG"
     },
     "water_falls": {
       "name": "Mystic Falls",
@@ -1215,15 +1215,15 @@
     },
     "underwater": {
       "name": "Abyssal Pressure",
-      "summary": "Water +6 DMG/card • Air spells +2 Burst"
+      "summary": "Water +6 DMG/card, Air spells +2 Burst"
     },
     "sand_wind": {
       "name": "Sandstorm",
-      "summary": "Earth cards +8 DMG • Air +6 DMG"
+      "summary": "Earth cards +8 DMG, Air +6 DMG"
     },
     "wind_leaves": {
       "name": "Forest Gale",
-      "summary": "Air +8 DMG/card • Earth spells +12 Heal"
+      "summary": "Air +8 DMG/card, Earth spells +12 Heal"
     },
     "spores_drip": {
       "name": "Ancient Spores",
@@ -1235,15 +1235,15 @@
     },
     "void_vortex": {
       "name": "Void Vortex",
-      "summary": "Void cards +10 DMG • Void spells +2 Burst"
+      "summary": "Void cards +10 DMG, Void spells +2 Burst"
     },
     "celestial_rays": {
       "name": "Celestial Rays",
-      "summary": "Light cards +8 DMG • Light spells +12 Heal"
+      "summary": "Light cards +8 DMG, Light spells +12 Heal"
     },
     "soul_flames": {
       "name": "Soul Flames",
-      "summary": "Shadow cards +8 DMG • Shadow spells +2 Burst"
+      "summary": "Shadow cards +8 DMG, Shadow spells +2 Burst"
     }
   }
 }

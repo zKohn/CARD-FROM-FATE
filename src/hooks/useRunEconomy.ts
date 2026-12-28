@@ -246,7 +246,7 @@ export function useRunEconomy({
       sounds.playComboChime(true);
       addFloatingText(
         actionType === 'shrine_sacrifice_duplicate'
-          ? `⛩️ SANTUÁRIO: -25% HP • ${clones.length} CARTA(S) DUPLICADA(S)!`
+          ? `⛩️ SANTUÁRIO: -25% HP, ${clones.length} CARTA(S) DUPLICADA(S)!`
           : `✨ ${clones.length} CARTA(S) DUPLICADA(S) NO BARALHO!`,
         actionType === 'shrine_sacrifice_duplicate' ? 'text-amber-300 font-bold' : 'text-cyan-300 font-bold',
         false,
@@ -516,9 +516,9 @@ export function useRunEconomy({
 
     if (suitExtinctMsg) addFloatingText(suitExtinctMsg, 'text-amber-300 font-black', false, 'rule');
     if (actionType === 'blood_arcane_power') {
-      addFloatingText('🩸 -20% VIDA MÁX • +20 DANO BASE & +3 BURST BASE!', 'text-rose-300 font-bold', false, 'rule');
+      addFloatingText('🩸 -20% VIDA MÁX, +20 DANO BASE & +3 BURST BASE!', 'text-rose-300 font-bold', false, 'rule');
     } else if (actionType === 'blood_fairy_slot') {
-      addFloatingText('⚔️ -25% HP • +1 SLOT FADA, +1 MÃO & +1 DESCARTE!', 'text-amber-300 font-bold', false, 'rule');
+      addFloatingText('⚔️ -25% HP, +1 SLOT FADA, +1 MÃO & +1 DESCARTE!', 'text-amber-300 font-bold', false, 'rule');
     }
     addFloatingText(`📜 CONTRATO ASSINADO: ${contract.name}!`, 'text-purple-300 font-black', false, 'rule');
   };

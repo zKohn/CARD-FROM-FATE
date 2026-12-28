@@ -8,6 +8,7 @@ import {
 import { audioEngine } from './AudioEngine';
 import { mapCardSuitToElementSuit } from './catalog';
 import type { CardSfxKind, ElementSuit, SpellSfxTier, StemRole } from './types';
+import type { MinigameAudioCue, MusicalScaleName } from '../minigames/types';
 export type {
   MusicMode,
   OrchestraTrackId,
@@ -2771,6 +2772,159 @@ class SoundManager {
         playTone('sine', 660, 440, 0.24, 0, 0.09);
         playTone('triangle', 990, 1320, 0.28, 0.07, 0.07);
         break;
+    }
+  }
+
+  /**
+   * Sintetizador harmônico leve para os Minigames Ambientais (respeita volumes Master/SFX e mudo).
+   */
+  public playAmbientMinigameCue(cue: MinigameAudioCue): void {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const vol = this.volume * (cue.intensity ?? 0.85);
+    if (vol <= 0.002) return;
+
+    const SCALES: Record<MusicalScaleName, readonly number[]> = {
+      pentatonic_major: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25],
+      pentatonic_minor: [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33],
+      lydian: [261.63, 293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 523.25],
+      phrygian: [220.0, 233.08, 293.66, 329.63, 349.23, 440.0, 466.16, 587.33],
+      mystic_void: [196.0, 233.08, 277.18, 293.66, 369.99, 392.0, 466.16, 554.37]
+    };
+
+    const scaleNotes = SCALES[cue.scale || 'pentatonic_major'];
+    const pickNote = (idx = 0): number => {
+      const safe = ((Math.floor(idx) % scaleNotes.length) + scaleNotes.length) % scaleNotes.length;
+      return scaleNotes[safe];
+    };
+
+    const tone = (
+      type: OscillatorType,
+      freqStart: number,
+      freqEnd: number,
+      dur: number,
+      delay = 0,
+      amp = 0.1
+    ) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + delay;
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(40, freqStart), t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(amp * vol, t + Math.min(0.014, dur * 0.2));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    };
+
+    switch (cue.kind) {
+      case 'start': {
+        const f0 = pickNote(0);
+        const f1 = pickNote(2);
+        const f2 = pickNote(5);
+        tone('sine', f0, f0 * 1.01, 0.22, 0, 0.1);
+        tone('triangle', f1, f1 * 1.01, 0.22, 0.055, 0.09);
+        tone('sine', f2, f2 * 1.02, 0.28, 0.11, 0.1);
+        break;
+      }
+      case 'bounce': {
+        const f = pickNote(cue.noteIndex ?? 2) * 1.25;
+        tone('triangle', f * 0.9, f * 1.15, 0.12, 0, 0.11);
+        break;
+      }
+      case 'target':
+      case 'golden': {
+        const f = pickNote((cue.noteIndex ?? 4) + 2) * 1.5;
+        tone('sine', f, f * 1.02, 0.26, 0, 0.11);
+        tone('triangle', f * 1.25, f * 1.28, 0.3, 0.06, 0.09);
+        break;
+      }
+      case 'slice': {
+        const f = pickNote(cue.noteIndex ?? 3) * 1.5;
+        tone('triangle', f * 1.5, f * 0.62, 0.09, 0, 0.1);
+        tone('sine', f, f * 1.12, 0.14, 0.02, 0.08);
+        break;
+      }
+      case 'combo': {
+        // Som característico estilo Fruit Ninja para cortes simultâneos (2x, 3x, 4x+)
+        const comboCount = Math.max(2, cue.combo ?? 2);
+        const pitchBoost = 1 + Math.min(0.65, (comboCount - 2) * 0.14);
+        const base = pickNote(2) * 1.5 * pitchBoost;
+        // Slash metálico duplo inicial
+        tone('triangle', 1450 * pitchBoost, 520, 0.085, 0, 0.11);
+        // Acorde ascendente cristalino proporcional ao número de cometas cortados
+        const chordMults =
+          comboCount >= 4
+            ? [1, 1.25, 1.5, 1.875, 2.0]
+            : comboCount === 3
+              ? [1, 1.25, 1.5, 2.0]
+              : [1, 1.333, 1.667];
+        chordMults.forEach((mult, idx) => {
+          tone('sine', base * mult, base * mult * 1.02, 0.28, 0.03 + idx * 0.042, 0.11);
+          tone('triangle', base * mult * 2, base * mult * 2.01, 0.16, 0.03 + idx * 0.042, 0.045);
+        });
+        break;
+      }
+      case 'collect': {
+        const f = pickNote(cue.noteIndex ?? 1) * 1.5;
+        tone('sine', f, f * 1.18, 0.16, 0, 0.1);
+        break;
+      }
+      case 'overload': {
+        [0, 2, 4, 7].forEach((idx, i) => {
+          const f = pickNote(idx) * 1.5;
+          tone('triangle', f, f * 1.08, 0.26, i * 0.05, 0.1);
+        });
+        break;
+      }
+      case 'fuse': {
+        const f = pickNote(cue.noteIndex ?? 3);
+        tone('sine', f * 0.85, f * 1.35, 0.2, 0, 0.11);
+        break;
+      }
+      case 'zap': {
+        const f = pickNote(cue.noteIndex ?? 5) * 1.4;
+        tone('sawtooth', f * 1.3, f * 0.75, 0.09, 0, 0.06);
+        tone('sine', f * 2, f * 1.8, 0.14, 0.02, 0.07);
+        break;
+      }
+      case 'circuit':
+      case 'resonance': {
+        [0, 2, 4, 5, 7].forEach((idx, i) => {
+          const f = pickNote(idx) * 1.5;
+          tone('sine', f, f * 1.005, 0.55, i * 0.04, 0.085);
+        });
+        break;
+      }
+      case 'note': {
+        const f = pickNote(cue.noteIndex ?? 0) * 1.5;
+        tone('sine', f, f * 1.002, 0.52, 0, 0.1);
+        tone('triangle', f * 2, f * 2.002, 0.32, 0, 0.04);
+        break;
+      }
+      case 'fail': {
+        // Explosão pesada do Vazio: sub-drop profundo + choque metálico + estalo abissal
+        tone('sine', 165, 34, 0.55, 0, 0.18);
+        tone('sawtooth', 260, 52, 0.42, 0.02, 0.12);
+        tone('triangle', 620, 110, 0.22, 0.05, 0.1);
+        tone('square', 130, 44, 0.3, 0.08, 0.07);
+        break;
+      }
+      case 'end': {
+        const f1 = pickNote(3);
+        const f0 = pickNote(0);
+        tone('sine', f1, f1 * 0.96, 0.2, 0, 0.08);
+        tone('sine', f0, f0 * 0.92, 0.26, 0.09, 0.08);
+        break;
+      }
     }
   }
 }

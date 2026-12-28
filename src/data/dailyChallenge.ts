@@ -151,18 +151,18 @@ export function buildDailyShareText(
   if (lang === 'en-US') {
     return [
       `CARD FROM FATE — Daily Arcane Run (${spec.dateKey})`,
-      `Result: ${statusBadge} • Score: ${record.bestScore.toLocaleString('en-US')} pts`,
-      `Grimoire: ${spec.grimoire.name} • Dungeon: ${spec.dungeon.name}`,
-      `Max Hit: ${formatGameNumber(record.maxHit)} • Hands: ${record.handsPlayed} • Risk Seals: ${spec.riskSeals.length}`,
+      `Result: ${statusBadge}, Score: ${record.bestScore.toLocaleString('en-US')} pts`,
+      `Grimoire: ${spec.grimoire.name}, Dungeon: ${spec.dungeon.name}`,
+      `Max Hit: ${formatGameNumber(record.maxHit)}, Hands: ${record.handsPlayed}, Risk Seals: ${spec.riskSeals.length}`,
       `#CardFromFateDaily`
     ].join('\n');
   }
 
   return [
     `CARD FROM FATE — Desafio Diário (${spec.dateKey})`,
-    `Resultado: ${statusBadge} • Pontuação: ${record.bestScore.toLocaleString('pt-BR')} pts`,
-    `Grimório: ${spec.grimoire.name} • Expedição: ${spec.dungeon.name}`,
-    `Maior Golpe: ${formatGameNumber(record.maxHit)} • Mãos: ${record.handsPlayed} • Selos: ${spec.riskSeals.length}`,
+    `Resultado: ${statusBadge}, Pontuação: ${record.bestScore.toLocaleString('pt-BR')} pts`,
+    `Grimório: ${spec.grimoire.name}, Expedição: ${spec.dungeon.name}`,
+    `Maior Golpe: ${formatGameNumber(record.maxHit)}, Mãos: ${record.handsPlayed}, Selos: ${spec.riskSeals.length}`,
     `#CardFromFateDaily`
   ].join('\n');
 }

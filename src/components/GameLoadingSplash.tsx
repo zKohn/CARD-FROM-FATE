@@ -151,15 +151,15 @@ function getActSubtitle(
   lang: AppLanguage
 ): string {
   if (lang === 'en-US') {
-    if (progress < 24) return 'ACT I • UNSEALING THE ANCIENT GRIMOIRE';
-    if (progress < 66) return 'ACT II • AWAKENING THE 7 PRIMORDIAL SUITS';
-    if (progress < 95) return 'ACT III • FORGING THE JOKER ASCENSION';
-    return 'DESTINY DRAWN • OPENING THE COLOSSEUM GATES';
+    if (progress < 24) return 'ACT I: UNSEALING THE ANCIENT GRIMOIRE';
+    if (progress < 66) return 'ACT II: AWAKENING THE 7 PRIMORDIAL SUITS';
+    if (progress < 95) return 'ACT III: FORGING THE JOKER ASCENSION';
+    return 'DESTINY DRAWN: OPENING THE COLOSSEUM GATES';
   }
-  if (progress < 24) return 'ATO I • DESSELANDO O GRIMÓRIO ANCESTRAL';
-  if (progress < 66) return 'ATO II • DESPERTANDO OS 7 NAIPES PRIMORDIAIS';
-  if (progress < 95) return 'ATO III • FORJANDO A ASCENSÃO DO CORINGA';
-  return 'DESTINO SELADO • ABRINDO OS PORTAIS DO COLISEU';
+  if (progress < 24) return 'ATO I: DESSELANDO O GRIMÓRIO ANCESTRAL';
+  if (progress < 66) return 'ATO II: DESPERTANDO OS 7 NAIPES PRIMORDIAIS';
+  if (progress < 95) return 'ATO III: FORJANDO A ASCENSÃO DO CORINGA';
+  return 'DESTINO SELADO: ABRINDO OS PORTAIS DO COLISEU';
 }
 
 function drawAlchemyRune(ctx: CanvasRenderingContext2D, size: number, shape: 0 | 1 | 2) {
@@ -1142,8 +1142,8 @@ export const GameLoadingSplash: React.FC<GameLoadingSplashProps> = ({
             <span className="w-8 sm:w-16 h-px bg-gradient-to-r from-transparent to-amber-400/85" />
             <p className="ui-label text-amber-200/95 tracking-[0.22em]">
               {language === 'en-US'
-                ? 'SEVEN SUITS • ONE DESTINY'
-                : 'SETE NAIPES • UM DESTINO'}
+                ? 'SEVEN SUITS — ONE DESTINY'
+                : 'SETE NAIPES — UM DESTINO'}
             </p>
             <span className="w-8 sm:w-16 h-px bg-gradient-to-l from-transparent to-amber-400/85" />
           </div>

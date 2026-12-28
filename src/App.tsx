@@ -28,7 +28,10 @@ import {
   PORTRAIT_FRAMES,
   SCENE_EASTER_EGGS,
   UNLOCKABLE_ACCESSORIES,
+  UNLOCKABLE_EXPRESSIONS,
+  UNLOCKABLE_HAIR_STYLES,
   UNLOCKABLE_ROBES,
+  UNLOCKABLE_ROBE_COLORS,
   getEasterEggById
 } from './data/cosmeticsAndEasterEggs';
 import { CARD_SKINS, isCardSkinUnlocked } from './utils/equipmentStyle';
@@ -88,11 +91,6 @@ import type { CardForgeAction } from './components/AdventureShopModal';
 import { AppLanguage, SUPPORTED_LANGUAGES, loadLocale, localizeDungeon, localizeSpell, t } from './i18n/translations';
 import { LocaleProvider } from './i18n/LocaleContext';
 import { PwaUpdateHandle, registerPwaServiceWorker } from './utils/pwa';
-import {
-  ExpeditionEventChoice,
-  ExpeditionEventDef,
-  pickRandomExpeditionEvent
-} from './data/expeditionEvents';
 import {
   RiskSealId,
   computeRiskEnemyHpMultiplier,
@@ -172,6 +170,9 @@ import { BackgroundShader } from './components/BackgroundShader';
 import { formatGameNumber } from './utils/numberFormat';
 import { ExpeditionBackdrop, ExpeditionLocationPlaque } from './components/ExpeditionBackdrop';
 import { getExpeditionShaderTint } from './data/expeditionScenes';
+import { AmbientMinigameLayer } from './minigames/AmbientMinigameLayer';
+import { IMPLEMENTED_MINIGAME_IDS } from './minigames/AmbientMinigameManager';
+import { recordDiscoveredMinigame } from './minigames/storage';
 import { TitleScreen } from './components/TitleScreen';
 import { GameLoadingSplash } from './components/GameLoadingSplash';
 import { PlayerSidebar } from './components/PlayerSidebar';
@@ -251,9 +252,6 @@ const LegalModal = lazy(() =>
 const SaveSlotModal = lazy(() =>
   import('./components/SaveSlotModal').then((m) => ({ default: m.SaveSlotModal }))
 );
-const ExpeditionEventModal = lazy(() =>
-  import('./components/ExpeditionEventModal').then((m) => ({ default: m.ExpeditionEventModal }))
-);
 const WelcomeOnboardingModal = lazy(() =>
   import('./components/WelcomeOnboardingModal').then((m) => ({ default: m.WelcomeOnboardingModal }))
 );
@@ -265,9 +263,6 @@ const SettingsModal = lazy(() =>
 );
 const DailyChallengeModal = lazy(() =>
   import('./components/DailyChallengeModal').then((m) => ({ default: m.DailyChallengeModal }))
-);
-const ArcaneMinigamesModal = lazy(() =>
-  import('./components/ArcaneMinigamesModal').then((m) => ({ default: m.ArcaneMinigamesModal }))
 );
 const VfxDevPanel = lazy(() =>
   import('./vfx/VfxDevPanel').then((m) => ({ default: m.VfxDevPanel }))
@@ -617,6 +612,9 @@ export const App: React.FC = () => {
   const [batterySaver, setBatterySaver] = useState<boolean>(() => Boolean(initialPrefsRef.current.batterySaver));
   const [colorblindSuits, setColorblindSuits] = useState<boolean>(() => Boolean(initialPrefsRef.current.colorblindSuits));
   const [hapticsEnabled, setHapticsEnabledState] = useState<boolean>(() => initialPrefsRef.current.hapticsEnabled !== false);
+  const [ambientMinigamesEnabled, setAmbientMinigamesEnabled] = useState<boolean>(
+    () => initialPrefsRef.current.ambientMinigamesEnabled !== false
+  );
   const [maxRiskSealsClearedByDungeon, setMaxRiskSealsClearedByDungeon] = useState<Record<string, number>>(
     () => loadAccountState().maxRiskSealsClearedByDungeon || {}
   );
@@ -624,18 +622,11 @@ export const App: React.FC = () => {
     () => loadAccountState().dailyChallengeRecords || {}
   );
   const [isDailyModalOpen, setIsDailyModalOpen] = useState(false);
-  const [isMinigamesModalOpen, setIsMinigamesModalOpen] = useState(false);
   const todayDailySpec = useMemo(() => getDailyChallengeSpec(), []);
   const [floorTransitionBanner, setFloorTransitionBanner] = useState<FloorTransitionBannerInfo | null>(null);
   const [bossBanter, setBossBanter] = useState<string | null>(null);
   const bossBanterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | null>(null);
-  const [activeExpeditionEvent, setActiveExpeditionEvent] = useState<ExpeditionEventDef | null>(null);
-  const [expeditionEventResult, setExpeditionEventResult] = useState<string | null>(null);
-  const [pendingNextFloorAfterEvent, setPendingNextFloorAfterEvent] = useState<{
-    dungeonId: string;
-    floor: number;
-  } | null>(null);
   const [rankUpBanner, setRankUpBanner] = useState<MageRank | null>(null);
   const [missionsState, setMissionsState] = useState(() => loadMissionsState());
   const missionRunRef = useRef({ usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 });
@@ -972,7 +963,8 @@ export const App: React.FC = () => {
       clearedTournamentDifficulties,
       discoveredEasterEggs,
       bestEndlessFloor: careerStats.bestEndlessFloor || 0,
-      playerRank: player.mageRank
+      playerRank: player.mageRank,
+      claimedMissionIds: missionsState.claimedMissionIds
     };
 
     const currentUnlocked: Array<{ key: string; name: string; kind: string }> = [];
@@ -989,6 +981,21 @@ export const App: React.FC = () => {
     for (const style of CAST_STYLES) {
       if (style.isUnlocked(ctx)) {
         currentUnlocked.push({ key: `cast:${style.id}`, name: style.name, kind: 'Estilo de Conjuração' });
+      }
+    }
+    for (const hair of UNLOCKABLE_HAIR_STYLES) {
+      if (hair.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `hair:${hair.id}`, name: hair.label, kind: 'Estilo de Cabelo' });
+      }
+    }
+    for (const expr of UNLOCKABLE_EXPRESSIONS) {
+      if (expr.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `expr:${expr.id}`, name: expr.label, kind: 'Expressão Facial' });
+      }
+    }
+    for (const robeColor of UNLOCKABLE_ROBE_COLORS) {
+      if (robeColor.isUnlocked(ctx)) {
+        currentUnlocked.push({ key: `robeColor:${robeColor.color}`, name: robeColor.label, kind: 'Cor de Vestimenta' });
       }
     }
     for (const robe of UNLOCKABLE_ROBES) {
@@ -1029,6 +1036,7 @@ export const App: React.FC = () => {
     discoveredEasterEggs,
     careerStats.bestEndlessFloor,
     player.mageRank,
+    missionsState.claimedMissionIds,
     enqueueAchievement
   ]);
 
@@ -1122,7 +1130,7 @@ export const App: React.FC = () => {
         category: 'mission',
         badgeLabel: 'MISSÃO CONCLUÍDA',
         title: simpleDef.title,
-        subtitle: `Meta atingida (${simpleDef.targetCount}/${simpleDef.targetCount}) • Resgate em Missões`,
+        subtitle: `Meta atingida (${simpleDef.targetCount}/${simpleDef.targetCount}), Resgate em Missões`,
         accent: 'emerald'
       });
     }
@@ -1349,9 +1357,10 @@ export const App: React.FC = () => {
       reducedMotion,
       batterySaver,
       colorblindSuits,
-      hapticsEnabled
+      hapticsEnabled,
+      ambientMinigamesEnabled
     });
-  }, [audioVolumes, combatSpeed, sortMode, language, reducedMotion, batterySaver, colorblindSuits, hapticsEnabled]);
+  }, [audioVolumes, combatSpeed, sortMode, language, reducedMotion, batterySaver, colorblindSuits, hapticsEnabled, ambientMinigamesEnabled]);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -2784,7 +2793,7 @@ export const App: React.FC = () => {
         currentStage: stageNumber,
         mode: isDailyRun ? 'daily' : 'expedition',
         customTitle: isDailyRun
-          ? `${language === 'en-US' ? 'Daily Run' : 'Desafio Diário'} • ${dungeon.name}`
+          ? `${language === 'en-US' ? 'Daily Run' : 'Desafio Diário'}, ${dungeon.name}`
           : undefined,
         dailyDateKey: effectiveDailyDate,
         dailySeed: effectiveDailySeed,
@@ -2889,8 +2898,8 @@ export const App: React.FC = () => {
       mode: 'endless',
       endlessOriginDungeonId: prev?.dungeonId,
       customTitle: 'Torre Infinita',
-      customLocation: 'Torre Infinita • Estrato Material',
-      customFloorName: `Andar ${nextFloor} • Espiral Infinita`
+      customLocation: 'Torre Infinita: Estrato Material',
+      customFloorName: `Andar ${nextFloor}: Espiral Infinita`
     }));
     setSavedShopOffer(null);
     setIsAdventureShopOpen(true);
@@ -3480,7 +3489,7 @@ export const App: React.FC = () => {
         dedupeKey: `puzzle-${activePuzzle.id}`,
         category: 'mission',
         badgeLabel: 'DESAFIO TÁTICO VENCIDO',
-        title: `#${activePuzzle.number} • ${activePuzzle.title}`,
+        title: `#${activePuzzle.number}: ${activePuzzle.title}`,
         subtitle: `+${activePuzzle.rewardXp} XP (${nextCompleted.length}/${ACADEMY_PUZZLES.length} desafios)`,
         accent: 'amber'
       });
@@ -3545,17 +3554,6 @@ export const App: React.FC = () => {
     if (currStage < 3) {
       startDungeonFloor(activeDungeon.dungeonId, currFloor, (currStage + 1) as 1 | 2 | 3);
     } else if (currFloor < activeDungeon.totalFloors) {
-      const triggered = activeDungeon.triggeredEventIds || [];
-      if (triggered.length === 0 && activeDungeon.totalFloors >= 3) {
-        const ev = pickRandomExpeditionEvent(triggered);
-        setActiveExpeditionEvent(ev);
-        setExpeditionEventResult(null);
-        setPendingNextFloorAfterEvent({ dungeonId: activeDungeon.dungeonId, floor: currFloor + 1 });
-        setActiveDungeon((prev) =>
-          prev ? { ...prev, triggeredEventIds: [...(prev.triggeredEventIds || []), ev.id] } : prev
-        );
-        return;
-      }
       startDungeonFloor(activeDungeon.dungeonId, currFloor + 1, 1);
     } else {
       handleExitDungeon();
@@ -3603,184 +3601,6 @@ export const App: React.FC = () => {
       transmute: '🔮 CARTA TRANSMUTADA PARA NOVO NAIPE!'
     };
     addFloatingText(labelMap[action.kind], 'text-amber-300 font-black', false);
-  };
-
-  // Item 5: Resolução de escolhas nos Eventos Aleatórios de Encruzilhada
-  const handleSelectExpeditionEventChoice = (choice: ExpeditionEventChoice) => {
-    if (expeditionEventResult !== null) return;
-    const out = choice.outcome;
-    if (out.kind === 'heal_and_shield') {
-      const parts: string[] = [];
-      setPlayer((prev) => {
-        const nextMaxHp = prev.maxHp + (out.maxHpBonus || 0);
-        const healAmt = out.healPct ? Math.round(nextMaxHp * out.healPct) : 0;
-        const nextHp = Math.min(nextMaxHp, prev.hp + healAmt + (out.maxHpBonus || 0));
-        playerHpRef.current = nextHp;
-        const nextDiscards = prev.maxDiscards + (out.extraDiscard || 0);
-        return {
-          ...prev,
-          maxHp: nextMaxHp,
-          hp: nextHp,
-          shield: prev.shield + (out.shield || 0),
-          maxDiscards: nextDiscards,
-          discardsLeft: prev.discardsLeft + (out.extraDiscard || 0),
-          adventureState: {
-            ...prev.adventureState,
-            coins: prev.adventureState.coins + (out.coins || 0),
-            permanentRunDmg: (prev.adventureState.permanentRunDmg || 0) + (out.permDmgBonus || 0),
-            permanentRunBurst: (prev.adventureState.permanentRunBurst || 0) + (out.permBurstBonus || 0),
-            bonusDiscards: (prev.adventureState.bonusDiscards || 0) + (out.extraDiscard || 0)
-          }
-        };
-      });
-      if (out.healPct) parts.push(`+${Math.round(out.healPct * 100)}% Vida`);
-      if (out.maxHpBonus) parts.push(`+${out.maxHpBonus} Vida Máx.`);
-      if (out.shield) parts.push(`+${out.shield} Escudo`);
-      if (out.coins) parts.push(`+$${out.coins} Moedas`);
-      if (out.permDmgBonus) parts.push(`+${out.permDmgBonus} Dano Base`);
-      if (out.permBurstBonus) parts.push(`+${out.permBurstBonus} Burst Base`);
-      if (out.extraDiscard) parts.push(`+${out.extraDiscard} Descarte`);
-      setExpeditionEventResult(`Bênção recebida: ${parts.join(' • ')}!`);
-      return;
-    }
-
-    if (out.kind === 'blood_for_holo_copy') {
-      const hpLoss = Math.max(1, Math.round(playerRef.current.hp * out.hpCostPct));
-      setPlayer((prev) => {
-        const nextHp = Math.max(1, prev.hp - hpLoss);
-        playerHpRef.current = nextHp;
-        return { ...prev, hp: nextHp };
-      });
-      const candidates = [...fullDeckRef.current].filter((c) => !c.isJokerCard).sort((a, b) => b.order - a.order);
-      const topCard = candidates[0];
-      if (topCard) {
-        const dup: Card = {
-          ...topCard,
-          id: `${topCard.id}-ev-${Date.now()}`,
-          edition: out.edition
-        };
-        setFullDeck((prev) => [...prev, dup]);
-        setExpeditionEventResult(`Você ofereceu -${hpLoss} HP e duplicou ${topCard.rank}${topCard.suit} com edição ${out.edition.toUpperCase()}!`);
-      } else {
-        setExpeditionEventResult(`Você ofereceu -${hpLoss} HP ao altar.`);
-      }
-      return;
-    }
-
-    if (out.kind === 'enchant_random_card') {
-      if (out.coinCost && !handleSpendCoins(out.coinCost)) {
-        setExpeditionEventResult('Moedas insuficientes.');
-        return;
-      }
-      const candidates = [...fullDeckRef.current].filter((c) => !c.isJokerCard && c.edition !== out.edition);
-      if (candidates.length > 0) {
-        candidates.sort((a, b) => (out.preferHighRank ? b.order - a.order : Math.random() - 0.5));
-        const picked = candidates[0];
-        const applyEd = (c: Card): Card => (c.id === picked.id ? { ...c, edition: out.edition } : c);
-        setFullDeck((prev) => prev.map(applyEd));
-        setDeck((prev) => prev.map(applyEd));
-        setHand((prev) => prev.map(applyEd));
-        setDiscardPile((prev) => prev.map(applyEd));
-        setExpeditionEventResult(`Carta ${picked.rank}${picked.suit} encantada com ${out.edition.toUpperCase()}!`);
-      } else {
-        setExpeditionEventResult('Todas as cartas elegíveis já estavam encantadas.');
-      }
-      return;
-    }
-
-    if (out.kind === 'remove_weak_cards') {
-      const removable = [...fullDeckRef.current]
-        .filter((c) => !c.isJokerCard)
-        .sort((a, b) => a.order - b.order);
-      const maxRemovable = Math.max(0, fullDeckRef.current.length - 20);
-      const toRemoveIds = new Set(removable.slice(0, Math.min(out.count, maxRemovable)).map((c) => c.id));
-      if (toRemoveIds.size > 0) {
-        setFullDeck((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
-        setDeck((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
-        setHand((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
-        setDiscardPile((prev) => prev.filter((c) => !toRemoveIds.has(c.id)));
-      }
-      if (out.coinsBonus) {
-        setPlayer((prev) => ({
-          ...prev,
-          adventureState: { ...prev.adventureState, coins: prev.adventureState.coins + out.coinsBonus! }
-        }));
-      }
-      setExpeditionEventResult(
-        `${toRemoveIds.size} carta(s) fraca(s) removida(s) do baralho${out.coinsBonus ? ` e +$${out.coinsBonus} Moedas` : ''}!`
-      );
-      return;
-    }
-
-    if (out.kind === 'blood_for_joker') {
-      const hpLoss = Math.max(1, Math.round(playerRef.current.hp * out.hpCostPct));
-      setPlayer((prev) => {
-        const nextHp = Math.max(1, prev.hp - hpLoss);
-        playerHpRef.current = nextHp;
-        return { ...prev, hp: nextHp };
-      });
-      const jokerCard: Card = {
-        id: `ev-joker-${Date.now()}`,
-        suit: 'JOKER',
-        rank: 'JOKER',
-        value: 12,
-        order: 15,
-        isJokerCard: true
-      };
-      setFullDeck((prev) => [...prev, jokerCard]);
-      setExpeditionEventResult(`Você sofreu -${hpLoss} HP e ganhou +1 Carta Joker no baralho!`);
-      return;
-    }
-
-    if (out.kind === 'gamble_coins_or_hp') {
-      if (Math.random() < out.winChance) {
-        setPlayer((prev) => ({
-          ...prev,
-          adventureState: { ...prev.adventureState, coins: prev.adventureState.coins + out.winCoins }
-        }));
-        setExpeditionEventResult(`Sorte grande! O cofre abriu e revelou +$${out.winCoins} Moedas!`);
-      } else {
-        const hpLoss = Math.max(1, Math.round(playerRef.current.hp * out.loseHpPct));
-        setPlayer((prev) => {
-          const nextHp = Math.max(1, prev.hp - hpLoss);
-          playerHpRef.current = nextHp;
-          return { ...prev, hp: nextHp };
-        });
-        setExpeditionEventResult(`O selo disparou! Você sofreu -${hpLoss} HP ao recuar.`);
-      }
-      return;
-    }
-
-    if (out.kind === 'buy_random_fairy') {
-      if (!handleSpendCoins(out.coinCost)) {
-        setExpeditionEventResult('Moedas insuficientes.');
-        return;
-      }
-      const ownedIds = new Set(playerRef.current.adventureState.fairies.map((f) => f.id));
-      const pool = FAIRIES_CATALOG.filter((f) => (f.rarity === 'rare' || f.rarity === 'epic') && !ownedIds.has(f.id));
-      const picked = pool[Math.floor(Math.random() * pool.length)] || FAIRIES_CATALOG[0];
-      if (picked) {
-        setPlayer((prev) => ({
-          ...prev,
-          adventureState: {
-            ...prev.adventureState,
-            maxFairies: prev.adventureState.maxFairies + 1,
-            fairies: [...prev.adventureState.fairies, { ...picked, specialEffect: 'hidden' }]
-          }
-        }));
-        setExpeditionEventResult(`Fada recrutada: ${picked.name} (slot oculto garantido)!`);
-      }
-    }
-  };
-
-  const handleContinueAfterExpeditionEvent = () => {
-    const next = pendingNextFloorAfterEvent;
-    setActiveExpeditionEvent(null);
-    setExpeditionEventResult(null);
-    setPendingNextFloorAfterEvent(null);
-    if (next) {
-      startDungeonFloor(next.dungeonId, next.floor, 1);
-    }
   };
 
   // Item 7: Conclusão do Onboarding de Primeira Viagem
@@ -4026,6 +3846,16 @@ export const App: React.FC = () => {
     if (unlocked.completedPuzzleIds) setCompletedPuzzleIds(unlocked.completedPuzzleIds);
     if (unlocked.activePortraitFrame) setActivePortraitFrame(unlocked.activePortraitFrame);
     if (unlocked.activeCastStyle) setActiveCastStyle(unlocked.activeCastStyle);
+    const allOneTimeMissionIds = MISSIONS.filter((m) => m.kind !== 'simples').map((m) => m.id);
+    setMissionsState((prev) => {
+      const next = {
+        ...prev,
+        completedMissionIds: Array.from(new Set([...prev.completedMissionIds, ...allOneTimeMissionIds])),
+        claimedMissionIds: Array.from(new Set([...prev.claimedMissionIds, ...allOneTimeMissionIds]))
+      };
+      missionsStateRef.current = next;
+      return next;
+    });
     setPlayer((prev) => ({
       ...prev,
       maxHp: nextMaxHp,
@@ -4170,7 +4000,7 @@ export const App: React.FC = () => {
         category: 'secret',
         badgeLabel: 'SEGREDO DESCOBERTO',
         title: egg.achievementTitle,
-        subtitle: `${egg.name} • ${egg.rewardSummary}`,
+        subtitle: `${egg.name}, ${egg.rewardSummary}`,
         accent: 'amber'
       });
       const nextEggs = [...prev, eggId];
@@ -4562,7 +4392,7 @@ export const App: React.FC = () => {
               )}
             </div>
             <span className="ui-label text-purple-300">
-              {baseStatUpgradeFx.sources.join(' • ')}
+              {baseStatUpgradeFx.sources.join(', ')}
             </span>
           </div>
         </div>
@@ -4657,10 +4487,6 @@ export const App: React.FC = () => {
           }}
           dailyCompletedToday={Boolean(dailyChallengeRecords[todayDailySpec.dateKey]?.victory)}
           dailyBestScoreToday={dailyChallengeRecords[todayDailySpec.dateKey]?.bestScore || 0}
-          onOpenMinigames={() => {
-            sounds.playClick();
-            setIsMinigamesModalOpen(true);
-          }}
           onDiscoverEasterEgg={handleDiscoverEasterEgg}
         />
       )}
@@ -4689,6 +4515,7 @@ export const App: React.FC = () => {
             discoveredMonsterIds={discoveredMonsterIds}
             discoveredHandCategories={discoveredHandCategories}
             completedMissionIds={missionsState.completedMissionIds}
+            claimedMissionIds={missionsState.claimedMissionIds}
             tutorialCompletedStages={tutorialCompletedStages}
             completedPuzzleIds={completedPuzzleIds}
             activePortraitFrame={activePortraitFrame}
@@ -4848,7 +4675,7 @@ export const App: React.FC = () => {
                     <span>MODO TREINO</span>
                   </span>
                   <span className="text-slate-300">
-                    Golpe: <strong className="text-amber-300">{formatGameNumber(trainingStats.lastHit)}</strong> • Recorde: <strong className="text-emerald-300">{formatGameNumber(trainingStats.maxHit)}</strong> • Total: <strong className="text-slate-100">{formatGameNumber(trainingStats.totalDamage)}</strong>
+                    Golpe: <strong className="text-amber-300">{formatGameNumber(trainingStats.lastHit)}</strong>, Recorde: <strong className="text-emerald-300">{formatGameNumber(trainingStats.maxHit)}</strong>, Total: <strong className="text-slate-100">{formatGameNumber(trainingStats.totalDamage)}</strong>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -4858,7 +4685,7 @@ export const App: React.FC = () => {
                     className="px-2.5 py-1 rounded-none bg-amber-500 hover:bg-amber-400 text-slate-950 font-pixel text-[9px] font-black cursor-pointer flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3" aria-hidden="true" />
-                    <span>EQUIPAR ({player.adventureState.fairies.length}F • {player.adventureState.contractsSigned.length}C)</span>
+                    <span>EQUIPAR ({player.adventureState.fairies.length}F, {player.adventureState.contractsSigned.length}C)</span>
                   </button>
                   <button
                     type="button"
@@ -5075,7 +4902,10 @@ export const App: React.FC = () => {
             )}
 
             {/* Mão de Cartas + Baralho + Botões de Ação */}
-            <div className="pointer-events-auto flex flex-col items-center shrink-0 pb-1 select-none w-full relative z-20">
+            <div
+              data-battle-hand-dock="true"
+              className="pointer-events-auto flex flex-col items-center shrink-0 pb-1 select-none w-full relative z-20"
+            >
               <div className="w-full flex items-center justify-center gap-2 sm:gap-5 px-1 overflow-visible">
                 <div className="flex-1 flex justify-center overflow-visible">
                   <HandView
@@ -5500,7 +5330,7 @@ export const App: React.FC = () => {
 
               {isWin && (
                 <div className="px-3 py-2 bg-amber-950/35 border border-amber-500/50 ui-label text-amber-200">
-                  +{activePuzzle.rewardXp} XP • {completedPuzzleIds.length}/{ACADEMY_PUZZLES.length} Desafios Táticos
+                  +{activePuzzle.rewardXp} XP, {completedPuzzleIds.length}/{ACADEMY_PUZZLES.length} Desafios Táticos
                 </div>
               )}
 
@@ -6029,6 +5859,27 @@ export const App: React.FC = () => {
         </div>
       )}
 
+      {currentScreen === 'battle' && (
+        <AmbientMinigameLayer
+          sceneKey={resolveExpeditionSceneKey(activeDungeon?.dungeonId, isTrainingMode)}
+          encounterKey={`${activeDungeon?.dungeonId || 'arena'}:${activeDungeon?.currentFloor || 1}:${activeDungeon?.currentStage || 1}:${enemy.id}`}
+          enabled={ambientMinigamesEnabled}
+          reducedMotion={reducedMotion}
+          combatBusy={isCombatBusy || isScoringSequence || attackFX !== null || activeCutIn !== null}
+          showDebugSwitcher={false}
+          onAudioCue={(cue) => sounds.playAmbientMinigameCue(cue)}
+          onMinigameActivated={(minigameId) => {
+            const discovered = recordDiscoveredMinigame(minigameId);
+            if (
+              IMPLEMENTED_MINIGAME_IDS.length > 0 &&
+              IMPLEMENTED_MINIGAME_IDS.every((id) => discovered.includes(id))
+            ) {
+              markMissionsCompleted(['special-master-minigames']);
+            }
+          }}
+        />
+      )}
+
       <div
         ref={(el) => {
           if (el) spellVfxEngine.mount(el);
@@ -6050,15 +5901,6 @@ export const App: React.FC = () => {
           />
         )}
 
-        {isMinigamesModalOpen && (
-          <ArcaneMinigamesModal
-            isOpen={isMinigamesModalOpen}
-            onClose={() => setIsMinigamesModalOpen(false)}
-            discoveredEasterEggs={discoveredEasterEggs}
-            onDiscoverEasterEgg={handleDiscoverEasterEgg}
-          />
-        )}
-
         {isSaveSlotModalOpen && (
           <SaveSlotModal
             isOpen={isSaveSlotModalOpen}
@@ -6077,17 +5919,6 @@ export const App: React.FC = () => {
               }
             }}
             onClose={() => setIsSaveSlotModalOpen(false)}
-          />
-        )}
-
-        {activeExpeditionEvent && (
-          <ExpeditionEventModal
-            event={activeExpeditionEvent}
-            playerCoins={player.adventureState.coins}
-            language={language}
-            resultMessage={expeditionEventResult}
-            onSelectChoice={handleSelectExpeditionEventChoice}
-            onContinue={handleContinueAfterExpeditionEvent}
           />
         )}
 
@@ -6120,7 +5951,8 @@ export const App: React.FC = () => {
               reducedMotion,
               batterySaver,
               colorblindSuits,
-              hapticsEnabled
+              hapticsEnabled,
+              ambientMinigamesEnabled
             }}
             onChange={(patch) => {
               if (patch.language !== undefined) setLanguage(patch.language);
@@ -6129,6 +5961,9 @@ export const App: React.FC = () => {
               if (patch.batterySaver !== undefined) setBatterySaver(patch.batterySaver);
               if (patch.colorblindSuits !== undefined) setColorblindSuits(patch.colorblindSuits);
               if (patch.hapticsEnabled !== undefined) setHapticsEnabledState(patch.hapticsEnabled);
+              if (patch.ambientMinigamesEnabled !== undefined) {
+                setAmbientMinigamesEnabled(patch.ambientMinigamesEnabled);
+              }
             }}
             audioVolumes={audioVolumes}
             onChangeAudioVolumes={setAudioVolumes}

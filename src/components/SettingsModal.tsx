@@ -7,6 +7,7 @@ import {
   BatteryCharging,
   Eye,
   FastForward,
+  Gamepad2,
   Globe,
   Play,
   Settings,
@@ -23,6 +24,7 @@ export interface AccessibilitySettingsState {
   batterySaver: boolean;
   colorblindSuits: boolean;
   hapticsEnabled: boolean;
+  ambientMinigamesEnabled: boolean;
 }
 
 export type SettingsTab = 'general' | 'audio';
@@ -297,6 +299,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             onChange({ hapticsEnabled: next });
             if (next) triggerHaptic('tap');
           }}
+        />
+
+        <ToggleRow
+          icon={<Gamepad2 className="w-4 h-4 text-cyan-300" />}
+          title={lang === 'en-US' ? 'Ambient Arena Minigames' : 'Minigames Ambientais na Arena'}
+          desc={
+            lang === 'en-US'
+              ? 'Interactive background toys during combat (zero effect on cards or damage).'
+              : 'Brinquedos interativos no fundo da arena durante o combate (não alteram cartas ou dano).'
+          }
+          active={settings.ambientMinigamesEnabled}
+          onToggle={() => onChange({ ambientMinigamesEnabled: !settings.ambientMinigamesEnabled })}
         />
 
         {onReplayIntro && (

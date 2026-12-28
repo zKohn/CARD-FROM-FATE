@@ -780,7 +780,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await spellVfxEngine.playCutIn({
         suit: vfxSuit,
         phrase: prepPhrase.toUpperCase(),
-        subtitle: `${(resolvedCategory || 'FEITIÇO SUPREMO').toUpperCase()} • INVOCAÇÃO`,
+        subtitle: `${(resolvedCategory || 'FEITIÇO SUPREMO').toUpperCase()}, INVOCAÇÃO`,
         secondPhrase: commandPhrase.toUpperCase(),
         secondSubtitle: 'LIBERAÇÃO DO FEITIÇO!',
         onVfxCue: createAudioCueHandler('supreme')
@@ -1199,7 +1199,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         parts.push(`+${weatherBonus.healDelta} VIDA`);
       }
       addFloatingText(
-        `CLIMA (${arenaWeather.namePt.toUpperCase()}): ${parts.join(' • ')}`,
+        `CLIMA (${arenaWeather.namePt.toUpperCase()}): ${parts.join(', ')}`,
         'text-sky-300 font-black',
         false,
         'rule'

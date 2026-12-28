@@ -190,7 +190,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
                 </span>
               ) : currentFloor && currentStage ? (
                 <span className="ui-num text-amber-300">
-                  A{currentFloor}{totalFloors && totalFloors < 999 ? `/${totalFloors}` : ''} • F{currentStage}/3
+                  F{currentStage}/3 - A{currentFloor}{totalFloors && totalFloors < 999 ? `/${totalFloors}` : ''}
                 </span>
               ) : null}
             </div>
@@ -292,7 +292,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
                 {enemy.currentIntent.type === 'defend' && (
                   <span className="text-cyan-300">
                     +{enemy.currentIntent.shieldValue || 0}
-                    {enemy.currentIntent.value > 0 ? ` • ${enemy.currentIntent.value}` : ' ESCUDO'}
+                    {enemy.currentIntent.value > 0 ? `, ${enemy.currentIntent.value}` : ' ESCUDO'}
                   </span>
                 )}
                 {enemy.currentIntent.type === 'heal' && (

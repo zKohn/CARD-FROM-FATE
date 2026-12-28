@@ -587,103 +587,103 @@
     "gr-com-elfico": {
       "name": "Grimorio Élfico Común",
       "material": "Hojas Prensadas y Madera de Abedul",
-      "description": "Grimorio Común • Mazo Élfico de 4 Elementos. Permite hechizos hasta Full. 3 Manos y 3 Descartes.",
+      "description": "Grimorio Común, Mazo Élfico de 4 Elementos. Permite hechizos hasta Full. 3 Manos y 3 Descartes.",
       "lore": "El grimorio estándar entregado a todo joven elfo y mago aprendiz para dominar las 52 cartas de los flujos naturales."
     },
     "gr-rar-elfico": {
       "name": "Grimorio Élfico de las Cuatro Raíces",
       "material": "Corteza de Arce Sagrado y Lino Verde",
-      "description": "Grimorio Raro • Mazo Élfico. Permite hechizos elementales hasta Póquer. 3 Manos y 3 Descartes.",
+      "description": "Grimorio Raro, Mazo Élfico. Permite hechizos elementales hasta Póquer. 3 Manos y 3 Descartes.",
       "lore": "Canaliza las raíces profundas de bosques antiguos, perfeccionando el dominio de cuartetos elementales."
     },
     "gr-epi-elfico": {
       "name": "Grimorio Élfico del Roble Antiguo",
       "material": "Corazón de Roble Milenario y Runas Élficas",
-      "description": "Grimorio Épico • Mazo Élfico. Permite hechizos hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "description": "Grimorio Épico, Mazo Élfico. Permite hechizos hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
       "lore": "Sus hojas florecen en combate, tejiendo cartas Comodín dentro de conjuros naturales."
     },
     "gr-leg-elfico": {
       "name": "Grimorio Élfico Verdadero",
       "material": "Ramas Vivas del Árbol del Mundo y Rocío de Maná",
-      "description": "Grimorio Legendario • Mazo Élfico. Permite hechizos hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "description": "Grimorio Legendario, Mazo Élfico. Permite hechizos hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
       "lore": "Una obra legendaria que guarda la memoria de cada bosque élfico y el dominio de las secuencias supremas."
     },
     "gr-uni-elfico": {
       "name": "Grimorio Élfico de John Quartz",
       "material": "Esencia Cromática Tetradimensional de John Quartz",
-      "description": "Grimorio Único • Mazo Élfico. Permite todas las manos hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "description": "Grimorio Único, Mazo Élfico. Permite todas las manos hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
       "lore": "El tomo legendario forjado por John Quartz tras despertar al Elemental Joker primordial y los tres avatares dimensionales."
     },
     "gr-rar-sombrio": {
       "name": "Grimorio Sombrío Perdido",
       "material": "Cuero de Murciélago Gigante y Tinta de Obsidiana",
-      "description": "Grimorio Raro • Mazo Sombrío (sustituye Agua por Sombra). Pacto del Eco Sombrío innato. Hasta Póquer. 3 Manos y 3 Descartes.",
+      "description": "Grimorio Raro, Mazo Sombrío (sustituye Agua por Sombra). Pacto del Eco Sombrío innato. Hasta Póquer. 3 Manos y 3 Descartes.",
       "lore": "Empuñado por infiltrados y asesinos arcanos para ocultar sus intenciones bajo el velo nocturno."
     },
     "gr-epi-sombrio": {
       "name": "Grimorio Sombrío de la Noche sin Estrellas",
       "material": "Plata Espectral y Seda del Inframundo",
-      "description": "Grimorio Épico • Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "description": "Grimorio Épico, Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
       "lore": "Extrae la esencia de un cielo sin astros e invoca Comodines ilusorios adaptables a cualquier mano."
     },
     "gr-leg-sombrio": {
       "name": "Grimorio Sombrío del Eclipse Final",
       "material": "Placas de Basalto Volcánico y Ceniza de Estrella Muerta",
-      "description": "Grimorio Legendario • Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "description": "Grimorio Legendario, Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
       "lore": "Imbuido con la penumbra de un sol devorado, guía manos supremas bajo un manto invisible."
     },
     "gr-uni-sombrio": {
       "name": "Grimorio Sombrío de Bia Noir",
       "material": "Fragmento de la Noche Eterna de Bia Noir",
-      "description": "Grimorio Único • Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "description": "Grimorio Único, Mazo Sombrío. Pacto del Eco Sombrío innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
       "lore": "El grimorio personal de Bia Noir, Emperatriz de la Noche Eterna, quien catalogó las artes prohibidas junto a Kohn Zencard."
     },
     "gr-rar-iluminado": {
       "name": "Grimorio Iluminado del Alba",
       "material": "Placas de Alabastro y Seda Luminiscente",
-      "description": "Grimorio Raro • Mazo Iluminado (sustituye Fuego por Luz). Pacto de la Chispa Luminosa innato. Hasta Póquer. 3 Manos y 3 Descartes.",
+      "description": "Grimorio Raro, Mazo Iluminado (sustituye Fuego por Luz). Pacto de la Chispa Luminosa innato. Hasta Póquer. 3 Manos y 3 Descartes.",
       "lore": "Refracta la primera luz del alba en cuatro haces paralelos que purifican la arena."
     },
     "gr-epi-aurora": {
       "name": "Grimorio Iluminado de la Invencibilidad",
       "material": "Papiro Dorado y Seda Luminiscente",
-      "description": "Grimorio Épico • Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "description": "Grimorio Épico, Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
       "lore": "Bendecido por templos de luz eterna, rodea a su portador con Comodines sagrados y escudos inquebrantables."
     },
     "gr-leg-iluminado": {
       "name": "Grimorio Iluminado por los Ángeles Celestiales",
       "material": "Oro Forjado al Sol y Cristal de Arcángel",
-      "description": "Grimorio Legendario • Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "description": "Grimorio Legendario, Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
       "lore": "Consagrado por la corte celestial, disipa las sombras y desata conjuros reales divinos."
     },
     "gr-uni-iluminado": {
       "name": "Grimorio Iluminado de Kairo Sensen",
       "material": "Reliquia Solar Sellada de la Casa Sensen",
-      "description": "Grimorio Único • Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "description": "Grimorio Único, Mazo Iluminado. Pacto de la Chispa Luminosa innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
       "lore": "El tomo de luz perfeccionado por Kairo Sensen antes de su caída. Su fulgor absoluto domina el mazo sagrado con 8 Comodines."
     },
     "gr-rar-vazio": {
-      "name": "Grimorio del Vacío Resonante",
+      "name": "Grimorio Vacío Resonante",
       "material": "Obsidiana Estelar y Polvo de Cometa",
-      "description": "Grimorio Raro • Mazo del Vacío (sustituye Tierra por Vacío). Pacto del Eco del Vacío innato. Hasta Póquer. 3 Manos y 3 Descartes.",
+      "description": "Grimorio Raro, Mazo del Vacío (sustituye Tierra por Vacío). Pacto del Eco del Vacío innato. Hasta Póquer. 3 Manos y 3 Descartes.",
       "lore": "Ecos abisales vibran en sus páginas, atrayendo cartas afines en potentes cuartetos de vacío."
     },
     "gr-epi-vazio": {
-      "name": "Grimorio del Vacío de la Singularidad",
+      "name": "Grimorio Vacío de la Singularidad",
       "material": "Fibras de Prisma de Agujero Negro y Platino Azul",
-      "description": "Grimorio Épico • Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
+      "description": "Grimorio Épico, Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera de Color. 4 Manos, 3 Descartes y 4 Comodines.",
       "lore": "Su encuadernación genera una atracción gravitatoria que arrastra Comodines dimensionales al mazo."
     },
     "gr-leg-vazio": {
-      "name": "Grimorio del Vacío del Abismo Gravitacional",
+      "name": "Grimorio Vacío del Abismo Gravitacional",
       "material": "Placas de Materia Oscura y Fibras de Prisma",
-      "description": "Grimorio Legendario • Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
+      "description": "Grimorio Legendario, Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera Real. 4 Manos, 3 Descartes y 6 Comodines.",
       "lore": "Forjado en la brecha dimensional entre el mundo humano y el abismo gravitacional."
     },
     "gr-uni-kohn": {
-      "name": "Grimorio del Vacío de Kohn Zencard",
+      "name": "Grimorio Vacío de Kohn Zencard",
       "material": "Fragmento del Horizonte de Sucesos de Kohn Zencard",
-      "description": "Grimorio Único • Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
+      "description": "Grimorio Único, Mazo del Vacío. Pacto del Eco del Vacío innato. Hasta Escalera Real. 5 Manos, 3 Descartes y 8 Comodines.",
       "lore": "El grimorio legendario con el que Kohn Zencard selló a Kairo Sensen y forjó un vínculo con el abismo absoluto."
     }
   },
@@ -1203,11 +1203,11 @@
   "arenaWeather": {
     "fire_embers": {
       "name": "Brasas Volcánicas",
-      "summary": "Cartas de Fuego +8 Daño • Agua -4 Daño"
+      "summary": "Cartas de Fuego +8 Daño, Agua -4 Daño"
     },
     "rain_storm": {
       "name": "Tormenta Torrencial",
-      "summary": "Cartas de Agua +8 Daño • Fuego -4 Daño"
+      "summary": "Cartas de Agua +8 Daño, Fuego -4 Daño"
     },
     "water_falls": {
       "name": "Cascadas Místicas",
@@ -1215,15 +1215,15 @@
     },
     "underwater": {
       "name": "Presión Abisal",
-      "summary": "Agua +6 Daño/carta • Hechizos de Aire +2 Burst"
+      "summary": "Agua +6 Daño/carta, Hechizos de Aire +2 Burst"
     },
     "sand_wind": {
       "name": "Tormenta de Arena",
-      "summary": "Cartas de Tierra +8 Daño • Aire +6 Daño"
+      "summary": "Cartas de Tierra +8 Daño, Aire +6 Daño"
     },
     "wind_leaves": {
       "name": "Brisa del Bosque",
-      "summary": "Aire +8 Daño/carta • Hechizos de Tierra +12 Curación"
+      "summary": "Aire +8 Daño/carta, Hechizos de Tierra +12 Curación"
     },
     "spores_drip": {
       "name": "Esporas Antiguas",
@@ -1235,15 +1235,15 @@
     },
     "void_vortex": {
       "name": "Vórtice del Vacío",
-      "summary": "Cartas de Vacío +10 Daño • Hechizos de Vacío +2 Burst"
+      "summary": "Cartas de Vacío +10 Daño, Hechizos de Vacío +2 Burst"
     },
     "celestial_rays": {
       "name": "Rayos Celestiales",
-      "summary": "Cartas de Luz +8 Daño • Hechizos de Luz +12 Curación"
+      "summary": "Cartas de Luz +8 Daño, Hechizos de Luz +12 Curación"
     },
     "soul_flames": {
       "name": "Llamas Espectrales",
-      "summary": "Cartas de Sombra +8 Daño • Hechizos de Sombra +2 Burst"
+      "summary": "Cartas de Sombra +8 Daño, Hechizos de Sombra +2 Burst"
     }
   }
 }

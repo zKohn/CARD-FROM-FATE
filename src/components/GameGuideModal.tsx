@@ -437,7 +437,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
       case 'contract-eco-sombra':
         return 'Inato em Grimórios Sombrios ou no Bazar da Aventura ($25)';
       case 'contract-eco-vazio':
-        return 'Inato em Grimórios do Vazio ou no Bazar da Aventura ($25)';
+        return 'Inato em Grimórios Vazios ou no Bazar da Aventura ($25)';
       case 'contract-eco-luz':
         return 'Inato em Grimórios Iluminados ou no Bazar da Aventura ($25)';
       default:
@@ -622,7 +622,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                     }
                     description={
                       archetypeTags.length > 0
-                        ? `${fairy.description} [${archetypeTags.join(' • ')}]`
+                        ? `${fairy.description} [${archetypeTags.join(', ')}]`
                         : fairy.description
                     }
                     lore={fairy.lore}

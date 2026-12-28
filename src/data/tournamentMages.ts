@@ -6,12 +6,12 @@ export const TOURNAMENT_GROUP_LETTERS: readonly TournamentGroupLetter[] = [
 ] as const;
 
 export const TOURNAMENT_ROUND_NAMES: readonly string[] = [
-  'Grupo • Rodada 1',
-  'Grupo • Rodada 2',
-  'Grupo • Rodada 3',
-  'Grupo • Rodada 4',
-  'Grupo • Rodada 5',
-  'Grupo • Rodada 6',
+  'Grupo, Rodada 1',
+  'Grupo, Rodada 2',
+  'Grupo, Rodada 3',
+  'Grupo, Rodada 4',
+  'Grupo, Rodada 5',
+  'Grupo, Rodada 6',
   'Oitavas de Final',
   'Quartas de Final',
   'Semifinal',

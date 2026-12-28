@@ -30,8 +30,7 @@ import {
   Sparkles,
   SlidersHorizontal,
   Calendar,
-  CheckCircle2,
-  Gamepad2
+  CheckCircle2
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
@@ -65,7 +64,6 @@ interface TitleScreenProps {
   onOpenDailyChallenge?: () => void;
   dailyCompletedToday?: boolean;
   dailyBestScoreToday?: number;
-  onOpenMinigames?: () => void;
   onDiscoverEasterEgg?: (eggId: string) => void;
 }
 
@@ -99,7 +97,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenDailyChallenge,
   dailyCompletedToday = false,
   dailyBestScoreToday = 0,
-  onOpenMinigames,
   onDiscoverEasterEgg
 }) => {
   const isMobileLandscape = useMobileLandscape();
@@ -169,11 +166,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     activeDungeon?.customTitle || activeDungeonDef?.name || null;
   const activeRunLabel =
     activeDungeon?.mode === 'endless'
-      ? `TORRE INFINITA • ANDAR ${activeDungeon.currentFloor} • F${activeDungeon.currentStage || 1}/3`
+      ? `TORRE INFINITA: F${activeDungeon.currentStage || 1}/3 - ANDAR ${activeDungeon.currentFloor}`
       : activeDungeon?.mode === 'tournament'
-        ? `TORNEIO ATIVO • ${activeDungeon.customFloorName || `R${activeDungeon.currentFloor}/10`}`
+        ? `TORNEIO ATIVO: ${activeDungeon.customFloorName || `R${activeDungeon.currentFloor}/10`}`
         : activeDungeon
-          ? `EXPEDIÇÃO ATIVA • A${activeDungeon.currentFloor}/${activeDungeon.totalFloors} • F${activeDungeon.currentStage || 1}/3`
+          ? `EXPEDIÇÃO ATIVA: F${activeDungeon.currentStage || 1}/3 - A${activeDungeon.currentFloor}/${activeDungeon.totalFloors}`
           : '';
   const tournamentUnlocked = isTournamentUnlocked(clearedDungeonIds);
 
@@ -203,7 +200,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onClick={onToggleLanguage}
               aria-label="Alternar idioma"
               className="ui-label bg-slate-900 hover:bg-indigo-950 border border-slate-700 hover:border-indigo-400 px-2.5 py-1.5 rounded-none text-slate-200 hover:text-indigo-200 flex items-center gap-1 cursor-pointer transition-colors"
-              title={SUPPORTED_LANGUAGES.map((l) => l.nativeName).join(' • ')}
+              title={SUPPORTED_LANGUAGES.map((l) => l.nativeName).join(', ')}
             >
               <Globe className="w-3.5 h-3.5 text-indigo-300 shrink-0" aria-hidden="true" />
               <span>{SUPPORTED_LANGUAGES.find((l) => l.code === language)?.shortLabel || 'PT'}</span>
@@ -232,20 +229,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <Shield className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
             <span className="truncate max-w-[155px]">{translateRankTitle(language, playerRank, rankInfo.title)}</span>
           </div>
-
-          {/* Minigames Button */}
-          {onOpenMinigames && (
-            <button
-              type="button"
-              onClick={onOpenMinigames}
-              aria-label="Abrir Salão de Minigames Arcanos"
-              className="px-3.5 py-2 rounded-none border-2 border-purple-500/85 bg-purple-950/90 hover:bg-purple-900/90 text-purple-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
-              title="Salão de Minigames Arcanos"
-            >
-              <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-              <span>MINIGAMES</span>
-            </button>
-          )}
 
           {/* Guide Button */}
           <button
@@ -365,7 +348,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </div>
                 <div className="min-w-0">
                   <span className="ui-label text-amber-400 uppercase tabular-nums block">
-                    {DUNGEONS.length} {t(language, 'title.expeditions')} • RANKS F–S+
+                    {DUNGEONS.length} {t(language, 'title.expeditions')}, RANKS F–S+
                   </span>
                   <h2 className="ui-title text-slate-100 truncate">
                     {t(language, 'title.playExpedition')}
@@ -398,8 +381,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     {dailyBestScoreToday > 0
                       ? `${dailyBestScoreToday.toLocaleString(language === 'en-US' ? 'en-US' : 'pt-BR')} pts`
                       : language === 'en-US'
-                        ? 'Fixed Seed • Today'
-                        : 'Seed Fixa • Hoje'}
+                        ? 'Fixed Seed, Today'
+                        : 'Seed Fixa, Hoje'}
                   </p>
                 </div>
               </div>
@@ -445,7 +428,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </h2>
                 <p className="ui-body text-slate-300/90 leading-tight truncate">
                   {tournamentUnlocked
-                    ? `${language === 'en-US' ? 'Groups + Playoffs' : '6 Fases'} • ${clearedTournamentDifficulties.length}/5`
+                    ? `${language === 'en-US' ? 'Groups + Playoffs' : '6 Fases'}, ${clearedTournamentDifficulties.length}/5`
                     : t(language, 'title.tournamentLocked')}
                 </p>
               </div>
@@ -463,7 +446,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   {t(language, 'title.academy')}
                 </h2>
                 <p className="ui-body text-slate-300/90 leading-tight truncate">
-                  {t(language, 'title.academySub')}{tutorialCompletedStages.length > 0 ? ` • ${tutorialCompletedStages.length}/4` : ''}
+                  {t(language, 'title.academySub')}{tutorialCompletedStages.length > 0 ? `, ${tutorialCompletedStages.length}/4` : ''}
                 </p>
               </div>
             </div>
@@ -552,7 +535,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <span className="ui-label text-slate-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
             CARD FROM FATE © 2026 — RPG TÁTICO DE CARTAS
           </span>
-          <span className="text-slate-400 hidden sm:inline" aria-hidden="true">•</span>
+          <span className="text-slate-400 hidden sm:inline" aria-hidden="true">,</span>
           <span className="ui-label text-slate-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
             12+
           </span>

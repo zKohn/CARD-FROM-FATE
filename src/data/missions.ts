@@ -318,6 +318,18 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     rewardXp: 100,
     rewardTitle: 'Descobridor de Segredos'
   },
+  {
+    id: 'special-master-minigames',
+    title: 'Mestre dos Minigames',
+    kind: 'especial',
+    repeatable: false,
+    targetCount: 1,
+    description: 'Desperte todos os minigames secretos ocultos nas arenas de combate ao menos uma vez.',
+    isHidden: true,
+    hiddenRunes: 'ᚨᚾᛊᚢᛉ ᛊᛟᚹᛁᛚᛟ ᚲᛖᚾᚨᛉ ᛗᚨᚾᚾᚨᛉ',
+    rewardXp: 80,
+    rewardTitle: 'Mestre dos Minigames'
+  },
 
   // B. Condições únicas de combate
   {

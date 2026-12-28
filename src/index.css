@@ -2039,3 +2039,89 @@ textarea:focus-visible,
   filter: contrast(1.25) saturate(1.28);
   outline: 1px solid rgba(255, 255, 255, 0.35);
 }
+
+/* =================================================== */
+/* KI FLUTUANTE COR DE GELO PARA FADAS HIDDEN          */
+/* =================================================== */
+@keyframes iceKiPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes iceKiRise {
+  0%, 100% {
+    transform: translateY(3px) scaleX(0.98);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-4px) scaleX(1.03);
+    opacity: 0.96;
+  }
+}
+
+@keyframes iceKiRiseAlt {
+  0%, 100% {
+    transform: translateY(-2px) scaleX(1.02);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(4px) scaleX(0.96);
+    opacity: 0.85;
+  }
+}
+
+@keyframes iceMoteFloat {
+  0% {
+    transform: translateY(8px) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-38px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-ice-ki-pulse {
+  transform-origin: center;
+  animation: iceKiPulse 2.4s ease-in-out infinite;
+}
+
+.animate-ice-ki-rise {
+  transform-origin: 50% 100%;
+  animation: iceKiRise 2.1s ease-in-out infinite;
+}
+
+.animate-ice-ki-rise-alt {
+  transform-origin: 50% 100%;
+  animation: iceKiRiseAlt 2.6s ease-in-out infinite;
+}
+
+.animate-ice-mote-1 {
+  animation: iceMoteFloat 2.4s ease-out infinite;
+}
+
+.animate-ice-mote-2 {
+  animation: iceMoteFloat 2.9s ease-out 0.8s infinite;
+}
+
+.animate-ice-mote-3 {
+  animation: iceMoteFloat 2.2s ease-out 1.4s infinite;
+}
+
+.reduced-motion-mode .animate-ice-ki-pulse,
+.reduced-motion-mode .animate-ice-ki-rise,
+.reduced-motion-mode .animate-ice-ki-rise-alt,
+.reduced-motion-mode .animate-ice-mote-1,
+.reduced-motion-mode .animate-ice-mote-2,
+.reduced-motion-mode .animate-ice-mote-3 {
+  animation: none !important;
+}

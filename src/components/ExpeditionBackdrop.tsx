@@ -1359,7 +1359,7 @@ export const ExpeditionLocationPlaque: React.FC<ExpeditionLocationPlaqueProps> =
     : floorName || '';
   const floorMeta =
     !isTrainingMode && floorNumber && totalFloors
-      ? `${t(language, 'common.floor')} ${floorNumber}/${totalFloors} • ${localizedDiff}`
+      ? `${t(language, 'common.floor')} ${floorNumber}/${totalFloors}, ${localizedDiff}`
       : isTrainingMode
         ? t(language, 'battle.freeMode')
         : localizedDiff || intensity.label;

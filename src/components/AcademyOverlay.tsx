@@ -169,9 +169,9 @@ export const AcademyPickerModal: React.FC<AcademyPickerModalProps> = ({
                       <p className="ui-body text-slate-300 leading-snug">{locPz.objective}</p>
                       <div className="flex items-center gap-3 ui-label text-slate-400 pt-0.5">
                         <span>HP Alvo: <strong className="text-rose-300">{pz.enemyHp.toLocaleString('pt-BR')}</strong></span>
-                        <span>•</span>
+                        <span>,</span>
                         <span>{pz.spellsLeft} Mão / {pz.discardsLeft} Desc.</span>
-                        <span>•</span>
+                        <span>,</span>
                         <span className="text-amber-300">+{pz.rewardXp} XP</span>
                       </div>
                     </div>
@@ -459,7 +459,7 @@ export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
           <Puzzle className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <span className="ui-label text-amber-300 block truncate uppercase">
-              #{puzzle.number} • {locPz.title} ({translateDifficulty(language, PUZZLE_DIFF_TO_DUNGEON[puzzle.difficulty])})
+              #{puzzle.number}, {locPz.title} ({translateDifficulty(language, PUZZLE_DIFF_TO_DUNGEON[puzzle.difficulty])})
             </span>
             <span className="ui-body text-slate-200 block truncate">{locPz.objective}</span>
           </div>

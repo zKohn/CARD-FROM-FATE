@@ -43,14 +43,14 @@ const ANCIENT_ORDER_BY_ID: Record<string, number> = {
 const ANCIENT_CHARACTERS: StoryCharacterEntry[] = ANCIENT_MAGES.map((m) => ({
   id: m.id,
   name: m.name,
-  description: `${m.title} • ${m.element}`,
+  description: `${m.title}, ${m.element}`,
   lore: m.story,
   obtainedAt:
     m.id === 'kairo-sensen'
-      ? `Lenda Histórica (${m.era} • ${m.family}) • Chefe Final: Corrupção do Grande Mestre Kairo Sensen (Andar 5)`
+      ? `Lenda Histórica (${m.era}, ${m.family}), Chefe Final: Corrupção do Grande Mestre Kairo Sensen (Andar 5)`
       : m.id === 'bia-noir'
-        ? `Lenda Histórica (${m.era} • ${m.family}) • Ajudou a selar Alban há 300 anos`
-        : `Lenda Histórica (${m.era} • ${m.family})`,
+        ? `Lenda Histórica (${m.era}, ${m.family}), Ajudou a selar Alban há 300 anos`
+        : `Lenda Histórica (${m.era}, ${m.family})`,
   rarity: ANCIENT_RANK_BY_ID[m.id] || 'Rank A+',
   guideOrder: ANCIENT_ORDER_BY_ID[m.id] ?? 19,
   avatarConfig: ANCIENT_AVATAR_BY_ID[m.id] || DEFAULT_MAGE_AVATAR

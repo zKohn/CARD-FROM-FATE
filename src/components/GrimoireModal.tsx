@@ -193,7 +193,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                 const rStyle = getRarityStyle(grRarity);
                 return (
                   <p className={`ui-label ${rStyle.text} truncate`}>
-                    {translateRarity(language, grRarity)} • {translateDeckTheme(language, grTheme)}
+                    {translateRarity(language, grRarity)}, {translateDeckTheme(language, grTheme)}
                   </p>
                 );
               })()}

@@ -557,6 +557,6 @@ export function buildTournamentEncounterFromParticipant(
     monster,
     modifier,
     roundName,
-    location: `Coliseu Arcano • ${info.label}`
+    location: `Coliseu Arcano: ${info.label}`
   };
 }

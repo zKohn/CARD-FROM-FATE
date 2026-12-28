@@ -38,7 +38,7 @@ export function buildShareableRunSummaryText(summary: RunSummaryData): string {
     summary.contracts.length > 0 ? summary.contracts.map((c) => c.name).join(', ') : 'Nenhum';
   return [
     `CARD FROM FATE — ${summary.resultLabel.toUpperCase()}`,
-    `Modo: ${summary.modeLabel} • ${summary.locationLabel}`,
+    `Modo: ${summary.modeLabel}, ${summary.locationLabel}`,
     `Grimório: ${summary.grimoire.name}`,
     `Maior Golpe: ${formatGameNumber(summary.maxSingleHit)} | Dano Total: ${formatGameNumber(summary.totalDamageDealt)}`,
     `Mão Mais Jogada: ${summary.mostPlayedHand || '—'} | Mãos: ${summary.handsPlayed} | Tempo: ${formatRunDuration(summary.durationSec)}`,
@@ -84,7 +84,7 @@ export const RunSummaryCard: React.FC<RunSummaryCardProps> = ({ summary }) => {
             <span className="ui-subtitle text-amber-200 truncate">RESUMO DA RUN</span>
           </div>
           <p className="ui-label text-slate-400 truncate mt-0.5">
-            {summary.modeLabel} • {summary.locationLabel}
+            {summary.modeLabel}, {summary.locationLabel}
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export const RunSummaryCard: React.FC<RunSummaryCardProps> = ({ summary }) => {
         <div className="p-2 bg-slate-950/80 border border-slate-800">
           <span className="ui-label text-slate-400 block">MÃOS / DANO TOTAL</span>
           <span className="ui-num text-emerald-300 block mt-0.5">
-            {summary.handsPlayed} • {formatGameNumber(summary.totalDamageDealt)}
+            {summary.handsPlayed}, {formatGameNumber(summary.totalDamageDealt)}
           </span>
         </div>
       </div>

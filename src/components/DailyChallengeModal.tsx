@@ -171,7 +171,7 @@ export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
                 {isEn ? 'EXPEDITION & SEED' : 'EXPEDIÇÃO & SEED'}
               </span>
               <div className="ui-subtitle text-slate-100">
-                {locDungeon.name} • {translateDifficulty(language, spec.dungeon.difficulty).toUpperCase()} ({t(language, 'dungeon.floors', { count: spec.dungeon.totalFloors })})
+                {locDungeon.name}, {translateDifficulty(language, spec.dungeon.difficulty).toUpperCase()} ({t(language, 'dungeon.floors', { count: spec.dungeon.totalFloors })})
               </div>
             </div>
             <span className="ui-num px-2 py-0.5 bg-slate-950 border border-slate-700 text-cyan-300">
@@ -205,8 +205,8 @@ export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
                   <strong className="ui-num text-amber-300">
                     {todayRecord.bestScore.toLocaleString(isEn ? 'en-US' : 'pt-BR')} pts
                   </strong>{' '}
-                  • {todayRecord.victory ? (isEn ? 'Victory' : 'Vitória') : `${isEn ? 'Floor' : 'Andar'} ${todayRecord.floorsCleared}/${spec.dungeon.totalFloors}`}{' '}
-                  • {isEn ? 'Max Hit' : 'Maior Golpe'}: <strong className="ui-num text-cyan-300">{formatGameNumber(todayRecord.maxHit)}</strong>
+                  , {todayRecord.victory ? (isEn ? 'Victory' : 'Vitória') : `${isEn ? 'Floor' : 'Andar'} ${todayRecord.floorsCleared}/${spec.dungeon.totalFloors}`}{' '}
+                  , {isEn ? 'Max Hit' : 'Maior Golpe'}: <strong className="ui-num text-cyan-300">{formatGameNumber(todayRecord.maxHit)}</strong>
                 </div>
               ) : (
                 <div className="ui-body text-slate-400">

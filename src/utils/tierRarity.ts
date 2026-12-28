@@ -301,7 +301,7 @@ const SPECIAL_TITLE_MAP: Record<
   'Novo Kohn Zencard': {
     tier: 'diamante',
     emblem: 'eye',
-    description: 'Derrotou Kairo Sensen empunhando o Grimório do Vazio de Kohn Zencard.',
+    description: 'Derrotou Kairo Sensen empunhando o Grimório Vazio de Kohn Zencard.',
     sourceLabel: 'Feito Secreto'
   },
   'Vencedor da Loteria': {
@@ -369,6 +369,12 @@ const SPECIAL_TITLE_MAP: Record<
     emblem: 'eye',
     description: 'Encontrou todos os Easter Eggs escondidos nos cenários do mundo.',
     sourceLabel: 'Exploração'
+  },
+  'Mestre dos Minigames': {
+    tier: 'platina',
+    emblem: 'spark',
+    description: 'Despertou todos os minigames secretos ocultos nas arenas de combate.',
+    sourceLabel: 'Missão Especial'
   }
 };
 
@@ -410,7 +416,7 @@ export function getTitleMetadata(title: string): TitleMetadata {
       tier,
       emblem: tier === 'diamante' ? 'crown' : tier === 'platina' ? 'sword' : 'shield',
       description: `Conquistou a expedição ${dungeon.name} (${dungeon.difficultyLabel}).`,
-      sourceLabel: `Expedição • ${dungeon.difficultyLabel.split(' ')[0]}`
+      sourceLabel: `Expedição: ${dungeon.difficultyLabel.split(' ')[0]}`
     };
   }
 

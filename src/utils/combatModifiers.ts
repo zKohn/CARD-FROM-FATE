@@ -451,6 +451,6 @@ export function evaluateBossHandConstraint(
     blockedReason: null,
     nullifiedReason: null,
     outgoingMultiplier,
-    warningLabel: warnings.length > 0 ? `⚠️ ${modifier.name}: ${warnings.join(' • ')}` : null
+    warningLabel: warnings.length > 0 ? `⚠️ ${modifier.name}: ${warnings.join(', ')}` : null
   };
 }

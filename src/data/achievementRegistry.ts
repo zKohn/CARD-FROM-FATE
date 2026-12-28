@@ -304,7 +304,7 @@ export const ACHIEVEMENT_REGISTRY: AchievementDefinition[] = [
     id: 'ach-secret-kairo-kohn',
     steamApiName: 'ACH_SECRET_KAIRO_KOHN',
     title: 'Novo Kohn Zencard',
-    description: 'Derrote Kairo Sensen empunhando o Grimório do Vazio de Kohn Zencard.',
+    description: 'Derrote Kairo Sensen empunhando o Grimório Vazio de Kohn Zencard.',
     category: 'secreto',
     hidden: true,
     iconKey: 'star',
@@ -326,6 +326,16 @@ export const ACHIEVEMENT_REGISTRY: AchievementDefinition[] = [
           : 0,
         1
       )
+  },
+  {
+    id: 'ach-secret-master-minigames',
+    steamApiName: 'ACH_SECRET_MASTER_MINIGAMES',
+    title: 'Mestre dos Minigames',
+    description: 'Desperte todos os minigames secretos ocultos nas arenas de combate ao menos uma vez.',
+    category: 'secreto',
+    hidden: true,
+    iconKey: 'sparkles',
+    evaluate: (s) => progressRatio(s.completedMissionIds.includes('special-master-minigames') ? 1 : 0, 1)
   }
 ];
 

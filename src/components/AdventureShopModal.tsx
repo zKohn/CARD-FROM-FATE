@@ -3,6 +3,7 @@ import { FairyItem, ContractItem, DeckTheme, Card, CardSuit } from '../types';
 import { generateShopFairies, generateShopContracts } from '../data/equipment';
 import { DECK_THEMES, SUIT_DEFINITIONS } from '../utils/deck';
 import { ArcaneIcon } from './ArcaneIcon';
+import { HiddenFairyKiAura } from './HiddenFairyKiAura';
 import { CardView } from './CardView';
 import { SuitIcon } from './SuitIcon';
 import { formatPositionalDescription } from '../utils/positionalSuits';
@@ -399,8 +400,11 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
           )}
         </div>
 
-        <div className={`${compact ? 'w-12 h-12 rounded-xl border' : 'w-20 h-20 rounded-2xl border-2 mb-2 shadow-inner'} overflow-hidden flex items-center justify-center shrink-0 ${isAlreadyOwned ? 'bg-slate-950 border-slate-800' : 'bg-slate-950 border-indigo-500/60'}`}>
-          <ArcaneIcon id={fairy.id} type="fairy" size={compact ? 'lg' : 'xl'} className="w-full h-full" />
+        <div className={`relative ${compact ? 'w-12 h-12 rounded-xl border' : 'w-20 h-20 rounded-2xl border-2 mb-2 shadow-inner'} overflow-hidden flex items-center justify-center shrink-0 ${isAlreadyOwned ? 'bg-slate-950 border-slate-800' : isHiddenFairy ? 'bg-sky-950/95 border-sky-300 shadow-[0_0_14px_rgba(125,211,252,0.5)]' : 'bg-slate-950 border-indigo-500/60'}`}>
+          {isHiddenFairy && !isAlreadyOwned && <HiddenFairyKiAura />}
+          <div className="relative z-10 w-full h-full flex items-center justify-center">
+            <ArcaneIcon id={fairy.id} type="fairy" size={compact ? 'lg' : 'xl'} className="w-full h-full" />
+          </div>
         </div>
 
         <h3 className={`font-header font-black leading-tight w-full ${compact ? 'text-[1.05rem]' : 'text-xs sm:text-base tracking-wide mb-1.5'} ${isAlreadyOwned ? 'text-slate-300' : 'text-slate-100'}`}>
@@ -567,7 +571,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         key={idx}
         title={
           f
-            ? `${f.name}${isHidden ? ' [HIDDEN • +1 Slot Extra]' : ''}: ${formatPositionalDescription(f.description, deckTheme)}`
+            ? `${f.name}${isHidden ? ' [HIDDEN: +1 Slot Extra]' : ''}: ${formatPositionalDescription(f.description, deckTheme)}`
             : undefined
         }
         className={`${
@@ -577,7 +581,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         } border-2 flex flex-col justify-between transition-all relative overflow-hidden ${
           f
             ? isHidden
-              ? 'bg-gradient-to-b from-slate-800/95 via-slate-900 to-slate-950 border-slate-300/85 shadow-[0_0_14px_rgba(203,213,225,0.22)]'
+              ? 'bg-gradient-to-b from-sky-950/90 via-slate-900 to-slate-950 border-sky-300/90 shadow-[0_0_16px_rgba(125,211,252,0.35)]'
               : 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400'
             : 'bg-slate-950/60 border-dashed border-slate-700 items-center justify-center text-slate-400'
         }`}
@@ -588,15 +592,18 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               <div className="flex items-center gap-1 min-w-0">
                 {compact && <span className="font-pixel text-[10px] text-amber-400 shrink-0">#{idx + 1}</span>}
                 <div
-                  className={`${
+                  className={`relative overflow-hidden flex items-center justify-center shrink-0 ${
                     compact
-                      ? 'shrink-0'
-                      : `w-9 h-9 rounded-lg border overflow-hidden flex items-center justify-center shrink-0 ${
-                          isHidden ? 'bg-slate-800 border-slate-300/80' : 'bg-indigo-950 border-indigo-400'
+                      ? `w-7 h-7 rounded ${isHidden ? 'bg-sky-950 border border-sky-300/90' : ''}`
+                      : `w-9 h-9 rounded-lg border ${
+                          isHidden ? 'bg-sky-950 border-sky-300/90 shadow-[0_0_10px_rgba(125,211,252,0.45)]' : 'bg-indigo-950 border-indigo-400'
                         }`
-                  } ${isHidden ? 'grayscale-[40%] contrast-110' : ''}`}
+                  }`}
                 >
-                  <ArcaneIcon id={f.id} type="fairy" size={compact ? 'sm' : 'md'} className={compact ? undefined : 'w-full h-full'} />
+                  {isHidden && <HiddenFairyKiAura />}
+                  <div className="relative z-10 w-full h-full flex items-center justify-center">
+                    <ArcaneIcon id={f.id} type="fairy" size={compact ? 'sm' : 'md'} className={compact ? undefined : 'w-full h-full'} />
+                  </div>
                 </div>
                 {compact && (
                   <span className="font-header font-bold text-[1rem] text-slate-100 truncate">{f.name}</span>
@@ -647,7 +654,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
             {isHidden && (
               <div className={`mt-1 font-pixel text-[10px] px-1.5 py-0.5 rounded border text-center font-bold bg-cyan-950/85 border-cyan-400/80 text-cyan-200 ${compact ? 'leading-tight' : ''}`}>
-                HIDDEN • +1 SLOT EXTRA (NÃO OCUPA LIMITE)
+                HIDDEN: +1 SLOT EXTRA (NÃO OCUPA LIMITE)
               </div>
             )}
           </>
@@ -915,7 +922,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               <div className="leading-none">
                 <h1 className="font-header font-black text-xs text-amber-300 tracking-wide">BAZAR</h1>
                 <span className="font-pixel text-[10px] text-amber-400/80">
-                  A{currentFloor} • F{currentStage}/3
+                  F{currentStage}/3 - A{currentFloor}
                 </span>
               </div>
             </div>

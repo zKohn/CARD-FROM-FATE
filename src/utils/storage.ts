@@ -126,6 +126,7 @@ export interface SavedUserPreferences {
   batterySaver?: boolean;
   colorblindSuits?: boolean;
   hapticsEnabled?: boolean;
+  ambientMinigamesEnabled?: boolean;
 }
 
 export interface SavedShopOffer {
@@ -592,7 +593,8 @@ export function loadUserPreferences(): SavedUserPreferences {
     reducedMotion: Boolean(parsed?.reducedMotion),
     batterySaver: Boolean(parsed?.batterySaver),
     colorblindSuits: Boolean(parsed?.colorblindSuits),
-    hapticsEnabled: parsed?.hapticsEnabled !== false
+    hapticsEnabled: parsed?.hapticsEnabled !== false,
+    ambientMinigamesEnabled: parsed?.ambientMinigamesEnabled !== false
   };
 }
 

@@ -20,7 +20,8 @@ import { getMissionPrestigeTier, getPrestigeTierStyle } from '../utils/tierRarit
 import { sounds } from '../audio/soundSystem';
 import { useLocale } from '../i18n/LocaleContext';
 import { localizeGrimoire, localizeMission, t, translateRarity } from '../i18n/translations';
-import { X, ScrollText, Check, Gift, Sparkles } from 'lucide-react';
+import { getMissionRewardCosmetics } from '../data/cosmeticsAndEasterEggs';
+import { X, ScrollText, Check, Gift, Sparkles, Palette } from 'lucide-react';
 
 interface MissionsModalProps {
   isOpen: boolean;
@@ -224,6 +225,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   const selectedTarget = selectedMission?.targetCount || 1;
   const rewardGrimoire = getMissionRewardGrimoire(selectedMission?.rewardGrimoireId);
   const rewardGrimoireStyle = rewardGrimoire ? RARITY_STYLES[rewardGrimoire.rarity] || RARITY_STYLES.common : null;
+  const rewardCosmetics = selectedMission ? getMissionRewardCosmetics(selectedMission.id) : [];
 
   const tabs: { id: MissionTabType; label: string; badge?: number }[] = [
     { id: 'simples', label: `Simples (${sortedSimpleMissions.length})`, badge: readySimpleCount },
@@ -402,7 +404,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <span className="ui-subtitle block truncate">
                         {masked
-                          ? `??? • ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
+                          ? `???: ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
                           : `${locM.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
                       </span>
                       <span className={`ui-label px-1.5 py-0.5 border inline-block ${tierStyle.badge}`}>
@@ -506,6 +508,32 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                           <span className="ui-label text-amber-300">???</span>
                         ) : (
                           <TitleBadge title={selectedMission.rewardTitle} compact showTierTag />
+                        )}
+                      </div>
+                    )}
+
+                    {rewardCosmetics.length > 0 && (
+                      <div className="p-2.5 bg-fuchsia-950/25 border border-fuchsia-500/50 space-y-1.5">
+                        <span className="ui-label text-fuchsia-300 uppercase flex items-center gap-1.5">
+                          <Palette className="w-3.5 h-3.5 text-fuchsia-400 shrink-0" />
+                          APARÊNCIA / SKIN DESBLOQUEADA
+                        </span>
+                        {isSelectedMasked ? (
+                          <span className="ui-label text-amber-300 block">???</span>
+                        ) : (
+                          <div className="space-y-1">
+                            {rewardCosmetics.map((cos) => (
+                              <div
+                                key={`${cos.category}-${cos.label}`}
+                                className="flex items-center justify-between gap-2 flex-wrap bg-slate-950/80 border border-fuchsia-500/30 px-2 py-1"
+                              >
+                                <span className="ui-subtitle text-slate-100">{cos.label}</span>
+                                <span className="ui-label text-fuchsia-300 px-1.5 py-0.5 border border-fuchsia-500/40 bg-fuchsia-950/60">
+                                  {cos.category}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
                         )}
                       </div>
                     )}

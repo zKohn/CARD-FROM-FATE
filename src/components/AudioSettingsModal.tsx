@@ -170,7 +170,7 @@ export const AudioSettingsPanel: React.FC<AudioSettingsPanelProps> = ({
               }`}
             >
               {samplerStatus.coreReady
-                ? 'Instrumentos reais ativos • Steinway Grand Piano & Orquestra'
+                ? 'Instrumentos reais ativos, Steinway Grand Piano & Orquestra'
                 : samplerStatus.loaded > 0
                   ? `Carregando instrumentos reais (${samplerStatus.loaded}/${samplerStatus.total})...`
                   : 'Inicializando Steinway Grand Piano & Orquestra...'}

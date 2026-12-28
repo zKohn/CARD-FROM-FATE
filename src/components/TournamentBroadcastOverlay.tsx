@@ -337,7 +337,7 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
             </div>
             <div className="min-w-0">
               <span className="ui-label text-amber-400 block truncate">
-                TORNEIO {info.label.toUpperCase()} (RANK {info.rankBadge}) • {bracketState.phase === 'groups' ? `FASE DE GRUPOS (${bracketState.currentRoundNumber}/6)` : 'MATA-MATA'}
+                TORNEIO {info.label.toUpperCase()} (RANK {info.rankBadge}), {bracketState.phase === 'groups' ? `FASE DE GRUPOS (${bracketState.currentRoundNumber}/6)` : 'MATA-MATA'}
               </span>
               <h1 id="tournament-bracket-title" className="ui-title text-slate-100 leading-tight truncate">
                 {roundTitle.toUpperCase()}
@@ -438,7 +438,7 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
               <span className="ui-label text-amber-300 flex items-center gap-1">
                 <Mic className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>
-                  LUCK DUCK{opponent ? ` • PRÓXIMO: VS ${opponent.name.toUpperCase()}` : ''}
+                  LUCK DUCK{opponent ? `, PRÓXIMO: VS ${opponent.name.toUpperCase()}` : ''}
                 </span>
               </span>
               <p className="ui-body text-slate-100 leading-snug break-words">“{headline}”</p>
@@ -496,7 +496,7 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
               <div className="space-y-1">
                 <span className="ui-label text-amber-300 flex items-center justify-center gap-1.5">
                   <Coins className="w-4 h-4" aria-hidden="true" />
-                  <span>DESEMPATE • GRUPO {pendingTb.group} (2º × 3º)</span>
+                  <span>DESEMPATE, GRUPO {pendingTb.group} (2º × 3º)</span>
                 </span>
                 <h2 className="ui-title text-slate-100">SORTEIO DA MOEDA ARCANO!</h2>
               </div>

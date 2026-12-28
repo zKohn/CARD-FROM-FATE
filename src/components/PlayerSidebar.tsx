@@ -294,14 +294,27 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const totalRunRounds = totalFloors * 3;
 
   return (
-    <aside
+    <div
       className={`${
-        compact ? 'w-[19.25rem] shrink-0 p-2' : 'w-full lg:w-72 xl:w-80 p-3'
-      } relative h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden scrollbar-thin z-20 ${ascendedVisuals.sidebarEdgeClass}`}
+        compact ? 'w-[19.25rem] shrink-0' : 'w-full lg:w-72 xl:w-80 shrink-0'
+      } relative h-full z-20`}
     >
-      {/* Avisos padronizados de pactos, grimórios e regras (fora do overflow-hidden para leitura completa) */}
-      {playerRuleFloatingTexts.length > 0 && (
-        <div className="pointer-events-none absolute top-2 left-2 right-2 z-[60] flex flex-col gap-1.5">
+      {/* Avisos de contratos, queda de escudo, pactos e dano — posicionados na base da barra, nunca sobre o retrato do jogador */}
+      {(playerRuleFloatingTexts.length > 0 || playerStatFloatingTexts.length > 0) && (
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute bottom-2.5 left-2 right-2 max-h-[46%] overflow-hidden z-[60] flex flex-col justify-end gap-1.5"
+        >
+          {playerStatFloatingTexts.map((ft) => (
+            <div
+              key={ft.id}
+              className="bg-slate-950/92 border border-slate-700/85 px-2.5 py-1 text-center shadow-lg animate-damage-pop"
+            >
+              <span className={`ui-num drop-shadow-[0_2px_6px_rgba(0,0,0,1)] leading-tight ${ft.color}`}>
+                {ft.text}
+              </span>
+            </div>
+          ))}
           {playerRuleFloatingTexts.map((ft) => (
             <div
               key={ft.id}
@@ -314,13 +327,19 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           ))}
         </div>
       )}
+
+      <aside
+        className={`${
+          compact ? 'p-2' : 'p-3'
+        } relative w-full h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden scrollbar-thin ${ascendedVisuals.sidebarEdgeClass}`}
+      >
       {/* Top Header: Logo & Stage */}
       <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
         <div className={`flex items-center justify-between border-b border-slate-800 ${compact ? 'pb-1' : 'pb-2'}`}>
           <div className="flex items-center gap-1">
             {compact ? (
               <span className="font-pixel text-[10px] text-amber-300 font-bold">
-                💰${player.adventureState.coins || 0} • A{currentFloor}/{totalFloors} #{currentRunRound}
+                💰${player.adventureState.coins || 0}, A{currentFloor}/{totalFloors} #{currentRunRound}
               </span>
             ) : (
               <>
@@ -393,22 +412,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               />
             </>
           )}
-          {/* Floating Numbers Target for the Player (deslocado para fora do retrato para manter expressões visíveis) */}
-          <div
-            className={`absolute top-1 bottom-1 right-1 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center ${
-              compact ? 'left-[3.5rem]' : 'left-[4.5rem] sm:left-[5rem]'
-            }`}
-          >
-            {playerStatFloatingTexts.map((ft) => (
-              <span
-                key={ft.id}
-                className={`ui-num animate-damage-pop drop-shadow-[0_2px_8px_rgba(0,0,0,1)] leading-tight ${ft.color}`}
-              >
-                {ft.text}
-              </span>
-            ))}
-          </div>
-
           <div className={`flex items-center ${compact ? 'gap-2 min-h-[3.25rem] py-0.5' : 'gap-3'}`}>
             <div
               id="player-mage-avatar"
@@ -723,7 +726,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                   const rStyle = getRarityStyle(grRarity);
                   return (
                     <span className={`block text-[10px] font-pixel mt-0.5 leading-tight ${rStyle.text}`}>
-                      {translateRarity(language, grRarity)} • {translateDeckTheme(language, grTheme)}
+                      {translateRarity(language, grRarity)}, {translateDeckTheme(language, grTheme)}
                     </span>
                   );
                 })()}
@@ -828,7 +831,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           )}
         </div>
       )}
-    </aside>
+      </aside>
+    </div>
   );
 };
 

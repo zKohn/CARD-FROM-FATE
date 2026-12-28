@@ -126,7 +126,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
               <div className="min-w-0">
                 <span className="ui-label text-emerald-300 block">TORNEIO EM ANDAMENTO</span>
                 <p className="ui-subtitle text-slate-100 truncate">
-                  {activeDungeon.customTitle || 'Torneio de Magia'} • {activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/10`}
+                  {activeDungeon.customTitle || 'Torneio de Magia'}, {activeDungeon.customFloorName || `Rodada ${activeDungeon.currentFloor}/10`}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -159,7 +159,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
           {/* Chaveamento Visual em 2 Fases */}
           <div className="game-well p-3 border border-slate-800 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="ui-label text-amber-300">FORMATO OFICIAL • 2 FASES (32 MAGOS)</span>
+              <span className="ui-label text-amber-300">FORMATO OFICIAL, 2 FASES (32 MAGOS)</span>
               <span className="ui-label text-emerald-300 flex items-center gap-1">
                 <Heart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>+25% HP entre duelos + Bazar</span>
@@ -168,7 +168,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               {[
-                { label: 'Fase de Grupos', sub: '8 Grupos • 6 Rodadas', crown: 'none' },
+                { label: 'Fase de Grupos', sub: '8 Grupos, 6 Rodadas', crown: 'none' },
                 { label: 'Oitavas de Final', sub: '16 Classificados', crown: 'none' },
                 { label: 'Quartas de Final', sub: '8 Restantes', crown: 'silver' },
                 { label: 'Semifinal', sub: '4 Restantes', crown: 'silver' },
@@ -249,7 +249,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
                         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                           <h2 className={`ui-subtitle truncate ${tierStyle.text}`}>{diff.label}</h2>
                           <span className={`ui-label px-1.5 py-0.5 border ${tierStyle.badge}`}>
-                            {tierStyle.shortLabel} • RANK {diff.rankBadge}
+                            {tierStyle.shortLabel}, RANK {diff.rankBadge}
                           </span>
                         </div>
                         {cleared ? (

@@ -54,7 +54,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-emerald-950/90 border border-emerald-500/70 text-emerald-300 ui-label">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
-                {t(language, 'welcome.badge')} • SLOT {slotNumber}
+                {t(language, 'welcome.badge')}, SLOT {slotNumber}
               </span>
             </span>
             <h1 id="welcome-onboarding-title" className="ui-title text-amber-300 leading-tight">

@@ -309,7 +309,7 @@ export function resolveBossIntroDialogue(
     if (specific) {
       return {
         speakerName: enemy.name,
-        speakerTitle: options.roundName ? `${options.roundName} • ${enemy.title}` : enemy.title,
+        speakerTitle: options.roundName ? `${options.roundName}, ${enemy.title}` : enemy.title,
         lines: specific.lines,
         ruleCallout,
         accentColor: specific.accentColor
@@ -317,7 +317,7 @@ export function resolveBossIntroDialogue(
     }
     return {
       speakerName: enemy.name,
-      speakerTitle: options.roundName ? `${options.roundName} • ${enemy.title}` : enemy.title,
+      speakerTitle: options.roundName ? `${options.roundName}, ${enemy.title}` : enemy.title,
       lines: curseLines,
       ruleCallout,
       accentColor: 'text-amber-300'
@@ -329,7 +329,7 @@ export function resolveBossIntroDialogue(
     if (specific) {
       return {
         speakerName: enemy.name,
-        speakerTitle: 'Torre Infinita • Eco de Combate',
+        speakerTitle: 'Torre Infinita: Eco de Combate',
         lines: specific.lines,
         ruleCallout,
         accentColor: specific.accentColor
@@ -349,8 +349,8 @@ export function resolveBossIntroDialogue(
   if (!options.isFinalFloor && !specific) return null;
 
   const expeditionTitle = options.isFinalFloor
-    ? `${options.dungeonName || 'Expedição'} • Guardião Final`
-    : `${options.dungeonName || 'Expedição'} • ${enemy.title || 'Guardião'}`;
+    ? `${options.dungeonName || 'Expedição'}, Guardião Final`
+    : `${options.dungeonName || 'Expedição'}, ${enemy.title || 'Guardião'}`;
 
   if (specific) {
     return {

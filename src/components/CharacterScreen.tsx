@@ -68,6 +68,7 @@ interface CharacterScreenProps {
   discoveredMonsterIds?: string[];
   discoveredHandCategories?: PokerHandCategory[];
   completedMissionIds?: string[];
+  claimedMissionIds?: string[];
   tutorialCompletedStages?: number[];
   completedPuzzleIds?: string[];
   activePortraitFrame?: PortraitFrameId;
@@ -213,6 +214,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   discoveredMonsterIds = [],
   discoveredHandCategories = [],
   completedMissionIds = [],
+  claimedMissionIds = [],
   tutorialCompletedStages = [],
   completedPuzzleIds = [],
   activePortraitFrame = 'classic',
@@ -226,10 +228,12 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     clearedTournamentDifficulties,
     discoveredEasterEggs,
     bestEndlessFloor: careerStats?.bestEndlessFloor || 0,
-    playerRank: player.mageRank
+    playerRank: player.mageRank,
+    claimedMissionIds
   };
   const isMobileLandscape = useMobileLandscape();
   const [rightTab, setRightTab] = useState<'grimoires' | 'titles' | 'career'>('grimoires');
+  const [titleTierFilter, setTitleTierFilter] = useState<'all' | 'bronze' | 'ouro' | 'platina' | 'diamante'>('all');
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const [isGrimoireDetailsOpen, setIsGrimoireDetailsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -600,19 +604,50 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
 
           {rightTab === 'titles' ? (
             <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-4 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
-              {/* Cabeçalho da Aba de Títulos + Legenda de Raridades */}
+              {/* Cabeçalho da Aba de Títulos + Filtros Interativos de Raridade */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="ui-label text-amber-300 uppercase">
                     Seleção de Títulos Arcanos
                   </span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Filtrar títulos por raridade">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sounds.playCardSelect();
+                        setTitleTierFilter('all');
+                      }}
+                      aria-pressed={titleTierFilter === 'all'}
+                      className={`ui-label px-2 py-0.5 border cursor-pointer transition-all ${
+                        titleTierFilter === 'all'
+                          ? 'bg-amber-400 text-slate-950 border-amber-200 font-black ring-1 ring-amber-200'
+                          : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/70'
+                      }`}
+                    >
+                      TODOS
+                    </button>
                     {(['bronze', 'ouro', 'platina', 'diamante'] as const).map((tier) => {
                       const st = getPrestigeTierStyle(tier);
+                      const isSelected = titleTierFilter === tier;
                       return (
-                        <span key={tier} className={`ui-label px-1.5 py-0.5 border ${st.badge}`}>
+                        <button
+                          key={tier}
+                          type="button"
+                          onClick={() => {
+                            sounds.playCardSelect();
+                            setTitleTierFilter((prev) => (prev === tier ? 'all' : tier));
+                          }}
+                          aria-pressed={isSelected}
+                          className={`ui-label px-2 py-0.5 border cursor-pointer transition-all ${st.badge} ${
+                            isSelected
+                              ? 'ring-2 ring-white scale-[1.04] brightness-115 font-black'
+                              : titleTierFilter === 'all'
+                                ? 'opacity-90 hover:opacity-100 hover:brightness-110'
+                                : 'opacity-45 hover:opacity-90'
+                          }`}
+                        >
                           {st.shortLabel}
-                        </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -641,19 +676,29 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               {/* Títulos Desbloqueados */}
               {(() => {
                 const unlockedList = Array.from(new Set(player.unlockedTitles || []));
-                const unlockedMetas = unlockedList.map((t) => getTitleMetadata(t));
+                const allUnlockedMetas = unlockedList.map((t) => getTitleMetadata(t));
                 const catalog = getAllCatalogTitles();
-                const lockedMetas = catalog.filter((m) => !unlockedList.includes(m.title));
+                const allLockedMetas = catalog.filter((m) => !unlockedList.includes(m.title));
+                const unlockedMetas =
+                  titleTierFilter === 'all'
+                    ? allUnlockedMetas
+                    : allUnlockedMetas.filter((m) => m.tier === titleTierFilter);
+                const lockedMetas =
+                  titleTierFilter === 'all'
+                    ? allLockedMetas
+                    : allLockedMetas.filter((m) => m.tier === titleTierFilter);
 
                 return (
                   <>
                     <div className="space-y-2">
                       <span className="ui-label text-emerald-300 uppercase block">
-                        Desbloqueados ({unlockedMetas.length})
+                        Desbloqueados ({unlockedMetas.length}{titleTierFilter !== 'all' ? `/${allUnlockedMetas.length}` : ''})
                       </span>
                       {unlockedMetas.length === 0 ? (
                         <div className="game-well p-4 text-center ui-body text-slate-400">
-                          Conclua expedições, missões, desafios táticos ou torneios para desbloquear títulos!
+                          {titleTierFilter !== 'all'
+                            ? `Nenhum título ${getPrestigeTierStyle(titleTierFilter).shortLabel} desbloqueado ainda.`
+                            : 'Conclua expedições, missões, desafios táticos ou torneios para desbloquear títulos!'}
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1053,11 +1098,11 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 );
               })()}
 
-              {/* Segredos & Minigames (Easter Eggs) */}
+              {/* Segredos (Easter Eggs) */}
               <div className="space-y-2 border-t border-slate-800 pt-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="ui-label text-amber-300 uppercase">
-                    Segredos &amp; Minigames (Easter Eggs)
+                    Segredos (Easter Eggs)
                   </span>
                   <span className="ui-num text-emerald-300">
                     {ALL_EASTER_EGGS.filter((egg) => discoveredEasterEggs.includes(egg.id)).length}/{ALL_EASTER_EGGS.length}
@@ -1380,7 +1425,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                   {starterGrimoire && (
                     <div className="space-y-1.5">
                       <span className="ui-label text-slate-400 uppercase block px-0.5">
-                        Grimório Inicial • Comum
+                        Grimório Inicial: Comum
                       </span>
                       <div
                         draggable={starterOwned}
@@ -1453,7 +1498,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="ui-label px-1.5 py-0.5 bg-slate-800 border border-slate-500 text-slate-200">
-                                COMUM • INICIAL
+                                COMUM, INICIAL
                               </span>
                               <span className="ui-label text-emerald-300 flex items-center gap-1">
                                 <SuitIcon suit="ELFICO" size={12} />

@@ -261,7 +261,7 @@ export class SpellVfxEngine {
         suit: payload.suit,
         phrase,
         secondPhrase: payload.cutInSecondPhrase,
-        subtitle: payload.cutInSubtitle ?? payload.spellName ?? `FEITIÇO SUPREMO • ${palette.label.toUpperCase()}`,
+        subtitle: payload.cutInSubtitle ?? payload.spellName ?? `FEITIÇO SUPREMO: ${palette.label.toUpperCase()}`,
         secondSubtitle: payload.cutInSecondPhrase ? 'LIBERAÇÃO DO FEITIÇO!' : undefined,
         mood: payload.cutInMood ?? palette.defaultMood,
         reducedMotion: reduced,

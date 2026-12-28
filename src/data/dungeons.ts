@@ -464,7 +464,7 @@ const BASE_DUNGEONS: DungeonDefinition[] = [
     name: "O Escape do Anjo Alban",
     subtitle: "Deserto Norte & Fenda Espiritual — Nível Difícil (5 Andares)",
     theme: "Revolução de Alban, Almas Vingativas & Fenda Espiritual",
-    location: "Deserto Norte, Mundo Humano • Fenda Espiritual",
+    location: "Deserto Norte, Mundo Humano, Fenda Espiritual",
     difficulty: "dificil",
     bossRankDifficulty: "A",
     icon: "🪽",
