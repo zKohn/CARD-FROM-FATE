@@ -9,6 +9,7 @@ import { formatPositionalDescription } from '../utils/positionalSuits';
 import { getFairyCounterBadge, getMinAllowedCoins } from '../utils/fairiesEngine';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { SavedShopOffer } from '../utils/storage';
+import { sounds } from '../audio/soundSystem';
 import {
   Coins,
   ArrowRight,
@@ -108,6 +109,7 @@ interface AdventureShopModalProps {
   onOfferStateChange?: (offer: SavedShopOffer | null) => void;
   language?: AppLanguage;
   priceMultiplier?: number;
+  onDiscoverEasterEgg?: (eggId: string) => void;
   academyGuide?: {
     message: string;
     canProceed: boolean;
@@ -141,9 +143,27 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
   onOfferStateChange,
   language = 'pt-BR',
   priceMultiplier = 1,
+  onDiscoverEasterEgg,
   academyGuide
 }) => {
   const isMobileLandscape = useMobileLandscape();
+  const [bazaarBellTaps, setBazaarBellTaps] = useState(0);
+  const [bazaarBellPulse, setBazaarBellPulse] = useState(false);
+
+  const handleBazaarEmblemTap = () => {
+    if (!onDiscoverEasterEgg) return;
+    const next = bazaarBellTaps + 1;
+    if (next >= 5) {
+      setBazaarBellTaps(0);
+      setBazaarBellPulse(true);
+      sounds.playEasterEggSfx('horn');
+      onDiscoverEasterEgg('egg-bazaar-bell');
+      window.setTimeout(() => setBazaarBellPulse(false), 850);
+    } else {
+      setBazaarBellTaps(next);
+      sounds.playEasterEggSfx('rustle');
+    }
+  };
   const [mobileTab, setMobileTab] = useState<'fairies' | 'contracts' | 'forge' | 'equipped'>('fairies');
   const [pendingDeckContract, setPendingDeckContract] = useState<ContractItem | null>(null);
   const [selectedDeckCardIds, setSelectedDeckCardIds] = useState<string[]>([]);
@@ -538,20 +558,27 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
   const renderEquippedSlot = (idx: number, compact: boolean) => {
     const f = currentFairies[idx];
+    const isHidden = f?.specialEffect === 'hidden';
     const badge = f ? getFairyCounterBadge(f) : null;
     const sellValue = f ? Math.max(1, Math.floor(f.costCoins / 2)) : 0;
 
     return (
       <div
         key={idx}
-        title={f ? `${f.name}: ${formatPositionalDescription(f.description, deckTheme)}` : undefined}
+        title={
+          f
+            ? `${f.name}${isHidden ? ' [HIDDEN • +1 Slot Extra]' : ''}: ${formatPositionalDescription(f.description, deckTheme)}`
+            : undefined
+        }
         className={`${
           compact
             ? 'p-1.5 rounded-xl'
             : 'p-2.5 rounded-2xl min-h-[9.5rem] sm:min-h-[10.5rem] w-full sm:w-auto sm:flex-1 sm:min-w-[10.5rem] shadow-md'
         } border-2 flex flex-col justify-between transition-all relative overflow-hidden ${
           f
-            ? 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400'
+            ? isHidden
+              ? 'bg-gradient-to-b from-slate-800/95 via-slate-900 to-slate-950 border-slate-300/85 shadow-[0_0_14px_rgba(203,213,225,0.22)]'
+              : 'bg-gradient-to-b from-indigo-950/90 to-slate-950 border-indigo-400'
             : 'bg-slate-950/60 border-dashed border-slate-700 items-center justify-center text-slate-400'
         }`}
       >
@@ -560,7 +587,15 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             <div className={`flex ${compact ? 'items-center' : 'items-start'} justify-between gap-1 z-10`}>
               <div className="flex items-center gap-1 min-w-0">
                 {compact && <span className="font-pixel text-[10px] text-amber-400 shrink-0">#{idx + 1}</span>}
-                <div className={compact ? 'shrink-0' : 'w-9 h-9 rounded-lg bg-indigo-950 border border-indigo-400 overflow-hidden flex items-center justify-center shrink-0'}>
+                <div
+                  className={`${
+                    compact
+                      ? 'shrink-0'
+                      : `w-9 h-9 rounded-lg border overflow-hidden flex items-center justify-center shrink-0 ${
+                          isHidden ? 'bg-slate-800 border-slate-300/80' : 'bg-indigo-950 border-indigo-400'
+                        }`
+                  } ${isHidden ? 'grayscale-[40%] contrast-110' : ''}`}
+                >
                   <ArcaneIcon id={f.id} type="fairy" size={compact ? 'sm' : 'md'} className={compact ? undefined : 'w-full h-full'} />
                 </div>
                 {compact && (
@@ -610,9 +645,9 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
               </div>
             )}
 
-            {!compact && f.specialEffect === 'hidden' && (
-              <div className="text-[10px] font-pixel text-cyan-300 bg-cyan-950/80 px-1 rounded border border-cyan-500 text-center">
-                🌌 +1 SLOT
+            {isHidden && (
+              <div className={`mt-1 font-pixel text-[10px] px-1.5 py-0.5 rounded border text-center font-bold bg-cyan-950/85 border-cyan-400/80 text-cyan-200 ${compact ? 'leading-tight' : ''}`}>
+                HIDDEN • +1 SLOT EXTRA (NÃO OCUPA LIMITE)
               </div>
             )}
           </>
@@ -871,7 +906,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         <div className="w-full max-w-5xl h-[calc(var(--app-height,100svh)*0.96)] bg-gradient-to-b from-[#101b2b] via-[#09101d] to-[#040810] border-2 border-amber-500/90 rounded-xl p-2 flex flex-col shadow-[0_0_40px_rgba(245,158,11,0.25)] relative overflow-hidden">
           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-base">⛺</span>
+              <span
+                onClick={handleBazaarEmblemTap}
+                className={`text-base transition-transform ${bazaarBellPulse ? 'scale-125' : ''}`}
+              >
+                ⛺
+              </span>
               <div className="leading-none">
                 <h1 className="font-header font-black text-xs text-amber-300 tracking-wide">BAZAR</h1>
                 <span className="font-pixel text-[10px] text-amber-400/80">
@@ -972,7 +1012,12 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 border-b-2 border-slate-800/80 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-[0_0_15px_rgba(245,158,11,0.5)] shrink-0">
+            <div
+              onClick={handleBazaarEmblemTap}
+              className={`w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-[0_0_15px_rgba(245,158,11,0.5)] shrink-0 transition-transform ${
+                bazaarBellPulse ? 'scale-110 ring-2 ring-amber-200' : ''
+              }`}
+            >
               ⛺
             </div>
             <div>

@@ -82,6 +82,7 @@ interface TournamentBracketModalProps {
   onResolveTiebreaker: () => void;
   onEnterArena: () => void;
   onExitEliminated: () => void;
+  onForfeitTournament?: () => void;
 }
 
 const LEFT_GROUPS: TournamentGroupLetter[] = ['A', 'B', 'C', 'D'];
@@ -94,7 +95,8 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
   headline,
   onResolveTiebreaker,
   onEnterArena,
-  onExitEliminated
+  onExitEliminated,
+  onForfeitTournament
 }) => {
   const isMobileLandscape = useMobileLandscape();
   // 'holding' (1s esperando com placar antigo) -> 'animating' (0.5s contando) -> 'done'
@@ -462,8 +464,8 @@ export const TournamentBracketModal: React.FC<TournamentBracketModalProps> = ({
                 type="button"
                 disabled={coinActive || Boolean(pendingTb)}
                 onClick={() => {
-                  sounds.playUnequip();
-                  onExitEliminated();
+                  sounds.playCardSelect();
+                  (onForfeitTournament || onExitEliminated)();
                 }}
                 className="px-3 py-2 bg-slate-900 hover:bg-rose-950 disabled:opacity-45 border border-rose-500/70 text-rose-200 ui-label flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >

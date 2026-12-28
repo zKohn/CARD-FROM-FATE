@@ -17,6 +17,8 @@ export interface GrimoireSlotProps {
   onSelect: () => void;
   onDoubleClick?: () => void;
   onBlockedDrag?: () => void;
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
   onHover?: (grimoire: GrimoireItem | null, rect: DOMRect | null) => void;
 }
 
@@ -28,6 +30,8 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
   onSelect,
   onDoubleClick,
   onBlockedDrag,
+  onDragStart,
+  onDragEnd,
   onHover
 }) => {
   const { language } = useLocale();
@@ -48,11 +52,13 @@ export const GrimoireSlot: React.FC<GrimoireSlotProps> = ({
           return;
         }
         onHover?.(null, null);
+        onDragStart?.();
         e.dataTransfer.setData('text/plain', grimoire.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
       onDragEnd={() => {
         onHover?.(null, null);
+        onDragEnd?.();
       }}
       onMouseEnter={(e) => onHover?.(grimoire, e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => onHover?.(null, null)}

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import confetti from 'canvas-confetti';
+import { sounds } from '../audio/soundSystem';
 import { MageRank, ActiveDungeonState, TournamentDifficulty } from '../types';
 import { SaveSlotId } from '../utils/storage';
 import { AppLanguage, SUPPORTED_LANGUAGES, t, translateRankTitle } from '../i18n/translations';
@@ -11,8 +13,6 @@ import {
   Swords,
   Castle,
   BookOpen,
-  Volume2,
-  VolumeX,
   ArrowRight,
   User,
   Shield,
@@ -30,7 +30,8 @@ import {
   Sparkles,
   SlidersHorizontal,
   Calendar,
-  CheckCircle2
+  CheckCircle2,
+  Gamepad2
 } from 'lucide-react';
 import { LegalTab } from './LegalModal';
 
@@ -53,8 +54,6 @@ interface TitleScreenProps {
   clearedDungeonIds?: string[];
   clearedTournamentDifficulties?: TournamentDifficulty[];
   tutorialCompletedStages?: number[];
-  isAudioMuted: boolean;
-  onOpenAudioMenu: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
   activeSaveSlot?: SaveSlotId;
@@ -66,6 +65,8 @@ interface TitleScreenProps {
   onOpenDailyChallenge?: () => void;
   dailyCompletedToday?: boolean;
   dailyBestScoreToday?: number;
+  onOpenMinigames?: () => void;
+  onDiscoverEasterEgg?: (eggId: string) => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -87,8 +88,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   clearedDungeonIds = [],
   clearedTournamentDifficulties = [],
   tutorialCompletedStages = [],
-  isAudioMuted,
-  onOpenAudioMenu,
   isFullscreen = false,
   onToggleFullscreen,
   activeSaveSlot = 1,
@@ -99,9 +98,69 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenSettings,
   onOpenDailyChallenge,
   dailyCompletedToday = false,
-  dailyBestScoreToday = 0
+  dailyBestScoreToday = 0,
+  onOpenMinigames,
+  onDiscoverEasterEgg
 }) => {
   const isMobileLandscape = useMobileLandscape();
+  const [titleTapCount, setTitleTapCount] = useState(0);
+  const [titleBurstActive, setTitleBurstActive] = useState(false);
+  const titleTapTimerRef = useRef<number | null>(null);
+  const secretKeyBufferRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    return () => {
+      if (titleTapTimerRef.current) window.clearTimeout(titleTapTimerRef.current);
+    };
+  }, []);
+
+  // Easter Egg secreto de teclado na Tela Inicial: código Konami (↑↑↓↓←→←→) ou digitar "JOKER"
+  useEffect(() => {
+    if (!onDiscoverEasterEgg) return;
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'];
+    const JOKER_WORD = ['j', 'o', 'k', 'e', 'r'];
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const buf = [...secretKeyBufferRef.current, key].slice(-10);
+      secretKeyBufferRef.current = buf;
+
+      const last8 = buf.slice(-8);
+      const last5 = buf.slice(-5);
+      const matchedKonami = last8.length === 8 && last8.every((k, idx) => k === KONAMI[idx]);
+      const matchedJoker = last5.length === 5 && last5.every((k, idx) => k === JOKER_WORD[idx]);
+
+      if (matchedKonami || matchedJoker) {
+        secretKeyBufferRef.current = [];
+        sounds.playEasterEggSfx('horn');
+        confetti({ particleCount: 55, spread: 75, origin: { y: 0.45 } });
+        onDiscoverEasterEgg('egg-konami-arcano');
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onDiscoverEasterEgg]);
+
+  const handleTitleLogoTap = () => {
+    if (!onDiscoverEasterEgg) return;
+    const next = titleTapCount + 1;
+    setTitleTapCount(next);
+    if (titleTapTimerRef.current) window.clearTimeout(titleTapTimerRef.current);
+    if (next >= 7) {
+      setTitleTapCount(0);
+      setTitleBurstActive(true);
+      sounds.playEasterEggSfx('crest');
+      confetti({ particleCount: 45, spread: 65, origin: { y: 0.25 } });
+      onDiscoverEasterEgg('egg-title-fate');
+      titleTapTimerRef.current = window.setTimeout(() => setTitleBurstActive(false), 900);
+    } else {
+      sounds.playEasterEggSfx('rustle');
+      titleTapTimerRef.current = window.setTimeout(() => setTitleTapCount(0), 3000);
+    }
+  };
   const rankInfo = MAGE_RANKS[playerRank];
   const activeDungeonDef = activeDungeon && activeDungeon.mode !== 'endless' && activeDungeon.mode !== 'tournament'
     ? getDungeonById(activeDungeon.dungeonId)
@@ -174,6 +233,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <span className="truncate max-w-[155px]">{translateRankTitle(language, playerRank, rankInfo.title)}</span>
           </div>
 
+          {/* Minigames Button */}
+          {onOpenMinigames && (
+            <button
+              type="button"
+              onClick={onOpenMinigames}
+              aria-label="Abrir Salão de Minigames Arcanos"
+              className="px-3.5 py-2 rounded-none border-2 border-purple-500/85 bg-purple-950/90 hover:bg-purple-900/90 text-purple-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
+              title="Salão de Minigames Arcanos"
+            >
+              <Gamepad2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+              <span>MINIGAMES</span>
+            </button>
+          )}
+
           {/* Guide Button */}
           <button
             type="button"
@@ -224,9 +297,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       {/* Hero Section: Título no alto, centro livre para destacar o cenário e botões translúcidos na base */}
       <div className={`flex-1 flex flex-col items-center justify-between text-center ${isMobileLandscape ? 'py-1 max-w-5xl gap-2' : 'py-2 sm:py-4 max-w-3xl gap-6'} mx-auto w-full`}>
-        {/* Title Band */}
+        {/* Title Band (Easter egg discreto ao tocar 7x no logo sem alterar cursor) */}
         <div className={isMobileLandscape ? 'pt-0.5' : 'pt-1 sm:pt-3'}>
-          <h1 className={`font-pixel text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 tracking-tighter drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] ${isMobileLandscape ? 'text-2xl my-0.5' : 'text-3xl sm:text-5xl md:text-6xl my-1'}`}>
+          <h1
+            onClick={handleTitleLogoTap}
+            className={`font-pixel text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 tracking-tighter drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] transition-transform duration-150 ${
+              titleBurstActive ? 'scale-105 brightness-125' : ''
+            } ${isMobileLandscape ? 'text-2xl my-0.5' : 'text-3xl sm:text-5xl md:text-6xl my-1'}`}
+          >
             CARD FROM FATE
           </h1>
           {!isMobileLandscape && (

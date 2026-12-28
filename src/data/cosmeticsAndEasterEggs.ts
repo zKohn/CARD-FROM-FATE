@@ -183,8 +183,114 @@ export const SCENE_EASTER_EGGS: SceneEasterEgg[] = [
   }
 ];
 
+export const EXTRA_EASTER_EGGS: SceneEasterEgg[] = [
+  {
+    id: 'egg-title-fate',
+    sceneKeys: [],
+    name: 'Selo do Título Arcano',
+    achievementTitle: 'Guardião do Destino',
+    hint: 'Na Tela Inicial, desperte o nome CARD FROM FATE tocando-o repetidas vezes.',
+    rewardSummary: 'Título Secreto: Guardião do Destino',
+    svgX: 0,
+    svgY: 0,
+    kind: 'crest',
+    accent: '#f59e0b',
+    stealthMode: 'multi_click',
+    clicksRequired: 7,
+    decoys: []
+  },
+  {
+    id: 'egg-konami-arcano',
+    sceneKeys: [],
+    name: 'Código do Coringa Oculto',
+    achievementTitle: 'Eco do Coringa Secreto',
+    hint: 'Na Tela Inicial, digite o nome JOKER ou a lendária sequência das setas (↑ ↑ ↓ ↓ ← → ← →).',
+    rewardSummary: 'Título Secreto: Eco do Coringa Secreto',
+    svgX: 0,
+    svgY: 0,
+    kind: 'bird',
+    accent: '#c084fc',
+    stealthMode: 'rare_blink',
+    decoys: []
+  },
+  {
+    id: 'egg-profile-mirror',
+    sceneKeys: [],
+    name: 'Sussurro da Patente',
+    achievementTitle: 'Sussurro do Espelho',
+    hint: 'No Perfil do Mago, inspecione o emblema da sua Patente várias vezes seguidas.',
+    rewardSummary: 'Título Secreto: Sussurro do Espelho',
+    svgX: 0,
+    svgY: 0,
+    kind: 'metal',
+    accent: '#38bdf8',
+    stealthMode: 'multi_click',
+    clicksRequired: 5,
+    decoys: []
+  },
+  {
+    id: 'egg-bazaar-bell',
+    sceneKeys: [],
+    name: 'Sino Oculto do Bazar',
+    achievementTitle: 'Olho do Mercador',
+    hint: 'No Bazar da Aventura, toque o ícone da tenda do mercador cinco vezes.',
+    rewardSummary: 'Título Secreto: Olho do Mercador',
+    svgX: 0,
+    svgY: 0,
+    kind: 'horn',
+    accent: '#fbbf24',
+    stealthMode: 'multi_click',
+    clicksRequired: 5,
+    decoys: []
+  },
+  {
+    id: 'egg-minigame-memory',
+    sceneKeys: [],
+    name: 'Minigame: Memória dos Naipes',
+    achievementTitle: 'Memória de Grão-Mestre',
+    hint: 'No Salão de Minigames, complete todos os 8 pares de Memória dos Naipes em até 14 jogadas.',
+    rewardSummary: 'Título Secreto: Memória de Grão-Mestre',
+    svgX: 0,
+    svgY: 0,
+    kind: 'flower',
+    accent: '#38bdf8',
+    stealthMode: 'subtle_drift',
+    decoys: []
+  },
+  {
+    id: 'egg-minigame-runes',
+    sceneKeys: [],
+    name: 'Minigame: Eco das Runas',
+    achievementTitle: 'Maestrino das Runas',
+    hint: 'No Salão de Minigames, complete a Rodada 6 da sequência em Eco das Runas.',
+    rewardSummary: 'Título Secreto: Maestrino das Runas',
+    svgX: 0,
+    svgY: 0,
+    kind: 'dove',
+    accent: '#a855f7',
+    stealthMode: 'subtle_drift',
+    decoys: []
+  },
+  {
+    id: 'egg-minigame-reflex',
+    sceneKeys: [],
+    name: 'Minigame: Reflexo do Destino',
+    achievementTitle: 'Lâmina do Instante',
+    hint: 'No Salão de Minigames, encadeie 7 acertos críticos seguidos em Reflexo do Destino.',
+    rewardSummary: 'Título Secreto: Lâmina do Instante',
+    svgX: 0,
+    svgY: 0,
+    kind: 'leaf',
+    accent: '#f59e0b',
+    stealthMode: 'subtle_drift',
+    decoys: []
+  }
+];
+
+export const ALL_EASTER_EGGS: SceneEasterEgg[] = [...SCENE_EASTER_EGGS, ...EXTRA_EASTER_EGGS];
+
 export function getEasterEggById(id: string): SceneEasterEgg | undefined {
-  return SCENE_EASTER_EGGS.find((e) => e.id === id);
+  return ALL_EASTER_EGGS.find((e) => e.id === id);
 }
 
 export function getEasterEggsForScene(sceneKey: ExpeditionSceneKey): SceneEasterEgg[] {

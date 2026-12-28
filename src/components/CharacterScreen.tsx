@@ -6,10 +6,10 @@ import { translateDeckTheme, translateHandCategory, translateRankTitle, translat
 import { localizeAchievement, localizeGrimoire, localizeTitle } from '../i18n/localize';
 import { AvatarConfig } from '../data/avatars';
 import {
+  ALL_EASTER_EGGS,
   CAST_STYLES,
   CosmeticUnlockContext,
-  PORTRAIT_FRAMES,
-  SCENE_EASTER_EGGS
+  PORTRAIT_FRAMES
 } from '../data/cosmeticsAndEasterEggs';
 import { getAchievementSummary } from '../data/achievementRegistry';
 import {
@@ -64,6 +64,7 @@ interface CharacterScreenProps {
   activeCardSkin?: CardSkinId;
   onSelectCardSkin?: (skinId: CardSkinId) => void;
   discoveredEasterEggs?: string[];
+  onDiscoverEasterEgg?: (eggId: string) => void;
   discoveredMonsterIds?: string[];
   discoveredHandCategories?: PokerHandCategory[];
   completedMissionIds?: string[];
@@ -101,7 +102,6 @@ const INNATE_SUIT_RULE_TEXT: Partial<Record<GrimoireItem['deckTheme'], string>> 
 
 interface GrimoireDetailsCardProps {
   grimoire: GrimoireItem;
-  isEquipped: boolean;
   language?: AppLanguage;
   onClose?: () => void;
   className?: string;
@@ -109,7 +109,6 @@ interface GrimoireDetailsCardProps {
 
 const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
   grimoire,
-  isEquipped,
   language = 'pt-BR',
   onClose,
   className = ''
@@ -141,11 +140,6 @@ const GrimoireDetailsCard: React.FC<GrimoireDetailsCardProps> = ({
                 <SuitIcon suit={getGrimoireThemeIconSuit(grimoire.deckTheme)} size={12} />
                 <span>{locDeckTheme}</span>
               </span>
-              {isEquipped && (
-                <span className="ui-label bg-amber-400 text-slate-950 px-1.5 py-0.5 font-black">
-                  EQUIPADO
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -215,6 +209,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   activeCardSkin = 'classic',
   onSelectCardSkin,
   discoveredEasterEggs = [],
+  onDiscoverEasterEgg,
   discoveredMonsterIds = [],
   discoveredHandCategories = [],
   completedMissionIds = [],
@@ -244,7 +239,25 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   const importFileInputRef = useRef<HTMLInputElement>(null);
   const equipped = player.equippedGrimoire || GRIMOIRES[0];
   const [selectedGrimoire, setSelectedGrimoire] = useState<GrimoireItem>(equipped);
+  const [isDraggingGrimoire, setIsDraggingGrimoire] = useState(false);
   const [isDragOverEquip, setIsDragOverEquip] = useState(false);
+  const [rankTapCount, setRankTapCount] = useState(0);
+  const [rankShimmer, setRankShimmer] = useState(false);
+
+  const handleRankSecretTap = () => {
+    if (!onDiscoverEasterEgg) return;
+    const next = rankTapCount + 1;
+    if (next >= 5) {
+      setRankTapCount(0);
+      setRankShimmer(true);
+      sounds.playEasterEggSfx('metal');
+      onDiscoverEasterEgg('egg-profile-mirror');
+      window.setTimeout(() => setRankShimmer(false), 900);
+    } else {
+      setRankTapCount(next);
+      sounds.playEasterEggSfx('rustle');
+    }
+  };
 
   // Estado do Tooltip Flutuante Responsivo (nunca é cortado por containers overflow)
   const [hoveredGrimoire, setHoveredGrimoire] = useState<{
@@ -264,6 +277,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   useEffect(() => {
     const handleGlobalDragEnd = () => {
       dragCounter.current = 0;
+      setIsDraggingGrimoire(false);
       setIsDragOverEquip(false);
     };
     window.addEventListener('dragend', handleGlobalDragEnd);
@@ -306,6 +320,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     dragCounter.current = 0;
+    setIsDraggingGrimoire(false);
     setIsDragOverEquip(false);
     if (isGrimoireLocked) {
       sounds.playUnequip();
@@ -319,6 +334,8 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     const targetGrimoire = allGrimoires.find((g) => g.id === grimoireId);
     if (targetGrimoire) {
       sounds.playEquip();
+      setHoveredGrimoire(null);
+      setIsGrimoireDetailsOpen(false);
       onEquipGrimoire(targetGrimoire);
       setSelectedGrimoire(targetGrimoire);
     }
@@ -379,7 +396,12 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           <span className="ui-title text-amber-300 drop-shadow-[0_2px_8px_rgba(251,191,36,0.3)]">
             PERFIL & GRIMÓRIOS
           </span>
-          <span className="ui-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-none bg-amber-950/80 border-2 border-amber-500 text-amber-300 shadow">
+          <span
+            onClick={handleRankSecretTap}
+            className={`ui-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-none bg-amber-950/80 border-2 border-amber-500 text-amber-300 shadow transition-all ${
+              rankShimmer ? 'ring-2 ring-cyan-300 brightness-125' : ''
+            }`}
+          >
             {translateRankTitle(language, player.mageRank, rankInfo.title)}
           </span>
         </div>
@@ -395,8 +417,10 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           onDrop={handleDrop}
           className={`game-bevel ${isMobileLandscape ? 'col-span-5 p-2 gap-1.5' : 'md:col-span-5 p-3 sm:p-4 gap-2.5'} overflow-y-auto overflow-x-hidden scrollbar-thin flex flex-col justify-between rounded-none transition-colors duration-150 ${
             isDragOverEquip
-              ? 'border-amber-400 bg-amber-500/10 ring-4 ring-amber-400/40'
-              : ''
+              ? 'border-amber-400 bg-amber-500/15 ring-4 ring-amber-400/50'
+              : isDraggingGrimoire
+                ? 'border-amber-400/80 bg-amber-500/5 ring-2 ring-amber-400/35'
+                : ''
           }`}
         >
           {/* Mage Identity Header */}
@@ -469,13 +493,15 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
             title="Clique para ver detalhes completos do grimório"
             className={`bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-950 border-2 rounded-none ${isMobileLandscape ? 'p-2' : 'p-3.5'} shadow-2xl relative overflow-hidden transition-all duration-150 cursor-pointer hover:border-amber-300 ${
               isDragOverEquip
-                ? 'border-amber-300 ring-4 ring-amber-400/60 bg-amber-500/20'
-                : activeInspectorGrimoire.id === equipped.id
-                ? 'border-amber-400/90'
-                : 'border-indigo-400/80 ring-1 ring-indigo-400/40'
+                ? 'border-amber-300 ring-4 ring-amber-400/70 bg-amber-500/25'
+                : isDraggingGrimoire
+                  ? 'border-amber-400 ring-2 ring-amber-400/60 bg-amber-500/15'
+                  : activeInspectorGrimoire.id === equipped.id
+                    ? 'border-amber-400/90'
+                    : 'border-indigo-400/80 ring-1 ring-indigo-400/40'
             }`}
           >
-            {isDragOverEquip && (
+            {(isDraggingGrimoire || isDragOverEquip) && (
               <div className="absolute inset-0 bg-amber-500/25 backdrop-blur-[2px] flex items-center justify-center z-20 pointer-events-none select-none">
                 <span className="ui-label font-black text-amber-300 bg-slate-950/95 border-2 border-amber-400 px-3.5 py-2 rounded-none shadow-2xl animate-pulse pointer-events-none select-none">
                   SOLTE AQUI PARA EQUIPAR
@@ -483,7 +509,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               </div>
             )}
 
-            <div className={`transition-opacity duration-150 ${isDragOverEquip ? 'pointer-events-none opacity-30 select-none' : ''}`}>
+            <div className={`transition-opacity duration-150 ${isDraggingGrimoire || isDragOverEquip ? 'pointer-events-none opacity-30 select-none' : ''}`}>
               <div className={`flex items-center ${isMobileLandscape ? 'gap-2.5' : 'gap-3'}`}>
                 <div className={`${isMobileLandscape ? 'p-1.5' : 'p-2'} rounded-none bg-slate-950 border-2 border-amber-400/60 shadow-[0_0_15px_rgba(251,191,36,0.3)] shrink-0`}>
                   <ArcaneIcon id={activeInspectorGrimoire.id} type="grimoire" size={isMobileLandscape ? 'lg' : 'xl'} />
@@ -1027,18 +1053,18 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 );
               })()}
 
-              {/* Segredos de Cenário (Easter Eggs) */}
+              {/* Segredos & Minigames (Easter Eggs) */}
               <div className="space-y-2 border-t border-slate-800 pt-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="ui-label text-amber-300 uppercase">
-                    Segredos de Cenário (Easter Eggs)
+                    Segredos &amp; Minigames (Easter Eggs)
                   </span>
                   <span className="ui-num text-emerald-300">
-                    {discoveredEasterEggs.length}/{SCENE_EASTER_EGGS.length}
+                    {ALL_EASTER_EGGS.filter((egg) => discoveredEasterEggs.includes(egg.id)).length}/{ALL_EASTER_EGGS.length}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {SCENE_EASTER_EGGS.map((egg) => {
+                  {ALL_EASTER_EGGS.map((egg) => {
                     const found = discoveredEasterEggs.includes(egg.id);
                     return (
                       <div
@@ -1295,8 +1321,18 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                       return;
                     }
                     sounds.playEquip();
+                    setHoveredGrimoire(null);
+                    setIsGrimoireDetailsOpen(false);
                     setSelectedGrimoire(g);
                     onEquipGrimoire(g);
+                  }}
+                  onDragStart={() => {
+                    setHoveredGrimoire(null);
+                    setIsDraggingGrimoire(true);
+                  }}
+                  onDragEnd={() => {
+                    setIsDraggingGrimoire(false);
+                    setIsDragOverEquip(false);
                   }}
                   onBlockedDrag={() => {
                     if (g.id !== equipped.id) {
@@ -1358,10 +1394,15 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                             return;
                           }
                           setHoveredGrimoire(null);
+                          setIsDraggingGrimoire(true);
                           e.dataTransfer.setData('text/plain', starterGrimoire.id);
                           e.dataTransfer.effectAllowed = 'move';
                         }}
-                        onDragEnd={() => setHoveredGrimoire(null)}
+                        onDragEnd={() => {
+                          setHoveredGrimoire(null);
+                          setIsDraggingGrimoire(false);
+                          setIsDragOverEquip(false);
+                        }}
                         onMouseEnter={(e) =>
                           setHoveredGrimoire({ item: starterGrimoire, rect: e.currentTarget.getBoundingClientRect() })
                         }
@@ -1386,6 +1427,8 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                             return;
                           }
                           sounds.playEquip();
+                          setHoveredGrimoire(null);
+                          setIsGrimoireDetailsOpen(false);
                           setSelectedGrimoire(starterGrimoire);
                           onEquipGrimoire(starterGrimoire);
                         }}
@@ -1576,7 +1619,6 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
         >
           <GrimoireDetailsCard
             grimoire={hoveredGrimoire.item}
-            isEquipped={equipped.id === hoveredGrimoire.item.id}
             language={language}
             className="shadow-[0_10px_40px_rgba(0,0,0,0.95)] backdrop-blur-xl animate-scale-in"
           />
@@ -1594,7 +1636,6 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md">
             <GrimoireDetailsCard
               grimoire={activeInspectorGrimoire}
-              isEquipped={equipped.id === activeInspectorGrimoire.id}
               language={language}
               onClose={() => setIsGrimoireDetailsOpen(false)}
               className="max-h-[calc(var(--app-height,100svh)*0.90)] overflow-y-auto overflow-x-hidden scrollbar-thin"

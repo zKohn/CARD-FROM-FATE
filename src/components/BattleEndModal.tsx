@@ -120,6 +120,7 @@ interface BattleEndModalProps {
   isDungeonBoss?: boolean;
   onAdvanceDungeonFloor?: () => void;
   onExitDungeon?: () => void;
+  onForfeitDungeon?: () => void;
   // Unlocked Dungeons & Achievements
   unlockedDungeons?: DungeonDefinition[];
   clearedDungeonsCount?: number;
@@ -172,6 +173,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   isDungeonBoss = false,
   onAdvanceDungeonFloor,
   onExitDungeon,
+  onForfeitDungeon,
   unlockedDungeons = [],
   clearedDungeonsCount,
   totalDungeonsCount,
@@ -756,10 +758,10 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                 <span>IR PARA O BAZAR &amp; VER TABELA</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              {onExitDungeon && (
+              {(onForfeitDungeon || onExitDungeon) && (
                 <button
                   type="button"
-                  onClick={onExitDungeon}
+                  onClick={onForfeitDungeon || onExitDungeon}
                   className="arcade-btn w-full sm:w-auto py-3 px-4 rounded-2xl bg-slate-900 hover:bg-rose-950 text-rose-200 font-header font-bold text-xs uppercase border border-rose-500/70 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />

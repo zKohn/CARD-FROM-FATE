@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { AvatarConfig } from '../data/avatars';
 import {
   ActiveDungeonState,
   AnimeCutInInfo,
@@ -278,6 +279,11 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   } | null>(null);
   const [isEnemyRecoiling, setIsEnemyRecoiling] = useState(false);
   const [isPlayerRecoiling, setIsPlayerRecoiling] = useState(false);
+  const [playerCombatExpression, setPlayerCombatExpression] = useState<AvatarConfig['expression'] | null>(null);
+  const [enemyCombatExpression, setEnemyCombatExpression] = useState<AvatarConfig['expression'] | null>(null);
+  const playerExprTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const enemyExprTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const enemyHitMetaRef = useRef<{ tookHp: boolean; heavy: boolean }>({ tookHp: false, heavy: false });
   const [screenShakeType, setScreenShakeType] = useState<'none' | 'epic' | 'cataclysm'>('none');
   const [floatingTexts, setFloatingTexts] = useState<
     { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[]
@@ -294,6 +300,55 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   };
   const scaleCombatDelay = (ms: number) =>
     Math.round(ms * (speedRef.current === 3 ? 0.24 : speedRef.current === 2 ? 0.42 : 1));
+  // Expressões pós-golpe sempre duram no mínimo 2 segundos visíveis após o fim dos VFX
+  const expressionHoldMs = (baseMs: number) =>
+    Math.max(2000, Math.round(baseMs * (speedRef.current === 3 ? 0.72 : speedRef.current === 2 ? 0.85 : 1)));
+  // Janela de leitura da reação antes do contra-ataque/vitória (mínimo ~2s no 1x)
+  const postHitReactionPauseMs = (baseMs: number) =>
+    speedRef.current === 3 ? Math.round(baseMs * 0.45) : speedRef.current === 2 ? Math.round(baseMs * 0.68) : baseMs;
+
+  const holdPlayerExpression = (expr: AvatarConfig['expression'] | null, durationMs: number | null) => {
+    if (playerExprTimerRef.current) {
+      clearTimeout(playerExprTimerRef.current);
+      playerExprTimerRef.current = null;
+    }
+    setPlayerCombatExpression(expr);
+    if (expr !== null && durationMs !== null) {
+      playerExprTimerRef.current = setTimeout(() => {
+        setPlayerCombatExpression(null);
+        playerExprTimerRef.current = null;
+      }, durationMs);
+    }
+  };
+
+  const holdEnemyExpression = (expr: AvatarConfig['expression'] | null, durationMs: number | null) => {
+    if (enemyExprTimerRef.current) {
+      clearTimeout(enemyExprTimerRef.current);
+      enemyExprTimerRef.current = null;
+    }
+    setEnemyCombatExpression(expr);
+    if (expr !== null && durationMs !== null) {
+      enemyExprTimerRef.current = setTimeout(() => {
+        setEnemyCombatExpression(null);
+        enemyExprTimerRef.current = null;
+      }, durationMs);
+    }
+  };
+
+  const notifyEnemyHitTick = () => {
+    if (enemyExprTimerRef.current) {
+      clearTimeout(enemyExprTimerRef.current);
+      enemyExprTimerRef.current = null;
+    }
+    setEnemyCombatExpression((prev) => (prev === 'knocked_out' ? 'knocked_out' : 'surprised'));
+  };
+
+  useEffect(() => {
+    return () => {
+      if (playerExprTimerRef.current) clearTimeout(playerExprTimerRef.current);
+      if (enemyExprTimerRef.current) clearTimeout(enemyExprTimerRef.current);
+    };
+  }, []);
   const playedCardsThisCastRef = useRef<Card[]>([]);
   const pendingBaseGrowthRef = useRef<{
     dmgGain: number;
@@ -357,6 +412,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setAttackFX(null);
     setIsEnemyRecoiling(false);
     setIsPlayerRecoiling(false);
+    holdPlayerExpression(null, null);
+    holdEnemyExpression(null, null);
   };
 
   const handleVictoryRewards = () => {
@@ -606,6 +663,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         dominantSuit: resolvedDominantSuit
       });
       setIsScoringSequence(true);
+      holdPlayerExpression('annoyed', expressionHoldMs(2200));
+      holdEnemyExpression('wink_smirk', expressionHoldMs(2000));
       setScoringDisplayDamage(0);
       setScoringDisplayBurst(0);
       setScoringDisplayHeal(0);
@@ -738,6 +797,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       dominantSuit: resolvedDominantSuit
     });
     setIsScoringSequence(true);
+    holdPlayerExpression('fierce', null);
 
     if (isPureJokerHand) {
       addFloatingText(
@@ -1423,6 +1483,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       onVfxCue: createAudioCueHandler(vfxIntensity)
     });
 
+    holdPlayerExpression('fierce', null);
+
     setAttackFX({
       isActive: true,
       type: 'player_to_enemy',
@@ -1516,10 +1578,16 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
       setIsEnemyRecoiling(true);
       setTimeout(() => setIsEnemyRecoiling(false), 550);
+      const isHeavyPlayerHit =
+        isOverkill ||
+        Boolean(attackFX.isSpecialSpell) ||
+        (attackFX.damage || 0) >= (attackFX.targetMaxHp || enemy.maxHp || 100) * 0.3;
 
       if (attackFX.damage) {
         const totalIncoming = attackFX.damage;
         if (isTrainingMode) {
+          holdEnemyExpression(isHeavyPlayerHit ? 'surprised' : 'annoyed', null);
+          holdPlayerExpression(isHeavyPlayerHit ? 'wink_smirk' : 'fierce', null);
           onTrainingDamage?.(totalIncoming);
           setEnemy((prev) => ({
             ...prev,
@@ -1544,6 +1612,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         const hpDamage = Math.max(0, effectiveIncoming - blockedByEnemyShield);
         const targetHp = Math.max(0, startHp - hpDamage);
         const targetMaxHp = attackFX.targetMaxHp || enemy.maxHp || 1;
+        if (targetHp <= 0) {
+          holdEnemyExpression('knocked_out', null);
+          holdPlayerExpression('smiling', null);
+        } else {
+          holdEnemyExpression(isHeavyPlayerHit ? 'surprised' : 'annoyed', null);
+          holdPlayerExpression(isHeavyPlayerHit ? 'wink_smirk' : 'fierce', null);
+        }
         if (targetHp > 0 && targetMaxHp > 0) {
           if (startHp / targetMaxHp >= 0.5 && targetHp / targetMaxHp < 0.5) {
             emitBossBanter('half_hp');
@@ -1611,6 +1686,25 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       const intent = enemy.currentIntent;
       const hits = intent.type === 'multi_attack' ? (intent.hits || 2) : 1;
       const perHitRaw = intent.type === 'multi_attack' ? intent.value : (attackFX.damage || 0);
+
+      const defPassivesSnapshot = getFormPassives(playerRef.current.form);
+      const estSingleHit = Math.max(1, Math.round(perHitRaw * defPassivesSnapshot.incomingDamageMultiplier));
+      const estTotalHit = estSingleHit * hits;
+      const shieldSnapshot = playerRef.current.shield;
+      const shatteredSnapshot = Boolean(enemy.modifier?.shatterPlayerShield && shieldSnapshot > 0);
+      const estHpLoss = Math.max(0, estTotalHit - (shatteredSnapshot ? 0 : shieldSnapshot));
+      const tookHp = estHpLoss > 0;
+      const isHeavyEnemyHit =
+        Boolean(attackFX.isSpecialSpell) ||
+        (tookHp && estHpLoss >= Math.max(1, player.maxHp || 100) * 0.22);
+      enemyHitMetaRef.current = { tookHp, heavy: isHeavyEnemyHit };
+
+      if (playerHpRef.current - estHpLoss <= 0) {
+        holdPlayerExpression('knocked_out', null);
+      } else {
+        holdPlayerExpression(tookHp ? 'surprised' : 'focused', null);
+      }
+      holdEnemyExpression(isHeavyEnemyHit ? 'wink_smirk' : 'fierce', null);
 
       const multiStepMs = speedRef.current === 3 ? 95 : speedRef.current === 2 ? 140 : 210;
       for (let i = 0; i < hits; i++) {
@@ -1713,6 +1807,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }
       }
 
+      holdEnemyExpression('fierce', null);
+
       setAttackFX({
         isActive: true,
         type: 'enemy_to_player',
@@ -1730,6 +1826,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     if (intent.type === 'heal') {
       const healAmt = intent.healValue || Math.max(25, Math.round(enemy.maxHp * 0.05));
       sounds.playLifeAdd();
+      holdEnemyExpression('smiling', expressionHoldMs(2200));
       setEnemy((prev) => {
         const nextHp = Math.min(prev.maxHp, prev.hp + healAmt);
         enemyHpRef.current = nextHp;
@@ -1753,6 +1850,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(`🛡️ +${shieldGain} ESCUDO NO INIMIGO!`, 'text-cyan-300 font-black', true);
 
       if (intent.value <= 0) {
+        holdEnemyExpression('focused', expressionHoldMs(2200));
         setTimeout(() => {
           advanceToNextPlayerTurn();
         }, scaleCombatDelay(650));
@@ -1761,6 +1859,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
 
     // Ataques (attack, heavy_attack, multi_attack, defend+strike)
+    holdEnemyExpression('fierce', null);
     setAttackFX({
       isActive: true,
       type: 'enemy_to_player',
@@ -1821,7 +1920,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         await waitCombat(450);
       }
 
+      const isHeavyCompleted =
+        Boolean(completedFX.isSpecialSpell) ||
+        (completedFX.damage || 0) >= (completedFX.targetMaxHp || enemy.maxHp || 100) * 0.3;
+
       if (isTrainingMode) {
+        holdPlayerExpression(isHeavyCompleted ? 'wink_smirk' : 'fierce', expressionHoldMs(3400));
+        holdEnemyExpression(isHeavyCompleted ? 'surprised' : 'annoyed', expressionHoldMs(3400));
         setTurnCount((t) => t + 1);
         onTrainingResetTurn?.();
         setIsPlayerTurn(true);
@@ -1830,6 +1935,14 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
 
       const willMonsterDie = enemyHpRef.current <= 0;
+      if (willMonsterDie) {
+        holdEnemyExpression('knocked_out', null);
+        holdPlayerExpression('smiling', null);
+      } else {
+        // Mantém expressões de golpe dado e dano sofrido claramente visíveis por 2s+ após o fim dos VFX
+        holdPlayerExpression(isHeavyCompleted ? 'wink_smirk' : 'fierce', expressionHoldMs(3600));
+        holdEnemyExpression(isHeavyCompleted ? 'surprised' : 'annoyed', expressionHoldMs(3200));
+      }
       const resolvedCast = lastCastMetaRef.current;
       lastCastMetaRef.current = null;
       if (resolvedCast && onPlayerSpellResolved) {
@@ -1843,7 +1956,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         setTimeout(() => {
           setIsCombatBusy(false);
           handleVictoryRewards();
-        }, scaleCombatDelay(820));
+        }, postHitReactionPauseMs(2000));
         return;
       }
 
@@ -1875,18 +1988,39 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setIsCombatBusy(true);
       setTimeout(() => {
         executeEnemyTurn();
-      }, scaleCombatDelay(500));
+      }, postHitReactionPauseMs(2000));
     } else if (completedFX.type === 'enemy_to_player') {
       const hits = enemy.currentIntent.type === 'multi_attack' ? (enemy.currentIntent.hits || 2) : 1;
       const waitMultiMs = hits > 1 ? hits * (speedRef.current === 3 ? 95 : speedRef.current === 2 ? 140 : 210) : 0;
 
       setTimeout(async () => {
         if (enemyHpRef.current <= 0) {
+          holdEnemyExpression('knocked_out', null);
+          holdPlayerExpression('smiling', null);
           setTimeout(() => {
             setIsCombatBusy(false);
             handleVictoryRewards();
-          }, 350);
+          }, postHitReactionPauseMs(1800));
           return;
+        }
+        if (playerHpRef.current <= 0) {
+          holdPlayerExpression('knocked_out', null);
+          holdEnemyExpression('wink_smirk', null);
+        } else {
+          // Mantém as expressões pós-impacto por 2s+ após os efeitos visuais sumirem da tela
+          const { tookHp, heavy } = enemyHitMetaRef.current;
+          holdPlayerExpression(
+            tookHp ? (heavy ? 'surprised' : 'annoyed') : 'wink_smirk',
+            expressionHoldMs(3600)
+          );
+          holdEnemyExpression(
+            tookHp
+              ? heavy || Boolean(completedFX.isSpecialSpell)
+                ? 'wink_smirk'
+                : 'fierce'
+              : 'annoyed',
+            expressionHoldMs(3200)
+          );
         }
         if (onEnemyTurnResolved && playerHpRef.current > 0) {
           await onEnemyTurnResolved({
@@ -1932,6 +2066,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     attackFX,
     isEnemyRecoiling,
     isPlayerRecoiling,
+    playerCombatExpression,
+    enemyCombatExpression,
+    notifyEnemyHitTick,
     screenShakeType,
     floatingTexts,
     bossConstraint,

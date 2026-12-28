@@ -2,7 +2,7 @@
 // Aplicado a Conquistas, Títulos, Expedições Concluídas e Missões.
 
 import { DUNGEONS } from '../data/dungeons';
-import { SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
+import { ALL_EASTER_EGGS, SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
 import { PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
 import { TOURNAMENT_DIFFICULTIES } from '../data/tournamentMages';
 import type { MissionDefinition } from '../data/missions';
@@ -414,15 +414,18 @@ export function getTitleMetadata(title: string): TitleMetadata {
     };
   }
 
-  // Títulos de Easter Eggs
-  const egg = SCENE_EASTER_EGGS.find((e) => e.achievementTitle === title);
+  // Títulos de Easter Eggs & Minigames
+  const egg = ALL_EASTER_EGGS.find((e) => e.achievementTitle === title);
   if (egg) {
+    const isSceneEgg = SCENE_EASTER_EGGS.some((s) => s.id === egg.id);
     return {
       title,
       tier: 'ouro',
       emblem: 'eye',
-      description: `Descobriu o segredo de cenário "${egg.name}" durante suas aventuras.`,
-      sourceLabel: 'Segredo de Cenário'
+      description: isSceneEgg
+        ? `Descobriu o segredo de cenário "${egg.name}" durante suas aventuras.`
+        : `Conquistou o segredo "${egg.name}" em Card From Fate.`,
+      sourceLabel: isSceneEgg ? 'Segredo de Cenário' : 'Segredo & Minigame'
     };
   }
 
@@ -478,7 +481,7 @@ export function getAllCatalogTitles(): TitleMetadata[] {
   for (const t of TOURNAMENT_DIFFICULTIES) push(t.rewardTitle);
   for (const key of Object.keys(SPECIAL_TITLE_MAP)) push(key);
   for (const d of DUNGEONS) push(d.completionReward.title);
-  for (const e of SCENE_EASTER_EGGS) push(e.achievementTitle);
+  for (const e of ALL_EASTER_EGGS) push(e.achievementTitle);
 
   const tierOrder: Record<PrestigeTier, number> = {
     diamante: 0,

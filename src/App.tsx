@@ -165,7 +165,7 @@ import {
   shouldTriggerComebackMusic
 } from './audio/AudioEngine';
 import confetti from 'canvas-confetti';
-import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target, Puzzle, Lightbulb, RotateCcw, Trophy } from 'lucide-react';
+import { Sparkles, RefreshCw, FastForward, X, RotateCw, Target, Puzzle, Lightbulb, RotateCcw, Trophy, Flag } from 'lucide-react';
 
 // Components (Eager — core title & battle arena)
 import { BackgroundShader } from './components/BackgroundShader';
@@ -265,6 +265,9 @@ const SettingsModal = lazy(() =>
 );
 const DailyChallengeModal = lazy(() =>
   import('./components/DailyChallengeModal').then((m) => ({ default: m.DailyChallengeModal }))
+);
+const ArcaneMinigamesModal = lazy(() =>
+  import('./components/ArcaneMinigamesModal').then((m) => ({ default: m.ArcaneMinigamesModal }))
 );
 const VfxDevPanel = lazy(() =>
   import('./vfx/VfxDevPanel').then((m) => ({ default: m.VfxDevPanel }))
@@ -621,6 +624,7 @@ export const App: React.FC = () => {
     () => loadAccountState().dailyChallengeRecords || {}
   );
   const [isDailyModalOpen, setIsDailyModalOpen] = useState(false);
+  const [isMinigamesModalOpen, setIsMinigamesModalOpen] = useState(false);
   const todayDailySpec = useMemo(() => getDailyChallengeSpec(), []);
   const [floorTransitionBanner, setFloorTransitionBanner] = useState<FloorTransitionBannerInfo | null>(null);
   const [bossBanter, setBossBanter] = useState<string | null>(null);
@@ -786,19 +790,28 @@ export const App: React.FC = () => {
     sfx: initialPrefsRef.current.sfxVolume ?? 0.8,
     music: initialPrefsRef.current.musicVolume ?? (initialPrefsRef.current.musicEnabled === false ? 0 : 0.85)
   }));
-  const openAudioSettings = () => {
-    sounds.unlockAudio();
-    setSettingsTab('audio');
-    setIsSettingsOpen(true);
-  };
   const openGeneralSettings = () => {
     sounds.playClick();
     setSettingsTab('general');
     setIsSettingsOpen(true);
   };
   const [isVfxLabOpen, setIsVfxLabOpen] = useState(false);
-  const isAudioMuted =
-    audioVolumes.master <= 0 || (audioVolumes.sfx <= 0 && audioVolumes.music <= 0);
+  const [forfeitConfirmContext, setForfeitConfirmContext] = useState<{
+    title: string;
+    description: string;
+    onConfirm: () => void;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!forfeitConfirmContext) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setForfeitConfirmContext(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [forfeitConfirmContext]);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2 | 3>(() => initialPrefsRef.current.combatSpeed);
   const [comebackMusicActive, setComebackMusicActive] = useState(false);
   const [isJokerTransforming, setIsJokerTransforming] = useState(false);
@@ -2099,6 +2112,9 @@ export const App: React.FC = () => {
     attackFX,
     isEnemyRecoiling,
     isPlayerRecoiling,
+    playerCombatExpression,
+    enemyCombatExpression,
+    notifyEnemyHitTick,
     screenShakeType,
     floatingTexts,
     bossConstraint,
@@ -4159,7 +4175,7 @@ export const App: React.FC = () => {
       });
       const nextEggs = [...prev, eggId];
       const eggMissions = [`special-egg-${egg.id}`];
-      if (nextEggs.length >= SCENE_EASTER_EGGS.length) {
+      if (SCENE_EASTER_EGGS.every((sceneEgg) => nextEggs.includes(sceneEgg.id))) {
         eggMissions.push('special-all-easter-eggs');
       }
       markMissionsCompleted(eggMissions);
@@ -4561,6 +4577,7 @@ export const App: React.FC = () => {
         combatSpeed={combatSpeed}
         onTickDamage={(currentDamage) => {
           if (attackFX?.type === 'player_to_enemy') {
+            notifyEnemyHitTick();
             const startHp = attackFX.targetCurrentHp ?? enemyHpRef.current;
             const shield = enemy.shield || 0;
             const hpDmg = Math.max(0, currentDamage - shield);
@@ -4612,8 +4629,6 @@ export const App: React.FC = () => {
           clearedDungeonIds={clearedDungeonIds}
           clearedTournamentDifficulties={clearedTournamentDifficulties}
           tutorialCompletedStages={tutorialCompletedStages}
-          isAudioMuted={isAudioMuted}
-          onOpenAudioMenu={openAudioSettings}
           isFullscreen={isFullscreen}
           onToggleFullscreen={fullscreenSupported ? () => { void toggleFullscreen(); } : undefined}
           activeSaveSlot={activeSaveSlot}
@@ -4642,6 +4657,11 @@ export const App: React.FC = () => {
           }}
           dailyCompletedToday={Boolean(dailyChallengeRecords[todayDailySpec.dateKey]?.victory)}
           dailyBestScoreToday={dailyChallengeRecords[todayDailySpec.dateKey]?.bestScore || 0}
+          onOpenMinigames={() => {
+            sounds.playClick();
+            setIsMinigamesModalOpen(true);
+          }}
+          onDiscoverEasterEgg={handleDiscoverEasterEgg}
         />
       )}
 
@@ -4665,6 +4685,7 @@ export const App: React.FC = () => {
             activeCardSkin={activeCardSkin}
             onSelectCardSkin={setActiveCardSkin}
             discoveredEasterEggs={discoveredEasterEggs}
+            onDiscoverEasterEgg={handleDiscoverEasterEgg}
             discoveredMonsterIds={discoveredMonsterIds}
             discoveredHandCategories={discoveredHandCategories}
             completedMissionIds={missionsState.completedMissionIds}
@@ -4735,12 +4756,20 @@ export const App: React.FC = () => {
               !activePuzzle && !academySession && !isTrainingMode && activeDungeon?.isDungeonActive
                 ? () => {
                     const wasTournament = activeDungeon.mode === 'tournament';
-                    handleExitDungeon();
-                    addFloatingText(
-                      wasTournament ? 'Torneio abandonado.' : 'Partida abandonada.',
-                      'text-rose-400 font-bold',
-                      false
-                    );
+                    setForfeitConfirmContext({
+                      title: wasTournament ? 'DESISTIR DO TORNEIO?' : 'DESISTIR DA PARTIDA?',
+                      description: wasTournament
+                        ? 'Você perderá o progresso atual do torneio em andamento e retornará ao menu inicial.'
+                        : 'Você perderá o progresso atual desta partida e retornará ao menu inicial.',
+                      onConfirm: () => {
+                        handleExitDungeon();
+                        addFloatingText(
+                          wasTournament ? 'Torneio abandonado.' : 'Partida abandonada.',
+                          'text-rose-400 font-bold',
+                          false
+                        );
+                      }
+                    });
                   }
                 : undefined
             }
@@ -4754,8 +4783,6 @@ export const App: React.FC = () => {
                 }
                 : null
             }
-            isAudioMuted={isAudioMuted}
-            onOpenAudioMenu={openAudioSettings}
             onOpenSettings={openGeneralSettings}
             language={language}
             isFullscreen={isFullscreen}
@@ -4772,6 +4799,7 @@ export const App: React.FC = () => {
             maxTurns={player.maxSpells || 4}
             isPlayerRecoiling={isPlayerRecoiling}
             isCasting={isScoringSequence || attackFX?.type === 'player_to_enemy'}
+            reactiveExpression={playerCombatExpression}
             portraitFrame={activePortraitFrame}
             isVictory={battleEndStatus === 'victory'}
             activeDamage={isScoringSequence ? scoringDisplayDamage : bossConstraint.nullifiedReason ? 0 : spellDmgPreview}
@@ -4891,6 +4919,7 @@ export const App: React.FC = () => {
                   enemy={enemy}
                   isRecoiling={isEnemyRecoiling}
                   isAttacking={attackFX?.type === 'enemy_to_player'}
+                  reactiveExpression={enemyCombatExpression}
                   isScreenShaking={screenShakeType !== 'none'}
                   currentFloor={activeDungeon?.currentFloor}
                   totalFloors={activeDungeon?.totalFloors}
@@ -5287,6 +5316,23 @@ export const App: React.FC = () => {
             }
             onAdvanceDungeonFloor={handleAdvanceDungeonFloor}
             onExitDungeon={handleExitDungeon}
+            onForfeitDungeon={() => {
+              const wasTournament = activeDungeon?.mode === 'tournament';
+              setForfeitConfirmContext({
+                title: wasTournament ? 'DESISTIR DO TORNEIO?' : 'DESISTIR DA PARTIDA?',
+                description: wasTournament
+                  ? 'Você perderá o progresso atual do torneio em andamento e retornará ao menu inicial.'
+                  : 'Você perderá o progresso atual desta partida e retornará ao menu inicial.',
+                onConfirm: () => {
+                  handleExitDungeon();
+                  addFloatingText(
+                    wasTournament ? 'Torneio abandonado.' : 'Partida abandonada.',
+                    'text-rose-400 font-bold',
+                    false
+                  );
+                }
+              });
+            }}
             onNextStage={handleAdvanceDungeonFloor}
             unlockedDungeons={newlyUnlockedDungeons}
             clearedDungeonsCount={
@@ -5376,6 +5422,17 @@ export const App: React.FC = () => {
           }
         }}
         onExitEliminated={handleExitDungeon}
+        onForfeitTournament={() => {
+          setForfeitConfirmContext({
+            title: 'DESISTIR DO TORNEIO?',
+            description:
+              'Você perderá o progresso atual do torneio em andamento e retornará ao menu inicial.',
+            onConfirm: () => {
+              handleExitDungeon();
+              addFloatingText('Torneio abandonado.', 'text-rose-400 font-bold', false);
+            }
+          });
+        }}
       />
 
       <LuckDuckNarrationCard
@@ -5640,6 +5697,7 @@ export const App: React.FC = () => {
             onSpendCoins={handleSpendCoins}
             language={language}
             priceMultiplier={1}
+            onDiscoverEasterEgg={handleDiscoverEasterEgg}
             onNextFloor={academySession?.phase === 'bazar' ? handleCompleteAcademyBazar : handleProceedToNextFloorAfterShop}
             deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
             signedContractIds={player.adventureState.contractsSigned}
@@ -5901,6 +5959,60 @@ export const App: React.FC = () => {
         onOpenLegal={(tab) => setLegalModalTab(tab)}
       />
 
+      {forfeitConfirmContext && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forfeit-confirm-title"
+          className="fixed inset-0 z-[240] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 animate-fade-in"
+          onClick={() => {
+            sounds.playClick();
+            setForfeitConfirmContext(null);
+          }}
+        >
+          <div
+            className="game-bevel w-full max-w-md bg-slate-950 border-2 border-rose-500/80 shadow-[0_0_40px_rgba(244,63,94,0.28)] p-5 space-y-4 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto w-12 h-12 rounded-xl bg-rose-950/90 border-2 border-rose-500/80 flex items-center justify-center text-rose-300 shadow-lg">
+              <Flag className="w-6 h-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 id="forfeit-confirm-title" className="ui-title text-rose-200">
+                {forfeitConfirmContext.title}
+              </h2>
+              <p className="ui-body text-slate-300 leading-relaxed">
+                {forfeitConfirmContext.description}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playClick();
+                  setForfeitConfirmContext(null);
+                }}
+                className="arcade-btn py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border-2 border-slate-600 hover:border-slate-400 text-slate-200 ui-subtitle font-black cursor-pointer transition-all"
+              >
+                NÃO
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playUnequip();
+                  const action = forfeitConfirmContext.onConfirm;
+                  setForfeitConfirmContext(null);
+                  action();
+                }}
+                className="arcade-btn py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 border-2 border-rose-300 text-white ui-subtitle font-black cursor-pointer shadow-lg transition-all"
+              >
+                SIM
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {pwaUpdate && (
         <div
           role="status"
@@ -5935,6 +6047,15 @@ export const App: React.FC = () => {
               handleResetProgress(true);
               setHasAcknowledgedLegal(false);
             }}
+          />
+        )}
+
+        {isMinigamesModalOpen && (
+          <ArcaneMinigamesModal
+            isOpen={isMinigamesModalOpen}
+            onClose={() => setIsMinigamesModalOpen(false)}
+            discoveredEasterEggs={discoveredEasterEggs}
+            onDiscoverEasterEgg={handleDiscoverEasterEgg}
           />
         )}
 

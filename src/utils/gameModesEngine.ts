@@ -311,11 +311,11 @@ const ENDLESS_GUARDIANS_BY_DIM: Record<
 };
 
 function resolveEndlessDifficulty(floorNumber: number): { difficulty: DungeonDifficulty; powerLevel: PowerLevel } {
-  if (floorNumber <= 2) return { difficulty: 'facil', powerLevel: 'D' };
-  if (floorNumber <= 4) return { difficulty: 'medio', powerLevel: 'C' };
-  if (floorNumber <= 7) return { difficulty: 'dificil', powerLevel: 'B' };
-  if (floorNumber <= 10) return { difficulty: 'expert', powerLevel: 'A+' };
-  return { difficulty: 'supremo', powerLevel: floorNumber >= 14 ? 'S+' : 'S' };
+  if (floorNumber <= 1) return { difficulty: 'facil', powerLevel: 'D' };
+  if (floorNumber <= 3) return { difficulty: 'medio', powerLevel: 'C' };
+  if (floorNumber <= 5) return { difficulty: 'dificil', powerLevel: 'B' };
+  if (floorNumber <= 8) return { difficulty: 'expert', powerLevel: 'A+' };
+  return { difficulty: 'supremo', powerLevel: floorNumber >= 12 ? 'S+' : 'S' };
 }
 
 export function generateEndlessEncounter(
@@ -331,16 +331,33 @@ export function generateEndlessEncounter(
   floorName: string;
 } {
   const safeFloor = Math.max(1, Math.floor(floorNumber));
-  const stageMult = stageNumber === 1 ? 0.65 : stageNumber === 2 ? 0.85 : 1.15;
-  const dmgMult = stageNumber === 1 ? 0.72 : stageNumber === 2 ? 0.88 : 1.12;
+  const floorOffset = safeFloor - 1;
+  const stageMult = stageNumber === 1 ? 0.72 : stageNumber === 2 ? 0.95 : 1.3;
+  const dmgMult = stageNumber === 1 ? 0.78 : stageNumber === 2 ? 0.95 : 1.22;
 
-  const maxHp = Math.max(500, Math.round(950 * Math.pow(1.42, safeFloor - 1) * stageMult));
-  const baseDamage = Math.max(22, Math.round(32 * Math.pow(1.14, safeFloor - 1) * dmgMult));
+  // Escala exponencial verdadeira (mais do que dobra a vida a cada andar — estilo Balatro Endgame):
+  // A1 Chefe ~1.8k | A5 ~30k | A8 ~250k | A10 ~1.02M | A15 ~34M | A20 ~1.15B
+  const rawMaxHp = 1400 * Math.pow(2.02, floorOffset) * stageMult;
+  const maxHp = Math.min(1e15, Math.max(850, Math.round(rawMaxHp)));
+
+  // Dano inimigo também cresce exponencialmente para ameaçar magos com grimórios Épico+ e Vida alta
+  // A1 Chefe ~63 | A5 ~181 | A10 ~673 | A15 ~2.5k | A20 ~9.3k
+  const rawBaseDamage = 52 * Math.pow(1.3, floorOffset) * dmgMult;
+  const baseDamage = Math.min(1e9, Math.max(36, Math.round(rawBaseDamage)));
 
   const { difficulty, powerLevel } = resolveEndlessDifficulty(safeFloor);
   const dimInfo = ENDLESS_DIMENSIONS[(safeFloor - 1) % ENDLESS_DIMENSIONS.length];
   const isBoss = stageNumber === 3;
-  const modifier = isBoss ? rollBossModifier('boss', deckTheme, safeFloor) : undefined;
+  const isEliteStage = stageNumber === 2 && safeFloor >= 6;
+  const modifier = isBoss
+    ? rollBossModifier('boss', deckTheme, safeFloor)
+    : isEliteStage
+      ? rollBossModifier('strong', deckTheme, safeFloor)
+      : undefined;
+  const startingShield =
+    isBoss && safeFloor >= 5
+      ? Math.min(1e14, Math.round(maxHp * Math.min(0.25, 0.08 + (safeFloor - 5) * 0.02)))
+      : 0;
 
   // A cada 5 andares (Fase 3), traz um grande chefe nomeado do catálogo de DUNGEONS reescalado
   if (isBoss && safeFloor % 5 === 0) {
@@ -357,7 +374,7 @@ export function generateEndlessEncounter(
       roleLabel: `Guardião do Andar ${safeFloor}`,
       maxHp,
       hp: maxHp,
-      shield: 0,
+      shield: startingShield,
       modifier,
       baseDamage,
       powerLevel,
@@ -388,7 +405,7 @@ export function generateEndlessEncounter(
     loreDescription: '',
     maxHp,
     hp: maxHp,
-    shield: 0,
+    shield: startingShield,
     modifier,
     baseDamage,
     element: picked.element,

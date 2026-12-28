@@ -2,7 +2,7 @@ import React from 'react';
 import { Enemy } from '../types';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { AnimePortrait } from './AnimePortrait';
-import { getMonsterAvatarConfig } from '../data/avatars';
+import { AvatarConfig, getMonsterAvatarConfig } from '../data/avatars';
 import { Swords, Shield, Crown, MessageSquareQuote } from 'lucide-react';
 import { SuitIcon } from './SuitIcon';
 import { AppLanguage, localizeMonster, t } from '../i18n/translations';
@@ -11,6 +11,7 @@ interface OpponentCornerProps {
   enemy: Enemy;
   isRecoiling?: boolean;
   isAttacking?: boolean;
+  reactiveExpression?: AvatarConfig['expression'] | null;
   isScreenShaking?: boolean;
   currentFloor?: number;
   totalFloors?: number;
@@ -26,6 +27,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   enemy,
   isRecoiling = false,
   isAttacking = false,
+  reactiveExpression = null,
   isScreenShaking = false,
   currentFloor,
   totalFloors,
@@ -42,9 +44,11 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   const localizedEnemy = localizeMonster(language, enemy);
   const rawAvatarConfig = enemy.avatarConfig || getMonsterAvatarConfig(enemy.id, enemy.name);
   const isHumanoidAvatar = !rawAvatarConfig.creatureForm || rawAvatarConfig.creatureForm === 'humanoid';
+  const resolvedExpression =
+    reactiveExpression || (isRecoiling ? 'surprised' : isAttacking ? 'fierce' : undefined);
   const avatarConfig =
-    isHumanoidAvatar && (isRecoiling || isAttacking)
-      ? { ...rawAvatarConfig, expression: (isRecoiling ? 'surprised' : 'fierce') as typeof rawAvatarConfig.expression }
+    isHumanoidAvatar && resolvedExpression
+      ? { ...rawAvatarConfig, expression: resolvedExpression }
       : rawAvatarConfig;
 
   const getBossCrown = () => {
@@ -120,8 +124,12 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
           isRecoiling ? 'scale-95 border-rose-500 bg-rose-950/40 translate-x-1' : ''
         } ${isScreenShaking ? 'translate-y-0.5' : ''}`}
       >
-        {/* Floating Numbers Target for the Opponent */}
-        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center">
+        {/* Floating Numbers Target for the Opponent (deslocado para fora do retrato para manter expressões visíveis) */}
+        <div
+          className={`absolute top-1 bottom-1 right-1 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center ${
+            compact ? 'left-[3rem]' : 'left-[4.25rem] sm:left-[4.75rem]'
+          }`}
+        >
           {enemyStatFloatingTexts.map((ft) => (
             <span
               key={ft.id}
@@ -145,8 +153,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
             {avatarConfig ? (
               <AnimePortrait
                 config={avatarConfig}
-                size={compact ? 'sm' : 'md'}
-                className="transform scale-100"
+                size="fill"
                 combatAnim={isRecoiling ? 'hit' : isAttacking ? 'casting' : 'idle'}
               />
             ) : (

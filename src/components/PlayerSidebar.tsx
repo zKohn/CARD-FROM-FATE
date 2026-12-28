@@ -1,5 +1,6 @@
 import React from 'react';
 import { CharacterState, CardSuit, PokerHandCategory, PortraitFrameId } from '../types';
+import { AvatarConfig } from '../data/avatars';
 import { AvatarMage } from './AvatarMage';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { ArcaneIcon } from './ArcaneIcon';
@@ -26,8 +27,6 @@ import {
   Zap,
   Swords,
   BookOpen,
-  Volume2,
-  VolumeX,
   Sparkles,
   Castle,
   Home,
@@ -55,8 +54,6 @@ interface PlayerSidebarProps {
     totalFloors: number;
     currentStage?: 1 | 2 | 3;
   } | null;
-  isAudioMuted: boolean;
-  onOpenAudioMenu: () => void;
   onOpenSettings?: () => void;
   language?: AppLanguage;
   isFullscreen?: boolean;
@@ -90,6 +87,7 @@ interface PlayerSidebarProps {
   isTrainingMode?: boolean;
   isVictory?: boolean;
   isCasting?: boolean;
+  reactiveExpression?: AvatarConfig['expression'] | null;
   portraitFrame?: PortraitFrameId;
 }
 
@@ -223,8 +221,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   onGoToHome,
   onForfeitRun,
   activeDungeon,
-  isAudioMuted,
-  onOpenAudioMenu,
   onOpenSettings,
   language = 'pt-BR',
   isFullscreen = false,
@@ -257,32 +253,23 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   isTrainingMode = false,
   isVictory = false,
   isCasting = false,
+  reactiveExpression: propReactiveExpression = null,
   portraitFrame = 'classic'
 }) => {
-  const reactiveExpression = isPlayerRecoiling
-    ? 'surprised'
-    : isVictory || propHealBump
-      ? 'smiling'
-      : isScoringSequence || player.isBurstActive
-        ? 'fierce'
-        : undefined;
-  const [confirmForfeit, setConfirmForfeit] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!confirmForfeit) return;
-    const id = window.setTimeout(() => setConfirmForfeit(false), 4000);
-    return () => window.clearTimeout(id);
-  }, [confirmForfeit]);
-
+  const reactiveExpression = isVictory
+    ? 'smiling'
+    : propReactiveExpression
+      ? propReactiveExpression
+      : isPlayerRecoiling
+        ? 'surprised'
+        : propHealBump
+          ? 'smiling'
+          : isScoringSequence || player.isBurstActive
+            ? 'fierce'
+            : undefined;
   const handleForfeitClick = () => {
     if (!onForfeitRun) return;
-    if (!confirmForfeit) {
-      sounds.playCardSelect();
-      setConfirmForfeit(true);
-      return;
-    }
-    sounds.playUnequip();
-    setConfirmForfeit(false);
+    sounds.playCardSelect();
     onForfeitRun();
   };
   const playerFloatingTexts = floatingTexts.filter((t) => !t.isEnemy);
@@ -406,8 +393,12 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               />
             </>
           )}
-          {/* Floating Numbers Target for the Player */}
-          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center">
+          {/* Floating Numbers Target for the Player (deslocado para fora do retrato para manter expressões visíveis) */}
+          <div
+            className={`absolute top-1 bottom-1 right-1 pointer-events-none flex flex-col items-center justify-center z-50 px-1 text-center ${
+              compact ? 'left-[3.5rem]' : 'left-[4.5rem] sm:left-[5rem]'
+            }`}
+          >
             {playerStatFloatingTexts.map((ft) => (
               <span
                 key={ft.id}
@@ -422,11 +413,12 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             <div
               id="player-mage-avatar"
               onClick={onOpenEquipment}
-              className={`group cursor-pointer shrink-0 ${compact ? 'scale-[0.72] -m-2' : ''}`}
+              className="group cursor-pointer shrink-0"
               title="Personalizar Mago e Inventário"
             >
               <AvatarMage
                 form={player.form}
+                size={compact ? 'small' : 'medium'}
                 isBurstActive={player.isBurstActive}
                 isRecoiling={isPlayerRecoiling}
                 config={player.avatarConfig}
@@ -778,28 +770,13 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           >
             <Castle className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={onOpenAudioMenu}
-            aria-label="Abrir menu de volumes"
-            className={`py-1 rounded border flex items-center justify-center cursor-pointer ${
-              !isAudioMuted ? 'bg-amber-950 border-amber-500 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300'
-            }`}
-            title="Áudio e Volumes"
-          >
-            {isAudioMuted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
-          </button>
           {onForfeitRun && (
             <button
               type="button"
               onClick={handleForfeitClick}
-              aria-label={confirmForfeit ? 'Confirmar desistência da partida' : 'Desistir da partida'}
-              className={`py-1 rounded border flex items-center justify-center cursor-pointer transition-colors ${
-                confirmForfeit
-                  ? 'bg-rose-600 border-rose-200 text-white animate-pulse'
-                  : 'bg-slate-900 border-rose-500/60 text-rose-300 hover:bg-rose-950'
-              }`}
-              title={confirmForfeit ? 'Toque novamente para desistir!' : 'Desistir da partida'}
+              aria-label="Desistir da partida"
+              className="py-1 rounded border flex items-center justify-center cursor-pointer transition-colors bg-slate-900 border-rose-500/60 text-rose-300 hover:bg-rose-950"
+              title="Desistir da partida"
             >
               <Flag className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -836,39 +813,19 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             )}
           </button>
 
-          {/* Utility: Unified Audio & Volumes Menu Button */}
-          <div className="pt-1 space-y-1.5">
-            <button
-              type="button"
-              onClick={onOpenAudioMenu}
-              aria-label="Abrir menu de volumes"
-              className={`w-full py-1.5 px-2 rounded-lg border ui-label flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                !isAudioMuted
-                  ? 'bg-amber-950 border-amber-500 text-amber-300 hover:bg-amber-900'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60'
-              }`}
-              title={t(language, 'nav.audio')}
-            >
-              {isAudioMuted ? <VolumeX className="w-3.5 h-3.5" aria-hidden="true" /> : <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />}
-              <span>{t(language, 'nav.audio')}</span>
-            </button>
-
-            {onForfeitRun && (
+          {onForfeitRun && (
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={handleForfeitClick}
-                className={`w-full py-1.5 px-2 rounded-lg border ui-label flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  confirmForfeit
-                    ? 'bg-rose-600 border-rose-200 text-white font-black animate-pulse'
-                    : 'bg-slate-900/90 hover:bg-rose-950/90 border-rose-500/60 text-rose-300 hover:text-rose-100'
-                }`}
+                className="w-full py-1.5 px-2 rounded-lg border ui-label flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-slate-900/90 hover:bg-rose-950/90 border-rose-500/60 text-rose-300 hover:text-rose-100"
                 title="Abandonar e encerrar a partida/torneio atual"
               >
                 <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{confirmForfeit ? 'CONFIRMAR?' : 'DESISTIR DA PARTIDA'}</span>
+                <span>DESISTIR DA PARTIDA</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </aside>

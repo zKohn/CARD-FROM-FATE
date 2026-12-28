@@ -94,7 +94,7 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
 
   const containerSizes = {
     small: 'w-12 h-12',
-    medium: 'w-16 h-16 sm:w-20 sm:h-20',
+    medium: 'w-14 h-14 sm:w-[4.25rem] sm:h-[4.25rem]',
     large: 'w-32 h-32 sm:w-40 sm:h-40'
   }[size];
 
@@ -151,11 +151,7 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
           </>
         )}
         {/* Anime Mage Portrait (zoom vetorial nítido junto ao quadrado via width/height) */}
-        <div
-          className={`flex items-center justify-center shrink-0 select-none ${
-            size === 'large' ? 'w-[104%] h-[104%]' : 'w-[114%] h-[114%]'
-          }`}
-        >
+        <div className="flex items-center justify-center shrink-0 select-none w-full h-full">
           <AnimePortrait
             config={effectiveConfig}
             size="fill"

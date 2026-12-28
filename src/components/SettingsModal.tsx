@@ -201,15 +201,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <>
 
         {/* Seletor Multi-Idioma (PT, EN, ES, 繁體中文, 日本語) */}
-        <div className="p-3 bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <div className="w-8 h-8 bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+        <div className="p-3 bg-slate-950/80 border border-slate-800 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
               <Globe className="w-4 h-4 text-indigo-300" />
             </div>
-            <div>
-              <div className="ui-subtitle text-slate-100">{t(lang, 'settings.language')}</div>
-              <p className="ui-body text-slate-400 leading-snug">{t(lang, 'settings.languageDesc')}</p>
-            </div>
+            <div className="ui-subtitle text-slate-100">{t(lang, 'settings.language')}</div>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             {SUPPORTED_LANGUAGES.map((meta) => (
