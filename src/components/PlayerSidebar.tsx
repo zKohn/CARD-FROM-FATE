@@ -331,7 +331,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       <aside
         className={`${
           compact ? 'p-2' : 'p-3'
-        } relative w-full h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden scrollbar-thin ${ascendedVisuals.sidebarEdgeClass}`}
+        } relative w-full h-full flex flex-col justify-between bg-slate-950/90 backdrop-blur-md select-none overflow-y-auto overflow-x-hidden touch-pan-y scrollbar-thin ${ascendedVisuals.sidebarEdgeClass}`}
       >
       {/* Top Header: Logo & Stage */}
       <div className={compact ? 'space-y-2' : 'space-y-2.5'}>

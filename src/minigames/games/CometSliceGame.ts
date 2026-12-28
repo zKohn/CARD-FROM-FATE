@@ -253,27 +253,28 @@ export class CometSliceGame implements IAmbientMinigame {
       const centerX = this.bounds.x + this.bounds.width * 0.5;
       const biasVx = (centerX - startX) * randomRange(0.28, 0.56) + randomRange(-58, 58);
 
+      const isCompact = this.bounds.width < 680 || this.bounds.height < 260;
       const roll = Math.random();
       const voidChance = this.elapsed < 2.5 ? 0 : Math.min(0.24, 0.14 + this.elapsed * 0.004);
       let kind: CometKind = 'orb';
       let color = this.theme.primaryColor;
-      let radius = 26;
+      let radius = isCompact ? 22 : 26;
       let points = 1;
 
       if (roll < voidChance) {
         kind = 'void';
         color = '#7e22ce';
-        radius = 29;
+        radius = isCompact ? 24 : 29;
         points = 0;
       } else if (roll < voidChance + 0.34) {
         kind = 'crystal';
         color = this.theme.accentColor;
-        radius = 25;
+        radius = isCompact ? 21 : 25;
         points = 2;
       } else if (roll < voidChance + 0.62) {
         kind = 'rune';
         color = '#38bdf8';
-        radius = 26;
+        radius = isCompact ? 22 : 26;
         points = 2;
       }
 
@@ -358,17 +359,36 @@ export class CometSliceGame implements IAmbientMinigame {
     this.strokeDistance += step;
     this.ctx?.requestFrame();
 
-    // Gatilho oculto: 2 cortes RETOS e rápidos no ar despertam o minigame (não confunde com círculo ou zigue-zague)
+    // Gatilho oculto: 2 cortes RETOS e rápidos no ar despertam o minigame (adaptado para tela de celular e desktop)
     if (!this.active) {
+      const isCompact = this.bounds.width < 680 || this.bounds.height < 260;
+      const minSlashDist = isCompact ? 56 : 85;
+      const minSlashSpeed = isCompact ? 200 : 320;
       const elapsedMs = Math.max(1, pt.time - this.strokeStartTime);
       const speedPxPerSec = (this.strokeDistance / elapsedMs) * 1000;
       const chordDist = Math.hypot(pt.x - this.strokeStartX, pt.y - this.strokeStartY);
       const directness = chordDist / Math.max(1, this.strokeDistance);
+
+      // Se o jogador inverter a direção após já ter contado 1 corte sem soltar o dedo, permite contar o 2º corte contínuo
+      if (this.strokeCountedAsSlash && elapsedMs > 120) {
+        const prevVecX = this.lastX - this.strokeStartX;
+        const prevVecY = this.lastY - this.strokeStartY;
+        const prevLen = Math.hypot(prevVecX, prevVecY) || 1;
+        const dot = (prevVecX * dx + prevVecY * dy) / (prevLen * step);
+        if (dot < -0.25) {
+          this.strokeStartX = this.lastX;
+          this.strokeStartY = this.lastY;
+          this.strokeDistance = step;
+          this.strokeStartTime = pt.time;
+          this.strokeCountedAsSlash = false;
+        }
+      }
+
       if (
         !this.strokeCountedAsSlash &&
-        this.strokeDistance >= 95 &&
-        speedPxPerSec >= 380 &&
-        directness >= 0.84
+        this.strokeDistance >= minSlashDist &&
+        speedPxPerSec >= minSlashSpeed &&
+        directness >= 0.76
       ) {
         this.strokeCountedAsSlash = true;
         const now = pt.time;
@@ -388,10 +408,10 @@ export class CometSliceGame implements IAmbientMinigame {
       return;
     }
 
-    // Em jogo: verifica interseção do segmento da lâmina com todos os objetos voadores
+    // Em jogo: verifica interseção do segmento da lâmina com todos os objetos voadores (margem generosa para dedo)
     for (let i = this.comets.length - 1; i >= 0; i--) {
       const c = this.comets[i];
-      if (!segmentIntersectsCircle(this.lastX, this.lastY, pt.x, pt.y, c.x, c.y, c.radius + 9)) {
+      if (!segmentIntersectsCircle(this.lastX, this.lastY, pt.x, pt.y, c.x, c.y, c.radius + 14)) {
         continue;
       }
 

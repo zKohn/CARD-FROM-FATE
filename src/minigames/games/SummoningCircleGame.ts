@@ -86,7 +86,8 @@ export class SummoningCircleGame implements IAmbientMinigame {
     meanR: number;
     precisionPct: number;
   } | null {
-    if (pts.length < 14) return null;
+    const isCompact = this.bounds.width < 680 || this.bounds.height < 260;
+    if (pts.length < 10) return null;
 
     // 1. Perímetro total e centroide
     let perimeter = 0;
@@ -99,7 +100,7 @@ export class SummoningCircleGame implements IAmbientMinigame {
         perimeter += vecDist(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
       }
     }
-    if (perimeter < 155) return null;
+    if (perimeter < (isCompact ? 90 : 135)) return null;
 
     const cx = sumX / pts.length;
     const cy = sumY / pts.length;
@@ -113,13 +114,13 @@ export class SummoningCircleGame implements IAmbientMinigame {
       sumR += r;
     }
     const meanR = sumR / pts.length;
-    if (meanR < 26 || meanR > Math.max(this.bounds.width, this.bounds.height) * 0.6) {
+    if (meanR < (isCompact ? 15 : 24) || meanR > Math.max(this.bounds.width, this.bounds.height) * 0.65) {
       return null;
     }
 
-    // 3. Verifica fechamento (ponto inicial e final próximos)
+    // 3. Verifica fechamento (ponto inicial e final próximos — tolerância adaptada ao toque no celular)
     const closureDist = vecDist(pts[0].x, pts[0].y, pts[pts.length - 1].x, pts[pts.length - 1].y);
-    if (closureDist > meanR * 1.25) return null;
+    if (closureDist > meanR * 1.45) return null;
 
     // 4. Varredura angular acumulada (precisa dar ~1 volta limpa, sem ser zigue-zague)
     let signedSweep = 0;
@@ -136,9 +137,9 @@ export class SummoningCircleGame implements IAmbientMinigame {
     }
 
     const absSigned = Math.abs(signedSweep);
-    // Deve girar de forma consistente em um único sentido (~245° a 450°)
-    if (absSigned < 4.25 || absSigned > 8.2) return null;
-    if (absSigned / Math.max(0.001, absSweep) < 0.78) return null;
+    // Deve girar de forma consistente em um único sentido (~220° a 470°)
+    if (absSigned < 3.85 || absSigned > 8.2) return null;
+    if (absSigned / Math.max(0.001, absSweep) < 0.72) return null;
 
     // 5. Cálculo de precisão geométrica (0..99.9%)
     let varianceSum = 0;
@@ -148,7 +149,7 @@ export class SummoningCircleGame implements IAmbientMinigame {
     }
     const stdDev = Math.sqrt(varianceSum / radii.length);
     const radialNormErr = stdDev / meanR;
-    if (radialNormErr > 0.36) return null;
+    if (radialNormErr > 0.42) return null;
 
     const radialScore = clamp(1 - radialNormErr * 1.95, 0, 1);
     const closureScore = clamp(1 - (closureDist / (meanR * 1.45)) * 0.45, 0.55, 1);
@@ -247,9 +248,9 @@ export class SummoningCircleGame implements IAmbientMinigame {
   public onPointerMove(pt: MinigamePointerEvent): void {
     if (!this.drawing) return;
     const prev = this.points[this.points.length - 1];
-    if (!prev || vecDist(prev.x, prev.y, pt.x, pt.y) >= 6) {
+    if (!prev || vecDist(prev.x, prev.y, pt.x, pt.y) >= 4) {
       this.points.push({ x: pt.x, y: pt.y });
-      if (this.points.length > 160) {
+      if (this.points.length > 180) {
         this.points.shift();
       }
       this.ctx?.requestFrame();

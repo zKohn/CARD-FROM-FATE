@@ -313,10 +313,10 @@ export class RunePulseGame implements IAmbientMinigame {
       return false;
     }
 
-    // Em jogo: verifica clique na runa mais antiga tocada pelo cursor
+    // Em jogo: verifica clique na runa mais antiga tocada pelo cursor/dedo
     for (let i = 0; i < this.runes.length; i++) {
       const r = this.runes[i];
-      if (vecDist(pt.x, pt.y, r.x, r.y) <= r.radius + 14) {
+      if (vecDist(pt.x, pt.y, r.x, r.y) <= r.radius + 18) {
         this.judgeRuneClick(i);
         return true;
       }
@@ -329,8 +329,8 @@ export class RunePulseGame implements IAmbientMinigame {
 
   public onPointerMove(pt: MinigamePointerEvent): void {
     if (!this.active && this.holding) {
-      // Se arrastar para longe (> 22px), cancela o hold silenciosamente (para não atrapalhar cortes ou círculos)
-      if (vecDist(pt.x, pt.y, this.holdX, this.holdY) > 22) {
+      // Se arrastar para longe (> 30px, tolerância natural de toque no celular), cancela o hold silenciosamente
+      if (vecDist(pt.x, pt.y, this.holdX, this.holdY) > 30) {
         this.holding = false;
         this.holdTime = 0;
       }

@@ -4530,12 +4530,13 @@ export const App: React.FC = () => {
       {currentScreen === 'battle' && (
         <div
           className={`w-full h-full flex ${isMobileLandscape ? 'flex-row safe-area-pad' : 'flex-col lg:flex-row'
-            } relative overflow-hidden transition-transform ${screenShakeType === 'cataclysm'
+            } relative overflow-hidden touch-none transition-transform ${screenShakeType === 'cataclysm'
               ? 'animate-screenshake-cataclysm'
               : screenShakeType === 'epic'
                 ? 'animate-screenshake-epic'
                 : ''
             }`}
+          style={{ WebkitTouchCallout: 'none' }}
         >
           {/* Aviso de Orientação apenas durante o Combate */}
           <div className="mobile-portrait-guard fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-md flex-col items-center justify-center p-6 text-center select-none">
@@ -4723,25 +4724,27 @@ export const App: React.FC = () => {
                 </div>
               </div>
             )}
-            <div className={`pointer-events-auto w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}>
-              <div className="flex-1 flex justify-start overflow-visible min-w-0">
-                <FairiesBar
-                  fairies={player.adventureState.fairies}
-                  maxFairies={player.adventureState.maxFairies}
-                  activeScoringFairySlot={activeScoringFairySlot}
-                  fairyPopups={fairyPopups}
-                  deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
-                  deckCount={deck.length}
-                  discardsLeft={player.discardsLeft}
-                  coins={player.adventureState.coins}
-                  onReorderFairies={handleReorderFairies}
-                  disabledFairySlot={disabledFairySlot}
-                  combatSpeed={combatSpeed}
-                  compact={isMobileLandscape}
-                />
+            <div className={`pointer-events-none w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}>
+              <div className="pointer-events-none flex-1 flex justify-start overflow-visible min-w-0">
+                <div className="pointer-events-auto inline-flex max-w-full" data-ambient-ignore="true">
+                  <FairiesBar
+                    fairies={player.adventureState.fairies}
+                    maxFairies={player.adventureState.maxFairies}
+                    activeScoringFairySlot={activeScoringFairySlot}
+                    fairyPopups={fairyPopups}
+                    deckTheme={player.equippedGrimoire?.deckTheme || 'elfico'}
+                    deckCount={deck.length}
+                    discardsLeft={player.discardsLeft}
+                    coins={player.adventureState.coins}
+                    onReorderFairies={handleReorderFairies}
+                    disabledFairySlot={disabledFairySlot}
+                    combatSpeed={combatSpeed}
+                    compact={isMobileLandscape}
+                  />
+                </div>
               </div>
 
-              <div className="shrink-0 flex justify-end">
+              <div className="pointer-events-auto shrink-0 flex justify-end">
                 <OpponentCorner
                   enemy={enemy}
                   isRecoiling={isEnemyRecoiling}

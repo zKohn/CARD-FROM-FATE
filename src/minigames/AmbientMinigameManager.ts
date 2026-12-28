@@ -149,7 +149,7 @@ export interface AmbientMinigameManagerOptions {
 }
 
 const INTERACTIVE_BLOCK_SELECTOR =
-  'button, a, input, select, textarea, [role="dialog"], [role="button"], aside, #opponent-target-corner, [data-card-id], [data-fairy-slot], [data-ambient-ignore="true"], .pointer-events-auto';
+  'button, a, input, select, textarea, [role="dialog"], [role="button"], aside, #opponent-target-corner, [data-battle-hand-dock="true"], [data-card-id], [data-fairy-slot], [data-ambient-ignore="true"]';
 
 /**
  * Orquestrador multi-gesto de Minigames Ambientais secretos:
@@ -176,6 +176,7 @@ export class AmbientMinigameManager {
   private hudFadeTimer: number | null = null;
 
   private pointerDownInArena = false;
+  private touchInArena = false;
   private activePointerId: number | null = null;
 
   constructor(options: AmbientMinigameManagerOptions = {}) {
@@ -189,6 +190,12 @@ export class AmbientMinigameManager {
     this.recomputeLayout();
 
     window.addEventListener('resize', this.handleResize, { passive: true });
+    window.addEventListener('orientationchange', this.handleResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', this.handleResize, { passive: true });
+    window.addEventListener('touchstart', this.handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', this.handleTouchMove, { passive: false });
+    window.addEventListener('touchend', this.handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', this.handleTouchEnd, { passive: true });
     window.addEventListener('pointerdown', this.handlePointerDown, { passive: true });
     window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
     window.addEventListener('pointerup', this.handlePointerUp, { passive: true });
@@ -202,6 +209,12 @@ export class AmbientMinigameManager {
     this.stopLoop();
     this.clearHudFadeTimer();
     window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('touchstart', this.handleTouchStart);
+    window.removeEventListener('touchmove', this.handleTouchMove);
+    window.removeEventListener('touchend', this.handleTouchEnd);
+    window.removeEventListener('touchcancel', this.handleTouchEnd);
     window.removeEventListener('pointerdown', this.handlePointerDown);
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
@@ -364,16 +377,19 @@ export class AmbientMinigameManager {
       this.ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    const isCompactViewport = vh <= 500;
     let left = 16;
     let right = vw - 16;
-    let top = Math.max(76, Math.round(vh * 0.16));
-    let bottom = Math.min(vh - 160, Math.round(vh * 0.72));
+    let top = isCompactViewport ? Math.max(46, Math.round(vh * 0.13)) : Math.max(76, Math.round(vh * 0.16));
+    let bottom = isCompactViewport
+      ? Math.min(vh - 115, Math.round(vh * 0.74))
+      : Math.min(vh - 160, Math.round(vh * 0.72));
 
     const sidebarEl = document.querySelector('aside');
     if (sidebarEl) {
       const r = sidebarEl.getBoundingClientRect();
       if (r.width > 0 && r.width < vw * 0.6 && r.left <= 24) {
-        left = Math.max(left, Math.round(r.right) + 12);
+        left = Math.max(left, Math.round(r.right) + 10);
       }
     }
 
@@ -381,25 +397,26 @@ export class AmbientMinigameManager {
     if (oppEl) {
       const r = oppEl.getBoundingClientRect();
       if (r.bottom > 0 && r.bottom < vh * 0.45) {
-        top = Math.max(top, Math.min(Math.round(r.bottom) + 8, Math.round(vh * 0.34)));
+        const maxTop = Math.round(vh * (isCompactViewport ? 0.27 : 0.34));
+        top = Math.max(top, Math.min(Math.round(r.bottom) + 6, maxTop));
       }
     }
 
     const handDock = document.querySelector('[data-battle-hand-dock="true"]');
     if (handDock) {
       const r = handDock.getBoundingClientRect();
-      if (r.top > top + 80 && r.top < vh) {
-        bottom = Math.min(bottom, Math.round(r.top) - 10);
+      if (r.top > top + 72 && r.top < vh) {
+        bottom = Math.min(bottom, Math.round(r.top) - 8);
       }
     }
 
-    if (right - left < 200) {
+    if (right - left < 180) {
       left = Math.max(12, Math.round(vw * 0.15));
-      right = Math.min(vw - 12, Math.round(vw * 0.92));
+      right = Math.min(vw - 12, Math.round(vw * 0.94));
     }
-    if (bottom - top < 120) {
-      top = Math.max(54, Math.round(vh * 0.14));
-      bottom = Math.max(top + 120, Math.round(vh * 0.68));
+    if (bottom - top < 110) {
+      top = Math.max(44, Math.round(vh * 0.12));
+      bottom = Math.max(top + 115, Math.round(vh * 0.7));
     }
 
     this.bounds = {
@@ -433,6 +450,31 @@ export class AmbientMinigameManager {
     );
   }
 
+  private handleTouchStart = (e: TouchEvent): void => {
+    if (!this.enabled || this.games.length === 0) return;
+    if (e.touches.length !== 1) {
+      this.touchInArena = false;
+      return;
+    }
+    this.touchInArena = this.isFreeArenaPointerTarget(e.target);
+  };
+
+  private handleTouchMove = (e: TouchEvent): void => {
+    if (!this.enabled || this.games.length === 0) return;
+    if (!this.pointerDownInArena && !this.touchInArena) return;
+    if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) {
+      this.touchInArena = false;
+      return;
+    }
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+  };
+
+  private handleTouchEnd = (): void => {
+    this.touchInArena = false;
+  };
+
   private handlePointerDown = (e: PointerEvent): void => {
     if (!this.enabled || this.games.length === 0) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -443,11 +485,14 @@ export class AmbientMinigameManager {
         this.pauseActiveGame();
       }
       this.pointerDownInArena = false;
+      this.touchInArena = false;
       this.activePointerId = null;
       return;
     }
 
-    if (!this.isInsideSafeBounds(e.clientX, e.clientY, 32)) {
+    // Já validamos que o toque ocorreu no fundo livre (não em cartas, fadas, sidebar, oponente ou modais);
+    // permite iniciar o gesto em qualquer espaço aberto à direita da barra lateral, inclusive no celular compacto.
+    if (e.clientX < this.bounds.x - 16) {
       return;
     }
 
@@ -576,6 +621,15 @@ export class AmbientMinigameManager {
     for (const g of this.games) {
       if (g.needsAnimation()) {
         g.update(dt);
+      }
+    }
+
+    if (!this.runningGame) {
+      for (const g of this.games) {
+        if (g.isActive()) {
+          this.lockRunningGame(g);
+          break;
+        }
       }
     }
 
