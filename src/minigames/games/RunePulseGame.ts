@@ -192,29 +192,35 @@ export class RunePulseGame implements IAmbientMinigame {
 
   private spawnNextRune(): void {
     if (this.runes.length >= 5) return;
-    const radius = 29;
-    const marginX = Math.min(54, this.bounds.width * 0.14);
-    const marginY = Math.min(48, this.bounds.height * 0.18);
-    const minX = this.bounds.x + marginX;
-    const maxX = Math.max(minX + 16, this.bounds.right - marginX);
-    const minY = this.bounds.y + marginY;
-    const maxY = Math.max(minY + 16, this.bounds.bottom - marginY);
+    const radius = clamp(
+      Math.round(Math.min(this.bounds.width * 0.08, this.bounds.height * 0.25)),
+      15,
+      29
+    );
+    const padX = Math.max(radius + 10, Math.min(48, this.bounds.width * 0.1));
+    const padY = Math.max(radius + 6, Math.min(40, this.bounds.height * 0.16));
+    const minX = this.bounds.x + Math.min(padX, this.bounds.width * 0.35);
+    const maxX = Math.max(minX + 6, this.bounds.right - Math.min(padX, this.bounds.width * 0.35));
+    const minY = this.bounds.y + Math.min(padY, this.bounds.height * 0.35);
+    const maxY = Math.max(minY + 6, this.bounds.bottom - Math.min(padY, this.bounds.height * 0.35));
 
     let rx = (minX + maxX) * 0.5;
     let ry = (minY + maxY) * 0.5;
 
     for (let attempt = 0; attempt < 12; attempt++) {
       if (this.hasLastSpawn) {
-        // Fluxo orgânico estilo Osu!: próxima runa a uma distância agradável da anterior
+        // Fluxo orgânico estilo Osu!: próxima runa a uma distância agradável dentro da área útil
         const angle = randomRange(0, Math.PI * 2);
-        const stepDist = randomRange(75, Math.min(185, this.bounds.width * 0.36));
+        const minStep = Math.min(62, Math.max(radius * 2.1, this.bounds.height * 0.35));
+        const maxStep = Math.min(180, Math.max(minStep + 18, this.bounds.width * 0.34));
+        const stepDist = randomRange(minStep, maxStep);
         rx = clamp(this.lastSpawnX + Math.cos(angle) * stepDist, minX, maxX);
         ry = clamp(this.lastSpawnY + Math.sin(angle) * stepDist, minY, maxY);
       } else {
         rx = randomRange(minX, maxX);
         ry = randomRange(minY, maxY);
       }
-      const clearOfExisting = this.runes.every((r) => vecDist(rx, ry, r.x, r.y) > radius * 2.5);
+      const clearOfExisting = this.runes.every((r) => vecDist(rx, ry, r.x, r.y) > radius * 2.2);
       if (clearOfExisting) break;
     }
 
@@ -448,11 +454,13 @@ export class RunePulseGame implements IAmbientMinigame {
       }
 
       // 3. Renderiza medalhões rúnicos ornados da mais nova para a mais antiga
+      const isCompact = this.bounds.height < 180;
+      const maxApproachMult = isCompact ? 2.05 : 2.75;
       for (let i = this.runes.length - 1; i >= 0; i--) {
         const r = this.runes[i];
         const progress = clamp(r.elapsed / r.approachDuration, 0, 1.2);
         const fadeIn = clamp(r.elapsed / 0.14, 0, 1);
-        const approachScale = Math.max(0.92, 2.75 - Math.min(1, progress) * 1.75);
+        const approachScale = Math.max(0.92, maxApproachMult - Math.min(1, progress) * (maxApproachMult - 1));
         const approachRadius = r.radius * approachScale;
         const inPerfectWindow = Math.abs(r.elapsed - r.approachDuration) <= 0.13;
         const activeColor = inPerfectWindow ? '#fde047' : r.color;

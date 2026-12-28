@@ -4667,7 +4667,10 @@ export const App: React.FC = () => {
             isTrainingMode={isTrainingMode}
           />
 
-          <main className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 pointer-events-none max-w-6xl mx-auto w-full select-none`}>
+          <main
+            data-battle-arena="true"
+            className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 pointer-events-none max-w-6xl mx-auto w-full select-none`}
+          >
             {isTrainingMode && !academySession && (
               <div className={`pointer-events-auto w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 px-2.5 ${isMobileLandscape ? 'py-1 mb-1' : 'py-1.5 mb-2'} rounded-none shrink-0 z-30`}>
                 <div className="flex items-center gap-2 flex-wrap text-[10px] font-pixel">
@@ -4724,9 +4727,12 @@ export const App: React.FC = () => {
                 </div>
               </div>
             )}
-            <div className={`pointer-events-none w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}>
+            <div
+              data-battle-top-bar="true"
+              className={`pointer-events-none w-full flex items-start justify-between gap-2 px-1 shrink-0 z-20 overflow-visible ${isMobileLandscape ? 'mb-1' : 'mb-6 sm:mb-8 gap-3'}`}
+            >
               <div className="pointer-events-none flex-1 flex justify-start overflow-visible min-w-0">
-                <div className="pointer-events-auto inline-flex max-w-full" data-ambient-ignore="true">
+                <div className="pointer-events-auto inline-flex max-w-full" data-ambient-ignore="true" data-battle-fairies-bar="true">
                   <FairiesBar
                     fairies={player.adventureState.fairies}
                     maxFairies={player.adventureState.maxFairies}

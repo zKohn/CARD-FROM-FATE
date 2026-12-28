@@ -146,6 +146,7 @@ export interface AmbientMinigameManagerOptions {
   onHudChange?: (hud: MinigameHudSnapshot | null) => void;
   onActiveGameChange?: (id: AmbientMinigameId) => void;
   onMinigameActivated?: (id: AmbientMinigameId) => void;
+  onBoundsChange?: (bounds: SafeBounds) => void;
 }
 
 const INTERACTIVE_BLOCK_SELECTOR =
@@ -178,6 +179,8 @@ export class AmbientMinigameManager {
   private pointerDownInArena = false;
   private touchInArena = false;
   private activePointerId: number | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private layoutSyncTimer: number | null = null;
 
   constructor(options: AmbientMinigameManagerOptions = {}) {
     this.options = options;
@@ -201,13 +204,42 @@ export class AmbientMinigameManager {
     window.addEventListener('pointerup', this.handlePointerUp, { passive: true });
     window.addEventListener('pointercancel', this.handlePointerUp, { passive: true });
 
+    this.attachLayoutObserver();
+    this.layoutSyncTimer = window.setTimeout(() => {
+      this.recomputeLayout();
+      this.layoutSyncTimer = null;
+    }, 120);
+
     this.mountGames(this.manualOverrideId ? [this.manualOverrideId] : IMPLEMENTED_MINIGAME_IDS);
     this.ensureLoop();
+  }
+
+  private attachLayoutObserver(): void {
+    if (typeof ResizeObserver === 'undefined' || typeof document === 'undefined') return;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = new ResizeObserver(() => {
+      this.recomputeLayout();
+    });
+    const targets = [
+      document.querySelector('[data-battle-arena="true"]'),
+      document.querySelector('[data-battle-hand-dock="true"]'),
+      document.getElementById('opponent-target-corner'),
+      document.querySelector('aside')
+    ];
+    for (const el of targets) {
+      if (el) this.resizeObserver.observe(el);
+    }
   }
 
   public unmount(): void {
     this.stopLoop();
     this.clearHudFadeTimer();
+    if (this.layoutSyncTimer !== null) {
+      window.clearTimeout(this.layoutSyncTimer);
+      this.layoutSyncTimer = null;
+    }
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('orientationchange', this.handleResize);
     window.visualViewport?.removeEventListener('resize', this.handleResize);
@@ -378,56 +410,87 @@ export class AmbientMinigameManager {
     }
 
     const isCompactViewport = vh <= 500;
-    let left = 16;
-    let right = vw - 16;
-    let top = isCompactViewport ? Math.max(46, Math.round(vh * 0.13)) : Math.max(76, Math.round(vh * 0.16));
+    let left = 12;
+    let right = vw - 12;
+    let top = isCompactViewport ? Math.max(46, Math.round(vh * 0.14)) : Math.max(76, Math.round(vh * 0.16));
     let bottom = isCompactViewport
-      ? Math.min(vh - 115, Math.round(vh * 0.74))
+      ? Math.min(vh - 110, Math.round(vh * 0.68))
       : Math.min(vh - 160, Math.round(vh * 0.72));
 
+    // 1. Limites reais do container da arena (<main>) — respeita safe-area de iPhones (notch) e sidebar
+    const arenaEl = document.querySelector('[data-battle-arena="true"]');
+    if (arenaEl) {
+      const ar = arenaEl.getBoundingClientRect();
+      if (ar.width > 120 && ar.height > 120) {
+        left = Math.max(left, Math.round(ar.left) + 8);
+        right = Math.min(right, Math.round(ar.right) - 8);
+        top = Math.max(top, Math.round(ar.top) + 6);
+        bottom = Math.min(bottom, Math.round(ar.bottom) - 6);
+      }
+    }
+
+    // 2. Garantia extra contra invasão da barra lateral (sem depender de r.left <= 24 por causa do notch/safe-area)
     const sidebarEl = document.querySelector('aside');
     if (sidebarEl) {
       const r = sidebarEl.getBoundingClientRect();
-      if (r.width > 0 && r.width < vw * 0.6 && r.left <= 24) {
-        left = Math.max(left, Math.round(r.right) + 10);
+      if (r.width > 0 && r.width < vw * 0.58 && r.right < vw * 0.68) {
+        left = Math.max(left, Math.round(r.right) + 8);
       }
     }
 
-    const oppEl = document.getElementById('opponent-target-corner');
-    if (oppEl) {
-      const r = oppEl.getBoundingClientRect();
-      if (r.bottom > 0 && r.bottom < vh * 0.45) {
-        const maxTop = Math.round(vh * (isCompactViewport ? 0.27 : 0.34));
-        top = Math.max(top, Math.min(Math.round(r.bottom) + 6, maxTop));
+    // 3. Limite superior real abaixo da barra de fadas / oponente / barra de treino
+    const topObstacles: (Element | null)[] = [
+      document.querySelector('[data-battle-fairies-bar="true"]'),
+      document.getElementById('opponent-target-corner')
+    ];
+    let measuredTopBottom = 0;
+    for (const el of topObstacles) {
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > 0 && r.bottom < vh * 0.55) {
+        measuredTopBottom = Math.max(measuredTopBottom, Math.round(r.bottom));
       }
     }
+    if (measuredTopBottom > 0) {
+      top = Math.max(top, measuredTopBottom + 6);
+    }
 
+    // 4. Limite inferior real acima da mão de cartas e botões de ação
     const handDock = document.querySelector('[data-battle-hand-dock="true"]');
     if (handDock) {
       const r = handDock.getBoundingClientRect();
-      if (r.top > top + 72 && r.top < vh) {
-        bottom = Math.min(bottom, Math.round(r.top) - 8);
+      if (r.height > 0 && r.top > 40 && r.top < vh) {
+        bottom = Math.min(bottom, Math.round(r.top) - 6);
       }
     }
 
-    if (right - left < 180) {
-      left = Math.max(12, Math.round(vw * 0.15));
-      right = Math.min(vw - 12, Math.round(vw * 0.94));
+    // Proteção mínima apenas se o DOM ainda não tiver montado (sem invadir HUD quando já medido)
+    if (right - left < 120) {
+      left = Math.max(12, Math.round(vw * 0.28));
+      right = Math.max(left + 120, vw - 12);
     }
-    if (bottom - top < 110) {
-      top = Math.max(44, Math.round(vh * 0.12));
-      bottom = Math.max(top + 115, Math.round(vh * 0.7));
+    if (bottom - top < 54) {
+      if (measuredTopBottom > 0 && handDock) {
+        // Mantém centralizado no vão real mesmo em telas extremamente baixas
+        const midY = Math.round((measuredTopBottom + bottom) * 0.5);
+        top = Math.max(40, midY - 28);
+        bottom = Math.min(vh - 60, top + 56);
+      } else {
+        top = Math.max(44, Math.round(vh * 0.18));
+        bottom = Math.max(top + 80, Math.round(vh * 0.62));
+      }
     }
 
     this.bounds = {
       x: left,
       y: top,
-      width: Math.max(160, right - left),
-      height: Math.max(110, bottom - top),
+      width: Math.max(120, right - left),
+      height: Math.max(54, bottom - top),
       right,
       bottom
     };
 
+    this.options.onBoundsChange?.({ ...this.bounds });
     for (const g of this.games) g.onResize(this.bounds);
   }
 
@@ -491,8 +554,13 @@ export class AmbientMinigameManager {
     }
 
     // Já validamos que o toque ocorreu no fundo livre (não em cartas, fadas, sidebar, oponente ou modais);
-    // permite iniciar o gesto em qualquer espaço aberto à direita da barra lateral, inclusive no celular compacto.
-    if (e.clientX < this.bounds.x - 16) {
+    // garante que o gesto comece dentro da faixa horizontal/vertical útil da arena.
+    if (
+      e.clientX < this.bounds.x - 10 ||
+      e.clientX > this.bounds.right + 10 ||
+      e.clientY < this.bounds.y - 26 ||
+      e.clientY > this.bounds.bottom + 14
+    ) {
       return;
     }
 
@@ -638,11 +706,21 @@ export class AmbientMinigameManager {
     }
 
     this.clearCanvas();
+    this.ctx2d.save();
+    this.ctx2d.beginPath();
+    this.ctx2d.rect(
+      this.bounds.x - 6,
+      this.bounds.y - 6,
+      this.bounds.width + 12,
+      this.bounds.height + 12
+    );
+    this.ctx2d.clip();
     for (const g of this.games) {
       if (g.needsAnimation()) {
         g.render(this.ctx2d);
       }
     }
+    this.ctx2d.restore();
 
     if (this.showSafeBoundsDebug) {
       this.renderSafeBoundsOverlay(this.ctx2d);

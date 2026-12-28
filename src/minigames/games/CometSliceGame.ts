@@ -226,6 +226,11 @@ export class CometSliceGame implements IAmbientMinigame {
     });
   }
 
+  private getGravity(): number {
+    const heightScale = clamp(this.bounds.height / 240, 0.52, 1);
+    return 460 * heightScale;
+  }
+
   private spawnWave(): void {
     const waveSize =
       this.elapsed > 12
@@ -235,55 +240,60 @@ export class CometSliceGame implements IAmbientMinigame {
         : Math.random() < 0.55
           ? 2
           : 1;
-    const gravity = 460;
-    const targetPeakMin = this.bounds.y + this.bounds.height * 0.14;
-    const targetPeakMax = this.bounds.y + this.bounds.height * 0.42;
+    const gravity = this.getGravity();
+    const heightScale = clamp(this.bounds.height / 240, 0.58, 1);
 
     for (let i = 0; i < waveSize; i++) {
-      const margin = Math.min(58, this.bounds.width * 0.14);
-      const startX = randomRange(
-        this.bounds.x + margin,
-        Math.max(this.bounds.x + margin + 12, this.bounds.right - margin)
-      );
-      const startY = this.bounds.bottom + 24;
-      const peakY = randomRange(targetPeakMin, Math.max(targetPeakMin + 14, targetPeakMax));
-      const riseHeight = Math.max(105, startY - peakY);
-      const vy = -Math.sqrt(2 * gravity * riseHeight);
-
-      const centerX = this.bounds.x + this.bounds.width * 0.5;
-      const biasVx = (centerX - startX) * randomRange(0.28, 0.56) + randomRange(-58, 58);
-
-      const isCompact = this.bounds.width < 680 || this.bounds.height < 260;
       const roll = Math.random();
       const voidChance = this.elapsed < 2.5 ? 0 : Math.min(0.24, 0.14 + this.elapsed * 0.004);
       let kind: CometKind = 'orb';
       let color = this.theme.primaryColor;
-      let radius = isCompact ? 22 : 26;
+      let radius = Math.round(26 * heightScale);
       let points = 1;
 
       if (roll < voidChance) {
         kind = 'void';
         color = '#7e22ce';
-        radius = isCompact ? 24 : 29;
+        radius = Math.round(29 * heightScale);
         points = 0;
       } else if (roll < voidChance + 0.34) {
         kind = 'crystal';
         color = this.theme.accentColor;
-        radius = isCompact ? 21 : 25;
+        radius = Math.round(25 * heightScale);
         points = 2;
       } else if (roll < voidChance + 0.62) {
         kind = 'rune';
         color = '#38bdf8';
-        radius = isCompact ? 22 : 26;
+        radius = Math.round(26 * heightScale);
         points = 2;
       }
+      radius = clamp(radius, 15, 29);
+
+      const margin = Math.max(radius + 10, Math.min(54, this.bounds.width * 0.12));
+      const minX = this.bounds.x + margin;
+      const maxX = Math.max(minX + 8, this.bounds.right - margin);
+      const startX = randomRange(minX, maxX);
+      const startY = this.bounds.bottom - Math.max(2, radius * 0.2);
+
+      const targetPeakMin = this.bounds.y + radius + 8;
+      const targetPeakMax = Math.max(
+        targetPeakMin + 6,
+        Math.min(this.bounds.bottom - radius - 14, this.bounds.y + this.bounds.height * 0.42)
+      );
+      const peakY = randomRange(targetPeakMin, targetPeakMax);
+      const riseHeight = Math.max(26, startY - peakY);
+      const vy = -Math.sqrt(2 * gravity * riseHeight);
+
+      const centerX = this.bounds.x + this.bounds.width * 0.5;
+      const maxHorizontalSpeed = clamp(this.bounds.width * 0.36, 75, 195);
+      const biasVx = (centerX - startX) * randomRange(0.26, 0.52) + randomRange(-42, 42);
 
       this.comets.push({
         id: this.nextId++,
         kind,
         x: startX,
         y: startY,
-        vx: clamp(biasVx, -210, 210),
+        vx: clamp(biasVx, -maxHorizontalSpeed, maxHorizontalSpeed),
         vy,
         radius,
         rotation: randomRange(0, Math.PI * 2),
@@ -509,7 +519,7 @@ export class CometSliceGame implements IAmbientMinigame {
     }
 
     // Atualiza metades cortadas
-    const gravity = 460;
+    const gravity = this.getGravity();
     for (let i = this.halves.length - 1; i >= 0; i--) {
       const h = this.halves[i];
       h.life += dt;
@@ -517,7 +527,7 @@ export class CometSliceGame implements IAmbientMinigame {
       h.y += h.vy * dt;
       h.vy += gravity * 1.15 * dt;
       h.rotation += h.vRot * dt;
-      if (h.life >= h.maxLife || h.y > this.bounds.bottom + 70) {
+      if (h.life >= h.maxLife || h.y > this.bounds.bottom + 14) {
         this.halves.splice(i, 1);
       }
     }
@@ -539,11 +549,26 @@ export class CometSliceGame implements IAmbientMinigame {
       c.rotation += c.vRot * dt;
       c.pulsePhase += dt * 9;
 
+      // Mantém cometas estritamente dentro dos limites horizontais da área útil
+      const minWallX = this.bounds.x + c.radius + 4;
+      const maxWallX = this.bounds.right - c.radius - 4;
+      if (c.x < minWallX) {
+        c.x = minWallX;
+        c.vx = Math.abs(c.vx) * 0.75;
+      } else if (c.x > maxWallX) {
+        c.x = maxWallX;
+        c.vx = -Math.abs(c.vx) * 0.75;
+      }
+      if (c.y < this.bounds.y + c.radius + 2 && c.vy < 0) {
+        c.y = this.bounds.y + c.radius + 2;
+        c.vy = Math.abs(c.vy) * 0.25;
+      }
+
       if (c.kind === 'void' && Math.random() < 0.42) {
         this.particles.spawnBurst(c.x, c.y, Math.random() < 0.5 ? '#c084fc' : '#f43f5e', 1, 22, 65, 'spark');
       }
 
-      if (c.y > this.bounds.bottom + 54) {
+      if (c.y > this.bounds.bottom + 10) {
         this.comets.splice(i, 1);
       }
     }

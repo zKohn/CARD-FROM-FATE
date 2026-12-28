@@ -186,10 +186,24 @@ export class SummoningCircleGame implements IAmbientMinigame {
 
     const complexity: 1 | 2 | 3 | 4 = isSupreme ? 4 : isGreat ? 3 : isGood ? 2 : 1;
 
-    this.activeSeal = {
+    // Mantém o selo invocado estritamente dentro da área útil da arena (importante no celular compacto)
+    const maxSafeR = Math.max(20, Math.min(this.bounds.width * 0.42, this.bounds.height * 0.44));
+    const safeRadius = clamp(radius, 18, maxSafeR);
+    const safeCx = clamp(
       cx,
+      this.bounds.x + safeRadius + 6,
+      Math.max(this.bounds.x + safeRadius + 6, this.bounds.right - safeRadius - 6)
+    );
+    const safeCy = clamp(
       cy,
-      radius,
+      this.bounds.y + safeRadius + 6,
+      Math.max(this.bounds.y + safeRadius + 6, this.bounds.bottom - safeRadius - 6)
+    );
+
+    this.activeSeal = {
+      cx: safeCx,
+      cy: safeCy,
+      radius: safeRadius,
       precisionPct,
       rankLabel,
       tierColor,
@@ -209,13 +223,13 @@ export class SummoningCircleGame implements IAmbientMinigame {
     const sparkPoints = isSupreme ? 20 : 12;
     for (let i = 0; i < sparkPoints; i++) {
       const ang = (i / sparkPoints) * Math.PI * 2;
-      const sx = cx + Math.cos(ang) * radius;
-      const sy = cy + Math.sin(ang) * radius;
+      const sx = safeCx + Math.cos(ang) * safeRadius;
+      const sy = safeCy + Math.sin(ang) * safeRadius;
       this.particles.spawnBurst(sx, sy, tierColor, 2, 30, 110, 'star');
     }
-    this.particles.spawnRing(cx, cy, tierColor, radius * 0.7, radius * 1.45, 0.55);
-    this.particles.spawnLabel(`${precisionPct.toFixed(1)}%`, cx, cy - 8, '#ffffff', isSupreme ? 1.45 : 1.25);
-    this.particles.spawnLabel(rankLabel, cx, cy + 16, tierColor, 1.0);
+    this.particles.spawnRing(safeCx, safeCy, tierColor, safeRadius * 0.7, safeRadius * 1.32, 0.55);
+    this.particles.spawnLabel(`${precisionPct.toFixed(1)}%`, safeCx, safeCy - 8, '#ffffff', isSupreme ? 1.35 : 1.18);
+    this.particles.spawnLabel(rankLabel, safeCx, safeCy + 14, tierColor, 0.95);
 
     this.ctx?.emitAudio({
       kind: isSupreme ? 'resonance' : isGreat ? 'golden' : 'start',

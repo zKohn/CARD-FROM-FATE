@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ExpeditionSceneKey } from '../data/expeditionScenes';
 import { AmbientMinigameManager } from './AmbientMinigameManager';
 import { MinigameDebugSwitcher } from './MinigameDebugSwitcher';
-import { AmbientMinigameId, MinigameAudioCue, MinigameHudSnapshot } from './types';
+import { AmbientMinigameId, MinigameAudioCue, MinigameHudSnapshot, SafeBounds } from './types';
 
 export interface AmbientMinigameLayerProps {
   sceneKey: ExpeditionSceneKey;
@@ -34,13 +34,15 @@ export const AmbientMinigameLayer: React.FC<AmbientMinigameLayerProps> = ({
 
   const [hud, setHud] = useState<MinigameHudSnapshot | null>(null);
   const [activeGameId, setActiveGameId] = useState<AmbientMinigameId>('comet_slice');
+  const [arenaBounds, setArenaBounds] = useState<SafeBounds | null>(null);
 
   useEffect(() => {
     const manager = new AmbientMinigameManager({
       onAudioCue: (cue) => audioCueRef.current?.(cue),
       onHudChange: (nextHud) => setHud(nextHud),
       onActiveGameChange: (id) => setActiveGameId(id),
-      onMinigameActivated: (id) => activatedRef.current?.(id)
+      onMinigameActivated: (id) => activatedRef.current?.(id),
+      onBoundsChange: (nextBounds) => setArenaBounds(nextBounds)
     });
     managerRef.current = manager;
 
@@ -93,15 +95,26 @@ export const AmbientMinigameLayer: React.FC<AmbientMinigameLayerProps> = ({
         }`}
       />
 
-      {/* HUD Efêmera (invisível até interagir; fade-out 2s após encerrar) */}
+      {/* HUD Efêmera (centralizada na área útil da arena; invisível até interagir) */}
       {enabled && hud && (
         <div
           aria-live="polite"
-          className={`fixed top-3 left-1/2 -translate-x-1/2 z-[15] pointer-events-none select-none transition-opacity duration-500 ${
+          style={
+            arenaBounds
+              ? {
+                  left: `${Math.round(arenaBounds.x + arenaBounds.width * 0.5)}px`,
+                  top: `${Math.max(6, Math.round(arenaBounds.y - 2))}px`,
+                  maxWidth: `${Math.max(180, Math.round(arenaBounds.width - 12))}px`
+                }
+              : undefined
+          }
+          className={`fixed ${
+            arenaBounds ? '-translate-x-1/2' : 'top-3 left-1/2 -translate-x-1/2'
+          } z-[15] pointer-events-none select-none transition-opacity duration-500 ${
             hud.ended ? 'opacity-75' : 'opacity-100'
           }`}
         >
-          <div className="bg-slate-950/85 backdrop-blur-sm border border-amber-400/70 px-3.5 py-1.5 shadow-[0_6px_22px_rgba(0,0,0,0.65)] flex items-center gap-3 flex-wrap justify-center">
+          <div className="bg-slate-950/85 backdrop-blur-sm border border-amber-400/70 px-2.5 py-1 shadow-[0_6px_22px_rgba(0,0,0,0.65)] flex items-center gap-2 flex-wrap justify-center">
             <span className="ui-label text-amber-300 uppercase tracking-wider">
               {hud.title}
             </span>
