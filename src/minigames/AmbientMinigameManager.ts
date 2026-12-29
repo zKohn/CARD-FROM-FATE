@@ -141,12 +141,20 @@ function createMinigameInstance(id: AmbientMinigameId): IAmbientMinigame {
   }
 }
 
+export interface MinigameHudPlacement {
+  left: number;
+  top: number;
+  maxWidth: number;
+  align: 'center' | 'left';
+}
+
 export interface AmbientMinigameManagerOptions {
   onAudioCue?: (cue: MinigameAudioCue) => void;
   onHudChange?: (hud: MinigameHudSnapshot | null) => void;
   onActiveGameChange?: (id: AmbientMinigameId) => void;
   onMinigameActivated?: (id: AmbientMinigameId) => void;
   onBoundsChange?: (bounds: SafeBounds) => void;
+  onHudPlacementChange?: (placement: MinigameHudPlacement) => void;
 }
 
 const INTERACTIVE_BLOCK_SELECTOR =
@@ -439,18 +447,16 @@ export class AmbientMinigameManager {
     }
 
     // 3. Limite superior real abaixo da barra de fadas / oponente / barra de treino
-    const topObstacles: (Element | null)[] = [
-      document.querySelector('[data-battle-fairies-bar="true"]'),
-      document.getElementById('opponent-target-corner')
-    ];
+    const fairiesEl = document.querySelector('[data-battle-fairies-bar="true"]');
+    const oppEl = document.getElementById('opponent-target-corner');
+    const fairiesRect = fairiesEl ? fairiesEl.getBoundingClientRect() : null;
+    const oppRect = oppEl ? oppEl.getBoundingClientRect() : null;
+    const validFairies = fairiesRect && fairiesRect.height > 0 && fairiesRect.bottom > 0 && fairiesRect.bottom < vh * 0.55 ? fairiesRect : null;
+    const validOpp = oppRect && oppRect.height > 0 && oppRect.bottom > 0 && oppRect.bottom < vh * 0.55 ? oppRect : null;
+
     let measuredTopBottom = 0;
-    for (const el of topObstacles) {
-      if (!el) continue;
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > 0 && r.bottom < vh * 0.55) {
-        measuredTopBottom = Math.max(measuredTopBottom, Math.round(r.bottom));
-      }
-    }
+    if (validFairies) measuredTopBottom = Math.max(measuredTopBottom, Math.round(validFairies.bottom));
+    if (validOpp) measuredTopBottom = Math.max(measuredTopBottom, Math.round(validOpp.bottom));
     if (measuredTopBottom > 0) {
       top = Math.max(top, measuredTopBottom + 6);
     }
@@ -469,12 +475,50 @@ export class AmbientMinigameManager {
       left = Math.max(12, Math.round(vw * 0.28));
       right = Math.max(left + 120, vw - 12);
     }
+
+    // 5. Posicionamento dedicado da barra de pontuação SEMPRE FORA da área útil (desktop e celular)
+    const hudStripHeight = isCompactViewport ? 28 : 36;
+    let hudPlacement: MinigameHudPlacement;
+    const topGapWidth =
+      validFairies && validOpp ? Math.round(validOpp.left - validFairies.right) : 0;
+
+    if (validFairies && validOpp && topGapWidth >= 220) {
+      // Caso 1 (Desktop / telas largas): encaixa no céu livre ENTRE Fadas e Oponente (acima da área útil)
+      hudPlacement = {
+        left: Math.round(validFairies.right + topGapWidth * 0.5),
+        top: Math.max(6, Math.round(Math.min(validFairies.top, validOpp.top))),
+        maxWidth: Math.max(180, topGapWidth - 16),
+        align: 'center'
+      };
+    } else if (
+      validFairies &&
+      validOpp &&
+      validOpp.bottom - validFairies.bottom >= 26 &&
+      validOpp.left - left >= 190
+    ) {
+      // Caso 2 (Celular paisagem quando o Oponente é mais alto que as Fadas): logo abaixo das Fadas, à esquerda do Oponente (acima da área útil)
+      hudPlacement = {
+        left: Math.round(left),
+        top: Math.round(validFairies.bottom + 3),
+        maxWidth: Math.max(170, Math.round(validOpp.left - left - 8)),
+        align: 'left'
+      };
+    } else {
+      // Caso 3 (Fallback): reserva faixa exclusiva acima de bounds.y e empurra a área útil para baixo dela
+      const stripTop = Math.max(4, top);
+      hudPlacement = {
+        left: Math.round(left + (right - left) * 0.5),
+        top: stripTop,
+        maxWidth: Math.max(180, Math.round(right - left - 12)),
+        align: 'center'
+      };
+      top = stripTop + hudStripHeight + 4;
+    }
+
     if (bottom - top < 54) {
       if (measuredTopBottom > 0 && handDock) {
-        // Mantém centralizado no vão real mesmo em telas extremamente baixas
-        const midY = Math.round((measuredTopBottom + bottom) * 0.5);
-        top = Math.max(40, midY - 28);
-        bottom = Math.min(vh - 60, top + 56);
+        // Mantém a área útil abaixo da barra de pontuação e acima das cartas
+        bottom = Math.max(top + 54, bottom);
       } else {
         top = Math.max(44, Math.round(vh * 0.18));
         bottom = Math.max(top + 80, Math.round(vh * 0.62));
@@ -491,6 +535,7 @@ export class AmbientMinigameManager {
     };
 
     this.options.onBoundsChange?.({ ...this.bounds });
+    this.options.onHudPlacementChange?.(hudPlacement);
     for (const g of this.games) g.onResize(this.bounds);
   }
 

@@ -401,6 +401,9 @@ export class RunePulseGame implements IAmbientMinigame {
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
+    // 0. Partículas e textos flutuantes atrás das runas ativas (nunca cobrem os alvos)
+    this.particles.render(ctx);
+
     // 1. Indicador rúnico sutil de carga (aparece apenas após segurar parado > 0.22s)
     if (!this.active && this.holding && this.holdTime > 0.22) {
       const ratio = clamp((this.holdTime - 0.22) / (this.holdRequired - 0.22), 0, 1);
@@ -578,8 +581,6 @@ export class RunePulseGame implements IAmbientMinigame {
         ctx.restore();
       }
     }
-
-    this.particles.render(ctx);
   }
 
   public destroy(): void {
