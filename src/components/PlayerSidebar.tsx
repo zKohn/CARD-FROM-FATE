@@ -147,6 +147,45 @@ function useStatBump(
   return { bumped, delta, animKey };
 }
 
+/**
+ * Observa deltas reais de um atributo persistente (Vida, Escudo, Moedas) para
+ * exibir pills rápidos junto ao próprio contador (sem empilhar cards de texto)
+ * e detectar quebra de escudo (>0 -> 0) para animação dedicada.
+ */
+function useValueDelta(value: number) {
+  const [delta, setDelta] = React.useState<number | null>(null);
+  const [animKey, setAnimKey] = React.useState(0);
+  const [brokeToZero, setBrokeToZero] = React.useState(false);
+  const prevRef = React.useRef(value);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    const prev = prevRef.current;
+    if (value !== prev) {
+      const diff = Math.round((value - prev) * 10) / 10;
+      const justBroke = prev > 0 && value <= 0;
+      setDelta(diff);
+      setBrokeToZero(justBroke);
+      setAnimKey((k) => k + 1);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setDelta(null);
+        setBrokeToZero(false);
+        timerRef.current = null;
+      }, justBroke ? 680 : 880);
+    }
+    prevRef.current = value;
+  }, [value]);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  return { delta, animKey, brokeToZero };
+}
+
 interface StatMatrixTileProps {
   compact: boolean;
   bgClass: string;
@@ -272,15 +311,16 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
     sounds.playCardSelect();
     onForfeitRun();
   };
-  const playerFloatingTexts = floatingTexts.filter((t) => !t.isEnemy);
-  const playerStatFloatingTexts = playerFloatingTexts.filter((t) => t.kind !== 'rule');
-  const playerRuleFloatingTexts = playerFloatingTexts.filter((t) => t.kind === 'rule');
+  const playerRuleFloatingTexts = floatingTexts.filter((t) => !t.isEnemy && t.kind === 'rule');
   const ascendedVisuals = getAscendedFormVisuals(player.form);
 
   const damageFx = useStatBump(activeDamage, isScoringSequence, () => sounds.playDamageAdd());
   const burstFx = useStatBump(activeBurst, isScoringSequence, () => sounds.playBurstAdd());
   const shieldFx = useStatBump(activeShield, isScoringSequence, () => sounds.playShieldAdd());
   const healFx = useStatBump(activeHeal, isScoringSequence, () => sounds.playLifeAdd());
+  const hpDelta = useValueDelta(player.hp);
+  const shieldDelta = useValueDelta(player.shield);
+  const coinsDelta = useValueDelta(player.adventureState.coins || 0);
 
   const isDamageBumped = (isScoringSequence && (damageFx.bumped || propDamageBump)) || baseDamageGain > 0;
   const isBurstBumped = (isScoringSequence && (burstFx.bumped || propBurstBump)) || baseBurstGain > 0;
@@ -299,22 +339,12 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         compact ? 'w-[19.25rem] shrink-0' : 'w-full lg:w-72 xl:w-80 shrink-0'
       } relative h-full z-20`}
     >
-      {/* Avisos de contratos, queda de escudo, pactos e dano — posicionados na base da barra, nunca sobre o retrato do jogador */}
-      {(playerRuleFloatingTexts.length > 0 || playerStatFloatingTexts.length > 0) && (
+      {/* Cards apenas para regras/efeitos especiais que não são computados diretamente nos atributos */}
+      {playerRuleFloatingTexts.length > 0 && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute bottom-2.5 left-2 right-2 max-h-[46%] overflow-hidden z-[60] flex flex-col justify-end gap-1.5"
+          className="pointer-events-none absolute bottom-2.5 left-2 right-2 max-h-[38%] overflow-hidden z-[60] flex flex-col justify-end gap-1.5"
         >
-          {playerStatFloatingTexts.map((ft) => (
-            <div
-              key={ft.id}
-              className="bg-slate-950/92 border border-slate-700/85 px-2.5 py-1 text-center shadow-lg animate-damage-pop"
-            >
-              <span className={`ui-num drop-shadow-[0_2px_6px_rgba(0,0,0,1)] leading-tight ${ft.color}`}>
-                {ft.text}
-              </span>
-            </div>
-          ))}
           {playerRuleFloatingTexts.map((ft) => (
             <div
               key={ft.id}
@@ -336,10 +366,22 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       {/* Top Header: Logo & Stage */}
       <div className={compact ? 'space-y-2' : 'space-y-2.5'}>
         <div className={`flex items-center justify-between border-b border-slate-800 ${compact ? 'pb-1' : 'pb-2'}`}>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 relative">
             {compact ? (
-              <span className="font-pixel text-[10px] text-amber-300 font-bold">
-                💰${player.adventureState.coins || 0}, A{currentFloor}/{totalFloors} #{currentRunRound}
+              <span className="font-pixel text-[10px] text-amber-300 font-bold inline-flex items-center gap-1">
+                <span>💰${player.adventureState.coins || 0}, A{currentFloor}/{totalFloors} #{currentRunRound}</span>
+                {coinsDelta.delta !== null && (
+                  <span
+                    key={coinsDelta.animKey}
+                    className={`animate-stat-float px-1 py-0.5 border ui-num leading-none ${
+                      coinsDelta.delta > 0
+                        ? 'bg-amber-950 text-amber-300 border-amber-400'
+                        : 'bg-rose-950 text-rose-300 border-rose-400'
+                    }`}
+                  >
+                    {coinsDelta.delta > 0 ? `+$${coinsDelta.delta}` : `-$${Math.abs(coinsDelta.delta)}`}
+                  </span>
+                )}
               </span>
             ) : (
               <>
@@ -432,9 +474,31 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="block ui-label text-amber-400 uppercase tracking-wider leading-tight">
-                {translateRankTitle(language, player.mageRank, `MAGO ${player.mageRank}`)}
-              </span>
+              <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5">
+                <span className="ui-label text-amber-400 uppercase tracking-wider leading-tight break-words min-w-0">
+                  {translateRankTitle(language, player.mageRank, `MAGO ${player.mageRank}`)}
+                </span>
+                {!compact && (
+                  <span
+                    className="relative shrink-0 ui-num text-amber-300 leading-tight whitespace-nowrap select-none"
+                    title={t(language, 'battle.gold')}
+                  >
+                    {coinsDelta.delta !== null && (
+                      <span
+                        key={coinsDelta.animKey}
+                        className={`pointer-events-none absolute -top-3.5 right-0 z-30 animate-stat-float px-1 py-0.5 border ui-num leading-none shadow-lg ${
+                          coinsDelta.delta > 0
+                            ? 'bg-amber-950/95 text-amber-300 border-amber-400'
+                            : 'bg-rose-950/95 text-rose-300 border-rose-400'
+                        }`}
+                      >
+                        {coinsDelta.delta > 0 ? `+$${coinsDelta.delta}` : `-$${Math.abs(coinsDelta.delta)}`}
+                      </span>
+                    )}
+                    ${player.adventureState.coins || 0}
+                  </span>
+                )}
+              </div>
               <div className="flex items-center justify-between gap-1">
                 <h3 className="ui-subtitle text-slate-100 leading-tight break-words">
                   {player.name}
@@ -451,7 +515,19 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           {/* Stats Rows */}
           <div className={compact ? 'mt-2 space-y-1.5' : 'mt-3 space-y-2'}>
             {/* Animated Rolling HP Bar (Único Atributo Intrínseco do Mago) */}
-            <div>
+            <div className="relative">
+              {hpDelta.delta !== null && (
+                <span
+                  key={hpDelta.animKey}
+                  className={`pointer-events-none absolute -top-2.5 right-1 z-30 animate-stat-float px-1.5 py-0.5 border ui-num leading-none shadow-lg ${
+                    hpDelta.delta > 0
+                      ? 'bg-emerald-950/95 text-emerald-300 border-emerald-400'
+                      : 'bg-rose-950/95 text-rose-300 border-rose-400'
+                  }`}
+                >
+                  {hpDelta.delta > 0 ? `+${formatGameNumber(hpDelta.delta)}` : formatGameNumber(hpDelta.delta)}
+                </span>
+              )}
               <AnimatedHealthBar
                 currentHp={player.hp}
                 maxHp={player.maxHp}
@@ -460,19 +536,52 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               />
             </div>
 
-            {/* Shield if present */}
-            {player.shield > 0 && (
+            {/* Shield bar + quick delta pill + shield shatter animation on break (>0 -> 0) */}
+            {(player.shield > 0 || shieldDelta.brokeToZero) && (
               <div
-                className={`flex items-center justify-between ui-label rounded-none whitespace-nowrap transition-all duration-200 ${
-                  isShieldChanneling
-                    ? 'bg-amber-950/85 border-2 border-amber-300 ring-2 ring-amber-400/80 shadow-[0_0_16px_rgba(251,191,36,0.8)] scale-[1.03] text-amber-100'
-                    : 'bg-cyan-950/80 border border-cyan-500/80 text-cyan-200'
+                key={shieldDelta.brokeToZero ? `shatter-${shieldDelta.animKey}` : 'shield-bar'}
+                className={`relative flex items-center justify-between ui-label rounded-none whitespace-nowrap transition-all duration-200 overflow-visible ${
+                  shieldDelta.brokeToZero
+                    ? 'animate-shield-shatter bg-rose-950/85 border-2 border-cyan-300 text-rose-200 shadow-[0_0_18px_rgba(34,211,238,0.85)]'
+                    : isShieldChanneling
+                      ? 'bg-amber-950/85 border-2 border-amber-300 ring-2 ring-amber-400/80 shadow-[0_0_16px_rgba(251,191,36,0.8)] scale-[1.03] text-amber-100'
+                      : 'bg-cyan-950/80 border border-cyan-500/80 text-cyan-200'
                 } ${compact ? 'px-2 py-0.5' : 'px-2 py-1'}`}
               >
-                <span className="flex items-center gap-1">
-                  <Shield className={`w-3 h-3 shrink-0 ${isShieldChanneling ? 'text-amber-300' : 'text-cyan-400'}`} /> {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
+                {shieldDelta.brokeToZero && (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 120 24"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-0 w-full h-full"
+                  >
+                    <path
+                      d="M 22,0 L 34,11 L 28,24 M 62,0 L 55,10 L 68,14 L 58,24 M 92,0 L 86,12 L 96,24"
+                      stroke="#67e8f9"
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                  </svg>
+                )}
+                {shieldDelta.delta !== null && (
+                  <span
+                    key={shieldDelta.animKey}
+                    className={`pointer-events-none absolute -top-2.5 right-1 z-30 animate-stat-float px-1.5 py-0.5 border ui-num leading-none shadow-lg ${
+                      shieldDelta.delta > 0
+                        ? 'bg-cyan-950/95 text-cyan-200 border-cyan-300'
+                        : 'bg-rose-950/95 text-cyan-200 border-rose-400'
+                    }`}
+                  >
+                    {shieldDelta.delta > 0 ? `+${formatGameNumber(shieldDelta.delta)}` : formatGameNumber(shieldDelta.delta)}
+                  </span>
+                )}
+                <span className="flex items-center gap-1 relative z-10">
+                  <Shield className={`w-3 h-3 shrink-0 ${shieldDelta.brokeToZero ? 'text-rose-300' : isShieldChanneling ? 'text-amber-300' : 'text-cyan-400'}`} />
+                  {compact ? 'ESCUDO:' : 'ESCUDO ÉGIDE:'}
                 </span>
-                <span className={`ui-num ${isShieldChanneling ? 'text-amber-300' : 'text-cyan-300'}`}>+{formatGameNumber(player.shield)}</span>
+                <span className={`ui-num relative z-10 ${shieldDelta.brokeToZero ? 'text-rose-300' : isShieldChanneling ? 'text-amber-300' : 'text-cyan-300'}`}>
+                  {shieldDelta.brokeToZero ? '0' : `+${formatGameNumber(player.shield)}`}
+                </span>
               </div>
             )}
 
@@ -673,19 +782,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           </div>
         </div>
 
-        {/* Arcano ROUND RESOURCES: oculto no compacto pois já aparece no header */}
-        {!compact && (
-          <div className="game-bevel rounded-none p-2.5 space-y-2 select-none">
-            {/* Dinheiro da Run ($X) */}
-            <div className="game-well p-2 rounded-none border-l-2 border-l-amber-500 flex items-center justify-between px-3">
-              <span className="text-[9px] font-pixel text-amber-300 font-bold uppercase">{t(language, 'battle.gold')}</span>
-              <span className="font-header font-black text-base sm:text-lg text-amber-400 tabular-nums">
-                ${player.adventureState.coins || 0}
-              </span>
-            </div>
-          </div>
-        )}
-
         {/* Active Grimoire & Adventure Fairies */}
         {!compact && (
           <div
@@ -712,21 +808,17 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               </span>
             </div>
 
-            <div className="p-2 rounded-none bg-slate-950 border border-amber-700/40 flex items-center gap-2.5">
-              <ArcaneIcon id={player.equippedGrimoire?.id} type="grimoire" size="md" />
+            <div className="p-2.5 rounded-none bg-slate-950 border border-amber-700/40 flex items-center gap-3">
+              <ArcaneIcon id={player.equippedGrimoire?.id} type="grimoire" size="md" className="shrink-0" />
               <div className="flex-1 min-w-0">
-                <span className="block text-xs font-header font-bold text-slate-100 leading-snug break-words">
-                  {player.equippedGrimoire
-                    ? localizeGrimoire(language, player.equippedGrimoire).name
-                    : t(language, 'battle.activeGrimoire')}
-                </span>
                 {(() => {
                   const grRarity = player.equippedGrimoire?.rarity || 'common';
-                  const grTheme = player.equippedGrimoire?.deckTheme || 'elfico';
                   const rStyle = getRarityStyle(grRarity);
                   return (
-                    <span className={`block text-[10px] font-pixel mt-0.5 leading-tight ${rStyle.text}`}>
-                      {translateRarity(language, grRarity)}, {translateDeckTheme(language, grTheme)}
+                    <span className={`block ui-subtitle leading-snug break-words ${rStyle.text}`}>
+                      {player.equippedGrimoire
+                        ? localizeGrimoire(language, player.equippedGrimoire).name
+                        : t(language, 'battle.activeGrimoire')}
                     </span>
                   );
                 })()}

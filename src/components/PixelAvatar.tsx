@@ -33,7 +33,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   // Config padrão com fallback completo
   const cfg: AvatarConfig = config || {
     id: 'default-mage',
-    name: 'Mago de Fogo e Éter',
+    name: 'Mago',
     race: 'Elfo',
     skinColor: '#fed7aa',
     skinShadow: '#ea580c',

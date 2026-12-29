@@ -208,26 +208,34 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           )}
         </div>
 
-        {/* Right Info Badges */}
-        <div className="flex items-center gap-2.5 flex-wrap justify-end">
+        {/* Right Info Badges (apenas ícones no celular retrato e paisagem; texto + ícone no computador) */}
+        <div className={`flex items-center ${isMobileLandscape ? 'gap-1.5' : 'gap-1.5 md:gap-2.5'} flex-wrap justify-end`}>
           {/* Save Slot Selector Button (3 Slots estilo Balatro) */}
           {onOpenSaveSlots && (
             <button
               type="button"
               onClick={onOpenSaveSlots}
               aria-label={`Trocar slot de perfil (Perfil ${activeSaveSlot} ativo)`}
-              className="px-3 py-2 rounded-none border-2 border-cyan-500/80 bg-cyan-950/85 hover:bg-cyan-900/90 text-cyan-200 ui-label flex items-center gap-1.5 transition-all cursor-pointer"
-              title="Selecionar, transferir ou resetar um dos 3 slots de conta"
+              className={`${isMobileLandscape ? 'p-2' : 'p-2 md:px-3 md:py-2'} rounded-none border-2 border-cyan-500/80 bg-cyan-950/85 hover:bg-cyan-900/90 text-cyan-200 ui-label flex items-center gap-1.5 transition-all cursor-pointer`}
+              title={`${t(language, 'nav.profileSlot', { slot: activeSaveSlot })} — Selecionar, transferir ou resetar um dos 3 slots de conta`}
             >
               <FolderKanban className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden="true" />
-              <span>{t(language, 'nav.profileSlot', { slot: activeSaveSlot })}</span>
+              <span className={isMobileLandscape ? 'hidden' : 'hidden md:inline'}>
+                {t(language, 'nav.profileSlot', { slot: activeSaveSlot })}
+              </span>
             </button>
           )}
 
           {/* Mage Rank Pill */}
-          <div className="flex items-center gap-2 bg-slate-900/90 border border-amber-500/60 px-3 py-2 rounded-none text-amber-300 ui-label">
+          <div
+            className={`flex items-center gap-2 bg-slate-900/90 border border-amber-500/60 ${isMobileLandscape ? 'p-2' : 'p-2 md:px-3 md:py-2'} rounded-none text-amber-300 ui-label`}
+            title={translateRankTitle(language, playerRank, rankInfo.title)}
+            aria-label={translateRankTitle(language, playerRank, rankInfo.title)}
+          >
             <Shield className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-[155px]">{translateRankTitle(language, playerRank, rankInfo.title)}</span>
+            <span className={`truncate max-w-[155px] ${isMobileLandscape ? 'hidden' : 'hidden md:inline'}`}>
+              {translateRankTitle(language, playerRank, rankInfo.title)}
+            </span>
           </div>
 
           {/* Guide Button */}
@@ -235,11 +243,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             type="button"
             onClick={onOpenGuide}
             aria-label="Abrir guia do jogo"
-            className="px-3.5 py-2 rounded-none border-2 border-amber-500/85 bg-amber-950/90 hover:bg-amber-900/90 text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
+            className={`${isMobileLandscape ? 'p-2' : 'p-2 md:px-3.5 md:py-2'} rounded-none border-2 border-amber-500/85 bg-amber-950/90 hover:bg-amber-900/90 text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer`}
             title={t(language, 'nav.guide')}
           >
-            <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-            <span>{t(language, 'nav.guide')}</span>
+            <BookOpen className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
+            <span className={isMobileLandscape ? 'hidden' : 'hidden md:inline'}>
+              {t(language, 'nav.guide')}
+            </span>
           </button>
 
           {/* Settings & Audio Button */}
@@ -248,11 +258,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               type="button"
               onClick={onOpenSettings}
               aria-label={t(language, 'settings.title')}
-              className="px-3.5 py-2 rounded-none border-2 border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-amber-400 text-slate-200 hover:text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer"
+              className={`${isMobileLandscape ? 'p-2' : 'p-2 md:px-3.5 md:py-2'} rounded-none border-2 border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-amber-400 text-slate-200 hover:text-amber-200 ui-label flex items-center gap-2 transition-all cursor-pointer`}
               title={t(language, 'settings.title')}
             >
-              <SlidersHorizontal className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t(language, 'nav.settings')}</span>
+              <SlidersHorizontal className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
+              <span className={isMobileLandscape ? 'hidden' : 'hidden md:inline'}>
+                {t(language, 'nav.settings')}
+              </span>
             </button>
           )}
 
@@ -264,15 +276,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               onClick={onToggleFullscreen}
               aria-pressed={isFullscreen}
               aria-label={isFullscreen ? 'Sair da tela cheia' : 'Ativar tela cheia'}
-              className={`px-3 py-2 rounded-none border-2 ui-label flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`${isMobileLandscape ? 'p-2' : 'p-2 md:px-3 md:py-2'} rounded-none border-2 ui-label flex items-center gap-1.5 transition-all cursor-pointer ${
                 isFullscreen
                   ? 'bg-emerald-950 border-emerald-500 text-emerald-200'
                   : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400 hover:text-amber-200'
               }`}
               title={isFullscreen ? t(language, 'nav.exitFullscreen') : t(language, 'nav.fullscreen')}
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : <Maximize2 className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />}
-              <span className="hidden md:inline">{t(language, 'nav.fullscreen')}</span>
+              {isFullscreen ? <Minimize2 className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" /> : <Maximize2 className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />}
+              <span className={isMobileLandscape ? 'hidden' : 'hidden md:inline'}>
+                {t(language, 'nav.fullscreen')}
+              </span>
             </button>
           )}
         </div>

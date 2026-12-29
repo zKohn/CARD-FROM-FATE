@@ -24,7 +24,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
   onSkipToMenu
 }) => {
   const [nameInput, setNameInput] = useState(
-    initialName === 'Mago de Fogo e Éter' ? '' : initialName
+    initialName === 'Mago' || initialName === 'Mago de Fogo e Éter' ? '' : initialName
   );
 
   if (!isOpen) return null;
@@ -79,7 +79,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
             maxLength={32}
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
-            placeholder="Ex.: Kohn, Lyra, Eldrin..."
+            placeholder="Mago"
             className="w-full px-3.5 py-2.5 bg-slate-950 border-2 border-slate-700 focus:border-amber-400 text-slate-100 ui-body outline-none select-text"
           />
         </div>

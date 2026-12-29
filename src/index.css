@@ -904,6 +904,34 @@ body {
   animation: barrierExpand 0.5s ease-out forwards;
 }
 
+@keyframes shieldShatter {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1.04);
+    filter: brightness(1.9);
+  }
+  20% {
+    transform: translateX(-4px) rotate(-1.5deg) scale(1.03);
+  }
+  40% {
+    transform: translateX(4px) rotate(1.5deg) scale(0.98);
+    filter: brightness(1.4);
+  }
+  70% {
+    opacity: 0.72;
+    transform: translateX(-2px) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+    filter: brightness(0.7);
+  }
+}
+
+.animate-shield-shatter {
+  animation: shieldShatter 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @keyframes healSparkleRise {
   0% {
     opacity: 1;

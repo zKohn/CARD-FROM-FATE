@@ -18,7 +18,7 @@ import {
   TournamentBracketState,
   TournamentDifficulty
 } from '../types';
-import { AvatarConfig, DEFAULT_MAGE_AVATAR } from '../data/avatars';
+import { AvatarConfig, createRandomStarterAvatar } from '../data/avatars';
 import { GRIMOIRES, getGrimoireById } from '../data/equipment';
 import { DUNGEONS } from '../data/dungeons';
 import { WORLD_RACES } from '../data/worldRaces';
@@ -232,18 +232,18 @@ function safeWriteJson(key: string, value: unknown): void {
 
 export function sanitizeMageName(rawName: string): string {
   const cleaned = rawName.replace(/[<>]/g, '').trim().slice(0, 32);
-  return cleaned || 'Mago de Fogo e Éter';
+  return cleaned || 'Mago';
 }
 
 export function loadMageProfile(slot?: SaveSlotId): SavedMageProfile {
   const parsed = safeReadJson<{ name?: unknown; avatarConfig?: AvatarConfig }>(
     resolveSlotKey(STORAGE_KEYS.customMage, slot)
   );
-  const name = typeof parsed?.name === 'string' && parsed.name.trim() ? sanitizeMageName(parsed.name) : 'Mago de Fogo e Éter';
+  const name = typeof parsed?.name === 'string' && parsed.name.trim() ? sanitizeMageName(parsed.name) : 'Mago';
   let avatarConfig =
     parsed?.avatarConfig && typeof parsed.avatarConfig.id === 'string'
       ? parsed.avatarConfig
-      : DEFAULT_MAGE_AVATAR;
+      : createRandomStarterAvatar(name);
   const rawAura = avatarConfig.elementAura as string;
   if (rawAura === 'chaos') {
     avatarConfig = { ...avatarConfig, elementAura: 'shadow' };
@@ -687,7 +687,7 @@ export function getSaveSlotSummary(slot: SaveSlotId): SaveSlotSummary {
     (account.tutorialCompletedStages?.length || 0) > 0 ||
     (account.completedPuzzleIds?.length || 0) > 0 ||
     (account.discoveredEasterEggs?.length || 0) > 0 ||
-    (rawMage !== null && profile.name !== 'Mago de Fogo e Éter');
+    (rawMage !== null && profile.name !== 'Mago' && profile.name !== 'Mago de Fogo e Éter');
 
   const isEmpty = !hasMeaningfulProgress && rawAccount === null && rawMage === null && !Array.isArray(rawCleared);
 

@@ -252,7 +252,148 @@ const av = (
   )
 });
 
-export const DEFAULT_MAGE_AVATAR: AvatarConfig = av("mage-fire-elf", "Mago de Fogo e Éter", "Elfo", "#fed7aa", "#ea580c", "spiky", "#ef4444", "#fca5a5", "#f59e0b", "archmage", "#b91c1c", "#fde047", "elf_ears", "#fed7aa", "fire", {"title":"Elfo das Chamas Primordiais","gender":"masculino","eyeSparkle":true});
+export const DEFAULT_MAGE_AVATAR: AvatarConfig = av("mage-fire-elf", "Mago", "Elfo", "#fed7aa", "#ea580c", "spiky", "#ef4444", "#fca5a5", "#f59e0b", "archmage", "#b91c1c", "#fde047", "elf_ears", "#fed7aa", "fire", {"title":"Elfo das Chamas Primordiais","gender":"masculino","eyeSparkle":true});
+
+const STARTER_SKINS: ReadonlyArray<{ color: string; shadow: string }> = [
+  { color: '#fed7aa', shadow: '#ea580c' },
+  { color: '#fef08a', shadow: '#ca8a04' },
+  { color: '#d97706', shadow: '#92400e' },
+  { color: '#78350f', shadow: '#451a03' },
+  { color: '#f8fafc', shadow: '#cbd5e1' },
+  { color: '#475569', shadow: '#1e293b' },
+  { color: '#b45309', shadow: '#78350f' },
+  { color: '#0284c7', shadow: '#075985' }
+];
+
+const STARTER_HAIR_STYLES: ReadonlyArray<AvatarConfig['hairStyle']> = [
+  'spiky',
+  'classic_short',
+  'short_neat',
+  'flowing_elf',
+  'ponytail',
+  'bob_bangs',
+  'long_wavy',
+  'messy_curls',
+  'side_swept',
+  'short_beard'
+];
+
+const STARTER_HAIR_COLORS: ReadonlyArray<{ color: string; highlight: string }> = [
+  { color: '#ef4444', highlight: '#fca5a5' },
+  { color: '#eab308', highlight: '#fef9c3' },
+  { color: '#cbd5e1', highlight: '#94a3b8' },
+  { color: '#0f172a', highlight: '#64748b' },
+  { color: '#78350f', highlight: '#b45309' },
+  { color: '#047857', highlight: '#6ee7b7' },
+  { color: '#0284c7', highlight: '#7dd3fc' },
+  { color: '#7c3aed', highlight: '#c084fc' },
+  { color: '#be123c', highlight: '#f43f5e' },
+  { color: '#c2410c', highlight: '#fb923c' }
+];
+
+const STARTER_EYE_COLORS: ReadonlyArray<string> = [
+  '#f59e0b',
+  '#38bdf8',
+  '#10b981',
+  '#a855f7',
+  '#f43f5e',
+  '#fbbf24',
+  '#cbd5e1',
+  '#78350f',
+  '#09090b'
+];
+
+const STARTER_EXPRESSIONS: ReadonlyArray<NonNullable<AvatarConfig['expression']>> = [
+  'heroic',
+  'focused',
+  'smiling',
+  'fierce',
+  'mysterious',
+  'calm',
+  'glance_left',
+  'glance_right',
+  'cordial',
+  'surprised'
+];
+
+const STARTER_ROBE_STYLES: ReadonlyArray<AvatarConfig['robeStyle']> = [
+  'archmage',
+  'apprentice',
+  'ethereal',
+  'armored',
+  'draconic',
+  'shadow_cowl',
+  'royal_cloak',
+  'celestial_wings',
+  'scholar_coat',
+  'nomad_vest'
+];
+
+const STARTER_ROBE_COLORS: ReadonlyArray<{ color: string; trim: string }> = [
+  { color: '#b91c1c', trim: '#fde047' },
+  { color: '#ea580c', trim: '#fed7aa' },
+  { color: '#1d4ed8', trim: '#93c5fd' },
+  { color: '#14532d', trim: '#86efac' },
+  { color: '#27272a', trim: '#a1a1aa' },
+  { color: '#6d28d9', trim: '#d8b4fe' },
+  { color: '#d6c3a5', trim: '#7c5e3c' },
+  { color: '#e2e8f0', trim: '#b45309' },
+  { color: '#881337', trim: '#f43f5e' },
+  { color: '#0e7490', trim: '#67e8f9' }
+];
+
+const STARTER_ACCESSORIES: ReadonlyArray<AvatarConfig['accessory']> = [
+  'none',
+  'pointed_hat',
+  'circlet',
+  'goggles',
+  'eyepatch',
+  'hood',
+  'arcane_visor',
+  'round_glasses',
+  'halo',
+  'arcane_monocle'
+];
+
+const STARTER_AURAS: ReadonlyArray<AvatarConfig['elementAura']> = [
+  'none',
+  'fire',
+  'water',
+  'earth',
+  'air',
+  'light',
+  'shadow',
+  'void'
+];
+
+const pickRandom = <T,>(items: ReadonlyArray<T>): T =>
+  items[Math.floor(Math.random() * items.length)];
+
+export function createRandomStarterAvatar(name = 'Mago'): AvatarConfig {
+  const skin = pickRandom(STARTER_SKINS);
+  const hairColor = pickRandom(STARTER_HAIR_COLORS);
+  const robeColor = pickRandom(STARTER_ROBE_COLORS);
+  const race: 'Humano' | 'Elfo' = Math.random() < 0.5 ? 'Humano' : 'Elfo';
+  return {
+    id: `starter-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    name,
+    race,
+    skinColor: skin.color,
+    skinShadow: skin.shadow,
+    hairStyle: pickRandom(STARTER_HAIR_STYLES),
+    hairColor: hairColor.color,
+    hairHighlight: hairColor.highlight,
+    expression: pickRandom(STARTER_EXPRESSIONS),
+    eyeColor: pickRandom(STARTER_EYE_COLORS),
+    eyeSparkle: true,
+    robeStyle: pickRandom(STARTER_ROBE_STYLES),
+    robeColor: robeColor.color,
+    robeTrimColor: robeColor.trim,
+    accessory: pickRandom(STARTER_ACCESSORIES),
+    accessoryColor: robeColor.color,
+    elementAura: pickRandom(STARTER_AURAS)
+  };
+}
 
 export const ANCIENT_MAGE_AVATARS: Record<string, AvatarConfig> = {
   "kohn-zencard": av("kohn-zencard", "Kohn Zencard", "Humano", "#e2e8f0", "#64748b", "short_neat", "#581c87", "#c084fc", "#a855f7", "shadow_cowl", "#1e1b4b", "#818cf8", "hood", "#0f172a", "void", {"gender":"masculino","eyeSparkle":true}),

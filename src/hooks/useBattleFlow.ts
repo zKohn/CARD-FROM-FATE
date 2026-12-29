@@ -458,14 +458,14 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     );
     const shieldToConvert = hasConvertShieldToMaxHp && player.shield > 0 ? player.shield : 0;
     if (shieldToConvert > 0) {
-      addFloatingText(`🏰 BALUARTE ANCESTRAL: +${shieldToConvert} VIDA MÁXIMA PERMANENTE!`, 'text-emerald-300 font-black', false);
+      addFloatingText(`🏰 BALUARTE ANCESTRAL: +${shieldToConvert} VIDA MÁXIMA PERMANENTE!`, 'text-emerald-300 font-black', false, 'rule');
     }
 
     const cavendishDestroyed = player.adventureState.fairies.some(
       (f, idx, arr) => getFairyBehaviorKey(resolveEffectiveFairy(f, idx, arr)) === 'cavendish' && Math.random() < 0.001
     );
     if (cavendishDestroyed) {
-      addFloatingText('🍌💀 NÉCTAR DOURADO PERECEU AO FIM DO ANDAR!', 'text-rose-400 font-black', false);
+      addFloatingText('🍌💀 NÉCTAR DOURADO PERECEU AO FIM DO ANDAR!', 'text-rose-400 font-black', false, 'rule');
     }
 
     if (isDungeonActive) {
@@ -625,13 +625,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     if (!isAllowedByGrimoire) {
       sounds.playUnequip();
-      addFloatingText(notAllowedReason || 'Feitiço bloqueado pelo Grimório!', 'text-rose-400 font-bold', false);
+      addFloatingText(notAllowedReason || 'Feitiço bloqueado pelo Grimório!', 'text-rose-400 font-bold', false, 'rule');
       return;
     }
 
     if (bossConstraint.blockedReason) {
       sounds.playUnequip();
-      addFloatingText(bossConstraint.blockedReason, 'text-purple-300 font-bold', false);
+      addFloatingText(bossConstraint.blockedReason, 'text-purple-300 font-bold', false, 'rule');
       return;
     }
 
@@ -869,12 +869,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
     }));
 
-    for (const log of scalingLogs) {
-      addFloatingText(log, 'text-cyan-300 font-bold', false);
-    }
-    if (permDmgGain > 0) {
-      addFloatingText(`🌀 +${permDmgGain} DANO PERMANENTE DO VAZIO!`, 'text-indigo-300 font-bold', false);
-    }
+    // Acúmulos de fadas escaláveis e dano permanente já aparecem nos badges das fadas e na matriz de atributos (sem cards redundantes)
+    void scalingLogs;
 
     // Calcula acréscimo base pós-ataque vindo dos Contratos Posicionais (Sombra, Vazio, Luz)
     const activeDeckTheme = playerRef.current.equippedGrimoire?.deckTheme || player.equippedGrimoire?.deckTheme || 'elfico';
@@ -961,7 +957,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(
         `${enemy.modifier.icon} ${enemy.modifier.name.toUpperCase()}: BASE DO FEITIÇO REDUZIDA PELA METADE!`,
         'text-amber-300 font-bold',
-        false
+        false,
+        'rule'
       );
     }
     if (enemy.modifier?.goldTaxPerCard && enemy.modifier.goldTaxPerCard > 0) {
@@ -975,11 +972,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
             coins: Math.max(0, prev.adventureState.coins - actualPaid)
           }
         }));
-        addFloatingText(
-          `${enemy.modifier.icon} ${enemy.modifier.name.toUpperCase()}: -$${actualPaid} OURO!`,
-          'text-amber-300 font-bold',
-          false
-        );
       }
     }
     setScoringDisplayDamage(currentDamage);
@@ -995,8 +987,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       currentDamage += player.adventureState.firstHandDmgBonus;
       setScoringDisplayDamage(currentDamage);
       sounds.playDamageAdd(1.2);
-      addFloatingText(`🗡️ +${player.adventureState.firstHandDmgBonus} DANO (PRIMEIRO GOLPE)!`, 'text-amber-300 font-black', false);
-      await waitCombat(420);
+      await waitCombat(320);
     }
 
     // 3. Pontuação Sequencial das Cartas (com popups na própria carta + respeito a Eclipse/Silenciamento)
@@ -1034,7 +1025,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         currentShieldTrack += st.addedShield;
         setScoringDisplayShield(currentShieldTrack);
         sounds.playShieldAdd();
-        addFloatingText(`🛡️ +${st.addedShield} ESCUDO (${st.fairyName || 'Fada'})!`, 'text-cyan-300 font-black', false);
         setFairyPopups((prev) => ({
           ...prev,
           [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
@@ -1044,7 +1034,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         currentHealTrack += st.addedHeal;
         setScoringDisplayHeal(currentHealTrack);
         sounds.playLifeAdd();
-        addFloatingText(`💚 +${st.addedHeal} VIDA (${st.fairyName || 'Fada'})!`, 'text-emerald-300 font-black', false);
         setFairyPopups((prev) => ({
           ...prev,
           [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
@@ -1052,7 +1041,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
       if (st.addedCoins && st.addedCoins > 0) {
         sounds.playCardSelect(1, true);
-        addFloatingText(`🪙 +$${st.addedCoins} OURO (${st.fairyName || 'Fada'})!`, 'text-amber-300 font-black', false);
         setFairyPopups((prev) => ({
           ...prev,
           [slotIdx]: { text: `+$${st.addedCoins} OURO`, type: 'xburst' }
@@ -1212,28 +1200,21 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       currentDamage += shieldDamageBonus;
       setScoringDisplayDamage(currentDamage);
       sounds.playDamageAdd(1.45);
-      addFloatingText(`☀️ +${shieldDamageBonus} DANO SAGRADO (${activeFormForCast})!`, 'text-amber-300 font-black', false);
-      await waitCombat(420);
+      await waitCombat(320);
     }
 
     if (castFormPassives.bonusBurstOnCast > 0) {
       currentBurst += castFormPassives.bonusBurstOnCast;
       setScoringDisplayBurst(currentBurst);
       sounds.playBurstAdd(1.35);
-      addFloatingText(`🃏 +${castFormPassives.bonusBurstOnCast} BURST (${activeFormForCast})!`, 'text-purple-300 font-black', false);
-      await waitCombat(420);
+      await waitCombat(320);
     }
 
     if (castFormPassives.formBurstMultiplier > 1) {
       currentBurst = Math.round(currentBurst * castFormPassives.formBurstMultiplier * 10) / 10;
       setScoringDisplayBurst(currentBurst);
       sounds.playBurstAdd(1.55);
-      addFloatingText(
-        `🃏 x${castFormPassives.formBurstMultiplier} BURST (${activeFormForCast})!`,
-        'text-amber-300 font-black',
-        false
-      );
-      await waitCombat(340);
+      await waitCombat(280);
     }
 
     const baseLifeDelta =
@@ -1244,7 +1225,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     }
     const rawLifeDelta = baseLifeDelta + formHealScale;
     let effectiveLifeDelta = rawLifeDelta > 0 ? Math.round(rawLifeDelta * castFormPassives.healMultiplier) : rawLifeDelta;
-    const jokerHealAdded = Math.max(0, effectiveLifeDelta) - Math.max(0, baseLifeDelta);
 
     const baseShieldGain =
       (resolvedSpell.shield || 0) + fairyEval.shieldBonus + weatherBonus.shieldDelta;
@@ -1261,7 +1241,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       addFloatingText(
         `🥊 ${enemy.modifier.name.toUpperCase()}: ESCUDO REDUZIDO (-50%)!`,
         'text-amber-300 font-bold',
-        false
+        false,
+        'rule'
       );
     }
 
@@ -1273,7 +1254,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setScoringDisplayDamage(currentDamage);
       setScoringDisplayHeal(0);
       sounds.playDamageAdd(1.5);
-      addFloatingText(`🩸⚔️ VAMPIRISMO ARCANO: +${effectiveLifeDelta} DANO CONVERTIDO DE VIDA!`, 'text-rose-400 font-black', false);
+      addFloatingText(`🩸⚔️ VAMPIRISMO ARCANO: VIDA CONVERTIDA EM DANO!`, 'text-rose-400 font-black', false, 'rule');
       effectiveLifeDelta = 0;
       await waitCombat(360);
     }
@@ -1287,13 +1268,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setScoringDisplayHeal(effectiveLifeDelta);
       sounds.playLifeAdd();
       setActiveHealAnimation(true);
-      addFloatingText(
-        jokerHealAdded > 0 && activeFormForCast !== 'BASIC'
-          ? `💚 +${effectiveLifeDelta} VIDA (+${jokerHealAdded} ${activeFormForCast})!`
-          : `💚 +${effectiveLifeDelta} VIDA!`,
-        'text-emerald-400 font-black text-sm sm:text-base',
-        false
-      );
       setPlayer((prev) => {
         const nextHp = hasOverhealFairyCast ? prev.hp + effectiveLifeDelta : Math.min(prev.maxHp, prev.hp + effectiveLifeDelta);
         const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
@@ -1308,7 +1282,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           }
         };
       });
-      await waitCombat(650);
+      await waitCombat(560);
       setActiveHealAnimation(false);
     } else if (effectiveLifeDelta < 0) {
       setScoringDisplayHeal(0);
@@ -1325,15 +1299,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setScoringDisplayShield(effectiveShield);
       sounds.playShieldAdd();
       setActiveShieldAnimation(true);
-      addFloatingText(
-        jokerShieldAdded > 0 && activeFormForCast !== 'BASIC'
-          ? `🛡️ +${effectiveShield} ESCUDO (+${jokerShieldAdded} ${activeFormForCast})!`
-          : `🛡️ +${effectiveShield} ESCUDO!`,
-        'text-cyan-400 font-black text-sm sm:text-base',
-        false
-      );
       setPlayer((prev) => ({ ...prev, shield: prev.shield + effectiveShield }));
-      await waitCombat(650);
+      await waitCombat(560);
       setActiveShieldAnimation(false);
     }
 
@@ -1358,12 +1325,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         detailText: `Escudo ${formatGameNumber(shieldAtLaunch)} → Dano`,
         type: 'damage'
       });
-      addFloatingText(
-        `☀️ +${formatGameNumber(lightShieldBonus)} DANO (CENTELHA LUMINOSA — ESCUDO)!`,
-        'text-amber-300 font-black',
-        false,
-        'rule'
-      );
       await waitCombat(680);
       setContractScoringPopup(null);
       await waitCombat(160);
@@ -1380,7 +1341,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         currentBurst += currentTotalShield;
         setScoringDisplayBurst(currentBurst);
         sounds.playBurstAdd(1.6);
-        addFloatingText(`💎💥 SINGULARIDADE DE QUARTZO: +${currentTotalShield} BURST (ESCUDO CONVERTIDO)!`, 'text-cyan-300 font-black', false);
+        addFloatingText(`💎💥 SINGULARIDADE DE QUARTZO: ESCUDO CONVERTIDO EM BURST!`, 'text-cyan-300 font-black', false, 'rule');
         await waitCombat(520);
       }
     }
@@ -1393,7 +1354,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         playerHpRef.current = nextHp;
         return { ...prev, hp: nextHp };
       });
-      addFloatingText(`${enemy.modifier?.icon || '🌵'} ${enemy.modifier?.name.toUpperCase() || 'RETALIAÇÃO'}: -${thornsDmg} HP!`, 'text-rose-400 font-black', false);
+      addFloatingText(`${enemy.modifier?.icon || '🌵'} ${enemy.modifier?.name.toUpperCase() || 'RETALIAÇÃO'} (SEM ESCUDO)!`, 'text-rose-400 font-black', false, 'rule');
       await waitCombat(350);
     }
 
@@ -1420,13 +1381,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     );
 
     if (isShadowExecute) {
-      addFloatingText(`🌑 EXECUÇÃO SOMBRIA: +25% DANO!`, 'text-fuchsia-300 font-black', false);
+      addFloatingText(`🌑 EXECUÇÃO SOMBRIA: +25% DANO!`, 'text-fuchsia-300 font-black', false, 'rule');
     }
     if (isVoidUnshielded) {
-      addFloatingText(`🌀 RUPTURA DO VAZIO: +20% DANO!`, 'text-cyan-300 font-black', false);
+      addFloatingText(`🌀 RUPTURA DO VAZIO: +20% DANO!`, 'text-cyan-300 font-black', false, 'rule');
     }
     if (combatRepeatCheck.outgoingMultiplier < 1) {
-      addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false);
+      addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false, 'rule');
     }
 
     if (castFormPassives.lifestealRatio > 0) {
@@ -1439,7 +1400,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         playerHpRef.current = nextHp;
         return { ...prev, hp: nextHp, maxHp: nextMaxHp };
       });
-      addFloatingText(`🌑 VAMPIRISMO SOMBRIO: +${vampHeal} VIDA!`, 'text-purple-300 font-bold', false);
     }
 
     setPlayer((prev) => {
@@ -1498,29 +1458,18 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     });
   };
 
-  const applyEnemySingleHit = (rawEnemyDmg: number, hitLabel?: string) => {
+  const applyEnemySingleHit = (rawEnemyDmg: number, _hitLabel?: string) => {
     const defPassives = getFormPassives(playerRef.current.form);
     const enemyDmg = Math.max(1, Math.round(rawEnemyDmg * defPassives.incomingDamageMultiplier));
     let absorbedByShield = 0;
-
-    if (hitLabel && enemyDmg > 0) {
-      addFloatingText(`👹 ${hitLabel}: -${enemyDmg}`, 'text-rose-400 font-bold', false);
-    }
 
     const prevShieldSnapshot = playerRef.current.shield;
     const shatteredByBoss = Boolean(enemy.modifier?.shatterPlayerShield && prevShieldSnapshot > 0);
     if (shatteredByBoss) {
       sounds.playShieldBlock();
-      addFloatingText(`🥊 ${enemy.modifier?.name.toUpperCase() || 'MANOPLAS'}: BARREIRA ESTILHAÇADA!`, 'text-rose-400 font-black', false);
     } else if (prevShieldSnapshot > 0) {
       sounds.playShieldBlock();
-      if (prevShieldSnapshot >= enemyDmg) {
-        absorbedByShield = enemyDmg;
-        addFloatingText('🛡️ ESCUDO ABSORVEU TUDO!', 'text-cyan-300 font-bold', false);
-      } else {
-        absorbedByShield = prevShieldSnapshot;
-        addFloatingText(`🛡️ ESCUDO QUEBROU! (-${enemyDmg - prevShieldSnapshot} NA VIDA)`, 'text-cyan-400 font-bold', false);
-      }
+      absorbedByShield = Math.min(prevShieldSnapshot, enemyDmg);
     }
 
     setPlayer((prev) => {
@@ -1557,8 +1506,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }, 200);
       }
     }
-
-    addFloatingText(`-${enemyDmg} DANO RECEBIDO!`, 'text-rose-400 font-bold', false);
   };
 
   const handleAttackImpact = () => {
@@ -1897,12 +1844,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }));
         if (pendingGrowth.burstGain > 0) {
           sounds.playBurstAdd(1.45);
-          addFloatingText(`⚡ +${pendingGrowth.burstGain} BURST BASE PERMANENTE!`, 'text-rose-300 font-black', false);
         }
         if (pendingGrowth.dmgGain > 0) {
           sounds.playDamageAdd(1.45);
-          const dmgIcon = pendingGrowth.suit === 'S' ? '🌑' : '☀️';
-          addFloatingText(`${dmgIcon} +${pendingGrowth.dmgGain} DANO BASE PERMANENTE!`, 'text-cyan-300 font-black', false);
         }
         const growthBannerId = `growth-${Date.now()}`;
         setBaseStatUpgradeFx({
@@ -2085,7 +2029,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         form: formTarget,
         hasTransformed: true
       }));
-      addFloatingText(`🃏 ASCENSÃO: ${formTarget}!`, 'text-purple-300 font-black', false);
+      addFloatingText(`🃏 ASCENSÃO: ${formTarget}!`, 'text-purple-300 font-black', false, 'rule');
       onJokerTransformed?.(formTarget);
     },
     handleCutInComplete: () => {

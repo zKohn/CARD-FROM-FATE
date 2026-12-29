@@ -4098,10 +4098,8 @@ export const App: React.FC = () => {
         }
       }));
 
-      for (const log of discardScalingLogs) {
-        addFloatingText(log, 'text-cyan-300 font-bold', false);
-      }
-      addFloatingText('🎴 DESCARTE TÁTICO', 'text-cyan-300 font-bold', false);
+      // Acúmulos de descarte já atualizam os contadores sob cada fada (sem empilhar cards na barra lateral)
+      void discardScalingLogs;
       isDiscardingRef.current = false;
     }, 220);
   };
@@ -4669,7 +4667,7 @@ export const App: React.FC = () => {
 
           <main
             data-battle-arena="true"
-            className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative z-10 pointer-events-none max-w-6xl mx-auto w-full select-none`}
+            className={`flex-1 h-full flex flex-col justify-between ${isMobileLandscape ? 'p-1.5' : 'p-2 sm:p-4'} overflow-visible relative pointer-events-none max-w-6xl mx-auto w-full select-none`}
           >
             {isTrainingMode && !academySession && (
               <div className={`pointer-events-auto w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 px-2.5 ${isMobileLandscape ? 'py-1 mb-1' : 'py-1.5 mb-2'} rounded-none shrink-0 z-30`}>
@@ -4773,8 +4771,8 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Espaço central estrutural com Placa do Local (sem cortes e sem colidir com HUD/cartas) */}
-            <div className={`flex-1 flex flex-col items-center justify-center relative min-h-0 ${isMobileLandscape ? 'py-0.5' : 'py-2 sm:py-4'}`}>
+            {/* Espaço central estrutural com Placa do Local (z-[4], abaixo dos minigames z-[12] e HUD z-20) */}
+            <div className={`flex-1 flex flex-col items-center justify-center relative z-[4] min-h-0 ${isMobileLandscape ? 'py-0.5' : 'py-2 sm:py-4'}`}>
               {!(isScoringSequence && playedScoringCards.length > 0) && (() => {
                 const activeDungeonObj = activeDungeon && activeDungeon.mode !== 'endless' && activeDungeon.mode !== 'tournament'
                   ? getDungeonById(activeDungeon.dungeonId)

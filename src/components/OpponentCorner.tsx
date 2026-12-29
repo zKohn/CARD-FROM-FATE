@@ -3,7 +3,7 @@ import { Enemy } from '../types';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { AnimePortrait } from './AnimePortrait';
 import { AvatarConfig, getMonsterAvatarConfig } from '../data/avatars';
-import { Swords, Shield, Crown, MessageSquareQuote } from 'lucide-react';
+import { Swords, Shield, Heart, Zap, Crown, MessageSquareQuote } from 'lucide-react';
 import { SuitIcon } from './SuitIcon';
 import { AppLanguage, localizeMonster, t } from '../i18n/translations';
 
@@ -242,73 +242,99 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
           </div>
         )}
 
-        {/* Telegraphed Next Intent (Intenção Variada Clara) */}
-        {enemy.currentIntent && (
-          enemy.currentIntent.type === 'spell_cast' ? (
-            <div
-              className={`${compact ? 'mt-1 pt-1 space-y-0.5' : 'mt-2 pt-1.5 space-y-1'} border-t border-slate-800/80`}
-              title={enemy.currentIntent.description}
-            >
-              <div className="flex items-center justify-between gap-1.5 ui-label">
-                <span className="flex items-center gap-1 min-w-0 text-amber-200">
-                  {enemy.currentIntent.spellSuit && (
-                    <SuitIcon suit={enemy.currentIntent.spellSuit} size={12} />
-                  )}
-                  <span className="truncate">{localizedEnemy.currentIntent.name}</span>
+        {/* Telegraphed Next Intent (Chips coloridos com ícone por efeito: Dano, Escudo, Cura, Buff) */}
+        {enemy.currentIntent && (() => {
+          const intent = enemy.currentIntent;
+          const totalDamage =
+            intent.type === 'multi_attack'
+              ? (intent.hits || 2) * (intent.value || 0)
+              : intent.value || 0;
+          const shieldVal = intent.shieldValue || 0;
+          const healVal = intent.healValue || 0;
+          const permVal = intent.damageImprove || 0;
+          const isHeavy = intent.type === 'heavy_attack';
+
+          const renderIntentChips = () => (
+            <div className="flex flex-wrap items-center justify-end gap-1.5 ui-num">
+              {totalDamage > 0 && (
+                <span
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 border leading-none ${
+                    isHeavy
+                      ? 'bg-amber-950/75 border-amber-500/60 text-amber-300'
+                      : 'bg-rose-950/75 border-rose-500/60 text-rose-300'
+                  }`}
+                  title={`Dano: ${totalDamage}`}
+                >
+                  <Swords className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{totalDamage}</span>
                 </span>
-                {!compact && enemy.currentIntent.spellHandCategory && (
-                  <span className="text-slate-400 shrink-0">
-                    {enemy.currentIntent.spellHandCategory}
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 ui-num">
-                <span className="text-rose-300">{enemy.currentIntent.value} DMG</span>
-                {(enemy.currentIntent.shieldValue || 0) > 0 && (
-                  <span className="text-cyan-300">+{enemy.currentIntent.shieldValue} ESC</span>
-                )}
-                {(enemy.currentIntent.healValue || 0) > 0 && (
-                  <span className="text-emerald-300">+{enemy.currentIntent.healValue} CURA</span>
-                )}
-                {(enemy.currentIntent.damageImprove || 0) > 0 && (
-                  <span className="text-purple-300">+{enemy.currentIntent.damageImprove} PERM</span>
-                )}
-              </div>
+              )}
+              {shieldVal > 0 && (
+                <span
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 border bg-cyan-950/75 border-cyan-500/60 text-cyan-300 leading-none"
+                  title={`Escudo: +${shieldVal}`}
+                >
+                  <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>+{shieldVal}</span>
+                </span>
+              )}
+              {healVal > 0 && (
+                <span
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 border bg-emerald-950/75 border-emerald-500/60 text-emerald-300 leading-none"
+                  title={`Cura: +${healVal}`}
+                >
+                  <Heart className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>+{healVal}</span>
+                </span>
+              )}
+              {permVal > 0 && (
+                <span
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 border bg-purple-950/75 border-purple-500/60 text-purple-300 leading-none"
+                  title={`Dano permanente: +${permVal}`}
+                >
+                  <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>+{permVal}</span>
+                </span>
+              )}
+              {totalDamage === 0 && shieldVal === 0 && healVal === 0 && permVal === 0 && intent.type === 'buff' && (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border bg-purple-950/75 border-purple-500/60 text-purple-300 leading-none">
+                  <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>BUFF</span>
+                </span>
+              )}
             </div>
-          ) : (
+          );
+
+          if (intent.type === 'spell_cast') {
+            return (
+              <div
+                className={`${compact ? 'mt-1 pt-1 space-y-0.5' : 'mt-2 pt-1.5 space-y-1'} border-t border-slate-800/80`}
+                title={intent.description}
+              >
+                <div className="flex items-center justify-between gap-1.5 ui-label">
+                  <span className="flex items-center gap-1 min-w-0 text-amber-200">
+                    {intent.spellSuit && <SuitIcon suit={intent.spellSuit} size={12} />}
+                    <span className="truncate">{localizedEnemy.currentIntent.name}</span>
+                  </span>
+                  {!compact && intent.spellHandCategory && (
+                    <span className="text-slate-400 shrink-0">{intent.spellHandCategory}</span>
+                  )}
+                </div>
+                {renderIntentChips()}
+              </div>
+            );
+          }
+
+          return (
             <div
               className={`${compact ? 'mt-1 pt-1' : 'mt-2 pt-1.5'} border-t border-slate-800/80 flex items-center justify-between ui-label gap-1.5`}
-              title={enemy.currentIntent.description}
+              title={intent.description}
             >
-              <span className="text-slate-400 flex items-center gap-1 shrink-0">
-                <Swords className="w-3 h-3 text-rose-400" /> AÇÃO:
-              </span>
-              <span className="ui-num truncate text-right">
-                {enemy.currentIntent.type === 'multi_attack' && (
-                  <span className="text-orange-300">
-                    {enemy.currentIntent.hits || 2}x {enemy.currentIntent.value} DMG
-                  </span>
-                )}
-                {enemy.currentIntent.type === 'defend' && (
-                  <span className="text-cyan-300">
-                    +{enemy.currentIntent.shieldValue || 0}
-                    {enemy.currentIntent.value > 0 ? `, ${enemy.currentIntent.value}` : ' ESCUDO'}
-                  </span>
-                )}
-                {enemy.currentIntent.type === 'heal' && (
-                  <span className="text-emerald-300">
-                    +{enemy.currentIntent.healValue || 0} CURA
-                  </span>
-                )}
-                {(enemy.currentIntent.type === 'attack' || enemy.currentIntent.type === 'heavy_attack' || enemy.currentIntent.type === 'buff' || enemy.currentIntent.type === 'drain') && (
-                  <span className={enemy.currentIntent.type === 'heavy_attack' ? 'text-amber-300' : 'text-rose-300'}>
-                    {enemy.currentIntent.value} DMG
-                  </span>
-                )}
-              </span>
+              <span className="text-slate-400 shrink-0">AÇÃO:</span>
+              {renderIntentChips()}
             </div>
-          )
-        )}
+          );
+        })()}
       </div>
     </div>
   );

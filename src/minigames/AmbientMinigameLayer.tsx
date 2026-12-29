@@ -86,11 +86,11 @@ export const AmbientMinigameLayer: React.FC<AmbientMinigameLayerProps> = ({
 
   return (
     <>
-      {/* Camada Canvas 2D Universal (acima do cenário z-0 e Easter Eggs z-[5], atrás de HUD/cartas z-10+) */}
+      {/* Camada Canvas 2D Universal (acima do cenário z-0, placa local z-[4] e Easter Eggs z-[5]; atrás de HUD/cartas z-20+) */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`fixed inset-0 z-[6] pointer-events-none select-none transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[12] pointer-events-none select-none transition-opacity duration-300 ${
           enabled ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -118,7 +118,7 @@ export const AmbientMinigameLayer: React.FC<AmbientMinigameLayerProps> = ({
             hud.ended ? 'opacity-75' : 'opacity-100'
           }`}
         >
-          <div className="bg-slate-950/90 backdrop-blur-sm border border-amber-400/70 px-2.5 py-0.5 shadow-[0_6px_22px_rgba(0,0,0,0.65)] flex items-center gap-2 flex-wrap justify-center">
+          <div className="bg-slate-950/90 backdrop-blur-sm border border-amber-400/70 px-2 py-0.5 shadow-[0_6px_22px_rgba(0,0,0,0.65)] flex items-center gap-x-2 gap-y-0.5 flex-wrap justify-center leading-tight">
             <span className="ui-label text-amber-300 uppercase tracking-wider">
               {hud.title}
             </span>

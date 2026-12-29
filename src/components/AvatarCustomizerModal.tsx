@@ -48,7 +48,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   onSave
 }) => {
   const isMobileLandscape = useMobileLandscape();
-  const [name, setName] = useState(currentName || 'Mago de Fogo e Éter');
+  const [name, setName] = useState(currentName || 'Mago');
   const [selectedTitle, setSelectedTitle] = useState(currentTitle || '');
   const [config, setConfig] = useState<AvatarConfig>(() => {
     const base = currentConfig || DEFAULT_MAGE_AVATAR;
@@ -331,7 +331,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
 
   const handleSaveAndApply = () => {
     sounds.playVictory();
-    onSave(name.trim() || 'Mago de Fogo e Éter', config, selectedTitle);
+    onSave(name.trim() || 'Mago', config, selectedTitle);
     onClose();
   };
 

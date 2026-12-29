@@ -446,19 +446,32 @@ export class AmbientMinigameManager {
       }
     }
 
-    // 3. Limite superior real abaixo da barra de fadas / oponente / barra de treino
+    // 3. Limite superior real abaixo da barra de fadas (sem deixar o box alto de regra de chefe esmagar a arena mobile!)
     const fairiesEl = document.querySelector('[data-battle-fairies-bar="true"]');
     const oppEl = document.getElementById('opponent-target-corner');
     const fairiesRect = fairiesEl ? fairiesEl.getBoundingClientRect() : null;
     const oppRect = oppEl ? oppEl.getBoundingClientRect() : null;
-    const validFairies = fairiesRect && fairiesRect.height > 0 && fairiesRect.bottom > 0 && fairiesRect.bottom < vh * 0.55 ? fairiesRect : null;
-    const validOpp = oppRect && oppRect.height > 0 && oppRect.bottom > 0 && oppRect.bottom < vh * 0.55 ? oppRect : null;
+    const validFairies =
+      fairiesRect && fairiesRect.height > 0 && fairiesRect.bottom > 0 && fairiesRect.bottom < vh * 0.55
+        ? fairiesRect
+        : null;
+    const validOpp =
+      oppRect && oppRect.height > 0 && oppRect.bottom > 0 && oppRect.bottom < vh * 0.72
+        ? oppRect
+        : null;
 
-    let measuredTopBottom = 0;
-    if (validFairies) measuredTopBottom = Math.max(measuredTopBottom, Math.round(validFairies.bottom));
-    if (validOpp) measuredTopBottom = Math.max(measuredTopBottom, Math.round(validOpp.bottom));
-    if (measuredTopBottom > 0) {
-      top = Math.max(top, measuredTopBottom + 6);
+    const fairiesBottom = validFairies ? Math.round(validFairies.bottom) : 0;
+    const oppBottom = validOpp ? Math.round(validOpp.bottom) : 0;
+    // Em celular compacto, usa a altura das Fadas como teto principal (sobe bem mais a área útil);
+    // em desktop, respeita ambos até um teto confortável.
+    const effectiveTopObstacle = isCompactViewport
+      ? fairiesBottom > 0
+        ? fairiesBottom
+        : Math.min(oppBottom, Math.round(vh * 0.24))
+      : Math.max(fairiesBottom, Math.min(oppBottom, Math.round(vh * 0.28)));
+
+    if (effectiveTopObstacle > 0) {
+      top = Math.max(top, effectiveTopObstacle + 6);
     }
 
     // 4. Limite inferior real acima da mão de cartas e botões de ação
@@ -482,42 +495,28 @@ export class AmbientMinigameManager {
     const topGapWidth =
       validFairies && validOpp ? Math.round(validOpp.left - validFairies.right) : 0;
 
-    if (validFairies && validOpp && topGapWidth >= 220) {
-      // Caso 1 (Desktop / telas largas): encaixa no céu livre ENTRE Fadas e Oponente (acima da área útil)
+    if (validFairies && validOpp && topGapWidth >= 120) {
+      // Caso 1 (Desktop e Celular paisagem): encaixa no vão superior ENTRE Fadas e Oponente (100% fora da área de jogo)
       hudPlacement = {
         left: Math.round(validFairies.right + topGapWidth * 0.5),
-        top: Math.max(6, Math.round(Math.min(validFairies.top, validOpp.top))),
-        maxWidth: Math.max(180, topGapWidth - 16),
+        top: Math.max(4, Math.round(Math.min(validFairies.top, validOpp.top))),
+        maxWidth: Math.max(115, topGapWidth - 10),
         align: 'center'
       };
-    } else if (
-      validFairies &&
-      validOpp &&
-      validOpp.bottom - validFairies.bottom >= 26 &&
-      validOpp.left - left >= 190
-    ) {
-      // Caso 2 (Celular paisagem quando o Oponente é mais alto que as Fadas): logo abaixo das Fadas, à esquerda do Oponente (acima da área útil)
-      hudPlacement = {
-        left: Math.round(left),
-        top: Math.round(validFairies.bottom + 3),
-        maxWidth: Math.max(170, Math.round(validOpp.left - left - 8)),
-        align: 'left'
-      };
     } else {
-      // Caso 3 (Fallback): reserva faixa exclusiva acima de bounds.y e empurra a área útil para baixo dela
+      // Caso 2 (Fallback telas ultra-estreitas): reserva faixa no topo e inicia bounds.y estritamente abaixo
       const stripTop = Math.max(4, top);
       hudPlacement = {
         left: Math.round(left + (right - left) * 0.5),
         top: stripTop,
-        maxWidth: Math.max(180, Math.round(right - left - 12)),
+        maxWidth: Math.max(160, Math.round(right - left - 12)),
         align: 'center'
       };
       top = stripTop + hudStripHeight + 4;
     }
 
     if (bottom - top < 54) {
-      if (measuredTopBottom > 0 && handDock) {
-        // Mantém a área útil abaixo da barra de pontuação e acima das cartas
+      if (effectiveTopObstacle > 0 && handDock) {
         bottom = Math.max(top + 54, bottom);
       } else {
         top = Math.max(44, Math.round(vh * 0.18));
