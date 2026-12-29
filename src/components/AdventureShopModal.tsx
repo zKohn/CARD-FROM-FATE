@@ -571,7 +571,7 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
         key={idx}
         title={
           f
-            ? `${f.name}${isHidden ? ' [HIDDEN: +1 Slot Extra]' : ''}: ${formatPositionalDescription(f.description, deckTheme)}`
+            ? `${f.name}${isHidden ? ' [Hidden: Slot Extra]' : ''}: ${formatPositionalDescription(f.description, deckTheme)}`
             : undefined
         }
         className={`${
@@ -653,8 +653,8 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
             )}
 
             {isHidden && (
-              <div className={`mt-1 font-pixel text-[10px] px-1.5 py-0.5 rounded border text-center font-bold bg-cyan-950/85 border-cyan-400/80 text-cyan-200 ${compact ? 'leading-tight' : ''}`}>
-                HIDDEN: +1 SLOT EXTRA (NÃO OCUPA LIMITE)
+              <div className={`mt-1 ui-label px-1.5 py-0.5 rounded border text-center bg-cyan-950/85 border-cyan-400/80 text-cyan-200 ${compact ? 'leading-tight' : ''}`}>
+                Hidden: Slot Extra
               </div>
             )}
           </>
