@@ -967,7 +967,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                           text: 'O Mago do Vazio Primordial, guardião das fendas gravitacionais; confrontou e selou Kairo Sensen quando este sucumbiu às artes proibidas.'
                         },
                         {
-                          name: 'Kairo Sensen — O Conjurador Corrompido (Luz)',
+                          name: 'Kairo Sensen — O Gênio Corrompido (Luz)',
                           text: 'Outrora o Gênio Proibido da Luz, contestou as muralhas de Will Sensen e invocou um exército de espécies em busca da verdade absoluta do universo.'
                         }
                       ].map((arch) => (

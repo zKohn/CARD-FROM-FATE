@@ -429,7 +429,7 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   "m-boss-elenari-sacerdotisa": av("m-boss-elenari-sacerdotisa", "Elenari, Alta Sacerdotisa", "Elfo", "#fef3c7", "#fde68a", "flowing_elf", "#10b981", "#6ee7b7", "#34d399", "ethereal", "#064e3b", "#fde047", "elven_leaf_circlet", "#fde047", "air", {"gender":"feminino","expression":"calm"}),
   "m-boss-alban-anjo-caido": av("m-boss-alban-anjo-caido", "Alban, o Anjo Caído", "Espiritual", "#e2e8f0", "#94a3b8", "flowing_elf", "#1e1b4b", "#818cf8", "#f43f5e", "celestial_wings", "#0f172a", "#f43f5e", "alban_broken_halo", "#f43f5e", "shadow", {"expression":"fierce"}),
   "m-boss-kairo-sensen-master": av("m-boss-kairo-sensen-master", "Kairo Sensen", "Humano", "#e2e8f0", "#94a3b8", "wild_mane", "#64748b", "#cbd5e1", "#a855f7", "archmage", "#3b0764", "#c084fc", "goggles", "#facc15", "void"),
-  "m-boss-observador-singularidade": av("m-boss-observador-singularidade", "Zo, o Olho da Singularidade", "Monstro", "#020617", "#000000", "hooded_shadow", "#0f172a", "#38bdf8", "#22d3ee", "void_sovereign", "#030712", "#38bdf8", "observer_eyes", "#38bdf8", "void", {"creatureForm":"observer","creatureVariant":"singularity"}),
+  "m-boss-observador-singularidade": av("m-boss-observador-singularidade", "Zo, o Observador Soberano", "Monstro", "#020617", "#000000", "hooded_shadow", "#0f172a", "#38bdf8", "#22d3ee", "void_sovereign", "#030712", "#38bdf8", "observer_eyes", "#38bdf8", "void", {"creatureForm":"observer","creatureVariant":"singularity"}),
   "m-kairo-homunculo": av("m-kairo-homunculo", "Humano", "Humano", "#cbd5e1", "#64748b", "bald_runes", "#475569", "#94a3b8", "#a855f7", "ethereal", "#1e1b4b", "#a855f7", "arcane_visor", "#a855f7", "void", {"creatureForm":"humanoid","expression":"mysterious"}),
   "m-kairo-automato": av("m-kairo-automato", "Orc", "Monstro", "#4d7c0f", "#365314", "mohawk", "#14532d", "#84cc16", "#a855f7", "armored", "#1c1917", "#a855f7", "horns", "#d9f99d", "earth", {"creatureForm":"ogre","creatureVariant":"swamp_orc","expression":"fierce"}),
   "m-kairo-quimera-trimorfa": av("m-kairo-quimera-trimorfa", "Gigante", "Monstro", "#94a3b8", "#475569", "bald_runes", "#334155", "#cbd5e1", "#c084fc", "armored", "#1e293b", "#a855f7", "none", undefined, "earth", {"creatureForm":"giant","expression":"fierce"}),
@@ -442,15 +442,17 @@ export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   "m-arthur-juiz": av("m-arthur-juiz", "Arthur, o Juiz", "Espiritual", "#fffbeb", "#fef3c7", "wizard_beard", "#f8fafc", "#ffffff", "#60a5fa", "celestial_wings", "#fefce8", "#f59e0b", "halo", "#fde047", "light"),
   "m-albatraz-sensen": av("m-albatraz-sensen", "Albatraz Sensen", "Humano", "#f1c27d", "#c68642", "spiky", "#7f1d1d", "#ef4444", "#a855f7", "armored", "#1e1b4b", "#ef4444", "goggles", "#f59e0b", "shadow"),
   "m-bia-noir-cacadora": av("m-bia-noir-cacadora", "Bia Noir", "Humano", "#b45309", "#78350f", "flowing_elf", "#dc2626", "#f87171", "#a855f7", "shadow_cowl", "#09090b", "#a855f7", "none", undefined, "shadow", {"gender":"feminino","expression":"fierce"}),
-  "m-sombra-rive": av("m-sombra-rive", "Rive, Sombra 5", "Humano", "#cbd5e1", "#64748b", "side_swept", "#312e81", "#818cf8", "#c084fc", "nomad_vest", "#1e1b4b", "#818cf8", "mask", "#6366f1", "shadow", {"expression":"mysterious"}),
-  "m-sombra-rifour": av("m-sombra-rifour", "Rifour, Sombra 4", "Elfo", "#94a3b8", "#475569", "undercut_fade", "#991b1b", "#f87171", "#ef4444", "shadow_order_garb", "#270909", "#ef4444", "elf_ears", "#94a3b8", "fire", {"expression":"fierce"}),
-  "m-sombra-rothree": av("m-sombra-rothree", "Rothree, Sombra 3", "Humano", "#64748b", "#334155", "goatee_mage", "#064e3b", "#34d399", "#10b981", "armored", "#052e16", "#10b981", "arcane_monocle", "#34d399", "earth", {"expression":"focused"}),
-  "m-sombra-rutwo": av("m-sombra-rutwo", "Rutwo, Sombra 2", "Elfo", "#475569", "#1e293b", "flowing_elf", "#0369a1", "#7dd3fc", "#38bdf8", "ethereal", "#082f49", "#38bdf8", "arcane_visor", "#38bdf8", "water", {"expression":"calm"}),
+  "m-sombra-rive": av("m-sombra-rive", "Rive, Sombra 5", "Humano", "#cbd5e1", "#64748b", "hooded_shadow", "#312e81", "#818cf8", "#c084fc", "shadow_order_garb", "#1e1b4b", "#818cf8", "mask", "#6366f1", "shadow", {"expression":"mysterious"}),
+  "m-sombra-rifour": av("m-sombra-rifour", "Rifour, Sombra 4", "Elfo", "#94a3b8", "#475569", "hooded_shadow", "#7f1d1d", "#f87171", "#ef4444", "shadow_order_garb", "#270909", "#ef4444", "elf_ears", "#94a3b8", "fire", {"expression":"fierce"}),
+  "m-sombra-rothree": av("m-sombra-rothree", "Rothree, Sombra 3", "Humano", "#64748b", "#334155", "hooded_shadow", "#064e3b", "#34d399", "#10b981", "armored", "#052e16", "#10b981", "arcane_monocle", "#34d399", "earth", {"expression":"focused"}),
+  "m-sombra-rutwo": av("m-sombra-rutwo", "Rutwo, Sombra 2", "Elfo", "#475569", "#1e293b", "hooded_shadow", "#0369a1", "#7dd3fc", "#38bdf8", "ethereal", "#082f49", "#38bdf8", "arcane_visor", "#38bdf8", "water", {"expression":"calm"}),
   "m-sombra-ryone": av("m-sombra-ryone", "Ryone, Sombra 1", "Humano", "#d1d5db", "#4b5563", "hooded_shadow", "#312e81", "#fbbf24", "#f59e0b", "shadow_order_garb", "#09090b", "#f59e0b", "eclipse_hood_mask", "#f59e0b", "shadow", {"expression":"mysterious"}),
   "m-boss-ro-splus": av("m-boss-ro-splus", "Ro, o Olho do Apocalipse", "Monstro", "#3b0764", "#1e0536", "hooded_shadow", "#09090b", "#e879f9", "#f43f5e", "shadow_cowl", "#09090b", "#ec4899", "observer_eyes", "#f43f5e", "void", {"creatureForm":"observer","creatureVariant":"apocalypse_ro"})
 };
 
 export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'name'>> = {
+  "race-sombra-humano": spAv("Humano", "#cbd5e1", "#64748b", "hooded_shadow", "#1e1b4b", "#a855f7", "#c084fc", "shadow_order_garb", "#09090b", "#a855f7", "mask", "#6366f1", "shadow", {"expression":"mysterious"}),
+  "race-sombra-elfo": spAv("Elfo", "#94a3b8", "#475569", "hooded_shadow", "#312e81", "#818cf8", "#e879f9", "shadow_order_garb", "#09090b", "#818cf8", "elf_ears", "#94a3b8", "shadow", {"expression":"fierce"}),
   "race-humano": spAv("Humano", "#f1c27d", "#d99b66", "short_neat", "#78350f", "#b45309", "#38bdf8", "apprentice", "#1e3a8a", "#fbbf24", "none", undefined, "none"),
   "race-draconiano": spAv("Draconiano", "#dc2626", "#7f1d1d", "horns_crest", "#1e293b", "#f97316", "#fde047", "draconic", "#451a03", "#f97316", "horns", "#0f172a", "fire", {"creatureForm":"humanoid"}),
   "race-dragao": spAv("Draconiano", "#b91c1c", "#7f1d1d", "horns_crest", "#1e293b", "#f97316", "#fde047", "draconic", "#451a03", "#fbbf24", "horns", "#fbbf24", "fire", {"creatureForm":"dragon"}),
@@ -512,6 +514,8 @@ export function resolveSpeciesId(id: string, name: string): string {
   if (lower.includes('espectro') || lower.includes('sombra')) return 'race-espectro-alma';
   if (lower.includes('drag') && !lower.includes('drac')) return 'race-dragao';
   if (lower.includes('drac') || lower.includes('magmus') || lower.includes('pyra') || lower.includes('igneous') || lower.includes('volcano')) return 'race-draconiano';
+  if (lower.includes('sombra-elfo') || lower.includes('elfo das sombras')) return 'race-sombra-elfo';
+  if (lower.includes('sombra-humano') || lower.includes('humano das sombras') || lower.includes('mago das sombras')) return 'race-sombra-humano';
   if (lower.includes('elfo')) return 'race-elfo';
   if (lower.includes('goblin') || lower.includes('grak')) return 'race-goblin';
   if (lower.includes('homem-fera') || lower.includes('homens-fera')) return 'race-homens-fera';

@@ -105,6 +105,7 @@ interface BattleEndModalProps {
     handsBonus: number;
     interest: number;
     total: number;
+    capped?: boolean;
   };
   // Dungeon specific properties
   isDungeon?: boolean;
@@ -267,7 +268,7 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
       } else if (id.startsWith('dungeon-vortice-vazio')) {
         modalTitle = 'SINGULARIDADE COLAPSADA!';
         modalDesc =
-          'Zo, o Olho da Singularidade, foi repelido para as profundezas do nada e a fronteira dimensional voltou a se estabilizar!';
+          'Zo, o Observador Soberano, foi repelido para as profundezas do nada e a fronteira dimensional voltou a se estabilizar!';
       } else if (id.startsWith('dungeon-sepulcro')) {
         modalTitle = 'CAPITAL DO REINO SALVA!';
         modalDesc = `Você derrotou ${monsterName}, quebrou o cerco da Organização das Sombras e restaurou a ordem sobre a Capital do Reino!`;
@@ -556,6 +557,11 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
                     <strong className="text-amber-300 font-pixel text-xs sm:text-sm font-bold">
                       +${coinsBreakdown.total} Ouro
                     </strong>
+                    {coinsBreakdown.capped && (
+                      <span className="block ui-label text-amber-400/85">
+                        (Máx. $10/fase)
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

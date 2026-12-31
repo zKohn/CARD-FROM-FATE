@@ -164,10 +164,10 @@ export const CLASSICAL_CATALOG: TrackPreset[] = [
     targetLufs: -15.5,
     gainNormalize: lufsToGainNormalize(-15.5),
     stems: makeStems('comeback-stravinsky', {
-      base: { gain: 0.9, enabled: true },
-      percussion: { gain: 0.56, enabled: true },
-      choir: { gain: 0.64, enabled: true },
-      brass: { gain: 0.82, enabled: true }
+      base: { gain: 0.88, enabled: true },
+      percussion: { gain: 0.54, enabled: true },
+      choir: { gain: 0.6, enabled: true },
+      brass: { gain: 0.95, enabled: true }
     })
   },
   {
@@ -317,10 +317,10 @@ export const PREVIEW_CATALOG: TrackPreset[] = [
     targetLufs: -15.5,
     gainNormalize: lufsToGainNormalize(-15.5),
     stems: makeStems('preview-vivaldi-summer-presto', {
-      base: { gain: 0.92, enabled: true },
-      percussion: { gain: 0.52, enabled: true },
-      choir: { gain: 0.58, enabled: true },
-      brass: { gain: 0.72, enabled: true }
+      base: { gain: 0.9, enabled: true },
+      percussion: { gain: 0.5, enabled: true },
+      choir: { gain: 0.54, enabled: true },
+      brass: { gain: 0.9, enabled: true }
     })
   },
   {

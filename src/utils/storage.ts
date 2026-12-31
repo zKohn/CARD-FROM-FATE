@@ -26,6 +26,7 @@ import { PORTRAIT_FRAMES, CAST_STYLES } from '../data/cosmeticsAndEasterEggs';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { SCENE_EASTER_EGGS } from '../data/cosmeticsAndEasterEggs';
 import { ACADEMY_PUZZLES, PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
+import { TOURNAMENT_DIFFICULTIES } from '../data/tournamentMages';
 import { isSupportedLanguage, type AppLanguage } from '../i18n/types';
 
 const STORAGE_KEYS = {
@@ -87,13 +88,20 @@ export const SAVE_SCHEMA_VERSION = 2;
 
 const VALID_TOURNAMENT_DIFFICULTIES: TournamentDifficulty[] = ['facil', 'medio', 'dificil', 'expert', 'supremo'];
 
-export const ALL_TOURNAMENT_TITLES: string[] = [
-  'Campeão do Coliseu (Fácil)',
-  'Duelista de Prata (Médio)',
-  'Arquimago da Arena (Difícil)',
-  'Soberano do Coliseu (Expert)',
-  'Lenda Suprema do Torneio'
-];
+export const ALL_TOURNAMENT_TITLES: string[] = TOURNAMENT_DIFFICULTIES.map((t) => t.rewardTitle);
+
+const LEGACY_TITLE_MIGRATION: Record<string, string> = {
+  'Campeão do Coliseu (Fácil)': 'Campeão da Academia',
+  'Campeão Estudantil': 'Campeão da Academia',
+  'Duelista de Prata (Médio)': 'Campeão Local',
+  'Arquimago da Arena (Difícil)': 'Campeão Regional',
+  'Soberano do Coliseu (Expert)': 'Campeão Mundial',
+  'Lenda Suprema do Torneio': 'Lendário Campeão do Coliseu'
+};
+
+function migrateLegacyTitle(title: string): string {
+  return LEGACY_TITLE_MIGRATION[title] ?? title;
+}
 
 export const ALL_DUNGEON_IDS: string[] = DUNGEONS.map((d) => d.id);
 export const ALL_DUNGEON_TITLES: string[] = Array.from(
@@ -277,7 +285,7 @@ export function unlockAllAccountProgress(preferredEquippedId?: string, slot?: Sa
   const equippedGrimoire = (targetId ? getGrimoireById(targetId) : undefined) || GRIMOIRES[GRIMOIRES.length - 1];
   const activeTitle =
     typeof currentParsed?.activeTitle === 'string' && currentParsed.activeTitle
-      ? currentParsed.activeTitle
+      ? migrateLegacyTitle(currentParsed.activeTitle)
       : ALL_DUNGEON_TITLES[0] || '';
 
   const unlockedAccount: SavedAccountState = {
@@ -384,10 +392,13 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
       : undefined;
   const equippedGrimoire = equippedCandidate || starter;
 
-  const unlockedTitles = Array.isArray(parsed?.unlockedTitles)
-    ? parsed.unlockedTitles.filter((t): t is string => typeof t === 'string')
+  const rawUnlockedTitles = Array.isArray(parsed?.unlockedTitles)
+    ? parsed.unlockedTitles
+        .filter((t): t is string => typeof t === 'string')
+        .map(migrateLegacyTitle)
     : [];
-  const activeTitle = typeof parsed?.activeTitle === 'string' ? parsed.activeTitle : '';
+  const activeTitle =
+    typeof parsed?.activeTitle === 'string' ? migrateLegacyTitle(parsed.activeTitle) : '';
 
   const rawStats = parsed?.careerStats;
   const careerStats: CareerStats = {
@@ -454,6 +465,14 @@ export function loadAccountState(slot?: SaveSlotId): SavedAccountState {
         typeof d === 'string' && VALID_TOURNAMENT_DIFFICULTIES.includes(d as TournamentDifficulty)
       )
     : [];
+  const unlockedTitles = Array.from(
+    new Set([
+      ...rawUnlockedTitles,
+      ...clearedTournamentDifficulties
+        .map((diffId) => TOURNAMENT_DIFFICULTIES.find((t) => t.id === diffId)?.rewardTitle)
+        .filter((t): t is string => Boolean(t))
+    ])
+  );
   const tutorialCompletedStages = Array.isArray(parsed?.tutorialCompletedStages)
     ? Array.from(
         new Set(

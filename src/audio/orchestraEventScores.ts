@@ -953,38 +953,43 @@ function buildVivaldiSummerPresto(): EventScoreTrack {
     const start = idx * 6;
     const timpNote: NoteKey = idx === 3 ? 'D3' : idx === 2 ? 'C3' : 'G2';
 
-    // Compasso A (3 tempos): motor em semicolcheias no Steinway com pedal leve (zero cortes secos!)
+    // Compasso A (3 tempos): motor em semicolcheias no Steinway + Flauta brilhante + chamadas de Cornetas!
     for (let k = 0; k < 12; k++) {
       const t = start + k * 0.25;
       const isStrong = k % 4 === 0;
       const altOct: NoteKey = k % 2 === 0 ? sec.high : sec.padChord[2];
       b.add('soloPiano', t, 0.34, altOct, isStrong ? DYN.ff : DYN.mf);
       if (k % 2 === 0) {
-        b.add('soloViolin', t, 0.42, sec.high, isStrong ? DYN.ff : DYN.f);
+        b.add('flute', t, 0.44, sec.high, isStrong ? DYN.ff : DYN.f);
+        b.add('soloViolin', t, 0.42, sec.high, isStrong ? DYN.f : DYN.mf);
       }
     }
-    // Tapete legato contínuo nas cordas e peso harmônico no piano (sobreposição de 3.15 tempos!)
-    b.add('piano', start, 2.85, sec.lowChord, DYN.ff);
+    // Tapete legato contínuo + cornetas heróicas (Trompas + Trompete em fanfarra)
+    b.add('piano', start, 2.85, sec.lowChord, DYN.f);
     b.add('contrabass', start, 3.15, sec.bass, DYN.f);
     b.add('cellos', start, 3.15, [sec.bass, sec.padChord[0]], DYN.f);
-    b.add('violins', start, 3.15, sec.padChord, DYN.mf);
-    b.add('horns', start, 3.1, [sec.padChord[0], sec.padChord[2]], DYN.mf);
+    b.add('violins', start, 3.15, sec.padChord, DYN.mp);
+    b.add('horns', start, 3.1, [sec.padChord[0], sec.padChord[2]], DYN.ff);
+    b.add('trumpets', start, 1.45, sec.padChord[2], DYN.f);
     b.add('timpani', start, 0.65, timpNote, DYN.f);
     if (idx === 0 || idx === 2) {
       b.hit('snare', start, DYN.mf);
     }
 
-    // Compasso B (3 tempos): rajada descendente relâmpago em 3/8 conduzida por Steinway + Violino Solista
+    // Compasso B (3 tempos): rajada descendente relâmpago em 3/8 conduzida por Flauta + Steinway + Violino
     const dropStart = start + 3;
     b.add('contrabass', dropStart, 3.15, sec.bass, DYN.f);
     b.add('cellos', dropStart, 3.15, [sec.bass, sec.padChord[1]], DYN.f);
-    b.add('violins', dropStart, 3.15, sec.padChord, DYN.mf);
-    b.add('horns', dropStart, 3.1, [sec.padChord[0], sec.padChord[2]], DYN.mp);
+    b.add('violins', dropStart, 3.15, sec.padChord, DYN.mp);
+    b.add('horns', dropStart, 3.1, [sec.padChord[0], sec.padChord[2]], DYN.f);
     for (let rep = 0; rep < 3; rep++) {
       sec.scaleDown.forEach((note, sIdx) => {
         const t = dropStart + rep + sIdx * S;
         b.add('soloPiano', t, 0.27, note, sIdx === 0 ? DYN.ff : DYN.f);
-        b.add('soloViolin', t, 0.24, note, sIdx === 0 ? DYN.ff : DYN.mf);
+        b.add('flute', t, 0.26, note, sIdx === 0 ? DYN.ff : DYN.f);
+        if (sIdx % 2 === 0) {
+          b.add('soloViolin', t, 0.34, note, DYN.mf);
+        }
       });
       b.add('piano', dropStart + rep, 0.95, [sec.bass, ...sec.padChord], rep === 0 ? DYN.f : DYN.mf);
     }
@@ -994,7 +999,7 @@ function buildVivaldiSummerPresto(): EventScoreTrack {
     }
   });
 
-  // Barras 9–16 (beats 24..48): Bariolage & Escalas Relâmpago Virtuosas (Steinway + Violino Solista sobre arco contínuo)
+  // Barras 9–16 (beats 24..48): Bariolage & Escalas Relâmpago com Flauta Solista + Cornetas em destaque
   const bariolageCells: Array<{ bass: NoteKey; continuo: NoteKey[]; pattern: NoteKey[] }> = [
     { bass: 'G2', continuo: ['G3', 'Bb3', 'D4'], pattern: ['G4', 'D5', 'Bb5', 'D5', 'G5', 'D5'] },
     { bass: 'A2', continuo: ['A3', 'C4', 'Eb4'], pattern: ['A4', 'Eb5', 'C6', 'Eb5', 'A5', 'Eb5'] },
@@ -1011,14 +1016,20 @@ function buildVivaldiSummerPresto(): EventScoreTrack {
     const isPeak = idx >= 4;
     b.add('contrabass', start, 3.15, cell.bass, isPeak ? DYN.ff : DYN.f);
     b.add('cellos', start, 3.15, [cell.bass, cell.continuo[0]], isPeak ? DYN.f : DYN.mf);
-    b.add('violins', start, 3.15, cell.continuo, isPeak ? DYN.f : DYN.mp);
-    b.add('horns', start, 3.1, [cell.continuo[0], cell.continuo[2]], isPeak ? DYN.mf : DYN.mp);
+    b.add('violins', start, 3.15, cell.continuo, isPeak ? DYN.mf : DYN.mp);
+    b.add('horns', start, 3.1, [cell.continuo[0], cell.continuo[2]], isPeak ? DYN.ff : DYN.f);
+    if (idx % 2 === 0 || isPeak) {
+      b.add('trumpets', start, 1.5, cell.pattern[2], isPeak ? DYN.ff : DYN.f);
+    }
     for (let rep = 0; rep < 3; rep++) {
       cell.pattern.forEach((n, pIdx) => {
         const t = start + rep + pIdx * S;
         const accent = pIdx === 0 || pIdx === 2;
         b.add('soloPiano', t, 0.28, n, accent ? DYN.ff : DYN.mf);
-        b.add('soloViolin', t, 0.25, n, accent ? DYN.ff : DYN.f);
+        b.add('flute', t, 0.27, n, accent ? DYN.ff : DYN.f);
+        if (pIdx % 2 === 0) {
+          b.add('soloViolin', t, 0.32, n, DYN.mf);
+        }
       });
       if (rep === 0 || rep === 2) {
         b.add('piano', start + rep, 1.45, [cell.bass, ...cell.continuo], rep === 0 ? DYN.f : DYN.mf);
@@ -1032,7 +1043,7 @@ function buildVivaldiSummerPresto(): EventScoreTrack {
     }
   });
 
-  // Barras 17–19 (beats 48..57): Clímax Tempestuoso Tutti (Gm -> Ab Napolitano -> D7)
+  // Barras 17–19 (beats 48..57): Clímax Tempestuoso Tutti com Cornetas + Flauta + Steinway!
   const finaleChords: Array<[number, NoteKey, NoteKey[], NoteKey[]]> = [
     [48, 'G2', ['G3', 'Bb3', 'D4'], ['G5', 'Bb5', 'D6', 'Bb5', 'G5', 'D5']],
     [51, 'Ab2', ['Ab3', 'C4', 'Eb4'], ['Ab5', 'C6', 'Eb6', 'C6', 'Ab5', 'Eb5']],
@@ -1041,8 +1052,9 @@ function buildVivaldiSummerPresto(): EventScoreTrack {
   finaleChords.forEach(([start, bass, ch, run], fIdx) => {
     b.add('contrabass', start, 3.15, bass, DYN.ff);
     b.add('cellos', start, 3.15, [bass, ch[0]], DYN.ff);
-    b.add('violins', start, 3.15, ch, DYN.f);
-    b.add('horns', start, 3.1, [ch[0], ch[2]], DYN.ff);
+    b.add('violins', start, 3.15, ch, DYN.mf);
+    b.add('horns', start, 3.1, [ch[0], ch[1], ch[2]], DYN.fff);
+    b.add('trumpets', start, 2.8, [run[0], run[1]], DYN.ff);
     b.add('timpani', start, 0.7, bass === 'D2' ? 'D3' : 'G2', DYN.ff);
     b.hit('snare', start, DYN.f);
     if (fIdx === 0) {
@@ -1052,24 +1064,25 @@ function buildVivaldiSummerPresto(): EventScoreTrack {
       run.forEach((n, rIdx) => {
         const t = start + rep + rIdx * S;
         b.add('soloPiano', t, 0.28, n, rIdx === 0 ? DYN.fff : DYN.ff);
-        b.add('soloViolin', t, 0.25, n, DYN.ff);
+        b.add('flute', t, 0.27, n, DYN.ff);
       });
       b.add('piano', start + rep, 1.05, [bass, ...ch], DYN.ff);
     }
   });
 
-  // Cadência final incisiva e ressonante em Sol menor (beats 57..60)
+  // Cadência final incisiva e ressonante em Sol menor (Cornetas + Flauta + Steinway, beats 57..60)
   [57, 57 + T, 57 + 2 * T, 58, 59].forEach((t, idx) => {
     const isFinal = idx === 4;
     const dur = isFinal ? 1.15 : 0.34;
     b.add('soloPiano', t, dur + 0.12, isFinal ? ['G4', 'Bb4', 'D5', 'G5', 'D6'] : ['G5', 'Bb5', 'D6'], DYN.fff);
-    b.add('soloViolin', t, dur + 0.08, isFinal ? ['G5', 'D6'] : ['G5', 'Bb5'], DYN.ff);
+    b.add('flute', t, dur + 0.1, isFinal ? ['G5', 'D6'] : ['G5', 'Bb5'], DYN.fff);
+    b.add('trumpets', t, dur + 0.12, isFinal ? ['G4', 'D5'] : ['G4', 'Bb4'], DYN.ff);
     b.add('piano', t, dur + 0.15, ['G1', 'G2', 'D3', 'Bb3', 'D4'], DYN.ff);
     if (idx === 0 || isFinal) {
       b.add('violins', t, isFinal ? 1.15 : 1.05, ['G4', 'Bb4', 'D5'], DYN.f);
       b.add('cellos', t, isFinal ? 1.15 : 1.05, ['G2', 'D3'], DYN.ff);
       b.add('contrabass', t, isFinal ? 1.15 : 1.05, 'G1', DYN.ff);
-      b.add('horns', t, isFinal ? 1.1 : 1.0, ['G3', 'Bb3', 'D4'], DYN.ff);
+      b.add('horns', t, isFinal ? 1.15 : 1.0, ['G3', 'Bb3', 'D4'], DYN.fff);
       b.add('timpani', t, 0.7, 'G2', DYN.ff);
       b.hit('snare', t, DYN.f);
     }
@@ -1730,7 +1743,7 @@ function buildStravinskyComeback(): EventScoreTrack {
     }
   });
 
-  // Melodia heróica ascendente em legato no Violino Solista dobrada pelas Trompas quentes
+  // Melodia heróica ascendente em destaque nas Cornetas (Trompas + Trompetes) e Flauta Solista!
   const surge: PhraseStep[] = [
     ['D4', 0.5, 0.48], ['A4', 0.5, 0.48], ['D5', 1.5, 1.48], ['C5', 0.5, 0.48], ['A4', 1.0, 0.98],
     ['Bb4', 0.75, 0.74], ['C5', 0.25, 0.28], ['D5', 1.5, 1.48], ['F5', 1.5, 1.48],
@@ -1741,10 +1754,11 @@ function buildStravinskyComeback(): EventScoreTrack {
     ['E5', 1.0, 0.98], ['F5', 0.5, 0.48], ['G5', 0.5, 0.48], ['A5', 2.0, 1.98],
     ['D5', 3.4, 3.3], [null, 0.6]
   ];
-  b.phrase('soloViolin', 0, surge, DYN.fff, 0.96);
-  b.phrase('horns', 0, surge, DYN.f, 0.94);
+  b.phrase('horns', 0, surge, DYN.fff, 0.96);
+  b.phrase('trumpets', 0, surge, DYN.ff, 0.94);
+  b.phrase('flute', 0, surge, DYN.ff, 0.96);
 
-  // Segunda metade (beats 32..64): Clímax cantabile uma oitava acima no Violino Solista + Trompas sustentadas
+  // Segunda metade (beats 32..64): Clímax triunfante em Cornetas + Flauta Solista brilhante + Violino Solista!
   const surgeClimax: PhraseStep[] = [
     ['D5', 1.0, 0.98], ['F5', 1.0, 0.98], ['A5', 1.5, 1.48], ['G5', 0.5, 0.48],
     ['F5', 1.0, 0.98], ['G5', 1.0, 0.98], ['Bb5', 2.0, 1.98],
@@ -1755,10 +1769,12 @@ function buildStravinskyComeback(): EventScoreTrack {
     ['E5', 1.0, 0.98], ['A5', 1.0, 0.98], ['Cs6', 2.0, 1.98],
     ['D6', 3.4, 3.35], [null, 0.6]
   ];
-  b.phrase('soloViolin', 32, surgeClimax, DYN.fff, 0.96);
+  b.phrase('flute', 32, surgeClimax, DYN.fff, 0.96);
+  b.phrase('trumpets', 32, surgeClimax, DYN.ff, 0.95);
+  b.phrase('soloViolin', 32, surgeClimax, DYN.f, 0.95);
   b.repeat(32, 8, 4, (bar, i) => {
     const meta = barsMeta[i % 4];
-    b.add('horns', bar, i === 7 ? 3.6 : 4.1, [meta.chord[0], meta.chord[2]], DYN.ff);
+    b.add('horns', bar, i === 7 ? 3.6 : 4.1, [meta.chord[0], meta.chord[2]], DYN.fff);
   });
 
   return b.build({

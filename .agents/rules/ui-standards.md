@@ -24,5 +24,6 @@ trigger: always_on
 5. **Masmorras, Chefes e Recompensas**:
    - Chefes de andar usam apenas ícone de coroa (prata para intermediário, ouro para chefe final); nunca usar textos `LACAIO`, `ELITE` ou `CHEFE`.
    - Expedições não exibem XP; XP e grimórios vêm de Missões.
+   - **Missões para ganhar Grimórios:** devem ser **exclusivamente** missões de **vencer expedições** (`clear-*`), nunca missões de *Sem Fadas* (`no-fairies-*`), *Velocidade Arcana* (`low-hands-*`) ou restrições secundárias (garantido em tempo de compilação pela tipagem `Record<\`clear-${string}\`, string>` em `src/data/missions.ts`).
    - Todo grimório obtido abre a tela/animação de conquista (`ChestOpeningModal`).
    - Observadores habitam exclusivamente andares superiores como chefes; toda expedição possui ao menos 2 dificuldades com textos coesos; novos grimórios iniciam na dificuldade Fácil e seguem o tema elemental (Sombras/Luz/Vazio).

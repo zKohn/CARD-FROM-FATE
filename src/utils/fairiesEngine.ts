@@ -323,7 +323,7 @@ export function getFairyCounterBadge(fairy: FairyItem, ctx?: FairyBadgeContext):
     case 'cubo':
       return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (4 cartas pontuadas)`, isCumulative: true };
     case 'pequenino':
-      return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Cartas 2)`, isCumulative: true };
+      return { text: `+${burst} BURST`, shortText: `+${burst}`, color: burstStyle, stripClasses: burstStrip, label: `+${burst} Burst Permanente (Cartas 2)`, isCumulative: true };
     case 'fortaleza':
     case 'alquimista_descarte':
       return { text: `+${damage} DANO`, shortText: `+${damage}`, color: damageStyle, stripClasses: damageStrip, label: `+${damage} Dano Permanente (Descarte)`, isCumulative: true };
@@ -602,6 +602,23 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
         }
       }
 
+      if (f.effect?.healPerPositionalSlotPlayed) {
+        const { slot: targetSlot, amount: perCardAmt } = f.effect.healPerPositionalSlotPlayed;
+        if (isCardInPositionalSlot(c, targetSlot, deckTheme)) {
+          didTrigger = true;
+          healBonus += perCardAmt;
+          pushStep({
+            fairySlotIndex: slotIdx,
+            fairyId: f.id,
+            fairyName: f.name,
+            cardId: c.id,
+            action: 'utility',
+            addedHeal: perCardAmt,
+            description: `${f.name} ativada na carta ${c.rank}${c.suit}: +${perCardAmt} Vida`
+          });
+        }
+      }
+
       if (f.triggerCondition.type === 'face_card' && isFaceCard(c, hasPareidolia)) {
         didTrigger = true;
         if (f.effect?.damageBonus) fairyDamage += f.effect.damageBonus;
@@ -736,10 +753,10 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
       }
     } else if (key === 'pequenino') {
       const twosCount = activeScoringCards.filter((c) => c.order === 2 || c.isJokerCard || c.suit === 'JOKER').length;
-      const dmgVal = (f.accumulatedDamage || 0) + (previewOnHand ? twosCount * 8 : 0);
-      if (dmgVal > 0) {
+      const burstVal = (f.accumulatedBurst || 0) + (previewOnHand ? twosCount * 2 : 0);
+      if (burstVal > 0) {
         didTrigger = true;
-        addedDamage += dmgVal;
+        addedBurst += burstVal;
       }
     } else if (key === 'andarilho') {
       const hasFace = activeScoringCards.some(
@@ -831,10 +848,13 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
       }
       if (f.effect?.healPerPositionalSlotPlayed) {
         const { slot: targetSlot, amount: perCardAmt } = f.effect.healPerPositionalSlotPlayed;
-        const count = cards.filter((card) => isCardInPositionalSlot(card, targetSlot, deckTheme)).length;
-        if (count > 0) {
+        const scoredIds = new Set(activeScoringCards.map((sc) => sc.id));
+        const extraPlayedCount = cards.filter(
+          (card) => !scoredIds.has(card.id) && !isSilenced(card) && isCardInPositionalSlot(card, targetSlot, deckTheme)
+        ).length;
+        if (extraPlayedCount > 0) {
           didTrigger = true;
-          const totalSlotHeal = count * perCardAmt;
+          const totalSlotHeal = extraPlayedCount * perCardAmt;
           healBonus += totalSlotHeal;
           pushStep({
             fairySlotIndex: slotIdx,
@@ -842,7 +862,7 @@ export function evaluateFairyPipeline(context: FairyEvaluationContext): FairyEva
             fairyName: f.name,
             action: 'utility',
             addedHeal: totalSlotHeal,
-            description: `${f.name}: +${totalSlotHeal} Vida (${count} carta(s) do Naipe ${targetSlot})`
+            description: `${f.name}: +${totalSlotHeal} Vida (${extraPlayedCount} carta(s) extra do Naipe ${targetSlot})`
           });
         }
       }
@@ -1083,10 +1103,10 @@ export function applyScalingFairiesOnHandPlayed(
     } else if (key === 'pequenino') {
       const twosCount = scoringCards.filter((c) => c.order === 2 || c.isJokerCard || c.suit === 'JOKER').length;
       if (twosCount > 0) {
-        const gain = twosCount * 8;
-        const nextDmg = (f.accumulatedDamage || 0) + gain;
-        f.accumulatedDamage = nextDmg;
-        logs.push(`⭐ PEQUENINO DUAS ESTRELAS: +${gain} DANO PERMANENTE! (Total: +${nextDmg})`);
+        const gain = twosCount * 2;
+        const nextBurst = (f.accumulatedBurst || 0) + gain;
+        f.accumulatedBurst = nextBurst;
+        logs.push(`⭐ PEQUENINO DUAS ESTRELAS: +${gain} BURST PERMANENTE! (Total: +${nextBurst})`);
       }
     } else if (key === 'andarilho') {
       const hasFace = scoringCards.some(

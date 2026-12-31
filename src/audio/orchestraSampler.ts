@@ -55,14 +55,14 @@ const INSTRUMENT_SPECS: Record<SamplerInstrumentKey, InstrumentSpec> = {
   tremoloStrings: { kind: 'soundfont', sfInstrument: 'tremolo_strings', pan: -0.42, gain: 0.76, volume: 96, priority: 'secondary' },
   cellos: { kind: 'soundfont', sfInstrument: 'cello', pan: 0.3, gain: 0.9, volume: 104, priority: 'core' },
   contrabass: { kind: 'soundfont', sfInstrument: 'contrabass', pan: 0.45, gain: 0.94, volume: 106, priority: 'core' },
-  horns: { kind: 'soundfont', sfInstrument: 'french_horn', pan: -0.35, gain: 0.78, volume: 98, priority: 'core' },
+  horns: { kind: 'soundfont', sfInstrument: 'french_horn', pan: -0.35, gain: 0.84, volume: 102, priority: 'core' },
   timpani: { kind: 'soundfont', sfInstrument: 'timpani', pan: -0.12, gain: 0.62, volume: 82, priority: 'core' },
-  trumpets: { kind: 'soundfont', sfInstrument: 'trumpet', pan: 0.38, gain: 0.74, volume: 94, priority: 'secondary' },
+  trumpets: { kind: 'soundfont', sfInstrument: 'trumpet', pan: 0.34, gain: 0.8, volume: 98, priority: 'core' },
   trombone: { kind: 'soundfont', sfInstrument: 'trombone', pan: 0.26, gain: 0.86, volume: 102, priority: 'secondary' },
   tuba: { kind: 'soundfont', sfInstrument: 'tuba', pan: 0.38, gain: 0.94, volume: 108, priority: 'secondary' },
   choir: { kind: 'soundfont', sfInstrument: 'choir_aahs', pan: 0.0, gain: 0.7, volume: 90, priority: 'secondary' },
   harpsichord: { kind: 'soundfont', sfInstrument: 'harpsichord', pan: -0.38, gain: 0.9, volume: 102, priority: 'secondary' },
-  flute: { kind: 'soundfont', sfInstrument: 'flute', pan: -0.2, gain: 0.78, volume: 92, priority: 'secondary' },
+  flute: { kind: 'soundfont', sfInstrument: 'flute', pan: -0.18, gain: 0.88, volume: 102, priority: 'core' },
   piccolo: { kind: 'soundfont', sfInstrument: 'piccolo', pan: -0.24, gain: 0.72, volume: 90, priority: 'secondary' },
   oboe: { kind: 'soundfont', sfInstrument: 'oboe', pan: -0.08, gain: 0.82, volume: 96, priority: 'secondary' },
   clarinet: { kind: 'soundfont', sfInstrument: 'clarinet', pan: -0.14, gain: 0.84, volume: 98, priority: 'secondary' },
@@ -74,7 +74,7 @@ const INSTRUMENT_SPECS: Record<SamplerInstrumentKey, InstrumentSpec> = {
 
 const ALL_KEYS = Object.keys(INSTRUMENT_SPECS) as SamplerInstrumentKey[];
 const CORE_KEYS = ALL_KEYS.filter((k) => INSTRUMENT_SPECS[k].priority === 'core');
-const MAX_LOADED_INSTRUMENTS_DESKTOP = 10;
+const MAX_LOADED_INSTRUMENTS_DESKTOP = 12;
 
 /**
  * Detecta iPhone/iPad/iOS e dispositivos móveis com restrições rígidas de memória WebKit (Jetsam).

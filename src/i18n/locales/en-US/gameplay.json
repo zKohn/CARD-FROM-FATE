@@ -201,7 +201,7 @@
     "fairy-39-pequenino-duas-estrelas": {
       "name": "Wee Twin-Star",
       "title": "Smallest of Titans",
-      "description": "Permanently gains +8 Damage every time a 2-rank card scores.",
+      "description": "Permanently gains +2 Burst every time a 2-rank card scores.",
       "lore": "Underestimated by all, this sprite lifts humble numbers to colossal heights."
     },
     "fairy-40-vampiro-sedento": {
@@ -882,6 +882,11 @@
       "name": "Blood Offering Pact",
       "description": "Sacrifice 25% of your current HP to gain +1 Fairy Slot, +1 Hand, and +1 Discard this expedition.",
       "lore": "A daring offering that welcomes another spirit ally and accelerates deck mastery."
+    },
+    "contract-investimento-ilimitado": {
+      "name": "Unlimited Investment",
+      "description": "Allows coin gains per stage to exceed the $10 cap this adventure.",
+      "lore": "Shatters the merchant guild ceiling, unlocking boundless returns on every victory."
     }
   },
   "spells": {

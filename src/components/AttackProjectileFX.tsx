@@ -210,6 +210,14 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
       y: Math.max(24, Math.min(winH - 24, pos.y))
     });
 
+    // Padding seguro para o círculo de conjuração (evita cortes no topo e na esquerda no computador)
+    const castMarginX = compact ? 72 : Math.min(150, Math.round(winW * 0.22));
+    const castMarginY = compact ? 72 : Math.min(150, Math.round(winH * 0.24));
+    const clampCastOrigin = (pos: { x: number; y: number }) => ({
+      x: Math.max(castMarginX, Math.min(winW - castMarginX, pos.x)),
+      y: Math.max(castMarginY, Math.min(winH - castMarginY, pos.y))
+    });
+
     if (mageEl) {
       const r = mageEl.getBoundingClientRect();
       magePos = clampPos({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 });
@@ -222,11 +230,11 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
       });
     }
 
-    const src = isPlayer ? magePos : enemyPos;
+    const src = clampCastOrigin(isPlayer ? magePos : enemyPos);
     const dst = isPlayer ? enemyPos : magePos;
 
     setPositions({ src, dst });
-  }, [fxState]);
+  }, [fxState, compact]);
 
   // 2. Máquina de Estados da Sequência Canônica de Animação:
   // Conjuração (Conjurador Surgindo) -> Lançamento (Atravessando a Tela) -> Dano Contínuo (Barragem) -> Clímax -> Done
@@ -951,73 +959,84 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
           style={{ left: `${src.x}px`, top: `${src.y}px` }}
           className={`absolute -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center overflow-visible ${compact ? 'scale-50' : ''}`}
         >
-          {/* 1. Nebulosa Cósmica Etérea / Aura Mística de Fundo */}
+          {/* 1. Nebulosa Cósmica Etérea / Aura Mística de Fundo (atrás das runas) */}
           <div
-            className="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full opacity-70 blur-2xl animate-mystic-aura pointer-events-none"
+            className="absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full opacity-55 blur-2xl animate-mystic-aura pointer-events-none"
             style={{
-              background: `radial-gradient(circle, ${theme.coreGlow} 0%, rgba(255,255,255,0.45) 35%, transparent 70%)`
+              background: `radial-gradient(circle, ${theme.coreGlow} 0%, ${castStyleMeta.accentColor}66 38%, transparent 72%)`
             }}
           />
 
+          {/* Disco sutil de contraste para que as runas dos círculos Raros+ brilhem com nitidez cirúrgica */}
+          {castStyleMeta.rarity !== 'common' && (
+            <div
+              aria-hidden="true"
+              className="absolute w-44 h-44 sm:w-60 sm:h-60 rounded-full pointer-events-none"
+              style={{
+                background: `radial-gradient(circle, rgba(2,6,23,0.72) 0%, rgba(2,6,23,0.48) 54%, rgba(2,6,23,0) 76%)`
+              }}
+            />
+          )}
+
           {/* 2. Ondas de Choque Arcanas Concêntricas em Expansão */}
           <div
-            className="absolute w-36 h-36 sm:w-48 sm:h-48 rounded-full border-2 border-white/60 animate-ping opacity-60"
-            style={{ animationDuration: '1.4s' }}
+            className="absolute w-36 h-36 sm:w-48 sm:h-48 rounded-full border border-white/55 animate-ping opacity-55"
+            style={{ animationDuration: '1.35s' }}
           />
           <div
-            className="absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full border border-amber-300/80 animate-ping opacity-75"
-            style={{ animationDuration: '0.9s' }}
+            className="absolute w-24 h-24 sm:w-36 sm:h-36 rounded-full border border-amber-300/65 animate-ping opacity-60"
+            style={{ animationDuration: '0.95s' }}
           />
 
-          {/* Camada exclusiva do Estilo de Conjuração desbloqueável (Raro+) */}
+          {/* Camada de aura externa exclusiva do Estilo de Conjuração desbloqueável (Raro+) — sempre ATRÁS das runas */}
           {castStyleMeta.rarity !== 'common' && (
             <>
               <div
                 aria-hidden="true"
-                className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full opacity-55 blur-xl animate-pulse pointer-events-none"
+                className="absolute w-52 h-52 sm:w-68 sm:h-68 rounded-full opacity-45 blur-xl animate-pulse pointer-events-none"
                 style={{
-                  background: `radial-gradient(circle, ${theme.coreGlow} 0%, ${castStyleMeta.accentColor}44 45%, transparent 72%)`
+                  background: `radial-gradient(circle, transparent 35%, ${castStyleMeta.accentColor}55 62%, transparent 80%)`
                 }}
               />
               {(activeCastStyle === 'runic_nova' || activeCastStyle === 'leaf_bloom') && (
                 <div
                   aria-hidden="true"
-                  className="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border-4 border-dashed animate-spin pointer-events-none"
-                  style={{ borderColor: castStyleMeta.accentColor, animationDuration: '2.4s' }}
+                  className="absolute w-52 h-52 sm:w-64 sm:h-64 rounded-full border-2 border-dashed animate-spin pointer-events-none opacity-75"
+                  style={{ borderColor: castStyleMeta.accentColor, animationDuration: '2.8s' }}
                 />
               )}
               {(activeCastStyle === 'meteor_impact' || activeCastStyle === 'phoenix_wings') && (
                 <div
                   aria-hidden="true"
-                  className="absolute w-44 h-44 sm:w-60 sm:h-60 rotate-45 border-2 animate-ping pointer-events-none"
-                  style={{ borderColor: castStyleMeta.accentColor, animationDuration: '1.05s' }}
+                  className="absolute w-40 h-40 sm:w-52 sm:h-52 rotate-45 border-2 animate-ping pointer-events-none opacity-75"
+                  style={{ borderColor: castStyleMeta.accentColor, animationDuration: '1.15s' }}
                 />
               )}
               {activeCastStyle === 'eclipse_pulse' && (
                 <div
                   aria-hidden="true"
-                  className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-slate-950/65 border-2 pointer-events-none animate-pulse"
-                  style={{ borderColor: castStyleMeta.accentColor, boxShadow: `0 0 38px ${castStyleMeta.accentColor}` }}
+                  className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full border-2 pointer-events-none animate-pulse opacity-80"
+                  style={{ borderColor: castStyleMeta.accentColor, boxShadow: `0 0 36px ${castStyleMeta.accentColor}` }}
                 />
               )}
               {(activeCastStyle === 'solar_zenith' || activeCastStyle === 'astral_serpent') && (
                 <div
                   aria-hidden="true"
-                  className="absolute w-60 h-60 sm:w-76 sm:h-76 rounded-full border-2 animate-spin pointer-events-none"
+                  className="absolute w-56 h-56 sm:w-68 sm:h-68 rounded-full border-2 animate-spin pointer-events-none opacity-85"
                   style={{
                     borderColor: `${castStyleMeta.accentColor} ${castStyleMeta.secondaryColor} transparent ${castStyleMeta.secondaryColor}`,
-                    animationDuration: '1.8s'
+                    animationDuration: '2.1s'
                   }}
                 />
               )}
               {(activeCastStyle === 'abyssal_vortex' || activeCastStyle === 'astral_serpent') && (
                 <div
                   aria-hidden="true"
-                  className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-[5px] border-dotted animate-spin pointer-events-none"
+                  className="absolute w-56 h-56 sm:w-68 sm:h-68 rounded-full border-[3px] border-dotted animate-spin pointer-events-none opacity-80"
                   style={{
                     borderColor: castStyleMeta.accentColor,
-                    boxShadow: `inset 0 0 36px ${castStyleMeta.accentColor}88`,
-                    animationDuration: '1.3s',
+                    boxShadow: `0 0 32px ${castStyleMeta.accentColor}66`,
+                    animationDuration: '1.6s',
                     animationDirection: 'reverse'
                   }}
                 />
@@ -1026,68 +1045,93 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                 <>
                   <div
                     aria-hidden="true"
-                    className="absolute w-56 h-2 rotate-45 pointer-events-none animate-pulse"
+                    className="absolute w-56 sm:w-68 h-1 rotate-45 pointer-events-none animate-pulse opacity-75"
                     style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #fde68a, ${castStyleMeta.accentColor}, transparent)` }}
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute w-56 h-2 -rotate-45 pointer-events-none animate-pulse"
+                    className="absolute w-56 sm:w-68 h-1 -rotate-45 pointer-events-none animate-pulse opacity-75"
                     style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #fde68a, ${castStyleMeta.accentColor}, transparent)` }}
                   />
                 </>
               )}
+
+              {/* Feixes prismáticos sutis ATRÁS da mandala (sem ofuscar as runas) */}
+              <div
+                aria-hidden="true"
+                className={`absolute inset-0 flex items-center justify-center animate-star-flare pointer-events-none ${
+                  castStyleMeta.rarity === 'rare' ? 'scale-75 opacity-35' : 'opacity-45'
+                }`}
+              >
+                <div
+                  className="absolute w-56 h-1.5 sm:w-72 sm:h-2 rounded-full"
+                  style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.accentColor}, #ffffff, ${castStyleMeta.accentColor}, transparent)` }}
+                />
+                <div
+                  className="absolute w-1.5 h-56 sm:w-2 sm:h-72 rounded-full"
+                  style={{ background: `linear-gradient(180deg, transparent, ${castStyleMeta.accentColor}, #ffffff, ${castStyleMeta.accentColor}, transparent)` }}
+                />
+                {(castStyleMeta.rarity === 'legendary' || castStyleMeta.rarity === 'unique') && (
+                  <>
+                    <div
+                      className="absolute w-44 h-1 sm:w-60 sm:h-1.5 rounded-full rotate-45 opacity-80"
+                      style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.secondaryColor}, #ffffff, ${castStyleMeta.secondaryColor}, transparent)` }}
+                    />
+                    <div
+                      className="absolute w-44 h-1 sm:w-60 sm:h-1.5 rounded-full -rotate-45 opacity-80"
+                      style={{ background: `linear-gradient(90deg, transparent, ${castStyleMeta.secondaryColor}, #ffffff, ${castStyleMeta.secondaryColor}, transparent)` }}
+                    />
+                  </>
+                )}
+              </div>
             </>
           )}
 
-          {/* 3. Círculo de Conjuração Progressivo por Raridade (Básico minimalista -> Único com 6 anéis, 20 runas e partículas) */}
+          {/* 3. Círculo de Conjuração em Primeiro Plano (escala equilibrada para nunca cortar no topo/esquerda) */}
           <CastCircleSvg
             castStyle={activeCastStyle}
-            strokeColor={theme.strokeColor}
-            coreGlow={theme.coreGlow}
-            className="w-48 h-48 sm:w-64 sm:h-64 absolute pointer-events-none drop-shadow-[0_0_16px_rgba(255,255,255,0.7)]"
+            strokeColor={castStyleMeta.rarity === 'common' ? theme.strokeColor : castStyleMeta.accentColor}
+            coreGlow={castStyleMeta.rarity === 'common' ? theme.coreGlow : castStyleMeta.accentColor}
+            className={`${
+              castStyleMeta.rarity === 'unique' || castStyleMeta.rarity === 'legendary'
+                ? 'w-52 h-52 sm:w-64 sm:h-64'
+                : castStyleMeta.rarity === 'epic' || castStyleMeta.rarity === 'rare'
+                  ? 'w-48 h-48 sm:w-60 sm:h-60'
+                  : 'w-44 h-44 sm:w-56 sm:h-56'
+            } absolute z-20 pointer-events-none drop-shadow-[0_0_18px_rgba(255,255,255,0.65)]`}
           />
 
-          {/* 4. Super Estrela Arcana de 8 Pontas Radiante (escala com o prestígio do círculo) */}
-          {castStyleMeta.rarity !== 'common' && (
+          {/* 4. Núcleo Central:
+              - Círculos simples (Comum): mantêm a ideia do orbe elemental + losango central.
+              - Círculos Raros/Épicos/Lendários/Únicos: apenas um ponto focal translúcido minúsculo para nunca cobrir as runas! */}
+          {castStyleMeta.rarity === 'common' ? (
+            <>
+              <div
+                className={`w-16 h-16 sm:w-20 sm:h-20 opacity-75 rounded-full ${theme.blastColor} animate-charge-pulse z-10`}
+                style={{ boxShadow: `0 0 36px ${theme.coreGlow}` }}
+              />
+              <div className="absolute z-30 w-11 h-11 sm:w-13 sm:h-13 rounded-lg rotate-45 bg-white/95 shadow-[0_0_28px_#ffffff] flex items-center justify-center border-2 border-amber-200">
+                <span className="-rotate-45 text-base sm:text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
+                  {theme.icon}
+                </span>
+              </div>
+            </>
+          ) : (
             <div
-              className={`absolute inset-0 flex items-center justify-center animate-star-flare pointer-events-none ${
-                castStyleMeta.rarity === 'rare' ? 'scale-75 opacity-65' : ''
-              }`}
-            >
-              {/* Feixes Cardinais Principais com Efeito Prisma/Diamante */}
-              <div className="absolute w-52 h-4 sm:w-72 sm:h-5 bg-gradient-to-r from-transparent via-white to-transparent rounded-full opacity-95 shadow-[0_0_35px_#ffffff]" />
-              <div className="absolute w-4 h-52 sm:w-5 sm:h-72 bg-gradient-to-b from-transparent via-white to-transparent rounded-full opacity-95 shadow-[0_0_35px_#ffffff]" />
-              {(castStyleMeta.rarity === 'legendary' || castStyleMeta.rarity === 'unique') && (
-                <>
-                  {/* Feixes Diagonais Secundários em X */}
-                  <div className="absolute w-40 h-2.5 sm:w-56 sm:h-3 bg-gradient-to-r from-transparent via-white to-transparent rounded-full rotate-45 opacity-90 shadow-[0_0_24px_#ffffff]" />
-                  <div className="absolute w-40 h-2.5 sm:w-56 sm:h-3 bg-gradient-to-r from-transparent via-white to-transparent rounded-full -rotate-45 opacity-90 shadow-[0_0_24px_#ffffff]" />
-                </>
-              )}
-            </div>
+              aria-hidden="true"
+              className="absolute z-30 w-7 h-7 sm:w-9 sm:h-9 rounded-full animate-pulse pointer-events-none"
+              style={{
+                background: `radial-gradient(circle, #ffffff 0%, ${castStyleMeta.accentColor}cc 48%, transparent 78%)`,
+                boxShadow: `0 0 22px ${castStyleMeta.accentColor}, 0 0 10px #ffffff`
+              }}
+            />
           )}
 
-          {/* 5. Orbe de Carga de Plasma Denso */}
-          <div
-            className={`${
-              castStyleMeta.rarity === 'common'
-                ? 'w-20 h-20 sm:w-24 sm:h-24 opacity-70'
-                : 'w-28 h-28 sm:w-36 sm:h-36 opacity-85'
-            } rounded-full ${theme.blastColor} animate-charge-pulse shadow-[0_0_50px_${theme.coreGlow}]`}
-          />
-
-          {/* 6. Núcleo Incandescente com Diamante Místico e Ícone Elemental */}
-          <div className="absolute w-14 h-14 sm:w-16 sm:h-16 rounded-xl rotate-45 bg-white shadow-[0_0_40px_#ffffff] flex items-center justify-center border-2 border-amber-200">
-            <span className="-rotate-45 text-lg sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-              {theme.icon}
-            </span>
-          </div>
-
-          {/* 7. Motes Arcanos Flutuantes Orbitando a Conjuração (apenas círculos Épicos+) */}
+          {/* 5. Motes Arcanos Flutuantes Orbitando a Conjuração (apenas círculos Épicos+) */}
           {(castStyleMeta.rarity === 'epic' ||
             castStyleMeta.rarity === 'legendary' ||
             castStyleMeta.rarity === 'unique') && (
-            <div className="absolute w-48 h-48 animate-spin pointer-events-none" style={{ animationDuration: '5.5s' }}>
+            <div className="absolute z-30 w-52 h-52 sm:w-64 sm:h-64 animate-spin pointer-events-none" style={{ animationDuration: '5.2s' }}>
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#fff]" />
               <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fde047]" />
               <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]" />

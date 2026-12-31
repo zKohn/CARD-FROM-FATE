@@ -223,8 +223,8 @@ export const ACHIEVEMENT_REGISTRY: AchievementDefinition[] = [
   {
     id: 'ach-tournament-supreme',
     steamApiName: 'ACH_TOURNAMENT_SUPREME',
-    title: 'Arquimago Supremo da Arena',
-    description: 'Conquiste o Torneio de Magia na dificuldade Supremo.',
+    title: 'Lendário Campeão do Coliseu',
+    description: 'Conquiste o Torneio das Lendas (Supremo) no Coliseu Arcano.',
     category: 'maestria',
     iconKey: 'crown',
     evaluate: (s) => progressRatio(s.clearedTournamentDifficulties.includes('supremo') ? 1 : 0, 1)

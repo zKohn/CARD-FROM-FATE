@@ -144,12 +144,14 @@ export class CutInOverlay {
       this.resolveActive = resolve;
 
       const root = document.createElement('div');
-      root.className = `vfx-cutin-root${reduced ? ' vfx-reduced-motion' : ''}`;
+      const isWaterSuit = payload.suit === 'agua';
+      root.className = `vfx-cutin-root vfx-suit-${payload.suit}${reduced ? ' vfx-reduced-motion' : ''}`;
       root.setAttribute('role', 'presentation');
       root.style.setProperty('--vfx-primary', palette.primary);
       root.style.setProperty('--vfx-secondary', palette.secondary);
       root.style.setProperty('--vfx-core', palette.core);
       root.style.setProperty('--vfx-glow', palette.glow);
+      root.style.setProperty('--vfx-dark-bg', palette.darkBg);
 
       // Letterbox + Vinheta + Aberração Cromática nas bordas
       const topBar = document.createElement('div');
@@ -164,6 +166,64 @@ export class CutInOverlay {
       root.appendChild(bottomBar);
       root.appendChild(vignette);
       root.appendChild(chroma);
+
+      // Camada aquática dedicada para feitiços de tela preta de Água (ondas, cáusticas, bolhas e ondulações)
+      if (isWaterSuit) {
+        const caustics = document.createElement('div');
+        caustics.className = 'vfx-water-caustics';
+        root.appendChild(caustics);
+
+        if (!reduced) {
+          const rippleOuter = document.createElement('div');
+          rippleOuter.className = 'vfx-water-ripple';
+          const rippleInner = document.createElement('div');
+          rippleInner.className = 'vfx-water-ripple vfx-water-ripple-delayed';
+          root.appendChild(rippleOuter);
+          root.appendChild(rippleInner);
+
+          const bubblesWrap = document.createElement('div');
+          bubblesWrap.className = 'vfx-water-bubbles';
+          for (let i = 0; i < 14; i++) {
+            const b = document.createElement('span');
+            b.className = 'vfx-water-bubble';
+            const size = 6 + ((i * 7) % 16);
+            b.style.left = `${4 + ((i * 7.1) % 92)}%`;
+            b.style.width = `${size}px`;
+            b.style.height = `${size}px`;
+            b.style.animationDelay = `${(i % 7) * 140}ms`;
+            b.style.animationDuration = `${1100 + (i % 5) * 260}ms`;
+            bubblesWrap.appendChild(b);
+          }
+          root.appendChild(bubblesWrap);
+        }
+
+        const waveSvg = document.createElementNS(SVG_NS, 'svg');
+        waveSvg.setAttribute('viewBox', '0 0 1200 180');
+        waveSvg.setAttribute('preserveAspectRatio', 'none');
+        waveSvg.setAttribute('class', 'vfx-water-waves');
+        const waveBack = document.createElementNS(SVG_NS, 'path');
+        waveBack.setAttribute(
+          'd',
+          'M0,115 C150,55 300,155 480,95 C660,35 840,145 1020,88 C1110,60 1160,78 1200,92 L1200,180 L0,180 Z'
+        );
+        waveBack.setAttribute('class', 'vfx-water-wave-back');
+        const waveFront = document.createElementNS(SVG_NS, 'path');
+        waveFront.setAttribute(
+          'd',
+          'M0,132 C180,82 340,165 540,110 C740,55 920,155 1100,104 C1150,90 1180,100 1200,112 L1200,180 L0,180 Z'
+        );
+        waveFront.setAttribute('class', 'vfx-water-wave-front');
+        const waveFoam = document.createElementNS(SVG_NS, 'path');
+        waveFoam.setAttribute(
+          'd',
+          'M0,132 C180,82 340,165 540,110 C740,55 920,155 1100,104 C1150,90 1180,100 1200,112'
+        );
+        waveFoam.setAttribute('class', 'vfx-water-wave-foam');
+        waveSvg.appendChild(waveBack);
+        waveSvg.appendChild(waveFront);
+        waveSvg.appendChild(waveFoam);
+        root.appendChild(waveSvg);
+      }
 
       if (spec.diagonalSlash && !reduced) {
         const slash = document.createElement('div');
@@ -257,18 +317,34 @@ export class CutInOverlay {
         return el;
       };
 
-      // Camadas duplicadas RGB para aberração cromática (Caos / Abismo / Desespero / 2 telas)
+      // Camadas duplicadas RGB para aberração cromática (Água usa azul abissal + ciano cristalino em vez de rosa)
+      const splitLeftColor = isWaterSuit ? '#0284c7' : '#ff246e';
+      const splitRightColor = isWaterSuit ? '#67e8f9' : '#22d3ee';
       const rgbRed =
-        spec.rgbSplit || mood === 'desespero' || hasTwoScreens
-          ? makeSvgLine(-4, 0, '#ff246e', 'none', 0, spec.rgbSplit || mood === 'desespero' ? 0.72 : 0.45)
+        spec.rgbSplit || mood === 'desespero' || hasTwoScreens || isWaterSuit
+          ? makeSvgLine(
+              -4,
+              isWaterSuit ? 2 : 0,
+              splitLeftColor,
+              'none',
+              0,
+              isWaterSuit ? 0.68 : spec.rgbSplit || mood === 'desespero' ? 0.72 : 0.45
+            )
           : null;
       const rgbCyan =
-        spec.rgbSplit || mood === 'desespero' || hasTwoScreens
-          ? makeSvgLine(4, 0, '#22d3ee', 'none', 0, spec.rgbSplit || mood === 'desespero' ? 0.72 : 0.45)
+        spec.rgbSplit || mood === 'desespero' || hasTwoScreens || isWaterSuit
+          ? makeSvgLine(
+              4,
+              isWaterSuit ? -2 : 0,
+              splitRightColor,
+              'none',
+              0,
+              isWaterSuit ? 0.68 : spec.rgbSplit || mood === 'desespero' ? 0.72 : 0.45
+            )
           : null;
 
-      const mainStrokeColor = mood === 'desespero' ? '#7f1d1d' : palette.primary;
-      const mainText = makeSvgLine(0, 0, '#ffffff', mainStrokeColor, 2.2, 1);
+      const mainStrokeColor = mood === 'desespero' ? '#7f1d1d' : isWaterSuit ? '#0ea5e9' : palette.primary;
+      const mainText = makeSvgLine(0, 0, isWaterSuit ? '#e0f2fe' : '#ffffff', mainStrokeColor, isWaterSuit ? 2.6 : 2.2, 1);
 
       if (rgbRed) textGroup.appendChild(rgbRed);
       if (rgbCyan) textGroup.appendChild(rgbCyan);
@@ -336,8 +412,10 @@ export class CutInOverlay {
             2,
             Math.round(spec.maxScale * entryEase * climaxSpike * fadeTail * (0.65 + 0.35 * Math.abs(wave)))
           );
-          const fx = (spec.baseFreqX * (0.85 + 0.3 * Math.sin(elapsed * 0.017))).toFixed(4);
-          const fy = (spec.baseFreqY * (0.85 + 0.3 * Math.cos(elapsed * 0.021))).toFixed(4);
+          const fxMult = isWaterSuit ? 0.68 : 1.0;
+          const fyMult = isWaterSuit ? 1.25 : 1.0;
+          const fx = (spec.baseFreqX * fxMult * (0.85 + 0.3 * Math.sin(elapsed * 0.017))).toFixed(4);
+          const fy = (spec.baseFreqY * fyMult * (0.85 + 0.3 * Math.cos(elapsed * 0.021))).toFixed(4);
           turb.setAttribute('baseFrequency', `${fx} ${fy}`);
           if (Math.floor(elapsed / 90) !== seedTick) {
             seedTick = Math.floor(elapsed / 90);

@@ -80,7 +80,8 @@ import {
   SCORE_MILESTONE_DEFS,
   SIMPLE_MISSIONS,
   SPECIAL_MISSIONS,
-  getMissionRewardGrimoire
+  getMissionRewardGrimoire,
+  usesNoJokerChallenge
 } from './data/missions';
 import {
   ACADEMY_PUZZLES,
@@ -293,6 +294,7 @@ const createEmptyAdventureState = (): AdventureRunState => ({
   initialShieldBonus: 0,
   extraHandsBonus: 0,
   allowDuplicateFairies: false,
+  unlimitedCoinGain: false,
   allPurchasedFairiesHidden: false,
   specialCards: [] as Card[],
   handsPlayedByCategory: {} as Record<string, number>,
@@ -638,7 +640,7 @@ export const App: React.FC = () => {
   const [pwaUpdate, setPwaUpdate] = useState<PwaUpdateHandle | null>(null);
   const [rankUpBanner, setRankUpBanner] = useState<MageRank | null>(null);
   const [missionsState, setMissionsState] = useState(() => loadMissionsState());
-  const missionRunRef = useRef({ usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 });
+  const missionRunRef = useRef({ usedFairies: false, usedContracts: false, usedJoker: false, usedAce: false, handsPlayed: 0 });
   const [isTrainingMode, setIsTrainingMode] = useState(false);
   const [isTrainingLoadoutOpen, setIsTrainingLoadoutOpen] = useState(false);
   const [isTrainingSimOpen, setIsTrainingSimOpen] = useState(false);
@@ -866,6 +868,7 @@ export const App: React.FC = () => {
   const triggerComebackMusic = useCallback(() => {
     if (comebackMusicTimerRef.current !== null) {
       clearTimeout(comebackMusicTimerRef.current);
+      comebackMusicTimerRef.current = null;
     }
     setComebackMusicActive(true);
     if (isSpellCastingRef.current) {
@@ -874,10 +877,6 @@ export const App: React.FC = () => {
       pendingStingerRef.current = null;
       sounds.playComebackStinger();
     }
-    comebackMusicTimerRef.current = setTimeout(() => {
-      comebackMusicTimerRef.current = null;
-      setComebackMusicActive(false);
-    }, 16000);
   }, []);
 
   const triggerJokerMusicStinger = useCallback(() => {
@@ -1916,7 +1915,7 @@ export const App: React.FC = () => {
         !academySessionRef.current &&
         damage > 0 &&
         enemyStateRef.current.maxHp > 0 &&
-        enemyStateRef.current.maxHp < 999999
+        enemyStateRef.current.id !== 'm-training-scarecrow'
       ) {
         const enemyMax = impactMeta?.enemyMaxHp ?? enemyStateRef.current.maxHp;
         const enemyBefore = impactMeta?.enemyHpBefore ?? enemyStateRef.current.hp;
@@ -1929,8 +1928,7 @@ export const App: React.FC = () => {
             playerMaxHp: playerRef.current.maxHp,
             enemyHpBefore: enemyBefore,
             enemyMaxHp: enemyMax,
-            damageDealt: Math.max(0, enemyBefore - enemyAfter),
-            isPowerfulBlow: impactMeta?.isPowerfulBlow ?? dmgRatio >= 0.25
+            damageDealt: Math.max(0, enemyBefore - enemyAfter)
           })
         ) {
           triggerComebackMusic();
@@ -2019,6 +2017,7 @@ export const App: React.FC = () => {
     },
     onJokerTransformed: () => {
       setIsJokerTransforming(false);
+      missionRunRef.current.usedJoker = true;
       if (activeDungeon?.mode === 'tournament') {
         tournamentJustTransformedRef.current = true;
         pulseCrowdHype('wild');
@@ -2031,7 +2030,7 @@ export const App: React.FC = () => {
       recordDailyRunOutcome(true);
     },
     onDungeonCompleted: (dungeonId) => {
-      const { usedFairies, usedContracts, usedAce, handsPlayed } = missionRunRef.current;
+      const { usedFairies, usedContracts, usedJoker, usedAce, handsPlayed } = missionRunRef.current;
       const activeSeals = activeDungeon?.activeRiskSeals || [];
       if (activeSeals.length > 0) {
         setMaxRiskSealsClearedByDungeon((prev) => ({
@@ -2062,9 +2061,12 @@ export const App: React.FC = () => {
         });
       }
       incrementSimpleProgress('simple-win-dungeon', 1);
+      const dungeonObj = getDungeonById(dungeonId);
+      const usesNoJoker = dungeonObj ? usesNoJokerChallenge(dungeonObj.difficulty) : false;
+      const passedSecondChallenge = usesNoJoker ? !usedJoker : !usedContracts;
       const toComplete = [`clear-${dungeonId}`];
       if (!usedFairies) toComplete.push(`no-fairies-${dungeonId}`);
-      if (!usedContracts) toComplete.push(`no-contracts-${dungeonId}`);
+      if (passedSecondChallenge) toComplete.push(`no-contracts-${dungeonId}`);
       if (!usedAce) toComplete.push('special-no-aces');
       const lowHandsMission = MISSIONS.find((m) => m.id === `low-hands-${dungeonId}`);
       if (lowHandsMission?.maxHandsAllowed && handsPlayed <= lowHandsMission.maxHandsAllowed) {
@@ -2097,7 +2099,6 @@ export const App: React.FC = () => {
         toComplete.push('special-ryone-with-bia');
       }
       markMissionsCompleted(toComplete);
-      const dungeonObj = getDungeonById(dungeonId);
       const dungeonTitle = dungeonObj?.completionReward?.title;
       if (dungeonTitle && !playerRef.current.unlockedTitles?.includes(dungeonTitle)) {
         enqueueAchievement({
@@ -2117,7 +2118,7 @@ export const App: React.FC = () => {
           currentWinStreak: nextStreak,
           bestWinStreak: Math.max(prev.bestWinStreak, nextStreak),
           perfectRunsNoFairies: prev.perfectRunsNoFairies + (!usedFairies ? 1 : 0),
-          perfectRunsNoContracts: prev.perfectRunsNoContracts + (!usedContracts ? 1 : 0)
+          perfectRunsNoContracts: prev.perfectRunsNoContracts + (passedSecondChallenge ? 1 : 0)
         };
       });
     },
@@ -2335,7 +2336,7 @@ export const App: React.FC = () => {
   const isCastSequenceActive =
     currentScreen === 'battle' &&
     battleEndStatus === null &&
-    (isCombatBusy || isScoringSequence || attackFX !== null || activeCutIn !== null || isJokerBuildUpNow);
+    (isScoringSequence || attackFX !== null || activeCutIn !== null || isJokerBuildUpNow);
   const spellAudioFocus: SpellFocusLevel =
     currentScreen !== 'battle'
       ? 'none'
@@ -2379,20 +2380,26 @@ export const App: React.FC = () => {
       isAcademyPickerOpen ||
       tournamentBracketIntro !== null;
 
-    const isLowHpOrResources =
-      !isTrainingMode &&
-      !academySession &&
-      battleEndStatus === null &&
-      (player.hp < player.maxHp * 0.25 || (player.spellsLeft + player.discardsLeft) <= 3);
-
-    const isEnemyLowHp =
+    const inActiveRealCombat =
       !isTrainingMode &&
       !academySession &&
       !activePuzzle &&
-      battleEndStatus === null &&
+      battleEndStatus === null;
+    const playerHpRatio = player.maxHp > 0 ? player.hp / player.maxHp : 1;
+
+    // Degraus complementares de tensão baseados na vida do jogador:
+    // Perigo: < 25% da vida do jogador
+    const isLowHpOrResources = inActiveRealCombat && playerHpRatio < 0.25;
+
+    // Suspense (degrau anterior ao Perigo): entre 25% e 50% da vida do jogador
+    const isSuspenseWarning =
+      inActiveRealCombat && !isLowHpOrResources && playerHpRatio < 0.5;
+
+    const isEnemyLowHp =
+      inActiveRealCombat &&
       enemy.maxHp > 0 &&
       enemy.hp > 0 &&
-      enemy.hp < enemy.maxHp * 0.25;
+      enemy.hp / enemy.maxHp < 0.25;
 
     const isBossEncounter =
       Boolean(activeDungeon) &&
@@ -2412,6 +2419,7 @@ export const App: React.FC = () => {
       comebackMusicActive,
       isEnemyLowHp,
       isLowHpOrResources,
+      isSuspenseWarning,
       isBossEncounter
     });
     sounds.setMusicMode(nextMode);
@@ -3544,7 +3552,7 @@ export const App: React.FC = () => {
   }, [handleExitAcademy]);
 
   const handleStartDungeon = (dungeonId: string, _riskSeals?: RiskSealId[]) => {
-    missionRunRef.current = { usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 };
+    missionRunRef.current = { usedFairies: false, usedContracts: false, usedJoker: false, usedAce: false, handsPlayed: 0 };
     resetRunTelemetry();
     startDungeonFloor(dungeonId, 1, 1, []);
   };
@@ -3560,7 +3568,7 @@ export const App: React.FC = () => {
       sounds.playUnequip();
       return;
     }
-    missionRunRef.current = { usedFairies: false, usedContracts: false, usedAce: false, handsPlayed: 0 };
+    missionRunRef.current = { usedFairies: false, usedContracts: false, usedJoker: false, usedAce: false, handsPlayed: 0 };
     resetRunTelemetry();
     setIsDailyModalOpen(false);
     setIsTrainingMode(false);
@@ -6480,6 +6488,7 @@ export const App: React.FC = () => {
                           permanentRunDmg: permDmg,
                           permanentRunBurst: permBurst,
                           allowDuplicateFairies: allowDup,
+                          unlimitedCoinGain: nextIds.includes('contract-investimento-ilimitado'),
                           allPurchasedFairiesHidden: allHidden
                         }
                       };

@@ -23,6 +23,15 @@ export function computeSpeedMissionMaxHands(
   return Math.ceil(totalRounds * rate);
 }
 
+/**
+ * Expedições até o nível Médio mantêm a condição "Sem Contratos".
+ * Expedições Difícil, Expert e Supremo usam "Sem Transformação Joker",
+ * pois grimórios de outras linhagens já começam com contratos embutidos.
+ */
+export function usesNoJokerChallenge(difficulty: DungeonDifficulty): boolean {
+  return difficulty === 'dificil' || difficulty === 'expert' || difficulty === 'supremo';
+}
+
 export type MissionTabType = 'simples' | 'longa' | 'especial' | 'completas';
 
 export interface MissionDefinition {
@@ -39,6 +48,7 @@ export interface MissionDefinition {
   maxHandsAllowed?: number;
   requiresNoFairies?: boolean;
   requiresNoContracts?: boolean;
+  requiresNoJoker?: boolean;
   isHidden?: boolean;
   hiddenRunes?: string;
   rewardXp: number;
@@ -48,19 +58,20 @@ export interface MissionDefinition {
   easterEggId?: string;
 }
 
-// Vincula todos os 16 grimórios desbloqueáveis a missões longas seguindo a curva de raridade:
-// Raros = Fácil | Épicos = Médio | Lendários = Difícil | Únicos = Expert
-const GRIMOIRE_REWARD_BY_MISSION: Record<string, string> = {
+// REGRA OFICIAL: Todos os 16 grimórios desbloqueáveis vêm EXCLUSIVAMENTE de missões de vencer expedições (`clear-*`),
+// nunca de missões Sem Fadas, Velocidade Arcana ou restrições secundárias.
+// Curva de raridade: Raros = Fácil | Épicos = Médio | Lendários = Difícil | Únicos = Expert
+const GRIMOIRE_REWARD_BY_MISSION: Record<`clear-${string}`, string> = {
   // Élfico
-  'no-fairies-dungeon-raizes-facil': 'gr-rar-elfico',       // Raro -> Fácil
+  'clear-dungeon-raizes-facil': 'gr-rar-elfico',            // Raro -> Fácil
   'clear-dungeon-raizes-medio': 'gr-epi-elfico',            // Épico -> Médio
-  'low-hands-dungeon-bosque-elfico-dificil': 'gr-leg-elfico', // Lendário -> Difícil
-  'no-fairies-dungeon-pinaculo-expert': 'gr-uni-elfico',    // Único -> Expert
+  'clear-dungeon-bosque-elfico-dificil': 'gr-leg-elfico',   // Lendário -> Difícil
+  'clear-dungeon-pinaculo-expert': 'gr-uni-elfico',         // Único -> Expert
   // Sombrio
   'clear-dungeon-cripta-subterranea': 'gr-rar-sombrio',     // Raro -> Fácil
   'clear-dungeon-cripta-subterranea-medio': 'gr-epi-sombrio', // Épico -> Médio
   'clear-dungeon-sepulcro-dificil': 'gr-leg-sombrio',       // Lendário -> Difícil
-  'no-fairies-dungeon-sepulcro-expert': 'gr-uni-sombrio',   // Único -> Expert
+  'clear-dungeon-sepulcro-expert': 'gr-uni-sombrio',        // Único -> Expert
   // Luz / Iluminado
   'clear-dungeon-mare-facil': 'gr-rar-iluminado',           // Raro -> Fácil
   'clear-dungeon-refugio-costa': 'gr-epi-aurora',           // Épico -> Médio
@@ -70,7 +81,7 @@ const GRIMOIRE_REWARD_BY_MISSION: Record<string, string> = {
   'clear-dungeon-acampamento-ladroes-facil': 'gr-rar-vazio', // Raro -> Fácil
   'clear-dungeon-pinaculo-medio': 'gr-epi-vazio',           // Épico -> Médio
   'clear-dungeon-laboratorio-kairo': 'gr-leg-vazio',        // Lendário -> Difícil
-  'no-fairies-dungeon-vortice-vazio': 'gr-uni-kohn'         // Único -> Expert
+  'clear-dungeon-vortice-vazio': 'gr-uni-kohn'              // Único -> Expert
 };
 
 export function getMissionRewardGrimoire(grimoireId?: string): GrimoireItem | undefined {
@@ -155,9 +166,9 @@ export const LONG_MISSIONS: MissionDefinition[] = [
     rewardTitle: 'Calouro da Academia'
   },
 
-  // 1. Vencer cada dungeon específica (desbloqueia os grimórios principais)
+  // 1. Vencer cada dungeon específica (única fonte de grimórios nas missões)
   ...DUNGEONS.map((d) => {
-    const id = `clear-${d.id}`;
+    const id: `clear-${string}` = `clear-${d.id}`;
     return {
       id,
       title: `Conquistar: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
@@ -183,25 +194,28 @@ export const LONG_MISSIONS: MissionDefinition[] = [
       description: `Vença ${d.name} (${d.difficultyLabel}) sem usar nenhuma Fada durante toda a expedição.`,
       dungeonId: d.id,
       requiresNoFairies: true,
-      rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.2) / 10)),
-      rewardGrimoireId: GRIMOIRE_REWARD_BY_MISSION[id]
+      rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.2) / 10))
     };
   }),
 
-  // 3. Vencer cada dungeon sem usar contratos
+  // 3. Vencer cada dungeon sem contratos (Iniciante/Fácil/Médio) ou sem Transformação Joker (Difícil/Expert/Supremo)
   ...DUNGEONS.map((d) => {
     const id = `no-contracts-${d.id}`;
+    const noJoker = usesNoJokerChallenge(d.difficulty);
     return {
       id,
-      title: `Sem Contratos: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
+      title: noJoker
+        ? `Sem Transformação Joker: ${d.name} (${d.difficultyLabel.split(' ')[0]})`
+        : `Sem Contratos: ${d.name} (${d.difficultyLabel.split(' ')[0]})`,
       kind: 'longa' as const,
       repeatable: false,
       targetCount: 1,
-      description: `Vença ${d.name} (${d.difficultyLabel}) sem assinar nenhum Contrato durante toda a expedição.`,
+      description: noJoker
+        ? `Vença ${d.name} (${d.difficultyLabel}) sem ativar nenhuma Transformação Joker durante toda a expedição.`
+        : `Vença ${d.name} (${d.difficultyLabel}) sem assinar nenhum Contrato durante toda a expedição.`,
       dungeonId: d.id,
-      requiresNoContracts: true,
-      rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.15) / 10)),
-      rewardGrimoireId: GRIMOIRE_REWARD_BY_MISSION[id]
+      ...(noJoker ? { requiresNoJoker: true } : { requiresNoContracts: true }),
+      rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.15) / 10))
     };
   }),
 
@@ -218,8 +232,7 @@ export const LONG_MISSIONS: MissionDefinition[] = [
       description: `Vença ${d.name} (${d.difficultyLabel}) usando no máximo ${maxHands} mãos na expedição.`,
       dungeonId: d.id,
       maxHandsAllowed: maxHands,
-      rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.25) / 10)),
-      rewardGrimoireId: GRIMOIRE_REWARD_BY_MISSION[id]
+      rewardXp: Math.max(12, Math.round((d.completionReward.xp * 1.25) / 10))
     };
   }),
 

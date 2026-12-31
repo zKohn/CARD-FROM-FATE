@@ -1872,7 +1872,7 @@
     },
     "m-sombra-rifour": {
       "name": "リフォー・影4",
-      "title": "ギルド審問官",
+      "title": "影の審問官",
       "intentName": "追放の紅蓮"
     },
     "m-sombra-rothree": {
@@ -1882,17 +1882,17 @@
     },
     "m-sombra-rutwo": {
       "name": "ルトゥ・影2",
-      "title": "深淵の領主",
+      "title": "影の大佐",
       "intentName": "深淵の潮"
     },
     "m-sombra-ryone": {
       "name": "ライオン・影1",
-      "title": "影最高司令官",
+      "title": "影の将軍",
       "intentName": "黄金蝕の裁き"
     },
     "m-boss-ro-splus": {
       "name": "終末の瞳ロ",
-      "title": "影の主",
+      "title": "影の至高指導者",
       "intentName": "精神特異点崩壊"
     },
     "m-kairo-homunculo": {
@@ -1941,8 +1941,8 @@
       "intentName": "恒星ブラックホール撃"
     },
     "m-boss-observador-singularidade": {
-      "name": "特異点の瞳ゾ",
-      "title": "虚無の至高なる瞳",
+      "name": "至高の観測者ゾ",
+      "title": "虚無の上位脅威",
       "intentName": "宇宙消滅の凝視"
     },
     "m-celestial-sentinela-quartzo": {
@@ -2157,8 +2157,8 @@
       "intentName": "恒星ブラックホール撃"
     },
     "m-boss-observador-singularidade-supremo": {
-      "name": "特異点の瞳ゾ",
-      "title": "虚無の至高なる瞳",
+      "name": "至高の観測者ゾ",
+      "title": "虚無の上位脅威",
       "intentName": "宇宙消滅の凝視"
     },
     "m-celestial-sentinela-quartzo-expert": {
@@ -2249,7 +2249,7 @@
     },
     "tournament-win-facil": {
       "title": "学生トーナメント",
-      "description": "学生トーナメント決勝に勝利し称号「学生王者」を獲得する。"
+      "description": "学生トーナメント決勝に勝利し称号「学院王者」を獲得する。"
     },
     "tournament-win-medio": {
       "title": "ローカルトーナメント",
@@ -2265,7 +2265,7 @@
     },
     "tournament-win-supremo": {
       "title": "伝説トーナメント",
-      "description": "伝説トーナメント決勝に勝利し称号「トーナメント至高の伝説」を獲得する。"
+      "description": "伝説トーナメント決勝に勝利し称号「伝説のコロシアム王者」を獲得する。"
     },
     "special-egg-egg-colosseum-banner": {
       "title": "秘宝：コロシアム伝令の角笛",
@@ -2403,6 +2403,8 @@
     "noFairiesDesc": "妖精を1体も装備せず「{dungeon}」をクリアする。",
     "noContractsTitle": "無契約制覇：{dungeon}",
     "noContractsDesc": "バザー契約を1件も結ばず「{dungeon}」をクリアする。",
+    "noJokerTitle": "ジョーカー未覚醒：{dungeon}",
+    "noJokerDesc": "ジョーカー覚醒を1回も発動せず「{dungeon}」をクリアする。",
     "lowHandsTitle": "疾風攻略：{dungeon}",
     "lowHandsDesc": "合計{hands}手以内で「{dungeon}」をクリアする。"
   },
@@ -2464,8 +2466,8 @@
       "description": "初めての魔法トーナメント優勝を果たす。"
     },
     "ach-tournament-supreme": {
-      "title": "至高闘技場の大魔導士",
-      "description": "至高難易度の魔法トーナメントで優勝する。"
+      "title": "伝説のコロシアム王者",
+      "description": "秘術コロシアムの伝説トーナメント（至高）を制覇する。"
     },
     "ach-pure-run": {
       "title": "孤高の魔導士",
@@ -2509,8 +2511,8 @@
       "label": "霊界の守護者",
       "description": "図鑑で霊界の全天界種族を登録した。"
     },
-    "Lenda Suprema do Torneio": {
-      "label": "トーナメント至高の伝説",
+    "Lendário Campeão do Coliseu": {
+      "label": "伝説のコロシアム王者",
       "description": "31名の魔導士を退け伝説トーナメント決勝を制した。"
     },
     "Novo Gênio da Luz": {
@@ -2665,8 +2667,8 @@
       "label": "学院の新入生",
       "description": "東方バトル学院の実践レッスン全4回を修了した。"
     },
-    "Campeão Estudantil": {
-      "label": "学生王者",
+    "Campeão da Academia": {
+      "label": "学院王者",
       "description": "31名の魔導士を退け学生トーナメント決勝を制した。"
     },
     "Dois Patinhos na Lagoa": {
@@ -2729,7 +2731,7 @@
   "tournaments": {
     "facil": {
       "label": "学生トーナメント",
-      "rewardTitle": "学生王者",
+      "rewardTitle": "学院王者",
       "description": "学院生同士の大会。若き魔導士たちが基本戦術で競い合う。"
     },
     "medio": {
@@ -2749,7 +2751,7 @@
     },
     "supremo": {
       "label": "伝説トーナメント",
-      "rewardTitle": "トーナメント至高の伝説",
+      "rewardTitle": "伝説のコロシアム王者",
       "description": "史上最強の魔導士たちが集結：コーン・ゼンカード、ビア・ノワール、アリス・ヴォルティア、ジョン・クォーツ、カイロ・センセン、ウィル・センセンほか伝説の面々。",
       "rewardSkinName": "アルカナ闘技場の王冠"
     }

@@ -1872,7 +1872,7 @@
     },
     "m-sombra-rifour": {
       "name": "里弗，暗影 4",
-      "title": "公會審判官",
+      "title": "暗影審判官",
       "intentName": "流亡緋焰"
     },
     "m-sombra-rothree": {
@@ -1882,17 +1882,17 @@
     },
     "m-sombra-rutwo": {
       "name": "魯二，暗影 2",
-      "title": "深淵領主",
+      "title": "暗影上校",
       "intentName": "深淵狂潮"
     },
     "m-sombra-ryone": {
       "name": "萊恩，暗影 1",
-      "title": "暗影最高指揮官",
+      "title": "暗影將軍",
       "intentName": "黃金日蝕審判"
     },
     "m-boss-ro-splus": {
       "name": "羅，末日之眼",
-      "title": "暗影主宰",
+      "title": "暗影至高領袖",
       "intentName": "精神奇點坍塌"
     },
     "m-kairo-homunculo": {
@@ -1941,8 +1941,8 @@
       "intentName": "恆星黑洞重擊"
     },
     "m-boss-observador-singularidade": {
-      "name": "奇點之眼佐",
-      "title": "虛空至高之眼",
+      "name": "至高觀測者佐",
+      "title": "虛空上位威脅",
       "intentName": "宇宙湮滅凝視"
     },
     "m-celestial-sentinela-quartzo": {
@@ -2157,8 +2157,8 @@
       "intentName": "恆星黑洞重擊"
     },
     "m-boss-observador-singularidade-supremo": {
-      "name": "奇點之眼佐",
-      "title": "虛空至高之眼",
+      "name": "至高觀測者佐",
+      "title": "虛空上位威脅",
       "intentName": "宇宙湮滅凝視"
     },
     "m-celestial-sentinela-quartzo-expert": {
@@ -2249,7 +2249,7 @@
     },
     "tournament-win-facil": {
       "title": "學生錦標賽",
-      "description": "贏得學生錦標賽總決賽並獲得稱號「學生冠軍」。"
+      "description": "贏得學生錦標賽總決賽並獲得稱號「學院冠軍」。"
     },
     "tournament-win-medio": {
       "title": "地方錦標賽",
@@ -2265,7 +2265,7 @@
     },
     "tournament-win-supremo": {
       "title": "傳說錦標賽",
-      "description": "贏得傳說錦標賽總決賽並獲得稱號「錦標賽至高傳說」。"
+      "description": "贏得傳說錦標賽總決賽並獲得稱號「傳奇競技場冠軍」。"
     },
     "special-egg-egg-colosseum-banner": {
       "title": "秘聞：競技場傳令號角",
@@ -2403,6 +2403,8 @@
     "noFairiesDesc": "不裝備任何精靈完成「{dungeon}」。",
     "noContractsTitle": "無契挑戰：{dungeon}",
     "noContractsDesc": "不簽訂任何市集契約完成「{dungeon}」。",
+    "noJokerTitle": "無鬼牌覺醒：{dungeon}",
+    "noJokerDesc": "不觸發任何鬼牌覺醒完成「{dungeon}」。",
     "lowHandsTitle": "疾風速通：{dungeon}",
     "lowHandsDesc": "總計使用 {hands} 次以內出牌完成「{dungeon}」。"
   },
@@ -2464,8 +2466,8 @@
       "description": "贏得你的第一座魔法錦標賽冠軍。"
     },
     "ach-tournament-supreme": {
-      "title": "至高競技場大法師",
-      "description": "贏得至高難度魔法錦標賽。"
+      "title": "傳奇競技場冠軍",
+      "description": "在秘術競技場征服傳說錦標賽（至高）。"
     },
     "ach-pure-run": {
       "title": "孤高法師",
@@ -2509,8 +2511,8 @@
       "label": "靈界守護者",
       "description": "於圖鑑登錄靈界全部天界物種。"
     },
-    "Lenda Suprema do Torneio": {
-      "label": "錦標賽至高傳說",
+    "Lendário Campeão do Coliseu": {
+      "label": "傳奇競技場冠軍",
       "description": "力克 31 名法師，贏得傳說錦標賽總決賽。"
     },
     "Novo Gênio da Luz": {
@@ -2665,8 +2667,8 @@
       "label": "學院新生",
       "description": "完成東方戰鬥學院全部 4 堂實戰課。"
     },
-    "Campeão Estudantil": {
-      "label": "學生冠軍",
+    "Campeão da Academia": {
+      "label": "學院冠軍",
       "description": "力克 31 名法師，贏得學生錦標賽總決賽。"
     },
     "Dois Patinhos na Lagoa": {
@@ -2729,7 +2731,7 @@
   "tournaments": {
     "facil": {
       "label": "學生錦標賽",
-      "rewardTitle": "學生冠軍",
+      "rewardTitle": "學院冠軍",
       "description": "學院學員之間的賽事。年輕法師以直率戰術切磋基礎。"
     },
     "medio": {
@@ -2749,7 +2751,7 @@
     },
     "supremo": {
       "label": "傳說錦標賽",
-      "rewardTitle": "錦標賽至高傳說",
+      "rewardTitle": "傳奇競技場冠軍",
       "description": "史上最強法師的夢幻對決：孔恩・贊卡德、比亞・諾瓦爾、愛麗絲・沃提亞、約翰・夸茲、凱羅・森森、威爾・森森與眾傳說。",
       "rewardSkinName": "奧術競技場之冠"
     }

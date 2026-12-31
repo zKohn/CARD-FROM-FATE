@@ -172,7 +172,10 @@ export function getMissionPrestigeTier(mission: MissionDefinition): PrestigeTier
     const d = DUNGEONS.find((item) => item.id === mission.dungeonId);
     if (d) {
       const isChallenge = Boolean(
-        mission.requiresNoFairies || mission.requiresNoContracts || mission.maxHandsAllowed
+        mission.requiresNoFairies ||
+          mission.requiresNoContracts ||
+          mission.requiresNoJoker ||
+          mission.maxHandsAllowed
       );
       return tierFromDungeonDifficulty(d.difficulty, isChallenge);
     }
@@ -471,7 +474,13 @@ export function getTitleMetadata(title: string): TitleMetadata {
 
   // Heurística para títulos legados (ex.: antigos nomes de Torneio ou Missões especiais)
   const lower = title.toLowerCase();
-  if (lower.includes('supremo') || lower.includes('lenda') || lower.includes('kohn') || lower.includes('kairo')) {
+  if (
+    lower.includes('supremo') ||
+    lower.includes('lenda') ||
+    lower.includes('lendário') ||
+    lower.includes('kohn') ||
+    lower.includes('kairo')
+  ) {
     return {
       title,
       tier: 'diamante',

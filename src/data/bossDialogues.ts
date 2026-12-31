@@ -196,9 +196,9 @@ const SPECIFIC_BOSS_DIALOGUES: Record<string, DialogueTemplate> = {
     ],
     accentColor: 'text-violet-300'
   },
-  'Zo, o Olho da Singularidade': {
+  'Zo, o Observador Soberano': {
     lines: [
-      'Matéria, tempo e memória são apenas poeira girando ao redor da Singularidade. Eu sou Zo, o Olho da Singularidade — aquilo que contempla o colapso do universo sem piscar.',
+      'Matéria, tempo e memória são apenas poeira girando ao redor da Singularidade. Eu sou Zo, o Observador Soberano — a Ameaça Superior do Vazio que contempla o colapso do universo sem piscar.',
       'Sua própria força só alimenta a gravidade do Vazio: encolho sua mão, calo suas fadas e sugo suas cartas para o nada. Enfrente o inevitável!'
     ],
     accentColor: 'text-purple-300'

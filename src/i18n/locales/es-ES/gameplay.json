@@ -201,7 +201,7 @@
     "fairy-39-pequenino-duas-estrelas": {
       "name": "Pequeño Dos Estrellas",
       "title": "El Menor de los Titanes",
-      "description": "Gana permanentemente +8 de Daño cada vez que puntúa una carta de valor 2.",
+      "description": "Gana permanentemente +2 de Burst cada vez que puntúa una carta de valor 2.",
       "lore": "Subestimado por todos, este espíritu eleva los números humildes a alturas colosales."
     },
     "fairy-40-vampiro-sedento": {
@@ -882,6 +882,11 @@
       "name": "Pacto de la Ofrenda Sanguínea",
       "description": "Sacrifica el 25% de tu Vida actual para ganar +1 Ranura de Hada, +1 Mano y +1 Descarte.",
       "lore": "Una ofrenda audaz que atrae a otro espíritu aliado y acelera tu dominio del mazo."
+    },
+    "contract-investimento-ilimitado": {
+      "name": "Inversión Ilimitada",
+      "description": "Permite que las ganancias de monedas por fase superen el límite de $10 en esta aventura.",
+      "lore": "Rompe el techo del gremio mercantil, liberando rendimientos sin límites en cada victoria."
     }
   },
   "spells": {

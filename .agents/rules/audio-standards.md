@@ -16,10 +16,10 @@ Estas decisões foram validadas diretamente pelo criador do jogo e devem ser seg
 
 4. **Mapa Canônico de Estados Adaptativos (`resolveAdaptiveCombatMusicMode`):**
    - **Menu:** Debussy (*Clair de Lune*).
-   - **Suspense (`exploration`):** Saint-Saëns (*Danse Macabre* com Piano Steinway + cordas) — toca automaticamente no **Bazar Arcano**, na **escolha de Expedições (`DungeonModal`)** e nos **Desafios Táticos da Academia**.
+   - **Suspense (`exploration`):** Saint-Saëns (*Danse Macabre* com Piano Steinway + cordas) — toca no **Bazar Arcano**, na **escolha de Expedições (`DungeonModal`)**, nos **Desafios Táticos da Academia** e em **batalha como degrau anterior ao Perigo** (`25% <= vida do jogador < 50%`).
    - **Batalha:** Ravel (*Quarteto de Cordas, 2º mov.*).
    - **Chefe:** Holst (*Marte, o Mensageiro da Guerra*).
-   - **Perigo (`danger`):** Verdi (*Messa da Requiem — Dies Irae*, arranjo Steinway + Violino Solista + Orquestra & batidas equilibradas).
-   - **Virada (`comeback`):** alternância automática a cada virada entre **Vivaldi (*Verão: Presto*, RV 315)** e **Stravinsky (*Sagração da Primavera*)**, ambos com condução de Piano Steinway + Violino Solista + Orquestra.
+   - **Perigo (`danger`):** Verdi (*Messa da Requiem — Dies Irae*, arranjo Steinway + Violino Solista + Orquestra & batidas equilibradas) — degrau crítico em batalha (`vida do jogador < 25%`).
+   - **Virada (`comeback`):** alternância automática a cada virada entre **Vivaldi (*Verão: Presto*, RV 315)** e **Stravinsky (*Sagração da Primavera*)**, com foco sinfônico em **cornetas (`horns`/`trumpets`) e flautas (`flute`)** + Steinway + cordas legato. Dispara **apenas** quando: (a) oponente chega a `< 25%` de vida, (b) o jogador estava **atrás** em `%` de vida (`playerPct < enemyPctBefore`) e vira reduzindo a vida do oponente (`playerPct > enemyPctAfter`), ou (c) o jogador acerta um golpe poderoso que tira sozinho `> 50%` da vida máxima do oponente.
    - **Joker:** Beethoven (*Sonata ao Luar, 3º mov.*).
    - **Derrota (`defeat`):** Barber (*Adagio para Cordas* com Piano Steinway expressivo e cordas em legato contínuo, sem percussão).

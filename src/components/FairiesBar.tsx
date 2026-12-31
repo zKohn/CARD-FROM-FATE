@@ -17,7 +17,7 @@ interface FairiesBarProps {
   fairies: FairyItem[];
   maxFairies?: number;
   activeScoringFairySlot?: number | null;
-  fairyPopups?: Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' }>;
+  fairyPopups?: Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' | 'heal' | 'shield' }>;
   deckTheme?: DeckTheme;
   deckCount?: number;
   discardsLeft?: number;
@@ -384,11 +384,15 @@ export const FairiesBar: React.FC<FairiesBarProps> = ({
                 className={`font-pixel font-black rounded-none border-2 shadow-2xl inline-block ${
                   compact ? 'text-[10px] px-2 py-0.5' : 'text-[11px] px-2.5 py-1'
                 } ${
-                  popup.type === 'damage'
-                    ? 'bg-blue-600 text-white border-cyan-200 shadow-[0_0_20px_rgba(59,130,246,1)]'
-                    : popup.type === 'xburst'
-                      ? 'bg-rose-600 text-amber-200 border-amber-300 shadow-[0_0_20px_rgba(244,63,94,1)] ring-2 ring-amber-400/80'
-                      : 'bg-rose-500 text-white border-rose-200 shadow-[0_0_20px_rgba(244,63,94,1)]'
+                  popup.type === 'heal'
+                    ? 'bg-emerald-600 text-white border-emerald-200 shadow-[0_0_20px_rgba(16,185,129,1)]'
+                    : popup.type === 'shield'
+                      ? 'bg-cyan-600 text-white border-cyan-200 shadow-[0_0_20px_rgba(6,182,212,1)]'
+                      : popup.type === 'damage'
+                        ? 'bg-blue-600 text-white border-cyan-200 shadow-[0_0_20px_rgba(59,130,246,1)]'
+                        : popup.type === 'xburst'
+                          ? 'bg-rose-600 text-amber-200 border-amber-300 shadow-[0_0_20px_rgba(244,63,94,1)] ring-2 ring-amber-400/80'
+                          : 'bg-rose-500 text-white border-rose-200 shadow-[0_0_20px_rgba(244,63,94,1)]'
                 }`}
               >
                 {popup.text}

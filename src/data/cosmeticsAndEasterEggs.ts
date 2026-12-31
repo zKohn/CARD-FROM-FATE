@@ -477,7 +477,7 @@ export const UNLOCKABLE_HAIR_COLORS: UnlockableHairColorDef[] = [
     color: '#facc15',
     highlight: '#fefce8',
     missionId: 'no-contracts-dungeon-cupula-celestial-expert',
-    unlockLabel: 'Missão: Sem Contratos na Assembleia Divina (Expert)',
+    unlockLabel: 'Missão: Sem Transformação Joker na Assembleia Divina (Expert)',
     isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-cupula-celestial-expert')
   }
 ];
@@ -515,7 +515,7 @@ export const UNLOCKABLE_EYE_COLORS: UnlockableEyeColorDef[] = [
     label: 'Violeta Eclipse',
     color: '#c084fc',
     missionId: 'no-contracts-dungeon-sepulcro-dificil',
-    unlockLabel: 'Missão: Sem Contratos no Sepulcro das Sombras (Difícil)',
+    unlockLabel: 'Missão: Sem Transformação Joker no Sepulcro das Sombras (Difícil)',
     isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-sepulcro-dificil')
   },
   {

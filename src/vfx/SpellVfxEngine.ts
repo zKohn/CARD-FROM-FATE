@@ -213,6 +213,12 @@ export class SpellVfxEngine {
             originY = r.top - offsetTop + r.height * 0.5;
           }
         }
+        // Alinha o ponto de origem com a margem segura do CastCircleSvg em AttackProjectileFX
+        const isCompact = this.width < 768;
+        const marginX = isCompact ? 72 : Math.min(150, Math.round(this.width * 0.22));
+        const marginY = isCompact ? 72 : Math.min(150, Math.round(this.height * 0.24));
+        originX = Math.max(marginX, Math.min(this.width - marginX, originX));
+        originY = Math.max(marginY, Math.min(this.height - marginY, originY));
       }
       if (!payload.target) {
         const enemyEl = document.getElementById('opponent-target-corner');
@@ -305,14 +311,16 @@ export class SpellVfxEngine {
       payload.intensity === 'supreme' ? 115 : payload.intensity === 'high' ? 88 : 66;
     const complexity = payload.intensity === 'supreme' ? 4 : payload.intensity === 'high' ? 3 : 2;
 
-    // 2) Camada SVG: Círculo Mágico Procedural
-    const magicCircle = createMagicCircle(
-      payload.suit,
-      circleRadius,
-      complexity,
-      originX,
-      originY
-    );
+    // 2) Camada SVG: Círculo Mágico Procedural (omitido quando o AttackProjectileFX já renderiza o CastCircleSvg equipado)
+    const magicCircle = payload.skipMagicCircle
+      ? null
+      : createMagicCircle(
+          payload.suit,
+          circleRadius,
+          complexity,
+          originX,
+          originY
+        );
     if (magicCircle) {
       this.svgLayer.appendChild(magicCircle.group);
     }

@@ -336,7 +336,8 @@ export interface ContractItem {
       | 'change_card_suit' // Altera o naipe de 1 carta escolhida do baralho
       | 'shrine_sacrifice_duplicate' // Sacrifica 25% HP atual para duplicar até 2 cartas escolhidas
       | 'blood_arcane_power' // Reduz Vida Máxima em 20% por +20 Dano Base e +3 Burst Base
-      | 'blood_fairy_slot'; // Sacrifica 25% HP atual por +1 Slot de Fada, +1 Mão e +1 Descarte
+      | 'blood_fairy_slot' // Sacrifica 25% HP atual por +1 Slot de Fada, +1 Mão e +1 Descarte
+      | 'unlimited_coin_gain'; // Permite que os ganhos de moedas por fase ultrapassem o teto de $10
     targetSlot?: 1 | 2 | 3 | 4;
     amount?: number;
     statBonus?: {
@@ -528,6 +529,7 @@ export interface AdventureRunState {
   initialShieldBonus?: number; // Escudo concedido no início de cada combate
   extraHandsBonus?: number; // Mãos adicionais por combate concedidas por contratos ou fadas
   allowDuplicateFairies?: boolean; // Permite sortear e comprar fadas duplicadas na aventura
+  unlimitedCoinGain?: boolean; // Permite que os ganhos de moedas por fase ultrapassem o limite de $10
   allPurchasedFairiesHidden?: boolean; // Fadas compradas viram Hidden automaticamente
   innateThemeContractId?: string; // Contrato épico posicional concedido pelos Grimórios Sombrio, Vazio e Iluminado
   specialCards?: Card[]; // Cartas especiais (Foil, Holo, Poly) obtidas exclusivamente por Contratos

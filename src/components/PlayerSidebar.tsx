@@ -492,7 +492,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                     {coinsDelta.delta !== null && (
                       <span
                         key={coinsDelta.animKey}
-                        className={`pointer-events-none absolute -top-3.5 right-0 z-30 animate-stat-float px-1 py-0.5 border ui-num leading-none shadow-lg ${
+                        className={`pointer-events-none absolute top-full mt-1 right-0 z-30 animate-stat-float px-1.5 py-0.5 border ui-num leading-none shadow-lg ${
                           coinsDelta.delta > 0
                             ? 'bg-amber-950/95 text-amber-300 border-amber-400'
                             : 'bg-rose-950/95 text-rose-300 border-rose-400'

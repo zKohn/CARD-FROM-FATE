@@ -1867,32 +1867,32 @@
     },
     "m-sombra-rive": {
       "name": "Rive, Sombra 5",
-      "title": "Vanguardia Sombra",
+      "title": "Vanguardia de los Sombras",
       "intentName": "Hoja del Velo Índigo"
     },
     "m-sombra-rifour": {
       "name": "Rifour, Sombra 4",
-      "title": "Inquisidor del Gremio",
+      "title": "Inquisidor de los Sombras",
       "intentName": "Llama Carmesí del Exilio"
     },
     "m-sombra-rothree": {
       "name": "Rothree, Sombra 3",
-      "title": "Estratega Sombra",
+      "title": "Estratega de los Sombras",
       "intentName": "Bastión Esmeralda"
     },
     "m-sombra-rutwo": {
       "name": "Rutwo, Sombra 2",
-      "title": "Señor de las Profundidades",
+      "title": "Coronel de los Sombras",
       "intentName": "Marea Abisal"
     },
     "m-sombra-ryone": {
       "name": "Ryone, Sombra 1",
-      "title": "Comandante Supremo Sombra",
+      "title": "General de los Sombras",
       "intentName": "Juicio del Eclipse Dorado"
     },
     "m-boss-ro-splus": {
       "name": "Ro, Ojo del Apocalipsis",
-      "title": "Líder de las Sombras",
+      "title": "Líder Supremo de los Sombras",
       "intentName": "Colapso de Singularidad Mental"
     },
     "m-kairo-homunculo": {
@@ -1941,8 +1941,8 @@
       "intentName": "Golpe de Agujero Negro Estelar"
     },
     "m-boss-observador-singularidade": {
-      "name": "Zo, el Ojo de la Singularidad",
-      "title": "Ojo Soberano del Vacío",
+      "name": "Zo, el Observador Soberano",
+      "title": "Amenaza Superior del Vacío",
       "intentName": "Mirada de Aniquilación Cósmica"
     },
     "m-celestial-sentinela-quartzo": {
@@ -2157,8 +2157,8 @@
       "intentName": "Golpe de Agujero Negro Estelar"
     },
     "m-boss-observador-singularidade-supremo": {
-      "name": "Zo, el Ojo de la Singularidad",
-      "title": "Ojo Soberano del Vacío",
+      "name": "Zo, el Observador Soberano",
+      "title": "Amenaza Superior del Vacío",
       "intentName": "Mirada de Aniquilación Cósmica"
     },
     "m-celestial-sentinela-quartzo-expert": {
@@ -2249,7 +2249,7 @@
     },
     "tournament-win-facil": {
       "title": "Torneo Estudiantil",
-      "description": "Gana la Gran Final del Torneo Estudiantil y obtén el título «Campeón Estudiantil»."
+      "description": "Gana la Gran Final del Torneo Estudiantil y obtén el título «Campeón de la Academia»."
     },
     "tournament-win-medio": {
       "title": "Torneo Local",
@@ -2265,7 +2265,7 @@
     },
     "tournament-win-supremo": {
       "title": "Torneo de las Leyendas",
-      "description": "Gana la Gran Final del Torneo de las Leyendas y obtén el título «Leyenda Suprema del Torneo»."
+      "description": "Gana la Gran Final del Torneo de las Leyendas y obtén el título «Campeón Legendario del Coliseo»."
     },
     "special-egg-egg-colosseum-banner": {
       "title": "Secreto: Cuerno del Heraldo del Coliseo",
@@ -2403,6 +2403,8 @@
     "noFairiesDesc": "Completa {dungeon} sin equipar ninguna Hada.",
     "noContractsTitle": "Sin Ataduras: {dungeon}",
     "noContractsDesc": "Completa {dungeon} sin firmar ningún Contrato del Bazar.",
+    "noJokerTitle": "Sin Ascensión Joker: {dungeon}",
+    "noJokerDesc": "Completa {dungeon} sin activar ninguna Ascensión Joker.",
     "lowHandsTitle": "Victoria Veloz: {dungeon}",
     "lowHandsDesc": "Completa {dungeon} usando {hands} manos o menos en total."
   },
@@ -2464,8 +2466,8 @@
       "description": "Gana tu primer Torneo de Magia."
     },
     "ach-tournament-supreme": {
-      "title": "Archimago Supremo de la Arena",
-      "description": "Gana el Torneo de Magia en dificultad Supremo."
+      "title": "Campeón Legendario del Coliseo",
+      "description": "Conquista el Torneo de las Leyendas (Supremo) en el Coliseo Arcano."
     },
     "ach-pure-run": {
       "title": "Mago Solitario",
@@ -2509,8 +2511,8 @@
       "label": "Guardián del Plano Espiritual",
       "description": "Catalogó todas las especies celestiales de la Dimensión Espiritual."
     },
-    "Lenda Suprema do Torneio": {
-      "label": "Leyenda Suprema del Torneo",
+    "Lendário Campeão do Coliseu": {
+      "label": "Campeón Legendario del Coliseo",
       "description": "Ganó la Gran Final del Torneo de las Leyendas superando a 31 magos."
     },
     "Novo Gênio da Luz": {
@@ -2665,8 +2667,8 @@
       "label": "Novato de la Academia",
       "description": "Completó las 4 lecciones prácticas de la Academia de Batalla del Este."
     },
-    "Campeão Estudantil": {
-      "label": "Campeón Estudiantil",
+    "Campeão da Academia": {
+      "label": "Campeón de la Academia",
       "description": "Ganó la Gran Final del Torneo Estudiantil superando a 31 magos."
     },
     "Dois Patinhos na Lagoa": {
@@ -2729,7 +2731,7 @@
   "tournaments": {
     "facil": {
       "label": "Torneo Estudiantil",
-      "rewardTitle": "Campeón Estudiantil",
+      "rewardTitle": "Campeón de la Academia",
       "description": "Torneo entre estudiantes de la Academia. Magos jóvenes, tácticas directas y fundamentos."
     },
     "medio": {
@@ -2749,7 +2751,7 @@
     },
     "supremo": {
       "label": "Torneo de las Leyendas",
-      "rewardTitle": "Leyenda Suprema del Torneo",
+      "rewardTitle": "Campeón Legendario del Coliseo",
       "description": "Los magos más poderosos de la historia: Kohn Zencard, Bia Noir, Alice Voltia, John Quartz, Kairo Sensen, Will Sensen y otras leyendas.",
       "rewardSkinName": "Corona del Coliseo Arcano"
     }

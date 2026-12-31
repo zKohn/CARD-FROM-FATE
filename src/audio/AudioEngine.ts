@@ -579,21 +579,25 @@ export interface ComebackEvaluationParams {
 
 /**
  * Regra oficial de Música de Virada:
- * Dispara APENAS se o jogador estiver perdendo (abaixo de 50% da vida e com % <= % do oponente),
- * lançar um golpe poderoso (>= 25% do HP máximo inimigo ou feitiço especial/overkill)
- * e, após o impacto, passar a ganhar em % de vida do oponente (com o inimigo ainda vivo).
+ * Dispara quando (com o oponente ainda vivo após o impacto):
+ * 1) O jogador estava atrás em % de vida e consegue virar reduzindo a vida do oponente (playerPct < enemyPctBefore && playerPct > enemyPctAfter), OU
+ * 2) O jogador lança um golpe poderoso que tira por si só mais de 50% da vida máxima do oponente.
+ * (Complementado por `isEnemyLowHp`: oponente < 25% da vida em `resolveAdaptiveCombatMusicMode`.)
  */
 export function shouldTriggerComebackMusic(params: ComebackEvaluationParams): boolean {
-  const { playerHp, playerMaxHp, enemyHpBefore, enemyMaxHp, damageDealt, isPowerfulBlow } = params;
+  const { playerHp, playerMaxHp, enemyHpBefore, enemyMaxHp, damageDealt } = params;
   if (playerMaxHp <= 0 || enemyMaxHp <= 0 || damageDealt <= 0) return false;
   if (playerHp <= 0 || enemyHpBefore <= 0) return false;
-  const playerPct = playerHp / playerMaxHp;
-  const enemyPctBefore = enemyHpBefore / enemyMaxHp;
   const enemyHpAfter = Math.max(0, enemyHpBefore - damageDealt);
   if (enemyHpAfter <= 0) return false;
+
+  const playerPct = playerHp / playerMaxHp;
+  const enemyPctBefore = enemyHpBefore / enemyMaxHp;
   const enemyPctAfter = enemyHpAfter / enemyMaxHp;
-  const powerful = Boolean(isPowerfulBlow) || damageDealt / enemyMaxHp >= 0.25;
-  return playerPct < 0.5 && playerPct <= enemyPctBefore && powerful && playerPct > enemyPctAfter;
+
+  const flippedHpAdvantage = playerPct < enemyPctBefore && playerPct > enemyPctAfter;
+  const massiveSingleBlow = damageDealt / enemyMaxHp > 0.5;
+  return flippedHpAdvantage || massiveSingleBlow;
 }
 
 export interface AdaptiveCombatMusicInput {
@@ -607,12 +611,16 @@ export interface AdaptiveCombatMusicInput {
   comebackMusicActive: boolean;
   isEnemyLowHp?: boolean;
   isLowHpOrResources: boolean;
+  /** Degrau complementar anterior ao Perigo em batalha (ex.: vida < 50% ou recursos em alerta). */
+  isSuspenseWarning?: boolean;
   isBossEncounter: boolean;
 }
 
 /**
  * Resolve o modo da orquestra adaptativa com prioridade determinística:
- * Bazar (Suspense) -> Escolha de Expedições (Suspense) -> Menu -> Derrota -> Vitória (off) -> Desafio Tático (Suspense) -> Joker -> Virada (ou inimigo < 25% HP) -> Perigo -> Chefe -> Batalha.
+ * Bazar (Suspense) -> Escolha de Expedições (Suspense) -> Menu -> Derrota -> Vitória (off)
+ * -> Desafio Tático (Suspense) -> Joker -> Virada (golpe >50%, virada de %, ou inimigo <25% HP)
+ * -> Perigo (<25% HP ou recursos críticos) -> Suspense (<50% HP ou recursos em alerta) -> Chefe -> Batalha.
  */
 export function resolveAdaptiveCombatMusicMode(
   input: AdaptiveCombatMusicInput
@@ -626,6 +634,7 @@ export function resolveAdaptiveCombatMusicMode(
   if (input.isJokerFormActive) return 'joker';
   if (input.comebackMusicActive || input.isEnemyLowHp) return 'comeback';
   if (input.isLowHpOrResources) return 'danger';
+  if (input.isSuspenseWarning) return 'exploration';
   if (input.isBossEncounter) return 'boss';
   return 'battle';
 }

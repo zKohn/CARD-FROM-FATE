@@ -423,6 +423,8 @@ export function useRunEconomy({
         nextAdv.specialCards = [...(nextAdv.specialCards || []), addedJokerCard];
       } else if (actionType === 'allow_duplicate_fairies') {
         nextAdv.allowDuplicateFairies = true;
+      } else if (actionType === 'unlimited_coin_gain') {
+        nextAdv.unlimitedCoinGain = true;
       } else if (actionType === 'speed_surge') {
         nextAdv.bonusDiscards = (nextAdv.bonusDiscards || 0) + 1;
         nextMaxDiscards += 1;
@@ -519,6 +521,8 @@ export function useRunEconomy({
       addFloatingText('🩸 -20% VIDA MÁX, +20 DANO BASE & +3 BURST BASE!', 'text-rose-300 font-bold', false, 'rule');
     } else if (actionType === 'blood_fairy_slot') {
       addFloatingText('⚔️ -25% HP, +1 SLOT FADA, +1 MÃO & +1 DESCARTE!', 'text-amber-300 font-bold', false, 'rule');
+    } else if (actionType === 'unlimited_coin_gain') {
+      addFloatingText('🏦 INVESTIMENTO ILIMITADO: GANHOS DE MOEDAS SEM LIMITE DE $10!', 'text-amber-300 font-bold', false, 'rule');
     }
     addFloatingText(`📜 CONTRATO ASSINADO: ${contract.name}!`, 'text-purple-300 font-black', false, 'rule');
   };

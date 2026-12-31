@@ -54,6 +54,8 @@ export interface SpellVfxPayload {
   handGesture?: HandGestureType;
   /** Ignora o Cut-in quando já exibido anteriormente na sequência do turno. */
   skipCutIn?: boolean;
+  /** Ignora o círculo mágico procedural quando o AttackProjectileFX já renderiza o CastCircleSvg equipado. */
+  skipMagicCircle?: boolean;
   /** Duração da conjuração (ms) antes do disparo, para sincronizar chegada ao alvo com AttackProjectileFX. */
   castMs?: number;
   /** Duração da viagem do projétil (ms) da origem ao alvo, para sincronizar impacto no mesmo frame. */

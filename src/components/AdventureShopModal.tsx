@@ -199,7 +199,11 @@ export const AdventureShopModal: React.FC<AdventureShopModalProps> = ({
 
   const buildFixedContracts = () => {
     const uniqueExcluded = signedContractIds.filter(
-      (id) => id === 'contract-eco-sombra' || id === 'contract-eco-vazio' || id === 'contract-eco-luz'
+      (id) =>
+        id === 'contract-eco-sombra' ||
+        id === 'contract-eco-vazio' ||
+        id === 'contract-eco-luz' ||
+        id === 'contract-investimento-ilimitado'
     );
     return generateShopContracts(2, uniqueExcluded);
   };

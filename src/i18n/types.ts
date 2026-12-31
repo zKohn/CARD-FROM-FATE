@@ -141,6 +141,8 @@ export interface WorldLocaleData {
     noFairiesDesc: string;
     noContractsTitle: string;
     noContractsDesc: string;
+    noJokerTitle?: string;
+    noJokerDesc?: string;
     lowHandsTitle: string;
     lowHandsDesc: string;
   };

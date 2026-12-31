@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { DUNGEONS } from '../data/dungeons';
+import { usesNoJokerChallenge } from '../data/missions';
 import { getDungeonById, isDungeonUnlocked, sortDungeonsWithSequencedVariants } from '../utils/dungeonEngine';
 import { DungeonDefinition, ActiveDungeonState, MageRank } from '../types';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
@@ -33,6 +34,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Crown,
+  Shield,
   MapPin,
   AlertCircle,
   Trophy,
@@ -445,7 +447,9 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                   <div className="grid grid-cols-3 gap-1.5">
                     {[
                       { id: `no-fairies-${selectedDungeon.id}`, label: 'Sem Fadas', Icon: Sparkles },
-                      { id: `no-contracts-${selectedDungeon.id}`, label: 'Sem Contr.', Icon: ScrollText },
+                      usesNoJokerChallenge(selectedDungeon.difficulty)
+                        ? { id: `no-contracts-${selectedDungeon.id}`, label: 'Sem Joker', Icon: Shield }
+                        : { id: `no-contracts-${selectedDungeon.id}`, label: 'Sem Contr.', Icon: ScrollText },
                       { id: `low-hands-${selectedDungeon.id}`, label: 'Velocidade', Icon: Zap },
                     ].map(({ id, label, Icon }) => {
                       const done = completedMissionIds.includes(id) || claimedMissionIds.includes(id);

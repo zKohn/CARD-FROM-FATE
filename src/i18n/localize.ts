@@ -217,6 +217,9 @@ export function localizeMission(
       return { title: fill(tpl.noFairiesTitle), description: fill(tpl.noFairiesDesc) };
     }
     if (mission.id.startsWith('no-contracts-')) {
+      if (mission.requiresNoJoker && tpl.noJokerTitle && tpl.noJokerDesc) {
+        return { title: fill(tpl.noJokerTitle), description: fill(tpl.noJokerDesc) };
+      }
       return { title: fill(tpl.noContractsTitle), description: fill(tpl.noContractsDesc) };
     }
     if (mission.id.startsWith('low-hands-')) {

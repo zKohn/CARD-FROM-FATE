@@ -169,10 +169,47 @@ function hashSeed(input: string): number {
   return hash >>> 0;
 }
 
+const ELF_WOOD_GUARDIAN_POOL: GuardianSpecies[] = [
+  { key: 'elfo-sentinela', name: 'Elfo Sentinela', beingPower: 'Manipulador', dimension: 'humana', avatarIcon: '🧝', dialogue: 'Os galhos sussurraram sua chegada. Recue do bosque sagrado!', biomes: ['elfo'] },
+  { key: 'elfo-arqueiro', name: 'Elfo Arqueiro', beingPower: 'Assassino', dimension: 'humana', avatarIcon: '🏹', dialogue: 'Nenhuma flecha do Bosque dos Murmúrios erra o alvo.', biomes: ['elfo'] },
+  { key: 'elfo-ilusionista', name: 'Elfo Ilusionista', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🪞', dialogue: 'Sua mente já está presa nas miragens esmeralda.', biomes: ['elfo'] },
+  { key: 'elfo-druida', name: 'Elfo Druida', beingPower: 'Criador', dimension: 'humana', avatarIcon: '🌿', dialogue: 'As raízes ancestrais respondem apenas ao sangue élfico.', biomes: ['elfo'] },
+  { key: 'elfo-guardiao', name: 'Elfo Guardião', beingPower: 'Lutador', dimension: 'humana', avatarIcon: '🍃', dialogue: 'Só quem vencer os guardiões do bosque merece encarar Elenari.', biomes: ['elfo'] }
+];
+
+const SHADOW_ORDER_GUARDIAN_POOL: GuardianSpecies[] = [
+  { key: 'sombra-humano', name: 'Mago das Sombras', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🌑', dialogue: 'Sob o capuz das Sombras, a Capital cairá hoje!', biomes: ['sombra'] },
+  { key: 'sombra-elfo', name: 'Elfo das Sombras', beingPower: 'Assassino', dimension: 'humana', avatarIcon: '🗡️', dialogue: 'Trezentas eras de exílio nos trouxeram até estes portões!', biomes: ['sombra'] }
+];
+
 function selectGuardianPool(floor: DungeonFloor, dungeonTheme: string): GuardianSpecies[] {
   const boss = floor.monster;
   const dim = boss.dimension || 'humana';
   const themeLower = `${dungeonTheme} ${floor.name} ${floor.description}`.toLowerCase();
+
+  const isShadowOrder =
+    themeLower.includes('organização das sombras') ||
+    themeLower.includes('revolta na capital') ||
+    themeLower.includes('salão de guildas') ||
+    themeLower.includes('ministério da magia') ||
+    themeLower.includes('sala do rei mago') ||
+    themeLower.includes('hall do rei mago');
+  if (isShadowOrder && dim === 'humana') {
+    return [...SHADOW_ORDER_GUARDIAN_POOL];
+  }
+
+  const isElfWood =
+    themeLower.includes('elfo') ||
+    themeLower.includes('élfic') ||
+    themeLower.includes('elenari') ||
+    themeLower.includes('menires') ||
+    themeLower.includes('espelhos esmeralda') ||
+    themeLower.includes('folhas suspensas');
+  if (isElfWood) {
+    // Bosque dos Elfos: esmagadora maioria de guardiões élficos em todos os andares (sem excluir Elfo pelo boss)
+    const plantAlly = GUARDIAN_SPECIES_POOL.find((sp) => sp.key === 'planta-magica');
+    return plantAlly ? [...ELF_WOOD_GUARDIAN_POOL, plantAlly] : [...ELF_WOOD_GUARDIAN_POOL];
+  }
 
   const biomeTags: string[] = [];
   const isKairoArmy =

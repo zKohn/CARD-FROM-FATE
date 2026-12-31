@@ -42,8 +42,11 @@ function renderRuneRing(
         fontSize={fontSize}
         fontWeight="bold"
         fill={fill}
+        stroke="#020617"
+        strokeWidth="1.2"
+        paintOrder="stroke"
         transform={`rotate(${deg + 90}, ${rx}, ${ry})`}
-        style={{ filter: `drop-shadow(0 0 3px ${glowColor})` }}
+        style={{ filter: `drop-shadow(0 0 4px ${glowColor})` }}
       >
         {char}
       </text>

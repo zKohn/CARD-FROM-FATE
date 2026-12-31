@@ -201,7 +201,7 @@
     "fairy-39-pequenino-duas-estrelas": {
       "name": "雙星小不點",
       "title": "微小巨人",
-      "description": "每當點數 2 的卡牌計分時，永久獲得 +8 傷害。",
+      "description": "每當點數 2 的卡牌計分時，永久獲得 +2 爆發倍率。",
       "lore": "雖遭眾人輕視，它卻能將微小的數字推上巍峨高峰。"
     },
     "fairy-40-vampiro-sedento": {
@@ -882,6 +882,11 @@
       "name": "血之獻禮契約",
       "description": "犧牲 25% 目前生命值，於本次遠征獲得 +1 精靈欄位、+1 出牌次數與 +1 棄牌次數。",
       "lore": "大膽獻祭，迎來新的精靈盟友並全面加速牌組運轉。"
+    },
+    "contract-investimento-ilimitado": {
+      "name": "無限投資",
+      "description": "允許本次冒險中每階段獲得的金幣突破 $10 上限。",
+      "lore": "打破商會上限，讓每場勝利都能帶來無盡收益。"
     }
   },
   "spells": {

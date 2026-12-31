@@ -474,7 +474,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     player_low_hp: [
       'As chamas te cercaram. Acabarei com você agora!',
-      'Você acha que é páreo para o Inquisidor das Guildas?'
+      'Você acha que é páreo para o Inquisitor dos Sombras?'
     ],
     half_hp: [
       'Argh! Um mago da ordem apagando meu fogo sombrio?!',
@@ -529,7 +529,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
   'm-sombra-rutwo': {
     voice: 'shadow',
     enemy_advantage: [
-      'Sou Rutwo, a Segunda Sombra — o Lorde das Profundezas! Afogue-se!',
+      'Sou Rutwo, a Segunda Sombra — o Coronel dos Sombras! Afogue-se!',
       'Apenas a elite pisa neste salão. Você acha que é páreo para mim?'
     ],
     weak_spell: [

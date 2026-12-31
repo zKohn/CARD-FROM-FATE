@@ -1058,7 +1058,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                     { label: 'Sequência Atual', value: String(careerStats?.currentWinStreak || 0), color: 'text-sky-300' },
                     { label: 'Melhor Sequência', value: String(careerStats?.bestWinStreak || 0), color: 'text-amber-200' },
                     { label: 'Runs Sem Fadas', value: String(careerStats?.perfectRunsNoFairies || 0), color: 'text-purple-300' },
-                    { label: 'Runs Sem Contratos', value: String(careerStats?.perfectRunsNoContracts || 0), color: 'text-indigo-300' },
+                    { label: 'Runs Sem Contr. / Joker', value: String(careerStats?.perfectRunsNoContracts || 0), color: 'text-indigo-300' },
                     { label: 'Recorde Torre Infinita', value: (careerStats?.bestEndlessFloor || 0) > 0 ? `Andar ${careerStats?.bestEndlessFloor}` : '—', color: 'text-violet-300' },
                     { label: 'Torneios Vencidos', value: String(careerStats?.tournamentsWon || 0), color: 'text-amber-300' },
                     { label: 'Mão Mais Jogada', value: topHand ? `${translateHandCategory(language, topHand[0] as PokerHandCategory)} (${topHand[1]})` : '—', color: 'text-slate-100' }

@@ -37,12 +37,12 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
   {
     id: 'kairo-sensen',
     name: 'Kairo Sensen',
-    title: 'O Conjurador Corrompido',
+    title: 'O Gênio Corrompido',
     element: 'Luz & Sombras',
     family: 'Família Sensen',
     era: 'Há 340 anos',
     story:
-      'Na juventude, ficou conhecido como o Gênio Proibido da Luz: um prodígio sem precedentes que salvou incontáveis metrópoles de infestações colossais e refinou o Grimório Iluminado (sua fase retratada no Torneio das Lendas). Contudo, ao mergulhar nos segredos arcanos de controle mental dos monges antigos da família Sensen, sua mente foi corrompida pelo delírio de onipotência, tornando-se o Conjurador Corrompido até ser selado por Kohn Zencard.',
+      'Na juventude, ficou conhecido como o Gênio Proibido da Luz: um prodígio sem precedentes que salvou incontáveis metrópoles de infestações colossais e refinou o Grimório Iluminado (sua fase retratada no Torneio das Lendas). Contudo, ao mergulhar nos segredos arcanos de controle mental dos monges antigos da família Sensen, sua mente foi corrompida pelo delírio de onipotência, tornando-se o Gênio Corrompido até ser selado por Kohn Zencard.',
     icon: '👁️'
   },
   {

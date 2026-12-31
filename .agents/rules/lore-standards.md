@@ -30,7 +30,7 @@ Estas características foram definidas pelo criador do jogo e devem guiar toda a
    - Transmitem a intenção emocional pelos **sinais gramaticais adequados ao contexto**: exclamações (`!`, `!!`) quando eufóricos, agressivos ou rancorosos; interrogação (`?`, `?!`) para espanto/desdém; reticências (`...`) para ameaça silenciosa, dor ou queda.
 
 7. **Padrão de Diálogos em Combate**:
-   - **Objetividade**: máximo de **2 linhas** curtas e marcantes, transmitindo personalidade, papel na fase e hierarquia.
+   - **Objetividade sem cortes**: priorizar até **2 linhas** curtas e marcantes, permitindo 3ª linha quando uma fala dramática precisar — nunca truncar texto com `line-clamp`.
    - **Momentos-chave**: troca de estado/música, vantagem do oponente ou feitiço fraco do jogador, momentos de força do jogador (golpe pesado, metade da vida, virada, Joker) e discurso de derrota.
    - **Derrota de sub-chefes/andares anteriores**: priorizam falar com orgulho de seus feitos e exaltar seus superiores/chefes finais (*"Você não vencerá XXX!"*, *"Se atreveu a mexer com XXX, e ele não te perdoará!"*).
    - **Apresentação**: efeito máquina de escrever com som característico da espécie, iniciando após o fim dos efeitos visuais ou ~0,3s antes do término para falas maiores.

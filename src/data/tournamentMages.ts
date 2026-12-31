@@ -38,7 +38,7 @@ export const TOURNAMENT_DIFFICULTIES: TournamentDifficultyInfo[] = [
     rankBadge: 'D',
     hpBase: 850,
     dmgBase: 30,
-    rewardTitle: 'Campeão Estudantil',
+    rewardTitle: 'Campeão da Academia',
     championId: 'tour-champ-lira',
     description: 'Torneio entre estudantes da Academia. Magos jovens, táticas diretas e foco em fundamentos.'
   },
@@ -81,7 +81,7 @@ export const TOURNAMENT_DIFFICULTIES: TournamentDifficultyInfo[] = [
     rankBadge: 'S+',
     hpBase: 11500,
     dmgBase: 116,
-    rewardTitle: 'Lenda Suprema do Torneio',
+    rewardTitle: 'Lendário Campeão do Coliseu',
     championId: 'tour-legend-kohn',
     prerequisiteDifficulty: 'expert',
     description: 'Torneio entre os magos mais poderosos da história: Kohn Zencard, Bia Noir, Alice Voltia, John Quartz, Kairo Sensen, Will Sensen e outros lendários.',
@@ -641,7 +641,7 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
   {
     id: 'tour-legend-ryone',
     name: 'Ryone, Sombra 1',
-    title: 'Comandante Supremo das Sombras',
+    title: 'General dos Sombras',
     element: 'dark',
     avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-sombra-ryone'], 'tour-legend-ryone', 'Ryone, Sombra 1'),
     dialogue: 'Até os mortos da cripta acordaram para assistir ao Torneio das Lendas.'

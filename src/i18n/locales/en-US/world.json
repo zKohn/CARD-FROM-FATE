@@ -1872,7 +1872,7 @@
     },
     "m-sombra-rifour": {
       "name": "Rifour, Shadow 4",
-      "title": "Guild Inquisitor",
+      "title": "Shadow Inquisitor",
       "intentName": "Crimson Flame of Exile"
     },
     "m-sombra-rothree": {
@@ -1882,17 +1882,17 @@
     },
     "m-sombra-rutwo": {
       "name": "Rutwo, Shadow 2",
-      "title": "Lord of the Depths",
+      "title": "Shadow Colonel",
       "intentName": "Abyssal Tide"
     },
     "m-sombra-ryone": {
       "name": "Ryone, Shadow 1",
-      "title": "Supreme Shadow Commander",
+      "title": "Shadow General",
       "intentName": "Golden Eclipse Judgment"
     },
     "m-boss-ro-splus": {
       "name": "Ro, Eye of the Apocalypse",
-      "title": "Leader of Shadows",
+      "title": "Supreme Leader of the Shadows",
       "intentName": "Mental Singularity Collapse"
     },
     "m-kairo-homunculo": {
@@ -1941,8 +1941,8 @@
       "intentName": "Stellar Black-Hole Strike"
     },
     "m-boss-observador-singularidade": {
-      "name": "Zo, Eye of the Singularity",
-      "title": "Sovereign Eye of the Void",
+      "name": "Zo, the Sovereign Observer",
+      "title": "Superior Threat of the Void",
       "intentName": "Gaze of Cosmic Annihilation"
     },
     "m-celestial-sentinela-quartzo": {
@@ -2157,8 +2157,8 @@
       "intentName": "Stellar Black-Hole Strike"
     },
     "m-boss-observador-singularidade-supremo": {
-      "name": "Zo, Eye of the Singularity",
-      "title": "Sovereign Eye of the Void",
+      "name": "Zo, the Sovereign Observer",
+      "title": "Superior Threat of the Void",
       "intentName": "Gaze of Cosmic Annihilation"
     },
     "m-celestial-sentinela-quartzo-expert": {
@@ -2249,7 +2249,7 @@
     },
     "tournament-win-facil": {
       "title": "Student Tournament",
-      "description": "Win the Grand Final of the Student Tournament and earn the title \"Student Champion\"."
+      "description": "Win the Grand Final of the Student Tournament and earn the title \"Academy Champion\"."
     },
     "tournament-win-medio": {
       "title": "Local Tournament",
@@ -2265,7 +2265,7 @@
     },
     "tournament-win-supremo": {
       "title": "Tournament of Legends",
-      "description": "Win the Grand Final of the Tournament of Legends and earn the title \"Supreme Tournament Legend\"."
+      "description": "Win the Grand Final of the Tournament of Legends and earn the title \"Legendary Colosseum Champion\"."
     },
     "special-egg-egg-colosseum-banner": {
       "title": "Secret: Colosseum Herald Horn",
@@ -2403,6 +2403,8 @@
     "noFairiesDesc": "Complete {dungeon} without equipping any Fairies.",
     "noContractsTitle": "Unbound: {dungeon}",
     "noContractsDesc": "Complete {dungeon} without signing any Bazaar Contracts.",
+    "noJokerTitle": "Unmasked: {dungeon}",
+    "noJokerDesc": "Complete {dungeon} without triggering any Joker Ascension.",
     "lowHandsTitle": "Swift Clear: {dungeon}",
     "lowHandsDesc": "Complete {dungeon} using {hands} hands or fewer in total."
   },
@@ -2464,8 +2466,8 @@
       "description": "Win your first Magic Tournament."
     },
     "ach-tournament-supreme": {
-      "title": "Supreme Arena Archmage",
-      "description": "Win the Magic Tournament on Supreme difficulty."
+      "title": "Legendary Colosseum Champion",
+      "description": "Conquer the Tournament of Legends (Supreme) in the Arcane Colosseum."
     },
     "ach-pure-run": {
       "title": "Lone Mage",
@@ -2509,8 +2511,8 @@
       "label": "Guardian of the Spirit Realm",
       "description": "Cataloged every celestial species of the Spirit Realm in the Bestiary."
     },
-    "Lenda Suprema do Torneio": {
-      "label": "Supreme Tournament Legend",
+    "Lendário Campeão do Coliseu": {
+      "label": "Legendary Colosseum Champion",
       "description": "Won the Tournament of Legends Grand Final outlasting 31 mages."
     },
     "Novo Gênio da Luz": {
@@ -2665,8 +2667,8 @@
       "label": "Academy Freshman",
       "description": "Completed all 4 practical lessons at the Eastern Battle Academy."
     },
-    "Campeão Estudantil": {
-      "label": "Student Champion",
+    "Campeão da Academia": {
+      "label": "Academy Champion",
       "description": "Won the Student Tournament Grand Final outlasting 31 mages."
     },
     "Dois Patinhos na Lagoa": {
@@ -2729,7 +2731,7 @@
   "tournaments": {
     "facil": {
       "label": "Student Tournament",
-      "rewardTitle": "Student Champion",
+      "rewardTitle": "Academy Champion",
       "description": "A tournament among Academy students. Young mages, direct tactics, and core fundamentals."
     },
     "medio": {
@@ -2749,7 +2751,7 @@
     },
     "supremo": {
       "label": "Tournament of Legends",
-      "rewardTitle": "Supreme Tournament Legend",
+      "rewardTitle": "Legendary Colosseum Champion",
       "description": "The mightiest mages in history: Kohn Zencard, Bia Noir, Alice Voltia, John Quartz, Kairo Sensen, Will Sensen, and other legends.",
       "rewardSkinName": "Crown of the Arcane Colosseum"
     }

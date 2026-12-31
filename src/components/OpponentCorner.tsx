@@ -109,13 +109,13 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
 
   return (
     <div className="relative select-none flex flex-col items-end">
-      {/* Balão dinâmico de diálogo do oponente em batalha (não bloqueante, máx. 2 linhas, com digitação) */}
+      {/* Balão dinâmico de diálogo do oponente em batalha (não bloqueante, sem corte de texto, com digitação) */}
       {hasBanter && banter && (
         <div
           key={banter.id}
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute top-full right-0 mt-2 z-[65] w-[290px] sm:w-[350px] max-w-[86vw] animate-fade-in"
+          className="pointer-events-none absolute top-full right-0 mt-2 z-[65] w-[295px] sm:w-[375px] max-w-[88vw] animate-fade-in"
         >
           <div
             className={`relative bg-slate-950/96 border-2 shadow-[0_10px_28px_rgba(0,0,0,0.88)] px-3 py-2 text-left ${
@@ -142,7 +142,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
                 >
                   {localizedEnemy.name}
                 </div>
-                <p className="ui-body text-slate-100 italic leading-snug break-words line-clamp-2 min-h-[2.45rem]">
+                <p className="ui-body text-slate-100 italic leading-snug break-words min-h-[2.45rem]">
                   “{visibleBanterText}
                   {isBanterTyping ? <span className="inline-block w-1.5 h-3 bg-amber-300/90 ml-0.5 animate-pulse align-middle" /> : '”'}
                 </p>

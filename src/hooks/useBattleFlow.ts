@@ -254,7 +254,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   const [scoringDisplayShield, setScoringDisplayShield] = useState(0);
   const [activeScoringCardId, setActiveScoringCardId] = useState<string | null>(null);
   const [activeScoringFairySlot, setActiveScoringFairySlot] = useState<number | null>(null);
-  const [fairyPopups, setFairyPopups] = useState<Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' }>>({});
+  const [fairyPopups, setFairyPopups] = useState<Record<number, { text: string; type: 'damage' | 'burst' | 'xburst' | 'heal' | 'shield' }>>({});
   const [cardPopups, setCardPopups] = useState<Record<string, CardPopupBadge>>({});
   const [contractScoringPopup, setContractScoringPopup] = useState<ContractScoringPopup | null>(null);
   const [playedScoringCards, setPlayedScoringCards] = useState<Card[]>([]);
@@ -265,6 +265,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     handsBonus: number;
     interest: number;
     total: number;
+    capped?: boolean;
   } | null>(null);
 
   const [activeCutIn, setActiveCutIn] = useState<AnimeCutInInfo | null>(null);
@@ -481,13 +482,20 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const baseCoins = currentStage === 1 ? 3 : currentStage === 2 ? 4 : 5;
     const handsBonus = Math.max(0, player.spellsLeft);
     const interest = Math.max(0, Math.min(5, Math.floor(player.adventureState.coins / 5)));
-    earnedCoins = baseCoins + handsBonus + interest;
+    const rawEarnedCoins = baseCoins + handsBonus + interest;
+    const hasUnlimitedInvestment = Boolean(
+      player.adventureState.unlimitedCoinGain ||
+        player.adventureState.contractsSigned?.includes('contract-investimento-ilimitado')
+    );
+    const isCapped = !hasUnlimitedInvestment && rawEarnedCoins > 10;
+    earnedCoins = hasUnlimitedInvestment ? rawEarnedCoins : Math.min(10, rawEarnedCoins);
 
     setLastCoinsBreakdown({
       base: baseCoins,
       handsBonus,
       interest,
-      total: earnedCoins
+      total: earnedCoins,
+      capped: isCapped
     });
 
     const hasConvertShieldToMaxHp = player.adventureState.fairies.some(
@@ -1071,7 +1079,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         sounds.playShieldAdd();
         setFairyPopups((prev) => ({
           ...prev,
-          [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'damage' }
+          [slotIdx]: { text: `+${st.addedShield} ESCUDO`, type: 'shield' }
         }));
       }
       if (st.addedHeal && st.addedHeal > 0) {
@@ -1080,7 +1088,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         sounds.playLifeAdd();
         setFairyPopups((prev) => ({
           ...prev,
-          [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'damage' }
+          [slotIdx]: { text: `+${st.addedHeal} VIDA`, type: 'heal' }
         }));
       }
       if (st.addedCoins && st.addedCoins > 0) {
@@ -1298,9 +1306,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       setScoringDisplayDamage(currentDamage);
       setScoringDisplayHeal(0);
       sounds.playDamageAdd(1.5);
-      addFloatingText(`🩸⚔️ VAMPIRISMO ARCANO: VIDA CONVERTIDA EM DANO!`, 'text-rose-400 font-black', false, 'rule');
       effectiveLifeDelta = 0;
-      await waitCombat(360);
+      await waitCombat(320);
     }
 
     await waitCombat(260);
@@ -1431,48 +1438,89 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
     }
 
+    // Ceifa Abissal (Forma Vazio): quebra o Escudo inimigo e soma como Dano Extra direto no status DANO
+    const enemyShieldAtCast = enemy.shield || 0;
+    const isVoidReapShield =
+      castFormPassives.shatterEnemyShieldBeforeDamage && enemyShieldAtCast > 0;
+    if (isVoidReapShield) {
+      currentDamage += enemyShieldAtCast;
+      setScoringDisplayDamage(currentDamage);
+      setEnemy((prev) => ({ ...prev, shield: 0 }));
+      sounds.playShieldBlock();
+      sounds.playDamageAdd(1.5);
+      await waitCombat(280);
+    }
+
     // Cálculo final do dano (Forma + Execução Sombria + Ruptura do Vazio + Boss Memória Rúnica)
+    // Todos os danos extras são aplicados diretamente no status DANO (matriz 2x2) para exibir o ganho visualmente
     const isShadowExecute =
       castFormPassives.executeBonusMultiplier > 1 &&
       enemy.maxHp > 0 &&
       enemy.hp / enemy.maxHp < castFormPassives.executeHpThreshold;
     const isVoidUnshielded =
-      castFormPassives.unshieldedBonusMultiplier > 1 && (enemy.shield || 0) <= 0;
+      castFormPassives.unshieldedBonusMultiplier > 1 && !isVoidReapShield && enemyShieldAtCast <= 0;
     const executeMult = isShadowExecute ? castFormPassives.executeBonusMultiplier : 1;
     const unshieldedMult = isVoidUnshielded ? castFormPassives.unshieldedBonusMultiplier : 1;
 
-    const finalDamage = Math.max(
-      1,
-      Math.round(
-        currentDamage *
-          currentBurst *
-          castFormPassives.outgoingDamageMultiplier *
-          executeMult *
-          unshieldedMult *
-          combatRepeatCheck.outgoingMultiplier
-      )
-    );
-
+    if (castFormPassives.outgoingDamageMultiplier !== 1) {
+      currentDamage = Math.max(1, Math.round(currentDamage * castFormPassives.outgoingDamageMultiplier));
+      setScoringDisplayDamage(currentDamage);
+      sounds.playDamageAdd(1.45);
+      await waitCombat(240);
+    }
     if (isShadowExecute) {
-      addFloatingText(`🌑 EXECUÇÃO SOMBRIA: +25% DANO!`, 'text-fuchsia-300 font-black', false, 'rule');
+      currentDamage = Math.max(1, Math.round(currentDamage * executeMult));
+      setScoringDisplayDamage(currentDamage);
+      sounds.playDamageAdd(1.55);
+      await waitCombat(260);
     }
     if (isVoidUnshielded) {
-      addFloatingText(`🌀 RUPTURA DO VAZIO: +20% DANO!`, 'text-cyan-300 font-black', false, 'rule');
+      currentDamage = Math.max(1, Math.round(currentDamage * unshieldedMult));
+      setScoringDisplayDamage(currentDamage);
+      sounds.playDamageAdd(1.55);
+      await waitCombat(260);
     }
     if (combatRepeatCheck.outgoingMultiplier < 1) {
+      currentDamage = Math.max(1, Math.round(currentDamage * combatRepeatCheck.outgoingMultiplier));
+      setScoringDisplayDamage(currentDamage);
       addFloatingText(`🔁 MEMÓRIA RÚNICA: MÃO REPETIDA (-50% DANO)!`, 'text-purple-300 font-black', false, 'rule');
+      await waitCombat(240);
     }
 
+    let finalDamage = Math.max(1, Math.round(currentDamage * currentBurst));
+
+    // Vampirismo da Forma (ex.: Joker Sombrio): exibe o ganho diretamente no status VIDA (ou DANO se Vampirismo Arcano)
     if (castFormPassives.lifestealRatio > 0) {
       const capRatio = castFormPassives.lifestealMaxHpCapRatio || 0.12;
       const maxHealCap = Math.max(25, Math.round(playerRef.current.maxHp * capRatio));
       const vampHeal = Math.min(maxHealCap, Math.max(1, Math.round(finalDamage * castFormPassives.lifestealRatio)));
-      setPlayer((prev) => {
-        const nextHp = hasOverhealFairyCast ? prev.hp + vampHeal : Math.min(prev.maxHp, prev.hp + vampHeal);
-        const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
-        playerHpRef.current = nextHp;
-        return { ...prev, hp: nextHp, maxHp: nextMaxHp };
-      });
+      if (hasLifeToDamageFairy) {
+        currentDamage += vampHeal;
+        setScoringDisplayDamage(currentDamage);
+        finalDamage = Math.max(1, Math.round(currentDamage * currentBurst));
+        sounds.playDamageAdd(1.55);
+        await waitCombat(280);
+      } else {
+        setScoringDisplayHeal(Math.max(0, effectiveLifeDelta) + vampHeal);
+        sounds.playLifeAdd();
+        setActiveHealAnimation(true);
+        setPlayer((prev) => {
+          const nextHp = hasOverhealFairyCast ? prev.hp + vampHeal : Math.min(prev.maxHp, prev.hp + vampHeal);
+          const nextMaxHp = hasOverhealFairyCast ? Math.max(prev.maxHp, nextHp) : prev.maxHp;
+          playerHpRef.current = nextHp;
+          return {
+            ...prev,
+            hp: nextHp,
+            maxHp: nextMaxHp,
+            adventureState: {
+              ...prev.adventureState,
+              fairies: applyVampireOnHeal(prev.adventureState.fairies)
+            }
+          };
+        });
+        await waitCombat(380);
+        setActiveHealAnimation(false);
+      }
     }
 
     setPlayer((prev) => {
@@ -1543,6 +1591,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       intensity: vfxIntensity,
       spellName: castDisplayName,
       skipCutIn: true,
+      skipMagicCircle: true,
       castMs: syncedCastMs,
       travelMs: syncedTravelMs,
       onVfxCue: createAudioCueHandler(vfxIntensity)
