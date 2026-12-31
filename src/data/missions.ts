@@ -304,7 +304,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     isHidden: true,
     hiddenRunes: pickRunes(idx),
     easterEggId: egg.id,
-    rewardXp: 20
+    rewardXp: 0
   })),
   {
     id: 'special-all-easter-eggs',
@@ -315,7 +315,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     description: `Descubra todos os ${SCENE_EASTER_EGGS.length} Easter Eggs clicáveis espalhados pelos cenários do jogo.`,
     isHidden: true,
     hiddenRunes: 'ᚦᚢᚱᛁᛊᚨᛉ ᛟᚦᚨᛚᚨ ᛊᛟᚹᛁᛚᛟ ᚨᛚᚷᛁᛉ',
-    rewardXp: 100,
+    rewardXp: 0,
     rewardTitle: 'Descobridor de Segredos'
   },
   {
@@ -327,7 +327,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     description: 'Desperte todos os minigames secretos ocultos nas arenas de combate ao menos uma vez.',
     isHidden: true,
     hiddenRunes: 'ᚨᚾᛊᚢᛉ ᛊᛟᚹᛁᛚᛟ ᚲᛖᚾᚨᛉ ᛗᚨᚾᚾᚨᛉ',
-    rewardXp: 80,
+    rewardXp: 0,
     rewardTitle: 'Mestre dos Minigames'
   },
 
@@ -402,7 +402,7 @@ export const SPECIAL_MISSIONS: MissionDefinition[] = [
     isHidden: true,
     hiddenRunes: pickRunes(6),
     rewardXp: 50,
-    rewardTitle: 'Selo do Arquiteto'
+    rewardTitle: 'Selo do Vazio'
   },
   {
     id: 'special-elenari-with-quartz',

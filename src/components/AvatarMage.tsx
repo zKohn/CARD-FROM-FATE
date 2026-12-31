@@ -3,6 +3,7 @@ import { FormType, EquipmentRarity, PortraitFrameId } from '../types';
 import { AvatarConfig } from '../data/avatars';
 import { getPortraitFrameStyle } from '../data/cosmeticsAndEasterEggs';
 import { AnimePortrait } from './AnimePortrait';
+import { PortraitFrameOverlay } from './PortraitFrameOverlay';
 import { getAscendedFormVisuals } from '../utils/combatHelpers';
 
 interface AvatarMageProps {
@@ -132,24 +133,12 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
       <div
         className={`absolute inset-0 ${hoverExpandClass} rounded-2xl ${current.bg} border-2 ${
           portraitFrame !== 'classic'
-            ? `${frameStyle.borderClass} ${frameStyle.glowClass} ${frameStyle.animated ? 'animate-frame-shimmer' : ''}`
+            ? `${frameStyle.borderClass} ${frameStyle.glowClass}`
             : `${current.border} ${current.aura}`
         } ${
           isRecoiling ? 'animate-recoil ring-4 ring-rose-500' : ''
         } flex items-center justify-center p-0 overflow-hidden transition-[inset,box-shadow,border-color] duration-200 ease-out shadow-xl group-hover:z-20`}
       >
-        {(visuals.isAscended || portraitFrame !== 'classic') && (
-          <>
-            <span aria-hidden="true" className={`absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 ${portraitFrame !== 'classic' ? frameStyle.cornerClass : visuals.avatarFrameClass} pointer-events-none z-20`} />
-            <span aria-hidden="true" className={`absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 ${portraitFrame !== 'classic' ? frameStyle.cornerClass : visuals.avatarFrameClass} pointer-events-none z-20`} />
-            {portraitFrame !== 'classic' && (
-              <>
-                <span aria-hidden="true" className={`absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 ${frameStyle.cornerClass} pointer-events-none z-20`} />
-                <span aria-hidden="true" className={`absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 ${frameStyle.cornerClass} pointer-events-none z-20`} />
-              </>
-            )}
-          </>
-        )}
         {/* Anime Mage Portrait (zoom vetorial nítido junto ao quadrado via width/height) */}
         <div className="flex items-center justify-center shrink-0 select-none w-full h-full">
           <AnimePortrait
@@ -162,6 +151,14 @@ export const AvatarMage: React.FC<AvatarMageProps> = ({
             combatAnim={isRecoiling ? 'hit' : combatAnim}
           />
         </div>
+      </div>
+
+      {/* Moldura de Retrato renderizada ACIMA do personagem e de todas as camadas de Ki (z-30, sem corte por overflow) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 ${hoverExpandClass} rounded-2xl z-30 group-hover:z-30 transition-[inset] duration-200 ease-out`}
+      >
+        <PortraitFrameOverlay frameId={portraitFrame} compact={size === 'small'} />
       </div>
     </div>
   );

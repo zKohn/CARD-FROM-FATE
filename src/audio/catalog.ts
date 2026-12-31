@@ -72,18 +72,18 @@ export const CLASSICAL_CATALOG: TrackPreset[] = [
     title: 'Danse Macabre — Sussurro da Masmorra',
     composer: 'Camille Saint-Saëns',
     work: 'Danse Macabre, Op. 40 (Introdução de Suspense & Exploração)',
-    bpm: 112,
+    bpm: 118,
     timeSignature: '3/4',
     compositionPublicDomain: true,
     recordingLicenseStatus: 'procedural_smplr',
     licenseNotes: 'Composição em domínio público (1874); execução via smplr/MusyngKite (sem master de terceiros).',
-    targetLufs: -17.0,
-    gainNormalize: lufsToGainNormalize(-17.0),
+    targetLufs: -16.2,
+    gainNormalize: lufsToGainNormalize(-16.2),
     stems: makeStems('exploration-saint-saens', {
-      base: { gain: 0.88, enabled: true },
-      percussion: { gain: 0.45, enabled: true },
+      base: { gain: 0.92, enabled: true },
+      percussion: { gain: 0.48, enabled: true },
       choir: { gain: 0.0, enabled: false },
-      brass: { gain: 0.35, enabled: false }
+      brass: { gain: 0.54, enabled: true }
     })
   },
   {
@@ -129,24 +129,24 @@ export const CLASSICAL_CATALOG: TrackPreset[] = [
     })
   },
   {
-    id: 'preset-danger-stravinsky',
+    id: 'preset-danger-verdi',
     stateId: 'danger',
     trackId: 'danger',
-    title: 'Sagração da Primavera (Tensão) — Perigo',
-    composer: 'Igor Stravinsky',
-    work: 'A Sagração da Primavera: Dança Sacral (Stems Rítmicos de Risco)',
-    bpm: 124,
-    timeSignature: '3/4 + 2/4',
+    title: 'Dies Irae (Messa da Requiem) — Perigo',
+    composer: 'Giuseppe Verdi',
+    work: 'Messa da Requiem: Dies Irae (Piano Steinway & Orquestra)',
+    bpm: 142,
+    timeSignature: '4/4',
     compositionPublicDomain: true,
     recordingLicenseStatus: 'procedural_smplr',
-    licenseNotes: 'Partitura original de 1913 em domínio público nos EUA/domínio histórico; execução via smplr.',
-    targetLufs: -15.5,
-    gainNormalize: lufsToGainNormalize(-15.5),
-    stems: makeStems('danger-stravinsky', {
-      base: { gain: 0.86, enabled: true },
-      percussion: { gain: 0.62, enabled: true },
-      choir: { gain: 0.0, enabled: false },
-      brass: { gain: 0.78, enabled: true }
+    licenseNotes: 'Partitura original de 1874 em domínio público; arranjo para Steinway, violino solista, cordas, trompas, coro e percussão via smplr.',
+    targetLufs: -15.6,
+    gainNormalize: lufsToGainNormalize(-15.6),
+    stems: makeStems('danger-verdi-dies-irae', {
+      base: { gain: 0.9, enabled: true },
+      percussion: { gain: 0.56, enabled: true },
+      choir: { gain: 0.64, enabled: true },
+      brass: { gain: 0.82, enabled: true }
     })
   },
   {
@@ -155,19 +155,19 @@ export const CLASSICAL_CATALOG: TrackPreset[] = [
     trackId: 'comeback',
     title: 'Sagração da Primavera (Clímax) — Virada',
     composer: 'Igor Stravinsky',
-    work: 'A Sagração da Primavera: Dança Sacral (Tutti de Virada)',
-    bpm: 132,
+    work: 'A Sagração da Primavera: Dança Sacral (Piano & Orquestra)',
+    bpm: 136,
     timeSignature: '4/4 + 3/4',
     compositionPublicDomain: true,
     recordingLicenseStatus: 'procedural_smplr',
-    licenseNotes: 'Partitura original de 1913; stems completos de percussão militar, metais e coro via smplr.',
-    targetLufs: -15.4,
-    gainNormalize: lufsToGainNormalize(-15.4),
+    licenseNotes: 'Partitura original de 1913; Steinway, violino solista, cordas legato, trompas, coro e percussão equilibrada via smplr.',
+    targetLufs: -15.5,
+    gainNormalize: lufsToGainNormalize(-15.5),
     stems: makeStems('comeback-stravinsky', {
-      base: { gain: 0.85, enabled: true },
-      percussion: { gain: 0.62, enabled: true },
-      choir: { gain: 0.7, enabled: true },
-      brass: { gain: 0.88, enabled: true }
+      base: { gain: 0.9, enabled: true },
+      percussion: { gain: 0.56, enabled: true },
+      choir: { gain: 0.64, enabled: true },
+      brass: { gain: 0.82, enabled: true }
     })
   },
   {
@@ -197,19 +197,19 @@ export const CLASSICAL_CATALOG: TrackPreset[] = [
     trackId: 'defeat',
     title: 'Adagio para Cordas — Derrota',
     composer: 'Samuel Barber',
-    work: 'Adagio for Strings, Op. 11 (Homenagem Elegíaca em Si bemol menor)',
+    work: 'Adagio for Strings, Op. 11 (Piano Steinway & Cordas Legato)',
     bpm: 56,
     timeSignature: '4/2',
     compositionPublicDomain: true,
     recordingLicenseStatus: 'procedural_smplr',
-    licenseNotes: 'Arranjo elegíaco inspirado em Adagio para Cordas executado via smplr; verificar licença territorial antes de distribuir gravação de terceiros.',
-    targetLufs: -17.5,
-    gainNormalize: lufsToGainNormalize(-17.5),
+    licenseNotes: 'Arranjo elegíaco inspirado em Adagio para Cordas com piano e cordas legato executado via smplr.',
+    targetLufs: -16.8,
+    gainNormalize: lufsToGainNormalize(-16.8),
     stems: makeStems('defeat-barber', {
-      base: { gain: 0.9, enabled: true },
+      base: { gain: 0.92, enabled: true },
       percussion: { gain: 0.0, enabled: false },
-      choir: { gain: 0.25, enabled: false },
-      brass: { gain: 0.0, enabled: false }
+      choir: { gain: 0.0, enabled: false },
+      brass: { gain: 0.42, enabled: true }
     })
   }
 ];
@@ -303,24 +303,45 @@ export const PREVIEW_CATALOG: TrackPreset[] = [
     })
   },
   {
+    id: 'preview-vivaldi-summer-presto',
+    stateId: 'preview',
+    trackId: 'demo_summer_presto',
+    title: 'Verão: Presto RV 315 — Vivaldi (Virada)',
+    composer: 'Antonio Vivaldi',
+    work: 'The Four Seasons: Concerto No. 2 in G Minor, RV 315 (Summer — III. Presto, Piano & Orquestra)',
+    bpm: 158,
+    timeSignature: '3/8',
+    compositionPublicDomain: true,
+    recordingLicenseStatus: 'procedural_smplr',
+    licenseNotes: 'Composição em domínio público (1723); Steinway, violino solista, cordas legato e percussão precisa via smplr.',
+    targetLufs: -15.5,
+    gainNormalize: lufsToGainNormalize(-15.5),
+    stems: makeStems('preview-vivaldi-summer-presto', {
+      base: { gain: 0.92, enabled: true },
+      percussion: { gain: 0.52, enabled: true },
+      choir: { gain: 0.58, enabled: true },
+      brass: { gain: 0.72, enabled: true }
+    })
+  },
+  {
     id: 'preview-verdi-dies-irae',
     stateId: 'preview',
     trackId: 'demo_dies_irae',
-    title: 'Dies Irae (Silêncio & Tempestade) — Verdi',
+    title: 'Dies Irae (Messa da Requiem) — Verdi',
     composer: 'Giuseppe Verdi',
     work: 'Messa da Requiem: Dies Irae',
-    bpm: 132,
+    bpm: 136,
     timeSignature: '4/4',
     compositionPublicDomain: true,
     recordingLicenseStatus: 'procedural_smplr',
     licenseNotes: 'Composição em domínio público (1874); execução via smplr.',
-    targetLufs: -15.4,
-    gainNormalize: lufsToGainNormalize(-15.4),
+    targetLufs: -15.8,
+    gainNormalize: lufsToGainNormalize(-15.8),
     stems: makeStems('preview-verdi-dies-irae', {
-      base: { gain: 0.85, enabled: true },
-      percussion: { gain: 0.65, enabled: true },
-      choir: { gain: 0.85, enabled: true },
-      brass: { gain: 0.9, enabled: true }
+      base: { gain: 0.88, enabled: true },
+      percussion: { gain: 0.56, enabled: true },
+      choir: { gain: 0.86, enabled: true },
+      brass: { gain: 0.84, enabled: true }
     })
   }
 ];

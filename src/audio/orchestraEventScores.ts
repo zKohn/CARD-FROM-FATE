@@ -733,83 +733,359 @@ function buildVivaldiWinter(): EventScoreTrack {
 }
 
 // ============================================================================
-// 5) GIUSEPPE VERDI — Messa da Requiem: Dies Irae
-// 4 golpes monumentais com SILÊNCIO REAL absoluto entre eles + tempestade cromática em semicolcheias
+// 5) GIUSEPPE VERDI — Messa da Requiem: Dies Irae (Sol menor, 4/4 — Piano Steinway & Orquestra)
+// Mesma sonoridade cristalina e orgânica do Joker (Beethoven): Steinway em semicolcheias sobrepostas,
+// violino solista na melodia real da partitura de Verdi, cordas sustentadas, trompas, coro e batidas precisas!
 // ============================================================================
-function buildVerdiDiesIrae(): EventScoreTrack {
+function buildVerdiDiesIrae(
+  id: EventTrackId = 'demo_dies_irae',
+  title: string = 'Dies Irae (Messa da Requiem) — Verdi'
+): EventScoreTrack {
   const b = new ScoreBuilder();
-  const tempoMap: TempoPoint[] = [{ beat: 0, bpm: 132 }];
+  const tempoMap: TempoPoint[] = [
+    { beat: 0, bpm: 138 },
+    { beat: 16, bpm: 144 },
+    { beat: 48, bpm: 148 }
+  ];
 
-  // Barras 1–4 (beats 0..16): 4 golpes curtos (duration 0.65!) seguidos de 3.35 tempos de SILÊNCIO REAL!
-  [0, 4, 8, 12].forEach((beat) => {
-    b.hit('bassDrum', beat, DYN.fff, 0.7);
-    b.hit('cymbal', beat, DYN.fff, 0.75);
-    b.add('timpani', beat, 0.65, 'G2', DYN.fff);
-    b.add('tuba', beat, 0.65, 'G1', DYN.fff);
-    b.add('trombone', beat, 0.65, ['G2', 'D3', 'G3'], DYN.fff);
-    b.add('trumpets', beat, 0.65, ['G4', 'Bb4', 'D5'], DYN.fff);
-    b.add('choir', beat, 0.68, ['G3', 'Bb3', 'D4'], DYN.fff);
-    b.add('piano', beat, 0.65, ['G1', 'D2', 'G2', 'Bb2'], DYN.fff);
+  // --------------------------------------------------------------------------
+  // BARRAS 1–4 (beats 0..16): 4 Golpes Monumentais do Dies Irae + Tremor Crescente no Steinway
+  // --------------------------------------------------------------------------
+  const rumbleUp: NoteKey[] = ['G2', 'Bb2', 'D3', 'G3', 'Fs3', 'G3', 'Bb3', 'D4'];
+  [0, 4, 8, 12].forEach((beat, idx) => {
+    const isLast = idx === 3;
+    const hitVel = isLast ? DYN.fff : DYN.ff;
+
+    // Golpe orquestral ressonante em Sol menor (Steinway + Cordas + Trompas + Tímpano + Caixa precisa)
+    b.add('piano', beat, 1.8, ['G1', 'D2', 'G2', 'Bb2', 'D3', 'G3'], hitVel);
+    b.add('cellos', beat, 3.6, ['G2', 'D3'], DYN.f);
+    b.add('contrabass', beat, 3.6, 'G1', DYN.f);
+    b.add('horns', beat, 1.6, ['G3', 'Bb3', 'D4'], DYN.f);
+    b.add('choir', beat, 1.9, ['G3', 'Bb3', 'D4'], isLast ? DYN.ff : DYN.f);
+    b.add('timpani', beat, 0.9, 'G2', hitVel);
+    b.hit('snare', beat, isLast ? DYN.ff : DYN.f);
+    if (idx === 0 || isLast) {
+      b.hit('cymbal', beat, DYN.f, 0.95);
+    }
+
+    // Semicolcheias crescentes no soloPiano ligando um golpe ao próximo (tensão viva, sem cortes secos!)
+    rumbleUp.forEach((pk, rIdx) => {
+      const t = beat + 2.0 + rIdx * 0.25;
+      const v = Math.round(lerp(DYN.p + idx * 5, DYN.f + idx * 4, rIdx / (rumbleUp.length - 1)));
+      b.add('soloPiano', t, 0.36, pk, v);
+    });
   });
 
-  // Barras 5–8 (beats 16..32): Tempestade cromática descendente em SEMICOLCHEIAS (0.25 beats!)
-  const chromaticDrop: NoteKey[] = [
-    'G5', 'Fs5', 'F5', 'E5', 'Eb5', 'D5', 'Db5', 'C5',
-    'B4', 'Bb4', 'A4', 'Ab4', 'G4', 'Fs4', 'G4', 'A4'
+  // --------------------------------------------------------------------------
+  // BARRAS 5–8 (beats 16..32): Tempestade Cromática no Steinway + Melodia "Dies irae, dies illa"
+  // --------------------------------------------------------------------------
+  const diesIraeRuns: NoteKey[] = [
+    // Bar 5 (Gm -> D/F#)
+    'G5', 'Fs5', 'F5', 'E5', 'Eb5', 'D5', 'Cs5', 'D5',
+    'Eb5', 'D5', 'C5', 'B4', 'C5', 'Bb4', 'A4', 'G4',
+    // Bar 6 (Gm -> Fm)
+    'G5', 'Fs5', 'F5', 'E5', 'Eb5', 'D5', 'C5', 'B4',
+    'Bb4', 'A4', 'Ab4', 'G4', 'Fs4', 'G4', 'A4', 'Bb4',
+    // Bar 7 (Cm -> Gm)
+    'C6', 'B5', 'Bb5', 'A5', 'Ab5', 'G5', 'Fs5', 'G5',
+    'Ab5', 'G5', 'F5', 'Eb5', 'D5', 'C5', 'Bb4', 'A4',
+    // Bar 8 (Cm/Eb -> D7)
+    'Bb5', 'A5', 'Ab5', 'G5', 'Fs5', 'G5', 'A5', 'Fs5',
+    'D5', 'Fs5', 'A5', 'D6', 'C6', 'Bb5', 'A5', 'Fs5'
   ];
+
+  // Motor em semicolcheias sobrepostas no Steinway (exatamente como o Moonlight Joker!)
   b.repeat(16, 64, 0.25, (t, i) => {
-    b.add('violins', t, 0.19, chromaticDrop[i % chromaticDrop.length], i % 4 === 0 ? DYN.fff : DYN.f);
-    if (i % 8 === 0) {
-      b.add('cellos', t, 0.7, i % 16 === 0 ? ['G2', 'D3'] : ['Eb2', 'Bb2'], DYN.ff);
-      b.add('timpani', t, 0.45, i % 16 === 0 ? 'G2' : 'D3', DYN.ff);
+    const isStrong = i % 4 === 0;
+    b.add('soloPiano', t, 0.36, diesIraeRuns[i], isStrong ? DYN.ff : DYN.f);
+  });
+
+  // Melodia original da partitura ("Di-es i-rae, di-es il-la, sol-vet sae-clum in fa-vil-la") no Violino Solista
+  b.phrase('soloViolin', 16, [
+    ['G5', 1.5, 1.4, DYN.ff], ['G5', 0.5, 0.45, DYN.f], ['Fs5', 2.0, 1.88, DYN.ff],
+    ['G5', 1.5, 1.4, DYN.ff], ['G5', 0.5, 0.45, DYN.f], ['F5', 2.0, 1.88, DYN.ff],
+    ['Eb5', 1.5, 1.4, DYN.ff], ['D5', 0.5, 0.45, DYN.f], ['C5', 1.0, 0.92, DYN.f], ['Bb4', 1.0, 0.92, DYN.f],
+    ['Eb5', 1.5, 1.4, DYN.ff], ['C5', 0.5, 0.45, DYN.f], ['D5', 2.0, 1.9, DYN.fff]
+  ], DYN.ff, 0.94);
+
+  // Harmonia sustentada + batidas marcantes em 4/4 (Celos + Contrabaixo + Trompas + Coro + Piano grave + Tímpano/Caixa)
+  const stormChords: Array<{ beat: number; sub: NoteKey; cello: NoteKey[]; ch: NoteKey[]; timp: NoteKey }> = [
+    { beat: 16, sub: 'G1', cello: ['G2', 'D3'], ch: ['G3', 'Bb3', 'D4'], timp: 'G2' },
+    { beat: 18, sub: 'Fs1', cello: ['Fs2', 'D3'], ch: ['Fs3', 'A3', 'D4'], timp: 'D3' },
+    { beat: 20, sub: 'G1', cello: ['G2', 'D3'], ch: ['G3', 'Bb3', 'D4'], timp: 'G2' },
+    { beat: 22, sub: 'F1', cello: ['F2', 'C3'], ch: ['F3', 'Ab3', 'C4'], timp: 'G2' },
+    { beat: 24, sub: 'Eb1', cello: ['Eb2', 'Bb2'], ch: ['Eb3', 'G3', 'C4'], timp: 'G2' },
+    { beat: 26, sub: 'D1', cello: ['D2', 'G2'], ch: ['D3', 'G3', 'Bb3'], timp: 'D3' },
+    { beat: 28, sub: 'C1', cello: ['C2', 'G2'], ch: ['Eb3', 'G3', 'C4'], timp: 'G2' },
+    { beat: 30, sub: 'D1', cello: ['D2', 'A2'], ch: ['D3', 'Fs3', 'A3'], timp: 'D3' }
+  ];
+  stormChords.forEach((sc, idx) => {
+    b.add('contrabass', sc.beat, 2.1, sc.sub, DYN.f);
+    b.add('cellos', sc.beat, 2.1, sc.cello, DYN.f);
+    b.add('horns', sc.beat, 1.9, sc.ch, DYN.f);
+    b.add('choir', sc.beat, 1.95, sc.ch, DYN.f);
+    b.add('piano', sc.beat, 1.6, [sc.sub, ...sc.cello], DYN.ff);
+    b.add('timpani', sc.beat, 0.55, sc.timp, DYN.f);
+    b.hit('snare', sc.beat, idx % 2 === 0 ? DYN.f : DYN.mf);
+    if (idx % 2 === 1) {
+      b.hit('snare', sc.beat + 1.5, DYN.f);
     }
   });
-  b.add('trombone', 20, 1.5, ['Eb3', 'G3', 'Bb3'], DYN.ff);
-  b.add('trombone', 28, 1.5, ['D3', 'Fs3', 'A3'], DYN.fff);
-  b.add('choir', 24, 3.0, ['Eb3', 'G3', 'Bb3'], DYN.ff);
-  b.add('choir', 28, 3.0, ['D3', 'Fs3', 'A3'], DYN.fff);
 
-  // Barras 9–12 (beats 32..48): Coral solene + Trompas isolados (respiro dramático sem cordas)
-  b.phrase('choir', 32, [
-    [['G3', 'Bb3', 'D4'], 3.2, 3.0, DYN.f], [null, 0.8],
-    [['Ab3', 'C4', 'Eb4'], 3.2, 3.0, DYN.ff], [null, 0.8],
-    [['G3', 'Bb3', 'D4'], 3.2, 3.0, DYN.f], [null, 0.8],
-    [['D3', 'Fs3', 'A3'], 3.2, 3.0, DYN.ff], [null, 0.8]
-  ], DYN.f, 0.94);
-  b.phrase('horns', 32, [
-    [['G3', 'D4'], 3.2, 3.0], [null, 0.8],
-    [['Ab3', 'Eb4'], 3.2, 3.0], [null, 0.8],
-    [['G3', 'D4'], 3.2, 3.0], [null, 0.8],
-    [['D3', 'A3'], 3.2, 3.0], [null, 0.8]
-  ], DYN.mf, 0.94);
+  // --------------------------------------------------------------------------
+  // BARRAS 9–12 (beats 32..48): Segunda Onda — "Quantus Tremor" & Acorde Napolitano (Ab) -> F#dim7 -> D7
+  // Arpejos rápidos no Steinway + linha dramática cantabile no Violino Solista + Orquestra
+  // --------------------------------------------------------------------------
+  const wave2Patterns: Array<{ start: number; sub: NoteKey; ch: NoteKey[]; arp: NoteKey[]; timp: NoteKey }> = [
+    { start: 32, sub: 'G1', ch: ['G3', 'Bb3', 'D4'], arp: ['G3', 'Bb3', 'D4', 'G4', 'Bb4', 'D5', 'Bb4', 'G4'], timp: 'G2' },
+    { start: 36, sub: 'Ab1', ch: ['Ab3', 'C4', 'Eb4'], arp: ['Ab3', 'C4', 'Eb4', 'Ab4', 'C5', 'Eb5', 'C5', 'Ab4'], timp: 'G2' },
+    { start: 40, sub: 'G1', ch: ['G3', 'Bb3', 'D4'], arp: ['G3', 'Bb3', 'D4', 'G4', 'Fs4', 'A4', 'C5', 'Eb5'], timp: 'G2' },
+    { start: 44, sub: 'D1', ch: ['D3', 'Fs3', 'A3'], arp: ['D3', 'Fs3', 'A3', 'D4', 'Fs4', 'A4', 'C5', 'D5'], timp: 'D3' }
+  ];
 
-  // Barras 13–16 (beats 48..64): Retorno cataclísmico (golpes + silêncio + cadência Sol menor)
-  [48, 52, 56].forEach((beat, idx) => {
-    const root: NoteKey = idx === 1 ? 'Eb2' : idx === 2 ? 'D2' : 'G2';
-    const ch: NoteKey[] = idx === 1 ? ['Eb4', 'G4', 'Bb4'] : idx === 2 ? ['D4', 'Fs4', 'A4'] : ['G4', 'Bb4', 'D5'];
-    b.hit('bassDrum', beat, DYN.fff, 0.7);
-    b.hit('cymbal', beat, DYN.fff, 0.75);
-    b.add('timpani', beat, 0.65, idx === 2 ? 'D3' : 'G2', DYN.fff);
-    b.add('trombone', beat, 0.8, [root, 'D3'], DYN.fff);
-    b.add('trumpets', beat, 0.8, ch, DYN.fff);
-    b.add('choir', beat, 1.4, ch, DYN.fff);
-    b.add('piano', beat, 0.9, [root, 'G2', 'D3'], DYN.fff);
+  wave2Patterns.forEach((wp) => {
+    // 16 semicolcheias contínuas no soloPiano por compasso (2 ciclos do arpejo)
+    for (let k = 0; k < 16; k++) {
+      const t = wp.start + k * 0.25;
+      b.add('soloPiano', t, 0.36, wp.arp[k % wp.arp.length], k % 4 === 0 ? DYN.ff : DYN.f);
+    }
+    b.add('contrabass', wp.start, 4.1, wp.sub, DYN.f);
+    b.add('cellos', wp.start, 4.1, [wp.sub, wp.ch[0]], DYN.f);
+    b.add('violins', wp.start, 4.1, wp.ch, DYN.mf);
+    b.add('horns', wp.start, 3.6, wp.ch, DYN.f);
+    b.add('choir', wp.start, 3.7, wp.ch, DYN.ff);
+    b.add('piano', wp.start, 1.9, [wp.sub, ...wp.ch], DYN.ff);
+    b.add('piano', wp.start + 2, 1.9, wp.ch, DYN.f);
+    b.add('timpani', wp.start, 0.55, wp.timp, DYN.f);
+    b.hit('snare', wp.start, DYN.f);
+    b.hit('snare', wp.start + 2, DYN.mf);
+    b.hit('snare', wp.start + 3.5, DYN.f);
   });
-  b.add('tuba', 60, 2.5, 'G1', DYN.fff);
-  b.add('trombone', 60, 2.5, ['G2', 'D3', 'G3'], DYN.fff);
-  b.add('trumpets', 60, 2.5, ['G4', 'Bb4', 'D5'], DYN.fff);
-  b.add('choir', 60, 2.8, ['G3', 'Bb3', 'D4'], DYN.fff);
-  b.hit('bassDrum', 60, DYN.fff, 1.2);
-  b.hit('cymbal', 60, DYN.fff, 1.4);
+
+  // Linha melódica trágica da partitura (Verdi) sobre a segunda onda
+  b.phrase('soloViolin', 32, [
+    ['G5', 2.0, 1.9, DYN.ff], ['Bb5', 1.0, 0.92, DYN.ff], ['G5', 1.0, 0.92, DYN.f],
+    ['Ab5', 2.0, 1.9, DYN.fff], ['G5', 1.0, 0.92, DYN.ff], ['Eb5', 1.0, 0.92, DYN.f],
+    ['D5', 1.5, 1.4, DYN.ff], ['G5', 0.5, 0.45, DYN.f], ['Fs5', 1.0, 0.92, DYN.ff], ['Eb5', 1.0, 0.92, DYN.ff],
+    ['D5', 2.0, 1.9, DYN.fff], ['Fs5', 1.0, 0.92, DYN.ff], ['A5', 1.0, 0.92, DYN.fff]
+  ], DYN.ff, 0.94);
+
+  // --------------------------------------------------------------------------
+  // BARRAS 13–16 (beats 48..64): Clímax Final Dies Irae (Steinway + Violino + Tutti + Cadência Sol Menor)
+  // --------------------------------------------------------------------------
+  const finaleBars: Array<{ start: number; sub: NoteKey; ch: NoteKey[]; highRun: NoteKey[]; timp: NoteKey }> = [
+    { start: 48, sub: 'G1', ch: ['G3', 'Bb3', 'D4'], highRun: ['G4', 'Bb4', 'D5', 'G5', 'Bb5', 'G5', 'D5', 'Bb4'], timp: 'G2' },
+    { start: 52, sub: 'Eb1', ch: ['Eb3', 'G3', 'Bb3'], highRun: ['Eb4', 'G4', 'Bb4', 'Eb5', 'G5', 'Eb5', 'Bb4', 'G4'], timp: 'G2' },
+    { start: 56, sub: 'D1', ch: ['D3', 'Fs3', 'A3'], highRun: ['D4', 'Fs4', 'A4', 'D5', 'Fs5', 'D5', 'A4', 'Fs4'], timp: 'D3' }
+  ];
+
+  finaleBars.forEach((fb, idx) => {
+    for (let k = 0; k < 16; k++) {
+      b.add('soloPiano', fb.start + k * 0.25, 0.36, fb.highRun[k % fb.highRun.length], k % 4 === 0 ? DYN.fff : DYN.f);
+    }
+    b.add('contrabass', fb.start, 4.1, fb.sub, DYN.ff);
+    b.add('cellos', fb.start, 4.1, [fb.sub, fb.ch[0]], DYN.ff);
+    b.add('violins', fb.start, 4.1, fb.ch, DYN.f);
+    b.add('horns', fb.start, 3.6, fb.ch, DYN.ff);
+    b.add('choir', fb.start, 3.7, fb.ch, DYN.ff);
+    b.add('piano', fb.start, 1.9, [fb.sub, ...fb.ch], DYN.fff);
+    b.add('piano', fb.start + 2, 1.9, fb.ch, DYN.ff);
+    b.add('timpani', fb.start, 0.6, fb.timp, DYN.ff);
+    b.hit('snare', fb.start, DYN.ff);
+    b.hit('snare', fb.start + 2, DYN.f);
+    b.hit('snare', fb.start + 3.5, DYN.ff);
+    if (idx === 0 || idx === 2) b.hit('cymbal', fb.start, DYN.f, 0.9);
+  });
+
+  b.phrase('soloViolin', 48, [
+    ['Bb5', 1.5, 1.4, DYN.fff], ['A5', 0.5, 0.45, DYN.ff], ['G5', 1.0, 0.92, DYN.ff], ['D5', 1.0, 0.92, DYN.ff],
+    ['Eb5', 1.5, 1.4, DYN.fff], ['D5', 0.5, 0.45, DYN.ff], ['C5', 1.0, 0.92, DYN.ff], ['Bb4', 1.0, 0.92, DYN.ff],
+    ['A4', 1.5, 1.4, DYN.fff], ['C5', 0.5, 0.45, DYN.ff], ['Fs5', 1.0, 0.92, DYN.fff], ['A5', 1.0, 0.92, DYN.fff],
+    ['G5', 3.4, 3.2, DYN.fff], [null, 0.6]
+  ], DYN.fff, 0.94);
+
+  // Acorde final ressonante em Sol menor (beats 60..63.6)
+  b.add('piano', 60, 3.6, ['G1', 'D2', 'G2', 'Bb2', 'D3', 'G3'], DYN.fff);
+  b.add('contrabass', 60, 3.6, 'G1', DYN.ff);
+  b.add('cellos', 60, 3.6, ['G2', 'D3'], DYN.ff);
+  b.add('violins', 60, 3.6, ['G4', 'Bb4', 'D5'], DYN.f);
+  b.add('horns', 60, 3.4, ['G3', 'Bb3', 'D4'], DYN.ff);
+  b.add('choir', 60, 3.6, ['G3', 'Bb3', 'D4'], DYN.ff);
+  b.add('timpani', 60, 1.2, 'G2', DYN.ff);
+  b.hit('snare', 60, DYN.ff);
+  b.hit('cymbal', 60, DYN.f, 1.2);
 
   return b.build({
-    id: 'demo_dies_irae',
-    title: 'Dies Irae (Silêncio & Tempestade) — Verdi',
-    inspiration: 'Giuseppe Verdi — Messa da Requiem: Dies Irae',
+    id,
+    title,
+    inspiration: 'Giuseppe Verdi — Messa da Requiem: Dies Irae (Piano & Orquestra)',
     totalBeats: 64,
     tempoMap,
-    masterGain: 0.94,
+    masterGain: 0.85,
     filterCutoff: 4500
+  });
+}
+
+// ============================================================================
+// 5B) ANTONIO VIVALDI — As Quatro Estações: Verão (Concerto nº 2 em Sol Menor, RV 315)
+// III. Presto (Tempo impetuoso d'estate) — Sol menor, pulso ternário 3/8 (158 BPM)
+// Alterna com Stravinsky nas Viradas: DNA Steinway + Violino Solista + Cordas Legato + Percussão precisa!
+// ============================================================================
+function buildVivaldiSummerPresto(): EventScoreTrack {
+  const b = new ScoreBuilder();
+  const T = 1 / 3; // Subdivisão ternária exata de 3/8 (colcheias)
+  const S = 1 / 6; // Semicolcheias relâmpago do Presto
+  const tempoMap: TempoPoint[] = [
+    { beat: 0, bpm: 154 },
+    { beat: 24, bpm: 160 },
+    { beat: 48, bpm: 164 }
+  ];
+
+  // Barras 1–8 (beats 0..24): Abertura icônica "Tempesta" — ataques repetidos no Steinway/Violino + descidas relâmpago
+  const openingBars: Array<{ bass: NoteKey; lowChord: NoteKey[]; padChord: NoteKey[]; high: NoteKey; scaleDown: NoteKey[] }> = [
+    { bass: 'G2', lowChord: ['G1', 'G2', 'D3', 'Bb3'], padChord: ['G3', 'Bb3', 'D4'], high: 'G5', scaleDown: ['G5', 'F5', 'Eb5', 'D5', 'C5', 'Bb4'] },
+    { bass: 'G2', lowChord: ['G1', 'G2', 'D3', 'Bb3'], padChord: ['G3', 'Bb3', 'D4'], high: 'G5', scaleDown: ['Bb5', 'A5', 'G5', 'Fs5', 'G5', 'D5'] },
+    { bass: 'C2', lowChord: ['C2', 'G2', 'C3', 'Eb3'], padChord: ['C4', 'Eb4', 'G4'], high: 'C6', scaleDown: ['C6', 'Bb5', 'A5', 'G5', 'F5', 'Eb5'] },
+    { bass: 'D2', lowChord: ['D2', 'A2', 'D3', 'Fs3'], padChord: ['D4', 'Fs4', 'A4'], high: 'D6', scaleDown: ['D6', 'C6', 'Bb5', 'A5', 'G5', 'Fs5'] }
+  ];
+
+  openingBars.forEach((sec, idx) => {
+    const start = idx * 6;
+    const timpNote: NoteKey = idx === 3 ? 'D3' : idx === 2 ? 'C3' : 'G2';
+
+    // Compasso A (3 tempos): motor em semicolcheias no Steinway com pedal leve (zero cortes secos!)
+    for (let k = 0; k < 12; k++) {
+      const t = start + k * 0.25;
+      const isStrong = k % 4 === 0;
+      const altOct: NoteKey = k % 2 === 0 ? sec.high : sec.padChord[2];
+      b.add('soloPiano', t, 0.34, altOct, isStrong ? DYN.ff : DYN.mf);
+      if (k % 2 === 0) {
+        b.add('soloViolin', t, 0.42, sec.high, isStrong ? DYN.ff : DYN.f);
+      }
+    }
+    // Tapete legato contínuo nas cordas e peso harmônico no piano (sobreposição de 3.15 tempos!)
+    b.add('piano', start, 2.85, sec.lowChord, DYN.ff);
+    b.add('contrabass', start, 3.15, sec.bass, DYN.f);
+    b.add('cellos', start, 3.15, [sec.bass, sec.padChord[0]], DYN.f);
+    b.add('violins', start, 3.15, sec.padChord, DYN.mf);
+    b.add('horns', start, 3.1, [sec.padChord[0], sec.padChord[2]], DYN.mf);
+    b.add('timpani', start, 0.65, timpNote, DYN.f);
+    if (idx === 0 || idx === 2) {
+      b.hit('snare', start, DYN.mf);
+    }
+
+    // Compasso B (3 tempos): rajada descendente relâmpago em 3/8 conduzida por Steinway + Violino Solista
+    const dropStart = start + 3;
+    b.add('contrabass', dropStart, 3.15, sec.bass, DYN.f);
+    b.add('cellos', dropStart, 3.15, [sec.bass, sec.padChord[1]], DYN.f);
+    b.add('violins', dropStart, 3.15, sec.padChord, DYN.mf);
+    b.add('horns', dropStart, 3.1, [sec.padChord[0], sec.padChord[2]], DYN.mp);
+    for (let rep = 0; rep < 3; rep++) {
+      sec.scaleDown.forEach((note, sIdx) => {
+        const t = dropStart + rep + sIdx * S;
+        b.add('soloPiano', t, 0.27, note, sIdx === 0 ? DYN.ff : DYN.f);
+        b.add('soloViolin', t, 0.24, note, sIdx === 0 ? DYN.ff : DYN.mf);
+      });
+      b.add('piano', dropStart + rep, 0.95, [sec.bass, ...sec.padChord], rep === 0 ? DYN.f : DYN.mf);
+    }
+    b.add('timpani', dropStart, 0.55, timpNote, DYN.mf);
+    if (idx === 3) {
+      b.hit('snare', dropStart + 2, DYN.f);
+    }
+  });
+
+  // Barras 9–16 (beats 24..48): Bariolage & Escalas Relâmpago Virtuosas (Steinway + Violino Solista sobre arco contínuo)
+  const bariolageCells: Array<{ bass: NoteKey; continuo: NoteKey[]; pattern: NoteKey[] }> = [
+    { bass: 'G2', continuo: ['G3', 'Bb3', 'D4'], pattern: ['G4', 'D5', 'Bb5', 'D5', 'G5', 'D5'] },
+    { bass: 'A2', continuo: ['A3', 'C4', 'Eb4'], pattern: ['A4', 'Eb5', 'C6', 'Eb5', 'A5', 'Eb5'] },
+    { bass: 'Fs2', continuo: ['Fs3', 'A3', 'D4'], pattern: ['Fs4', 'D5', 'A5', 'D5', 'Fs5', 'D5'] },
+    { bass: 'G2', continuo: ['G3', 'Bb3', 'D4'], pattern: ['G4', 'D5', 'Bb5', 'A5', 'G5', 'D5'] },
+    { bass: 'Eb2', continuo: ['Eb3', 'G3', 'Bb3'], pattern: ['Eb5', 'Bb5', 'G5', 'Bb5', 'Eb5', 'G5'] },
+    { bass: 'C2', continuo: ['C3', 'Eb3', 'G3'], pattern: ['C5', 'G5', 'Eb5', 'G5', 'C5', 'Eb5'] },
+    { bass: 'D2', continuo: ['D3', 'Fs3', 'A3'], pattern: ['D5', 'A5', 'Fs5', 'A5', 'C6', 'A5'] },
+    { bass: 'D2', continuo: ['D3', 'Fs3', 'A3'], pattern: ['Bb5', 'A5', 'G5', 'Fs5', 'E5', 'D5'] }
+  ];
+
+  bariolageCells.forEach((cell, idx) => {
+    const start = 24 + idx * 3;
+    const isPeak = idx >= 4;
+    b.add('contrabass', start, 3.15, cell.bass, isPeak ? DYN.ff : DYN.f);
+    b.add('cellos', start, 3.15, [cell.bass, cell.continuo[0]], isPeak ? DYN.f : DYN.mf);
+    b.add('violins', start, 3.15, cell.continuo, isPeak ? DYN.f : DYN.mp);
+    b.add('horns', start, 3.1, [cell.continuo[0], cell.continuo[2]], isPeak ? DYN.mf : DYN.mp);
+    for (let rep = 0; rep < 3; rep++) {
+      cell.pattern.forEach((n, pIdx) => {
+        const t = start + rep + pIdx * S;
+        const accent = pIdx === 0 || pIdx === 2;
+        b.add('soloPiano', t, 0.28, n, accent ? DYN.ff : DYN.mf);
+        b.add('soloViolin', t, 0.25, n, accent ? DYN.ff : DYN.f);
+      });
+      if (rep === 0 || rep === 2) {
+        b.add('piano', start + rep, 1.45, [cell.bass, ...cell.continuo], rep === 0 ? DYN.f : DYN.mf);
+      }
+    }
+    if (idx % 2 === 0) {
+      b.add('timpani', start, 0.6, idx >= 6 ? 'D3' : 'G2', isPeak ? DYN.f : DYN.mf);
+    }
+    if (isPeak && idx % 2 === 1) {
+      b.hit('snare', start, DYN.mf);
+    }
+  });
+
+  // Barras 17–19 (beats 48..57): Clímax Tempestuoso Tutti (Gm -> Ab Napolitano -> D7)
+  const finaleChords: Array<[number, NoteKey, NoteKey[], NoteKey[]]> = [
+    [48, 'G2', ['G3', 'Bb3', 'D4'], ['G5', 'Bb5', 'D6', 'Bb5', 'G5', 'D5']],
+    [51, 'Ab2', ['Ab3', 'C4', 'Eb4'], ['Ab5', 'C6', 'Eb6', 'C6', 'Ab5', 'Eb5']],
+    [54, 'D2', ['D3', 'Fs3', 'A3'], ['D6', 'C6', 'Bb5', 'A5', 'G5', 'Fs5']]
+  ];
+  finaleChords.forEach(([start, bass, ch, run], fIdx) => {
+    b.add('contrabass', start, 3.15, bass, DYN.ff);
+    b.add('cellos', start, 3.15, [bass, ch[0]], DYN.ff);
+    b.add('violins', start, 3.15, ch, DYN.f);
+    b.add('horns', start, 3.1, [ch[0], ch[2]], DYN.ff);
+    b.add('timpani', start, 0.7, bass === 'D2' ? 'D3' : 'G2', DYN.ff);
+    b.hit('snare', start, DYN.f);
+    if (fIdx === 0) {
+      b.hit('cymbal', start, DYN.f, 0.9);
+    }
+    for (let rep = 0; rep < 3; rep++) {
+      run.forEach((n, rIdx) => {
+        const t = start + rep + rIdx * S;
+        b.add('soloPiano', t, 0.28, n, rIdx === 0 ? DYN.fff : DYN.ff);
+        b.add('soloViolin', t, 0.25, n, DYN.ff);
+      });
+      b.add('piano', start + rep, 1.05, [bass, ...ch], DYN.ff);
+    }
+  });
+
+  // Cadência final incisiva e ressonante em Sol menor (beats 57..60)
+  [57, 57 + T, 57 + 2 * T, 58, 59].forEach((t, idx) => {
+    const isFinal = idx === 4;
+    const dur = isFinal ? 1.15 : 0.34;
+    b.add('soloPiano', t, dur + 0.12, isFinal ? ['G4', 'Bb4', 'D5', 'G5', 'D6'] : ['G5', 'Bb5', 'D6'], DYN.fff);
+    b.add('soloViolin', t, dur + 0.08, isFinal ? ['G5', 'D6'] : ['G5', 'Bb5'], DYN.ff);
+    b.add('piano', t, dur + 0.15, ['G1', 'G2', 'D3', 'Bb3', 'D4'], DYN.ff);
+    if (idx === 0 || isFinal) {
+      b.add('violins', t, isFinal ? 1.15 : 1.05, ['G4', 'Bb4', 'D5'], DYN.f);
+      b.add('cellos', t, isFinal ? 1.15 : 1.05, ['G2', 'D3'], DYN.ff);
+      b.add('contrabass', t, isFinal ? 1.15 : 1.05, 'G1', DYN.ff);
+      b.add('horns', t, isFinal ? 1.1 : 1.0, ['G3', 'Bb3', 'D4'], DYN.ff);
+      b.add('timpani', t, 0.7, 'G2', DYN.ff);
+      b.hit('snare', t, DYN.f);
+    }
+    if (isFinal) {
+      b.hit('cymbal', t, DYN.f, 1.1);
+    }
+  });
+
+  return b.build({
+    id: 'demo_summer_presto',
+    title: 'Verão: Presto RV 315 — Vivaldi (Virada)',
+    inspiration: 'Antonio Vivaldi — As Quatro Estações: Verão, III. Presto (Piano & Orquestra)',
+    totalBeats: 60,
+    tempoMap,
+    masterGain: 0.85,
+    filterCutoff: 4600
   });
 }
 
@@ -969,60 +1245,155 @@ function buildDebussyMenu(): EventScoreTrack {
 }
 
 // ============================================================================
-// 7) EXPLORAÇÃO / SUSPENSE — Camille Saint-Saëns: Danse Macabre (Introdução)
-// Sol menor em 3/4 (112 BPM, 48 tempos): 12 badaladas de harpa -> pizzicato -> trítono A-Eb
+// 7) EXPLORAÇÃO / SUSPENSE — Camille Saint-Saëns: Danse Macabre, Op. 40
+// Sol menor em 3/4 (118 BPM, 60 tempos = 20 compassos):
+// Textura contínua sem vazios: badaladas na harpa sobre cama de celos/trêmolo -> trítono A-Eb -> valsa macabra completa!
 // ============================================================================
 function buildSaintSaensExploration(): EventScoreTrack {
   const b = new ScoreBuilder();
-  const tempoMap: TempoPoint[] = [{ beat: 0, bpm: 112 }];
+  const tempoMap: TempoPoint[] = [
+    { beat: 0, bpm: 112 },
+    { beat: 12, bpm: 120 },
+    { beat: 48, bpm: 124 }
+  ];
 
-  // 12 badaladas da meia-noite na Harpa (nota D5) + ressonância baixa de contrabaixo
+  // --------------------------------------------------------------------------
+  // BARRAS 1–4 (beats 0..12): 12 Badaladas da Meia-Noite no Piano Steinway + Harpa + Cama de Cordas
+  // --------------------------------------------------------------------------
   b.repeat(0, 12, 1, (t, i) => {
-    b.add('harp', t, 0.85, 'D5', i % 3 === 0 ? DYN.mf : DYN.p);
-    if (i % 3 === 0) b.add('contrabass', t, 2.4, 'G1', DYN.pp);
+    const isDownbeat = i % 3 === 0;
+    // Badaladas cristalinas no Piano Steinway dobrando a Harpa (ressonância natural de concerto!)
+    b.add('soloPiano', t, 1.35, isDownbeat ? ['D4', 'D5'] : 'D5', isDownbeat ? DYN.f : DYN.mf);
+    b.add('harp', t, 1.05, 'D5', isDownbeat ? DYN.mf : DYN.mp);
+    if (isDownbeat) {
+      b.add('piano', t, 2.85, i >= 6 ? ['G1', 'D2', 'Bb2'] : ['G1', 'D2'], DYN.mp);
+      b.add('contrabass', t, 2.95, 'G1', DYN.mf);
+      b.add('cellos', t, 2.95, i >= 6 ? ['G2', 'D3', 'Bb3'] : ['G2', 'D3'], DYN.mp);
+      b.add('violins', t, 2.95, i >= 6 ? ['D4', 'Bb4'] : ['D4', 'G4'], i >= 6 ? DYN.mp : DYN.p);
+    }
   });
+  b.add('horns', 6, 5.5, ['D3', 'G3'], DYN.p);
 
-  // Pizzicato furtivo em 3/4 (beats 12..48) + Fagote & Clarinete misteriosos
-  b.repeat(12, 12, 3, (bar, i) => {
-    const bassRoot: NoteKey = i % 4 === 2 ? 'Eb2' : i % 4 === 3 ? 'D2' : 'G2';
-    b.add('pizzicato', bar, 0.4, bassRoot, DYN.mp);
-    b.add('pizzicato', bar + 1, 0.35, i % 2 === 0 ? ['G3', 'Bb3'] : ['Fs3', 'A3'], DYN.p);
-    b.add('pizzicato', bar + 2, 0.35, i % 2 === 0 ? ['G3', 'Bb3'] : ['Fs3', 'A3'], DYN.p);
-    if (i >= 4 && i % 2 === 0) {
-      b.add('timpani', bar, 0.45, 'G2', DYN.p);
+  // --------------------------------------------------------------------------
+  // BASE CONTÍNUA DE VALSA MACABRA EM 3/4 (beats 12..60, 16 compassos sem buracos!)
+  // --------------------------------------------------------------------------
+  const waltzProg: Array<{ bass: NoteKey; low: NoteKey[]; mid: NoteKey[]; harpTop: NoteKey[] }> = [
+    // Barras 5–8 (beats 12..24)
+    { bass: 'G2', low: ['G2', 'D3'], mid: ['G3', 'Bb3', 'D4'], harpTop: ['G4', 'Bb4', 'D5'] },
+    { bass: 'D2', low: ['D2', 'A2'], mid: ['Fs3', 'A3', 'D4'], harpTop: ['Fs4', 'A4', 'D5'] },
+    { bass: 'G2', low: ['G2', 'D3'], mid: ['G3', 'Bb3', 'D4'], harpTop: ['G4', 'Bb4', 'D5'] },
+    { bass: 'D2', low: ['D2', 'A2'], mid: ['Fs3', 'A3', 'C4'], harpTop: ['Fs4', 'A4', 'D5'] },
+    // Barras 9–12 (beats 24..36)
+    { bass: 'G2', low: ['G2', 'D3'], mid: ['G3', 'Bb3', 'D4'], harpTop: ['G4', 'Bb4', 'D5'] },
+    { bass: 'Eb2', low: ['Eb2', 'Bb2'], mid: ['G3', 'Bb3', 'Eb4'], harpTop: ['G4', 'Bb4', 'Eb5'] },
+    { bass: 'C2', low: ['C2', 'G2'], mid: ['G3', 'C4', 'Eb4'], harpTop: ['G4', 'C5', 'Eb5'] },
+    { bass: 'D2', low: ['D2', 'A2'], mid: ['Fs3', 'A3', 'D4'], harpTop: ['Fs4', 'A4', 'D5'] },
+    // Barras 13–16 (beats 36..48)
+    { bass: 'G2', low: ['G2', 'D3'], mid: ['G3', 'Bb3', 'D4'], harpTop: ['G4', 'Bb4', 'D5'] },
+    { bass: 'F2', low: ['F2', 'C3'], mid: ['A3', 'C4', 'F4'], harpTop: ['A4', 'C5', 'F5'] },
+    { bass: 'Eb2', low: ['Eb2', 'Bb2'], mid: ['G3', 'Bb3', 'Eb4'], harpTop: ['G4', 'Bb4', 'Eb5'] },
+    { bass: 'D2', low: ['D2', 'A2'], mid: ['Fs3', 'A3', 'D4'], harpTop: ['Fs4', 'A4', 'D5'] },
+    // Barras 17–20 (beats 48..60)
+    { bass: 'G2', low: ['G2', 'D3'], mid: ['G3', 'Bb3', 'D4'], harpTop: ['G4', 'Bb4', 'D5'] },
+    { bass: 'Eb2', low: ['Eb2', 'Bb2'], mid: ['G3', 'Bb3', 'Eb4'], harpTop: ['G4', 'Bb4', 'Eb5'] },
+    { bass: 'D2', low: ['D2', 'A2'], mid: ['Fs3', 'A3', 'C4'], harpTop: ['Fs4', 'A4', 'D5'] },
+    { bass: 'G2', low: ['G2', 'D3'], mid: ['G3', 'Bb3', 'D4'], harpTop: ['G4', 'D5'] }
+  ];
+
+  waltzProg.forEach((w, idx) => {
+    const bar = 12 + idx * 3;
+    const isClimax = idx >= 12;
+    const baseVel = isClimax ? DYN.f : DYN.mf;
+
+    // Piano Steinway conduzindo a valsa macabra 1-2-3 + Contrabaixo/Celos/Pizzicato contínuos
+    b.add('piano', bar, 1.1, w.low, isClimax ? DYN.f : DYN.mf);
+    b.add('piano', bar + 1, 0.85, w.mid, isClimax ? DYN.mf : DYN.mp);
+    b.add('piano', bar + 2, 0.85, w.mid, isClimax ? DYN.mf : DYN.mp);
+    if (idx % 2 === 1 || isClimax) {
+      b.add('soloPiano', bar, 1.2, w.harpTop, DYN.mp, 0.045);
+    }
+    b.add('contrabass', bar, 2.85, w.bass, isClimax ? DYN.f : DYN.mp);
+    b.add('cellos', bar, 2.75, w.low, isClimax ? DYN.mf : DYN.mp);
+    b.add('pizzicato', bar, 0.55, w.bass, baseVel);
+    b.add('pizzicato', bar + 1, 0.5, w.mid, DYN.mp);
+    b.add('pizzicato', bar + 2, 0.5, w.mid, DYN.mp);
+
+    // Trompas quentes sustentando a harmonia sombria a cada 2 compassos
+    if (idx % 2 === 0) {
+      b.add('horns', bar, 5.4, [w.mid[0], w.mid[2]], isClimax ? DYN.mf : DYN.p);
+    }
+    // Tímpano marcando o pulso da valsa
+    if (idx >= 2) {
+      b.add('timpani', bar, 0.65, w.bass === 'D2' ? 'D3' : 'G2', isClimax ? DYN.mf : DYN.p);
     }
   });
 
-  // Afinação diabólica (trítono A4 - Eb5!) no Violino Solista (beats 12..24)
+  // --------------------------------------------------------------------------
+  // BARRAS 5–8 (beats 12..24): Afinação Diabólica (Trítono A4–Eb5!) no Violino Solista
+  // --------------------------------------------------------------------------
   b.phrase('soloViolin', 12, [
-    ['A4', 0.5, 0.4, DYN.mf], ['Eb5', 1.5, 1.35, DYN.f], [null, 1.0],
-    ['A4', 0.5, 0.4, DYN.mf], ['Eb5', 1.5, 1.35, DYN.f], [null, 1.0],
-    ['D5', 0.5, 0.42, DYN.mf], ['Bb4', 0.5, 0.42, DYN.mp], ['G4', 0.5, 0.42, DYN.mp],
-    ['Fs4', 0.5, 0.42, DYN.mf], ['G4', 0.5, 0.42, DYN.mf], ['A4', 0.5, 0.42, DYN.mf],
-    ['Bb4', 1.5, 1.35, DYN.f], ['A4', 1.5, 1.2, DYN.mp]
-  ], DYN.mf, 0.9);
+    ['A4', 0.5, 0.45, DYN.f], ['Eb5', 2.0, 1.9, DYN.ff], ['D5', 0.5, 0.45, DYN.mf],
+    ['A4', 0.5, 0.45, DYN.f], ['Eb5', 2.0, 1.9, DYN.ff], ['D5', 0.5, 0.45, DYN.mf],
+    ['D5', 0.5, 0.45, DYN.f], ['Bb4', 0.5, 0.45, DYN.mf], ['G4', 0.5, 0.45, DYN.mf],
+    ['Fs4', 0.5, 0.45, DYN.f], ['G4', 0.5, 0.45, DYN.f], ['A4', 0.5, 0.45, DYN.f],
+    ['Bb4', 1.5, 1.4, DYN.f], ['A4', 1.5, 1.35, DYN.mf]
+  ], DYN.f, 0.92);
 
-  // Valsa macabra no Fagote e Clarinete (beats 24..48)
-  b.phrase('bassoon', 24, [
-    ['G3', 1.0, 0.82], ['Bb3', 1.0, 0.82], ['D4', 1.0, 0.82],
-    ['Eb4', 1.5, 1.35], ['D4', 0.5, 0.42], ['C4', 1.0, 0.82],
-    ['Bb3', 1.0, 0.82], ['A3', 1.0, 0.82], ['G3', 1.0, 0.82],
-    ['Fs3', 2.0, 1.8], [null, 1.0]
-  ], DYN.mp, 0.88);
-  b.phrase('clarinet', 36, [
-    ['D5', 0.5, 0.42], ['Eb5', 0.5, 0.42], ['D5', 0.5, 0.42], ['C5', 0.5, 0.42], ['Bb4', 0.5, 0.42], ['A4', 0.5, 0.42],
-    ['G4', 1.5, 1.35], ['Fs4', 0.5, 0.42], ['G4', 1.0, 0.85],
-    ['A4', 1.5, 1.35], ['Eb5', 1.5, 1.35],
-    ['D5', 2.2, 2.0], [null, 0.8]
-  ], DYN.mp, 0.88);
+  // --------------------------------------------------------------------------
+  // BARRAS 9–12 (beats 24..36): Tema Principal da Valsa no Piano Steinway + Resposta das Cordas
+  // --------------------------------------------------------------------------
+  b.phrase('soloPiano', 24, [
+    ['G4', 1.0, 0.95], ['Bb4', 1.0, 0.95], ['D5', 1.0, 0.95],
+    ['Eb5', 1.5, 1.45], ['D5', 0.5, 0.48], ['C5', 1.0, 0.95],
+    ['Bb4', 1.0, 0.95], ['A4', 1.0, 0.95], ['G4', 1.0, 0.95],
+    ['Fs4', 2.0, 1.9], ['A4', 1.0, 0.95]
+  ], DYN.f, 0.95);
+  b.phrase('violins', 24, [
+    ['D5', 1.5, 1.45], ['Bb4', 1.5, 1.45],
+    ['G5', 1.5, 1.45], ['Eb5', 1.5, 1.45],
+    ['C5', 1.0, 0.95], ['D5', 1.0, 0.95], ['Eb5', 1.0, 0.95],
+    ['D5', 2.5, 2.4], ['C5', 0.5, 0.48]
+  ], DYN.mp, 0.95);
+
+  // --------------------------------------------------------------------------
+  // BARRAS 13–16 (beats 36..48): Contraponto Dançante no Steinway + Violino Solista
+  // --------------------------------------------------------------------------
+  b.phrase('soloPiano', 36, [
+    ['D5', 0.5, 0.5], ['Eb5', 0.5, 0.5], ['D5', 0.5, 0.5], ['C5', 0.5, 0.5], ['Bb4', 0.5, 0.5], ['A4', 0.5, 0.5],
+    ['G4', 1.5, 1.45], ['F4', 0.5, 0.5], ['G4', 1.0, 0.95],
+    ['A4', 1.5, 1.45], ['Eb5', 1.5, 1.45],
+    ['D5', 2.0, 1.9], ['C5', 1.0, 0.95]
+  ], DYN.f, 0.95);
+  b.phrase('soloViolin', 36, [
+    ['Bb4', 1.5, 1.45], ['G4', 1.5, 1.45],
+    ['A4', 1.5, 1.45], ['C5', 1.5, 1.45],
+    ['Bb4', 1.5, 1.45], ['G4', 1.5, 1.45],
+    ['Fs4', 1.5, 1.45], ['A4', 1.5, 1.45]
+  ], DYN.mf, 0.95);
+
+  // --------------------------------------------------------------------------
+  // BARRAS 17–20 (beats 48..60): Giro Final Macabro em Tutti de Câmara (Violino Solo + Cordas + Clarinete)
+  // --------------------------------------------------------------------------
+  b.phrase('soloViolin', 48, [
+    ['D5', 0.5, 0.45], ['G5', 0.5, 0.45], ['Bb5', 0.5, 0.45], ['A5', 0.5, 0.45], ['G5', 0.5, 0.45], ['F5', 0.5, 0.45],
+    ['Eb5', 1.5, 1.4], ['D5', 0.5, 0.45], ['C5', 1.0, 0.9],
+    ['A4', 1.0, 0.9], ['Eb5', 1.0, 0.9], ['D5', 1.0, 0.9],
+    ['G4', 2.6, 2.5], [null, 0.4]
+  ], DYN.f, 0.92);
+  b.phrase('violins', 48, [
+    ['G4', 1.5, 1.4], ['Bb4', 1.5, 1.4],
+    ['G4', 1.5, 1.4], ['Eb5', 1.5, 1.4],
+    ['Fs4', 1.5, 1.4], ['A4', 1.5, 1.4],
+    ['G4', 2.6, 2.5], [null, 0.4]
+  ], DYN.mf, 0.92);
 
   return b.build({
     id: 'exploration',
     title: 'Danse Macabre — Sussurro da Masmorra',
-    inspiration: 'Camille Saint-Saëns — Danse Macabre, Op. 40 (Introdução)',
-    totalBeats: 48,
+    inspiration: 'Camille Saint-Saëns — Danse Macabre, Op. 40',
+    totalBeats: 60,
     tempoMap,
-    masterGain: 0.88,
+    masterGain: 0.86,
     filterCutoff: 4400
   });
 }
@@ -1268,72 +1639,11 @@ function buildHolstMarsBoss(): EventScoreTrack {
   });
 }
 
-// ============================================================================
-// 10) PERIGO — Igor Stravinsky: A Sagração da Primavera (Dança Sacral — Tensão em Stems)
-// Substitui totalmente o som artificial anterior por batuques assimétricos secos, metais cortantes e silêncios tensos!
-// ============================================================================
-function buildStravinskyDanger(): EventScoreTrack {
-  const b = new ScoreBuilder();
-  const tempoMap: TempoPoint[] = [
-    { beat: 0, bpm: 122 },
-    { beat: 32, bpm: 128 },
-    { beat: 64, bpm: 132 }
-  ];
-
-  // Acentos assimétricos selvagens (3+2+3+2+2+4...) — sem melodia enjoativa, pura tensão rítmica!
-  const stabBeats = [
-    0, 1.5, 2.5, 4.0, 5.0, 6.5, 8.0, 9.5, 11.0, 12.0, 13.5, 14.5,
-    16.0, 17.5, 19.0, 20.5, 22.0, 23.0, 24.5, 26.0, 27.5, 29.0, 30.0, 31.0,
-    32.0, 33.0, 34.5, 36.0, 37.5, 39.0, 40.0, 41.5, 43.0, 44.5, 46.0, 47.0,
-    48.0, 49.5, 50.5, 52.0, 53.5, 55.0, 56.0, 57.5, 59.0, 60.5, 62.0
-  ];
-
-  stabBeats.forEach((beat, idx) => {
-    const isHeavy = idx % 3 === 0;
-    const v = isHeavy ? DYN.fff : DYN.f;
-    // Batuque tribal/militar seco: Gran Cassa + Tímpano + Caixa militar
-    if (isHeavy) b.hit('bassDrum', beat, DYN.fff, 0.45);
-    b.add('timpani', beat, 0.35, idx % 2 === 0 ? 'D2' : 'Ab2', v);
-    b.hit('snare', beat, isHeavy ? DYN.ff : DYN.f);
-    if (idx % 4 === 1) b.hit('snare', beat + 0.25, DYN.mf);
-
-    // Acorde dissonante característico de Stravinsky (Eb7 sobre Fb/E — seco, curto, zero artificialidade!)
-    const lowCluster: NoteKey[] = idx % 4 === 0 ? ['E2', 'Bb2', 'D3'] : idx % 4 === 1 ? ['D2', 'Ab2', 'C3'] : ['Eb2', 'A2', 'Db3'];
-    b.add('contrabass', beat, 0.26, lowCluster[0], v);
-    b.add('cellos', beat, 0.26, lowCluster, v);
-    b.add('bassoon', beat, 0.26, lowCluster, Math.max(60, v - 10));
-    b.add('piano', beat, 0.28, [...lowCluster, 'E3'], v);
-
-    // Cortes secos de Trombone & Trompas em pontos assimétricos
-    if (isHeavy) {
-      b.add('trombone', beat, 0.32, lowCluster, DYN.ff);
-      b.add('horns', beat, 0.32, idx % 2 === 0 ? ['D4', 'Ab4'] : ['Eb4', 'A4'], DYN.ff);
-    }
-  });
-
-  // Rajadas nervosas curtas de Violino Solista & Clarinete entre os golpes (beats 16..56)
-  [16, 24, 32, 40, 48].forEach((start, i) => {
-    const motif: NoteKey[] = i % 2 === 0 ? ['D5', 'Eb5', 'Ab4', 'D5'] : ['Eb5', 'D5', 'A4', 'Eb5'];
-    motif.forEach((pk, mIdx) => {
-      b.add('clarinet', start + 0.5 + mIdx * 0.25, 0.2, pk, DYN.f);
-      if (i >= 2) b.add('soloViolin', start + 2.0 + mIdx * 0.25, 0.2, pk, DYN.ff);
-    });
-  });
-
-  return b.build({
-    id: 'danger',
-    title: 'Sagração da Primavera (Tensão) — Perigo',
-    inspiration: 'Igor Stravinsky — A Sagração da Primavera: Dança Sacral (Stems Rítmicos)',
-    totalBeats: 64,
-    tempoMap,
-    masterGain: 0.91,
-    filterCutoff: 4500
-  });
-}
+// (10) PERIGO utiliza buildVerdiDiesIrae('danger', ...) definido acima.
 
 // ============================================================================
 // 11) VIRADA — Igor Stravinsky: A Sagração da Primavera (Dança Sacral — Clímax de Virada)
-// Mesma força assimétrica de Stravinsky expandida em Tutti explosivo (Percussão + Metais + Coro + Piano)
+// DNA Steinway + Violino Solista + Cordas Legato + Trompas + Coro + Percussão Assimétrica Equilibrada
 // ============================================================================
 function buildStravinskyComeback(): EventScoreTrack {
   const b = new ScoreBuilder();
@@ -1343,54 +1653,122 @@ function buildStravinskyComeback(): EventScoreTrack {
     { beat: 64, bpm: 138 }
   ];
 
-  // Motor rítmico triunfante com batuques militares + Tímpanos + Gran Cassa + Pratos
+  // Progressão harmônica em Ré menor heróico com arpejos de 16 semicolcheias no Steinway
+  const barsMeta: Array<{ root: NoteKey; chord: NoteKey[]; choir: NoteKey[]; run: NoteKey[] }> = [
+    {
+      root: 'D2',
+      chord: ['D3', 'F3', 'A3', 'D4'],
+      choir: ['D4', 'F4', 'A4'],
+      run: ['D3', 'A3', 'D4', 'F4', 'A4', 'D5', 'A4', 'F4', 'D4', 'F4', 'A4', 'D5', 'F5', 'D5', 'A4', 'F4']
+    },
+    {
+      root: 'Bb1',
+      chord: ['Bb2', 'D3', 'F3', 'Bb3'],
+      choir: ['D4', 'F4', 'Bb4'],
+      run: ['Bb2', 'F3', 'Bb3', 'D4', 'F4', 'Bb4', 'F4', 'D4', 'Bb3', 'D4', 'F4', 'Bb4', 'D5', 'Bb4', 'F4', 'D4']
+    },
+    {
+      root: 'C2',
+      chord: ['C3', 'E3', 'G3', 'C4'],
+      choir: ['E4', 'G4', 'C5'],
+      run: ['C3', 'G3', 'C4', 'E4', 'G4', 'C5', 'G4', 'E4', 'C4', 'E4', 'G4', 'C5', 'E5', 'C5', 'G4', 'E4']
+    },
+    {
+      root: 'A1',
+      chord: ['A2', 'Cs3', 'E3', 'A3'],
+      choir: ['E4', 'A4', 'Cs5'],
+      run: ['A2', 'E3', 'A3', 'Cs4', 'E4', 'A4', 'E4', 'Cs4', 'A3', 'Cs4', 'E4', 'A4', 'Cs5', 'A4', 'E4', 'Cs4']
+    }
+  ];
+
+  // Motor contínuo nos 16 compassos (beats 0..64): Steinway em semicolcheias + acordes assimétricos + cordas legato
   b.repeat(0, 16, 4, (bar, idx) => {
-    const hits = idx % 2 === 0 ? [0, 1.5, 2.5, 3.0] : [0, 1.0, 2.5, 3.5];
+    const meta = barsMeta[idx % 4];
+    const secondHalf = idx >= 8;
+    const isFinalBar = idx === 15;
+    const padDur = isFinalBar ? 3.8 : 4.15;
+
+    // Arpejos fluidos em semicolcheias no Steinway com pedal leve (duração sobreposta 0.36!)
+    if (!isFinalBar) {
+      meta.run.forEach((pk, rIdx) => {
+        const accent = rIdx === 0 || rIdx === 6 || rIdx === 10;
+        b.add(
+          'soloPiano',
+          bar + rIdx * 0.25,
+          0.36,
+          pk,
+          accent ? (secondHalf ? DYN.ff : DYN.f) : secondHalf ? DYN.f : DYN.mf
+        );
+      });
+    } else {
+      b.add('soloPiano', bar, 3.6, ['D3', 'A3', 'D4', 'F4', 'A4', 'D5'], DYN.fff);
+    }
+
+    // Acordes assimétricos característicos de Stravinsky no Piano (tempos 0 e 2.5!)
+    b.add('piano', bar, 1.85, [meta.root, ...meta.chord], DYN.ff);
+    if (!isFinalBar) {
+      b.add('piano', bar + 2.5, 1.45, [meta.root, ...meta.chord], secondHalf ? DYN.ff : DYN.f);
+    }
+
+    // Cama orquestral legato contínua (ZERO instrumentos sintéticos secundários, ZERO cortes secos)
+    b.add('contrabass', bar, padDur, meta.root, secondHalf ? DYN.ff : DYN.f);
+    b.add('cellos', bar, padDur, [meta.root, meta.chord[0], meta.chord[2]], secondHalf ? DYN.ff : DYN.f);
+    b.add('violins', bar, padDur, meta.choir, secondHalf ? DYN.f : DYN.mf);
+    if (secondHalf) {
+      b.add('choir', bar, padDur - 0.15, meta.choir, DYN.ff);
+    }
+
+    // Percussão assimétrica precisa e equilibrada (Tímpanos + Caixa controlada + Prato nos pilares)
+    const hits = isFinalBar ? [0] : idx % 2 === 0 ? [0, 1.5, 2.5] : [0, 1.0, 2.5, 3.5];
     hits.forEach((off, hIdx) => {
-      const heavy = hIdx === 0 || hIdx === 2;
-      b.add('timpani', bar + off, 0.36, hIdx % 2 === 0 ? 'D2' : 'A2', heavy ? DYN.fff : DYN.ff);
-      b.hit('snare', bar + off, heavy ? DYN.fff : DYN.f);
-      if (heavy) b.hit('bassDrum', bar + off, DYN.fff, 0.5);
-      if (idx % 4 === 0 && hIdx === 0) b.hit('cymbal', bar + off, DYN.fff, 0.85);
+      const heavy = hIdx === 0 || off === 2.5;
+      b.add('timpani', bar + off, 0.58, hIdx % 2 === 0 ? 'D2' : 'A2', heavy ? DYN.ff : DYN.f);
+      b.hit('snare', bar + off, heavy ? (secondHalf ? DYN.ff : DYN.f) : DYN.mf);
     });
-    const root: NoteKey = idx % 4 === 0 ? 'D2' : idx % 4 === 1 ? 'Bb1' : idx % 4 === 2 ? 'C2' : 'A1';
-    b.add('tuba', bar, 1.6, root, DYN.ff);
-    b.add('contrabass', bar, 1.6, root, DYN.ff);
-    b.add('piano', bar, 0.75, [root, 'D3', 'A3', 'D4'], DYN.fff);
-    b.add('piano', bar + 2.5, 0.65, [root, 'F3', 'A3', 'D4'], DYN.ff);
+    if (idx === 0 || idx === 4 || idx === 8 || idx === 12 || isFinalBar) {
+      b.hit('cymbal', bar, secondHalf ? DYN.f : DYN.mf, 1.05);
+    }
   });
 
-  // Chamadas ascendentes explosivas em Trompetes + Trompas + Trombones + Coro
+  // Melodia heróica ascendente em legato no Violino Solista dobrada pelas Trompas quentes
   const surge: PhraseStep[] = [
-    ['D4', 0.5, 0.42], ['A4', 0.5, 0.42], ['D5', 1.5, 1.35], ['C5', 0.5, 0.42], ['A4', 1.0, 0.85],
-    ['Bb4', 0.75, 0.65], ['C5', 0.25, 0.2], ['D5', 1.5, 1.35], ['F5', 1.5, 1.35],
-    ['E5', 0.5, 0.42], ['D5', 0.5, 0.42], ['C5', 0.5, 0.42], ['A4', 0.5, 0.42], ['G4', 1.0, 0.85], ['A4', 1.0, 0.85],
-    ['D5', 2.5, 2.3], [null, 1.5],
-    ['D5', 0.5, 0.42], ['E5', 0.5, 0.42], ['F5', 1.0, 0.9], ['G5', 1.0, 0.9], ['A5', 1.0, 0.9],
-    ['Bb5', 1.5, 1.35], ['A5', 0.5, 0.42], ['G5', 1.0, 0.88], ['F5', 1.0, 0.88],
-    ['E5', 1.0, 0.88], ['F5', 0.5, 0.42], ['G5', 0.5, 0.42], ['A5', 2.0, 1.85],
-    ['D5', 3.0, 2.7], [null, 1.0]
+    ['D4', 0.5, 0.48], ['A4', 0.5, 0.48], ['D5', 1.5, 1.48], ['C5', 0.5, 0.48], ['A4', 1.0, 0.98],
+    ['Bb4', 0.75, 0.74], ['C5', 0.25, 0.28], ['D5', 1.5, 1.48], ['F5', 1.5, 1.48],
+    ['E5', 0.5, 0.48], ['D5', 0.5, 0.48], ['C5', 0.5, 0.48], ['A4', 0.5, 0.48], ['G4', 1.0, 0.98], ['A4', 1.0, 0.98],
+    ['D5', 2.5, 2.45], [null, 1.5],
+    ['D5', 0.5, 0.48], ['E5', 0.5, 0.48], ['F5', 1.0, 0.98], ['G5', 1.0, 0.98], ['A5', 1.0, 0.98],
+    ['Bb5', 1.5, 1.48], ['A5', 0.5, 0.48], ['G5', 1.0, 0.98], ['F5', 1.0, 0.98],
+    ['E5', 1.0, 0.98], ['F5', 0.5, 0.48], ['G5', 0.5, 0.48], ['A5', 2.0, 1.98],
+    ['D5', 3.4, 3.3], [null, 0.6]
   ];
-  b.phrase('trumpets', 0, surge, DYN.fff, 0.9);
-  b.phrase('horns', 0, surge, DYN.ff, 0.92);
-  b.phrase('trombone', 32, surge.slice(0, 17).map(([p, s, d]) => [p, s, d, DYN.ff]), DYN.ff, 0.9);
+  b.phrase('soloViolin', 0, surge, DYN.fff, 0.96);
+  b.phrase('horns', 0, surge, DYN.f, 0.94);
 
-  // Coro e Violinos em ondas épicas na segunda metade (beats 32..64)
+  // Segunda metade (beats 32..64): Clímax cantabile uma oitava acima no Violino Solista + Trompas sustentadas
+  const surgeClimax: PhraseStep[] = [
+    ['D5', 1.0, 0.98], ['F5', 1.0, 0.98], ['A5', 1.5, 1.48], ['G5', 0.5, 0.48],
+    ['F5', 1.0, 0.98], ['G5', 1.0, 0.98], ['Bb5', 2.0, 1.98],
+    ['A5', 1.0, 0.98], ['G5', 0.5, 0.48], ['F5', 0.5, 0.48], ['E5', 1.0, 0.98], ['G5', 1.0, 0.98],
+    ['A5', 2.5, 2.45], ['E5', 1.5, 1.45],
+    ['F5', 1.0, 0.98], ['A5', 1.0, 0.98], ['D6', 2.0, 1.98],
+    ['Bb5', 1.5, 1.48], ['A5', 0.5, 0.48], ['G5', 1.0, 0.98], ['F5', 1.0, 0.98],
+    ['E5', 1.0, 0.98], ['A5', 1.0, 0.98], ['Cs6', 2.0, 1.98],
+    ['D6', 3.4, 3.35], [null, 0.6]
+  ];
+  b.phrase('soloViolin', 32, surgeClimax, DYN.fff, 0.96);
   b.repeat(32, 8, 4, (bar, i) => {
-    const ch: NoteKey[] = i % 4 === 0 ? ['D4', 'F4', 'A4'] : i % 4 === 1 ? ['D4', 'F4', 'Bb4'] : i % 4 === 2 ? ['E4', 'G4', 'C5'] : ['E4', 'A4', 'Cs5'];
-    b.add('choir', bar, 3.2, ch, DYN.ff);
-    b.add('tremoloStrings', bar, 3.4, ch, DYN.f);
-    if (i >= 4) b.add('piccolo', bar, 0.5, i % 2 === 0 ? 'D6' : 'A5', DYN.f);
+    const meta = barsMeta[i % 4];
+    b.add('horns', bar, i === 7 ? 3.6 : 4.1, [meta.chord[0], meta.chord[2]], DYN.ff);
   });
 
   return b.build({
     id: 'comeback',
     title: 'Sagração da Primavera (Clímax) — Virada',
-    inspiration: 'Igor Stravinsky — A Sagração da Primavera: Dança Sacral (Tutti de Virada)',
+    inspiration: 'Igor Stravinsky — A Sagração da Primavera: Dança Sacral (Piano & Orquestra)',
     totalBeats: 64,
     tempoMap,
-    masterGain: 0.92,
-    filterCutoff: 4600
+    masterGain: 0.86,
+    filterCutoff: 4550
   });
 }
 
@@ -1476,7 +1854,8 @@ function buildBeethovenMoonlightJoker(): EventScoreTrack {
 
 // ============================================================================
 // 13) DERROTA — Samuel Barber: Adagio para Cordas (Op. 11)
-// Si bemol menor profundamente expressivo (56 BPM, 32 tempos): apenas cordas legato + sopro de piano
+// Si bemol menor profundamente expressivo (56 BPM, 32 tempos):
+// Piano Steinway arpejado e cantabile + Cordas em legato contínuo sobreposto + halo sutil de Trompas no clímax
 // ============================================================================
 function buildBarberDefeat(): EventScoreTrack {
   const b = new ScoreBuilder();
@@ -1486,42 +1865,83 @@ function buildBarberDefeat(): EventScoreTrack {
     { beat: 32, bpm: 50 }
   ];
 
-  // Longa melodia elegíaca em arco crescente e descendente no Violino Solista
+  // Longa melodia elegíaca em arco crescente e descendente no Violino Solista (legato sobreposto, zero cortes!)
   b.phrase('soloViolin', 0, [
-    ['F4', 2.0, 1.95, DYN.p], ['Gb4', 2.0, 1.95, DYN.mp], ['F4', 1.0, 0.95, DYN.p], ['Eb4', 1.0, 0.95, DYN.p], ['F4', 2.0, 1.95, DYN.mp],
-    ['Ab4', 2.0, 1.95, DYN.mp], ['Gb4', 1.0, 0.95, DYN.mf], ['F4', 1.0, 0.95, DYN.mp], ['Eb4', 2.0, 1.95, DYN.mp], ['Db4', 2.0, 1.95, DYN.p],
-    ['Bb4', 2.0, 1.95, DYN.mf], ['C5', 2.0, 1.95, DYN.f], ['Db5', 2.0, 1.95, DYN.ff], ['C5', 2.0, 1.95, DYN.f],
-    ['Bb4', 2.0, 1.95, DYN.mf], ['Ab4', 1.5, 1.45, DYN.mp], ['Gb4', 0.5, 0.48, DYN.p], ['F4', 4.0, 3.8, DYN.pp]
-  ], DYN.mp, 0.98);
+    ['F4', 2.0, 2.12, DYN.mp], ['Gb4', 2.0, 2.12, DYN.mf], ['F4', 1.0, 1.08, DYN.mp], ['Eb4', 1.0, 1.08, DYN.mp], ['F4', 2.0, 2.12, DYN.mf],
+    ['Ab4', 2.0, 2.12, DYN.mf], ['Gb4', 1.0, 1.08, DYN.f], ['F4', 1.0, 1.08, DYN.mf], ['Eb4', 2.0, 2.12, DYN.mp], ['Db4', 2.0, 2.12, DYN.mp],
+    ['Bb4', 2.0, 2.12, DYN.f], ['C5', 2.0, 2.12, DYN.ff], ['Db5', 2.0, 2.12, DYN.ff], ['C5', 2.0, 2.12, DYN.f],
+    ['Bb4', 2.0, 2.12, DYN.mf], ['Ab4', 1.5, 1.58, DYN.mp], ['Gb4', 0.5, 0.58, DYN.p], ['F4', 4.0, 3.85, DYN.p]
+  ], DYN.mp, 1.0);
 
-  // Tapete de cordas puras sustentadas (Violinos + Cellos + Contrabaixo — ZERO percussão, ZERO metal)
-  const chords: Array<{ beat: number; dur: number; bass: NoteKey; cellos: NoteKey[]; violins: NoteKey[]; vel: number }> = [
-    { beat: 0, dur: 4.0, bass: 'Bb1', cellos: ['Bb2', 'Db3'], violins: ['Bb3', 'Db4', 'F4'], vel: DYN.p },
-    { beat: 4, dur: 4.0, bass: 'Eb2', cellos: ['Eb2', 'Bb2'], violins: ['Bb3', 'Eb4', 'Gb4'], vel: DYN.mp },
-    { beat: 8, dur: 4.0, bass: 'F1', cellos: ['F2', 'C3'], violins: ['C4', 'F4', 'Ab4'], vel: DYN.mp },
-    { beat: 12, dur: 4.0, bass: 'Gb1', cellos: ['Gb2', 'Db3'], violins: ['Bb3', 'Db4', 'Gb4'], vel: DYN.mp },
-    { beat: 16, dur: 4.0, bass: 'Eb2', cellos: ['Eb2', 'Bb2', 'Gb3'], violins: ['Bb3', 'Eb4', 'Bb4'], vel: DYN.f },
-    { beat: 20, dur: 4.0, bass: 'F1', cellos: ['F2', 'C3', 'A3'], violins: ['C4', 'F4', 'C5'], vel: DYN.ff },
-    { beat: 24, dur: 4.0, bass: 'Gb1', cellos: ['Gb2', 'Db3'], violins: ['Bb3', 'Db4', 'Gb4'], vel: DYN.mp },
-    { beat: 28, dur: 4.0, bass: 'Bb1', cellos: ['Bb2', 'F3'], violins: ['Bb3', 'Db4', 'F4'], vel: DYN.pp }
+  // Tapete de cordas legato sobrepostas (4.35 tempos por compasso) + Piano Steinway expressivo em todos os compassos
+  const chords: Array<{
+    beat: number;
+    bass: NoteKey;
+    cellos: NoteKey[];
+    violins: NoteKey[];
+    pianoEcho: NoteKey[];
+    hornNotes?: NoteKey[];
+    vel: number;
+  }> = [
+    { beat: 0, bass: 'Bb1', cellos: ['Bb2', 'Db3'], violins: ['Bb3', 'Db4', 'F4'], pianoEcho: ['F4', 'Db4', 'Bb3', 'F4'], vel: DYN.p },
+    { beat: 4, bass: 'Eb2', cellos: ['Eb2', 'Bb2'], violins: ['Bb3', 'Eb4', 'Gb4'], pianoEcho: ['Gb4', 'Eb4', 'Bb3', 'Eb4'], vel: DYN.mp },
+    { beat: 8, bass: 'F1', cellos: ['F2', 'C3'], violins: ['C4', 'F4', 'Ab4'], pianoEcho: ['Ab4', 'F4', 'C4', 'F4'], vel: DYN.mp },
+    { beat: 12, bass: 'Gb1', cellos: ['Gb2', 'Db3'], violins: ['Bb3', 'Db4', 'Gb4'], pianoEcho: ['Gb4', 'Db4', 'Bb3', 'Db4'], vel: DYN.mp },
+    {
+      beat: 16,
+      bass: 'Eb2',
+      cellos: ['Eb2', 'Bb2', 'Gb3'],
+      violins: ['Bb3', 'Eb4', 'Bb4'],
+      pianoEcho: ['Bb4', 'Gb4', 'Eb4', 'Bb4'],
+      hornNotes: ['Eb3', 'Bb3'],
+      vel: DYN.f
+    },
+    {
+      beat: 20,
+      bass: 'F1',
+      cellos: ['F2', 'C3', 'A3'],
+      violins: ['C4', 'F4', 'C5'],
+      pianoEcho: ['C5', 'A4', 'F4', 'C5'],
+      hornNotes: ['F3', 'C4'],
+      vel: DYN.ff
+    },
+    { beat: 24, bass: 'Gb1', cellos: ['Gb2', 'Db3'], violins: ['Bb3', 'Db4', 'Gb4'], pianoEcho: ['Bb4', 'Gb4', 'Db4', 'Bb3'], vel: DYN.mp },
+    { beat: 28, bass: 'Bb1', cellos: ['Bb2', 'F3'], violins: ['Bb3', 'Db4', 'F4'], pianoEcho: ['F4', 'Db4', 'Bb3'], vel: DYN.p }
   ];
-  chords.forEach((c) => {
-    b.add('contrabass', c.beat, c.dur * 0.98, c.bass, Math.max(36, c.vel - 8));
-    b.add('cellos', c.beat, c.dur * 0.98, c.cellos, Math.max(38, c.vel - 4));
-    b.add('violins', c.beat, c.dur * 0.98, c.violins, Math.max(36, c.vel - 10));
-    if (c.beat === 0 || c.beat === 16 || c.beat === 28) {
-      b.add('piano', c.beat, 3.8, [c.bass, ...c.cellos], DYN.pp, 0.05);
+
+  chords.forEach((c, idx) => {
+    const isFinal = idx === chords.length - 1;
+    const bowDur = isFinal ? 3.95 : 4.35;
+
+    // Cordas contínuas sem cortes secos
+    b.add('contrabass', c.beat, bowDur, c.bass, Math.max(40, c.vel - 6));
+    b.add('cellos', c.beat, bowDur, c.cellos, Math.max(44, c.vel - 2));
+    b.add('violins', c.beat, bowDur, c.violins, Math.max(42, c.vel - 6));
+
+    // Acorde arpejado suave no Steinway (mão esquerda) dando calor acústico a cada compasso
+    b.add('piano', c.beat, isFinal ? 3.9 : 4.2, [c.bass, ...c.cellos, c.violins[0]], Math.max(40, c.vel - 8), 0.08);
+
+    // Ecos líricos do Steinway (mão direita) preenchendo a atmosfera elegíaca com naturalidade
+    c.pianoEcho.forEach((note, eIdx) => {
+      const t = c.beat + eIdx * 1.0;
+      const echoVel = Math.max(36, c.vel - (eIdx === 0 ? 6 : 12));
+      b.add('soloPiano', t, isFinal && eIdx === c.pianoEcho.length - 1 ? 2.1 : 1.75, note, echoVel);
+    });
+
+    // Halo quente e discreto de Trompas apenas no clímax dramático (beats 16 e 20)
+    if (c.hornNotes) {
+      b.add('horns', c.beat, 4.25, c.hornNotes, idx === 5 ? DYN.mp : DYN.p);
     }
   });
 
   return b.build({
     id: 'defeat',
     title: 'Adagio para Cordas — Derrota',
-    inspiration: 'Samuel Barber — Adagio para Cordas, Op. 11',
+    inspiration: 'Samuel Barber — Adagio para Cordas, Op. 11 (Piano Steinway & Cordas Legato)',
     totalBeats: 32,
     tempoMap,
-    masterGain: 0.88,
-    filterCutoff: 3800
+    masterGain: 0.85,
+    filterCutoff: 4000
   });
 }
 
@@ -1531,7 +1951,7 @@ export const EVENT_SCORE_TRACKS: Record<EventTrackId, EventScoreTrack> = {
   exploration: buildSaintSaensExploration(),
   battle: buildRavelQuartetBattle(),
   boss: buildHolstMarsBoss(),
-  danger: buildStravinskyDanger(),
+  danger: buildVerdiDiesIrae('danger', 'Dies Irae (Messa da Requiem) — Perigo'),
   comeback: buildStravinskyComeback(),
   joker: buildBeethovenMoonlightJoker(),
   defeat: buildBarberDefeat(),
@@ -1540,5 +1960,6 @@ export const EVENT_SCORE_TRACKS: Record<EventTrackId, EventScoreTrack> = {
   demo_knights: buildProkofievKnights(),
   demo_lacrimosa: buildMozartLacrimosa(),
   demo_winter: buildVivaldiWinter(),
-  demo_dies_irae: buildVerdiDiesIrae()
+  demo_summer_presto: buildVivaldiSummerPresto(),
+  demo_dies_irae: buildVerdiDiesIrae('demo_dies_irae', 'Dies Irae (Messa da Requiem) — Verdi')
 };

@@ -600,6 +600,8 @@ export interface AdaptiveCombatMusicInput {
   inBattle: boolean;
   isMenuModalOpen: boolean;
   isBazarOpen?: boolean;
+  isDungeonPickerOpen?: boolean;
+  isPuzzleActive?: boolean;
   battleEndStatus: 'victory' | 'defeat' | null;
   isJokerFormActive: boolean;
   comebackMusicActive: boolean;
@@ -610,15 +612,17 @@ export interface AdaptiveCombatMusicInput {
 
 /**
  * Resolve o modo da orquestra adaptativa com prioridade determinística:
- * Bazar (off) -> Menu -> Derrota -> Vitória (off) -> Joker -> Virada (ou inimigo < 25% HP) -> Perigo -> Chefe -> Batalha.
+ * Bazar (Suspense) -> Escolha de Expedições (Suspense) -> Menu -> Derrota -> Vitória (off) -> Desafio Tático (Suspense) -> Joker -> Virada (ou inimigo < 25% HP) -> Perigo -> Chefe -> Batalha.
  */
 export function resolveAdaptiveCombatMusicMode(
   input: AdaptiveCombatMusicInput
-): 'off' | 'menu' | 'battle' | 'boss' | 'comeback' | 'joker' | 'danger' | 'defeat' {
-  if (input.isBazarOpen) return 'off';
+): 'off' | 'menu' | 'exploration' | 'battle' | 'boss' | 'comeback' | 'joker' | 'danger' | 'defeat' {
+  if (input.isBazarOpen) return 'exploration';
+  if (input.isDungeonPickerOpen) return 'exploration';
   if (!input.inBattle || input.isMenuModalOpen) return 'menu';
   if (input.battleEndStatus === 'defeat') return 'defeat';
   if (input.battleEndStatus === 'victory') return 'off';
+  if (input.isPuzzleActive) return 'exploration';
   if (input.isJokerFormActive) return 'joker';
   if (input.comebackMusicActive || input.isEnemyLowHp) return 'comeback';
   if (input.isLowHpOrResources) return 'danger';

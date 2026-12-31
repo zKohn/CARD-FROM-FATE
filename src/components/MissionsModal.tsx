@@ -21,6 +21,8 @@ import { sounds } from '../audio/soundSystem';
 import { useLocale } from '../i18n/LocaleContext';
 import { localizeGrimoire, localizeMission, t, translateRarity } from '../i18n/translations';
 import { getMissionRewardCosmetics } from '../data/cosmeticsAndEasterEggs';
+import { AvatarConfig } from '../data/avatars';
+import { CosmeticPreviewThumbnail } from './CosmeticPreviewThumbnail';
 import { X, ScrollText, Check, Gift, Sparkles, Palette } from 'lucide-react';
 
 interface MissionsModalProps {
@@ -34,6 +36,7 @@ interface MissionsModalProps {
   playerRank: MageRank;
   playerXp?: number;
   nextRankXp?: number;
+  playerAvatar?: AvatarConfig;
   onClaimMission: (mission: MissionDefinition) => void;
   onClaimAllMissions?: (missions: MissionDefinition[]) => void;
 }
@@ -49,6 +52,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
   playerRank,
   playerXp = 0,
   nextRankXp = 120,
+  playerAvatar,
   onClaimMission,
   onClaimAllMissions
 }) => {
@@ -169,8 +173,10 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
     if (mission.kind !== 'simples' && claimedSet.has(mission.id)) return;
 
     sounds.playVictory();
-    setXpPopFx({ key: Date.now(), amount: mission.rewardXp });
-    setXpBarGlow(true);
+    if (mission.rewardXp > 0) {
+      setXpPopFx({ key: Date.now(), amount: mission.rewardXp });
+      setXpBarGlow(true);
+    }
     onClaimMission(mission);
 
     // Após concluir uma missão, vai automaticamente para a próxima concluída/pronta para resgatar
@@ -270,8 +276,10 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     onClick={() => {
                       sounds.playVictory();
                       const totalXp = allReadyMissions.reduce((acc, m) => acc + m.rewardXp, 0);
-                      setXpPopFx({ key: Date.now(), amount: totalXp });
-                      setXpBarGlow(true);
+                      if (totalXp > 0) {
+                        setXpPopFx({ key: Date.now(), amount: totalXp });
+                        setXpBarGlow(true);
+                      }
                       onClaimAllMissions(allReadyMissions);
                     }}
                     className="px-2.5 py-0.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-200 ui-label uppercase cursor-pointer transition-colors"
@@ -377,6 +385,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                 const isSelected = selectedMission?.id === m.id;
                 const timesCompleted = completedCountById[m.id] || 0;
                 const tierStyle = getPrestigeTierStyle(getMissionPrestigeTier(m));
+                const missionCosmetics = getMissionRewardCosmetics(m.id);
                 return (
                   <button
                     key={m.id}
@@ -401,15 +410,36 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                             : `bg-slate-950/80 ${tierStyle.borderHover} text-slate-200`
                     }`}
                   >
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <span className="ui-subtitle block truncate">
-                        {masked
-                          ? `???: ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
-                          : `${locM.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
-                      </span>
-                      <span className={`ui-label px-1.5 py-0.5 border inline-block ${tierStyle.badge}`}>
-                        {tierStyle.shortLabel}
-                      </span>
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      {missionCosmetics.length > 0 && !masked && (
+                        <CosmeticPreviewThumbnail
+                          preview={missionCosmetics[0].preview}
+                          baseAvatar={playerAvatar}
+                          size="sm"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <span className="ui-subtitle block truncate">
+                          {masked
+                            ? `???: ${m.hiddenRunes || 'ᚦᚢᚱᛁᛊᚨᛉ'}`
+                            : `${locM.title}${m.kind === 'simples' && timesCompleted > 0 ? ` (${timesCompleted}x)` : ''}`}
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={`ui-label px-1.5 py-0.5 border inline-block ${tierStyle.badge}`}>
+                            {tierStyle.shortLabel}
+                          </span>
+                          {missionCosmetics.length > 0 && (
+                            <span className="ui-label px-1.5 py-0.5 border border-fuchsia-500/60 bg-fuchsia-950/70 text-fuchsia-200 inline-flex items-center gap-1 max-w-full">
+                              <Palette className="w-3 h-3 text-fuchsia-300 shrink-0" aria-hidden="true" />
+                              <span className="truncate">
+                                {masked
+                                  ? 'Visual Secreto'
+                                  : `${missionCosmetics[0].category}: ${missionCosmetics[0].label}`}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                     <div className="shrink-0">
                       {claimed || (activeTab === 'completas' && !ready) ? (
@@ -489,15 +519,17 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     RECOMPENSAS DA MISSÃO
                   </span>
                   <div className="space-y-2">
-                    <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                      <span className="ui-label text-slate-300 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                        EXPERIÊNCIA ARCANISTA
-                      </span>
-                      <span className="ui-num text-amber-300">
-                        +{selectedMission.rewardXp} XP
-                      </span>
-                    </div>
+                    {selectedMission.rewardXp > 0 && (
+                      <div className="p-2 bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+                        <span className="ui-label text-slate-300 flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                          EXPERIÊNCIA ARCANISTA
+                        </span>
+                        <span className="ui-num text-amber-300">
+                          +{selectedMission.rewardXp} XP
+                        </span>
+                      </div>
+                    )}
 
                     {selectedMission.rewardTitle && (
                       <div className="p-2 bg-purple-950/30 border border-purple-500/50 flex items-center justify-between gap-2 flex-wrap">
@@ -513,7 +545,7 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                     )}
 
                     {rewardCosmetics.length > 0 && (
-                      <div className="p-2.5 bg-fuchsia-950/25 border border-fuchsia-500/50 space-y-1.5">
+                      <div className="p-2.5 bg-fuchsia-950/25 border border-fuchsia-500/50 space-y-2">
                         <span className="ui-label text-fuchsia-300 uppercase flex items-center gap-1.5">
                           <Palette className="w-3.5 h-3.5 text-fuchsia-400 shrink-0" />
                           APARÊNCIA / SKIN DESBLOQUEADA
@@ -521,16 +553,30 @@ export const MissionsModal: React.FC<MissionsModalProps> = ({
                         {isSelectedMasked ? (
                           <span className="ui-label text-amber-300 block">???</span>
                         ) : (
-                          <div className="space-y-1">
+                          <div className="space-y-1.5">
                             {rewardCosmetics.map((cos) => (
                               <div
                                 key={`${cos.category}-${cos.label}`}
-                                className="flex items-center justify-between gap-2 flex-wrap bg-slate-950/80 border border-fuchsia-500/30 px-2 py-1"
+                                className="flex items-center gap-3 bg-slate-950/85 border border-fuchsia-500/35 p-2"
                               >
-                                <span className="ui-subtitle text-slate-100">{cos.label}</span>
-                                <span className="ui-label text-fuchsia-300 px-1.5 py-0.5 border border-fuchsia-500/40 bg-fuchsia-950/60">
-                                  {cos.category}
-                                </span>
+                                <CosmeticPreviewThumbnail
+                                  preview={cos.preview}
+                                  baseAvatar={playerAvatar}
+                                  size="lg"
+                                />
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                                    <span className="ui-subtitle text-slate-100">{cos.label}</span>
+                                    <span className="ui-label text-fuchsia-300 px-1.5 py-0.5 border border-fuchsia-500/40 bg-fuchsia-950/60 shrink-0">
+                                      {cos.category}
+                                    </span>
+                                  </div>
+                                  <span className="ui-body text-slate-400 block">
+                                    {isSelectedClaimed
+                                      ? 'Desbloqueado no Perfil do Mago.'
+                                      : 'Disponível no Perfil do Mago ao resgatar.'}
+                                  </span>
+                                </div>
                               </div>
                             ))}
                           </div>

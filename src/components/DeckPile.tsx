@@ -1,6 +1,7 @@
 import React from 'react';
 import { CardSkinId, DeckTheme } from '../types';
 import { getCardSkinStyle } from '../utils/equipmentStyle';
+import { CardSkinOverlay } from './CardSkinOverlay';
 
 interface DeckPileProps {
   deckRef: React.RefObject<HTMLDivElement>;
@@ -12,18 +13,20 @@ interface DeckPileProps {
   onClick?: () => void;
   disabled?: boolean;
   compact?: boolean;
+  trainingPickerHint?: boolean;
 }
 
 export const DeckPile: React.FC<DeckPileProps> = ({
   deckRef,
   deckCount,
   totalDeckSize = 52,
-  deckTheme = 'elfico',
+  deckTheme: _deckTheme = 'elfico',
   cardSkin = 'classic',
   shufflePulseKey = 0,
   onClick,
   disabled = false,
-  compact = false
+  compact = false,
+  trainingPickerHint = false
 }) => {
   const skin = getCardSkinStyle(cardSkin);
   return (
@@ -42,8 +45,12 @@ export const DeckPile: React.FC<DeckPileProps> = ({
       }}
       className={`relative shrink-0 select-none cursor-pointer transition-all duration-300 transform group ${
         disabled ? 'opacity-60 cursor-not-allowed' : 'hover:-translate-y-2 hover:scale-105 active:scale-95'
-      }`}
-      title="Baralho: clique para inspecionar as cartas restantes"
+      } ${trainingPickerHint ? 'ring-2 ring-cyan-400/80 shadow-[0_0_16px_rgba(34,211,238,0.45)]' : ''}`}
+      title={
+        trainingPickerHint
+          ? 'Modo Treino: clique no baralho para escolher as cartas da sua mão'
+          : 'Baralho: clique para inspecionar as cartas restantes'
+      }
       style={{
         width: compact ? '4.8rem' : '5.5rem',
         height: compact ? '7rem' : '8rem'
@@ -57,37 +64,24 @@ export const DeckPile: React.FC<DeckPileProps> = ({
       {/* Top Card Back Face */}
       <div
         key={shufflePulseKey}
-        className={`relative w-full h-full ${skin.deckBackClass} border-2 ${skin.deckBorderClass} ${shufflePulseKey > 0 ? 'animate-deck-riffle' : ''} ${compact ? 'p-1' : 'p-1.5'} flex flex-col justify-between items-center rounded-none shadow-[0_0_20px_rgba(0,0,0,0.8)] overflow-hidden group-hover:brightness-110 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.5)]`}
+        className={`relative w-full h-full ${skin.deckBackClass} border-2 ${skin.deckBorderClass} ${shufflePulseKey > 0 ? 'animate-deck-riffle' : ''} ${compact ? 'p-1' : 'p-1.5'} flex flex-col justify-end items-center rounded-none shadow-[0_0_20px_rgba(0,0,0,0.8)] overflow-hidden group-hover:brightness-110 group-hover:shadow-[0_0_25px_rgba(251,191,36,0.5)]`}
       >
-        {/* Ornate Gold Inner Frame */}
-        <div className="absolute inset-1 border border-amber-500/40 pointer-events-none" />
-        <div className="absolute inset-2 border border-dashed border-amber-500/20 pointer-events-none" />
-
-        {/* Top: Header Label */}
-        <div className="z-10 w-full text-center pt-0.5">
-          <span className="ui-label text-amber-300 font-bold block uppercase drop-shadow">
-            BARALHO
-          </span>
-        </div>
+        {/* Arte vetorial progressiva da Skin do Baralho (filigranas, runas e brilho por raridade) */}
+        <CardSkinOverlay skinId={cardSkin} variant="back" compact={compact} />
 
         {/* Center: Arcane Card Back Emblem */}
         <div className="z-10 my-auto flex flex-col items-center justify-center">
-          <div className={`${compact ? 'w-6 h-6' : 'w-9 h-9'} rounded-none border bg-slate-950/90 flex items-center justify-center shadow-inner relative group-hover:rotate-45 transition-transform duration-500 ${skin.deckEmblemClass}`}>
-            <span className={`${compact ? 'text-xs' : 'text-base'} filter drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]`}>
+          <div className={`${compact ? 'w-6 h-6' : 'w-8 h-8'} rounded-none border bg-slate-950/85 flex items-center justify-center shadow-inner relative group-hover:rotate-45 transition-transform duration-500 ${skin.deckEmblemClass}`}>
+            <span className={`${compact ? 'text-xs' : 'text-sm'} filter drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]`}>
               ✦
             </span>
           </div>
-          {!compact && (
-            <span className="ui-label text-indigo-200 uppercase mt-1 opacity-80">
-              {deckTheme}
-            </span>
-          )}
         </div>
 
         {/* Bottom: Deck Count Badge */}
         <div className="z-10 w-full pb-0.5">
-          <div className="bg-slate-950/95 border border-amber-400/70 px-1 py-0.5 text-center shadow-md">
-            <span className="font-header font-black text-xs text-amber-300 block leading-tight">
+          <div className={`bg-slate-950/90 border px-1 py-0.5 text-center shadow-md ${trainingPickerHint ? 'border-cyan-400/80' : 'border-amber-400/70'}`}>
+            <span className={`font-header font-black text-xs block leading-tight ${trainingPickerHint ? 'text-cyan-300' : 'text-amber-300'}`}>
               {deckCount}
               <span className="text-[9px] text-slate-400 font-normal">/{totalDeckSize}</span>
             </span>

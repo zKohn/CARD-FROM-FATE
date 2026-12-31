@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Enemy } from '../types';
 import { AnimatedHealthBar } from './AnimatedHealthBar';
 import { AnimePortrait } from './AnimePortrait';
@@ -6,6 +6,14 @@ import { AvatarConfig, getMonsterAvatarConfig } from '../data/avatars';
 import { Swords, Shield, Heart, Zap, Crown, MessageSquareQuote } from 'lucide-react';
 import { SuitIcon } from './SuitIcon';
 import { AppLanguage, localizeMonster, t } from '../i18n/translations';
+import { DialogueVoiceProfile, sounds } from '../audio/soundSystem';
+
+export interface ActiveCombatBanter {
+  id: number;
+  text: string;
+  voice: DialogueVoiceProfile;
+  isDefeat?: boolean;
+}
 
 interface OpponentCornerProps {
   enemy: Enemy;
@@ -18,7 +26,7 @@ interface OpponentCornerProps {
   currentStage?: 1 | 2 | 3;
   stageLabelOverride?: string;
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[];
-  banterText?: string | null;
+  banter?: ActiveCombatBanter | null;
   language?: AppLanguage;
   compact?: boolean;
 }
@@ -34,10 +42,39 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
   currentStage,
   stageLabelOverride,
   floatingTexts = [],
-  banterText = null,
+  banter = null,
   language = 'pt-BR',
   compact = false
 }) => {
+  const [typedChars, setTypedChars] = useState(0);
+
+  useEffect(() => {
+    if (!banter?.text) {
+      setTypedChars(0);
+      return;
+    }
+    const fullText = banter.text;
+    setTypedChars(0);
+    let idx = 0;
+    const stepMs = fullText.length > 75 ? 24 : 30;
+    const timer = window.setInterval(() => {
+      idx += 1;
+      setTypedChars(idx);
+      const ch = fullText.charAt(idx - 1);
+      if (ch && !/[\s.,!?;:…'"()-]/.test(ch)) {
+        sounds.playDialogueTypeTick(banter.voice, ch.charCodeAt(0));
+      }
+      if (idx >= fullText.length) {
+        window.clearInterval(timer);
+      }
+    }, stepMs);
+    return () => window.clearInterval(timer);
+  }, [banter?.id, banter?.text, banter?.voice]);
+
+  const isBanterTyping = Boolean(banter?.text && typedChars < banter.text.length);
+  const visibleBanterText = banter?.text ? banter.text.slice(0, typedChars) : '';
+  const hasBanter = Boolean(banter?.text);
+
   const enemyFloatingTexts = floatingTexts.filter((t) => t.isEnemy);
   const enemyStatFloatingTexts = enemyFloatingTexts.filter((t) => t.kind !== 'rule');
   const enemyRuleFloatingTexts = enemyFloatingTexts.filter((t) => t.kind === 'rule');
@@ -72,23 +109,42 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
 
   return (
     <div className="relative select-none flex flex-col items-end">
-      {/* Balão dinâmico de reação do chefe em batalha (não bloqueante) */}
-      {banterText && (
+      {/* Balão dinâmico de diálogo do oponente em batalha (não bloqueante, máx. 2 linhas, com digitação) */}
+      {hasBanter && banter && (
         <div
+          key={banter.id}
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute top-full right-0 mt-2 z-[65] max-w-[290px] sm:max-w-[330px] animate-fade-in"
+          className="pointer-events-none absolute top-full right-0 mt-2 z-[65] w-[290px] sm:w-[350px] max-w-[86vw] animate-fade-in"
         >
-          <div className="relative bg-slate-950/95 border-2 border-amber-400/90 shadow-[0_10px_28px_rgba(0,0,0,0.85)] px-3 py-2 text-left">
-            <div className="absolute -top-2 right-6 w-3 h-3 bg-slate-950 border-t-2 border-l-2 border-amber-400/90 rotate-45" />
+          <div
+            className={`relative bg-slate-950/96 border-2 shadow-[0_10px_28px_rgba(0,0,0,0.88)] px-3 py-2 text-left ${
+              banter.isDefeat
+                ? 'border-rose-400/95 shadow-[0_10px_30px_rgba(244,63,94,0.28)]'
+                : 'border-amber-400/90'
+            }`}
+          >
+            <div
+              className={`absolute -top-2 right-6 w-3 h-3 bg-slate-950 border-t-2 border-l-2 rotate-45 ${
+                banter.isDefeat ? 'border-rose-400/95' : 'border-amber-400/90'
+              }`}
+            />
             <div className="flex items-start gap-2">
-              <MessageSquareQuote className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="ui-label text-amber-300 leading-none mb-1 truncate">
+              <MessageSquareQuote
+                className={`w-4 h-4 shrink-0 mt-0.5 ${banter.isDefeat ? 'text-rose-400' : 'text-amber-400'}`}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <div
+                  className={`ui-label leading-none mb-1 truncate ${
+                    banter.isDefeat ? 'text-rose-300' : 'text-amber-300'
+                  }`}
+                >
                   {localizedEnemy.name}
                 </div>
-                <p className="ui-body text-slate-100 italic leading-snug break-words">
-                  "{banterText}"
+                <p className="ui-body text-slate-100 italic leading-snug break-words line-clamp-2 min-h-[2.45rem]">
+                  “{visibleBanterText}
+                  {isBanterTyping ? <span className="inline-block w-1.5 h-3 bg-amber-300/90 ml-0.5 animate-pulse align-middle" /> : '”'}
                 </p>
               </div>
             </div>
@@ -100,7 +156,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
       {enemyRuleFloatingTexts.length > 0 && (
         <div
           className={`pointer-events-none absolute top-full right-0 z-[60] flex flex-col items-end gap-1.5 max-w-[280px] sm:max-w-xs ${
-            banterText ? 'mt-[4.75rem]' : 'mt-2'
+            hasBanter ? 'mt-[5.25rem]' : 'mt-2'
           }`}
         >
           {enemyRuleFloatingTexts.map((ft) => (
@@ -154,7 +210,7 @@ export const OpponentCorner: React.FC<OpponentCornerProps> = ({
               <AnimePortrait
                 config={avatarConfig}
                 size="fill"
-                combatAnim={isRecoiling ? 'hit' : isAttacking ? 'casting' : 'idle'}
+                combatAnim={isRecoiling ? 'hit' : isAttacking ? 'casting' : isBanterTyping ? 'talking' : 'idle'}
               />
             ) : (
               <span role="img" aria-label={`Ícone de ${enemy.name}`} className={compact ? 'text-xl' : 'text-3xl'}>

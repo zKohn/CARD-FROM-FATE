@@ -237,9 +237,15 @@ export function generateTournamentOpponent(
   const baseDamage = Math.max(20, Math.round(info.dmgBase * (0.76 + clampedRound * 0.08)));
 
   const modifier: BossModifier | undefined = isFinal
-    ? pickedMage.signatureModifier || rollBossModifier('boss', deckTheme, clampedRound, { isFinalFloor: true })
+    ? pickedMage.signatureModifier ||
+      rollBossModifier('boss', deckTheme, clampedRound, {
+        isFinalFloor: true,
+        enemy: { beingPower: 'Mago', dimension: 'humana', powerLevel: info.rankBadge, name: pickedMage.name }
+      })
     : isBossRound
-      ? rollBossModifier('boss', deckTheme, clampedRound)
+      ? rollBossModifier('boss', deckTheme, clampedRound, {
+          enemy: { beingPower: 'Mago', dimension: 'humana', powerLevel: info.rankBadge, name: pickedMage.name }
+        })
       : undefined;
 
   const floorRole: DungeonMonster['floorRole'] = isBossRound ? 'boss' : 'strong';
@@ -261,7 +267,6 @@ export function generateTournamentOpponent(
     avatarIcon: '⚔️',
     avatarConfig: pickedMage.avatarConfig,
     powerLevel: info.rankBadge,
-    beingForm: 'Humanoide',
     beingPower: 'Mago',
     dimension: 'humana',
     currentIntent: {
@@ -290,23 +295,23 @@ const ENDLESS_DIMENSIONS: { dim: BeingDimension; label: string }[] = [
 
 const ENDLESS_GUARDIANS_BY_DIM: Record<
   BeingDimension,
-  Array<{ id: string; name: string; element: DungeonMonster['element']; form: DungeonMonster['beingForm']; power: DungeonMonster['beingPower']; icon: string; line: string }>
+  Array<{ id: string; name: string; element: DungeonMonster['element']; power: DungeonMonster['beingPower']; icon: string; line: string }>
 > = {
   humana: [
-    { id: 'endless-draconiano', name: 'Draconiano', element: 'fire', form: 'Humanoide', power: 'Lutador', icon: '🦎', line: 'Mostre sua força diante do sangue dracônico!' },
-    { id: 'endless-elfo', name: 'Elfo', element: 'air', form: 'Humanoide', power: 'Mago', icon: '🧝', line: 'Os andares superiores não toleram fraqueza.' },
-    { id: 'endless-gigante', name: 'Gigante', element: 'earth', form: 'Humanoide', power: 'Lutador', icon: '🗿', line: '*Passos sísmicos estremecem a torre!*' },
-    { id: 'endless-tritao', name: 'Tritão', element: 'water', form: 'Humanoide', power: 'Mago', icon: '🔱', line: 'As marés da torre cobrarão seu tributo.' }
+    { id: 'endless-draconiano', name: 'Draconiano', element: 'fire', power: 'Lutador', icon: '🦎', line: 'Mostre sua força diante do sangue dracônico!' },
+    { id: 'endless-elfo', name: 'Elfo', element: 'air', power: 'Mago', icon: '🧝', line: 'Os andares superiores não toleram fraqueza.' },
+    { id: 'endless-gigante', name: 'Gigante', element: 'earth', power: 'Lutador', icon: '🗿', line: 'HRRRGH! Mim ser Gigante! Mim fazer torre tremer!' },
+    { id: 'endless-tritao', name: 'Tritão', element: 'water', power: 'Mago', icon: '🔱', line: 'As marés da torre cobrarão seu tributo.' }
   ],
   vazio: [
-    { id: 'endless-ceifador', name: 'Ceifador do Vazio', element: 'void', form: 'Humanoide', power: 'Assassino', icon: '🌑', line: 'O silêncio cósmico reclama sua mana.' },
-    { id: 'endless-rastejante', name: 'Rastejante Abissal', element: 'dark', form: 'Monstro', power: 'Manipulador', icon: '🐙', line: '*Tentáculos de matéria escura rasgam o espaço!*' },
-    { id: 'endless-observador', name: 'Observador', element: 'void', form: 'Humanoide', power: 'Mago', icon: '👁️', line: 'Seus próximos movimentos já foram previstos.' }
+    { id: 'endless-ceifador', name: 'Ceifador do Vazio', element: 'void', power: 'Assassino', icon: '🌑', line: 'SHHHK... Vrr-xal!! Krr-zen!!' },
+    { id: 'endless-rastejante', name: 'Rastejante Abissal', element: 'dark', power: 'Manipulador', icon: '🐙', line: 'KRRRK!! Vzz-grol-shhk!!' },
+    { id: 'endless-observador', name: 'Observador', element: 'void', power: 'Mago', icon: '👁️', line: 'Heh... já previ sua dor antes do primeiro turno.' }
   ],
   espiritual: [
-    { id: 'endless-espectro', name: 'Espectro da Alma', element: 'dark', form: 'Monstro', power: 'Manipulador', icon: '👻', line: '*Um lamento etéreo ecoa pela espiral!*' },
-    { id: 'endless-besta', name: 'Besta Guardiã', element: 'light', form: 'Fera', power: 'Criador', icon: '🦁', line: 'Somente os dignos sobem além deste patamar.' },
-    { id: 'endless-anjo', name: 'Anjo', element: 'light', form: 'Humanoide', power: 'Mago', icon: '👼', line: 'A ascensão tem seu preço.' }
+    { id: 'endless-espectro', name: 'Espectro da Alma', element: 'dark', power: 'Manipulador', icon: '👻', line: 'Ssssh... o frio da espiral atravessa você...' },
+    { id: 'endless-besta', name: 'Besta Guardiã', element: 'light', power: 'Criador', icon: '🦁', line: 'GROO-AUM!! Krr-lum-zhal!!' },
+    { id: 'endless-anjo', name: 'Anjo', element: 'light', power: 'Mago', icon: '👼', line: 'A ascensão tem seu preço.' }
   ]
 };
 
@@ -350,9 +355,13 @@ export function generateEndlessEncounter(
   const isBoss = stageNumber === 3;
   const isEliteStage = stageNumber === 2 && safeFloor >= 6;
   const modifier = isBoss
-    ? rollBossModifier('boss', deckTheme, safeFloor)
+    ? rollBossModifier('boss', deckTheme, safeFloor, {
+        enemy: { dimension: dimInfo.dim, powerLevel }
+      })
     : isEliteStage
-      ? rollBossModifier('strong', deckTheme, safeFloor)
+      ? rollBossModifier('strong', deckTheme, safeFloor, {
+          enemy: { dimension: dimInfo.dim, powerLevel }
+        })
       : undefined;
   const startingShield =
     isBoss && safeFloor >= 5
@@ -412,7 +421,6 @@ export function generateEndlessEncounter(
     dialogue: picked.line,
     avatarIcon: picked.icon,
     powerLevel,
-    beingForm: picked.form,
     beingPower: picked.power,
     dimension: dimInfo.dim,
     currentIntent: {

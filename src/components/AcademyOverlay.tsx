@@ -441,6 +441,7 @@ interface AcademyPuzzleBannerProps {
   onToggleHint: () => void;
   onRetry: () => void;
   onExit: () => void;
+  compact?: boolean;
 }
 
 export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
@@ -448,63 +449,79 @@ export const AcademyPuzzleBanner: React.FC<AcademyPuzzleBannerProps> = ({
   showHint,
   onToggleHint,
   onRetry,
-  onExit
+  onExit,
+  compact = false
 }) => {
   const { language } = useLocale();
   const locPz = localizePuzzle(language, puzzle);
   return (
-    <div className="fixed top-2 left-1/2 -translate-x-1/2 z-[45] max-w-2xl w-[calc(100vw-1rem)] pointer-events-none">
-      <div className="pointer-events-auto game-bevel bg-slate-950/95 border-2 border-amber-400/85 px-3 py-2 flex flex-col gap-1.5 shadow-xl">
-        <div className="flex items-center gap-2">
-          <Puzzle className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <span className="ui-label text-amber-300 block truncate uppercase">
-              #{puzzle.number}, {locPz.title} ({translateDifficulty(language, PUZZLE_DIFF_TO_DUNGEON[puzzle.difficulty])})
-            </span>
-            <span className="ui-body text-slate-200 block truncate">{locPz.objective}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playCardSelect();
-              onToggleHint();
-            }}
-            className="px-2.5 py-1 bg-amber-950 hover:bg-amber-900 border border-amber-400 text-amber-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
-            title={showHint ? 'Ocultar dica do desafio' : 'Mostrar dica do desafio'}
-          >
-            <Lightbulb className="w-3.5 h-3.5" />
-            <span>{showHint ? 'OCULTAR DICA' : 'VER DICA'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playClick();
-              onRetry();
-            }}
-            className="px-2 py-1 bg-sky-950 hover:bg-sky-900 border border-sky-400 text-sky-200 ui-label flex items-center gap-1 cursor-pointer shrink-0"
-            title="Reiniciar Desafio"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">REINICIAR</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playClick();
-              onExit();
-            }}
-            className="px-2 py-1 bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-300 ui-label flex items-center gap-1 cursor-pointer shrink-0"
-            title="Sair do Desafio"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-          </button>
+    <div
+      data-ambient-ignore="true"
+      className={`relative w-full z-30 shrink-0 pointer-events-auto ${compact ? 'mb-1 px-0.5' : 'mb-2 px-1'}`}
+    >
+      <div
+        className={`game-bevel bg-slate-950/92 border-2 border-amber-400/85 flex items-center gap-1.5 sm:gap-2 shadow-lg ${
+          compact ? 'px-2 py-1' : 'px-2.5 py-1.5 sm:px-3 sm:py-2'
+        }`}
+      >
+        <Puzzle className={`${compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-300 shrink-0`} aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <span className="ui-label text-amber-300 block truncate uppercase">
+            #{puzzle.number}, {locPz.title} ({translateDifficulty(language, PUZZLE_DIFF_TO_DUNGEON[puzzle.difficulty])})
+          </span>
+          {!compact && (
+            <span className="ui-body text-slate-200 hidden sm:block truncate">{locPz.objective}</span>
+          )}
         </div>
-        {showHint && (
-          <div className="px-2.5 py-1.5 bg-amber-950/45 border border-amber-500/50 text-amber-100 ui-body leading-snug">
-            {locPz.hint}
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playCardSelect();
+            onToggleHint();
+          }}
+          className={`${compact ? 'px-2 py-0.5' : 'px-2 py-1 sm:px-2.5'} bg-amber-950 hover:bg-amber-900 border border-amber-400 text-amber-200 ui-label flex items-center gap-1 cursor-pointer shrink-0`}
+          title={showHint ? 'Ocultar dica do desafio' : 'Mostrar dica do desafio'}
+        >
+          <Lightbulb className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{showHint ? (compact ? 'OCULTAR' : 'OCULTAR DICA') : (compact ? 'DICA' : 'VER DICA')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playClick();
+            onRetry();
+          }}
+          className={`${compact ? 'p-1' : 'px-2 py-1'} bg-sky-950 hover:bg-sky-900 border border-sky-400 text-sky-200 ui-label flex items-center gap-1 cursor-pointer shrink-0`}
+          title="Reiniciar Desafio"
+          aria-label="Reiniciar Desafio"
+        >
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          {!compact && <span className="hidden md:inline">REINICIAR</span>}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playClick();
+            onExit();
+          }}
+          className={`${compact ? 'p-1' : 'px-2 py-1'} bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-300 ui-label flex items-center gap-1 cursor-pointer shrink-0`}
+          title="Sair do Desafio"
+          aria-label="Sair do Desafio"
+        >
+          <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        </button>
       </div>
+
+      {showHint && (
+        <div
+          className={`absolute top-full left-1 right-1 mt-1 z-40 game-bevel bg-slate-950/96 border-2 border-amber-500/80 shadow-2xl overflow-y-auto overflow-x-hidden scrollbar-thin ${
+            compact ? 'px-2.5 py-1.5 max-h-28' : 'px-3 py-2 max-h-40'
+          }`}
+        >
+          <p className="ui-body text-slate-300 leading-snug mb-1 sm:hidden">{locPz.objective}</p>
+          <p className="ui-body text-amber-100 leading-snug">{locPz.hint}</p>
+        </div>
+      )}
     </div>
   );
 };

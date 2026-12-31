@@ -304,11 +304,6 @@
     "vazio": "Dimensión del Vacío",
     "espiritual": "Dimensión Espiritual"
   },
-  "beingForms": {
-    "Humanoide": "Humanoide",
-    "Monstro": "Monstruo",
-    "Fera": "Bestia"
-  },
   "beingPowers": {
     "Mago": "Mago",
     "Manipulador": "Manipulador",

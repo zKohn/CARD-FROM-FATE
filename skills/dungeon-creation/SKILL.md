@@ -39,10 +39,22 @@ Todo oponente e personagem do universo se enquadra prioritariamente em um dos 5 
 
 ---
 
-## 3. As Formas Existentes (`BeingForm`)
+## 3. Convenções Canônicas de Nomenclatura, Personalidade e Fases de Personagens
 
-- **Monstro** / **Fera**: Feras selvagens, quimeras aberrantes, bestas elementais, criaturas marinhas colossais e aparições sem formato anatômico humanoide.
-- **Humanoide**: Seres com conformação bípede/inteligente (Humanos, Elfos, Draconianos, Tritões Nobres, Anjos, Espectros inteligentes e Homúnculos humanoides).
+- **Regra de Espécies e Personalidade Canônica**:
+  - **Draconianos**: Territorialistas que odeiam invasões; queimam oponentes com magia de fogo e controlam o poder dos dragões.
+  - **Orcs**: Fortes e orgulhosos; nomes começam obrigatoriamente com a letra **`"O"`**; moram nos **pântanos**, onde dominam outras espécies.
+  - **Ogros**: Nomes começam obrigatoriamente com a letra **`"O"`** (ex.: *Orok*, *Or’thak*); força bruta rochosa.
+  - **Goblins**: Nomes começam obrigatoriamente com a letra **`"G"`** (ex.: *Grak*); costumeiramente fracos, mas lutam com garra feroz para sobreviver e conquistar seu espaço.
+  - **Observadores**: Os *"deuses"* do Vazio (*Zo*, *Ro*); aproveitam-se do Caos, adoram infligir dano, sorriem e demonstram desprezo constantemente.
+  - **Gigantes**: Falam na **terceira pessoa** usando construções como **`"mim ser"`** e **`"mim fazer"`** (*"Mim ser Gigante! Mim fazer chão tremer!"*).
+  - **Plantas, Feras, Ceifadores e Bestas**: Usam **linguagem codificada e onomatopeias próprias** (sem frases humanas comuns), expressando euforia, rancor, espanto ou queda por meio de **sinais gramaticais contextuais** (`!`, `?!`, `...`).
+- **Padronização de Nomes e Subtítulos**:
+  - Todo personagem utiliza apenas **Nome + Título/Característica** (ex.: *Silas, o Traidor*), **Subtítulo limpo** (sem parênteses de rank ou poder como `(Ardiloso, E)` ou `(S+)`) e a **divisão de Rank** separada.
+  - Não utilizar classificações de forma (`Monstro`, `Fera`, `Humanoide`) na UI ou nos dados das masmorras.
+- **Personagens em Múltiplas Fases da História**:
+  - Um mesmo personagem pode aparecer com títulos diferentes conforme a era retratada (ex.: *Kairo Sensen* pré-corrupção no Torneio das Lendas como *"O Gênio Proibido da Luz"* vs. pós-corrupção na expedição como *"O Conjurador Corrompido"*), desde que a lore do Guia e das expedições explique suas fases e nunca haja transmutação incoerente de espécie.
+- **Prioridade de Referência Canônica**: Guia (`mageRanks.ts`, `storyCharacters.ts`) > Expedições (`dungeons.ts`) > Torneios e outros módulos.
 
 ---
 
@@ -60,7 +72,7 @@ Alinhada à tabela canônica `POWER_LEVEL_STATS` em `src/data/dungeons.ts` e à 
 | **Nível A (Mestre)** | 42.000 – 75.000 | 200 – 260 | 105 – 112 | Chefe de Masmorra Difícil |
 | **Nível A+ (Grande Mestre)** | 90.000 – 160.000 | 290 – 360 | 110 – 116 | Sub-chefes lendários / Kairo Sensen |
 | **Nível S (Superior)** | 200.000 – 400.000 | 420 – 610 | 115 – 122 | Guardiões Celestiais e Bestas Titânicas |
-| **Nível S+ (Único/Divino)** | 450.000 – 700.000 | 650 – 820 | 125 – 128 | Serafim Supremo / Ro, o Olho do Caos |
+| **Nível S+ (Único/Divino)** | 450.000 – 700.000 | 650 – 820 | 125 – 128 | Serafim, o Supremo / Ro, o Olho do Apocalipse |
 
 > **Fases por Andar (`getMonsterForFloorAndStage`)**: Cada andar possui 3 fases progressivas — Fase 1 (Sentinela: ~60% HP / ~65% dano), Fase 2 (Guardião de Elite: ~80% HP / ~85% dano) e Fase 3 (Chefe do Andar: 100% dos atributos).
 
@@ -92,16 +104,20 @@ Para manter o senso de recompensa contínua e aprendizado do jogador:
 3. **Bloqueios por Patente Mágica (`requiredRank`)**:
    - Expedições difíceis exigem patente de **Especialista** ou **Mestre**.
    - Expedições Expert/Supremo exigem **Grande Mestre** ou **Superior**.
-   - A Cúpula Celestial do Tribunal Divino (`S+`) exige patente máxima e vitórias prévias acumuladas.
+   - A Assembleia Divina (`S+`) exige patente máxima e vitórias prévias acumuladas.
 
 ---
 
 ## 7. Personagens Canônicos Principais
 
-- **Kairo Sensen**: Alquimista gênio e herege que estuda a mutação da vida através da mana do Vazio.
-- **Kohn Zencard**: Duelista prodígio de combate e manipulação de espadas mágicas, braço direito de Kairo.
-- **Bia Noir**: Caçadora de espectros da Ordem do Crepúsculo, armada com correntes espirituais.
-- **Grak, o Destruidor**: Líder guerreiro dos Ogros de Basalto que quebra muralhas com marretas arcanas.
-- **Comandante Thalassor**: Nobre tritão e general da Aliança da Costa, mestre das marés de Safira.
-- **Ro, o Olho do Caos**: Observador do Vazio milenar que controla a mente e o tempo.
-- **Serafim Supremo**: Entidade ápice do Tribunal Celestial que julga as três dimensões.
+- **Will Sensen**: O Primeiro Mago do Mundo (há 500 anos), patriarca da linhagem Sensen que desvendou os 4 fluxos da Magia Primordial.
+- **Kairo Sensen**: Gênio precoce da Luz (*O Gênio Proibido da Luz* antes da queda) cuja mente foi corrompida pelas artes proibidas de controle mental da família Sensen (*O Conjurador Corrompido*), invocando espécies de múltiplos planos para formar seu exército em busca da verdade absoluta, até ser selado por Kohn Zencard.
+- **Kohn Zencard**: O Mago do Vazio Primordial, lendário conjurador que estabeleceu conexão com o abismo absoluto e selou Kairo Sensen e (ao lado de Bia Noir) o anjo caído Alban.
+- **Alice Voltia**: A Santa da Luz Eterna, maga da luz sagrada que derrotou o Dragão das Terras Profundas e tornou-se Reitora/Professora da Academia de Batalha do Leste.
+- **Bia Noir**: A Imperatriz da Noite Eterna (Clã Noir), senhora das sombras que lutou ao lado de Kohn Zencard e ajudou a selar Alban há 300 anos.
+- **Joker (John Quartz)**: O Conjurador Transcendente que repartiu sua alma nos 4 avatares Joker (Elemental, Shadow, Light e Void).
+- **Orok, o Destruidor & Or’thak, o Patriarca**: Campeão e Patriarca dos Ogros de Basalto da Ravina dos Ogros da Rocha (seguindo a regra de nomes de Ogros iniciados com `"O"`).
+- **Grak**: Chefe dos Goblins da Caverna das Raízes Corrompidas (evoluindo de *Chefe Goblin* a *Desalmado* e *Rei do Bosque Morto*).
+- **Thalassor**: Nobre tritão e general da Aliança da Costa, mestre das marés de Safira.
+- **Ro, o Olho do Apocalipse**: Observador fugitivo do Vazio que comanda a Organização das Sombras no cerco à Capital.
+- **Serafim, o Supremo**: Divindade ápice da Assembleia Divina que julga as três dimensões.

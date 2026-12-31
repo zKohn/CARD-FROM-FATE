@@ -304,11 +304,6 @@
     "vazio": "Void Realm",
     "espiritual": "Spirit Realm"
   },
-  "beingForms": {
-    "Humanoide": "Humanoid",
-    "Monstro": "Monster",
-    "Fera": "Beast"
-  },
   "beingPowers": {
     "Mago": "Mage",
     "Manipulador": "Manipulator",

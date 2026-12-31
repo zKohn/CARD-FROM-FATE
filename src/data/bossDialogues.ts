@@ -42,10 +42,10 @@ const SPECIFIC_BOSS_DIALOGUES: Record<string, DialogueTemplate> = {
     ],
     accentColor: 'text-emerald-400'
   },
-  'Grak, o Destruidor': {
+  'Orok, o Destruidor': {
     lines: [
-      'A pedra inteira treme quando eu atravesso as Montanhas do Sul! Eu sou Grak, o Destruidor, e esmago escudos antes mesmo que a sua runa termine de brilhar.',
-      'Sinta o peso da minha ira: nenhuma defesa frágil aguenta o impacto de quem já sobreviveu à própria morte!'
+      'O Desfiladeiro de Basalto inteiro treme quando eu ergo minha marreta! Eu sou Orok, o Destruidor, campeão dos Ogros da Rocha — e já derrubei muralhas imperiais bem mais duras que a sua guarda.',
+      'Sinta o peso da rocha viva: nenhuma barreira frágil aguenta o impacto de quem transforma fortalezas em poeira!'
     ],
     accentColor: 'text-orange-300'
   },
@@ -56,16 +56,16 @@ const SPECIFIC_BOSS_DIALOGUES: Record<string, DialogueTemplate> = {
     ],
     accentColor: 'text-emerald-300'
   },
-  'Sereia': {
+  'Náiade, Rainha das Águas': {
     lines: [
-      'Os Aquedutos Subterrâneos de Eldoria guardam o eco de todos os viajantes que ousaram olhar para a água negra. Ouça a minha voz — o fundo do rio já reservou um lugar para você.',
+      'Os Aquedutos Subterrâneos de Eldoria guardam o eco de todos os viajantes que ousaram olhar para a água negra. Sou Náiade, Rainha das Águas — e o fundo do rio já reservou um lugar para você.',
       'Lanço meu canto hipnótico sobre o seu baralho: uma carta da sua mão agora pertence a mim. Tente se libertar antes que a correnteza o arraste!'
     ],
     accentColor: 'text-cyan-300'
   },
-  'Tritão': {
+  'Kaelor, Lança das Profundezas': {
     lines: [
-      'As águas da Costa de Safira não respeitam túnicas secas nem pergaminhos frágeis. Fomos moldados pelas tempestades onde nenhum humano sobrevive sem ajoelhar.',
+      'As águas da Costa de Safira não respeitam túnicas secas nem pergaminhos frágeis. Sou Kaelor, Lança das Profundezas — e nenhuma força terrestre furará nosso bloqueio.',
       'Ergam-se as ondas sob a ponta do meu tridente! Mostre se a sua magia aguenta o peso do oceano.'
     ],
     accentColor: 'text-sky-300'
@@ -91,9 +91,9 @@ const SPECIFIC_BOSS_DIALOGUES: Record<string, DialogueTemplate> = {
     ],
     accentColor: 'text-cyan-200'
   },
-  'Gor’thak, o Patriarca': {
+  'Or’thak, o Patriarca': {
     lines: [
-      'Eu ergui meu clã da rocha viva e do ferro cru do Desfiladeiro de Basalto. Sou Gor’thak, Patriarca dos Ogros da Rocha — seu fogo e sua água não passam de brisa na minha pele.',
+      'Eu ergui meu clã da rocha viva e do ferro cru do Desfiladeiro de Basalto. Sou Or’thak, Patriarca dos Ogros da Rocha — seu fogo e sua água não passam de brisa na minha pele.',
       'Meu núcleo de basalto corta pela metade o poder dos seus feitiços e ergue nova pedra a cada golpe seu. Quebre a montanha antes que ela caia sobre você!'
     ],
     accentColor: 'text-stone-300'
@@ -184,7 +184,7 @@ const SPECIFIC_BOSS_DIALOGUES: Record<string, DialogueTemplate> = {
   },
   'Albatraz Sensen': {
     lines: [
-      'Os subsolos da Academia do Oeste guardam os pecados e o gênio da minha linhagem. Sou Albatraz Sensen, o último escudo antes do laboratório proibido de Kairo!',
+      'Os subsolos da Academia do Oeste guardam os pecados e o gênio da minha linhagem. Sou Albatraz Sensen, o último escudo antes do círculo de invocação de Kairo!',
       'Não entregarei este selo a qualquer aventureiro. Prove que a sua mente suporta a pressão de um Sensen antes de encarar o que há lá dentro!'
     ],
     accentColor: 'text-indigo-300'
@@ -196,10 +196,10 @@ const SPECIFIC_BOSS_DIALOGUES: Record<string, DialogueTemplate> = {
     ],
     accentColor: 'text-violet-300'
   },
-  'Observador': {
+  'Zo, o Olho da Singularidade': {
     lines: [
-      'Matéria, tempo e memória são apenas poeira girando ao redor do Olho do Abismo. Eu sou o Observador — aquilo que contempla o colapso do universo sem piscar.',
-      'Sua própria força só alimenta a singularidade do Vazio: encolho sua mão, calo suas fadas e sugo suas cartas para o nada. Enfrente o inevitável!'
+      'Matéria, tempo e memória são apenas poeira girando ao redor da Singularidade. Eu sou Zo, o Olho da Singularidade — aquilo que contempla o colapso do universo sem piscar.',
+      'Sua própria força só alimenta a gravidade do Vazio: encolho sua mão, calo suas fadas e sugo suas cartas para o nada. Enfrente o inevitável!'
     ],
     accentColor: 'text-purple-300'
   },
@@ -289,20 +289,39 @@ export function resolveBossIntroDialogue(
 
   const cleanTitle = enemy.title && !FLOOR_WORD_RE.test(enemy.title) ? `, ${enemy.title}` : '';
 
-  const fallbackFirstLine =
-    enemy.dialogue && !FLOOR_WORD_RE.test(enemy.dialogue)
-      ? `${enemy.dialogue} Sou ${enemy.name}${cleanTitle}!`
-      : `Poucos chegam tão fundo em ${fallbackOrigin} para testemunhar a minha verdadeira força. Sou ${enemy.name}${cleanTitle}!`;
+  const lowerIdentity = `${enemy.id || ''} ${enemy.name || ''}`.toLowerCase();
+  const isCodedNonSpeaking =
+    /enguia|javali|serpente|tubar|planta|rastejante|ceifador|besta guardi|endless-besta|xaroth|nyxor|vorath|malakor|aureon/.test(
+      lowerIdentity
+    );
+  const isGiant = /gigante/.test(lowerIdentity);
 
-  const curseLines = enemy.modifier
-    ? [
-        fallbackFirstLine,
-        `Jogo ${enemy.modifier.name} sobre o seu grimório! Mostre se o seu baralho aguenta o peso desta maldição e me derrote se conseguir!`
-      ]
-    : [
-        fallbackFirstLine,
-        'Nenhuma misericórdia será concedida neste duelo. Saque suas melhores cartas e prove o seu valor!'
-      ];
+  const fallbackFirstLine = isCodedNonSpeaking
+    ? enemy.dialogue && !FLOOR_WORD_RE.test(enemy.dialogue)
+      ? enemy.dialogue
+      : 'KRRRK!! SHHHK...!!'
+    : isGiant
+      ? 'HRRRGH! Mim ser Gigante! Mim fazer chão inteiro tremer!'
+      : enemy.dialogue && !FLOOR_WORD_RE.test(enemy.dialogue)
+        ? `${enemy.dialogue} Sou ${enemy.name}${cleanTitle}!`
+        : `Poucos chegam tão fundo em ${fallbackOrigin} para testemunhar a minha verdadeira força. Sou ${enemy.name}${cleanTitle}!`;
+
+  const curseLines = isCodedNonSpeaking
+    ? [fallbackFirstLine]
+    : isGiant
+      ? [
+          fallbackFirstLine,
+          'Gigante não recuar! Mim fazer mago pequeno voar longe!'
+        ]
+      : enemy.modifier
+        ? [
+            fallbackFirstLine,
+            `Jogo ${enemy.modifier.name} sobre o seu grimório! Mostre se o seu baralho aguenta o peso desta maldição e me derrote se conseguir!`
+          ]
+        : [
+            fallbackFirstLine,
+            'Nenhuma misericórdia será concedida neste duelo. Saque suas melhores cartas e prove o seu valor!'
+          ];
 
   if (options.mode === 'tournament') {
     if (options.floorNumber < 4) return null;

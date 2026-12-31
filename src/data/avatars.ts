@@ -413,37 +413,41 @@ export const JOKER_FORM_AVATARS: Record<Exclude<FormType, 'BASIC'>, AvatarConfig
 export const MONSTER_AVATAR_PRESETS: Record<string, AvatarConfig> = {
   "m-goblin-grak": av("m-goblin-grak", "Grak, o Chefe Goblin", "Monstro", "#22c55e", "#15803d", "short_neat", "#78350f", "#b45309", "#eab308", "armored", "#713f12", "#b45309", "horns", "#e2e8f0", "earth", {"creatureForm":"humanoid","creatureVariant":"chief"}),
   "m-tritao-thalassor": av("m-tritao-thalassor", "Thalassor, o Inflexível", "Monstro", "#0284c7", "#075985", "flowing_elf", "#0d9488", "#2dd4bf", "#38bdf8", "archmage", "#0c4a6e", "#38bdf8", "crystal_crown", "#38bdf8", "water", {"creatureForm":"humanoid","creatureVariant":"commander"}),
-  "m-draconiano-magmus": av("m-draconiano-magmus", "Magmus, o Punho de Magma", "Draconiano", "#b91c1c", "#7f1d1d", "horns_crest", "#1c1917", "#ea580c", "#fbbf24", "draconic", "#451a03", "#f97316", "horns", "#0c0a09", "fire", {"creatureForm":"humanoid","creatureVariant":"magmus"}),
-  "m-draconiano-pyra": av("m-draconiano-pyra", "Pyra, a Forja Viva", "Draconiano", "#dc2626", "#991b1b", "spiky", "#f97316", "#fde047", "#fde047", "draconic", "#78350f", "#ea580c", "horns", "#451a03", "fire", {"creatureForm":"humanoid","creatureVariant":"pyra"}),
-  "m-draconiano-igneous": av("m-draconiano-igneous", "Igneous, o Gênio da Ignição", "Draconiano", "#1c1917", "#090706", "horns_crest", "#ef4444", "#fbbf24", "#fde047", "draconic", "#b45309", "#f59e0b", "horns", "#f59e0b", "fire", {"creatureForm":"humanoid","creatureVariant":"igneous"}),
-  "m-volcano-draconiano": av("m-volcano-draconiano", "Volcano, o Fogo do Vulcão", "Draconiano", "#ea580c", "#9a3412", "horns_crest", "#7c2d12", "#fde047", "#fef08a", "draconic", "#451a03", "#fbbf24", "horns", "#1c1917", "fire", {"creatureForm":"humanoid","creatureVariant":"volcano"}),
-  "m-observador-ro": av("m-observador-ro", "Ro, o Olho das Sombras", "Monstro", "#1e1b4b", "#0f172a", "hooded_shadow", "#7c3aed", "#c084fc", "#ec4899", "shadow_cowl", "#020617", "#d946ef", "observer_eyes", "#f43f5e", "void", {"creatureForm":"observer","creatureVariant":"apocalypse_ro"}),
+  "m-draconiano-magmus": av("m-draconiano-magmus", "Magmus, o Punho de Magma", "Draconiano", "#991b1b", "#450a0a", "mohawk", "#292524", "#f97316", "#fbbf24", "armored", "#292524", "#f97316", "basalt_horned_band", "#f97316", "fire", {"creatureForm":"humanoid","creatureVariant":"magmus","expression":"fierce"}),
+  "m-draconiano-pyra": av("m-draconiano-pyra", "Pyra, a Forja Viva", "Draconiano", "#dc2626", "#991b1b", "ponytail", "#f97316", "#fde047", "#fde047", "draconic", "#7c2d12", "#fde047", "phoenix_crest", "#fbbf24", "fire", {"gender":"feminino","creatureForm":"humanoid","creatureVariant":"pyra","expression":"focused"}),
+  "m-draconiano-igneous": av("m-draconiano-igneous", "Igneous, o Gênio da Ignição", "Draconiano", "#1c1917", "#090706", "horns_crest", "#ef4444", "#fbbf24", "#fde047", "royal_cloak", "#7f1d1d", "#fbbf24", "crystal_crown", "#fbbf24", "fire", {"creatureForm":"humanoid","creatureVariant":"igneous","expression":"mysterious"}),
+  "m-volcano-draconiano": av("m-volcano-draconiano", "Volcano, o Fogo do Vulcão", "Draconiano", "#ea580c", "#9a3412", "wild_mane", "#7c2d12", "#fde047", "#fef08a", "volcano_mantle", "#451a03", "#fbbf24", "draconic_crest", "#fbbf24", "fire", {"creatureForm":"humanoid","creatureVariant":"volcano","expression":"heroic"}),
+  "m-observador-ro": av("m-observador-ro", "Ro, o Olho do Apocalipse", "Monstro", "#3b0764", "#1e0536", "hooded_shadow", "#7c3aed", "#e879f9", "#f43f5e", "shadow_cowl", "#09090b", "#ec4899", "observer_eyes", "#f43f5e", "void", {"creatureForm":"observer","creatureVariant":"apocalypse_ro"}),
   "m-boss-silas-espinhos": av("m-boss-silas-espinhos", "Silas, o Traidor", "Humano", "#e0a96d", "#b07d46", "short_neat", "#365314", "#65a30d", "#a3e635", "apprentice", "#14532d", "#84cc16", "hood", "#1c1917", "earth"),
   "m-boss-boris-ladroes": av("m-boss-boris-ladroes", "Bóris, Punho de Ferro", "Humano", "#c2410c", "#7c2d12", "bald_runes", "#292524", "#78716c", "#fbbf24", "armored", "#451a03", "#f97316", "none", "#dc2626", "fire"),
-  "m-boss-naiade-corrompida": av("m-boss-naiade-corrompida", "Náiade", "Espiritual", "#06b6d4", "#0e7490", "flowing_elf", "#0891b2", "#67e8f9", "#a5f3fc", "ethereal", "#0c4a6e", "#38bdf8", "circlet", "#38bdf8", "water", {"creatureForm":"humanoid","creatureVariant":"mermaid"}),
-  "m-boss-gorthak-patriarca": av("m-boss-gorthak-patriarca", "Gor’thak, o Patriarca", "Monstro", "#78716c", "#44403c", "horns_crest", "#d97706", "#f59e0b", "#fef08a", "draconic", "#292524", "#b45309", "horns", "#f59e0b", "earth", {"creatureForm":"ogre","creatureVariant":"magma_patriarch"}),
+  "m-boss-naiade-corrompida": av("m-boss-naiade-corrompida", "Náiade, Rainha das Águas", "Monstro", "#06b6d4", "#0e7490", "flowing_elf", "#0891b2", "#67e8f9", "#a5f3fc", "ethereal", "#0c4a6e", "#38bdf8", "siren_comb", "#38bdf8", "water", {"gender":"feminino","creatureForm":"humanoid","creatureVariant":"mermaid","expression":"mysterious"}),
+  "m-boss-tritao-cmd-b": av("m-boss-tritao-cmd-b", "Kaelor, Lança das Profundezas", "Monstro", "#0369a1", "#0c4a6e", "side_swept", "#0d9488", "#5eead4", "#7dd3fc", "armored", "#082f49", "#22d3ee", "tidal_tiara", "#38bdf8", "water", {"creatureForm":"humanoid","creatureVariant":"commander","expression":"focused"}),
+  "m-guarda-elite-tritao-a": av("m-guarda-elite-tritao-a", "Nerion, Paladino Abissal", "Monstro", "#075985", "#082f49", "short_neat", "#1e3a8a", "#38bdf8", "#fde047", "coast_admiral_coat", "#0c4a6e", "#fbbf24", "circlet", "#38bdf8", "water", {"creatureForm":"humanoid","creatureVariant":"paladin","expression":"fierce"}),
+  "m-orok-destruidor": av("m-orok-destruidor", "Orok, o Destruidor", "Monstro", "#57534e", "#292524", "mohawk", "#9a3412", "#f97316", "#f97316", "armored", "#431407", "#d97706", "basalt_horned_band", "#ea580c", "earth", {"creatureForm":"ogre","creatureVariant":"basalt_destroyer","expression":"fierce"}),
+  "m-boss-gorthak-patriarca": av("m-boss-gorthak-patriarca", "Or’thak, o Patriarca", "Monstro", "#78716c", "#44403c", "horns_crest", "#d97706", "#f59e0b", "#fef08a", "draconic", "#292524", "#b45309", "horns", "#f59e0b", "earth", {"creatureForm":"ogre","creatureVariant":"magma_patriarch"}),
   "m-boss-thalassor-comandante": av("m-boss-thalassor-comandante", "Thalassor, o Comandante", "Monstro", "#0284c7", "#0369a1", "spiky", "#06b6d4", "#a5f3fc", "#fde047", "armored", "#082f49", "#38bdf8", "crystal_crown", "#facc15", "water", {"creatureForm":"humanoid","creatureVariant":"commander"}),
-  "m-boss-elenari-sacerdotisa": av("m-boss-elenari-sacerdotisa", "Elenari, Alta Sacerdotisa", "Elfo", "#fef3c7", "#fde68a", "flowing_elf", "#10b981", "#6ee7b7", "#34d399", "ethereal", "#064e3b", "#a7f3d0", "circlet", "#facc15", "air"),
-  "m-boss-arauto-purgatorio": av("m-boss-arauto-purgatorio", "Arauto do Purgatório", "Espiritual", "#312e81", "#1e1b4b", "hooded_shadow", "#6366f1", "#a5b4fc", "#f43f5e", "shadow_cowl", "#0f172a", "#818cf8", "mask", "#c084fc", "shadow"),
-  "m-boss-alban-anjo-caido": av("m-boss-alban-anjo-caido", "Alban, o Anjo Caído", "Espiritual", "#e2e8f0", "#94a3b8", "flowing_elf", "#1e1b4b", "#818cf8", "#f43f5e", "celestial_wings", "#1e1b4b", "#f43f5e", "halo", "#f43f5e", "shadow", {"expression":"fierce"}),
+  "m-boss-elenari-sacerdotisa": av("m-boss-elenari-sacerdotisa", "Elenari, Alta Sacerdotisa", "Elfo", "#fef3c7", "#fde68a", "flowing_elf", "#10b981", "#6ee7b7", "#34d399", "ethereal", "#064e3b", "#fde047", "elven_leaf_circlet", "#fde047", "air", {"gender":"feminino","expression":"calm"}),
+  "m-boss-alban-anjo-caido": av("m-boss-alban-anjo-caido", "Alban, o Anjo Caído", "Espiritual", "#e2e8f0", "#94a3b8", "flowing_elf", "#1e1b4b", "#818cf8", "#f43f5e", "celestial_wings", "#0f172a", "#f43f5e", "alban_broken_halo", "#f43f5e", "shadow", {"expression":"fierce"}),
   "m-boss-kairo-sensen-master": av("m-boss-kairo-sensen-master", "Kairo Sensen", "Humano", "#e2e8f0", "#94a3b8", "wild_mane", "#64748b", "#cbd5e1", "#a855f7", "archmage", "#3b0764", "#c084fc", "goggles", "#facc15", "void"),
-  "m-boss-devorador-dimensoes": av("m-boss-devorador-dimensoes", "Devorador de Dimensões", "Monstro", "#0f0a1e", "#04020a", "hooded_shadow", "#475569", "#94a3b8", "#e11d48", "shadow_cowl", "#000000", "#e11d48", "mask", "#881337", "void", {"creatureForm":"abyssal_tentacle","creatureVariant":"devourer"}),
-  "m-boss-observador-singularidade": av("m-boss-observador-singularidade", "Observador", "Monstro", "#0f0a1e", "#04020a", "hooded_shadow", "#1e1b4b", "#c084fc", "#c084fc", "shadow_cowl", "#05020d", "#a855f7", "observer_eyes", "#c084fc", "void", {"creatureForm":"observer","creatureVariant":"singularity"}),
-  "m-kairo-homunculo": av("m-kairo-homunculo", "Humano", "Humano", "#cbd5e1", "#64748b", "bald_runes", "#475569", "#94a3b8", "#22d3ee", "ethereal", "#1e1b4b", "#22d3ee", "arcane_visor", "#22d3ee", "void", {"creatureForm":"humanoid","expression":"mysterious"}),
-  "m-kairo-automato": av("m-kairo-automato", "Homem-Fera", "Monstro", "#64748b", "#334155", "short_neat", "#475569", "#94a3b8", "#22d3ee", "armored", "#334155", "#f59e0b", "none", undefined, "void", {"creatureForm":"automaton"}),
-  "m-kairo-quimera-trimorfa": av("m-kairo-quimera-trimorfa", "Rastejante Abissal", "Monstro", "#5b21b6", "#2e1065", "wild_mane", "#7c3aed", "#22d3ee", "#f43f5e", "draconic", "#1e1b4b", "#22d3ee", "none", undefined, "void", {"creatureForm":"chimera"}),
+  "m-boss-observador-singularidade": av("m-boss-observador-singularidade", "Zo, o Olho da Singularidade", "Monstro", "#020617", "#000000", "hooded_shadow", "#0f172a", "#38bdf8", "#22d3ee", "void_sovereign", "#030712", "#38bdf8", "observer_eyes", "#38bdf8", "void", {"creatureForm":"observer","creatureVariant":"singularity"}),
+  "m-kairo-homunculo": av("m-kairo-homunculo", "Humano", "Humano", "#cbd5e1", "#64748b", "bald_runes", "#475569", "#94a3b8", "#a855f7", "ethereal", "#1e1b4b", "#a855f7", "arcane_visor", "#a855f7", "void", {"creatureForm":"humanoid","expression":"mysterious"}),
+  "m-kairo-automato": av("m-kairo-automato", "Orc", "Monstro", "#4d7c0f", "#365314", "mohawk", "#14532d", "#84cc16", "#a855f7", "armored", "#1c1917", "#a855f7", "horns", "#d9f99d", "earth", {"creatureForm":"ogre","creatureVariant":"swamp_orc","expression":"fierce"}),
+  "m-kairo-quimera-trimorfa": av("m-kairo-quimera-trimorfa", "Gigante", "Monstro", "#94a3b8", "#475569", "bald_runes", "#334155", "#cbd5e1", "#c084fc", "armored", "#1e293b", "#a855f7", "none", undefined, "earth", {"creatureForm":"giant","expression":"fierce"}),
+  "m-celestial-sentinela-quartzo": av("m-celestial-sentinela-quartzo", "Cael, Sentinela de Quartzo", "Espiritual", "#f8fafc", "#cbd5e1", "short_neat", "#e0f2fe", "#ffffff", "#38bdf8", "armored", "#e0f2fe", "#38bdf8", "circlet", "#7dd3fc", "light", {"expression":"focused"}),
+  "m-celestial-arcanjo-balanca": av("m-celestial-arcanjo-balanca", "Aureon, Pesador das Almas", "Espiritual", "#fef3c7", "#fde68a", "wild_mane", "#fbbf24", "#ffffff", "#38bdf8", "celestial_wings", "#ffffff", "#fbbf24", "halo", "#fbbf24", "light", {"creatureForm":"guardian_beast"}),
+  "m-celestial-querubim-tronos": av("m-celestial-querubim-tronos", "Solariel, Chama da Criação", "Espiritual", "#fffbeb", "#fde68a", "spiky", "#f97316", "#fef08a", "#fbbf24", "celestial_wings", "#7c2d12", "#fde047", "phoenix_crest", "#fde047", "fire", {"expression":"fierce"}),
   "m-training-scarecrow": av("m-training-scarecrow", "Espantalho", "Monstro", "#d97706", "#92400e", "short_neat", "#fde047", "#fef9c3", "#22d3ee", "nomad_vest", "#78350f", "#22d3ee", "pointed_hat", "#334155", "air", {"creatureForm":"scarecrow"}),
   "m-boss-serafim-supremo": av("m-boss-serafim-supremo", "Serafim, o Supremo", "Espiritual", "#fffbeb", "#fef3c7", "flowing_elf", "#fef08a", "#ffffff", "#38bdf8", "celestial_wings", "#ffffff", "#fbbf24", "halo", "#fbbf24", "light"),
   "m-kerubim-ministro": av("m-kerubim-ministro", "Kerubim, o Ministro", "Espiritual", "#fffbeb", "#fef3c7", "classic_short", "#f8fafc", "#ffffff", "#f59e0b", "royal_cloak", "#f1f5f9", "#38bdf8", "circlet", "#fbbf24", "light"),
   "m-arthur-juiz": av("m-arthur-juiz", "Arthur, o Juiz", "Espiritual", "#fffbeb", "#fef3c7", "wizard_beard", "#f8fafc", "#ffffff", "#60a5fa", "celestial_wings", "#fefce8", "#f59e0b", "halo", "#fde047", "light"),
   "m-albatraz-sensen": av("m-albatraz-sensen", "Albatraz Sensen", "Humano", "#f1c27d", "#c68642", "spiky", "#7f1d1d", "#ef4444", "#a855f7", "armored", "#1e1b4b", "#ef4444", "goggles", "#f59e0b", "shadow"),
   "m-bia-noir-cacadora": av("m-bia-noir-cacadora", "Bia Noir", "Humano", "#b45309", "#78350f", "flowing_elf", "#dc2626", "#f87171", "#a855f7", "shadow_cowl", "#09090b", "#a855f7", "none", undefined, "shadow", {"gender":"feminino","expression":"fierce"}),
-  "m-sombra-rive": av("m-sombra-rive", "Rive, Sombra 5", "Humano", "#cbd5e1", "#64748b", "hooded_shadow", "#312e81", "#818cf8", "#c084fc", "shadow_cowl", "#1e1b4b", "#818cf8", "hood", "#1e1b4b", "shadow"),
-  "m-sombra-rifour": av("m-sombra-rifour", "Rifour, Sombra 4", "Elfo", "#94a3b8", "#475569", "hooded_shadow", "#7f1d1d", "#f87171", "#ef4444", "shadow_cowl", "#270909", "#dc2626", "hood", "#450a0a", "fire"),
-  "m-sombra-rothree": av("m-sombra-rothree", "Rothree, Sombra 3", "Humano", "#64748b", "#334155", "hooded_shadow", "#064e3b", "#34d399", "#10b981", "shadow_cowl", "#052e16", "#10b981", "hood", "#064e3b", "earth"),
-  "m-sombra-rutwo": av("m-sombra-rutwo", "Rutwo, Sombra 2", "Elfo", "#475569", "#1e293b", "hooded_shadow", "#0c4a6e", "#38bdf8", "#38bdf8", "shadow_cowl", "#082f49", "#0284c7", "hood", "#0c4a6e", "water"),
-  "m-sombra-ryone": av("m-sombra-ryone", "Ryone, Sombra 1", "Humano", "#d1d5db", "#4b5563", "hooded_shadow", "#78350f", "#fbbf24", "#f59e0b", "shadow_cowl", "#18181b", "#f59e0b", "hood", "#27272a", "shadow"),
-  "m-boss-ro-splus": av("m-boss-ro-splus", "Ro, o Olho do Apocalipse", "Monstro", "#3b0764", "#1e0536", "hooded_shadow", "#09090b", "#e879f9", "#f43f5e", "shadow_cowl", "#09090b", "#d946ef", "observer_eyes", "#f43f5e", "void", {"creatureForm":"observer","creatureVariant":"apocalypse_ro"})
+  "m-sombra-rive": av("m-sombra-rive", "Rive, Sombra 5", "Humano", "#cbd5e1", "#64748b", "side_swept", "#312e81", "#818cf8", "#c084fc", "nomad_vest", "#1e1b4b", "#818cf8", "mask", "#6366f1", "shadow", {"expression":"mysterious"}),
+  "m-sombra-rifour": av("m-sombra-rifour", "Rifour, Sombra 4", "Elfo", "#94a3b8", "#475569", "undercut_fade", "#991b1b", "#f87171", "#ef4444", "shadow_order_garb", "#270909", "#ef4444", "elf_ears", "#94a3b8", "fire", {"expression":"fierce"}),
+  "m-sombra-rothree": av("m-sombra-rothree", "Rothree, Sombra 3", "Humano", "#64748b", "#334155", "goatee_mage", "#064e3b", "#34d399", "#10b981", "armored", "#052e16", "#10b981", "arcane_monocle", "#34d399", "earth", {"expression":"focused"}),
+  "m-sombra-rutwo": av("m-sombra-rutwo", "Rutwo, Sombra 2", "Elfo", "#475569", "#1e293b", "flowing_elf", "#0369a1", "#7dd3fc", "#38bdf8", "ethereal", "#082f49", "#38bdf8", "arcane_visor", "#38bdf8", "water", {"expression":"calm"}),
+  "m-sombra-ryone": av("m-sombra-ryone", "Ryone, Sombra 1", "Humano", "#d1d5db", "#4b5563", "hooded_shadow", "#312e81", "#fbbf24", "#f59e0b", "shadow_order_garb", "#09090b", "#f59e0b", "eclipse_hood_mask", "#f59e0b", "shadow", {"expression":"mysterious"}),
+  "m-boss-ro-splus": av("m-boss-ro-splus", "Ro, o Olho do Apocalipse", "Monstro", "#3b0764", "#1e0536", "hooded_shadow", "#09090b", "#e879f9", "#f43f5e", "shadow_cowl", "#09090b", "#ec4899", "observer_eyes", "#f43f5e", "void", {"creatureForm":"observer","creatureVariant":"apocalypse_ro"})
 };
 
 export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'name'>> = {
@@ -458,6 +462,7 @@ export const SPECIES_BASE_AVATARS: Record<string, Omit<AvatarConfig, 'id' | 'nam
   "race-tritao-sereia": spAv("Monstro", "#0284c7", "#0369a1", "flowing_elf", "#0d9488", "#5eead4", "#e0f2fe", "archmage", "#075985", "#38bdf8", "circlet", "#38bdf8", "water", {"creatureForm":"humanoid"}),
   "race-gigante": spAv("Monstro", "#94a3b8", "#475569", "bald_runes", "#334155", "#cbd5e1", "#bae6fd", "armored", "#334155", "#94a3b8", "none", undefined, "earth", {"creatureForm":"giant"}),
   "race-ogro": spAv("Monstro", "#78716c", "#44403c", "horns_crest", "#292524", "#a8a29e", "#f97316", "draconic", "#44403c", "#a8a29e", "horns", "#e7e5e4", "earth", {"creatureForm":"ogre"}),
+  "race-orc": spAv("Monstro", "#4d7c0f", "#365314", "mohawk", "#14532d", "#84cc16", "#f59e0b", "armored", "#292524", "#84cc16", "horns", "#fef3c7", "earth", {"creatureForm":"ogre","creatureVariant":"swamp_orc"}),
   "race-observador": spAv("Monstro", "#0f0a1e", "#05030a", "hooded_shadow", "#09090b", "#a855f7", "#f43f5e", "shadow_cowl", "#09090b", "#c084fc", "observer_eyes", "#f43f5e", "void", {"creatureForm":"observer"}),
   "race-rastejante-abissal": spAv("Monstro", "#0f0a1e", "#05030a", "hooded_shadow", "#1e1b4b", "#a855f7", "#e879f9", "shadow_cowl", "#09090b", "#9333ea", "mask", "#7e22ce", "void", {"creatureForm":"abyssal_tentacle"}),
   "race-ceifador-vazio": spAv("Monstro", "#3b0764", "#1e1b4b", "hooded_shadow", "#09090b", "#c084fc", "#f43f5e", "shadow_cowl", "#09090b", "#a855f7", "hood", "#09090b", "void", {"creatureForm":"void_reaper"}),
@@ -496,21 +501,23 @@ function applyPunctualVariation(base: Omit<AvatarConfig, 'id' | 'name'>, id: str
 
 export function resolveSpeciesId(id: string, name: string): string {
   const lower = `${id} ${name}`.toLowerCase();
-  if (lower.includes('observador') || lower.includes('singularidade')) return 'race-observador';
-  if (lower.includes('rastejante') || lower.includes('quimera') || lower.includes('tentaculo') || lower.includes('devorador')) return 'race-rastejante-abissal';
-  if (lower.includes('ceifador') || lower.includes('arauto-eclipse') || lower.includes('comandante-legiao') || lower.includes('vazio')) return 'race-ceifador-vazio';
-  if (lower.includes('besta guardiã') || lower.includes('besta guardia') || lower.includes('arcanjo-balanca')) return 'race-besta-guardia';
+  if (lower.includes('observador') || lower.includes('singularidade') || lower.includes('zo,')) return 'race-observador';
+  if (lower.includes('m-kairo-quimera') || lower.includes('gigante')) return 'race-gigante';
+  if (lower.includes('m-kairo-automato') || lower.includes('orc')) return 'race-orc';
+  if (lower.includes('rastejante') || lower.includes('quimera') || lower.includes('tentaculo') || lower.includes('devorador') || lower.includes('xaroth') || lower.includes('vorath')) return 'race-rastejante-abissal';
+  if (lower.includes('ceifador') || lower.includes('arauto-eclipse') || lower.includes('comandante-legiao') || lower.includes('nyxor') || lower.includes('malakor') || lower.includes('vazio')) return 'race-ceifador-vazio';
+  if (lower.includes('besta guardiã') || lower.includes('besta guardia') || lower.includes('arcanjo-balanca') || lower.includes('aureon')) return 'race-besta-guardia';
   if (lower.includes('divindade') || lower.includes('serafim')) return 'race-divindade';
-  if (lower.includes('anjo') || lower.includes('kerubim') || lower.includes('querubim') || lower.includes('sentinela-quartzo')) return 'race-anjo';
+  if (lower.includes('anjo') || lower.includes('kerubim') || lower.includes('querubim') || lower.includes('sentinela-quartzo') || lower.includes('cael') || lower.includes('solariel')) return 'race-anjo';
   if (lower.includes('espectro') || lower.includes('sombra')) return 'race-espectro-alma';
   if (lower.includes('drag') && !lower.includes('drac')) return 'race-dragao';
   if (lower.includes('drac') || lower.includes('magmus') || lower.includes('pyra') || lower.includes('igneous') || lower.includes('volcano')) return 'race-draconiano';
   if (lower.includes('elfo')) return 'race-elfo';
   if (lower.includes('goblin') || lower.includes('grak')) return 'race-goblin';
-  if (lower.includes('homem-fera') || lower.includes('homens-fera') || lower.includes('automato')) return 'race-homens-fera';
-  if (lower.includes('trit') || lower.includes('sereia') || lower.includes('thalassor') || lower.includes('naiade')) return 'race-tritao-sereia';
+  if (lower.includes('homem-fera') || lower.includes('homens-fera')) return 'race-homens-fera';
+  if (lower.includes('trit') || lower.includes('sereia') || lower.includes('thalassor') || lower.includes('naiade') || lower.includes('náiade') || lower.includes('kaelor') || lower.includes('nerion')) return 'race-tritao-sereia';
   if (lower.includes('gigante')) return 'race-gigante';
-  if (lower.includes('ogro') || lower.includes('gorthak')) return 'race-ogro';
+  if (lower.includes('ogro') || lower.includes('gorthak') || lower.includes('or’thak') || lower.includes('orthak') || lower.includes('orok')) return 'race-ogro';
   if (lower.includes('planta') || lower.includes('flora')) return 'race-plantas-magicas';
   if (lower.includes('javali') || lower.includes('serpente') || lower.includes('enguia') || lower.includes('tubar') || lower.includes('quelonio') || lower.includes('fera')) return 'race-feras-natureza';
   if (lower.includes('humano') || lower.includes('batedor') || lower.includes('homunculo')) return 'race-humano';
@@ -527,14 +534,16 @@ function resolveCanonicalPreset(id: string): AvatarConfig | null {
   if (MONSTER_AVATAR_PRESETS[norm]) return MONSTER_AVATAR_PRESETS[norm];
 
   // Aliases canônicos de chefes e variantes por dificuldade
+  if (norm.startsWith('m-orok-destruidor') || norm.startsWith('m-grak-destruidor')) {
+    return { ...MONSTER_AVATAR_PRESETS['m-orok-destruidor'], id };
+  }
   if (norm.startsWith('m-boss-grak') || norm.startsWith('m-grak-')) {
     const isKing = norm.includes('-a') || norm.includes('rei');
-    const isDestroyer = norm.includes('destruidor');
     return {
       ...MONSTER_AVATAR_PRESETS['m-goblin-grak'],
       id,
-      creatureVariant: isKing ? 'king' : isDestroyer ? 'destroyer' : norm.includes('-c') ? 'desalmado' : 'chief',
-      skinColor: isKing ? '#15803d' : isDestroyer ? '#4d7c0f' : '#22c55e'
+      creatureVariant: isKing ? 'king' : norm.includes('-c') ? 'desalmado' : 'chief',
+      skinColor: isKing ? '#15803d' : '#22c55e'
     };
   }
   const CANONICAL_PREFIXES: ReadonlyArray<readonly [string, string]> = [
@@ -549,12 +558,17 @@ function resolveCanonicalPreset(id: string): AvatarConfig | null {
     ['m-boss-silas-espinhos', 'm-boss-silas-espinhos'],
     ['m-boss-boris-ladroes', 'm-boss-boris-ladroes'],
     ['m-boss-naiade-corrompida', 'm-boss-naiade-corrompida'],
+    ['m-boss-tritao-cmd-b', 'm-boss-tritao-cmd-b'],
+    ['m-guarda-elite-tritao-a', 'm-guarda-elite-tritao-a'],
     ['m-boss-gorthak-patriarca', 'm-boss-gorthak-patriarca'],
     ['m-boss-elenari-sacerdotisa', 'm-boss-elenari-sacerdotisa'],
     ['m-boss-alban-anjo-caido', 'm-boss-alban-anjo-caido'],
     ['m-boss-kairo-sensen-master', 'm-boss-kairo-sensen-master'],
     ['m-boss-serafim-supremo', 'm-boss-serafim-supremo'],
     ['m-albatraz-sensen', 'm-albatraz-sensen'],
+    ['m-celestial-sentinela-quartzo', 'm-celestial-sentinela-quartzo'],
+    ['m-celestial-arcanjo-balanca', 'm-celestial-arcanjo-balanca'],
+    ['m-celestial-querubim-tronos', 'm-celestial-querubim-tronos'],
     ['m-kerubim-ministro', 'm-kerubim-ministro'],
     ['m-arthur-juiz', 'm-arthur-juiz'],
     ['m-boss-observador-singularidade', 'm-boss-observador-singularidade']
@@ -581,12 +595,6 @@ function resolveCreatureOverride(id: string, name: string): Partial<AvatarConfig
   }
   if (lower.includes('tubar')) {
     return { creatureForm: 'shark', skinColor: '#475569', skinShadow: '#1e293b', eyeColor: '#38bdf8', robeTrimColor: '#0284c7' };
-  }
-  if (lower.includes('automato')) {
-    return { creatureForm: 'automaton', skinColor: '#64748b', skinShadow: '#334155', eyeColor: '#22d3ee', robeTrimColor: '#f59e0b' };
-  }
-  if (lower.includes('quimera')) {
-    return { creatureForm: 'chimera', skinColor: '#5b21b6', skinShadow: '#2e1065', eyeColor: '#f43f5e', robeTrimColor: '#22d3ee' };
   }
   if (lower.includes('espirito-goblin') || (lower.includes('espírito') && lower.includes('goblin'))) {
     return {

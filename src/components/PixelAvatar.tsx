@@ -3,6 +3,59 @@ import { AvatarConfig } from '../data/avatars';
 import { FormType, EquipmentRarity } from '../types';
 import { adjustColor, CreaturePortraitLayers } from './CreaturePortraitLayers';
 
+export type PixelAvatarIsolateLayer = 'hair' | 'robe' | 'accessory' | 'expression';
+
+function getIsolatedViewBox(
+  isolateLayer: PixelAvatarIsolateLayer,
+  accessory?: AvatarConfig['accessory']
+): string {
+  switch (isolateLayer) {
+    case 'robe':
+      return '0 46 128 128';
+    case 'hair':
+      return '4 -8 120 120';
+    case 'expression':
+      return '16 6 108 108';
+    case 'accessory':
+      switch (accessory) {
+        case 'siren_comb':
+          return '68 10 38 38';
+        case 'arcane_monocle':
+          return '58 46 48 48';
+        case 'mask':
+          return '46 34 64 64';
+        case 'pointed_hat':
+          return '-2 -42 132 132';
+        case 'hood':
+          return '-2 -4 132 132';
+        case 'botanical_crown':
+        case 'observer_eyes':
+          return '4 0 120 120';
+        case 'halo':
+        case 'alban_broken_halo':
+          return '28 -22 72 72';
+        case 'circlet':
+          return '32 8 64 64';
+        case 'goggles':
+          return '28 12 72 72';
+        case 'arcane_visor':
+        case 'round_glasses':
+          return '26 26 76 76';
+        case 'eyepatch':
+        case 'crystal_crown':
+          return '26 22 76 76';
+        case 'eclipse_hood_mask':
+          return '22 20 84 84';
+        case 'bandit_bandana':
+          return '26 8 88 88';
+        case 'elf_ears':
+          return '4 -4 120 120';
+        default:
+          return '18 -18 92 92';
+      }
+  }
+}
+
 export interface PixelAvatarProps {
   config?: AvatarConfig;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'fill';
@@ -15,6 +68,7 @@ export interface PixelAvatarProps {
   overrideAccessory?: AvatarConfig['accessory'];
   maskEquipPhase?: 'remove_old' | 'equip_mask';
   combatAnim?: 'idle' | 'casting' | 'hit' | 'talking';
+  isolateLayer?: PixelAvatarIsolateLayer;
 }
 
 export const PixelAvatar: React.FC<PixelAvatarProps> = ({
@@ -28,7 +82,8 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
   showEnergyAura,
   overrideAccessory,
   maskEquipPhase,
-  combatAnim = 'idle'
+  combatAnim = 'idle',
+  isolateLayer
 }) => {
   // Config padrão com fallback completo
   const cfg: AvatarConfig = config || {
@@ -291,7 +346,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
 
       {/* SVG Modular de Alta Fidelidade (Grid 128x128 com padding interno uniforme contra cortes) */}
       <svg
-        viewBox="-12 -14 152 152"
+        viewBox={isolateLayer ? getIsolatedViewBox(isolateLayer, effectiveAccessory) : '-12 -14 152 152'}
         role="img"
         aria-label={`Retrato de ${cfg.name || cfg.race || 'Mago'}`}
         className="w-full h-full relative z-10"
@@ -312,7 +367,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* ============================================================== */}
         {/* CAMADA 0: ENERGIA KI PULSANTE ESTILO DRAGON BALL (PLASMA TONGUES) */}
         {/* ============================================================== */}
-        {showKi && (
+        {showKi && !isolateLayer && (
           <g id="layer-aura-ki" className="animate-pulse">
             {/* Labaredas de Plasma Esquerda */}
             <path
@@ -379,6 +434,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         {/* ============================================================== */}
         {/* CAMADA 1: CABELO TRASEIRO (Back Hair / Desce Atrás dos Ombros) */}
         {/* ============================================================== */}
+        {(!isolateLayer || isolateLayer === 'hair' || (isolateLayer === 'accessory' && effectiveAccessory === 'hood')) && (
         <g id="layer-back-hair">
           {/* Cabelo Espetado Traseiro Shonen (Profundidade atrás do pescoço e têmporas) */}
           {cfg.hairStyle === 'spiky' && (
@@ -637,11 +693,69 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           )}
         </g>
+        )}
+
+        {/* Silhueta neutra para prévia isolada de cabelo / expressão / orelhas élficas */}
+        {isolateLayer === 'hair' && (
+          <g id="layer-mannequin-head">
+            <path
+              d="M 54,88 L 52,104 L 76,104 L 74,88 Z"
+              fill="#1e293b"
+              stroke="#475569"
+              strokeWidth="1.2"
+              opacity="0.82"
+            />
+            <path
+              d="M 64,22 C 44,22 36,36 36,56 C 36,70 42,78 52,88 L 64,96 L 76,88 C 86,78 92,70 92,56 C 92,36 84,22 64,22 Z"
+              fill="#1e293b"
+              stroke="#64748b"
+              strokeWidth="1.4"
+              opacity="0.88"
+            />
+          </g>
+        )}
+        {isolateLayer === 'expression' && (
+          <g id="layer-expression-head">
+            <path
+              d="M 64,22 C 44,22 36,36 36,56 C 36,70 42,78 52,88 L 64,96 L 76,88 C 86,78 92,70 92,56 C 92,36 84,22 64,22 Z"
+              fill={skinBase}
+              stroke={skinOutline}
+              strokeWidth="1.5"
+            />
+            <ellipse cx="44" cy="72" rx="5" ry="2.5" fill={skinBlush} opacity={0.65} />
+            <ellipse cx="84" cy="72" rx="5" ry="2.5" fill={skinBlush} opacity={0.65} />
+          </g>
+        )}
+        {isolateLayer === 'accessory' && effectiveAccessory === 'elf_ears' && (
+          <g id="layer-isolated-elf-ears">
+            <path
+              d="M 37,58 C 24,54 14,46 10,40 C 14,48 24,60 37,70 Z"
+              fill={skinBase}
+              stroke={skinOutline}
+              strokeWidth="1.6"
+            />
+            <path
+              d="M 35,60 C 26,56 18,50 14,44 C 18,50 26,58 35,66 Z"
+              fill={skinShadow}
+            />
+            <path
+              d="M 91,58 C 104,54 114,46 118,40 C 114,48 104,60 91,70 Z"
+              fill={skinBase}
+              stroke={skinOutline}
+              strokeWidth="1.6"
+            />
+            <path
+              d="M 93,60 C 102,56 110,50 114,44 C 110,50 102,58 93,66 Z"
+              fill={skinShadow}
+            />
+          </g>
+        )}
 
         {/* ============================================================== */}
         {/* CAMADA 2: BASE ANATÔMICA ANIME (Pescoço, Mandíbula, Crânio)    */}
         {/* Proporções clássicas anime: queixo afilado, bochechas suaves  */}
         {/* ============================================================== */}
+        {!isolateLayer && (
         <g id="layer-base-body">
           {/* --- PESCOÇO (X: 52..76, Y: 84..106) --- */}
           <path
@@ -781,10 +895,12 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           <ellipse cx="44" cy="72" rx="5" ry="2.5" fill={skinBlush} opacity={0.65} />
           <ellipse cx="84" cy="72" rx="5" ry="2.5" fill={skinBlush} opacity={0.65} />
         </g>
+        )}
 
         {/* ============================================================== */}
         {/* CAMADA 3: OLHOS EXPRESSIVOS E DETALHES FACIAIS ANIME          */}
         {/* ============================================================== */}
+        {(!isolateLayer || isolateLayer === 'expression') && (
         <g id="layer-facial-features">
           {/* SOBRANCELHAS EXPRESSIVAS */}
           {expression === 'heroic' && (
@@ -1337,11 +1453,16 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             />
           )}
         </g>
+        )}
 
         {/* ============================================================== */}
         {/* CAMADA 4: VESTIMENTAS E PEITORAL (ROUPAS DETALHADAS & ÚNICAS)  */}
         {/* ============================================================== */}
+        {(!isolateLayer || isolateLayer === 'robe') && (
         <g id="layer-garments">
+          {isolateLayer === 'robe' && (
+            <ellipse cx="64" cy="100" rx="18" ry="6" fill="#020617" opacity="0.85" />
+          )}
           {/* 1. MANTO DE ARQUIMAGO (Estola bordada, medalhão e manto principal) */}
           {cfg.robeStyle === 'archmage' && (
             <g id="garment-archmage">
@@ -1766,11 +1887,13 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           )}
         </g>
+        )}
 
         {/* ============================================================== */}
         {/* CAMADA 5: CABELO FRONTAL ANIME (FRANJAS ELEVADAS - OLHOS 100% VISÍVEIS) */}
         {/* Silhueta contínua, zero tijela, franjas acima das sobrancelhas/olhos */}
         {/* ============================================================== */}
+        {(!isolateLayer || isolateLayer === 'hair') && (
         <g id="layer-front-hair">
           {/* ESTILO 1: SPIKY (Espetado Shonen Anime com Mechas Orgânicas Fluidas) */}
           {cfg.hairStyle === 'spiky' && (
@@ -2523,10 +2646,12 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           )}
         </g>
+        )}
 
         {/* ============================================================== */}
         {/* CAMADA 6: ACESSÓRIOS E CHAPÉUS (LINEART DEFINIDO, ENCAIXE NO TOPO) */}
         {/* ============================================================== */}
+        {(!isolateLayer || isolateLayer === 'accessory') && (
         <g id="layer-accessories" className={maskEquipPhase === 'remove_old' ? 'animate-accessory-dissolve' : undefined}>
         {/* 1. CHAPÉU DE ARQUIMAGO (Alongado, Base Larga e Rebaixado na Cabeça) */}
         {effectiveAccessory === 'pointed_hat' && (
@@ -3047,10 +3172,12 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
           </g>
         )}
         </g>
+        )}
           </>
         )}
 
         {/* Efeitos de expressão em primeiro plano (sempre à frente de cabelos, coroas, chapéus e acessórios) */}
+        {(!isolateLayer || isolateLayer === 'expression') && (
         <g id="layer-emotion-fx-foreground" pointerEvents="none">
           {expression === 'annoyed' && (
             <g id="expr-anger-mark" transform="translate(96, 38)">
@@ -3097,6 +3224,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             </g>
           )}
         </g>
+        )}
       </svg>
     </div>
   );

@@ -206,7 +206,7 @@ const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
       name: r.name,
       category: dimName,
       description: r.description,
-      lore: `Classificação: ${r.typeLabel}`,
+      lore: `Poder: ${r.beingPower}`,
       obtainedAt: `Habita: ${dimName}`,
       avatarConfig: getRaceAvatar(r.id, r.name),
       borderClass:
@@ -218,21 +218,11 @@ const WORLDS_AND_BEINGS: BeingGuideEntry[] = [
     };
   }),
   {
-    id: 'form-humanoide',
-    name: 'Humanoide / Fera / Monstro',
-    category: 'Formas',
-    description: 'Humanoide (bípede racional), Fera (bestas e animais elementais) e Monstro (entidades aberrantes, plantas mágicas, espectros e construtos).',
-    lore: 'Classificação anatômica base de todos os seres do multiverso.',
-    obtainedAt: 'Todas as 3 Dimensões.',
-    icon: '🧬',
-    borderClass: 'border-cyan-500/50'
-  },
-  {
     id: 'power-tipos',
     name: 'Tipos de Poder (Mago, Lutador, Bárbaro, Assassino, Criador, Manipulador, Alquimista)',
     category: 'Tipos de Poder',
     description: 'Define como o ser canaliza mana ou combate físico: conjuração arcana, fúria marcial, furtividade, criação de matéria ou transmutação.',
-    lore: 'Combinado à forma e à dimensão, define o estilo de combate de cada oponente.',
+    lore: 'Combinado à dimensão, define o estilo de combate de cada oponente.',
     obtainedAt: 'Todas as 3 Dimensões.',
     icon: '⚔️',
     borderClass: 'border-rose-500/50'
@@ -965,20 +955,20 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
                     <div className="space-y-1.5">
                       {[
                         {
-                          name: 'John Quartz — O Primeiro Portador do Joker (Élfico)',
-                          text: 'O Primeiro Portador do Joker, mestre dos quatro elementos primordiais que despertou as formas Joker em equilíbrio perfeito.'
+                          name: 'John Quartz — O Conjurador Transcendente (Élfico)',
+                          text: 'O Conjurador Transcendente, mestre dos quatro elementos primordiais que repartiu sua alma nos quatro avatares Joker em equilíbrio perfeito.'
                         },
                         {
-                          name: 'Bia Noir — Imperatriz da Noite Eterna (Sombrio)',
+                          name: 'Bia Noir — A Imperatriz da Noite Eterna (Sombrio)',
                           text: 'A Imperatriz da Noite Eterna, que catalogou os feitiços proibidos das sombras e transformou o eclipse no Pacto do Eco Sombrio.'
                         },
                         {
-                          name: 'Kohn Zencard — O Arquiteto do Vazio (Vazio)',
-                          text: 'O Arquiteto do Vazio, guardião das fendas gravitacionais; selou Kairo Sensen para impedir que o universo colapsasse.'
+                          name: 'Kohn Zencard — O Mago do Vazio Primordial (Vazio)',
+                          text: 'O Mago do Vazio Primordial, guardião das fendas gravitacionais; confrontou e selou Kairo Sensen quando este sucumbiu às artes proibidas.'
                         },
                         {
-                          name: 'Kairo Sensen — O Gênio Proibido da Luz (Luz)',
-                          text: 'O Gênio Proibido da Luz, que contestou as muralhas de Will Sensen em busca da verdade absoluta do universo.'
+                          name: 'Kairo Sensen — O Conjurador Corrompido (Luz)',
+                          text: 'Outrora o Gênio Proibido da Luz, contestou as muralhas de Will Sensen e invocou um exército de espécies em busca da verdade absoluta do universo.'
                         }
                       ].map((arch) => (
                         <div key={arch.name} className="p-2 bg-slate-950/75 border border-slate-800 space-y-0.5">

@@ -2150,6 +2150,20 @@ textarea:focus-visible,
 .reduced-motion-mode .animate-ice-ki-rise-alt,
 .reduced-motion-mode .animate-ice-mote-1,
 .reduced-motion-mode .animate-ice-mote-2,
-.reduced-motion-mode .animate-ice-mote-3 {
+.reduced-motion-mode .animate-ice-mote-3,
+.reduced-motion-mode .animate-card-skin-sheen {
   animation: none !important;
+}
+
+@keyframes cardSkinSheen {
+  0%, 100% {
+    transform: translateX(-115%);
+  }
+  50% {
+    transform: translateX(115%);
+  }
+}
+
+.animate-card-skin-sheen {
+  animation: cardSkinSheen 4.2s ease-in-out infinite;
 }

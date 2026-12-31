@@ -304,11 +304,6 @@
     "vazio": "虛空界",
     "espiritual": "靈界"
   },
-  "beingForms": {
-    "Humanoide": "人形",
-    "Monstro": "魔物",
-    "Fera": "野獸"
-  },
   "beingPowers": {
     "Mago": "法師",
     "Manipulador": "操控者",

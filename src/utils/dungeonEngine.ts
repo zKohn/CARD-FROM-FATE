@@ -6,7 +6,6 @@ import {
   DungeonDifficulty,
   PowerLevel,
   MageRank,
-  BeingForm,
   BeingPower,
   BeingDimension
 } from '../types';
@@ -124,7 +123,6 @@ export function generateDungeonIntent(monster: DungeonMonster, turnCount: number
 interface GuardianSpecies {
   key: string;
   name: string;
-  beingForm: BeingForm;
   beingPower: BeingPower;
   dimension: BeingDimension;
   avatarIcon: string;
@@ -133,32 +131,33 @@ interface GuardianSpecies {
 }
 
 const GUARDIAN_SPECIES_POOL: GuardianSpecies[] = [
-  // C.1) Dimensão Humana — Humano, Draconiano, Dragão, Elfo, Feras da natureza, Plantas mágicas, Goblin, Homens-Fera, Tritão e Sereia, Gigante, Ogro
-  { key: 'humano', name: 'Humano', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🗡️', dialogue: 'Ninguém passa por este posto!', biomes: ['salteador', 'contrabando', 'laboratorio', 'ciencia'] },
-  { key: 'draconiano', name: 'Draconiano', beingForm: 'Humanoide', beingPower: 'Lutador', dimension: 'humana', avatarIcon: '🦎', dialogue: 'Mostre sua força diante do sangue dracônico!', biomes: ['vulcano', 'dracon', 'fogo', 'montanha'] },
-  { key: 'dragao', name: 'Dragão', beingForm: 'Fera', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🐉', dialogue: '*Chamas ancestrais rugem em sua garganta!*', biomes: ['vulcano', 'dracon', 'fogo', 'montanha'] },
-  { key: 'elfo', name: 'Elfo', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🧝', dialogue: 'A floresta não tolerará sua intrusão.', biomes: ['elfo', 'ilusion', 'bosque', 'floresta'] },
-  { key: 'javali', name: 'Javali', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐗', dialogue: 'GRRRHH!', biomes: ['flora', 'bosque', 'raiz', 'selva', 'floresta', 'pantano', 'laboratorio', 'montanha', 'salteador'] },
-  { key: 'serpente', name: 'Serpente', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐍', dialogue: 'Ssssss!', biomes: ['agua', 'mar', 'costa', 'cripta', 'pantano', 'flora'] },
-  { key: 'enguia', name: 'Enguia', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '⚡', dialogue: '*Faíscas percorrem a água escura!*', biomes: ['agua', 'mar', 'costa', 'cripta'] },
-  { key: 'tubarao', name: 'Tubarão', beingForm: 'Fera', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🦈', dialogue: '*Mandíbulas colossais cortam as correntes!*', biomes: ['agua', 'mar', 'costa'] },
-  { key: 'planta-magica', name: 'Planta Mágica', beingForm: 'Monstro', beingPower: 'Manipulador', dimension: 'humana', avatarIcon: '🌿', dialogue: '*As vinhas e espinhos se retorcem em ameaça!*', biomes: ['flora', 'bosque', 'raiz', 'floresta'] },
-  { key: 'goblin', name: 'Goblin', beingForm: 'Humanoide', beingPower: 'Bárbaro', dimension: 'humana', avatarIcon: '👺', dialogue: 'Grrr! Esmagar invasor!', biomes: ['flora', 'raiz', 'goblin', 'salteador', 'rocha'] },
-  { key: 'homem-fera', name: 'Homem-Fera', beingForm: 'Humanoide', beingPower: 'Assassino', dimension: 'humana', avatarIcon: '🦊', dialogue: 'Você entrou no território de caça errado.', biomes: ['flora', 'bosque', 'raiz', 'floresta', 'salteador', 'laboratorio'] },
-  { key: 'tritao', name: 'Tritão', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🔱', dialogue: 'As profundezas cobrarão seu tributo!', biomes: ['agua', 'mar', 'costa'] },
-  { key: 'sereia', name: 'Sereia', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🧜‍♀️', dialogue: '*Um canto hipnótico ecoa pelas águas!*', biomes: ['agua', 'mar', 'costa'] },
-  { key: 'gigante', name: 'Gigante', beingForm: 'Humanoide', beingPower: 'Lutador', dimension: 'humana', avatarIcon: '🗿', dialogue: '*Passos sísmicos fazem o chão tremer!*', biomes: ['rocha', 'ogro', 'montanha'] },
-  { key: 'ogro', name: 'Ogro', beingForm: 'Humanoide', beingPower: 'Bárbaro', dimension: 'humana', avatarIcon: '👹', dialogue: 'ESMAGA! ESMAGA TUDO!', biomes: ['rocha', 'ogro', 'pantano', 'montanha'] },
+  // C.1) Dimensão Humana — Humano, Draconiano, Dragão, Elfo, Feras da natureza, Plantas mágicas, Goblin, Homens-Fera, Tritão e Sereia, Gigante, Ogro, Orc
+  { key: 'humano', name: 'Humano', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🗡️', dialogue: 'Ninguém passa por este posto!', biomes: ['salteador', 'contrabando', 'kairo'] },
+  { key: 'draconiano', name: 'Draconiano', beingPower: 'Lutador', dimension: 'humana', avatarIcon: '🦎', dialogue: 'Mostre sua força diante do sangue dracônico!', biomes: ['vulcano', 'dracon', 'fogo', 'montanha'] },
+  { key: 'dragao', name: 'Dragão', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🐉', dialogue: '*Chamas ancestrais rugem em sua garganta!*', biomes: ['vulcano', 'dracon', 'fogo', 'montanha'] },
+  { key: 'elfo', name: 'Elfo', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🧝', dialogue: 'A floresta não tolerará sua intrusão.', biomes: ['elfo', 'ilusion', 'bosque', 'floresta'] },
+  { key: 'javali', name: 'Javali', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐗', dialogue: 'GROOOU!! SNORT!!', biomes: ['flora', 'bosque', 'raiz', 'selva', 'floresta', 'pantano', 'kairo', 'montanha', 'salteador'] },
+  { key: 'serpente', name: 'Serpente', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🐍', dialogue: 'SSSSS!! Hssss!!', biomes: ['agua', 'mar', 'costa', 'cripta', 'pantano', 'flora'] },
+  { key: 'enguia', name: 'Enguia', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '⚡', dialogue: 'ZZZ-KRRK!! BZZZT!!', biomes: ['agua', 'mar', 'costa', 'cripta'] },
+  { key: 'tubarao', name: 'Tubarão', beingPower: 'Não-usuário', dimension: 'humana', avatarIcon: '🦈', dialogue: 'SHRRRK!! CHOMP!!', biomes: ['agua', 'mar', 'costa'] },
+  { key: 'planta-magica', name: 'Planta Mágica', beingPower: 'Manipulador', dimension: 'humana', avatarIcon: '🌿', dialogue: 'HSSSS!! Shrrk-krrak!!', biomes: ['flora', 'bosque', 'raiz', 'floresta'] },
+  { key: 'goblin', name: 'Goblin', beingPower: 'Bárbaro', dimension: 'humana', avatarIcon: '👺', dialogue: 'Grrr! Esmagar invasor!', biomes: ['flora', 'raiz', 'goblin', 'salteador', 'rocha'] },
+  { key: 'homem-fera', name: 'Homem-Fera', beingPower: 'Assassino', dimension: 'humana', avatarIcon: '🦊', dialogue: 'Grrr! Você entrou no território de caça errado.', biomes: ['flora', 'bosque', 'raiz', 'floresta', 'salteador'] },
+  { key: 'tritao', name: 'Tritão', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🔱', dialogue: 'As profundezas cobrarão seu tributo!', biomes: ['agua', 'mar', 'costa'] },
+  { key: 'sereia', name: 'Sereia', beingPower: 'Mago', dimension: 'humana', avatarIcon: '🧜‍♀️', dialogue: 'Meu canto envolverá sua mente nas águas!', biomes: ['agua', 'mar', 'costa'] },
+  { key: 'gigante', name: 'Gigante', beingPower: 'Lutador', dimension: 'humana', avatarIcon: '🗿', dialogue: 'HRRRGH! Mim ser Gigante! Mim fazer chão tremer!', biomes: ['rocha', 'ogro', 'montanha', 'kairo'] },
+  { key: 'ogro', name: 'Ogro', beingPower: 'Bárbaro', dimension: 'humana', avatarIcon: '👹', dialogue: 'GRRR! ESMAGA! ESMAGA TUDO!', biomes: ['rocha', 'ogro', 'pantano', 'montanha', 'kairo'] },
+  { key: 'orc', name: 'Orc', beingPower: 'Bárbaro', dimension: 'humana', avatarIcon: '🧌', dialogue: 'GRRR! Orc domina o pântano — receba minha força!', biomes: ['pantano', 'rocha', 'ogro', 'kairo'] },
 
   // C.2) Dimensão do Vazio — Observador, Rastejante Abissal, Ceifador do Vazio
-  { key: 'rastejante-abissal', name: 'Rastejante Abissal', beingForm: 'Monstro', beingPower: 'Manipulador', dimension: 'vazio', avatarIcon: '🐙', dialogue: '*Tentáculos de matéria escura rasgam o espaço!*', biomes: ['vazio', 'gravidade', 'singularidade', 'sombra', 'caos', 'laboratorio'] },
-  { key: 'observador', name: 'Observador', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'vazio', avatarIcon: '👁️', dialogue: 'Seus próximos movimentos já foram previstos.', biomes: ['vazio', 'gravidade', 'singularidade', 'caos'] },
-  { key: 'ceifador-vazio', name: 'Ceifador do Vazio', beingForm: 'Humanoide', beingPower: 'Assassino', dimension: 'vazio', avatarIcon: '🌑', dialogue: 'O silêncio cósmico reclama sua mana.', biomes: ['vazio', 'sombra', 'necromancia', 'caos', 'espectro'] },
+  { key: 'rastejante-abissal', name: 'Rastejante Abissal', beingPower: 'Manipulador', dimension: 'vazio', avatarIcon: '🐙', dialogue: 'KRRRK!! Vzz-grol-shhk!!', biomes: ['vazio', 'gravidade', 'singularidade', 'sombra', 'caos'] },
+  { key: 'observador', name: 'Observador', beingPower: 'Mago', dimension: 'vazio', avatarIcon: '👁️', dialogue: 'Heh... já previ sua dor antes mesmo de começar.', biomes: ['vazio', 'gravidade', 'singularidade', 'caos'] },
+  { key: 'ceifador-vazio', name: 'Ceifador do Vazio', beingPower: 'Assassino', dimension: 'vazio', avatarIcon: '🌑', dialogue: 'SHHHK... Vrr-xal!! Krr-zen!!', biomes: ['vazio', 'sombra', 'necromancia', 'caos', 'espectro'] },
 
   // C.3) Dimensão Espiritual — Espectro da Alma, Besta Guardiã, Anjo
-  { key: 'espectro-alma', name: 'Espectro da Alma', beingForm: 'Monstro', beingPower: 'Manipulador', dimension: 'espiritual', avatarIcon: '👻', dialogue: '*Um lamento etéreo atravessa o ar!*', biomes: ['espiritual', 'espectro', 'alma', 'sombra', 'necromancia', 'agua'] },
-  { key: 'besta-guardia', name: 'Besta Guardiã', beingForm: 'Fera', beingPower: 'Criador', dimension: 'espiritual', avatarIcon: '🦁', dialogue: 'Apenas os dignos atravessam os salões espirituais.', biomes: ['espiritual', 'luz', 'justica', 'serafim', 'elfo', 'espectro'] },
-  { key: 'anjo', name: 'Anjo', beingForm: 'Humanoide', beingPower: 'Mago', dimension: 'espiritual', avatarIcon: '👼', dialogue: 'Pela Lei Absoluta, seu avanço termina aqui.', biomes: ['espiritual', 'luz', 'justica', 'serafim'] }
+  { key: 'espectro-alma', name: 'Espectro da Alma', beingPower: 'Manipulador', dimension: 'espiritual', avatarIcon: '👻', dialogue: 'Ssssh... o frio espiritual atravessa sua alma...', biomes: ['espiritual', 'espectro', 'alma', 'sombra', 'necromancia', 'agua'] },
+  { key: 'besta-guardia', name: 'Besta Guardiã', beingPower: 'Criador', dimension: 'espiritual', avatarIcon: '🦁', dialogue: 'GROO-AUM!! Krr-lum-zhal!!', biomes: ['espiritual', 'luz', 'justica', 'serafim', 'elfo', 'espectro'] },
+  { key: 'anjo', name: 'Anjo', beingPower: 'Mago', dimension: 'espiritual', avatarIcon: '👼', dialogue: 'Pela Lei Absoluta, seu avanço termina aqui.', biomes: ['espiritual', 'luz', 'justica', 'serafim'] }
 ];
 
 function hashSeed(input: string): number {
@@ -176,17 +175,26 @@ function selectGuardianPool(floor: DungeonFloor, dungeonTheme: string): Guardian
   const themeLower = `${dungeonTheme} ${floor.name} ${floor.description}`.toLowerCase();
 
   const biomeTags: string[] = [];
-  if (themeLower.includes('flora') || themeLower.includes('bosque') || themeLower.includes('espinho') || themeLower.includes('raíz') || themeLower.includes('raiz')) biomeTags.push('flora', 'bosque', 'raiz', 'floresta');
-  if (themeLower.includes('ladr') || themeLower.includes('saltead') || themeLower.includes('contrabando')) biomeTags.push('salteador');
-  if (themeLower.includes('goblin')) biomeTags.push('goblin', 'raiz');
-  if (themeLower.includes('água') || themeLower.includes('agua') || themeLower.includes('mar') || themeLower.includes('costa') || themeLower.includes('trit') || themeLower.includes('rio') || themeLower.includes('inundad')) biomeTags.push('agua', 'mar', 'costa');
-  if (themeLower.includes('ogro') || themeLower.includes('rocha') || themeLower.includes('ravina') || themeLower.includes('terra')) biomeTags.push('rocha', 'ogro', 'montanha');
-  if (themeLower.includes('vulc') || themeLower.includes('dracon') || themeLower.includes('fogo') || themeLower.includes('pináculo') || themeLower.includes('magma')) biomeTags.push('vulcano', 'dracon', 'fogo', 'montanha');
-  if (themeLower.includes('elfo') || themeLower.includes('ilus')) biomeTags.push('elfo', 'floresta');
-  if (themeLower.includes('espectro') || themeLower.includes('alma') || themeLower.includes('sombra') || themeLower.includes('necromancia')) biomeTags.push('espectro', 'alma', 'sombra');
-  if (themeLower.includes('laborat') || themeLower.includes('quimera') || themeLower.includes('transmuta') || themeLower.includes('autômato')) biomeTags.push('laboratorio', 'ciencia', 'transmuta');
-  if (themeLower.includes('vazio') || themeLower.includes('gravidade') || themeLower.includes('singularidade') || themeLower.includes('abissal')) biomeTags.push('vazio', 'singularidade');
-  if (themeLower.includes('luz') || themeLower.includes('justiça') || themeLower.includes('justica') || themeLower.includes('serafim') || themeLower.includes('celestial')) biomeTags.push('luz', 'justica', 'serafim', 'espiritual');
+  const isKairoArmy =
+    themeLower.includes('kairo') ||
+    themeLower.includes('dominação mental') ||
+    themeLower.includes('exército terrestre') ||
+    themeLower.includes('subsolos');
+  if (isKairoArmy) {
+    // Exército estritamente terrestre de Kairo: apenas Orcs, Ogros, Gigantes, Feras e Humanos
+    biomeTags.push('kairo');
+  } else {
+    if (themeLower.includes('flora') || themeLower.includes('bosque') || themeLower.includes('espinho') || themeLower.includes('raíz') || themeLower.includes('raiz')) biomeTags.push('flora', 'bosque', 'raiz', 'floresta');
+    if (themeLower.includes('ladr') || themeLower.includes('saltead') || themeLower.includes('contrabando')) biomeTags.push('salteador');
+    if (themeLower.includes('goblin')) biomeTags.push('goblin', 'raiz');
+    if (themeLower.includes('água') || themeLower.includes('agua') || themeLower.includes('mar') || themeLower.includes('costa') || themeLower.includes('trit') || themeLower.includes('rio') || themeLower.includes('inundad')) biomeTags.push('agua', 'mar', 'costa');
+    if (themeLower.includes('ogro') || themeLower.includes('rocha') || themeLower.includes('ravina') || themeLower.includes('terra')) biomeTags.push('rocha', 'ogro', 'montanha');
+    if (themeLower.includes('vulc') || themeLower.includes('dracon') || themeLower.includes('fogo') || themeLower.includes('pináculo') || themeLower.includes('magma')) biomeTags.push('vulcano', 'dracon', 'fogo', 'montanha');
+    if (themeLower.includes('elfo') || themeLower.includes('ilus')) biomeTags.push('elfo', 'floresta');
+    if (themeLower.includes('espectro') || themeLower.includes('alma') || themeLower.includes('sombra') || themeLower.includes('necromancia')) biomeTags.push('espectro', 'alma', 'sombra');
+    if (themeLower.includes('vazio') || themeLower.includes('gravidade') || themeLower.includes('singularidade') || themeLower.includes('abissal')) biomeTags.push('vazio', 'singularidade');
+    if (themeLower.includes('luz') || themeLower.includes('justiça') || themeLower.includes('justica') || themeLower.includes('serafim') || themeLower.includes('celestial')) biomeTags.push('luz', 'justica', 'serafim', 'espiritual');
+  }
 
   const bossFirstName = boss.name.split(',')[0].trim().toLowerCase();
 
@@ -243,7 +251,6 @@ export function getMonsterForFloorAndStage(
     name: species.name,
     title: isPhase1 ? 'Desafio Menor (Fase 1/3)' : 'Desafio Maior (Fase 2/3)',
     stage: stageNumber,
-    beingForm: species.beingForm,
     beingPower: species.beingPower,
     dimension: species.dimension,
     avatarIcon: species.avatarIcon,

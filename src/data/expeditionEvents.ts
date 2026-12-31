@@ -149,7 +149,7 @@ export const EXPEDITION_EVENTS: ExpeditionEventDef[] = [
   {
     id: 'event-quartz-mirror',
     title: 'Espelho de John Quartz',
-    subtitle: 'Reflexo do Primeiro Mago',
+    subtitle: 'Reflexo do Conjurador Transcendente',
     narration:
       'Um espelho rachado reflete seu rosto usando uma máscara brilhante. Uma voz distante pergunta se você ousa canalizar o poder do Coringa em seu baralho.',
     accent: 'purple',

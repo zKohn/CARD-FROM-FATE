@@ -4,6 +4,8 @@ import {
   CosmeticUnlockContext,
   UNLOCKABLE_ACCESSORIES,
   UNLOCKABLE_EXPRESSIONS,
+  UNLOCKABLE_EYE_COLORS,
+  UNLOCKABLE_HAIR_COLORS,
   UNLOCKABLE_HAIR_STYLES,
   UNLOCKABLE_ROBES,
   UNLOCKABLE_ROBE_COLORS
@@ -139,7 +141,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     }))
   ];
 
-  const hairColorOptions = [
+  const hairColorOptions: {
+    label: string;
+    color: string;
+    highlight: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
+    // 10 cores iniciais desbloqueadas
     { label: 'Fogo Escarlate', color: '#ef4444', highlight: '#fca5a5' },
     { label: 'Loiro Dourado', color: '#eab308', highlight: '#fef9c3' },
     { label: 'Prata Glacial', color: '#cbd5e1', highlight: '#94a3b8' },
@@ -149,10 +158,23 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Azul Celeste', color: '#0284c7', highlight: '#7dd3fc' },
     { label: 'Roxo Vazio', color: '#7c3aed', highlight: '#c084fc' },
     { label: 'Magenta Carmesim', color: '#be123c', highlight: '#f43f5e' },
-    { label: 'Cobre Alquímico', color: '#c2410c', highlight: '#fb923c' }
+    { label: 'Cobre Alquímico', color: '#c2410c', highlight: '#fb923c' },
+    // 8 cores extras desbloqueáveis por missões
+    ...UNLOCKABLE_HAIR_COLORS.map((hc) => ({
+      label: hc.label,
+      color: hc.color,
+      highlight: hc.highlight,
+      locked: !hc.isUnlocked(ctx),
+      unlockHint: hc.unlockLabel
+    }))
   ];
 
-  const eyeColorOptions = [
+  const eyeColorOptions: {
+    label: string;
+    color: string;
+    locked?: boolean;
+    unlockHint?: string;
+  }[] = [
     { label: 'Âmbar Flamejante', color: '#f59e0b' },
     { label: 'Safira Celestial', color: '#38bdf8' },
     { label: 'Esmeralda Vital', color: '#10b981' },
@@ -161,7 +183,14 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     { label: 'Ouro Radiante', color: '#fbbf24' },
     { label: 'Chama Branca', color: '#cbd5e1' },
     { label: 'Castanho / Marrom', color: '#78350f' },
-    { label: 'Preto Ônix', color: '#09090b' }
+    { label: 'Preto Ônix', color: '#09090b' },
+    // 6 cores extras desbloqueáveis por missões
+    ...UNLOCKABLE_EYE_COLORS.map((ec) => ({
+      label: ec.label,
+      color: ec.color,
+      locked: !ec.isUnlocked(ctx),
+      unlockHint: ec.unlockLabel
+    }))
   ];
 
   const robeStyleOptions: {
@@ -247,6 +276,8 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
   ];
 
   const unlockedHairOptions = hairStyleOptions.filter((h) => !h.locked);
+  const unlockedHairColorOptions = hairColorOptions.filter((hc) => !hc.locked);
+  const unlockedEyeColorOptions = eyeColorOptions.filter((ec) => !ec.locked);
   const unlockedExpressionOptions = expressionOptions.filter((ex) => !ex.locked);
   const unlockedRobeOptions = robeStyleOptions.filter((r) => !r.locked);
   const unlockedRobeColorOptions = robeColorOptions.filter((rc) => !rc.locked);
@@ -298,8 +329,8 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
     sounds.playCardSelect();
     const randomSkin = skinOptions[Math.floor(Math.random() * skinOptions.length)];
     const randomHair = unlockedHairOptions[Math.floor(Math.random() * unlockedHairOptions.length)];
-    const randomHairColor = hairColorOptions[Math.floor(Math.random() * hairColorOptions.length)];
-    const randomEye = eyeColorOptions[Math.floor(Math.random() * eyeColorOptions.length)];
+    const randomHairColor = unlockedHairColorOptions[Math.floor(Math.random() * unlockedHairColorOptions.length)];
+    const randomEye = unlockedEyeColorOptions[Math.floor(Math.random() * unlockedEyeColorOptions.length)];
     const randomRobe = unlockedRobeOptions[Math.floor(Math.random() * unlockedRobeOptions.length)];
     const randomRobeColor = unlockedRobeColorOptions[Math.floor(Math.random() * unlockedRobeColorOptions.length)];
     const randomAcc = unlockedAccessoryOptions[Math.floor(Math.random() * unlockedAccessoryOptions.length)];
@@ -545,14 +576,16 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                 {/* 3. Cor do Cabelo */}
                 <div>
                   <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
-                    3. COR DO CABELO
+                    3. COR DO CABELO ({unlockedHairColorOptions.length}/{hairColorOptions.length})
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {hairColorOptions.map((hc, idx) => (
                       <button
                         key={idx}
                         type="button"
+                        disabled={Boolean(hc.locked)}
                         onClick={() => {
+                          if (hc.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({
                             ...prev,
@@ -560,17 +593,26 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                             hairHighlight: hc.highlight
                           }));
                         }}
-                        className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
-                          config.hairColor === hc.color
-                            ? 'ring-2 ring-amber-400 border-white scale-110'
-                            : 'border-slate-700 hover:border-slate-500'
+                        className={`relative w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all ${
+                          hc.locked
+                            ? 'border-slate-700/90 cursor-not-allowed'
+                            : config.hairColor === hc.color
+                              ? 'ring-2 ring-amber-400 border-white scale-110 cursor-pointer'
+                              : 'border-slate-700 hover:border-slate-500 cursor-pointer'
                         }`}
                         style={{ backgroundColor: hc.color }}
-                        title={hc.label}
+                        title={hc.locked ? hc.unlockHint : hc.label}
                       >
-                        {config.hairColor === hc.color && (
+                        {hc.locked ? (
+                          <>
+                            <span aria-hidden="true" className="absolute inset-0 rounded-[10px] bg-slate-950/45" />
+                            <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/90 border border-slate-300/70 flex items-center justify-center shadow">
+                              <Lock className="w-3 h-3 text-white stroke-[2.5]" />
+                            </span>
+                          </>
+                        ) : config.hairColor === hc.color ? (
                           <Check className="w-4 h-4 text-white stroke-[3]" />
-                        )}
+                        ) : null}
                       </button>
                     ))}
                   </div>
@@ -611,25 +653,37 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                 {/* 5. Cor dos Olhos */}
                 <div>
                   <label className="ui-label text-slate-400 uppercase tracking-wider block mb-1.5">
-                    5. COR DOS OLHOS & BRILHO MÁGICO
+                    5. COR DOS OLHOS & BRILHO MÁGICO ({unlockedEyeColorOptions.length}/{eyeColorOptions.length})
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {eyeColorOptions.map((ec, idx) => (
                       <button
                         key={idx}
+                        type="button"
+                        disabled={Boolean(ec.locked)}
                         onClick={() => {
+                          if (ec.locked) return;
                           sounds.playCardSelect();
                           setConfig((prev) => ({ ...prev, eyeColor: ec.color }));
                         }}
-                        className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer ${
-                          config.eyeColor === ec.color
-                            ? 'ring-2 ring-amber-400 border-white scale-110'
-                            : 'border-slate-700 hover:border-slate-500'
+                        className={`relative w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all ${
+                          ec.locked
+                            ? 'border-slate-700/90 cursor-not-allowed'
+                            : config.eyeColor === ec.color
+                              ? 'ring-2 ring-amber-400 border-white scale-110 cursor-pointer'
+                              : 'border-slate-700 hover:border-slate-500 cursor-pointer'
                         }`}
                         style={{ backgroundColor: ec.color }}
-                        title={ec.label}
+                        title={ec.locked ? ec.unlockHint : ec.label}
                       >
-                        {config.eyeColor === ec.color && (
+                        {ec.locked ? (
+                          <>
+                            <span aria-hidden="true" className="absolute inset-0 rounded-[10px] bg-slate-950/45" />
+                            <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/90 border border-slate-300/70 flex items-center justify-center shadow">
+                              <Lock className="w-3 h-3 text-white stroke-[2.5]" />
+                            </span>
+                          </>
+                        ) : config.eyeColor === ec.color ? (
                           <Check
                             className={`w-4 h-4 stroke-[3] ${
                               ec.color === '#09090b' || ec.color === '#78350f'
@@ -637,7 +691,7 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                                 : 'text-slate-950'
                             }`}
                           />
-                        )}
+                        ) : null}
                       </button>
                     ))}
                   </div>
@@ -728,9 +782,9 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                             accessoryColor: rc.color
                           }));
                         }}
-                        className={`w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all ${
+                        className={`relative w-9 h-9 rounded-xl border-2 flex items-center justify-center transition-all ${
                           rc.locked
-                            ? 'border-slate-800 opacity-50 cursor-not-allowed'
+                            ? 'border-slate-700/90 cursor-not-allowed'
                             : config.robeColor === rc.color
                               ? 'ring-2 ring-amber-400 border-white scale-110 cursor-pointer'
                               : 'border-slate-700 hover:border-slate-500 cursor-pointer'
@@ -739,7 +793,12 @@ export const AvatarCustomizerModal: React.FC<AvatarCustomizerModalProps> = ({
                         title={rc.locked ? rc.unlockHint : rc.label}
                       >
                         {rc.locked ? (
-                          <Lock className="w-3.5 h-3.5 text-slate-200 drop-shadow" />
+                          <>
+                            <span aria-hidden="true" className="absolute inset-0 rounded-[10px] bg-slate-950/45" />
+                            <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/90 border border-slate-300/70 flex items-center justify-center shadow">
+                              <Lock className="w-3 h-3 text-white stroke-[2.5]" />
+                            </span>
+                          </>
                         ) : config.robeColor === rc.color ? (
                           <Check className="w-4 h-4 text-white stroke-[3]" />
                         ) : null}

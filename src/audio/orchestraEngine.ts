@@ -842,6 +842,8 @@ export class OrchestraConductor {
   private deferredMode: MusicMode | null = null;
   private transitionLocked = false;
   private previewTrack: OrchestraTrackId | null = null;
+  /** Alternância automática na Virada (Sugestão B): inicia em 1 para a 1ª virada alternar para 0 (Vivaldi) e a 2ª para 1 (Stravinsky). */
+  private comebackVariant: 0 | 1 = 1;
   private schedulerTimer: ReturnType<typeof setInterval> | null = null;
   private transitionTimer: ReturnType<typeof setTimeout> | null = null;
   private breathTimer: ReturnType<typeof setTimeout> | null = null;
@@ -865,8 +867,16 @@ export class OrchestraConductor {
     private getVolume: () => number
   ) {}
 
+  private resolveModeTrackId(mode: MusicMode): OrchestraTrackId | null {
+    if (mode === 'off') return null;
+    if (mode === 'comeback') {
+      return this.comebackVariant === 0 ? 'demo_summer_presto' : 'comeback';
+    }
+    return resolveTrackId(mode);
+  }
+
   private activeTrackId(): OrchestraTrackId | null {
-    return this.previewTrack || resolveTrackId(this.currentMode);
+    return this.previewTrack || this.resolveModeTrackId(this.currentMode);
   }
 
   private clearTransitionTimer() {
@@ -1089,6 +1099,9 @@ export class OrchestraConductor {
       return;
     }
     const prevMode = this.currentMode;
+    if (mode === 'comeback' && prevMode !== 'comeback') {
+      this.comebackVariant = this.comebackVariant === 0 ? 1 : 0;
+    }
     this.currentMode = mode;
     if (this.previewTrack) return;
 
@@ -1096,7 +1109,7 @@ export class OrchestraConductor {
     this.clearTransitionTimer();
     this.stop();
 
-    const resolved = resolveTrackId(mode);
+    const resolved = this.resolveModeTrackId(mode);
     if (resolved) {
       audioEngine.syncPresetForTrack(resolved);
     }
@@ -1150,13 +1163,13 @@ export class OrchestraConductor {
           if (this.currentMode === 'danger' && !this.previewTrack && this.canPlay() && !this.paused) {
             const enterCtx = this.getCtx();
             if (enterCtx && enterCtx.state === 'running') {
-              // Começa abafada e suave, abrindo progressivamente ao longo de ~2.1s sem choque súbito
-              this.entranceRampUntil = enterCtx.currentTime + 2.15;
-              this.hall.setTargetVolume(enterCtx, Math.max(0.00001, this.getEffectiveTargetVolume() * 0.22), 0.03);
-              this.hall.setFilterCutoff(enterCtx, 780, enterCtx.currentTime, { forceExact: true, timeConstant: 0.04 });
+              // Entrada limpa mas controlada após a ponte de tensão para destacar os 4 golpes do Dies Irae sem choque
+              this.entranceRampUntil = enterCtx.currentTime + 1.1;
+              this.hall.setTargetVolume(enterCtx, Math.max(0.00001, this.getEffectiveTargetVolume() * 0.52), 0.03);
+              this.hall.setFilterCutoff(enterCtx, 1600, enterCtx.currentTime, { forceExact: true, timeConstant: 0.04 });
               this.start();
-              this.hall.setTargetVolume(enterCtx, this.getEffectiveTargetVolume(), 0.78);
-              this.applyFilterForActiveTrack(enterCtx, this.getActiveTrackCutoff(), 0.85);
+              this.hall.setTargetVolume(enterCtx, this.getEffectiveTargetVolume(), 0.45);
+              this.applyFilterForActiveTrack(enterCtx, this.getActiveTrackCutoff(), 0.55);
             } else {
               this.start();
             }

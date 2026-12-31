@@ -85,6 +85,11 @@ interface PlayerSidebarProps {
   floatingTexts?: { id: string; text: string; color: string; isEnemy: boolean; kind?: 'stat' | 'rule' }[];
   compact?: boolean;
   isTrainingMode?: boolean;
+  trainingSim?: {
+    forceLastHand?: boolean;
+    forceZeroDiscards?: boolean;
+    forceFirstHand?: boolean;
+  };
   isVictory?: boolean;
   isCasting?: boolean;
   reactiveExpression?: AvatarConfig['expression'] | null;
@@ -290,6 +295,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   floatingTexts = [],
   compact = false,
   isTrainingMode = false,
+  trainingSim,
   isVictory = false,
   isCasting = false,
   reactiveExpression: propReactiveExpression = null,
@@ -587,21 +593,31 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
             {/* Combat Hand Resources: Mãos & Descartes (Parte do Jogador - Cores Arcano) */}
             <div className={`grid grid-cols-2 ${compact ? 'gap-1.5 pt-0.5' : 'gap-1.5 pt-1'}`}>
-              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-blue-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title={t(language, 'battle.hands')}>
-                <span className="ui-label text-blue-300 flex items-center gap-1">
+              <div className={`game-well flex flex-col items-center justify-center border-b-2 ${isTrainingMode && trainingSim?.forceLastHand ? 'border-b-amber-400' : 'border-b-blue-500/70'} rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title={t(language, 'battle.hands')}>
+                <span className={`ui-label flex items-center gap-1 ${isTrainingMode && trainingSim?.forceLastHand ? 'text-amber-300' : 'text-blue-300'}`}>
                   <BookOpen className="w-3 h-3 text-blue-400 shrink-0" /> {t(language, 'battle.hands')}
                 </span>
-                <span className="ui-num text-blue-400">
-                  {isTrainingMode ? 'INF' : `${player.spellsLeft}/${player.maxSpells}`}
+                <span className={`ui-num ${isTrainingMode && trainingSim?.forceLastHand ? 'text-amber-300' : 'text-blue-400'}`}>
+                  {isTrainingMode
+                    ? trainingSim?.forceLastHand
+                      ? 'ÚLT. (1)'
+                      : trainingSim?.forceFirstHand
+                        ? '1ª (INF)'
+                        : 'INF'
+                    : `${player.spellsLeft}/${player.maxSpells}`}
                 </span>
               </div>
 
-              <div className={`game-well flex flex-col items-center justify-center border-b-2 border-b-rose-500/70 rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title={t(language, 'battle.discards')}>
+              <div className={`game-well flex flex-col items-center justify-center border-b-2 ${isTrainingMode && trainingSim?.forceZeroDiscards ? 'border-b-amber-400' : 'border-b-rose-500/70'} rounded-none ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5'}`} title={t(language, 'battle.discards')}>
                 <span className="ui-label text-rose-300 flex items-center gap-1 tracking-tight">
                   <RefreshCw className="w-3 h-3 text-rose-400 shrink-0" /> {t(language, 'battle.discards')}
                 </span>
-                <span className="ui-num text-rose-400">
-                  {isTrainingMode ? 'INF' : `${player.discardsLeft}/${player.maxDiscards}`}
+                <span className={`ui-num ${isTrainingMode && trainingSim?.forceZeroDiscards ? 'text-amber-300' : 'text-rose-400'}`}>
+                  {isTrainingMode
+                    ? trainingSim?.forceZeroDiscards
+                      ? '0'
+                      : `${player.discardsLeft}`
+                    : `${player.discardsLeft}/${player.maxDiscards}`}
                 </span>
               </div>
             </div>

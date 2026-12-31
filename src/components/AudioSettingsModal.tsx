@@ -25,6 +25,7 @@ const EVENT_PREVIEW_OPTIONS: Array<{ id: OrchestraTrackId; label: string }> = [
   { id: 'demo_shostakovich', label: 'Shostakovich nº 5 (1:30)' },
   { id: 'demo_knights', label: 'Cavaleiros (Prokofiev)' },
   { id: 'demo_winter', label: 'Inverno (Vivaldi)' },
+  { id: 'demo_summer_presto', label: 'Verão Presto (Vivaldi)' },
   { id: 'demo_lacrimosa', label: 'Lacrimosa (12/8)' },
   { id: 'demo_dies_irae', label: 'Dies Irae (Verdi)' }
 ];

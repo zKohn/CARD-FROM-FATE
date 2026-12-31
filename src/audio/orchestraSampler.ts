@@ -74,7 +74,7 @@ const INSTRUMENT_SPECS: Record<SamplerInstrumentKey, InstrumentSpec> = {
 
 const ALL_KEYS = Object.keys(INSTRUMENT_SPECS) as SamplerInstrumentKey[];
 const CORE_KEYS = ALL_KEYS.filter((k) => INSTRUMENT_SPECS[k].priority === 'core');
-const MAX_LOADED_INSTRUMENTS_DESKTOP = 6;
+const MAX_LOADED_INSTRUMENTS_DESKTOP = 10;
 
 /**
  * Detecta iPhone/iPad/iOS e dispositivos móveis com restrições rígidas de memória WebKit (Jetsam).

@@ -4,6 +4,7 @@ import { sounds } from '../audio/soundSystem';
 import { SUIT_DEFINITIONS } from '../utils/deck';
 import { getCardSkinStyle } from '../utils/equipmentStyle';
 import { SuitIcon, SuitCardFrame } from './SuitIcon';
+import { CardSkinOverlay } from './CardSkinOverlay';
 
 interface CardViewProps {
   card: Card;
@@ -192,12 +193,8 @@ export const CardView: React.FC<CardViewProps> = ({
             <div className="w-1.5 h-1.5 bg-slate-950 border-r border-b border-indigo-400/80 transform rotate-45 -mt-0.5" />
           </div>
         )}
-        <svg viewBox="0 0 80 112" className="w-full h-full opacity-55 pointer-events-none" aria-hidden="true">
-          <rect x="4" y="4" width="72" height="104" fill="none" stroke={skin.faceDownStroke} strokeWidth="1.5" />
-          <polygon points="40,14 68,56 40,98 12,56" fill="none" stroke={skin.faceDownStroke} strokeWidth="1.5" />
-          <circle cx="40" cy="56" r="16" fill="none" stroke={skin.faceDownStroke} strokeWidth="1.2" strokeDasharray="3 3" />
-        </svg>
-        <span className="absolute ui-title text-indigo-200/90 pointer-events-none">?</span>
+        <CardSkinOverlay skinId={cardSkin} variant="back" compact={compact} />
+        <span className="absolute ui-title text-indigo-200/90 pointer-events-none z-10">?</span>
       </div>
     );
   }
@@ -303,6 +300,9 @@ export const CardView: React.FC<CardViewProps> = ({
 
       {/* Moldura vetorial perimetral do naipe (mantém o centro da carta limpo) */}
       <SuitCardFrame suit={card.suit} compact={compact} />
+
+      {/* Ornamentos progressivos da Skin de Carta (perímetro/cantos/runas sem obstruir o centro) */}
+      {!isSilenced && <CardSkinOverlay skinId={cardSkin} variant="front" compact={compact} />}
 
       {/* Acabamento metálico sutil de borda para cartas Nobres (J, Q, K, A) */}
       {card.order >= 11 && !isSilenced && (

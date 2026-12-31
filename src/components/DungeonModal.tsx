@@ -22,7 +22,6 @@ import {
   localizeDungeon,
   localizeRiskSeal,
   t,
-  translateBeingForm,
   translateDifficulty
 } from '../i18n/translations';
 import {
@@ -604,7 +603,7 @@ export const DungeonModal: React.FC<DungeonModalProps> = ({
                               </span>
                             </div>
                             <span className="ui-body text-slate-400 block truncate">
-                              {floor.name}, {translateBeingForm(language, floor.monster.beingForm || 'Monstro')} ({floor.monster.powerLevel || 'F'})
+                              {floor.name} — Rank {floor.monster.powerLevel || 'F'}
                             </span>
                           </div>
                         </div>

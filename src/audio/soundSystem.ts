@@ -41,10 +41,13 @@ export type ScenicToySoundKind =
   | 'fizz'
   | 'cosmic';
 
+export type DialogueVoiceProfile = 'divine' | 'void' | 'draconic' | 'shadow' | 'feral' | 'default';
+
 const clampUnit = (v: number): number => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
 class SoundManager {
   private ctx: AudioContext | null = null;
+  private lastDialogueTickAt: number = 0;
   public masterVolume: number = 0.8;
   public sfxVolume: number = 0.8;
   public musicVolume: number = 0.85;
@@ -2926,6 +2929,102 @@ class SoundManager {
         break;
       }
     }
+  }
+
+  // Som sutil de digitação para diálogos (timbre adaptado à espécie/arquétipo do falante)
+  playDialogueTypeTick(profile: DialogueVoiceProfile = 'default', charCode: number = 65) {
+    if (!this.enabled) return;
+    const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (nowPerf - this.lastDialogueTickAt < 44) return;
+    this.lastDialogueTickAt = nowPerf;
+
+    this.initCtx();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const jitter = ((charCode * 37) % 19 - 9) * 0.012; // micro-variação orgânica por letra
+
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    let startFreq = 440;
+    let endFreq = 390;
+    let dur = 0.028;
+    let peak = 0.085;
+
+    switch (profile) {
+      case 'divine':
+        osc.type = 'sine';
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(320, now);
+        startFreq = 660 * (1 + jitter);
+        endFreq = 740 * (1 + jitter);
+        dur = 0.036;
+        peak = 0.075;
+        break;
+      case 'void':
+        osc.type = 'triangle';
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.Q.setValueAtTime(2.6, now);
+        startFreq = 255 * (1 + jitter);
+        endFreq = 195 * (1 + jitter);
+        dur = 0.042;
+        peak = 0.1;
+        break;
+      case 'draconic':
+        osc.type = 'sawtooth';
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(860, now);
+        startFreq = 178 * (1 + jitter);
+        endFreq = 132 * (1 + jitter);
+        dur = 0.034;
+        peak = 0.09;
+        break;
+      case 'shadow':
+        osc.type = 'triangle';
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(980, now);
+        filter.Q.setValueAtTime(1.8, now);
+        startFreq = 345 * (1 + jitter);
+        endFreq = 295 * (1 + jitter);
+        dur = 0.026;
+        peak = 0.085;
+        break;
+      case 'feral':
+        osc.type = 'square';
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(640, now);
+        startFreq = 152 * (1 + jitter);
+        endFreq = 112 * (1 + jitter);
+        dur = 0.03;
+        peak = 0.075;
+        break;
+      default:
+        osc.type = 'triangle';
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1800, now);
+        startFreq = 470 * (1 + jitter);
+        endFreq = 415 * (1 + jitter);
+        dur = 0.024;
+        peak = 0.08;
+        break;
+    }
+
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(60, endFreq), now + dur);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak * this.volume, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + dur + 0.005);
   }
 }
 

@@ -1,5 +1,7 @@
 import {
+  CardSkinId,
   CastStyleId,
+  EquipmentRarity,
   MageRank,
   PortraitFrameId,
   TournamentDifficulty
@@ -154,7 +156,7 @@ export const SCENE_EASTER_EGGS: SceneEasterEgg[] = [
     name: 'Concha das Profundezas',
     achievementTitle: 'Mergulhador Arcano',
     hint: 'Três conchas repousam nas ruínas inundadas; apenas uma oscila devagar com a correnteza.',
-    rewardSummary: 'Moldura Fenda do Vazio (com Olho do Abismo)',
+    rewardSummary: 'Moldura Fenda do Vazio (com Corvo da Singularidade)',
     svgX: 938,
     svgY: 356,
     kind: 'shell',
@@ -272,6 +274,23 @@ export interface UnlockableExpressionDef {
   isUnlocked: (ctx: CosmeticUnlockContext) => boolean;
 }
 
+export interface UnlockableHairColorDef {
+  label: string;
+  color: string;
+  highlight: string;
+  missionId: string;
+  unlockLabel: string;
+  isUnlocked: (ctx: CosmeticUnlockContext) => boolean;
+}
+
+export interface UnlockableEyeColorDef {
+  label: string;
+  color: string;
+  missionId: string;
+  unlockLabel: string;
+  isUnlocked: (ctx: CosmeticUnlockContext) => boolean;
+}
+
 export interface UnlockableRobeColorDef {
   label: string;
   color: string;
@@ -306,37 +325,37 @@ export const UNLOCKABLE_HAIR_STYLES: UnlockableHairStyleDef[] = [
   {
     id: 'braids',
     label: 'Tranças Rúnicas',
-    missionId: 'clear-dungeon-bosque-espinhos',
-    unlockLabel: 'Missão: Conquistar O Bosque dos Espinhos Silenciosos (Iniciante)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'clear-dungeon-bosque-espinhos')
-  },
-  {
-    id: 'bald_runes',
-    label: 'Monge',
     missionId: 'no-contracts-dungeon-bosque-espinhos',
     unlockLabel: 'Missão: Sem Contratos no Bosque dos Espinhos Silenciosos (Iniciante)',
     isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-bosque-espinhos')
   },
   {
+    id: 'bald_runes',
+    label: 'Monge',
+    missionId: 'low-hands-dungeon-bosque-espinhos-facil',
+    unlockLabel: 'Missão: Velocidade Arcana no Bosque dos Espinhos Silenciosos (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-bosque-espinhos-facil')
+  },
+  {
     id: 'mohawk',
     label: 'Moicano Guerreiro',
-    missionId: 'clear-dungeon-acampamento-ladroes',
-    unlockLabel: 'Missão: Conquistar O Acampamento dos Ladrões da Fenda (Iniciante)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'clear-dungeon-acampamento-ladroes')
+    missionId: 'no-fairies-dungeon-acampamento-ladroes-facil',
+    unlockLabel: 'Missão: Sem Fadas no Acampamento dos Ladrões da Fenda (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-acampamento-ladroes-facil')
   },
   {
     id: 'twin_tails',
     label: 'Maria-Chiquinha Mágica',
-    missionId: 'clear-dungeon-raizes-facil',
-    unlockLabel: 'Missão: Conquistar Caverna das Raízes Corrompidas (Fácil)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'clear-dungeon-raizes-facil')
+    missionId: 'low-hands-dungeon-raizes-facil',
+    unlockLabel: 'Missão: Velocidade Arcana na Caverna das Raízes Corrompidas (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-raizes-facil')
   },
   {
     id: 'dual_bun',
     label: 'Coques Duplos',
-    missionId: 'low-hands-dungeon-raizes-facil',
-    unlockLabel: 'Missão: Velocidade Arcana na Caverna das Raízes Corrompidas (Fácil)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-raizes-facil')
+    missionId: 'no-contracts-dungeon-acampamento-ladroes-facil',
+    unlockLabel: 'Missão: Sem Contratos no Acampamento dos Ladrões da Fenda (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-acampamento-ladroes-facil')
   },
   {
     id: 'goatee_mage',
@@ -355,9 +374,9 @@ export const UNLOCKABLE_HAIR_STYLES: UnlockableHairStyleDef[] = [
   {
     id: 'wild_mane',
     label: 'Juba Selvagem',
-    missionId: 'clear-dungeon-ravina-ogros',
-    unlockLabel: 'Missão: Conquistar A Ravina dos Ogros da Rocha (Médio)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'clear-dungeon-ravina-ogros')
+    missionId: 'no-contracts-dungeon-ravina-ogros',
+    unlockLabel: 'Missão: Sem Contratos na Ravina dos Ogros da Rocha (Médio)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-ravina-ogros')
   },
   {
     id: 'afro_cloud',
@@ -369,9 +388,9 @@ export const UNLOCKABLE_HAIR_STYLES: UnlockableHairStyleDef[] = [
   {
     id: 'wizard_beard',
     label: 'Barba de Arquimago',
-    missionId: 'clear-dungeon-bosque-elfico',
-    unlockLabel: 'Missão: Conquistar O Bosque Proibido dos Elfos Ancestrais (Médio)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'clear-dungeon-bosque-elfico')
+    missionId: 'no-contracts-dungeon-bosque-elfico',
+    unlockLabel: 'Missão: Sem Contratos no Bosque Proibido dos Elfos Ancestrais (Médio)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-bosque-elfico')
   },
   {
     id: 'imperial_mustache',
@@ -390,9 +409,121 @@ export const UNLOCKABLE_HAIR_STYLES: UnlockableHairStyleDef[] = [
   {
     id: 'handlebar_bald',
     label: 'Careca + Bigode Robusto',
-    missionId: 'clear-dungeon-pinaculo-dificil',
-    unlockLabel: 'Missão: Conquistar O Pináculo Cinzento (Difícil)',
-    isUnlocked: (ctx) => hasClaimedMission(ctx, 'clear-dungeon-pinaculo-dificil')
+    missionId: 'low-hands-dungeon-pinaculo-dificil',
+    unlockLabel: 'Missão: Velocidade Arcana no Pináculo Cinzento (Difícil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-pinaculo-dificil')
+  }
+];
+
+export const UNLOCKABLE_HAIR_COLORS: UnlockableHairColorDef[] = [
+  {
+    label: 'Platina Astral',
+    color: '#e2e8f0',
+    highlight: '#ffffff',
+    missionId: 'no-fairies-dungeon-bosque-espinhos',
+    unlockLabel: 'Missão: Sem Fadas no Bosque dos Espinhos Silenciosos (Iniciante)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-bosque-espinhos')
+  },
+  {
+    label: 'Rosa Sakura',
+    color: '#f472b6',
+    highlight: '#fbcfe8',
+    missionId: 'no-fairies-dungeon-acampamento-ladroes',
+    unlockLabel: 'Missão: Sem Fadas no Acampamento dos Ladrões da Fenda (Iniciante)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-acampamento-ladroes')
+  },
+  {
+    label: 'Verde Veneno',
+    color: '#65a30d',
+    highlight: '#bef264',
+    missionId: 'no-contracts-dungeon-raizes-facil',
+    unlockLabel: 'Missão: Sem Contratos na Caverna das Raízes Corrompidas (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-raizes-facil')
+  },
+  {
+    label: 'Azul Abissal',
+    color: '#1e3a8a',
+    highlight: '#60a5fa',
+    missionId: 'low-hands-dungeon-cripta-subterranea',
+    unlockLabel: 'Missão: Velocidade Arcana na Cripta do Rio Subterrâneo (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-cripta-subterranea')
+  },
+  {
+    label: 'Turquesa Maré',
+    color: '#0d9488',
+    highlight: '#5eead4',
+    missionId: 'no-contracts-dungeon-mare-facil',
+    unlockLabel: 'Missão: Sem Contratos nas Ruínas Inundadas de Maré-Alta (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-mare-facil')
+  },
+  {
+    label: 'Âmbar Vulcânico',
+    color: '#d97706',
+    highlight: '#fde047',
+    missionId: 'no-contracts-dungeon-pinaculo-medio',
+    unlockLabel: 'Missão: Sem Contratos no Pináculo Cinzento (Médio)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-pinaculo-medio')
+  },
+  {
+    label: 'Lilás Espectral',
+    color: '#a855f7',
+    highlight: '#f3e8ff',
+    missionId: 'no-fairies-dungeon-fenda-espectros',
+    unlockLabel: 'Missão: Sem Fadas no Escape do Anjo Alban (Difícil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-fenda-espectros')
+  },
+  {
+    label: 'Ouro Serafínico',
+    color: '#facc15',
+    highlight: '#fefce8',
+    missionId: 'no-contracts-dungeon-cupula-celestial-expert',
+    unlockLabel: 'Missão: Sem Contratos na Assembleia Divina (Expert)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-cupula-celestial-expert')
+  }
+];
+
+export const UNLOCKABLE_EYE_COLORS: UnlockableEyeColorDef[] = [
+  {
+    label: 'Ciano Elétrico',
+    color: '#22d3ee',
+    missionId: 'no-contracts-dungeon-acampamento-ladroes',
+    unlockLabel: 'Missão: Sem Contratos no Acampamento dos Ladrões da Fenda (Iniciante)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-acampamento-ladroes')
+  },
+  {
+    label: 'Verde Tóxico',
+    color: '#84cc16',
+    missionId: 'no-fairies-dungeon-bosque-espinhos-facil',
+    unlockLabel: 'Missão: Sem Fadas no Bosque dos Espinhos Silenciosos (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-bosque-espinhos-facil')
+  },
+  {
+    label: 'Rosa Cristalino',
+    color: '#f472b6',
+    missionId: 'low-hands-dungeon-mare-facil',
+    unlockLabel: 'Missão: Velocidade Arcana nas Ruínas Inundadas de Maré-Alta (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-mare-facil')
+  },
+  {
+    label: 'Laranja Magma',
+    color: '#fb923c',
+    missionId: 'no-fairies-dungeon-ravina-ogros',
+    unlockLabel: 'Missão: Sem Fadas na Ravina dos Ogros da Rocha (Médio)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-ravina-ogros')
+  },
+  {
+    label: 'Violeta Eclipse',
+    color: '#c084fc',
+    missionId: 'no-contracts-dungeon-sepulcro-dificil',
+    unlockLabel: 'Missão: Sem Contratos no Sepulcro das Sombras (Difícil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-sepulcro-dificil')
+  },
+  {
+    label: 'Prata Celestial',
+    color: '#f8fafc',
+    missionId: 'endless-floor-10',
+    unlockLabel: 'Missão: Ascensão Infinita (Andar 10)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'endless-floor-10') || ctx.bestEndlessFloor >= 10
   }
 ];
 
@@ -463,6 +594,62 @@ export const UNLOCKABLE_ROBE_COLORS: UnlockableRobeColorDef[] = [
     missionId: 'low-hands-dungeon-ravina-ogros',
     unlockLabel: 'Missão: Velocidade Arcana na Ravina dos Ogros da Rocha (Médio)',
     isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-ravina-ogros')
+  },
+  {
+    label: 'Esmeralda Imperial',
+    color: '#065f46',
+    trim: '#fde047',
+    missionId: 'no-contracts-dungeon-bosque-espinhos-facil',
+    unlockLabel: 'Missão: Sem Contratos no Bosque dos Espinhos Silenciosos (Fácil)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-contracts-dungeon-bosque-espinhos-facil')
+  },
+  {
+    label: 'Safira Noturna',
+    color: '#1e3a8a',
+    trim: '#38bdf8',
+    missionId: 'low-hands-dungeon-refugio-costa',
+    unlockLabel: 'Missão: Velocidade Arcana no Refúgio da Aliança da Costa (Médio)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-refugio-costa')
+  },
+  {
+    label: 'Prata Lunar',
+    color: '#94a3b8',
+    trim: '#e0f2fe',
+    missionId: 'no-fairies-dungeon-bosque-elfico',
+    unlockLabel: 'Missão: Sem Fadas no Bosque Proibido dos Elfos Ancestrais (Médio)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'no-fairies-dungeon-bosque-elfico')
+  },
+  {
+    label: 'Ouro Celestial',
+    color: '#ca8a04',
+    trim: '#fef9c3',
+    missionId: 'tournament-win-dificil',
+    unlockLabel: 'Missão: Vencer o Torneio Regional',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'tournament-win-dificil')
+  },
+  {
+    label: 'Carmesim Real',
+    color: '#9f1239',
+    trim: '#fbbf24',
+    missionId: 'tournament-win-expert',
+    unlockLabel: 'Missão: Vencer o Torneio Mundial',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'tournament-win-expert')
+  },
+  {
+    label: 'Obsidiana Estelar',
+    color: '#0f172a',
+    trim: '#c084fc',
+    missionId: 'low-hands-dungeon-vortice-vazio',
+    unlockLabel: 'Missão: Velocidade Arcana no Vórtice do Vazio Abissal (Expert)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'low-hands-dungeon-vortice-vazio')
+  },
+  {
+    label: 'Índigo Cósmico',
+    color: '#312e81',
+    trim: '#818cf8',
+    missionId: 'endless-floor-15',
+    unlockLabel: 'Missão: Ascensão Infinita (Andar 15)',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'endless-floor-15') || ctx.bestEndlessFloor >= 15
   }
 ];
 
@@ -591,10 +778,10 @@ export const UNLOCKABLE_ACCESSORIES: UnlockableAccessoryDef[] = [
   {
     id: 'void_crown',
     label: 'Coroa do Abismo',
-    missionId: 'special-egg-egg-void-eye',
-    unlockLabel: 'Missão Especial: Corvo da Singularidade',
+    missionId: 'clear-dungeon-vortice-vazio-supremo',
+    unlockLabel: 'Missão: Conquistar O Vórtice do Vazio Abissal (Supremo) ou segredo Corvo da Singularidade',
     isUnlocked: (ctx) =>
-      hasClaimedMission(ctx, 'special-egg-egg-void-eye') ||
+      hasClaimedMission(ctx, 'clear-dungeon-vortice-vazio-supremo') ||
       ctx.discoveredEasterEggs.includes('egg-void-eye')
   },
   {
@@ -690,10 +877,10 @@ export const UNLOCKABLE_ACCESSORIES: UnlockableAccessoryDef[] = [
   {
     id: 'eclipse_hood_mask',
     label: 'Máscara do Eclipse',
-    missionId: 'clear-dungeon-sepulcro-dificil',
-    unlockLabel: 'Missão: Conquistar O Sepulcro das Sombras',
+    missionId: 'clear-dungeon-sepulcro-expert',
+    unlockLabel: 'Missão: Conquistar O Sepulcro das Sombras (Expert)',
     isUnlocked: (ctx) =>
-      hasClaimedMission(ctx, 'clear-dungeon-sepulcro-dificil') ||
+      hasClaimedMission(ctx, 'clear-dungeon-sepulcro-expert') ||
       hasClearedPrefix(ctx, 'dungeon-sepulcro')
   }
 ];
@@ -701,11 +888,14 @@ export const UNLOCKABLE_ACCESSORIES: UnlockableAccessoryDef[] = [
 export interface PortraitFrameDefinition {
   id: PortraitFrameId;
   name: string;
+  rarity: EquipmentRarity;
   description: string;
   unlockLabel: string;
   borderClass: string;
   glowClass: string;
   cornerClass: string;
+  accentColor: string;
+  secondaryColor: string;
   animated?: boolean;
   isUnlocked: (ctx: CosmeticUnlockContext) => boolean;
 }
@@ -714,91 +904,196 @@ export const PORTRAIT_FRAMES: PortraitFrameDefinition[] = [
   {
     id: 'classic',
     name: 'Moldura da Academia',
-    description: 'Acabamento padrão em aço escovado.',
+    rarity: 'common',
+    description: 'Acabamento limpo e minimalista em aço fino.',
     unlockLabel: 'Disponível desde o início',
-    borderClass: 'border-amber-500/70',
+    borderClass: 'border-slate-500/70',
     glowClass: '',
-    cornerClass: 'border-amber-400/70',
+    cornerClass: 'border-slate-400/60',
+    accentColor: '#94a3b8',
+    secondaryColor: '#cbd5e1',
     isUnlocked: () => true
+  },
+  {
+    id: 'wolf_fang',
+    name: 'Presa do Lobo',
+    rarity: 'common',
+    description: 'Borda limpa em aço-prata com marcas sutis de presa no topo.',
+    unlockLabel: 'Missão Simples: Caçador das Profundezas',
+    borderClass: 'border-slate-300/80',
+    glowClass: '',
+    cornerClass: 'border-slate-200',
+    accentColor: '#cbd5e1',
+    secondaryColor: '#f8fafc',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'simple-defeat-enemies')
+  },
+  {
+    id: 'water_ripple',
+    name: 'Ondas da Maré',
+    rarity: 'common',
+    description: 'Linha azul-celeste suave com curvas leves de água nos cantos.',
+    unlockLabel: 'Missão Simples: Estrategista das Cartas',
+    borderClass: 'border-sky-400/85',
+    glowClass: '',
+    cornerClass: 'border-cyan-200',
+    accentColor: '#38bdf8',
+    secondaryColor: '#bae6fd',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'simple-discard-cards')
+  },
+  {
+    id: 'stone_bastion',
+    name: 'Bastião de Pedra',
+    rarity: 'common',
+    description: 'Aro firme de basalto terroso com cantos chanfrados simples.',
+    unlockLabel: 'Missão Simples: Vencer Expedições',
+    borderClass: 'border-amber-700/90',
+    glowClass: '',
+    cornerClass: 'border-amber-500',
+    accentColor: '#b45309',
+    secondaryColor: '#f59e0b',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'simple-win-dungeon')
+  },
+  {
+    id: 'wind_feather',
+    name: 'Pluma do Zéfiro',
+    rarity: 'rare',
+    description: 'Moldura turquesa leve com delicadas penas de vento nos cantos superiores.',
+    unlockLabel: 'Missão Especial: Golpe Arcano 10k',
+    borderClass: 'border-teal-400',
+    glowClass: 'shadow-[0_0_16px_rgba(45,212,191,0.5)]',
+    cornerClass: 'border-teal-200',
+    accentColor: '#2dd4bf',
+    secondaryColor: '#ccfbf1',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-score-10k')
+  },
+  {
+    id: 'thorn_emerald',
+    name: 'Selos de Eldoria',
+    rarity: 'rare',
+    description: 'Borda esmeralda entrelaçada por espinhos arcanos e brotos luminosos.',
+    unlockLabel: 'Vença ao menos 2 expedições',
+    borderClass: 'border-emerald-400',
+    glowClass: 'shadow-[0_0_20px_rgba(16,185,129,0.65)]',
+    cornerClass: 'border-lime-300',
+    accentColor: '#10b981',
+    secondaryColor: '#bef264',
+    animated: true,
+    isUnlocked: (ctx) => ctx.clearedDungeonIds.length >= 2
   },
   {
     id: 'arcane_gold',
     name: 'Selo Arcano Dourado',
-    description: 'Borda dourada pulsante forjada para veteranos das expedições.',
+    rarity: 'epic',
+    description: 'Borda dupla dourada com gemas e runas gravadas para veteranos.',
     unlockLabel: 'Descubra 2 Easter Eggs ou vença 3 expedições',
     borderClass: 'border-amber-300',
     glowClass: 'shadow-[0_0_22px_rgba(251,191,36,0.65)]',
     cornerClass: 'border-yellow-200',
+    accentColor: '#fbbf24',
+    secondaryColor: '#fef08a',
     animated: true,
     isUnlocked: (ctx) => ctx.discoveredEasterEggs.length >= 2 || ctx.clearedDungeonIds.length >= 3
   },
   {
+    id: 'magma_forge',
+    name: 'Forja Incandescente',
+    rarity: 'epic',
+    description: 'Aro de magma vivo com runas ígneas e brasas pulsantes das Montanhas Dracônicas.',
+    unlockLabel: 'Vença O Pináculo Cinzento',
+    borderClass: 'border-orange-500',
+    glowClass: 'shadow-[0_0_24px_rgba(249,115,22,0.75)]',
+    cornerClass: 'border-amber-200',
+    accentColor: '#f97316',
+    secondaryColor: '#fde047',
+    animated: true,
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-pinaculo')
+  },
+  {
+    id: 'colosseum_glory',
+    name: 'Glória do Coliseu',
+    rarity: 'legendary',
+    description: 'Moldura esmeralda-dourada coroada com louros, runas e brilho dos campeões.',
+    unlockLabel: 'Vença o Torneio de Magia em qualquer dificuldade',
+    borderClass: 'border-emerald-400',
+    glowClass: 'shadow-[0_0_24px_rgba(52,211,153,0.72)]',
+    cornerClass: 'border-amber-300',
+    accentColor: '#34d399',
+    secondaryColor: '#fbbf24',
+    animated: true,
+    isUnlocked: (ctx) => ctx.clearedTournamentDifficulties.length > 0
+  },
+  {
     id: 'void_rift',
     name: 'Fenda do Vazio',
-    description: 'Anel violeta-ciano distorcendo o espaço em torno do retrato.',
-    unlockLabel: 'Descubra a Pérola das Profundezas ou o Olho do Abismo',
+    rarity: 'legendary',
+    description: 'Anel violeta-ciano com fendas dimensionais, runas abissais e faíscas orbitais.',
+    unlockLabel: 'Descubra a Concha das Profundezas ou o Corvo da Singularidade',
     borderClass: 'border-violet-400',
     glowClass: 'shadow-[0_0_24px_rgba(167,139,250,0.75)]',
     cornerClass: 'border-cyan-300',
+    accentColor: '#a855f7',
+    secondaryColor: '#38bdf8',
     animated: true,
     isUnlocked: (ctx) =>
       ctx.discoveredEasterEggs.includes('egg-abyss-pearl') ||
       ctx.discoveredEasterEggs.includes('egg-void-eye')
   },
   {
-    id: 'colosseum_glory',
-    name: 'Glória do Coliseu',
-    description: 'Moldura esmeralda-dourada dos vencedores da arena.',
-    unlockLabel: 'Vença o Torneio de Magia em qualquer dificuldade',
-    borderClass: 'border-emerald-400',
-    glowClass: 'shadow-[0_0_24px_rgba(52,211,153,0.72)]',
+    id: 'dragon_ember',
+    name: 'Escama do Dragão Ancião',
+    rarity: 'legendary',
+    description: 'Chifres dracônicos esculpidos, escamas flamejantes nos cantos, runas ígneas e brasas vivas.',
+    unlockLabel: 'Missão Simples: Acordando o Dragão Adormecido',
+    borderClass: 'border-red-500',
+    glowClass: 'shadow-[0_0_26px_rgba(239,68,68,0.8)]',
     cornerClass: 'border-amber-300',
+    accentColor: '#ef4444',
+    secondaryColor: '#fde047',
     animated: true,
-    isUnlocked: (ctx) => ctx.clearedTournamentDifficulties.length > 0
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'simple-wake-dragon')
   },
   {
     id: 'celestial_halo',
     name: 'Aura do Zênite',
-    description: 'Brilho sacro dourado-branco reservado às lendas celestiais.',
+    rarity: 'unique',
+    description: 'Filigrana divina alada com runas sagradas, raios celestiais e luz soberana.',
     unlockLabel: 'Descubra 5 Easter Eggs ou vença o Torneio Supremo',
     borderClass: 'border-yellow-200',
     glowClass: 'shadow-[0_0_28px_rgba(254,240,138,0.85)]',
     cornerClass: 'border-white',
+    accentColor: '#fde047',
+    secondaryColor: '#ffffff',
     animated: true,
     isUnlocked: (ctx) =>
       ctx.discoveredEasterEggs.length >= 5 ||
       ctx.clearedTournamentDifficulties.includes('supremo')
   },
   {
-    id: 'thorn_emerald',
-    name: 'Selos de Eldoria',
-    description: 'Borda esmeralda entrelaçada por espinhos arcanos.',
-    unlockLabel: 'Vença ao menos 2 expedições',
-    borderClass: 'border-emerald-400',
-    glowClass: 'shadow-[0_0_20px_rgba(16,185,129,0.65)]',
-    cornerClass: 'border-lime-300',
+    id: 'world_tree',
+    name: 'Coroa da Árvore-Mundo',
+    rarity: 'unique',
+    description: 'Galhos vivos entrelaçados, flores de cristal dourado nos cantos, runas élficas e pólen brilhante.',
+    unlockLabel: 'Missão: Conquistar O Bosque Élfico (Difícil)',
+    borderClass: 'border-emerald-300',
+    glowClass: 'shadow-[0_0_28px_rgba(52,211,153,0.85)]',
+    cornerClass: 'border-yellow-200',
+    accentColor: '#34d399',
+    secondaryColor: '#fef08a',
     animated: true,
-    isUnlocked: (ctx) => ctx.clearedDungeonIds.length >= 2
-  },
-  {
-    id: 'magma_forge',
-    name: 'Forja Incandescente',
-    description: 'Aro de magma vivo forjado nas Montanhas Dracônicas.',
-    unlockLabel: 'Vença O Pináculo Cinzento',
-    borderClass: 'border-orange-500',
-    glowClass: 'shadow-[0_0_24px_rgba(249,115,22,0.75)]',
-    cornerClass: 'border-amber-200',
-    animated: true,
-    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-pinaculo')
+    isUnlocked: (ctx) =>
+      hasClaimedMission(ctx, 'clear-dungeon-bosque-elfico-dificil') ||
+      ctx.clearedDungeonIds.includes('dungeon-bosque-elfico-dificil')
   }
 ];
 
 export interface CastStyleDefinition {
   id: CastStyleId;
   name: string;
+  rarity: EquipmentRarity;
   description: string;
   unlockLabel: string;
   accentColor: string;
+  secondaryColor: string;
   isUnlocked: (ctx: CosmeticUnlockContext) => boolean;
 }
 
@@ -806,58 +1101,132 @@ export const CAST_STYLES: CastStyleDefinition[] = [
   {
     id: 'standard',
     name: 'Círculo Arcano Padrão',
-    description: 'Anel de conjuração clássico com runas elementais.',
+    rarity: 'common',
+    description: 'Anel simples de conjuração inicial com traços geométricos mínimos.',
     unlockLabel: 'Disponível desde o início',
     accentColor: '#38bdf8',
+    secondaryColor: '#e0f2fe',
     isUnlocked: () => true
+  },
+  {
+    id: 'water_ring',
+    name: 'Anel das Marés',
+    rarity: 'common',
+    description: 'Dois círculos fluidos azuis com quatro gotas elementais nos pontos cardeais.',
+    unlockLabel: 'Missão Especial: Os Três Mosqueteiros',
+    accentColor: '#0ea5e9',
+    secondaryColor: '#bae6fd',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-three-musketeers')
+  },
+  {
+    id: 'earth_seal',
+    name: 'Selo de Basalto',
+    rarity: 'common',
+    description: 'Anel terroso sólido envolvendo um quadrado geométrico de rocha pura.',
+    unlockLabel: 'Missão Especial: Quarteto de Quatros',
+    accentColor: '#d97706',
+    secondaryColor: '#fde68a',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-quad-fours')
+  },
+  {
+    id: 'wind_spiral',
+    name: 'Brisa Circular',
+    rarity: 'common',
+    description: 'Dois anéis leves com três correntes curvas de vento girando suavemente.',
+    unlockLabel: 'Missão Especial: Golpe Arcano 50k',
+    accentColor: '#2dd4bf',
+    secondaryColor: '#ccfbf1',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-score-50k')
+  },
+  {
+    id: 'leaf_bloom',
+    name: 'Broto de Eldoria',
+    rarity: 'rare',
+    description: 'Três anéis botânicos com quatro pétalas geométricas e quatro runas élficas.',
+    unlockLabel: 'Missão Especial: Eco do Bosque Antigo',
+    accentColor: '#22c55e',
+    secondaryColor: '#bef264',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-elenari-with-quartz')
   },
   {
     id: 'runic_nova',
     name: 'Nova Rúnica Dupla',
-    description: 'Dois anéis rúnicos girando em sentido oposto durante o lançamento.',
+    rarity: 'rare',
+    description: 'Três anéis em contra-giro com hexagrama e seis runas arcanas gravadas.',
     unlockLabel: 'Descubra 1 Easter Egg de cenário',
     accentColor: '#34d399',
+    secondaryColor: '#fef08a',
     isUnlocked: (ctx) => ctx.discoveredEasterEggs.length >= 1
   },
   {
     id: 'meteor_impact',
     name: 'Impacto Meteórico',
-    description: 'Rastro diagonal de brasas e fagulhas azuis ao conjurar.',
-    unlockLabel: 'Descubra a Chama Azul da Forja (Pináculo Cinzento)',
+    rarity: 'epic',
+    description: 'Quatro círculos ígneos, losango duplo, oito runas e brasas azuis em órbita.',
+    unlockLabel: 'Descubra o Fragmento de Metal da Forja (Pináculo Cinzento)',
     accentColor: '#fb923c',
+    secondaryColor: '#38bdf8',
     isUnlocked: (ctx) => ctx.discoveredEasterEggs.includes('egg-pinaculo-flame')
   },
   {
     id: 'eclipse_pulse',
     name: 'Pulso do Eclipse',
-    description: 'Halo sombrio-carmesim pulsante envolvendo o impacto.',
-    unlockLabel: 'Descubra a Relíquia do Eclipse Silencioso',
+    rarity: 'epic',
+    description: 'Quatro anéis lunares, dez runas sombrias e crescente pulsante carmesim.',
+    unlockLabel: 'Descubra a Folha Seca do Eclipse (Sepulcro ou Fenda)',
     accentColor: '#c084fc',
+    secondaryColor: '#f43f5e',
     isUnlocked: (ctx) => ctx.discoveredEasterEggs.includes('egg-sepulcro-relic')
-  },
-  {
-    id: 'solar_zenith',
-    name: 'Zênite Celestial',
-    description: 'Raios solares radiais em explosão dourada no ápice do feitiço.',
-    unlockLabel: 'Descubra o Selo do Alfa Oculto (Assembleia Divina)',
-    accentColor: '#fde047',
-    isUnlocked: (ctx) => ctx.discoveredEasterEggs.includes('egg-celestial-sigil')
-  },
-  {
-    id: 'abyssal_vortex',
-    name: 'Vórtice do Abismo',
-    description: 'Espiral gravitacional sombria sugando a luz ao conjurar.',
-    unlockLabel: 'Vença O Vórtice do Vazio Abissal',
-    accentColor: '#a855f7',
-    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-vortice-vazio')
   },
   {
     id: 'crimson_judgment',
     name: 'Sentença de Alban',
-    description: 'Correntes carmesins-douradas estalando em cruz no impacto.',
+    rarity: 'legendary',
+    description: 'Cinco anéis, octagrama sagrado, doze runas e correntes carmesim-douradas em cruz.',
     unlockLabel: 'Vença O Escape do Anjo Alban',
     accentColor: '#fb7185',
+    secondaryColor: '#fde047',
     isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-fenda-espectros')
+  },
+  {
+    id: 'abyssal_vortex',
+    name: 'Vórtice do Abismo',
+    rarity: 'legendary',
+    description: 'Cinco círculos gravitacionais, espiral da singularidade, dezesseis runas e partículas cósmicas.',
+    unlockLabel: 'Vença O Vórtice do Vazio Abissal',
+    accentColor: '#a855f7',
+    secondaryColor: '#38bdf8',
+    isUnlocked: (ctx) => hasClearedPrefix(ctx, 'dungeon-vortice-vazio')
+  },
+  {
+    id: 'phoenix_wings',
+    name: 'Asas da Fênix',
+    rarity: 'legendary',
+    description: 'Cinco anéis flamejantes, par de asas de fogo simétricas, quatorze runas ígneas e brasas orbitais.',
+    unlockLabel: 'Missão Especial: Golpe Arcano 500k',
+    accentColor: '#f97316',
+    secondaryColor: '#fef08a',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-score-500k')
+  },
+  {
+    id: 'solar_zenith',
+    name: 'Zênite Celestial',
+    rarity: 'unique',
+    description: 'Seis círculos concêntricos, vinte runas em duplo contra-giro, dodecagrama solar e coroa de partículas.',
+    unlockLabel: 'Descubra o Pássaro Dourado do Zênite (Assembleia Divina)',
+    accentColor: '#fde047',
+    secondaryColor: '#ffffff',
+    isUnlocked: (ctx) => ctx.discoveredEasterEggs.includes('egg-celestial-sigil')
+  },
+  {
+    id: 'astral_serpent',
+    name: 'Ouroboros do Vazio',
+    rarity: 'unique',
+    description: 'Seis círculos cósmicos, serpente astral envolvendo o selo, vinte runas em dupla rotação e catorze estrelas.',
+    unlockLabel: 'Missão Especial: O Selo Definitivo',
+    accentColor: '#c084fc',
+    secondaryColor: '#38bdf8',
+    isUnlocked: (ctx) => hasClaimedMission(ctx, 'special-kairo-with-kohn')
   }
 ];
 
@@ -869,46 +1238,188 @@ export function getCastStyleMeta(id: CastStyleId = 'standard'): CastStyleDefinit
   return CAST_STYLES.find((s) => s.id === id) || CAST_STYLES[0];
 }
 
+export type CosmeticPreviewSpec =
+  | { kind: 'hairStyle'; id: AvatarConfig['hairStyle'] }
+  | { kind: 'hairColor'; color: string; highlight: string }
+  | { kind: 'eyeColor'; color: string }
+  | { kind: 'expression'; id: NonNullable<AvatarConfig['expression']> }
+  | { kind: 'robeStyle'; id: AvatarConfig['robeStyle'] }
+  | { kind: 'robeColor'; color: string; trim: string }
+  | { kind: 'accessory'; id: AvatarConfig['accessory'] }
+  | { kind: 'portraitFrame'; id: PortraitFrameId }
+  | { kind: 'castStyle'; id: CastStyleId }
+  | { kind: 'cardSkin'; id: CardSkinId };
+
 export interface MissionCosmeticReward {
   category:
     | 'Cabelo'
+    | 'Cor de Cabelo'
+    | 'Cor dos Olhos'
     | 'Expressão'
     | 'Manto'
     | 'Acessório'
     | 'Cor de Traje'
     | 'Moldura'
-    | 'Estilo de Conjuração';
+    | 'Estilo de Conjuração'
+    | 'Skin de Carta';
   label: string;
+  preview: CosmeticPreviewSpec;
 }
 
+// Distribuição 1:1 (primordialmente 1 visual por missão, sem sobreposição com cabelos/mantos/acessórios/cores)
 const EXTRA_MISSION_COSMETIC_REWARDS: Record<string, MissionCosmeticReward[]> = {
-  'tournament-win-facil': [{ category: 'Moldura', label: 'Glória do Coliseu' }],
-  'tournament-win-supremo': [{ category: 'Moldura', label: 'Aura do Zênite' }],
-  'clear-dungeon-pinaculo-medio': [{ category: 'Moldura', label: 'Forja Incandescente' }],
-  'special-egg-egg-abyss-pearl': [{ category: 'Moldura', label: 'Fenda do Vazio' }],
-  'special-egg-egg-pinaculo-flame': [{ category: 'Estilo de Conjuração', label: 'Impacto Meteórico' }],
-  'special-egg-egg-sepulcro-relic': [{ category: 'Estilo de Conjuração', label: 'Pulso do Eclipse' }],
-  'special-egg-egg-celestial-sigil': [{ category: 'Estilo de Conjuração', label: 'Zênite Celestial' }],
-  'clear-dungeon-vortice-vazio': [{ category: 'Estilo de Conjuração', label: 'Vórtice do Abismo' }],
-  'clear-dungeon-fenda-espectros': [{ category: 'Estilo de Conjuração', label: 'Sentença de Alban' }]
+  'clear-dungeon-cripta-subterranea-medio': [
+    { category: 'Moldura', label: 'Selo Arcano Dourado', preview: { kind: 'portraitFrame', id: 'arcane_gold' } }
+  ],
+  'special-egg-egg-abyss-pearl': [
+    { category: 'Moldura', label: 'Fenda do Vazio', preview: { kind: 'portraitFrame', id: 'void_rift' } }
+  ],
+  'clear-dungeon-refugio-costa-dificil': [
+    { category: 'Moldura', label: 'Glória do Coliseu', preview: { kind: 'portraitFrame', id: 'colosseum_glory' } }
+  ],
+  'tournament-win-supremo': [
+    { category: 'Moldura', label: 'Aura do Zênite', preview: { kind: 'portraitFrame', id: 'celestial_halo' } }
+  ],
+  'special-egg-egg-eldoria-rune': [
+    { category: 'Moldura', label: 'Selos de Eldoria', preview: { kind: 'portraitFrame', id: 'thorn_emerald' } }
+  ],
+  'clear-dungeon-pinaculo-expert': [
+    { category: 'Moldura', label: 'Forja Incandescente', preview: { kind: 'portraitFrame', id: 'magma_forge' } }
+  ],
+  'low-hands-dungeon-acampamento-ladroes-facil': [
+    { category: 'Estilo de Conjuração', label: 'Nova Rúnica Dupla', preview: { kind: 'castStyle', id: 'runic_nova' } }
+  ],
+  'no-contracts-dungeon-pinaculo-dificil': [
+    { category: 'Estilo de Conjuração', label: 'Impacto Meteórico', preview: { kind: 'castStyle', id: 'meteor_impact' } }
+  ],
+  'special-egg-egg-sepulcro-relic': [
+    { category: 'Estilo de Conjuração', label: 'Pulso do Eclipse', preview: { kind: 'castStyle', id: 'eclipse_pulse' } }
+  ],
+  'clear-dungeon-cupula-celestial': [
+    { category: 'Estilo de Conjuração', label: 'Zênite Celestial', preview: { kind: 'castStyle', id: 'solar_zenith' } }
+  ],
+  'clear-dungeon-vortice-vazio': [
+    { category: 'Estilo de Conjuração', label: 'Vórtice do Abismo', preview: { kind: 'castStyle', id: 'abyssal_vortex' } }
+  ],
+  'clear-dungeon-fenda-espectros-expert': [
+    { category: 'Estilo de Conjuração', label: 'Sentença de Alban', preview: { kind: 'castStyle', id: 'crimson_judgment' } }
+  ],
+  'clear-dungeon-laboratorio-kairo-expert': [
+    { category: 'Skin de Carta', label: 'Ouro Imperial', preview: { kind: 'cardSkin', id: 'gilded_royal' } }
+  ],
+  'low-hands-dungeon-sepulcro-dificil': [
+    { category: 'Skin de Carta', label: 'Eclipse Carmesim', preview: { kind: 'cardSkin', id: 'blood_eclipse' } }
+  ],
+  'no-contracts-dungeon-vortice-vazio': [
+    { category: 'Skin de Carta', label: 'Obsidiana do Vazio', preview: { kind: 'cardSkin', id: 'void_obsidian' } }
+  ],
+  'low-hands-dungeon-cupula-celestial-expert': [
+    { category: 'Skin de Carta', label: 'Marfim Celestial', preview: { kind: 'cardSkin', id: 'celestial_ivory' } }
+  ],
+  'endless-floor-20': [
+    { category: 'Skin de Carta', label: 'Coroa do Coliseu Arcano', preview: { kind: 'cardSkin', id: 'tournament_champion' } }
+  ],
+  // 18 novos equipáveis (4 simples + 2 complexos de cada tipo) povoando missões
+  'simple-defeat-enemies': [
+    { category: 'Moldura', label: 'Presa do Lobo', preview: { kind: 'portraitFrame', id: 'wolf_fang' } }
+  ],
+  'simple-discard-cards': [
+    { category: 'Moldura', label: 'Ondas da Maré', preview: { kind: 'portraitFrame', id: 'water_ripple' } }
+  ],
+  'simple-win-dungeon': [
+    { category: 'Moldura', label: 'Bastião de Pedra', preview: { kind: 'portraitFrame', id: 'stone_bastion' } }
+  ],
+  'special-score-10k': [
+    { category: 'Moldura', label: 'Pluma do Zéfiro', preview: { kind: 'portraitFrame', id: 'wind_feather' } }
+  ],
+  'simple-wake-dragon': [
+    { category: 'Moldura', label: 'Escama do Dragão Ancião', preview: { kind: 'portraitFrame', id: 'dragon_ember' } }
+  ],
+  'clear-dungeon-bosque-elfico-dificil': [
+    { category: 'Moldura', label: 'Coroa da Árvore-Mundo', preview: { kind: 'portraitFrame', id: 'world_tree' } }
+  ],
+  'simple-cast-spells': [
+    { category: 'Skin de Carta', label: 'Maré Cristalina', preview: { kind: 'cardSkin', id: 'ocean_tide' } }
+  ],
+  'clear-dungeon-acampamento-ladroes-facil': [
+    { category: 'Skin de Carta', label: 'Basalto Ancestral', preview: { kind: 'cardSkin', id: 'terracotta_earth' } }
+  ],
+  'special-score-30k': [
+    { category: 'Skin de Carta', label: 'Seda dos Ventos', preview: { kind: 'cardSkin', id: 'breeze_silk' } }
+  ],
+  'special-two-ducks': [
+    { category: 'Skin de Carta', label: 'Herbário Selvagem', preview: { kind: 'cardSkin', id: 'wild_flora' } }
+  ],
+  'special-ryone-with-bia': [
+    { category: 'Skin de Carta', label: 'Pluma do Corvo Sombrio', preview: { kind: 'cardSkin', id: 'shadow_raven' } }
+  ],
+  'special-score-1m': [
+    { category: 'Skin de Carta', label: 'Escamas do Cataclismo', preview: { kind: 'cardSkin', id: 'draconic_cataclysm' } }
+  ],
+  'special-three-musketeers': [
+    { category: 'Estilo de Conjuração', label: 'Anel das Marés', preview: { kind: 'castStyle', id: 'water_ring' } }
+  ],
+  'special-quad-fours': [
+    { category: 'Estilo de Conjuração', label: 'Selo de Basalto', preview: { kind: 'castStyle', id: 'earth_seal' } }
+  ],
+  'special-score-50k': [
+    { category: 'Estilo de Conjuração', label: 'Brisa Circular', preview: { kind: 'castStyle', id: 'wind_spiral' } }
+  ],
+  'special-elenari-with-quartz': [
+    { category: 'Estilo de Conjuração', label: 'Broto de Eldoria', preview: { kind: 'castStyle', id: 'leaf_bloom' } }
+  ],
+  'special-score-500k': [
+    { category: 'Estilo de Conjuração', label: 'Asas da Fênix', preview: { kind: 'castStyle', id: 'phoenix_wings' } }
+  ],
+  'special-kairo-with-kohn': [
+    { category: 'Estilo de Conjuração', label: 'Ouroboros do Vazio', preview: { kind: 'castStyle', id: 'astral_serpent' } }
+  ]
 };
 
 export function getMissionRewardCosmetics(missionId: string): MissionCosmeticReward[] {
   const rewards: MissionCosmeticReward[] = [];
   for (const h of UNLOCKABLE_HAIR_STYLES) {
-    if (h.missionId === missionId) rewards.push({ category: 'Cabelo', label: h.label });
+    if (h.missionId === missionId) {
+      rewards.push({ category: 'Cabelo', label: h.label, preview: { kind: 'hairStyle', id: h.id } });
+    }
+  }
+  for (const hc of UNLOCKABLE_HAIR_COLORS) {
+    if (hc.missionId === missionId) {
+      rewards.push({
+        category: 'Cor de Cabelo',
+        label: hc.label,
+        preview: { kind: 'hairColor', color: hc.color, highlight: hc.highlight }
+      });
+    }
+  }
+  for (const ec of UNLOCKABLE_EYE_COLORS) {
+    if (ec.missionId === missionId) {
+      rewards.push({ category: 'Cor dos Olhos', label: ec.label, preview: { kind: 'eyeColor', color: ec.color } });
+    }
   }
   for (const ex of UNLOCKABLE_EXPRESSIONS) {
-    if (ex.missionId === missionId) rewards.push({ category: 'Expressão', label: ex.label });
+    if (ex.missionId === missionId) {
+      rewards.push({ category: 'Expressão', label: ex.label, preview: { kind: 'expression', id: ex.id } });
+    }
   }
   for (const rb of UNLOCKABLE_ROBES) {
-    if (rb.missionId === missionId) rewards.push({ category: 'Manto', label: rb.label });
+    if (rb.missionId === missionId) {
+      rewards.push({ category: 'Manto', label: rb.label, preview: { kind: 'robeStyle', id: rb.id } });
+    }
   }
   for (const acc of UNLOCKABLE_ACCESSORIES) {
-    if (acc.missionId === missionId) rewards.push({ category: 'Acessório', label: acc.label });
+    if (acc.missionId === missionId) {
+      rewards.push({ category: 'Acessório', label: acc.label, preview: { kind: 'accessory', id: acc.id } });
+    }
   }
   for (const rc of UNLOCKABLE_ROBE_COLORS) {
-    if (rc.missionId === missionId) rewards.push({ category: 'Cor de Traje', label: rc.label });
+    if (rc.missionId === missionId) {
+      rewards.push({
+        category: 'Cor de Traje',
+        label: rc.label,
+        preview: { kind: 'robeColor', color: rc.color, trim: rc.trim }
+      });
+    }
   }
   const extra = EXTRA_MISSION_COSMETIC_REWARDS[missionId];
   if (extra) rewards.push(...extra);

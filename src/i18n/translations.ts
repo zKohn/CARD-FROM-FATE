@@ -2,7 +2,6 @@
 // PT-BR é canônico inline (0 KB extra). Demais idiomas são carregados sob demanda via code-splitting.
 import type {
   BeingDimension,
-  BeingForm,
   BeingPower,
   CardSuit,
   ContractItem,
@@ -573,11 +572,6 @@ export function translateDimension(lang: AppLanguage, dim: BeingDimension): stri
     EN_DIMENSIONS[dim] ??
     dim
   );
-}
-
-export function translateBeingForm(lang: AppLanguage, form: BeingForm): string {
-  if (lang === 'pt-BR') return form;
-  return getLoadedLocalePack(lang)?.ui.beingForms[form] ?? form;
 }
 
 export function translateBeingPower(lang: AppLanguage, power: BeingPower): string {

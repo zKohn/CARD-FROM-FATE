@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { CardSuit, CastStyleId } from '../types';
 import { getCastStyleMeta } from '../data/cosmeticsAndEasterEggs';
+import { CastCircleSvg } from './CastCircleSvg';
 import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
 
@@ -19,6 +20,7 @@ export interface AttackFXState {
 interface AttackProjectileFXProps {
   fxState: AttackFXState | null;
   onImpact: () => void;
+  onNearComplete?: () => void;
   onComplete: () => void;
   onTickDamage?: (currentDamage: number) => void;
   onScreenShakeContinuous?: (active: boolean, isOverkill?: boolean) => void;
@@ -64,6 +66,7 @@ export function classifySpellAnimation(comboName?: string): SpellAnimationKind {
 export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   fxState,
   onImpact,
+  onNearComplete,
   onComplete,
   onTickDamage,
   onScreenShakeContinuous,
@@ -88,11 +91,13 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
   });
 
   const onImpactRef = useRef(onImpact);
+  const onNearCompleteRef = useRef(onNearComplete);
   const onCompleteRef = useRef(onComplete);
   const onTickDamageRef = useRef(onTickDamage);
   const onScreenShakeRef = useRef(onScreenShakeContinuous);
 
   onImpactRef.current = onImpact;
+  onNearCompleteRef.current = onNearComplete;
   onCompleteRef.current = onComplete;
   onTickDamageRef.current = onTickDamage;
   onScreenShakeRef.current = onScreenShakeContinuous;
@@ -274,6 +279,12 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
       onScreenShakeRef.current?.(true, isOverkill);
     }, castDuration + travelDuration + barrageDuration);
 
+    // FASE 4B: 0,3s ANTES DO FIM DOS EFEITOS (início antecipado para diálogos maiores)
+    const nearCompleteDelay = Math.max(castDuration + travelDuration + barrageDuration, totalDuration - 300);
+    const nearCompleteTimer = setTimeout(() => {
+      onNearCompleteRef.current?.();
+    }, nearCompleteDelay);
+
     // FASE 5: FINALIZADO
     const completeTimer = setTimeout(() => {
       setPhase('done');
@@ -285,6 +296,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
       clearTimeout(travelTimer);
       clearTimeout(barrageTimer);
       clearTimeout(climaxTimer);
+      clearTimeout(nearCompleteTimer);
       clearTimeout(completeTimer);
       onScreenShakeRef.current?.(false, false);
     };
@@ -957,8 +969,8 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
             style={{ animationDuration: '0.9s' }}
           />
 
-          {/* Camada exclusiva do Estilo de Conjuração desbloqueável */}
-          {activeCastStyle !== 'standard' && (
+          {/* Camada exclusiva do Estilo de Conjuração desbloqueável (Raro+) */}
+          {castStyleMeta.rarity !== 'common' && (
             <>
               <div
                 aria-hidden="true"
@@ -967,14 +979,14 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                   background: `radial-gradient(circle, ${theme.coreGlow} 0%, ${castStyleMeta.accentColor}44 45%, transparent 72%)`
                 }}
               />
-              {activeCastStyle === 'runic_nova' && (
+              {(activeCastStyle === 'runic_nova' || activeCastStyle === 'leaf_bloom') && (
                 <div
                   aria-hidden="true"
                   className="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border-4 border-dashed animate-spin pointer-events-none"
                   style={{ borderColor: castStyleMeta.accentColor, animationDuration: '2.4s' }}
                 />
               )}
-              {activeCastStyle === 'meteor_impact' && (
+              {(activeCastStyle === 'meteor_impact' || activeCastStyle === 'phoenix_wings') && (
                 <div
                   aria-hidden="true"
                   className="absolute w-44 h-44 sm:w-60 sm:h-60 rotate-45 border-2 animate-ping pointer-events-none"
@@ -988,17 +1000,17 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                   style={{ borderColor: castStyleMeta.accentColor, boxShadow: `0 0 38px ${castStyleMeta.accentColor}` }}
                 />
               )}
-              {activeCastStyle === 'solar_zenith' && (
+              {(activeCastStyle === 'solar_zenith' || activeCastStyle === 'astral_serpent') && (
                 <div
                   aria-hidden="true"
                   className="absolute w-60 h-60 sm:w-76 sm:h-76 rounded-full border-2 animate-spin pointer-events-none"
                   style={{
-                    borderColor: `${castStyleMeta.accentColor} #ffffff transparent #ffffff`,
+                    borderColor: `${castStyleMeta.accentColor} ${castStyleMeta.secondaryColor} transparent ${castStyleMeta.secondaryColor}`,
                     animationDuration: '1.8s'
                   }}
                 />
               )}
-              {activeCastStyle === 'abyssal_vortex' && (
+              {(activeCastStyle === 'abyssal_vortex' || activeCastStyle === 'astral_serpent') && (
                 <div
                   aria-hidden="true"
                   className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-[5px] border-dotted animate-spin pointer-events-none"
@@ -1027,185 +1039,63 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
             </>
           )}
 
-          {/* 3. Mandala Sagrada Rúnica Externa (Giro Arcano no Sentido Horário) */}
-          <svg
-            viewBox="0 0 200 200"
-            className="w-48 h-48 sm:w-64 sm:h-64 animate-arcane-mandala overflow-visible absolute pointer-events-none drop-shadow-[0_0_16px_rgba(255,255,255,0.7)]"
-          >
-            {/* Círculo Perimetral Pontilhado de Contenção */}
-            <circle
-              cx="100"
-              cy="100"
-              r="94"
-              fill="none"
-              stroke={theme.strokeColor}
-              strokeWidth="1.5"
-              strokeDasharray="4 4"
-              opacity="0.8"
-            />
-            {/* Trilho de Runas Antigas (Elder Futhark) */}
-            <circle
-              cx="100"
-              cy="100"
-              r="87"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="2"
-              opacity="0.9"
-            />
-            <circle
-              cx="100"
-              cy="100"
-              r="73"
-              fill="none"
-              stroke={theme.strokeColor}
-              strokeWidth="1.5"
-              strokeDasharray="8 6"
-              opacity="0.85"
-            />
-
-            {/* Runas Arcanas Gravadas em Círculo (12 Glifos Antigos) */}
-            {[
-              { char: 'ᚠ', deg: 0 },
-              { char: 'ᚢ', deg: 30 },
-              { char: 'ᚦ', deg: 60 },
-              { char: 'ᚨ', deg: 90 },
-              { char: 'ᚱ', deg: 120 },
-              { char: 'ᚲ', deg: 150 },
-              { char: 'ᚷ', deg: 180 },
-              { char: 'ᚹ', deg: 210 },
-              { char: 'ᚺ', deg: 240 },
-              { char: 'ᚾ', deg: 270 },
-              { char: 'ᛁ', deg: 300 },
-              { char: 'ᛃ', deg: 330 },
-            ].map((rune, idx) => {
-              const rad = (rune.deg * Math.PI) / 180;
-              const rx = 100 + 80 * Math.cos(rad);
-              const ry = 100 + 80 * Math.sin(rad);
-              return (
-                <text
-                  key={`rune-${idx}`}
-                  x={rx}
-                  y={ry}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize="10"
-                  fontWeight="bold"
-                  fill="#ffffff"
-                  transform={`rotate(${rune.deg + 90}, ${rx}, ${ry})`}
-                  style={{ filter: `drop-shadow(0 0 4px ${theme.coreGlow})` }}
-                >
-                  {rune.char}
-                </text>
-              );
-            })}
-
-            {/* Geometria Sagrada: Octagrama Místico (Dois Quadrados Intercalados a 45 Graus) */}
-            <rect
-              x="53"
-              y="53"
-              width="94"
-              height="94"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="1.6"
-              strokeDasharray="12 4"
-              opacity="0.85"
-              transform="rotate(0 100 100)"
-            />
-            <rect
-              x="53"
-              y="53"
-              width="94"
-              height="94"
-              fill="none"
-              stroke={theme.strokeColor}
-              strokeWidth="1.6"
-              strokeDasharray="12 4"
-              opacity="0.85"
-              transform="rotate(45 100 100)"
-            />
-
-            {/* 8 Raios Solares Interiores Conectando ao Núcleo */}
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-              <line
-                key={`spoke-${deg}`}
-                x1={100 + 26 * Math.cos((deg * Math.PI) / 180)}
-                y1={100 + 26 * Math.sin((deg * Math.PI) / 180)}
-                x2={100 + 52 * Math.cos((deg * Math.PI) / 180)}
-                y2={100 + 52 * Math.sin((deg * Math.PI) / 180)}
-                stroke="#ffffff"
-                strokeWidth="1.5"
-                opacity="0.75"
-              />
-            ))}
-          </svg>
-
-          {/* 4. Anel Astral em Contra-Giro com Estrelas Celestes */}
-          <svg
-            viewBox="0 0 200 200"
-            className="w-40 h-40 sm:w-52 sm:h-52 animate-counter-spin overflow-visible absolute pointer-events-none"
-          >
-            <circle
-              cx="100"
-              cy="100"
-              r="48"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="1.5"
-              strokeDasharray="6 8"
-              opacity="0.9"
-            />
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => {
-              const rad = (deg * Math.PI) / 180;
-              const starX = 100 + 48 * Math.cos(rad);
-              const starY = 100 + 48 * Math.sin(rad);
-              return (
-                <text
-                  key={`star-${i}`}
-                  x={starX}
-                  y={starY}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize="9"
-                  fill="#ffffff"
-                  transform={`rotate(${deg}, ${starX}, ${starY})`}
-                  style={{ filter: `drop-shadow(0 0 5px #ffffff)` }}
-                >
-                  {i % 2 === 0 ? '✦' : '✧'}
-                </text>
-              );
-            })}
-          </svg>
-
-          {/* 5. Super Estrela Arcana de 8 Pontas Radiante (Conforme Desenho do Usuário) */}
-          <div className="absolute inset-0 flex items-center justify-center animate-star-flare pointer-events-none">
-            {/* Feixes Cardinais Principais com Efeito Prisma/Diamante */}
-            <div className="absolute w-52 h-4 sm:w-72 sm:h-5 bg-gradient-to-r from-transparent via-white to-transparent rounded-full opacity-95 shadow-[0_0_35px_#ffffff]" />
-            <div className="absolute w-4 h-52 sm:w-5 sm:h-72 bg-gradient-to-b from-transparent via-white to-transparent rounded-full opacity-95 shadow-[0_0_35px_#ffffff]" />
-            {/* Feixes Diagonais Secundários em X */}
-            <div className="absolute w-40 h-2.5 sm:w-56 sm:h-3 bg-gradient-to-r from-transparent via-white to-transparent rounded-full rotate-45 opacity-90 shadow-[0_0_24px_#ffffff]" />
-            <div className="absolute w-40 h-2.5 sm:w-56 sm:h-3 bg-gradient-to-r from-transparent via-white to-transparent rounded-full -rotate-45 opacity-90 shadow-[0_0_24px_#ffffff]" />
-          </div>
-
-          {/* 6. Orbe de Carga de Plasma Denso */}
-          <div
-            className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full ${theme.blastColor} animate-charge-pulse opacity-85 shadow-[0_0_50px_${theme.coreGlow}]`}
+          {/* 3. Círculo de Conjuração Progressivo por Raridade (Básico minimalista -> Único com 6 anéis, 20 runas e partículas) */}
+          <CastCircleSvg
+            castStyle={activeCastStyle}
+            strokeColor={theme.strokeColor}
+            coreGlow={theme.coreGlow}
+            className="w-48 h-48 sm:w-64 sm:h-64 absolute pointer-events-none drop-shadow-[0_0_16px_rgba(255,255,255,0.7)]"
           />
 
-          {/* 7. Núcleo Incandescente com Diamante Místico e Ícone Elemental */}
+          {/* 4. Super Estrela Arcana de 8 Pontas Radiante (escala com o prestígio do círculo) */}
+          {castStyleMeta.rarity !== 'common' && (
+            <div
+              className={`absolute inset-0 flex items-center justify-center animate-star-flare pointer-events-none ${
+                castStyleMeta.rarity === 'rare' ? 'scale-75 opacity-65' : ''
+              }`}
+            >
+              {/* Feixes Cardinais Principais com Efeito Prisma/Diamante */}
+              <div className="absolute w-52 h-4 sm:w-72 sm:h-5 bg-gradient-to-r from-transparent via-white to-transparent rounded-full opacity-95 shadow-[0_0_35px_#ffffff]" />
+              <div className="absolute w-4 h-52 sm:w-5 sm:h-72 bg-gradient-to-b from-transparent via-white to-transparent rounded-full opacity-95 shadow-[0_0_35px_#ffffff]" />
+              {(castStyleMeta.rarity === 'legendary' || castStyleMeta.rarity === 'unique') && (
+                <>
+                  {/* Feixes Diagonais Secundários em X */}
+                  <div className="absolute w-40 h-2.5 sm:w-56 sm:h-3 bg-gradient-to-r from-transparent via-white to-transparent rounded-full rotate-45 opacity-90 shadow-[0_0_24px_#ffffff]" />
+                  <div className="absolute w-40 h-2.5 sm:w-56 sm:h-3 bg-gradient-to-r from-transparent via-white to-transparent rounded-full -rotate-45 opacity-90 shadow-[0_0_24px_#ffffff]" />
+                </>
+              )}
+            </div>
+          )}
+
+          {/* 5. Orbe de Carga de Plasma Denso */}
+          <div
+            className={`${
+              castStyleMeta.rarity === 'common'
+                ? 'w-20 h-20 sm:w-24 sm:h-24 opacity-70'
+                : 'w-28 h-28 sm:w-36 sm:h-36 opacity-85'
+            } rounded-full ${theme.blastColor} animate-charge-pulse shadow-[0_0_50px_${theme.coreGlow}]`}
+          />
+
+          {/* 6. Núcleo Incandescente com Diamante Místico e Ícone Elemental */}
           <div className="absolute w-14 h-14 sm:w-16 sm:h-16 rounded-xl rotate-45 bg-white shadow-[0_0_40px_#ffffff] flex items-center justify-center border-2 border-amber-200">
             <span className="-rotate-45 text-lg sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
               {theme.icon}
             </span>
           </div>
 
-          {/* 8. Motes Arcanos Flutuantes Orbitando a Conjuração */}
-          <div className="absolute w-44 h-44 animate-spin pointer-events-none" style={{ animationDuration: '6s' }}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#fff]" />
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fde047]" />
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]" />
-          </div>
+          {/* 7. Motes Arcanos Flutuantes Orbitando a Conjuração (apenas círculos Épicos+) */}
+          {(castStyleMeta.rarity === 'epic' ||
+            castStyleMeta.rarity === 'legendary' ||
+            castStyleMeta.rarity === 'unique') && (
+            <div className="absolute w-48 h-48 animate-spin pointer-events-none" style={{ animationDuration: '5.5s' }}>
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#fff]" />
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fde047]" />
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]" />
+              {(castStyleMeta.rarity === 'legendary' || castStyleMeta.rarity === 'unique') && (
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-fuchsia-300 shadow-[0_0_12px_#e879f9]" />
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -1362,8 +1252,8 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
               className={`w-56 h-56 sm:w-72 sm:h-72 rounded-full ${theme.blastColor} animate-impact-expand opacity-95`}
             />
 
-            {/* Clímax exclusivo do Estilo de Conjuração desbloqueável */}
-            {activeCastStyle !== 'standard' && (
+            {/* Clímax exclusivo do Estilo de Conjuração desbloqueável (Raro+) */}
+            {castStyleMeta.rarity !== 'common' && (
               <>
                 <div
                   aria-hidden="true"
@@ -1373,7 +1263,7 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                     boxShadow: `0 0 50px ${castStyleMeta.accentColor}`
                   }}
                 />
-                {(activeCastStyle === 'solar_zenith' || activeCastStyle === 'runic_nova') && (
+                {(activeCastStyle === 'solar_zenith' || activeCastStyle === 'runic_nova' || activeCastStyle === 'phoenix_wings') && (
                   <div
                     aria-hidden="true"
                     className="absolute w-80 h-5 rotate-0 rounded-full blur-[1px] animate-pulse pointer-events-none"
@@ -1387,14 +1277,14 @@ export const AttackProjectileFX: React.FC<AttackProjectileFXProps> = ({
                     style={{ borderColor: castStyleMeta.accentColor, animationDuration: '0.85s' }}
                   />
                 )}
-                {activeCastStyle === 'meteor_impact' && (
+                {(activeCastStyle === 'meteor_impact' || activeCastStyle === 'phoenix_wings') && (
                   <div
                     aria-hidden="true"
                     className="absolute w-64 h-64 rotate-45 border-4 pointer-events-none animate-shockwave-expand"
                     style={{ borderColor: castStyleMeta.accentColor }}
                   />
                 )}
-                {activeCastStyle === 'abyssal_vortex' && (
+                {(activeCastStyle === 'abyssal_vortex' || activeCastStyle === 'astral_serpent') && (
                   <div
                     aria-hidden="true"
                     className="absolute w-56 h-56 rounded-full border-4 border-dashed animate-spin pointer-events-none"

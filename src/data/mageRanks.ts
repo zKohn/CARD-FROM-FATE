@@ -31,7 +31,7 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     family: 'Família Voltia',
     era: 'Há 280 anos',
     story:
-      'Maga da luz radiante que desceu às profundezas da terra para derrotar o Dragão das Terras Profundas, salvando a humanidade da extinção. Tornou-se a primeira Reitora e Grã-Mestra da Academia Real Arcana, ensinando as virtudes da proteção e da retribuição.',
+      'Maga da luz radiante que desceu às profundezas da terra para derrotar o Dragão das Terras Profundas, salvando a humanidade da extinção. Tornou-se a primeira Reitora da Academia Real Arcana e Mestra da Academia de Batalha do Leste, ensinando as virtudes da luz, proteção e retribuição.',
     icon: '☀️'
   },
   {
@@ -42,7 +42,7 @@ export const ANCIENT_MAGES: AncientMageLore[] = [
     family: 'Família Sensen',
     era: 'Há 340 anos',
     story:
-      'Gênio precoce sem precedentes. Salvou incontáveis metrópoles de infestações colossais de monstros e feras míticas. Contudo, ao mergulhar nos segredos arcanos de controle mental dos monges antigos da família Sensen, sua mente foi corrompida pelo delírio de onipotência antes de ser contido por Kohn Zencard.',
+      'Na juventude, ficou conhecido como o Gênio Proibido da Luz: um prodígio sem precedentes que salvou incontáveis metrópoles de infestações colossais e refinou o Grimório Iluminado (sua fase retratada no Torneio das Lendas). Contudo, ao mergulhar nos segredos arcanos de controle mental dos monges antigos da família Sensen, sua mente foi corrompida pelo delírio de onipotência, tornando-se o Conjurador Corrompido até ser selado por Kohn Zencard.',
     icon: '👁️'
   },
   {

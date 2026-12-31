@@ -115,7 +115,7 @@ export interface TournamentMage {
 const makeAvatar = (
   id: string,
   name: string,
-  race: 'Humano' | 'Elfo' | 'Draconiano',
+  race: 'Humano' | 'Elfo' | 'Draconiano' | 'Monstro',
   gender: 'masculino' | 'feminino',
   skinColor: string,
   skinShadow: string,
@@ -129,13 +129,15 @@ const makeAvatar = (
   accessory: AvatarConfig['accessory'],
   elementAura: AvatarConfig['elementAura'],
   expression: AvatarConfig['expression'] = 'focused',
-  accessoryColor?: string
+  accessoryColor?: string,
+  creatureVariant?: string
 ): AvatarConfig => ({
   id,
   name,
   race,
   gender,
   creatureForm: 'humanoid',
+  ...(creatureVariant ? { creatureVariant } : {}),
   skinColor,
   skinShadow,
   hairStyle,
@@ -291,11 +293,15 @@ export const TOURNAMENT_CHAMPIONS: TournamentMage[] = [
       disableRandomFairy: true,
       discardRandomOnPlay: 1
     }
-  },
+  }
+];
+
+export const TOURNAMENT_MAGES: TournamentMage[] = [
+  ...TOURNAMENT_CHAMPIONS,
   {
     id: 'tour-champ-orin',
     name: 'Orin Zencard',
-    title: 'Soberano do Coliseu',
+    title: 'Herdeiro do Coliseu',
     element: 'void',
     avatarConfig: makeAvatar(
       'tour-champ-orin',
@@ -316,23 +322,8 @@ export const TOURNAMENT_CHAMPIONS: TournamentMage[] = [
       'heroic',
       '#fbbf24'
     ),
-    dialogue: 'Carrego o sangue de Kohn Zencard. Neste Coliseu, nenhuma farsa se repete duas vezes.',
-    isChampion: true,
-    signatureModifier: {
-      id: 'unique_final_rule',
-      isUniqueFinal: true,
-      name: 'Sentença do Soberano',
-      description: 'Nenhuma mão de pôquer pode ser repetida, 1 Fada é silenciada por rodada e sua mão perde -1 carta máxima.',
-      icon: '👑',
-      forbidRepeatHands: true,
-      disableRandomFairy: true,
-      handSizeDelta: -1
-    }
-  }
-];
-
-export const TOURNAMENT_MAGES: TournamentMage[] = [
-  ...TOURNAMENT_CHAMPIONS,
+    dialogue: 'Carrego o sangue de Kohn Zencard. Neste Coliseu, nenhuma farsa se repete duas vezes.'
+  },
   {
     id: 'tour-npc-kael',
     name: 'Kaelen Brasa',
@@ -443,7 +434,7 @@ export const TOURNAMENT_MAGES: TournamentMage[] = [
     title: 'Veterano da Guarda',
     element: 'air',
     avatarConfig: makeAvatar('tour-npc-garrick', 'Garrick Trovão', 'Humano', 'masculino', '#8d5524', '#5c3317', 'imperial_mustache', '#1c1917', '#57534e', '#38bdf8', 'armored', '#1e3a8a', '#93c5fd', 'none', 'air', 'heroic'),
-    dialogue: 'Treinta anos de serviço não se dobram a qualquer carta!'
+    dialogue: 'Trinta anos de serviço não se dobram a qualquer carta!'
   },
   {
     id: 'tour-npc-iris',
@@ -490,7 +481,7 @@ export const TOURNAMENT_MAGES: TournamentMage[] = [
     name: 'Kaia Maré-Alta',
     title: 'Sereia da Guilda Azul',
     element: 'water',
-    avatarConfig: makeAvatar('tour-npc-kaia', 'Kaia Maré-Alta', 'Elfo', 'feminino', '#e0f2fe', '#7dd3fc', 'long_wavy', '#0284c7', '#bae6fd', '#0ea5e9', 'ethereal', '#0c4a6e', '#38bdf8', 'circlet', 'water', 'smiling'),
+    avatarConfig: makeAvatar('tour-npc-kaia', 'Kaia Maré-Alta', 'Monstro', 'feminino', '#06b6d4', '#0e7490', 'long_wavy', '#0284c7', '#bae6fd', '#38bdf8', 'ethereal', '#0c4a6e', '#38bdf8', 'siren_comb', 'water', 'smiling', '#38bdf8', 'mermaid'),
     dialogue: 'As correntes do Coliseu nunca mentem!'
   },
   {
@@ -555,7 +546,7 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
   {
     id: 'tour-legend-kohn',
     name: 'Kohn Zencard',
-    title: 'O Arquiteto do Vazio',
+    title: 'O Mago do Vazio Primordial',
     element: 'void',
     avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['kohn-zencard'], 'tour-legend-kohn', 'Kohn Zencard'),
     dialogue: 'Sele suas dúvidas diante do horizonte de eventos. Mostre se merece sentar-se entre as lendas!',
@@ -574,7 +565,7 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
   {
     id: 'tour-legend-bia',
     name: 'Bia Noir',
-    title: 'Imperatriz da Noite Eterna',
+    title: 'A Imperatriz da Noite Eterna',
     element: 'dark',
     avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-bia-noir-cacadora'], 'tour-legend-bia', 'Bia Noir'),
     dialogue: 'As sombras do Clã Noir já venceram guerras antes de você abrir seu primeiro grimório.',
@@ -592,16 +583,16 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
   {
     id: 'tour-legend-alice',
     name: 'Alice Voltia',
-    title: 'Mestra da Academia do Leste',
-    element: 'air',
+    title: 'A Santa da Luz Eterna',
+    element: 'light',
     avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['alice-voltia'], 'tour-legend-alice', 'Alice Voltia'),
-    dialogue: 'Agora sem pegadinhas de aula! Vamos ver se meu aluno favorito aprendeu tudo direitinho!',
+    dialogue: 'Agora sem pegadinhas de aula! Vamos ver se meu aluno favorito aprendeu tudo sob a Luz Sagrada!',
     isChampion: true
   },
   {
     id: 'tour-legend-quartz',
     name: 'John Quartz',
-    title: 'O Primeiro Portador do Joker',
+    title: 'O Conjurador Transcendente',
     element: 'fire',
     avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['john-quartz'], 'tour-legend-quartz', 'John Quartz'),
     dialogue: 'O Carvalho Ancestral e a Máscara do Joker me trouxeram até aqui. Encare o original!',
@@ -612,17 +603,23 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
     name: 'Kairo Sensen',
     title: 'O Gênio Proibido da Luz',
     element: 'light',
-    avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-boss-kairo-sensen-master'], 'tour-legend-kairo', 'Kairo Sensen'),
-    dialogue: 'Will construiu muralhas e Kohn me selou por medo — neste Coliseu minha Luz provará a verdade absoluta!',
+    avatarConfig: {
+      ...toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-boss-kairo-sensen-master'], 'tour-legend-kairo', 'Kairo Sensen'),
+      robeColor: '#1e3a8a',
+      robeTrimColor: '#fde047',
+      eyeColor: '#fbbf24',
+      elementAura: 'light'
+    },
+    dialogue: 'Antes de qualquer selo ou heresia, minha Luz salvou reinos inteiros — neste Coliseu provarei a verdade absoluta!',
     isChampion: true
   },
   {
     id: 'tour-legend-will',
     name: 'Will Sensen',
-    title: 'Fundador das Muralhas Arcanas',
+    title: 'O Primeiro Mago do Mundo',
     element: 'light',
     avatarConfig: toHumanoidAvatar(ANCIENT_MAGE_AVATARS['will-sensen'], 'tour-legend-will', 'Will Sensen'),
-    dialogue: 'Protegi o continente com fórmulas perfeitas. Teste sua disciplina diante do fundador!',
+    dialogue: 'Protegi o continente com fórmulas perfeitas. Teste sua disciplina diante do primeiro mago!',
     isChampion: true
   },
   {
@@ -638,7 +635,7 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
     name: 'Elenari, Alta Sacerdotisa',
     title: 'Senhora do Bosque Eterno',
     element: 'air',
-    avatarConfig: makeAvatar('tour-legend-elenari', 'Elenari, Alta Sacerdotisa', 'Elfo', 'feminino', '#f0fdf4', '#bbf7d0', 'flowing_elf', '#15803d', '#86efac', '#10b981', 'archmage', '#064e3b', '#fde047', 'elven_leaf_circlet', 'air', 'calm'),
+    avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-boss-elenari-sacerdotisa'], 'tour-legend-elenari', 'Elenari, Alta Sacerdotisa'),
     dialogue: 'As quatro raízes antigas sopram a meu favor neste Torneio das Lendas.'
   },
   {
@@ -646,7 +643,7 @@ export const TOURNAMENT_LEGENDS_CORE: TournamentMage[] = [
     name: 'Ryone, Sombra 1',
     title: 'Comandante Supremo das Sombras',
     element: 'dark',
-    avatarConfig: makeAvatar('tour-legend-ryone', 'Ryone, Sombra 1', 'Humano', 'masculino', '#cbd5e1', '#64748b', 'hooded_shadow', '#312e81', '#818cf8', '#a855f7', 'shadow_order_garb', '#09090b', '#c084fc', 'eclipse_hood_mask', 'shadow', 'mysterious'),
+    avatarConfig: toHumanoidAvatar(MONSTER_AVATAR_PRESETS['m-sombra-ryone'], 'tour-legend-ryone', 'Ryone, Sombra 1'),
     dialogue: 'Até os mortos da cripta acordaram para assistir ao Torneio das Lendas.'
   }
 ];

@@ -110,6 +110,13 @@ interface UseBattleFlowOptions {
     }>
   >;
   isTrainingMode?: boolean;
+  trainingSim?: {
+    forceLastHand?: boolean;
+    forceFirstHand?: boolean;
+    forceZeroDiscards?: boolean;
+    enemyLowHp?: boolean;
+    enemyShielded?: boolean;
+  };
   onTrainingDamage?: (damage: number) => void;
   onTrainingResetTurn?: () => void;
   onHandPlayed?: (category: PokerHandCategory, playedCards: Card[], scoringCards: Card[]) => void;
@@ -153,7 +160,7 @@ interface UseBattleFlowOptions {
     damage: number;
     playerAlive: boolean;
   }) => Promise<void> | void;
-  onBossBanter?: (trigger: BossBanterTrigger) => void;
+  onBossBanter?: (trigger: BossBanterTrigger, timing: 'near_end' | 'after_end') => boolean;
   arenaWeather?: ArenaWeatherRule | null;
   disabledFairySlot?: number | null;
 }
@@ -202,6 +209,7 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setNewlyUnlockedDungeons,
     setChestModalState,
     isTrainingMode = false,
+    trainingSim,
     onTrainingDamage,
     onTrainingResetTurn,
     disabledFairySlot = null,
@@ -292,11 +300,38 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
   const speedRef = useRef<1 | 2 | 3>(combatSpeed);
   speedRef.current = combatSpeed;
   const banterFiredRef = useRef<Set<BossBanterTrigger>>(new Set());
-  const emitBossBanter = (trigger: BossBanterTrigger) => {
+  const pendingPostFxBanterRef = useRef<BossBanterTrigger | null>(null);
+  const lastDamageBanterTurnRef = useRef<number>(-99);
+  const emitBossBanter = (
+    trigger: BossBanterTrigger,
+    timing: 'near_end' | 'after_end' = 'after_end'
+  ): boolean => {
+    if (!onBossBanter || isTrainingMode) return false;
+    if (trigger === 'damage_taken') {
+      if (turnCount - lastDamageBanterTurnRef.current < 2) return false;
+    } else if (trigger !== 'defeat' && banterFiredRef.current.has(trigger)) {
+      return false;
+    }
+    const shown = onBossBanter(trigger, timing);
+    if (shown) {
+      if (trigger === 'damage_taken') {
+        lastDamageBanterTurnRef.current = turnCount;
+      } else {
+        banterFiredRef.current.add(trigger);
+      }
+    }
+    return shown;
+  };
+  const queuePostFxBanter = (trigger: BossBanterTrigger) => {
     if (!onBossBanter || isTrainingMode) return;
-    if (banterFiredRef.current.has(trigger)) return;
-    banterFiredRef.current.add(trigger);
-    onBossBanter(trigger);
+    if (trigger === 'damage_taken') {
+      if (turnCount - lastDamageBanterTurnRef.current < 2) return;
+    } else if (trigger !== 'defeat' && banterFiredRef.current.has(trigger)) {
+      return;
+    }
+    // Prioridade máxima para discurso de derrota; não sobrescreve derrota pendente
+    if (pendingPostFxBanterRef.current === 'defeat' && trigger !== 'defeat') return;
+    pendingPostFxBanterRef.current = trigger;
   };
   const scaleCombatDelay = (ms: number) =>
     Math.round(ms * (speedRef.current === 3 ? 0.24 : speedRef.current === 2 ? 0.42 : 1));
@@ -391,6 +426,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setIsPlayerTurn(true);
     setTurnCount(initialTurn);
     banterFiredRef.current.clear();
+    pendingPostFxBanterRef.current = null;
+    lastDamageBanterTurnRef.current = -99;
     setIsCombatBusy(false);
     setIsScoringSequence(false);
     setPlayedScoringCards([]);
@@ -733,7 +770,6 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       sounds.playTransformation(cutInTheme);
       triggerHaptic('joker');
       onJokerTransformStart?.(formTarget);
-      emitBossBanter('joker_transform');
       pendingJokerFormRef.current = formTarget;
 
       // Tremor cataclísmico exatamente no milissegundo da detonação (600ms)
@@ -909,6 +945,13 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
           }
         : null;
 
+    const effectiveDiscardsLeft =
+      isTrainingMode && trainingSim?.forceZeroDiscards ? 0 : player.discardsLeft;
+    const effectiveHandsLeft =
+      isTrainingMode && trainingSim?.forceLastHand ? 1 : player.spellsLeft;
+    const effectiveIsLastHand =
+      isTrainingMode && trainingSim?.forceLastHand ? true : player.spellsLeft <= 1;
+
     const fairyEval = evaluateFairyPipeline({
       cards: mutatedSelectedCards,
       scoringCards: cardsToScorePlay,
@@ -917,9 +960,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       deckTheme: activeDeckTheme,
       playerFairies: updatedFairies,
       maxFairies: player.adventureState.maxFairies,
-      discardsLeft: player.discardsLeft,
-      handsLeft: player.spellsLeft,
-      isLastHand: player.spellsLeft <= 1,
+      discardsLeft: effectiveDiscardsLeft,
+      handsLeft: effectiveHandsLeft,
+      isLastHand: effectiveIsLastHand,
       playerCoins: player.adventureState.coins,
       heldCards: remainingHandSnapshot,
       deckCards: deck,
@@ -982,7 +1025,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
     await waitCombat(520);
 
-    const isFirstHandOfCombat = player.spellsLeft === player.maxSpells;
+    const isFirstHandOfCombat =
+      (isTrainingMode && Boolean(trainingSim?.forceFirstHand)) || player.spellsLeft === player.maxSpells;
     if (isFirstHandOfCombat && player.adventureState.firstHandDmgBonus) {
       currentDamage += player.adventureState.firstHandDmgBonus;
       setScoringDisplayDamage(currentDamage);
@@ -1358,6 +1402,35 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       await waitCombat(350);
     }
 
+    // Regra de Chefe: Falha Dimensional (50% de chance de retirar 50% da vida atual do jogador ao lançar feitiço)
+    if (
+      !isTrainingMode &&
+      enemy.modifier?.dimensionalRiftChance &&
+      Math.random() < enemy.modifier.dimensionalRiftChance
+    ) {
+      const riftRatio = enemy.modifier.dimensionalRiftHpRatio ?? 0.5;
+      const riftLoss = Math.floor(playerRef.current.hp * riftRatio);
+      if (riftLoss > 0) {
+        sounds.playAnimeShockwaveImpact('void', false);
+        setIsPlayerRecoiling(true);
+        setTimeout(() => setIsPlayerRecoiling(false), 460);
+        holdPlayerExpression('surprised', expressionHoldMs(2200));
+        setPlayer((prev) => {
+          const nextHp = Math.max(1, prev.hp - riftLoss);
+          playerHpRef.current = nextHp;
+          return { ...prev, hp: nextHp };
+        });
+        addFloatingText(`-${formatGameNumber(riftLoss)} HP`, 'text-fuchsia-400 font-black', false, 'stat');
+        addFloatingText(
+          `🌀 FALHA DIMENSIONAL: -${formatGameNumber(riftLoss)} VIDA (-${Math.round(riftRatio * 100)}%)!`,
+          'text-fuchsia-300 font-black',
+          false,
+          'rule'
+        );
+        await waitCombat(420);
+      }
+    }
+
     // Cálculo final do dano (Forma + Execução Sombria + Ruptura do Vazio + Boss Memória Rúnica)
     const isShadowExecute =
       castFormPassives.executeBonusMultiplier > 1 &&
@@ -1419,6 +1492,38 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     setFairyPopups({});
     setCardPopups({});
     setContractScoringPopup(null);
+
+    // Regra de Chefe: Teletransporte (50% de chance de desviar completamente do feitiço lançado)
+    if (
+      !isTrainingMode &&
+      enemy.modifier?.teleportDodgeChance &&
+      Math.random() < enemy.modifier.teleportDodgeChance
+    ) {
+      sounds.playAnimeCutIn();
+      holdEnemyExpression('wink_smirk', expressionHoldMs(2800));
+      holdPlayerExpression('surprised', expressionHoldMs(2400));
+      addFloatingText(
+        `⚡ TELETRANSPORTE: ${enemy.name.split(',')[0].toUpperCase()} DESVIOU DO FEITIÇO!`,
+        'text-cyan-300 font-black',
+        true,
+        'rule'
+      );
+      addFloatingText('ESQUIVA!', 'text-cyan-300 font-black', true, 'stat');
+      emitBossBanter('weak_spell', 'after_end');
+
+      const cardsToRedraw = playedCardsThisCastRef.current;
+      playedCardsThisCastRef.current = [];
+      pendingBaseGrowthRef.current = null;
+      lastCastMetaRef.current = null;
+      discardAndRedraw(cardsToRedraw.length > 0 ? cardsToRedraw : playedCardsSnapshot);
+
+      setIsPlayerTurn(false);
+      setIsCombatBusy(true);
+      setTimeout(() => {
+        executeEnemyTurn();
+      }, postHitReactionPauseMs(1400));
+      return;
+    }
 
     lastCastMetaRef.current = {
       spellName: castDisplayName,
@@ -1486,8 +1591,8 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
       const remainingHp = Math.max(0, prev.hp - dmgLeft);
       playerHpRef.current = remainingHp;
-      if (remainingHp > 0 && prev.maxHp > 0 && remainingHp / prev.maxHp < 0.3) {
-        emitBossBanter('player_low_hp');
+      if (remainingHp > 0 && prev.maxHp > 0 && remainingHp / prev.maxHp < 0.28) {
+        queuePostFxBanter('player_low_hp');
       }
       return { ...prev, hp: remainingHp, shield: newShield };
     });
@@ -1533,17 +1638,28 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       if (attackFX.damage) {
         const totalIncoming = attackFX.damage;
         if (isTrainingMode) {
+          const currEnemyShield = enemy.shield || 0;
+          const atkPassives = getFormPassives(playerRef.current.form);
+          const reapedEnemyShield = atkPassives.shatterEnemyShieldBeforeDamage && currEnemyShield > 0;
+          const effectiveTrainingDamage = totalIncoming + (reapedEnemyShield ? currEnemyShield : 0);
           holdEnemyExpression(isHeavyPlayerHit ? 'surprised' : 'annoyed', null);
           holdPlayerExpression(isHeavyPlayerHit ? 'wink_smirk' : 'fierce', null);
-          onTrainingDamage?.(totalIncoming);
+          onTrainingDamage?.(effectiveTrainingDamage);
+          const targetTrainingHp = trainingSim?.enemyLowHp
+            ? Math.max(1, Math.floor(enemy.maxHp * 0.25))
+            : enemy.maxHp;
           setEnemy((prev) => ({
             ...prev,
-            shield: 0,
-            hp: prev.maxHp
+            shield: reapedEnemyShield ? 0 : Math.max(0, (prev.shield || 0) - totalIncoming),
+            hp: trainingSim?.enemyLowHp ? Math.max(1, Math.floor(prev.maxHp * 0.25)) : prev.maxHp
           }));
-          enemyHpRef.current = enemy.maxHp;
+          enemyHpRef.current = targetTrainingHp;
           if (attackFX.comboName) {
-            addFloatingText(`🎯 ${attackFX.comboName.toUpperCase()}: ${totalIncoming} DANO`, 'text-cyan-300 font-black text-sm sm:text-base', true);
+            addFloatingText(
+              `🎯 ${attackFX.comboName.toUpperCase()}: ${effectiveTrainingDamage} DANO${reapedEnemyShield ? ` (+${currEnemyShield} CEIFA)` : ''}`,
+              'text-cyan-300 font-black text-sm sm:text-base',
+              true
+            );
           }
           return;
         }
@@ -1562,15 +1678,25 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         if (targetHp <= 0) {
           holdEnemyExpression('knocked_out', null);
           holdPlayerExpression('smiling', null);
+          queuePostFxBanter('defeat');
         } else {
           holdEnemyExpression(isHeavyPlayerHit ? 'surprised' : 'annoyed', null);
           holdPlayerExpression(isHeavyPlayerHit ? 'wink_smirk' : 'fierce', null);
-        }
-        if (targetHp > 0 && targetMaxHp > 0) {
-          if (startHp / targetMaxHp >= 0.5 && targetHp / targetMaxHp < 0.5) {
-            emitBossBanter('half_hp');
-          } else if (isOverkill || Boolean(attackFX.isSpecialSpell) || effectiveIncoming / targetMaxHp >= 0.32) {
-            emitBossBanter('cataclysm_hit');
+          if (targetMaxHp > 0) {
+            const dmgRatio = effectiveIncoming / targetMaxHp;
+            if (startHp / targetMaxHp >= 0.5 && targetHp / targetMaxHp < 0.5 && !banterFiredRef.current.has('half_hp')) {
+              queuePostFxBanter('half_hp');
+            } else if (isOverkill || Boolean(attackFX.isSpecialSpell) || dmgRatio >= 0.28) {
+              if (!banterFiredRef.current.has('cataclysm_hit')) {
+                queuePostFxBanter('cataclysm_hit');
+              } else {
+                queuePostFxBanter('damage_taken');
+              }
+            } else if (dmgRatio < 0.12 && !attackFX.isSpecialSpell) {
+              queuePostFxBanter('weak_spell');
+            } else if (dmgRatio >= 0.12) {
+              queuePostFxBanter('damage_taken');
+            }
           }
         }
         const castMeta = lastCastMetaRef.current;
@@ -1650,6 +1776,9 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         holdPlayerExpression('knocked_out', null);
       } else {
         holdPlayerExpression(tookHp ? 'surprised' : 'focused', null);
+        if (isHeavyEnemyHit) {
+          queuePostFxBanter('enemy_advantage');
+        }
       }
       holdEnemyExpression(isHeavyEnemyHit ? 'wink_smirk' : 'fierce', null);
 
@@ -1818,6 +1947,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     });
   };
 
+  const handleAttackNearComplete = () => {
+    const pending = pendingPostFxBanterRef.current;
+    if (!pending) return;
+    // Se a fala for mais longa (> 64 chars), inicia ~0,3s antes do fim dos efeitos
+    if (emitBossBanter(pending, 'near_end')) {
+      pendingPostFxBanterRef.current = null;
+    }
+  };
+
   const handleAttackComplete = async () => {
     const completedFX = attackFX;
     setAttackFX(null);
@@ -1825,6 +1963,11 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     if (!completedFX) return;
 
     if (completedFX.type === 'player_to_enemy') {
+      const pendingBanter = pendingPostFxBanterRef.current;
+      pendingPostFxBanterRef.current = null;
+      if (pendingBanter) {
+        emitBossBanter(pendingBanter, 'after_end');
+      }
       const cardsPlayedNow = playedCardsThisCastRef.current;
       playedCardsThisCastRef.current = [];
       discardAndRedraw(cardsPlayedNow.length > 0 ? cardsPlayedNow : selectedCards);
@@ -1897,10 +2040,15 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       }
 
       if (willMonsterDie) {
+        if (!banterFiredRef.current.has('defeat')) {
+          emitBossBanter('defeat', 'after_end');
+        }
+        // Dá tempo confortável para ler o discurso final de derrota do oponente
+        const defeatWaitMs = Math.max(postHitReactionPauseMs(4400), speedRef.current === 3 ? 2400 : 3600);
         setTimeout(() => {
           setIsCombatBusy(false);
           handleVictoryRewards();
-        }, postHitReactionPauseMs(2000));
+        }, defeatWaitMs);
         return;
       }
 
@@ -1939,13 +2087,23 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
 
       setTimeout(async () => {
         if (enemyHpRef.current <= 0) {
+          pendingPostFxBanterRef.current = null;
           holdEnemyExpression('knocked_out', null);
           holdPlayerExpression('smiling', null);
+          if (!banterFiredRef.current.has('defeat')) {
+            emitBossBanter('defeat', 'after_end');
+          }
+          const defeatWaitMs = Math.max(postHitReactionPauseMs(4200), speedRef.current === 3 ? 2300 : 3400);
           setTimeout(() => {
             setIsCombatBusy(false);
             handleVictoryRewards();
-          }, postHitReactionPauseMs(1800));
+          }, defeatWaitMs);
           return;
+        }
+        const pendingEnemyBanter = pendingPostFxBanterRef.current;
+        pendingPostFxBanterRef.current = null;
+        if (pendingEnemyBanter && playerHpRef.current > 0) {
+          emitBossBanter(pendingEnemyBanter, 'after_end');
         }
         if (playerHpRef.current <= 0) {
           holdPlayerExpression('knocked_out', null);
@@ -2047,11 +2205,14 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
       if (jokerCutInResolveRef.current) {
         const resolvePending = jokerCutInResolveRef.current;
         jokerCutInResolveRef.current = null;
+        // Reação do oponente logo após o término do cut-in da Transformação Joker
+        emitBossBanter('joker_transform', 'after_end');
         resolvePending();
       }
     },
     handlePlayHand,
     handleAttackImpact,
+    handleAttackNearComplete,
     handleAttackComplete
   };
 }

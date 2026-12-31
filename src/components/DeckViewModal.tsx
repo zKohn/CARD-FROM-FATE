@@ -7,11 +7,19 @@ import { getContractById } from '../data/equipment';
 import { formatPositionalDescription } from '../utils/positionalSuits';
 import { sounds } from '../audio/soundSystem';
 import { formatGameNumber } from '../utils/numberFormat';
-import { X, Eye, EyeOff, Sparkles, ArrowUpDown } from 'lucide-react';
+import { X, Eye, EyeOff, Sparkles, Hand, Trash2, Shuffle, Check } from 'lucide-react';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { useLocale } from '../i18n/LocaleContext';
 import { localizeContract } from '../i18n/localize';
 import { t, translateHandCategory, translateSuitName } from '../i18n/translations';
+
+export interface TrainingHandEditorConfig {
+  maxHandSize: number;
+  onToggleCardInHand: (cardId: string) => void;
+  onCycleCardEdition: (cardId: string) => void;
+  onClearHand: () => void;
+  onFillHandRandom: () => void;
+}
 
 interface DeckViewModalProps {
   isOpen: boolean;
@@ -23,6 +31,7 @@ interface DeckViewModalProps {
   deckTheme?: string;
   adventureState?: AdventureRunState;
   initialTab?: 'deck' | 'summary' | 'contracts';
+  trainingHandEditor?: TrainingHandEditorConfig;
 }
 
 type StatusFilter = 'all' | 'available' | 'played';
@@ -40,7 +49,8 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   discardPile,
   deckTheme = 'elfico',
   adventureState,
-  initialTab = 'deck'
+  initialTab = 'deck',
+  trainingHandEditor
 }) => {
   const isMobileLandscape = useMobileLandscape();
   const { language } = useLocale();
@@ -50,10 +60,12 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [suitFilter, setSuitFilter] = useState<'all' | CardSuit>('all');
   const [rankOrder, setRankOrder] = useState<RankOrder>('desc');
+  const [trainingClickMode, setTrainingClickMode] = useState<'pick_hand' | 'cycle_edition'>('pick_hand');
 
   useEffect(() => {
     if (isOpen) {
       setActiveDeckTab(normalizeTab(initialTab));
+      setTrainingClickMode('pick_hand');
     }
   }, [isOpen, initialTab]);
 
@@ -217,6 +229,89 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
         {/* Dashboard de Estatísticas e Filtros (apenas na aba Cartas) */}
         {activeDeckTab === 'deck' && (
           <>
+            {trainingHandEditor && (
+              <div className={`flex flex-wrap items-center justify-between gap-2 bg-cyan-950/55 border-b border-cyan-500/50 shrink-0 ${isMobileLandscape ? 'px-2 py-1' : 'px-3 sm:px-4 py-2'}`}>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="ui-label text-cyan-200 font-black flex items-center gap-1">
+                    <Hand className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                    MÃO DE TREINO: <strong className="text-amber-300">{inHandCount}/{trainingHandEditor.maxHandSize}</strong>
+                  </span>
+                  <span className="ui-label text-slate-300 hidden md:inline">
+                    {trainingClickMode === 'pick_hand'
+                      ? 'Clique nas cartas abaixo para colocar ou remover da sua mão.'
+                      : 'Clique em qualquer carta para alternar edição (Padrão → Foil → Holo → Poly).'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="flex items-center border border-cyan-500/60 bg-slate-950">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sounds.playClick();
+                        setTrainingClickMode('pick_hand');
+                      }}
+                      className={`ui-label px-2 py-1 cursor-pointer transition-colors ${
+                        trainingClickMode === 'pick_hand'
+                          ? 'bg-cyan-400 text-slate-950 font-black'
+                          : 'text-cyan-200 hover:bg-slate-900'
+                      }`}
+                    >
+                      ESCOLHER MÃO
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sounds.playClick();
+                        setTrainingClickMode('cycle_edition');
+                      }}
+                      className={`ui-label px-2 py-1 cursor-pointer flex items-center gap-1 transition-colors ${
+                        trainingClickMode === 'cycle_edition'
+                          ? 'bg-fuchsia-400 text-slate-950 font-black'
+                          : 'text-fuchsia-200 hover:bg-slate-900'
+                      }`}
+                    >
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      EDIÇÃO
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      trainingHandEditor.onClearHand();
+                    }}
+                    className="ui-label px-2 py-1 bg-slate-900 hover:bg-rose-950 border border-slate-600 hover:border-rose-400 text-slate-200 cursor-pointer flex items-center gap-1"
+                    title="Devolver todas as cartas da mão para o monte"
+                  >
+                    <Trash2 className="w-3 h-3" aria-hidden="true" />
+                    LIMPAR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      trainingHandEditor.onFillHandRandom();
+                    }}
+                    className="ui-label px-2 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 cursor-pointer flex items-center gap-1"
+                    title="Completar os espaços vagos da mão aleatoriamente"
+                  >
+                    <Shuffle className="w-3 h-3" aria-hidden="true" />
+                    COMPLETAR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playClick();
+                      onClose();
+                    }}
+                    className="ui-label px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 border border-emerald-300 text-slate-950 font-black cursor-pointer flex items-center gap-1"
+                  >
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                    PRONTO
+                  </button>
+                </div>
+              </div>
+            )}
             <div className={`grid grid-cols-2 ${isMobileLandscape ? 'gap-1 p-1.5' : 'gap-2 p-2.5 sm:p-3'} bg-slate-900/50 border-b border-slate-800 shrink-0 text-center`}>
               <div className={`bg-slate-950 border border-slate-800 shadow-sm ${isMobileLandscape ? 'px-1.5 py-1 flex items-center justify-between' : 'p-2'}`}>
                 <span className="font-pixel text-[10px] text-slate-400 block uppercase">{isMobileLandscape ? 'TOTAL' : 'TOTAL DO BARALHO'}</span>
@@ -471,11 +566,19 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                         );
                       }
 
-                      // Renderiza a carta
-                      const card = cards[0];
+                      // Renderiza a carta (no modo treino, prioriza cópia ainda fora da mão ao clicar, ou em mão se todas já estiverem na mão)
+                      const card = trainingHandEditor
+                        ? cards.find((c) => handSet.has(c.id)) || cards[0]
+                        : cards[0];
+                      const actionTargetCard = trainingHandEditor
+                        ? trainingClickMode === 'pick_hand'
+                          ? cards.find((c) => !handSet.has(c.id)) || cards.find((c) => handSet.has(c.id)) || cards[0]
+                          : card
+                        : card;
                       const status = getCardStatus(card.id);
-                      const isPlayed = status === 'played';
-                      const isInHand = status === 'in_hand';
+                      const isPlayed = !trainingHandEditor && status === 'played';
+                      const isInHand = cards.some((c) => handSet.has(c.id));
+                      const copiesInHand = cards.filter((c) => handSet.has(c.id)).length;
 
                       // Ajuste de visibilidade baseado no filtro ativo
                       let filterOpacityClass = '';
@@ -488,12 +591,65 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                       return (
                         <div
                           key={card.id}
+                          role={trainingHandEditor ? 'button' : undefined}
+                          tabIndex={trainingHandEditor ? 0 : undefined}
+                          onClick={
+                            trainingHandEditor
+                              ? () => {
+                                  if (trainingClickMode === 'cycle_edition') {
+                                    sounds.playEquip();
+                                    trainingHandEditor.onCycleCardEdition(card.id);
+                                  } else {
+                                    const targetId =
+                                      cards.length > 1 && copiesInHand > 0 && copiesInHand < cards.length
+                                        ? actionTargetCard.id
+                                        : isInHand
+                                          ? (cards.find((c) => handSet.has(c.id)) || card).id
+                                          : actionTargetCard.id;
+                                    sounds.playCardSelect(isInHand ? 0 : 1);
+                                    trainingHandEditor.onToggleCardInHand(targetId);
+                                  }
+                                }
+                              : undefined
+                          }
+                          onKeyDown={
+                            trainingHandEditor
+                              ? (e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    if (trainingClickMode === 'cycle_edition') {
+                                      sounds.playEquip();
+                                      trainingHandEditor.onCycleCardEdition(card.id);
+                                    } else {
+                                      const targetId = isInHand
+                                        ? (cards.find((c) => handSet.has(c.id)) || card).id
+                                        : actionTargetCard.id;
+                                      sounds.playCardSelect(isInHand ? 0 : 1);
+                                      trainingHandEditor.onToggleCardInHand(targetId);
+                                    }
+                                  }
+                                }
+                              : undefined
+                          }
+                          title={
+                            trainingHandEditor
+                              ? trainingClickMode === 'cycle_edition'
+                                ? 'Clique para alternar edição (Padrão / Foil / Holo / Poly)'
+                                : isInHand
+                                  ? 'Clique para remover esta carta da mão'
+                                  : 'Clique para colocar esta carta na mão'
+                              : undefined
+                          }
                           className={`relative transition-all duration-200 transform group flex justify-center ${filterOpacityClass} ${
+                            trainingHandEditor ? 'cursor-pointer' : ''
+                          } ${
                             isPlayed
                               ? 'opacity-25 grayscale brightness-50 contrast-75 hover:opacity-60 hover:grayscale-0'
                               : isInHand
                               ? 'ring-2 ring-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.7)] hover:-translate-y-1'
-                              : 'opacity-100 hover:-translate-y-1 hover:shadow-lg'
+                              : trainingHandEditor
+                                ? 'opacity-90 hover:opacity-100 hover:-translate-y-1 hover:ring-2 hover:ring-cyan-400/80'
+                                : 'opacity-100 hover:-translate-y-1 hover:shadow-lg'
                           }`}
                         >
                           <div className="pointer-events-none">
@@ -519,8 +675,8 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                           {/* Badge de Carta na Mão */}
                           {isInHand && (
                             <div className="absolute -top-1.5 -right-1 pointer-events-none z-20">
-                              <span className="font-pixel text-[6px] bg-emerald-950 text-emerald-300 border border-emerald-500 px-1 py-0.2 uppercase font-bold shadow-lg">
-                                NA MÃO
+                              <span className="ui-label bg-emerald-950 text-emerald-300 border border-emerald-400 px-1 uppercase font-bold shadow-lg">
+                                {copiesInHand > 1 ? `MÃO ×${copiesInHand}` : 'NA MÃO'}
                               </span>
                             </div>
                           )}
@@ -555,7 +711,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                   {/* Slots para os Coringas presentes */}
                   {jokerCards.map((joker) => {
                     const status = getCardStatus(joker.id);
-                    const isPlayed = status === 'played';
+                    const isPlayed = !trainingHandEditor && status === 'played';
                     const isInHand = status === 'in_hand';
 
                     let filterOpacityClass = '';
@@ -568,12 +724,56 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
                     return (
                       <div
                         key={joker.id}
+                        role={trainingHandEditor ? 'button' : undefined}
+                        tabIndex={trainingHandEditor ? 0 : undefined}
+                        onClick={
+                          trainingHandEditor
+                            ? () => {
+                                if (trainingClickMode === 'cycle_edition') {
+                                  sounds.playEquip();
+                                  trainingHandEditor.onCycleCardEdition(joker.id);
+                                } else {
+                                  sounds.playCardSelect(isInHand ? 0 : 1);
+                                  trainingHandEditor.onToggleCardInHand(joker.id);
+                                }
+                              }
+                            : undefined
+                        }
+                        onKeyDown={
+                          trainingHandEditor
+                            ? (e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  if (trainingClickMode === 'cycle_edition') {
+                                    sounds.playEquip();
+                                    trainingHandEditor.onCycleCardEdition(joker.id);
+                                  } else {
+                                    sounds.playCardSelect(isInHand ? 0 : 1);
+                                    trainingHandEditor.onToggleCardInHand(joker.id);
+                                  }
+                                }
+                              }
+                            : undefined
+                        }
+                        title={
+                          trainingHandEditor
+                            ? trainingClickMode === 'cycle_edition'
+                              ? 'Clique para alternar edição do Coringa'
+                              : isInHand
+                                ? 'Clique para remover este Coringa da mão'
+                                : 'Clique para colocar este Coringa na mão'
+                            : undefined
+                        }
                         className={`relative transition-all duration-200 transform group flex justify-center ${filterOpacityClass} ${
+                          trainingHandEditor ? 'cursor-pointer' : ''
+                        } ${
                           isPlayed
                             ? 'opacity-25 grayscale brightness-50 contrast-75 hover:opacity-60 hover:grayscale-0'
                             : isInHand
                             ? 'ring-2 ring-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.7)] hover:-translate-y-1'
-                            : 'opacity-100 hover:-translate-y-1 hover:shadow-lg'
+                            : trainingHandEditor
+                              ? 'opacity-90 hover:opacity-100 hover:-translate-y-1 hover:ring-2 hover:ring-cyan-400/80'
+                              : 'opacity-100 hover:-translate-y-1 hover:shadow-lg'
                         }`}
                       >
                         <div className="pointer-events-none">
@@ -597,7 +797,7 @@ export const DeckViewModal: React.FC<DeckViewModalProps> = ({
 
                         {isInHand && (
                           <div className="absolute -top-1.5 -right-1 pointer-events-none z-20">
-                            <span className="font-pixel text-[6px] bg-emerald-950 text-emerald-300 border border-emerald-500 px-1 py-0.2 uppercase font-bold shadow-lg">
+                            <span className="ui-label bg-emerald-950 text-emerald-300 border border-emerald-400 px-1 uppercase font-bold shadow-lg">
                               NA MÃO
                             </span>
                           </div>

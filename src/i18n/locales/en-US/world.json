@@ -14,7 +14,7 @@
           "description": "Carnivorous plants and thorn-creepers infest the forest entrance.",
           "monster": {
             "name": "Magic Plant",
-            "title": "Forest Guardian (Common, F)",
+            "title": "Forest Guardian",
             "intentName": "Thorn Sting",
             "roleLabel": "Initial Foe"
           }
@@ -24,17 +24,17 @@
           "description": "An iron-bristled boar has burrowed beneath the forest roots.",
           "monster": {
             "name": "Boar",
-            "title": "Enraged Beast (Cunning, E)",
+            "title": "Enraged Beast",
             "intentName": "Crushing Charge",
             "roleLabel": "Strong Foe"
           }
         },
         {
           "name": "The Deserter’s Camp",
-          "description": "Silas, the Traitor Ranger, leads ambushes against supply caravans.",
+          "description": "Silas, the Traitor, leads ambushes against supply caravans.",
           "monster": {
             "name": "Silas, the Traitor",
-            "title": "Former Aethelgard Warden (Cunning, E)",
+            "title": "Former Aethelgard Warden",
             "intentName": "Piercing Crossbow Shot",
             "roleLabel": "Dungeon Boss"
           }
@@ -55,7 +55,7 @@
           "description": "Rogue scouts lie hidden along the rocky crags.",
           "monster": {
             "name": "Human",
-            "title": "Stealthy Scout (Common, F)",
+            "title": "Stealthy Scout",
             "intentName": "Sneak Strike",
             "roleLabel": "Initial Foe"
           }
@@ -65,7 +65,7 @@
           "description": "A rogue alchemist refines forbidden explosive powders.",
           "monster": {
             "name": "Beastman",
-            "title": "Gunpowder Manipulator (Cunning, E)",
+            "title": "Gunpowder Manipulator",
             "intentName": "Greek Fire Flask",
             "roleLabel": "Strong Foe"
           }
@@ -75,7 +75,7 @@
           "description": "Boris Iron Fist, leader of the smugglers, guards the looted coffers.",
           "monster": {
             "name": "Boris, Iron Fist",
-            "title": "Smuggler Leader (Strong, E)",
+            "title": "Smuggler Leader",
             "intentName": "Seismic Iron Slam",
             "roleLabel": "Dungeon Boss"
           }
@@ -232,7 +232,7 @@
       "theme": "Deep Waters & Sea Wraiths",
       "location": "Eldoria Aqueducts, Human Realm",
       "difficultyLabel": "Easy (3 Floors)",
-      "description": "Flooded tunnels beneath the Capital have been tainted by dark magic, threatening to poison the aqueducts. Descend into the depths, purify the waters, and defeat the Siren ruling the crypt.",
+      "description": "Flooded tunnels beneath the Capital have suffered arcane contamination threatening the aqueducts. Descend into the depths, purify the waters, and defeat Náiade, the Siren ruling the crypt.",
       "unlockDescription": "Clear at least 1 earlier expedition to earn the catacomb key.",
       "rewardTitle": "Purifier of the Waters",
       "floors": [
@@ -241,7 +241,7 @@
           "description": "Freshwater serpents tainted by toxic miasma swim through the currents.",
           "monster": {
             "name": "Serpent",
-            "title": "Aquatic Reptile (Cunning, E)",
+            "title": "Aquatic Reptile",
             "intentName": "Venomous Lunge"
           }
         },
@@ -250,16 +250,16 @@
           "description": "Eels crackling with bioelectric arcs patrol the iron floodgates.",
           "monster": {
             "name": "Eel",
-            "title": "Bioelectric Monster (Cunning, E)",
+            "title": "Bioelectric Monster",
             "intentName": "Voltaic Discharge"
           }
         },
         {
           "name": "Chamber of the Water Mirror",
-          "description": "The Corrupted Naiad guards the aqueduct channeling core.",
+          "description": "Náiade, Queen of the Waters, guards the central aqueduct core.",
           "monster": {
-            "name": "Siren",
-            "title": "Queen of Subterranean Waters (Strong, D)",
+            "name": "Náiade, Queen of the Waters",
+            "title": "Sovereign of the Subterranean Waters",
             "intentName": "Drowning Vortex"
           }
         }
@@ -286,7 +286,7 @@
         },
         {
           "name": "The Coral Market",
-          "description": "Sirens and apprentices cast resonant water spells.",
+          "description": "Apprentice tritons cast hydro spells among the submerged coral stalls.",
           "monster": {
             "name": "Triton",
             "title": "Coral Guardian",
@@ -295,10 +295,10 @@
         },
         {
           "name": "Temple of Saltwater",
-          "description": "The commander of the maritime vanguard awaits.",
+          "description": "Kaelor, Thalassor’s lieutenant, commands the occupation of the outer districts.",
           "monster": {
-            "name": "Triton",
-            "title": "Spear of the Depths",
+            "name": "Kaelor, Spear of the Depths",
+            "title": "Maritime Vanguard Commander",
             "intentName": "Focused Tsunami"
           }
         }
@@ -391,10 +391,10 @@
         },
         {
           "name": "The Throne of Tides",
-          "description": "Thalassor’s elite personal guard stands ready.",
+          "description": "Nerion, abyssal paladin of Thalassor’s personal guard, bars access to the abyss.",
           "monster": {
-            "name": "Triton",
-            "title": "Abyssal Paladin Master",
+            "name": "Nerion, Abyssal Paladin",
+            "title": "Master of Thalassor’s Guard",
             "intentName": "Seven Seas Impact"
           }
         },
@@ -415,7 +415,7 @@
       "theme": "Earth, Stone & Brute Force",
       "location": "Basalt Gorge, Human Realm",
       "difficultyLabel": "Medium (4 Floors)",
-      "description": "A clan of basalt ogres has sealed the mountain pass to the eastern cities. Merchants plead for aid: break through the ravine and defeat Gor’thak, the Patriarch.",
+      "description": "A clan of basalt ogres has sealed the mountain pass to the eastern cities. Merchants plead for aid: break through the ravine and defeat Or’thak, the Patriarch.",
       "unlockDescription": "Clear at least 2 expeditions to withstand seismic blows.",
       "rewardTitle": "Basalt Breaker",
       "floors": [
@@ -424,7 +424,7 @@
           "description": "Ogre scouts patrol the ravine ledges hurling stones.",
           "monster": {
             "name": "Ogre",
-            "title": "Stone Warrior (Cunning, E)",
+            "title": "Stone Warrior",
             "intentName": "Stone Club Smash"
           }
         },
@@ -433,25 +433,25 @@
           "description": "Heavy artillery hurling giant boulders from the cliffs above.",
           "monster": {
             "name": "Ogre",
-            "title": "Clan Bombardier (Strong, D)",
+            "title": "Clan Bombardier",
             "intentName": "Monolith Hurl"
           }
         },
         {
           "name": "The Hammer Forge",
-          "description": "Grak, Wall-Breaker, leads the elite vanguard with his titanic hammer.",
+          "description": "Orok, Wall-Breaker, leads the elite vanguard with his titanic hammer.",
           "monster": {
-            "name": "Grak, the Destroyer",
-            "title": "Ogre Champion (Strong, D)",
+            "name": "Orok, the Destroyer",
+            "title": "Ogre Champion",
             "intentName": "Seismic Hammerblow"
           }
         },
         {
           "name": "Throne of Petrified Magma",
-          "description": "Gor’thak, the Tectonic Patriarch, rests upon a throne carved in basalt.",
+          "description": "Or’thak, the Tectonic Patriarch, rests upon a throne carved in basalt.",
           "monster": {
-            "name": "Gor’thak, the Patriarch",
-            "title": "Monarch of Ancient Stone (Professional, C)",
+            "name": "Or’thak, the Patriarch",
+            "title": "Monarch of Ancient Stone",
             "intentName": "Cataclysmic Fissure"
           }
         }
@@ -463,7 +463,7 @@
       "theme": "Tritons, Deep Sea & Maritime Wardens",
       "location": "Sapphire Fort, Human Realm / Deep Sea",
       "difficultyLabel": "Medium (4 Floors)",
-      "description": "Sea raiders and hostile tritons have blockaded Sapphire Harbor. Answer the local navy’s call, break the coastal siege, and defeat Commander Thalassor.",
+      "description": "The Coast Alliance has closed the sea routes of Thalassor Bay and raised a naval blockade before Sapphire Port. Break through Sapphire Fort’s defenses and confront Thalassor, the Commander.",
       "unlockDescription": "Clear at least 3 expeditions to earn maritime clearance.",
       "rewardTitle": "Champion of Sapphire",
       "floors": [
@@ -472,7 +472,7 @@
           "description": "Triton soldiers wielding silver tridents watch the fortress gate.",
           "monster": {
             "name": "Triton",
-            "title": "Coast Guard (Strong, D)",
+            "title": "Coast Guard",
             "intentName": "Silver Trident Thrust"
           }
         },
@@ -481,7 +481,7 @@
           "description": "Water sorceresses channel freezing currents to repel intruders.",
           "monster": {
             "name": "Triton",
-            "title": "Aquatic Mage (Strong, D)",
+            "title": "Aquatic Mage",
             "intentName": "Pressurized Water Blade"
           }
         },
@@ -490,7 +490,7 @@
           "description": "A giant sapphire-scaled abyssal shark patrols the command antechamber.",
           "monster": {
             "name": "Shark",
-            "title": "Ocean Predator (Professional, C)",
+            "title": "Ocean Predator",
             "intentName": "Abyssal Bite"
           }
         },
@@ -499,7 +499,7 @@
           "description": "Commander Thalassor personally tests any who dare challenge the Alliance.",
           "monster": {
             "name": "Thalassor, the Commander",
-            "title": "General of Maritime Forces (Specialist, C)",
+            "title": "General of Maritime Forces",
             "intentName": "Primordial Sapphire Tsunami"
           }
         }
@@ -586,7 +586,7 @@
           "description": "Pyra, the Living Forge, commands the war against mages.",
           "monster": {
             "name": "Pyra, the Living Forge",
-            "title": "Vulcano Councilor (A)",
+            "title": "Vulcano Councilor",
             "intentName": "Incandescent Forge Dance"
           }
         }
@@ -643,7 +643,7 @@
           "description": "Igneous stands at the pinnacle of draconic might.",
           "monster": {
             "name": "Igneous, the Ignition Genius",
-            "title": "Supreme Leader of Vulcano (S)",
+            "title": "Supreme Leader of Vulcano",
             "intentName": "Volcanic Supernova Cataclysm"
           }
         }
@@ -664,7 +664,7 @@
           "description": "Cloaked sentries watch from the highest boughs.",
           "monster": {
             "name": "Elf",
-            "title": "Woodland Watcher (Strong, D)",
+            "title": "Woodland Watcher",
             "intentName": "Whistling Wind Arrow"
           }
         },
@@ -673,7 +673,7 @@
           "description": "Elven illusionists weave mirages to confound trespassers.",
           "monster": {
             "name": "Elf",
-            "title": "Mirage Weaver (Professional, C)",
+            "title": "Mirage Weaver",
             "intentName": "Emerald Photon Burst"
           }
         },
@@ -682,7 +682,7 @@
           "description": "The Archdruid of the Primordial Tree calls forth cosmic roots.",
           "monster": {
             "name": "Elf",
-            "title": "Ancient Yew Warden (Professional, C)",
+            "title": "Ancient Yew Warden",
             "intentName": "Mother-Tree Thorns"
           }
         },
@@ -691,7 +691,7 @@
           "description": "High Priestess Elenari of the Whispers tests the purity of your spirit.",
           "monster": {
             "name": "Elenari, High Priestess",
-            "title": "Lady of the Eternal Wood (Specialist, B)",
+            "title": "Lady of the Eternal Wood",
             "intentName": "Astral Petal Storm"
           }
         }
@@ -712,7 +712,7 @@
           "description": "Vengeful souls march along the dune road toward human cities.",
           "monster": {
             "name": "Shadow Wraith",
-            "title": "Rift Scout (Professional, C)",
+            "title": "Rift Scout",
             "intentName": "Chilling Spectral Touch"
           }
         },
@@ -721,7 +721,7 @@
           "description": "Spirit flames heat the dunes where soul wraiths gather.",
           "monster": {
             "name": "Soul Wraith",
-            "title": "Ethereal Flame Entity (Professional, C)",
+            "title": "Ethereal Flame Entity",
             "intentName": "Ectoplasmic Blaze"
           }
         },
@@ -730,7 +730,7 @@
           "description": "Cursed spirits of ancient wars lurk across the white desert crust.",
           "monster": {
             "name": "Evil Goblin Spirit",
-            "title": "Cursed Raider (Specialist, B)",
+            "title": "Cursed Raider",
             "intentName": "Spectral Ambush"
           }
         },
@@ -739,7 +739,7 @@
           "description": "A spiritual colossus guards the canyon walls leading to the open rift.",
           "monster": {
             "name": "Elder Giant Spirit",
-            "title": "Ancestral Colossus (Specialist, B)",
+            "title": "Ancestral Colossus",
             "intentName": "Canyon Crush"
           }
         },
@@ -748,7 +748,7 @@
           "description": "Before the rift uniting two realms, Alban commands his war against magekind.",
           "monster": {
             "name": "Alban, the Fallen Angel",
-            "title": "Leader of the Uprising (Master, A)",
+            "title": "Leader of the Uprising",
             "intentName": "Sentence of the Fallen Wing"
           }
         }
@@ -769,7 +769,7 @@
           "description": "The Capital gates have been seized by scouts and Rive, Shadow 5.",
           "monster": {
             "name": "Rive, Shadow 5",
-            "title": "Shadow Vanguard (Master, A)",
+            "title": "Shadow Vanguard",
             "intentName": "Indigo Veil Blade"
           }
         },
@@ -778,7 +778,7 @@
           "description": "Rifour, Shadow 4, commands the occupation of the Guild Hall.",
           "monster": {
             "name": "Rifour, Shadow 4",
-            "title": "Guild Inquisitor (Master, A)",
+            "title": "Guild Inquisitor",
             "intentName": "Crimson Flame of Exile"
           }
         },
@@ -787,7 +787,7 @@
           "description": "Rothree, Shadow 3, seals off the Ministry of Magic archives.",
           "monster": {
             "name": "Rothree, Shadow 3",
-            "title": "Shadow Strategist (Master, A)",
+            "title": "Shadow Strategist",
             "intentName": "Emerald Bastion"
           }
         },
@@ -796,7 +796,7 @@
           "description": "Rutwo, Shadow 2, stands watch in the Hall of the Mage King.",
           "monster": {
             "name": "Rutwo, Shadow 2",
-            "title": "Right Hand of the Uprising (Grand Master, A+)",
+            "title": "Lord of the Depths",
             "intentName": "Abyssal Tide"
           }
         },
@@ -805,7 +805,7 @@
           "description": "Ryone, Shadow 1, leads the seizure of the Mage King’s Throne Room.",
           "monster": {
             "name": "Ryone, Shadow 1",
-            "title": "Supreme Shadow Commander (Grand Master, A+)",
+            "title": "Supreme Shadow Commander",
             "intentName": "Golden Eclipse Judgment"
           }
         }
@@ -826,7 +826,7 @@
           "description": "Rifour, Shadow 4, defends the burning Capital gates.",
           "monster": {
             "name": "Rifour, Shadow 4",
-            "title": "Shadow Vanguard (Master, A)",
+            "title": "Guild Inquisitor",
             "intentName": "Crimson Flame of Exile"
           }
         },
@@ -835,7 +835,7 @@
           "description": "Rothree, Shadow 3, holds the Guild Hall.",
           "monster": {
             "name": "Rothree, Shadow 3",
-            "title": "Shadow Strategist (Grand Master, A+)",
+            "title": "Shadow Strategist",
             "intentName": "Emerald Bastion"
           }
         },
@@ -844,7 +844,7 @@
           "description": "Rutwo, Shadow 2, rules the Ministry of Magic.",
           "monster": {
             "name": "Rutwo, Shadow 2",
-            "title": "Lord of the Depths (Grand Master, A+)",
+            "title": "Lord of the Depths",
             "intentName": "Abyssal Tide"
           }
         },
@@ -853,7 +853,7 @@
           "description": "Ryone, Shadow 1, guards the doors to the Throne Room.",
           "monster": {
             "name": "Ryone, Shadow 1",
-            "title": "First Seat of Shadows (Superior, S)",
+            "title": "Supreme Shadow Commander",
             "intentName": "Golden Eclipse Judgment"
           }
         },
@@ -862,7 +862,7 @@
           "description": "Ro, the Eye of the Apocalypse, awaits upon the Capital throne.",
           "monster": {
             "name": "Ro, Eye of the Apocalypse",
-            "title": "Leader of Shadows (Observer, S)",
+            "title": "Leader of Shadows",
             "intentName": "Mental Singularity Collapse"
           }
         }
@@ -871,7 +871,7 @@
     "dungeon-laboratorio-kairo": {
       "name": "Corruption of Grand Master Kairo Sensen",
       "subtitle": "Hidden Vaults of the Western Academy — Hard (5 Floors)",
-      "theme": "Transmutation, Chimeras & Forbidden Arcane Science",
+      "theme": "Summoned Army, Mind Control & Forbidden Magic",
       "location": "Western Magic Academy Vaults, Human Realm / Void",
       "difficultyLabel": "Hard (5 Floors)",
       "description": "Humanity lost its most brilliant mage of the decade to Shadow corruption. The world’s greatest mages have been summoned to contain the looming catastrophe—become the savior and defeat Kairo Sensen!",
@@ -879,48 +879,48 @@
       "rewardTitle": "Scourge of Alchemy",
       "floors": [
         {
-          "name": "Tank of Primal Chimeras",
-          "description": "Shattered glass vats leak amniotic fluid from mutated homunculi.",
+          "name": "The Lesser Summoning Circle",
+          "description": "Human mages under Kairo’s mental domination guard the entrance to his hidden sanctum.",
           "monster": {
             "name": "Human",
-            "title": "Kairo’s Mutated Disciple (Specialist, B)",
-            "intentName": "Synthetic Acid Claws"
+            "title": "Kairo’s Dominated Disciple",
+            "intentName": "Seal of Subjugation"
           }
         },
         {
-          "name": "Aether Automaton Workshop",
-          "description": "Metallic constructs powered by dark-mana cells march in formation.",
+          "name": "Courtyard of the Feral Vanguard",
+          "description": "Beastmen summoned by Kairo prowl the underground corridors with coordinated ambushes.",
           "monster": {
             "name": "Beastman",
-            "title": "Kairo’s Hunter Subject (Specialist, B)",
-            "intentName": "Arcane Piercing Drill"
+            "title": "Kairo’s Summoned Hunter",
+            "intentName": "Subjugated Claw Rush"
           }
         },
         {
-          "name": "Den of the Trimorph Beast",
-          "description": "A winged giant chimera fusing lion, serpent, and basalt gargoyle.",
+          "name": "Portal of the Abyssal Rift",
+          "description": "An Abyssal Crawler torn from the Void Realm serves as the frontline beast of Kairo’s army.",
           "monster": {
             "name": "Abyssal Crawler",
-            "title": "Kairo’s Void Aberration (Master, A)",
-            "intentName": "Triple Elemental Breath"
+            "title": "Summoned Void Predator",
+            "intentName": "Subjugated Void Constriction"
           }
         },
         {
-          "name": "Combat Testing Arena",
+          "name": "Arena of Lineage Defense",
           "description": "Albatraz Sensen blocks the approach to Kairo’s main chamber.",
           "monster": {
             "name": "Albatraz Sensen",
-            "title": "Guardian of Kairo’s Circle (Master, A)",
+            "title": "Guardian of Kairo’s Circle",
             "intentName": "Dance of a Thousand Ethereal Blades"
           }
         },
         {
-          "name": "Sanctum of Biological Singularity",
-          "description": "Kairo Sensen awaits beside the universal transmutation core.",
+          "name": "Sanctum of Absolute Truth",
+          "description": "Kairo Sensen awaits at the center of his summoning circle, commanding his army in search of truth.",
           "monster": {
             "name": "Kairo Sensen",
-            "title": "The Corrupted Spellcaster (Superior, A+)",
-            "intentName": "Primordial Matter Transmutation"
+            "title": "The Corrupted Spellcaster",
+            "intentName": "Dominion of Absolute Truth"
           }
         }
       ]
@@ -931,52 +931,52 @@
       "theme": "Gravity, Singularity & Dark Matter",
       "location": "Eye of the Abyss, Void Realm",
       "difficultyLabel": "Expert (5 Floors)",
-      "description": "A Void singularity threatens to swallow the dimensional border. Only the mightiest Grand Masters have been called to cross the rift and strike down the supreme Observer commanding the singularity.",
+      "description": "A Void singularity threatens to swallow the dimensional border. Only the mightiest Grand Masters have been called to cross the rift and strike down Zo, the sovereign Observer commanding the singularity.",
       "unlockDescription": "Requires 8 cleared expeditions and Grand Master rank to survive cosmic gravity.",
       "rewardTitle": "Scourge of the Void",
       "floors": [
         {
           "name": "The Event Horizon",
-          "description": "Tentacles of dark matter burst through fractures in reality.",
+          "description": "Xaroth extends tendrils of dark matter through rifts in reality.",
           "monster": {
-            "name": "Abyssal Crawler",
-            "title": "Cosmic Extension (Master, A)",
+            "name": "Xaroth, Tendril of the Horizon",
+            "title": "Cosmic Extension",
             "intentName": "Gravitational Constriction"
           }
         },
         {
           "name": "Eclipse of Dead Stars",
-          "description": "Hooded heralds drift across platforms of antimatter.",
+          "description": "Nyxor, hooded herald of the vacuum, floats above platforms of antimatter.",
           "monster": {
-            "name": "Void Reaper",
-            "title": "Vacuum Cultist (Master, A)",
+            "name": "Nyxor, Herald of the Eclipse",
+            "title": "Void Cultist",
             "intentName": "Antimatter Ray"
           }
         },
         {
           "name": "Trench of Abyssal Tides",
-          "description": "A colossal Abyssal Crawler warps gravity with antimatter tendrils.",
+          "description": "Vorath, a colossal Abyssal Crawler, warps gravity with antimatter tendrils.",
           "monster": {
-            "name": "Abyssal Crawler",
-            "title": "Devourer of the Depths (Grand Master, A+)",
+            "name": "Vorath, Devourer of the Depths",
+            "title": "Gravitational Colossus",
             "intentName": "Abyssal Horizon Crush"
           }
         },
         {
           "name": "Vanguard of Nothingness",
-          "description": "The Void Legion Commander advances in armor forged from black holes.",
+          "description": "Malakor, commander of the Void Legion, advances in armor forged from black holes.",
           "monster": {
-            "name": "Void Reaper",
-            "title": "General of Outer Shadows (Grand Master, A+)",
+            "name": "Malakor, General of Nothingness",
+            "title": "General of Outer Shadows",
             "intentName": "Stellar Black-Hole Strike"
           }
         },
         {
           "name": "Eye of the Supreme Singularity",
-          "description": "The Sovereign Observer rises at the core of non-existence, beholding every timeline.",
+          "description": "Zo, the Sovereign Observer, rises at the core of nonexistence gazing across all timelines.",
           "monster": {
-            "name": "Observer",
-            "title": "Sovereign Eye of the Void (Superior, S)",
+            "name": "Zo, Eye of the Singularity",
+            "title": "Sovereign Eye of the Void",
             "intentName": "Gaze of Cosmic Annihilation"
           }
         }
@@ -994,37 +994,37 @@
       "floors": [
         {
           "name": "Gate of the Quartz Cherubim",
-          "description": "Sentinels carved from pure crystal judge all who enter with piercing beams.",
+          "description": "Cael, angelic sentinel of pure crystal, filters the entrance of the Divine Assembly with judging beams.",
           "monster": {
-            "name": "Angel",
-            "title": "Sacred Gate Guardian (Grand Master, A+)",
+            "name": "Cael, Quartz Sentinel",
+            "title": "Guardian of the Sacred Gates",
             "intentName": "Crystalline Light Gladius"
           }
         },
         {
           "name": "Scale of Pure Aether",
-          "description": "The Archangel of the Cosmic Scale weighs the challenger’s magical sins.",
+          "description": "Aureon, the Guardian Beast of the Cosmic Scales, weighs the balance of mana and the challenger’s magical sins.",
           "monster": {
-            "name": "Guardian Beast",
-            "title": "Weigher of Souls (Grand Master, A+)",
+            "name": "Aureon, Weigher of Souls",
+            "title": "Guardian of the Cosmic Scales",
             "intentName": "Feather of Cosmic Judgment"
           }
         },
         {
           "name": "Sanctuary of Flaming Thrones",
-          "description": "Six-winged cherubim ringed with fiery wheels patrol the grand nave.",
+          "description": "Solariel patrols the grand nave surrounded by six wings and wheels of celestial fire.",
           "monster": {
-            "name": "Angel",
-            "title": "Living Flame of Creation (Superior, S)",
+            "name": "Solariel, Flame of Creation",
+            "title": "Guardian of the Flaming Thrones",
             "intentName": "Solar White Inferno"
           }
         },
         {
           "name": "Tribunal of the Seven Inquisitors",
-          "description": "The Supreme Inquisitor decrees the annulment of all heresy.",
+          "description": "Kerubim, the Minister of the Divine Assembly, decrees the annulment of all mortal heresy.",
           "monster": {
             "name": "Kerubim, the Minister",
-            "title": "Deity of Spiritual Law (Superior, S)",
+            "title": "Deity of Spiritual Law",
             "intentName": "Decree of Magical Excommunication"
           }
         },
@@ -1033,7 +1033,7 @@
           "description": "Arthur, the Judge, holds the unyielding scales of the Divine Assembly.",
           "monster": {
             "name": "Arthur, the Judge",
-            "title": "Deity of the Cosmic Balance (Superior, S)",
+            "title": "Deity of the Cosmic Balance",
             "intentName": "Pillar of Primordial Creation"
           }
         },
@@ -1042,7 +1042,7 @@
           "description": "Seraphim, the Supreme, presides over the final verdict on humanity’s fate.",
           "monster": {
             "name": "Seraphim, the Supreme",
-            "title": "Supreme Celestial Deity (S+)",
+            "title": "Supreme Celestial Deity",
             "intentName": "Genesis of Supreme Celestial Judgment"
           }
         }
@@ -1062,7 +1062,7 @@
           "description": "Carnivorous plants and thorn-creepers infest the forest entrance.",
           "monster": {
             "name": "Magic Plant",
-            "title": "Forest Guardian (Common, F)",
+            "title": "Forest Guardian",
             "intentName": "Thorn Sting",
             "roleLabel": "Initial Foe"
           }
@@ -1072,17 +1072,17 @@
           "description": "An iron-bristled boar has burrowed beneath the forest roots.",
           "monster": {
             "name": "Boar",
-            "title": "Enraged Beast (Cunning, E)",
+            "title": "Enraged Beast",
             "intentName": "Crushing Charge",
             "roleLabel": "Strong Foe"
           }
         },
         {
           "name": "The Deserter’s Camp",
-          "description": "Silas, the Traitor Ranger, leads ambushes against supply caravans.",
+          "description": "Silas, the Traitor, leads ambushes against supply caravans.",
           "monster": {
             "name": "Silas, the Traitor",
-            "title": "Former Aethelgard Warden (Cunning, E)",
+            "title": "Former Aethelgard Warden",
             "intentName": "Piercing Crossbow Shot",
             "roleLabel": "Dungeon Boss"
           }
@@ -1104,7 +1104,7 @@
           "description": "Rogue scouts lie hidden along the rocky crags.",
           "monster": {
             "name": "Human",
-            "title": "Stealthy Scout (Common, F)",
+            "title": "Stealthy Scout",
             "intentName": "Sneak Strike",
             "roleLabel": "Initial Foe"
           }
@@ -1114,7 +1114,7 @@
           "description": "A rogue alchemist refines forbidden explosive powders.",
           "monster": {
             "name": "Beastman",
-            "title": "Gunpowder Manipulator (Cunning, E)",
+            "title": "Gunpowder Manipulator",
             "intentName": "Greek Fire Flask",
             "roleLabel": "Strong Foe"
           }
@@ -1124,7 +1124,7 @@
           "description": "Boris Iron Fist, leader of the smugglers, guards the looted coffers.",
           "monster": {
             "name": "Boris, Iron Fist",
-            "title": "Smuggler Leader (Strong, E)",
+            "title": "Smuggler Leader",
             "intentName": "Seismic Iron Slam",
             "roleLabel": "Dungeon Boss"
           }
@@ -1138,7 +1138,7 @@
       "theme": "Deep Waters & Sea Wraiths",
       "location": "Eldoria Aqueducts, Human Realm",
       "difficultyLabel": "Medium (3 Floors)",
-      "description": "Flooded tunnels beneath the Capital have been tainted by dark magic, threatening to poison the aqueducts. Descend into the depths, purify the waters, and defeat the Siren ruling the crypt.",
+      "description": "Flooded tunnels beneath the Capital have suffered arcane contamination threatening the aqueducts. Descend into the depths, purify the waters, and defeat Náiade, the Siren ruling the crypt.",
       "unlockDescription": "Clear 3 expeditions to explore the deeper catacombs.",
       "rewardTitle": "Purifier of the Waters",
       "floors": [
@@ -1147,7 +1147,7 @@
           "description": "Freshwater serpents tainted by toxic miasma swim through the currents.",
           "monster": {
             "name": "Serpent",
-            "title": "Aquatic Reptile (Cunning, E)",
+            "title": "Aquatic Reptile",
             "intentName": "Venomous Lunge"
           }
         },
@@ -1156,16 +1156,16 @@
           "description": "Eels crackling with bioelectric arcs patrol the iron floodgates.",
           "monster": {
             "name": "Eel",
-            "title": "Bioelectric Monster (Cunning, E)",
+            "title": "Bioelectric Monster",
             "intentName": "Voltaic Discharge"
           }
         },
         {
           "name": "Chamber of the Water Mirror",
-          "description": "The Corrupted Naiad guards the aqueduct channeling core.",
+          "description": "Náiade, Queen of the Waters, guards the central aqueduct core.",
           "monster": {
-            "name": "Siren",
-            "title": "Queen of Subterranean Waters (Strong, D)",
+            "name": "Náiade, Queen of the Waters",
+            "title": "Sovereign of the Subterranean Waters",
             "intentName": "Drowning Vortex"
           }
         }
@@ -1177,7 +1177,7 @@
       "theme": "Earth, Stone & Brute Force",
       "location": "Basalt Gorge, Human Realm",
       "difficultyLabel": "Hard (4 Floors)",
-      "description": "A clan of basalt ogres has sealed the mountain pass to the eastern cities. Merchants plead for aid: break through the ravine and defeat Gor’thak, the Patriarch.",
+      "description": "A clan of basalt ogres has sealed the mountain pass to the eastern cities. Merchants plead for aid: break through the ravine and defeat Or’thak, the Patriarch.",
       "unlockDescription": "Clear 5 expeditions and reach Specialist rank to face the enraged clan.",
       "rewardTitle": "Basalt Breaker",
       "floors": [
@@ -1186,7 +1186,7 @@
           "description": "Ogre scouts patrol the ravine ledges hurling stones.",
           "monster": {
             "name": "Ogre",
-            "title": "Stone Warrior (Cunning, E)",
+            "title": "Stone Warrior",
             "intentName": "Stone Club Smash"
           }
         },
@@ -1195,25 +1195,25 @@
           "description": "Heavy artillery hurling giant boulders from the cliffs above.",
           "monster": {
             "name": "Ogre",
-            "title": "Clan Bombardier (Strong, D)",
+            "title": "Clan Bombardier",
             "intentName": "Monolith Hurl"
           }
         },
         {
           "name": "The Hammer Forge",
-          "description": "Grak, Wall-Breaker, leads the elite vanguard with his titanic hammer.",
+          "description": "Orok, Wall-Breaker, leads the elite vanguard with his titanic hammer.",
           "monster": {
-            "name": "Grak, the Destroyer",
-            "title": "Ogre Champion (Strong, D)",
+            "name": "Orok, the Destroyer",
+            "title": "Ogre Champion",
             "intentName": "Seismic Hammerblow"
           }
         },
         {
           "name": "Throne of Petrified Magma",
-          "description": "Gor’thak, the Tectonic Patriarch, rests upon a throne carved in basalt.",
+          "description": "Or’thak, the Tectonic Patriarch, rests upon a throne carved in basalt.",
           "monster": {
-            "name": "Gor’thak, the Patriarch",
-            "title": "Monarch of Ancient Stone (Professional, C)",
+            "name": "Or’thak, the Patriarch",
+            "title": "Monarch of Ancient Stone",
             "intentName": "Cataclysmic Fissure"
           }
         }
@@ -1225,7 +1225,7 @@
       "theme": "Tritons, Deep Sea & Maritime Wardens",
       "location": "Sapphire Fort, Human Realm / Deep Sea",
       "difficultyLabel": "Hard (4 Floors)",
-      "description": "Sea raiders and hostile tritons have blockaded Sapphire Harbor. Answer the local navy’s call, break the coastal siege, and defeat Commander Thalassor.",
+      "description": "The Coast Alliance has closed the sea routes of Thalassor Bay and raised a naval blockade before Sapphire Port. Break through Sapphire Fort’s defenses and confront Thalassor, the Commander.",
       "unlockDescription": "Clear 5 expeditions and reach Specialist rank to face the full naval blockade.",
       "rewardTitle": "Champion of Sapphire",
       "floors": [
@@ -1234,7 +1234,7 @@
           "description": "Triton soldiers wielding silver tridents watch the fortress gate.",
           "monster": {
             "name": "Triton",
-            "title": "Coast Guard (Strong, D)",
+            "title": "Coast Guard",
             "intentName": "Silver Trident Thrust"
           }
         },
@@ -1243,7 +1243,7 @@
           "description": "Water sorceresses channel freezing currents to repel intruders.",
           "monster": {
             "name": "Triton",
-            "title": "Aquatic Mage (Strong, D)",
+            "title": "Aquatic Mage",
             "intentName": "Pressurized Water Blade"
           }
         },
@@ -1252,7 +1252,7 @@
           "description": "A giant sapphire-scaled abyssal shark patrols the command antechamber.",
           "monster": {
             "name": "Shark",
-            "title": "Ocean Predator (Professional, C)",
+            "title": "Ocean Predator",
             "intentName": "Abyssal Bite"
           }
         },
@@ -1261,7 +1261,7 @@
           "description": "Commander Thalassor personally tests any who dare challenge the Alliance.",
           "monster": {
             "name": "Thalassor, the Commander",
-            "title": "General of Maritime Forces (Specialist, C)",
+            "title": "General of Maritime Forces",
             "intentName": "Primordial Sapphire Tsunami"
           }
         }
@@ -1282,7 +1282,7 @@
           "description": "Cloaked sentries watch from the highest boughs.",
           "monster": {
             "name": "Elf",
-            "title": "Woodland Watcher (Strong, D)",
+            "title": "Woodland Watcher",
             "intentName": "Whistling Wind Arrow"
           }
         },
@@ -1291,7 +1291,7 @@
           "description": "Elven illusionists weave mirages to confound trespassers.",
           "monster": {
             "name": "Elf",
-            "title": "Mirage Weaver (Professional, C)",
+            "title": "Mirage Weaver",
             "intentName": "Emerald Photon Burst"
           }
         },
@@ -1300,7 +1300,7 @@
           "description": "The Archdruid of the Primordial Tree calls forth cosmic roots.",
           "monster": {
             "name": "Elf",
-            "title": "Ancient Yew Warden (Professional, C)",
+            "title": "Ancient Yew Warden",
             "intentName": "Mother-Tree Thorns"
           }
         },
@@ -1309,7 +1309,7 @@
           "description": "High Priestess Elenari of the Whispers tests the purity of your spirit.",
           "monster": {
             "name": "Elenari, High Priestess",
-            "title": "Lady of the Eternal Wood (Specialist, B)",
+            "title": "Lady of the Eternal Wood",
             "intentName": "Astral Petal Storm"
           }
         }
@@ -1330,7 +1330,7 @@
           "description": "Vengeful souls march along the dune road toward human cities.",
           "monster": {
             "name": "Shadow Wraith",
-            "title": "Rift Scout (Professional, C)",
+            "title": "Rift Scout",
             "intentName": "Chilling Spectral Touch"
           }
         },
@@ -1339,7 +1339,7 @@
           "description": "Spirit flames heat the dunes where soul wraiths gather.",
           "monster": {
             "name": "Soul Wraith",
-            "title": "Ethereal Flame Entity (Professional, C)",
+            "title": "Ethereal Flame Entity",
             "intentName": "Ectoplasmic Blaze"
           }
         },
@@ -1348,7 +1348,7 @@
           "description": "Cursed spirits of ancient wars lurk across the white desert crust.",
           "monster": {
             "name": "Evil Goblin Spirit",
-            "title": "Cursed Raider (Specialist, B)",
+            "title": "Cursed Raider",
             "intentName": "Spectral Ambush"
           }
         },
@@ -1357,7 +1357,7 @@
           "description": "A spiritual colossus guards the canyon walls leading to the open rift.",
           "monster": {
             "name": "Elder Giant Spirit",
-            "title": "Ancestral Colossus (Specialist, B)",
+            "title": "Ancestral Colossus",
             "intentName": "Canyon Crush"
           }
         },
@@ -1366,7 +1366,7 @@
           "description": "Before the rift uniting two realms, Alban commands his war against magekind.",
           "monster": {
             "name": "Alban, the Fallen Angel",
-            "title": "Leader of the Uprising (Master, A)",
+            "title": "Leader of the Uprising",
             "intentName": "Sentence of the Fallen Wing"
           }
         }
@@ -1375,7 +1375,7 @@
     "dungeon-laboratorio-kairo-expert": {
       "name": "Corruption of Grand Master Kairo Sensen",
       "subtitle": "Hidden Vaults of the Western Academy — Expert (5 Floors)",
-      "theme": "Transmutation, Chimeras & Forbidden Arcane Science",
+      "theme": "Summoned Army, Mind Control & Forbidden Magic",
       "location": "Western Magic Academy Vaults, Human Realm / Void",
       "difficultyLabel": "Expert (5 Floors)",
       "description": "Humanity lost its most brilliant mage of the decade to Shadow corruption. The world’s greatest mages have been summoned to contain the looming catastrophe—become the savior and defeat Kairo Sensen!",
@@ -1383,48 +1383,48 @@
       "rewardTitle": "Scourge of Alchemy",
       "floors": [
         {
-          "name": "Tank of Primal Chimeras",
-          "description": "Shattered glass vats leak amniotic fluid from mutated homunculi.",
+          "name": "The Lesser Summoning Circle",
+          "description": "Human mages under Kairo’s mental domination guard the entrance to his hidden sanctum.",
           "monster": {
             "name": "Human",
-            "title": "Kairo’s Mutated Disciple (Specialist, B)",
-            "intentName": "Synthetic Acid Claws"
+            "title": "Kairo’s Dominated Disciple",
+            "intentName": "Seal of Subjugation"
           }
         },
         {
-          "name": "Aether Automaton Workshop",
-          "description": "Metallic constructs powered by dark-mana cells march in formation.",
+          "name": "Courtyard of the Feral Vanguard",
+          "description": "Beastmen summoned by Kairo prowl the underground corridors with coordinated ambushes.",
           "monster": {
             "name": "Beastman",
-            "title": "Kairo’s Hunter Subject (Specialist, B)",
-            "intentName": "Arcane Piercing Drill"
+            "title": "Kairo’s Summoned Hunter",
+            "intentName": "Subjugated Claw Rush"
           }
         },
         {
-          "name": "Den of the Trimorph Beast",
-          "description": "A winged giant chimera fusing lion, serpent, and basalt gargoyle.",
+          "name": "Portal of the Abyssal Rift",
+          "description": "An Abyssal Crawler torn from the Void Realm serves as the frontline beast of Kairo’s army.",
           "monster": {
             "name": "Abyssal Crawler",
-            "title": "Kairo’s Void Aberration (Master, A)",
-            "intentName": "Triple Elemental Breath"
+            "title": "Summoned Void Predator",
+            "intentName": "Subjugated Void Constriction"
           }
         },
         {
-          "name": "Combat Testing Arena",
+          "name": "Arena of Lineage Defense",
           "description": "Albatraz Sensen blocks the approach to Kairo’s main chamber.",
           "monster": {
             "name": "Albatraz Sensen",
-            "title": "Guardian of Kairo’s Circle (Master, A)",
+            "title": "Guardian of Kairo’s Circle",
             "intentName": "Dance of a Thousand Ethereal Blades"
           }
         },
         {
-          "name": "Sanctum of Biological Singularity",
-          "description": "Kairo Sensen awaits beside the universal transmutation core.",
+          "name": "Sanctum of Absolute Truth",
+          "description": "Kairo Sensen awaits at the center of his summoning circle, commanding his army in search of truth.",
           "monster": {
             "name": "Kairo Sensen",
-            "title": "The Corrupted Spellcaster (Superior, A+)",
-            "intentName": "Primordial Matter Transmutation"
+            "title": "The Corrupted Spellcaster",
+            "intentName": "Dominion of Absolute Truth"
           }
         }
       ]
@@ -1435,52 +1435,52 @@
       "theme": "Gravity, Singularity & Dark Matter",
       "location": "Eye of the Abyss, Void Realm",
       "difficultyLabel": "Supreme (5 Floors)",
-      "description": "A Void singularity threatens to swallow the dimensional border. Only the mightiest Grand Masters have been called to cross the rift and strike down the supreme Observer commanding the singularity.",
+      "description": "A Void singularity threatens to swallow the dimensional border. Only the mightiest Grand Masters have been called to cross the rift and strike down Zo, the sovereign Observer commanding the singularity.",
       "unlockDescription": "Requires 10 cleared expeditions and Superior rank to face the supreme Void core.",
       "rewardTitle": "Scourge of the Void",
       "floors": [
         {
           "name": "The Event Horizon",
-          "description": "Tentacles of dark matter burst through fractures in reality.",
+          "description": "Xaroth extends tendrils of dark matter through rifts in reality.",
           "monster": {
-            "name": "Abyssal Crawler",
-            "title": "Cosmic Extension (Master, A)",
+            "name": "Xaroth, Tendril of the Horizon",
+            "title": "Cosmic Extension",
             "intentName": "Gravitational Constriction"
           }
         },
         {
           "name": "Eclipse of Dead Stars",
-          "description": "Hooded heralds drift across platforms of antimatter.",
+          "description": "Nyxor, hooded herald of the vacuum, floats above platforms of antimatter.",
           "monster": {
-            "name": "Void Reaper",
-            "title": "Vacuum Cultist (Master, A)",
+            "name": "Nyxor, Herald of the Eclipse",
+            "title": "Void Cultist",
             "intentName": "Antimatter Ray"
           }
         },
         {
           "name": "Trench of Abyssal Tides",
-          "description": "A colossal Abyssal Crawler warps gravity with antimatter tendrils.",
+          "description": "Vorath, a colossal Abyssal Crawler, warps gravity with antimatter tendrils.",
           "monster": {
-            "name": "Abyssal Crawler",
-            "title": "Devourer of the Depths (Grand Master, A+)",
+            "name": "Vorath, Devourer of the Depths",
+            "title": "Gravitational Colossus",
             "intentName": "Abyssal Horizon Crush"
           }
         },
         {
           "name": "Vanguard of Nothingness",
-          "description": "The Void Legion Commander advances in armor forged from black holes.",
+          "description": "Malakor, commander of the Void Legion, advances in armor forged from black holes.",
           "monster": {
-            "name": "Void Reaper",
-            "title": "General of Outer Shadows (Grand Master, A+)",
+            "name": "Malakor, General of Nothingness",
+            "title": "General of Outer Shadows",
             "intentName": "Stellar Black-Hole Strike"
           }
         },
         {
           "name": "Eye of the Supreme Singularity",
-          "description": "The Sovereign Observer rises at the core of non-existence, beholding every timeline.",
+          "description": "Zo, the Sovereign Observer, rises at the core of nonexistence gazing across all timelines.",
           "monster": {
-            "name": "Observer",
-            "title": "Sovereign Eye of the Void (Superior, S)",
+            "name": "Zo, Eye of the Singularity",
+            "title": "Sovereign Eye of the Void",
             "intentName": "Gaze of Cosmic Annihilation"
           }
         }
@@ -1498,37 +1498,37 @@
       "floors": [
         {
           "name": "Gate of the Quartz Cherubim",
-          "description": "Sentinels carved from pure crystal judge all who enter with piercing beams.",
+          "description": "Cael, angelic sentinel of pure crystal, filters the entrance of the Divine Assembly with judging beams.",
           "monster": {
-            "name": "Angel",
-            "title": "Sacred Gate Guardian (Grand Master, A+)",
+            "name": "Cael, Quartz Sentinel",
+            "title": "Guardian of the Sacred Gates",
             "intentName": "Crystalline Light Gladius"
           }
         },
         {
           "name": "Scale of Pure Aether",
-          "description": "The Archangel of the Cosmic Scale weighs the challenger’s magical sins.",
+          "description": "Aureon, the Guardian Beast of the Cosmic Scales, weighs the balance of mana and the challenger’s magical sins.",
           "monster": {
-            "name": "Guardian Beast",
-            "title": "Weigher of Souls (Grand Master, A+)",
+            "name": "Aureon, Weigher of Souls",
+            "title": "Guardian of the Cosmic Scales",
             "intentName": "Feather of Cosmic Judgment"
           }
         },
         {
           "name": "Sanctuary of Flaming Thrones",
-          "description": "Six-winged cherubim ringed with fiery wheels patrol the grand nave.",
+          "description": "Solariel patrols the grand nave surrounded by six wings and wheels of celestial fire.",
           "monster": {
-            "name": "Angel",
-            "title": "Living Flame of Creation (Superior, S)",
+            "name": "Solariel, Flame of Creation",
+            "title": "Guardian of the Flaming Thrones",
             "intentName": "Solar White Inferno"
           }
         },
         {
           "name": "Tribunal of the Seven Inquisitors",
-          "description": "The Supreme Inquisitor decrees the annulment of all heresy.",
+          "description": "Kerubim, the Minister of the Divine Assembly, decrees the annulment of all mortal heresy.",
           "monster": {
             "name": "Kerubim, the Minister",
-            "title": "Deity of Spiritual Law (Superior, S)",
+            "title": "Deity of Spiritual Law",
             "intentName": "Decree of Magical Excommunication"
           }
         },
@@ -1537,7 +1537,7 @@
           "description": "Arthur, the Judge, holds the unyielding scales of the Divine Assembly.",
           "monster": {
             "name": "Arthur, the Judge",
-            "title": "Deity of the Cosmic Balance (Superior, S)",
+            "title": "Deity of the Cosmic Balance",
             "intentName": "Pillar of Primordial Creation"
           }
         },
@@ -1546,7 +1546,7 @@
           "description": "Seraphim, the Supreme, presides over the final verdict on humanity’s fate.",
           "monster": {
             "name": "Seraphim, the Supreme",
-            "title": "Supreme Celestial Deity (S+)",
+            "title": "Supreme Celestial Deity",
             "intentName": "Genesis of Supreme Celestial Judgment"
           }
         }
@@ -1556,37 +1556,37 @@
   "monstersById": {
     "m-espinhos-rastejador": {
       "name": "Magic Plant",
-      "title": "Forest Guardian (Common, F)",
+      "title": "Forest Guardian",
       "intentName": "Thorn Sting",
       "roleLabel": "Initial Foe"
     },
     "m-espinhos-javali": {
       "name": "Boar",
-      "title": "Enraged Beast (Cunning, E)",
+      "title": "Enraged Beast",
       "intentName": "Crushing Charge",
       "roleLabel": "Strong Foe"
     },
     "m-boss-silas-espinhos": {
       "name": "Silas, the Traitor",
-      "title": "Former Aethelgard Warden (Cunning, E)",
+      "title": "Former Aethelgard Warden",
       "intentName": "Piercing Crossbow Shot",
       "roleLabel": "Dungeon Boss"
     },
     "m-ladroes-batedor": {
       "name": "Human",
-      "title": "Stealthy Scout (Common, F)",
+      "title": "Stealthy Scout",
       "intentName": "Sneak Strike",
       "roleLabel": "Initial Foe"
     },
     "m-ladroes-alquimista": {
       "name": "Beastman",
-      "title": "Gunpowder Manipulator (Cunning, E)",
+      "title": "Gunpowder Manipulator",
       "intentName": "Greek Fire Flask",
       "roleLabel": "Strong Foe"
     },
     "m-boss-boris-ladroes": {
       "name": "Boris, Iron Fist",
-      "title": "Smuggler Leader (Strong, E)",
+      "title": "Smuggler Leader",
       "intentName": "Seismic Iron Slam",
       "roleLabel": "Dungeon Boss"
     },
@@ -1652,17 +1652,17 @@
     },
     "m-cripta-serpente": {
       "name": "Serpent",
-      "title": "Aquatic Reptile (Cunning, E)",
+      "title": "Aquatic Reptile",
       "intentName": "Venomous Lunge"
     },
     "m-cripta-enguia": {
       "name": "Eel",
-      "title": "Bioelectric Monster (Cunning, E)",
+      "title": "Bioelectric Monster",
       "intentName": "Voltaic Discharge"
     },
     "m-boss-naiade-corrompida": {
-      "name": "Siren",
-      "title": "Queen of Subterranean Waters (Strong, D)",
+      "name": "Náiade, Queen of the Waters",
+      "title": "Sovereign of the Subterranean Waters",
       "intentName": "Drowning Vortex"
     },
     "m-tubarao-gigante-e": {
@@ -1676,8 +1676,8 @@
       "intentName": "Hydro Burst"
     },
     "m-boss-tritao-cmd-b": {
-      "name": "Triton",
-      "title": "Spear of the Depths",
+      "name": "Kaelor, Spear of the Depths",
+      "title": "Maritime Vanguard Commander",
       "intentName": "Focused Tsunami"
     },
     "m-tubarao-forte-d": {
@@ -1716,8 +1716,8 @@
       "intentName": "Wail of the Deep"
     },
     "m-guarda-elite-tritao-a": {
-      "name": "Triton",
-      "title": "Abyssal Paladin Master",
+      "name": "Nerion, Abyssal Paladin",
+      "title": "Master of Thalassor’s Guard",
       "intentName": "Seven Seas Impact"
     },
     "m-boss-thalassor-aplus": {
@@ -1727,42 +1727,37 @@
     },
     "m-ogro-batedor": {
       "name": "Ogre",
-      "title": "Stone Warrior (Cunning, E)",
+      "title": "Stone Warrior",
       "intentName": "Stone Club Smash"
     },
     "m-ogro-arremessador": {
       "name": "Ogre",
-      "title": "Clan Bombardier (Strong, D)",
+      "title": "Clan Bombardier",
       "intentName": "Monolith Hurl"
     },
-    "m-grak-destruidor": {
-      "name": "Grak, the Destroyer",
-      "title": "Ogre Champion (Strong, D)",
-      "intentName": "Seismic Hammerblow"
-    },
     "m-boss-gorthak-patriarca": {
-      "name": "Gor’thak, the Patriarch",
-      "title": "Monarch of Ancient Stone (Professional, C)",
+      "name": "Or’thak, the Patriarch",
+      "title": "Monarch of Ancient Stone",
       "intentName": "Cataclysmic Fissure"
     },
     "m-costa-soldado-tritao": {
       "name": "Triton",
-      "title": "Coast Guard (Strong, D)",
+      "title": "Coast Guard",
       "intentName": "Silver Trident Thrust"
     },
     "m-costa-feiticeira-mares": {
       "name": "Triton",
-      "title": "Aquatic Mage (Strong, D)",
+      "title": "Aquatic Mage",
       "intentName": "Pressurized Water Blade"
     },
     "m-costa-tubarao-safira": {
       "name": "Shark",
-      "title": "Ocean Predator (Professional, C)",
+      "title": "Ocean Predator",
       "intentName": "Abyssal Bite"
     },
     "m-boss-thalassor-comandante": {
       "name": "Thalassor, the Commander",
-      "title": "General of Maritime Forces (Specialist, C)",
+      "title": "General of Maritime Forces",
       "intentName": "Primordial Sapphire Tsunami"
     },
     "m-dragao-encostas-c": {
@@ -1797,7 +1792,7 @@
     },
     "m-boss-pyra-s": {
       "name": "Pyra, the Living Forge",
-      "title": "Vulcano Councilor (A)",
+      "title": "Vulcano Councilor",
       "intentName": "Incandescent Forge Dance"
     },
     "m-dragao-exp-b": {
@@ -1822,384 +1817,389 @@
     },
     "m-boss-igneous-splus": {
       "name": "Igneous, the Ignition Genius",
-      "title": "Supreme Leader of Vulcano (S)",
+      "title": "Supreme Leader of Vulcano",
       "intentName": "Volcanic Supernova Cataclysm"
     },
     "m-elfos-sentinela-ar": {
       "name": "Elf",
-      "title": "Woodland Watcher (Strong, D)",
+      "title": "Woodland Watcher",
       "intentName": "Whistling Wind Arrow"
     },
     "m-elfos-ilusionista": {
       "name": "Elf",
-      "title": "Mirage Weaver (Professional, C)",
+      "title": "Mirage Weaver",
       "intentName": "Emerald Photon Burst"
     },
     "m-elfos-arquidruida": {
       "name": "Elf",
-      "title": "Ancient Yew Warden (Professional, C)",
+      "title": "Ancient Yew Warden",
       "intentName": "Mother-Tree Thorns"
     },
     "m-boss-elenari-sacerdotisa": {
       "name": "Elenari, High Priestess",
-      "title": "Lady of the Eternal Wood (Specialist, B)",
+      "title": "Lady of the Eternal Wood",
       "intentName": "Astral Petal Storm"
     },
     "m-espectro-sombrio": {
       "name": "Shadow Wraith",
-      "title": "Rift Scout (Professional, C)",
+      "title": "Rift Scout",
       "intentName": "Chilling Spectral Touch"
     },
     "m-espectro-chamas-azuis": {
       "name": "Soul Wraith",
-      "title": "Ethereal Flame Entity (Professional, C)",
+      "title": "Ethereal Flame Entity",
       "intentName": "Ectoplasmic Blaze"
     },
     "m-espirito-goblin-maligno": {
       "name": "Evil Goblin Spirit",
-      "title": "Cursed Raider (Specialist, B)",
+      "title": "Cursed Raider",
       "intentName": "Spectral Ambush"
     },
     "m-espirito-gigante-anciao": {
       "name": "Elder Giant Spirit",
-      "title": "Ancestral Colossus (Specialist, B)",
+      "title": "Ancestral Colossus",
       "intentName": "Canyon Crush"
     },
     "m-boss-alban-anjo-caido": {
       "name": "Alban, the Fallen Angel",
-      "title": "Leader of the Uprising (Master, A)",
+      "title": "Leader of the Uprising",
       "intentName": "Sentence of the Fallen Wing"
     },
     "m-sombra-rive": {
       "name": "Rive, Shadow 5",
-      "title": "Shadow Vanguard (Master, A)",
+      "title": "Shadow Vanguard",
       "intentName": "Indigo Veil Blade"
     },
     "m-sombra-rifour": {
       "name": "Rifour, Shadow 4",
-      "title": "Shadow Vanguard (Master, A)",
+      "title": "Guild Inquisitor",
       "intentName": "Crimson Flame of Exile"
     },
     "m-sombra-rothree": {
       "name": "Rothree, Shadow 3",
-      "title": "Shadow Strategist (Grand Master, A+)",
+      "title": "Shadow Strategist",
       "intentName": "Emerald Bastion"
     },
     "m-sombra-rutwo": {
       "name": "Rutwo, Shadow 2",
-      "title": "Lord of the Depths (Grand Master, A+)",
+      "title": "Lord of the Depths",
       "intentName": "Abyssal Tide"
     },
     "m-sombra-ryone": {
       "name": "Ryone, Shadow 1",
-      "title": "First Seat of Shadows (Superior, S)",
+      "title": "Supreme Shadow Commander",
       "intentName": "Golden Eclipse Judgment"
     },
     "m-boss-ro-splus": {
       "name": "Ro, Eye of the Apocalypse",
-      "title": "Leader of Shadows (Observer, S)",
+      "title": "Leader of Shadows",
       "intentName": "Mental Singularity Collapse"
     },
     "m-kairo-homunculo": {
       "name": "Human",
-      "title": "Kairo’s Mutated Disciple (Specialist, B)",
-      "intentName": "Synthetic Acid Claws"
+      "title": "Kairo’s Dominated Disciple",
+      "intentName": "Seal of Subjugation"
     },
     "m-kairo-automato": {
       "name": "Beastman",
-      "title": "Kairo’s Hunter Subject (Specialist, B)",
-      "intentName": "Arcane Piercing Drill"
+      "title": "Kairo’s Summoned Hunter",
+      "intentName": "Subjugated Claw Rush"
     },
     "m-kairo-quimera-trimorfa": {
       "name": "Abyssal Crawler",
-      "title": "Kairo’s Void Aberration (Master, A)",
-      "intentName": "Triple Elemental Breath"
+      "title": "Summoned Void Predator",
+      "intentName": "Subjugated Void Constriction"
     },
     "m-albatraz-sensen": {
       "name": "Albatraz Sensen",
-      "title": "Guardian of Kairo’s Circle (Master, A)",
+      "title": "Guardian of Kairo’s Circle",
       "intentName": "Dance of a Thousand Ethereal Blades"
     },
     "m-boss-kairo-sensen-master": {
       "name": "Kairo Sensen",
-      "title": "The Corrupted Spellcaster (Superior, A+)",
-      "intentName": "Primordial Matter Transmutation"
+      "title": "The Corrupted Spellcaster",
+      "intentName": "Dominion of Absolute Truth"
     },
     "m-vazio-tentaculo": {
-      "name": "Abyssal Crawler",
-      "title": "Cosmic Extension (Master, A)",
+      "name": "Xaroth, Tendril of the Horizon",
+      "title": "Cosmic Extension",
       "intentName": "Gravitational Constriction"
     },
     "m-vazio-arauto-eclipse": {
-      "name": "Void Reaper",
-      "title": "Vacuum Cultist (Master, A)",
+      "name": "Nyxor, Herald of the Eclipse",
+      "title": "Void Cultist",
       "intentName": "Antimatter Ray"
     },
     "m-vazio-devorador-profundezas": {
-      "name": "Abyssal Crawler",
-      "title": "Devourer of the Depths (Grand Master, A+)",
+      "name": "Vorath, Devourer of the Depths",
+      "title": "Gravitational Colossus",
       "intentName": "Abyssal Horizon Crush"
     },
     "m-vazio-comandante-legiao": {
-      "name": "Void Reaper",
-      "title": "General of Outer Shadows (Grand Master, A+)",
+      "name": "Malakor, General of Nothingness",
+      "title": "General of Outer Shadows",
       "intentName": "Stellar Black-Hole Strike"
     },
     "m-boss-observador-singularidade": {
-      "name": "Observer",
-      "title": "Sovereign Eye of the Void (Superior, S)",
+      "name": "Zo, Eye of the Singularity",
+      "title": "Sovereign Eye of the Void",
       "intentName": "Gaze of Cosmic Annihilation"
     },
     "m-celestial-sentinela-quartzo": {
-      "name": "Angel",
-      "title": "Sacred Gate Guardian (Grand Master, A+)",
+      "name": "Cael, Quartz Sentinel",
+      "title": "Guardian of the Sacred Gates",
       "intentName": "Crystalline Light Gladius"
     },
     "m-celestial-arcanjo-balanca": {
-      "name": "Guardian Beast",
-      "title": "Weigher of Souls (Grand Master, A+)",
+      "name": "Aureon, Weigher of Souls",
+      "title": "Guardian of the Cosmic Scales",
       "intentName": "Feather of Cosmic Judgment"
     },
     "m-celestial-querubim-tronos": {
-      "name": "Angel",
-      "title": "Living Flame of Creation (Superior, S)",
+      "name": "Solariel, Flame of Creation",
+      "title": "Guardian of the Flaming Thrones",
       "intentName": "Solar White Inferno"
     },
     "m-kerubim-ministro": {
       "name": "Kerubim, the Minister",
-      "title": "Deity of Spiritual Law (Superior, S)",
+      "title": "Deity of Spiritual Law",
       "intentName": "Decree of Magical Excommunication"
     },
     "m-arthur-juiz": {
       "name": "Arthur, the Judge",
-      "title": "Deity of the Cosmic Balance (Superior, S)",
+      "title": "Deity of the Cosmic Balance",
       "intentName": "Pillar of Primordial Creation"
     },
     "m-boss-serafim-supremo": {
       "name": "Seraphim, the Supreme",
-      "title": "Supreme Celestial Deity (S+)",
+      "title": "Supreme Celestial Deity",
       "intentName": "Genesis of Supreme Celestial Judgment"
     },
     "m-boss-serafim": {
       "name": "Seraphim, the Supreme",
-      "title": "Supreme Celestial Deity (S+)",
+      "title": "Supreme Celestial Deity",
       "intentName": "Genesis of Supreme Celestial Judgment"
     },
     "m-espinhos-rastejador-facil": {
       "name": "Magic Plant",
-      "title": "Forest Guardian (Common, F)",
+      "title": "Forest Guardian",
       "intentName": "Thorn Sting",
       "roleLabel": "Initial Foe"
     },
     "m-espinhos-javali-facil": {
       "name": "Boar",
-      "title": "Enraged Beast (Cunning, E)",
+      "title": "Enraged Beast",
       "intentName": "Crushing Charge",
       "roleLabel": "Strong Foe"
     },
     "m-boss-silas-espinhos-facil": {
       "name": "Silas, the Traitor",
-      "title": "Former Aethelgard Warden (Cunning, E)",
+      "title": "Former Aethelgard Warden",
       "intentName": "Piercing Crossbow Shot",
       "roleLabel": "Dungeon Boss"
     },
     "m-ladroes-batedor-facil": {
       "name": "Human",
-      "title": "Stealthy Scout (Common, F)",
+      "title": "Stealthy Scout",
       "intentName": "Sneak Strike",
       "roleLabel": "Initial Foe"
     },
     "m-ladroes-alquimista-facil": {
       "name": "Beastman",
-      "title": "Gunpowder Manipulator (Cunning, E)",
+      "title": "Gunpowder Manipulator",
       "intentName": "Greek Fire Flask",
       "roleLabel": "Strong Foe"
     },
     "m-boss-boris-ladroes-facil": {
       "name": "Boris, Iron Fist",
-      "title": "Smuggler Leader (Strong, E)",
+      "title": "Smuggler Leader",
       "intentName": "Seismic Iron Slam",
       "roleLabel": "Dungeon Boss"
     },
     "m-cripta-serpente-medio": {
       "name": "Serpent",
-      "title": "Aquatic Reptile (Cunning, E)",
+      "title": "Aquatic Reptile",
       "intentName": "Venomous Lunge"
     },
     "m-cripta-enguia-medio": {
       "name": "Eel",
-      "title": "Bioelectric Monster (Cunning, E)",
+      "title": "Bioelectric Monster",
       "intentName": "Voltaic Discharge"
     },
     "m-boss-naiade-corrompida-medio": {
-      "name": "Siren",
-      "title": "Queen of Subterranean Waters (Strong, D)",
+      "name": "Náiade, Queen of the Waters",
+      "title": "Sovereign of the Subterranean Waters",
       "intentName": "Drowning Vortex"
     },
     "m-ogro-batedor-dificil": {
       "name": "Ogre",
-      "title": "Stone Warrior (Cunning, E)",
+      "title": "Stone Warrior",
       "intentName": "Stone Club Smash"
     },
     "m-ogro-arremessador-dificil": {
       "name": "Ogre",
-      "title": "Clan Bombardier (Strong, D)",
+      "title": "Clan Bombardier",
       "intentName": "Monolith Hurl"
     },
-    "m-grak-destruidor-dificil": {
-      "name": "Grak, the Destroyer",
-      "title": "Ogre Champion (Strong, D)",
-      "intentName": "Seismic Hammerblow"
-    },
     "m-boss-gorthak-patriarca-dificil": {
-      "name": "Gor’thak, the Patriarch",
-      "title": "Monarch of Ancient Stone (Professional, C)",
+      "name": "Or’thak, the Patriarch",
+      "title": "Monarch of Ancient Stone",
       "intentName": "Cataclysmic Fissure"
     },
     "m-costa-soldado-tritao-dificil": {
       "name": "Triton",
-      "title": "Coast Guard (Strong, D)",
+      "title": "Coast Guard",
       "intentName": "Silver Trident Thrust"
     },
     "m-costa-feiticeira-mares-dificil": {
       "name": "Triton",
-      "title": "Aquatic Mage (Strong, D)",
+      "title": "Aquatic Mage",
       "intentName": "Pressurized Water Blade"
     },
     "m-costa-tubarao-safira-dificil": {
       "name": "Shark",
-      "title": "Ocean Predator (Professional, C)",
+      "title": "Ocean Predator",
       "intentName": "Abyssal Bite"
     },
     "m-boss-thalassor-comandante-dificil": {
       "name": "Thalassor, the Commander",
-      "title": "General of Maritime Forces (Specialist, C)",
+      "title": "General of Maritime Forces",
       "intentName": "Primordial Sapphire Tsunami"
     },
     "m-elfos-sentinela-ar-dificil": {
       "name": "Elf",
-      "title": "Woodland Watcher (Strong, D)",
+      "title": "Woodland Watcher",
       "intentName": "Whistling Wind Arrow"
     },
     "m-elfos-ilusionista-dificil": {
       "name": "Elf",
-      "title": "Mirage Weaver (Professional, C)",
+      "title": "Mirage Weaver",
       "intentName": "Emerald Photon Burst"
     },
     "m-elfos-arquidruida-dificil": {
       "name": "Elf",
-      "title": "Ancient Yew Warden (Professional, C)",
+      "title": "Ancient Yew Warden",
       "intentName": "Mother-Tree Thorns"
     },
     "m-boss-elenari-sacerdotisa-dificil": {
       "name": "Elenari, High Priestess",
-      "title": "Lady of the Eternal Wood (Specialist, B)",
+      "title": "Lady of the Eternal Wood",
       "intentName": "Astral Petal Storm"
     },
     "m-espectro-sombrio-expert": {
       "name": "Shadow Wraith",
-      "title": "Rift Scout (Professional, C)",
+      "title": "Rift Scout",
       "intentName": "Chilling Spectral Touch"
     },
     "m-espectro-chamas-azuis-expert": {
       "name": "Soul Wraith",
-      "title": "Ethereal Flame Entity (Professional, C)",
+      "title": "Ethereal Flame Entity",
       "intentName": "Ectoplasmic Blaze"
     },
     "m-espirito-goblin-maligno-expert": {
       "name": "Evil Goblin Spirit",
-      "title": "Cursed Raider (Specialist, B)",
+      "title": "Cursed Raider",
       "intentName": "Spectral Ambush"
     },
     "m-espirito-gigante-anciao-expert": {
       "name": "Elder Giant Spirit",
-      "title": "Ancestral Colossus (Specialist, B)",
+      "title": "Ancestral Colossus",
       "intentName": "Canyon Crush"
     },
     "m-boss-alban-anjo-caido-expert": {
       "name": "Alban, the Fallen Angel",
-      "title": "Leader of the Uprising (Master, A)",
+      "title": "Leader of the Uprising",
       "intentName": "Sentence of the Fallen Wing"
     },
     "m-kairo-homunculo-expert": {
       "name": "Human",
-      "title": "Kairo’s Mutated Disciple (Specialist, B)",
-      "intentName": "Synthetic Acid Claws"
+      "title": "Kairo’s Dominated Disciple",
+      "intentName": "Seal of Subjugation"
     },
     "m-kairo-automato-expert": {
       "name": "Beastman",
-      "title": "Kairo’s Hunter Subject (Specialist, B)",
-      "intentName": "Arcane Piercing Drill"
+      "title": "Kairo’s Summoned Hunter",
+      "intentName": "Subjugated Claw Rush"
     },
     "m-kairo-quimera-trimorfa-expert": {
       "name": "Abyssal Crawler",
-      "title": "Kairo’s Void Aberration (Master, A)",
-      "intentName": "Triple Elemental Breath"
+      "title": "Summoned Void Predator",
+      "intentName": "Subjugated Void Constriction"
     },
     "m-albatraz-sensen-expert": {
       "name": "Albatraz Sensen",
-      "title": "Guardian of Kairo’s Circle (Master, A)",
+      "title": "Guardian of Kairo’s Circle",
       "intentName": "Dance of a Thousand Ethereal Blades"
     },
     "m-boss-kairo-sensen-master-expert": {
       "name": "Kairo Sensen",
-      "title": "The Corrupted Spellcaster (Superior, A+)",
-      "intentName": "Primordial Matter Transmutation"
+      "title": "The Corrupted Spellcaster",
+      "intentName": "Dominion of Absolute Truth"
     },
     "m-vazio-tentaculo-supremo": {
-      "name": "Abyssal Crawler",
-      "title": "Cosmic Extension (Master, A)",
+      "name": "Xaroth, Tendril of the Horizon",
+      "title": "Cosmic Extension",
       "intentName": "Gravitational Constriction"
     },
     "m-vazio-arauto-eclipse-supremo": {
-      "name": "Void Reaper",
-      "title": "Vacuum Cultist (Master, A)",
+      "name": "Nyxor, Herald of the Eclipse",
+      "title": "Void Cultist",
       "intentName": "Antimatter Ray"
     },
     "m-vazio-devorador-profundezas-supremo": {
-      "name": "Abyssal Crawler",
-      "title": "Devourer of the Depths (Grand Master, A+)",
+      "name": "Vorath, Devourer of the Depths",
+      "title": "Gravitational Colossus",
       "intentName": "Abyssal Horizon Crush"
     },
     "m-vazio-comandante-legiao-supremo": {
-      "name": "Void Reaper",
-      "title": "General of Outer Shadows (Grand Master, A+)",
+      "name": "Malakor, General of Nothingness",
+      "title": "General of Outer Shadows",
       "intentName": "Stellar Black-Hole Strike"
     },
     "m-boss-observador-singularidade-supremo": {
-      "name": "Observer",
-      "title": "Sovereign Eye of the Void (Superior, S)",
+      "name": "Zo, Eye of the Singularity",
+      "title": "Sovereign Eye of the Void",
       "intentName": "Gaze of Cosmic Annihilation"
     },
     "m-celestial-sentinela-quartzo-expert": {
-      "name": "Angel",
-      "title": "Sacred Gate Guardian (Grand Master, A+)",
+      "name": "Cael, Quartz Sentinel",
+      "title": "Guardian of the Sacred Gates",
       "intentName": "Crystalline Light Gladius"
     },
     "m-celestial-arcanjo-balanca-expert": {
-      "name": "Guardian Beast",
-      "title": "Weigher of Souls (Grand Master, A+)",
+      "name": "Aureon, Weigher of Souls",
+      "title": "Guardian of the Cosmic Scales",
       "intentName": "Feather of Cosmic Judgment"
     },
     "m-celestial-querubim-tronos-expert": {
-      "name": "Angel",
-      "title": "Living Flame of Creation (Superior, S)",
+      "name": "Solariel, Flame of Creation",
+      "title": "Guardian of the Flaming Thrones",
       "intentName": "Solar White Inferno"
     },
     "m-kerubim-ministro-expert": {
       "name": "Kerubim, the Minister",
-      "title": "Deity of Spiritual Law (Superior, S)",
+      "title": "Deity of Spiritual Law",
       "intentName": "Decree of Magical Excommunication"
     },
     "m-arthur-juiz-expert": {
       "name": "Arthur, the Judge",
-      "title": "Deity of the Cosmic Balance (Superior, S)",
+      "title": "Deity of the Cosmic Balance",
       "intentName": "Pillar of Primordial Creation"
     },
     "m-boss-serafim-supremo-expert": {
       "name": "Seraphim, the Supreme",
-      "title": "Supreme Celestial Deity (S+)",
+      "title": "Supreme Celestial Deity",
       "intentName": "Genesis of Supreme Celestial Judgment"
+    },
+    "m-orok-destruidor": {
+      "name": "Orok, the Destroyer",
+      "title": "Ogre Champion",
+      "intentName": "Seismic Hammerblow"
+    },
+    "m-orok-destruidor-dificil": {
+      "name": "Orok, the Destroyer",
+      "title": "Ogre Champion",
+      "intentName": "Seismic Hammerblow"
     }
   },
   "missions": {
@@ -2505,25 +2505,9 @@
     }
   },
   "titles": {
-    "Aniquilador Celestial": {
-      "label": "Celestial Annihilator",
-      "description": "Defeated Seraphim in the Divine Assembly (Supreme) in a single hand."
-    },
-    "Caçador de Segredos": {
-      "label": "Secret Hunter",
-      "description": "Found every hidden Easter Egg across the game’s arenas."
-    },
-    "Carrasco do Serafim": {
-      "label": "Seraphim’s Executioner",
-      "description": "Defeated Seraphim in the Divine Assembly in a single hand."
-    },
     "Guardião do Plano Espiritual": {
       "label": "Guardian of the Spirit Realm",
       "description": "Cataloged every celestial species of the Spirit Realm in the Bestiary."
-    },
-    "Herdeiro de Bia Noir": {
-      "label": "Heir of Bia Noir",
-      "description": "Triumphed wielding Bia Noir’s Shadow Grimoire in a legendary duel."
     },
     "Lenda Suprema do Torneio": {
       "label": "Supreme Tournament Legend",
@@ -2712,6 +2696,34 @@
     "Salvador da Costa de Safira": {
       "label": "Savior of Sapphire Coast",
       "description": "Conquered The Flooded Ruins of High-Tide (Easy, 3 Floors)."
+    },
+    "Golpe da Aurora": {
+      "label": "Dawnbreaker Strike",
+      "description": "Defeated Seraphim in the Divine Assembly (Expert) in a single hand."
+    },
+    "Juiz do Alfa e Ômega": {
+      "label": "Judge of Alpha & Omega",
+      "description": "Defeated Seraphim in the Divine Assembly (Supreme) in a single hand."
+    },
+    "Carcereiro das Sombras": {
+      "label": "Warden of Shadows",
+      "description": "Defeated Alban, the Fallen Angel, wielding Bia Noir’s Shadow Grimoire."
+    },
+    "Selo do Vazio": {
+      "label": "Seal of the Void",
+      "description": "Defeated Alban, the Fallen Angel, wielding Kohn Zencard’s Void Grimoire."
+    },
+    "Soberano do Eclipse": {
+      "label": "Sovereign of the Eclipse",
+      "description": "Conquered The Sepulchre of Shadows wielding Bia Noir’s Shadow Grimoire."
+    },
+    "Cataclismo Arcano": {
+      "label": "Arcane Cataclysm",
+      "description": "Reached 10 million damage in a single hand outside Training Mode."
+    },
+    "Descobridor de Segredos": {
+      "label": "Discoverer of Secrets",
+      "description": "Found every hidden Easter Egg across the game’s scenes."
     }
   },
   "tournaments": {
@@ -2802,7 +2814,7 @@
     },
     "event-quartz-mirror": {
       "title": "Mirror of John Quartz",
-      "subtitle": "Reflection of the First Mage",
+      "subtitle": "Reflection of the Transcendent Conjurer",
       "narration": "A floating mirror reflects a masked silhouette holding a gleaming Joker card. Reaching through demands a tribute of blood—or serene discipline.",
       "choices": [
         {

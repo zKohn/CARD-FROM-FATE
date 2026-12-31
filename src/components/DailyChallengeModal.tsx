@@ -23,7 +23,7 @@ import {
   Calendar,
   Check,
   Copy,
-  Flame,
+  Lock,
   Play,
   Sparkles,
   Trophy,
@@ -32,6 +32,9 @@ import {
 
 interface DailyChallengeModalProps {
   isOpen: boolean;
+  isUnlocked?: boolean;
+  ownedGrimoiresCount?: number;
+  totalGrimoiresCount?: number;
   spec: DailyChallengeSpec;
   todayRecord: DailyChallengeRecord | null;
   totalDailyVictories: number;
@@ -42,6 +45,9 @@ interface DailyChallengeModalProps {
 
 export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
   isOpen,
+  isUnlocked = true,
+  ownedGrimoiresCount = 0,
+  totalGrimoiresCount = 17,
   spec,
   todayRecord,
   totalDailyVictories,
@@ -232,27 +238,66 @@ export const DailyChallengeModal: React.FC<DailyChallengeModalProps> = ({
           )}
         </div>
 
+        {/* Aviso de bloqueio caso o jogador ainda não possua todos os grimórios */}
+        {!isUnlocked && (
+          <div className="p-3 bg-rose-950/50 border-2 border-rose-500/70 flex items-center gap-3">
+            <Lock className="w-5 h-5 text-rose-300 shrink-0" aria-hidden="true" />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="ui-label text-rose-200 uppercase">
+                  {isEn ? 'DAILY CHALLENGE LOCKED' : 'DESAFIO DIÁRIO BLOQUEADO'}
+                </span>
+                <span className="ui-num text-amber-300">
+                  {ownedGrimoiresCount} / {totalGrimoiresCount}
+                </span>
+              </div>
+              <p className="ui-body text-slate-200 leading-snug">
+                {isEn
+                  ? 'Collect all grimoires in Missions to unlock the Daily Challenge.'
+                  : 'Conquiste todos os grimórios do jogo em Missões para liberar o Desafio Diário.'}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Botão de Ação Principal */}
         <div className="flex items-center justify-end gap-2 pt-1">
           <button
             type="button"
+            disabled={!isUnlocked}
             onClick={() => {
+              if (!isUnlocked) {
+                sounds.playUnequip();
+                return;
+              }
               sounds.playClick();
               onStartDaily(spec);
             }}
-            className="arcade-btn w-full sm:w-auto px-5 py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 border-2 border-amber-200 ui-subtitle font-black flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_24px_rgba(245,158,11,0.45)]"
+            className={`arcade-btn w-full sm:w-auto px-5 py-3 border-2 ui-subtitle font-black flex items-center justify-center gap-2 ${
+              isUnlocked
+                ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 border-amber-200 cursor-pointer shadow-[0_0_24px_rgba(245,158,11,0.45)]'
+                : 'bg-slate-900 text-slate-500 border-slate-700 cursor-not-allowed'
+            }`}
           >
-            <Play className="w-4 h-4 fill-slate-950" aria-hidden="true" />
+            {isUnlocked ? (
+              <Play className="w-4 h-4 fill-slate-950" aria-hidden="true" />
+            ) : (
+              <Lock className="w-4 h-4" aria-hidden="true" />
+            )}
             <span>
-              {todayRecord
+              {!isUnlocked
                 ? isEn
-                  ? 'RETRY DAILY RUN'
-                  : 'JOGAR NOVAMENTE O DIÁRIO'
-                : isEn
-                  ? 'START DAILY RUN'
-                  : 'INICIAR DESAFIO DIÁRIO'}
+                  ? `LOCKED (${ownedGrimoiresCount}/${totalGrimoiresCount} GRIMOIRES)`
+                  : `BLOQUEADO (${ownedGrimoiresCount}/${totalGrimoiresCount} GRIMÓRIOS)`
+                : todayRecord
+                  ? isEn
+                    ? 'RETRY DAILY RUN'
+                    : 'JOGAR NOVAMENTE O DIÁRIO'
+                  : isEn
+                    ? 'START DAILY RUN'
+                    : 'INICIAR DESAFIO DIÁRIO'}
             </span>
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            {isUnlocked && <Sparkles className="w-4 h-4" aria-hidden="true" />}
           </button>
         </div>
       </div>

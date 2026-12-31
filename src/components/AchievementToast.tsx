@@ -1,5 +1,8 @@
 import React from 'react';
 import { Crown, Eye, Sparkles, Trophy } from 'lucide-react';
+import { AvatarConfig } from '../data/avatars';
+import { CosmeticPreviewSpec } from '../data/cosmeticsAndEasterEggs';
+import { CosmeticPreviewThumbnail } from './CosmeticPreviewThumbnail';
 
 export interface AchievementToastItem {
   id: string;
@@ -8,11 +11,13 @@ export interface AchievementToastItem {
   title: string;
   subtitle: string;
   accent?: 'amber' | 'emerald' | 'purple' | 'sky';
+  cosmeticPreview?: CosmeticPreviewSpec;
 }
 
 interface AchievementToastProps {
   item: AchievementToastItem | null;
   queueRemaining?: number;
+  playerAvatar?: AvatarConfig;
 }
 
 const ACCENT_STYLES: Record<
@@ -75,7 +80,8 @@ function getDefaultAccent(category: AchievementToastItem['category']): NonNullab
 
 export const AchievementToast: React.FC<AchievementToastProps> = ({
   item,
-  queueRemaining = 0
+  queueRemaining = 0,
+  playerAvatar
 }) => {
   if (!item) return null;
 
@@ -103,11 +109,20 @@ export const AchievementToast: React.FC<AchievementToastProps> = ({
       className={`fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-[80] pointer-events-none game-bevel w-[310px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] bg-slate-950/96 border-2 ${style.border} ${style.glow} overflow-hidden animate-steam-toast-in`}
     >
       <div className="flex items-center gap-3 p-2.5 sm:p-3">
-        <div
-          className={`w-12 h-12 shrink-0 border-2 ${style.medallion} flex items-center justify-center shadow-inner`}
-        >
-          {renderIcon()}
-        </div>
+        {item.cosmeticPreview ? (
+          <CosmeticPreviewThumbnail
+            preview={item.cosmeticPreview}
+            baseAvatar={playerAvatar}
+            size="md"
+            className={`border-2 ${style.border}`}
+          />
+        ) : (
+          <div
+            className={`w-12 h-12 shrink-0 border-2 ${style.medallion} flex items-center justify-center shadow-inner`}
+          >
+            {renderIcon()}
+          </div>
+        )}
 
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center justify-between gap-2">

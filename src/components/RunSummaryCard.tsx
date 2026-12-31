@@ -144,7 +144,7 @@ export const RunSummaryCard: React.FC<RunSummaryCardProps> = ({ summary }) => {
         <div className="p-2 bg-slate-950/80 border border-slate-800">
           <span className="ui-label text-slate-400 block">MÃOS / DANO TOTAL</span>
           <span className="ui-num text-emerald-300 block mt-0.5">
-            {summary.handsPlayed}, {formatGameNumber(summary.totalDamageDealt)}
+            {summary.handsPlayed} / {formatGameNumber(summary.totalDamageDealt)}
           </span>
         </div>
       </div>

@@ -25,6 +25,7 @@ export type PreviewTrackKey =
   | 'demo_knights'
   | 'demo_lacrimosa'
   | 'demo_winter'
+  | 'demo_summer_presto'
   | 'demo_dies_irae';
 
 export type FullTrackKey = AdaptiveTrackKey | PreviewTrackKey;

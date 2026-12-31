@@ -1,6 +1,5 @@
 import type {
   BeingDimension,
-  BeingForm,
   BeingPower,
   CardSuit,
   DeckTheme,
@@ -47,7 +46,6 @@ export interface UiLocaleData {
   rarities: Record<EquipmentRarity, string>;
   deckThemes: Record<DeckTheme, string>;
   dimensions: Record<BeingDimension, string>;
-  beingForms: Record<BeingForm, string>;
   beingPowers: Record<BeingPower, string>;
 }
 

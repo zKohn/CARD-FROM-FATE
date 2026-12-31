@@ -16,13 +16,10 @@ Referência oficial para tradução fiel e consistente entre **Português (`pt-B
 | Fada / Fadas | Fairy / Fairies | Hada / Hadas | 精靈 | 妖精 |
 | Contrato / Pacto | Contract / Pact | Contrato / Pacto | 契約 | 契約 |
 | Bazar da Aventura | Adventure Bazaar | Bazar de Aventura | 冒險市集 | 冒険バザー |
-| Forja de Cartas | Card Forge | Forja de Cartas | 卡牌鍛造 | カード鍛造 |
 | Expedição / Masmorra | Expedition / Dungeon | Expedición / Mazmorra | 遠征 / 地下城 | 遠征 / ダンジョン |
 | Torneio de Magia | Magic Tournament | Torneo de Magia | 魔法錦標賽 | 魔法トーナメント |
 | Batalha Infinita | Endless Tower | Torre Infinita | 無盡之塔 | 無限の塔 |
 | Desafio Diário | Daily Challenge | Desafío Diario | 每日挑戰 | デイリーチャレンジ |
-| Selos de Risco | Risk Seals | Sellos de Riesgo | 風險封印 | リスクの封印 |
-| Encruzilhada | Crossroads | Encrucijada | 命運岔路 | 運命の分岐路 |
 | Clima Tático | Arena Weather | Clima Táctico | 戰場氣候 | アリーナ天候 |
 | Baralho | Deck | Mazo | 牌組 | デッキ |
 | Naipe | Suit | Palo | 花色 | スート |
@@ -82,13 +79,35 @@ Referência oficial para tradução fiel e consistente entre **Português (`pt-B
   - Difícil / Hard / Difícil / 困難 / ハード
   - Expert / Expert / Experto / 專家 / エキスパート
   - Supremo / Supreme / Supremo / 至高 / 至高
-- **Nomes Próprios Canônicos:** preservados no alfabeto latino em EN/ES e com transliteração consistente em ZH-TW / JA-JP:
-  - *Kohn Zencard* (孔恩・贊卡德 / コーン・ゼンカード)
-  - *Bia Noir* (比亞・諾瓦爾 / ビア・ノワール)
-  - *Alice Voltia* (愛麗絲・沃提亞 / アリス・ヴォルティア)
-  - *John Quartz* (約翰・夸茲 / ジョン・クォーツ)
-  - *Kairo Sensen* (凱羅・森森 / カイロ・センセン)
-  - *Will Sensen* (威爾・森森 / ウィル・センセン)
-  - *Luck Duck* (幸運鴨 / ラック・ダック)
-  - *Eldoria* (艾爾多利亞 / エルドリア)
-  - *Aethelgard* (艾瑟加德 / エーテルガルド)
+- **Regra de Espécies:** Goblins nomeados iniciam com **`G`** (*Grak*); Ogros nomeados iniciam com **`O`** (*Orok*, *Or’thak*).
+- **Nomes Próprios Canônicos:** preservados no alfabeto latino em PT/EN/ES e com transliteração consistente em ZH-TW / JA-JP:
+  - **Lendas & NPCs:**
+    - *Kohn Zencard* (孔恩・贊卡德 / コーン・ゼンカード)
+    - *Bia Noir* (比亞・諾瓦爾 / ビア・ノワール)
+    - *Alice Voltia* (愛麗絲・沃提亞 / アリス・ヴォルティア)
+    - *John Quartz* (約翰・夸茲 / ジョン・クォーツ)
+    - *Kairo Sensen* (凱羅・森森 / カイロ・センセン)
+    - *Will Sensen* (威爾・森森 / ウィル・センセン)
+    - *Albatraz Sensen* (阿爾巴特拉斯・森森 / アルバトラス・センセン)
+    - *Luck Duck* (幸運鴨 / ラック・ダック)
+  - **Chefes & Guardiões das Expedições:**
+    - *Silas, o Traidor* (叛徒西拉斯 / 裏切り者サイラス)
+    - *Bóris, Punho de Ferro* (鐵拳鮑里斯 / 鉄拳ボリス)
+    - *Grak* (格拉克 / グラク) — Chefe Goblin
+    - *Orok, o Destruidor* (毀滅者奧洛克 / 破壊者オロク) — Ogro
+    - *Or’thak, o Patriarca* (族長奧薩克 / 族長オルサク) — Ogro
+    - *Náiade, Rainha das Águas* (水域女王奈亞德 / 水の女王ナイアド)
+    - *Kaelor, Lança das Profundezas* (深淵之槍凱洛爾 / 深淵の槍ケイロル)
+    - *Nerion, Paladino Abissal* (深淵聖騎士內里翁 / 深淵の聖騎士ネリオン)
+    - *Thalassor* (塔拉索爾 / タラッソル)
+    - *Elenari, Alta Sacerdotisa* (大祭司艾蕾娜莉 / 大司祭エレナリ)
+    - *Alban, o Anjo Caído* (墮落天使阿爾班 / 堕天使アルバン)
+    - *Volcano / Magmus / Pyra / Igneous* (沃爾卡諾 / 瑪格姆斯 / 派拉 / 伊格尼烏斯；ヴォルカノ / マグムス / パイラ / イグニアス)
+    - *Rive / Rifour / Rothree / Rutwo / Ryone* (里夫 / 里弗 / 羅三 / 魯二 / 萊恩；リヴ / リフォー / ロスリー / ルトゥ / ライオン)
+    - *Ro, o Olho do Apocalipse* (末日之眼羅 / 終末の瞳ロ)
+    - *Xaroth / Nyxor / Vorath / Malakor / Zo* (薩羅斯 / 尼克索 / 沃拉斯 / 馬拉科 / 佐；ザロス / ニクソル / ヴォラス / マラコル / ゾ)
+    - *Cael / Aureon / Solariel / Kerubim / Arthur / Serafim* (凱爾 / 奧瑞翁 / 索拉瑞爾 / 基路伯 / 亞瑟 / 熾天使；カエル / アウレオン / ソラリエル / ケルビム / アーサー / セラフィム)
+  - **Locais:**
+    - *Eldoria* (艾爾多利亞 / エルドリア)
+    - *Aethelgard* (艾瑟加德 / エーテルガルド)
+    - *Assembleia Divina* (神聖議會 / 神聖会議)

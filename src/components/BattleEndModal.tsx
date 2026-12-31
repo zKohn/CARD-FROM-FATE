@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { sounds } from '../audio/soundSystem';
-import { GrimoireItem, MageRank, DungeonDefinition, GameMode } from '../types';
+import { GrimoireItem, MageRank, DungeonDefinition, GameMode, CardSkinId } from '../types';
+import { CosmeticPreviewThumbnail } from './CosmeticPreviewThumbnail';
 import { MAGE_RANKS } from '../data/mageRanks';
 import { TOURNAMENT_ROUND_NAMES } from '../data/tournamentMages';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
@@ -112,8 +113,10 @@ interface BattleEndModalProps {
   tournamentHealAmount?: number;
   tournamentRewardTitle?: string;
   unlockedCardSkinName?: string;
+  unlockedCardSkinId?: CardSkinId;
   canContinueTournamentGroup?: boolean;
   onContinueEndless?: () => void;
+  dungeonId?: string;
   dungeonName?: string;
   currentFloor?: number;
   totalFloors?: number;
@@ -164,9 +167,11 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
   tournamentHealAmount = 0,
   tournamentRewardTitle,
   unlockedCardSkinName,
+  unlockedCardSkinId,
   canContinueTournamentGroup = false,
   onContinueEndless,
   defeatReason = null,
+  dungeonId,
   dungeonName,
   currentFloor = 1,
   totalFloors = 1,
@@ -250,8 +255,33 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
       modalTitle = `TORRE INFINITA: FASE ${currentStage}/3 - ANDAR ${currentFloor} SUPERADA!`;
       modalDesc = `Você derrotou ${monsterName}! Visite o Bazar e continue subindo a espiral infinita.`;
     } else if (isDungeonBoss) {
-      modalTitle = 'EXPEDIÇÃO CONCLUÍDA!';
-      modalDesc = `Parabéns, nobre Conjurador! Você triunfou perante ${monsterName} e purificou completamente os ${totalFloors} Andares de ${dungeonName || 'Masmorra'}!`;
+      const id = dungeonId || '';
+      if (id.startsWith('dungeon-laboratorio-kairo')) {
+        modalTitle = 'KAIRO SENSEN SELADO NOVAMENTE!';
+        modalDesc =
+          'Com o exército terrestre derrotado e o círculo de invocação rompido, Kairo Sensen foi selado novamente nos subsolos da Academia do Oeste — salvando a humanidade da corrupção!';
+      } else if (id.startsWith('dungeon-cupula-celestial')) {
+        modalTitle = 'DECRETO DIVINO REVOGADO!';
+        modalDesc =
+          'Você superou Serafim, o Supremo, perante toda a Assembleia Divina! A balança cósmica se inclinou pela humanidade e a Dimensão Humana foi poupada!';
+      } else if (id.startsWith('dungeon-vortice-vazio')) {
+        modalTitle = 'SINGULARIDADE COLAPSADA!';
+        modalDesc =
+          'Zo, o Olho da Singularidade, foi repelido para as profundezas do nada e a fronteira dimensional voltou a se estabilizar!';
+      } else if (id.startsWith('dungeon-sepulcro')) {
+        modalTitle = 'CAPITAL DO REINO SALVA!';
+        modalDesc = `Você derrotou ${monsterName}, quebrou o cerco da Organização das Sombras e restaurou a ordem sobre a Capital do Reino!`;
+      } else if (id.startsWith('dungeon-fenda-espectros')) {
+        modalTitle = 'FENDA ESPIRITUAL SELADA!';
+        modalDesc =
+          'Alban, o Anjo Caído, foi detido e a fenda aberta no Deserto Norte foi selada, encerrando a marcha das almas vingativas!';
+      } else if (id.startsWith('dungeon-pinaculo')) {
+        modalTitle = 'TRATADO DRACÔNICO SELADO!';
+        modalDesc = `Você superou ${monsterName} no Pináculo Cinzento! O Conselho Vulcano reconheceu sua força e um novo tratado de paz foi firmado entre as raças!`;
+      } else {
+        modalTitle = 'EXPEDIÇÃO CONCLUÍDA!';
+        modalDesc = `Parabéns, nobre Conjurador! Você triunfou perante ${monsterName} e purificou completamente os ${totalFloors} Andares de ${dungeonName || 'Masmorra'}!`;
+      }
     } else if (currentStage === 1) {
       modalTitle = `FASE 1/3 - ANDAR ${currentFloor} (DESAFIO MENOR) VENCIDA!`;
       modalDesc = `Você superou o Desafio Menor perante ${monsterName}! O Bazar da Aventura está aberto antes do Desafio Maior.`;
@@ -473,8 +503,16 @@ export const BattleEndModal: React.FC<BattleEndModalProps> = ({
               </div>
             )}
             {unlockedCardSkinName && (
-              <div className="flex items-center justify-center gap-2 ui-label text-emerald-200">
-                <Sparkles className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <div className="flex items-center justify-center gap-2.5 ui-label text-emerald-200">
+                {unlockedCardSkinId ? (
+                  <CosmeticPreviewThumbnail
+                    preview={{ kind: 'cardSkin', id: unlockedCardSkinId }}
+                    size="sm"
+                    className="border-emerald-400/80"
+                  />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+                )}
                 <span>SKIN DESBLOQUEADA: <strong>{unlockedCardSkinName}</strong></span>
               </div>
             )}

@@ -74,7 +74,6 @@ export type PokerHandCategory =
 
 // Seres e Classificações Dimensionais
 export type PowerLevel = 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'A+' | 'S' | 'S+';
-export type BeingForm = 'Humanoide' | 'Monstro' | 'Fera';
 export type BeingPower =
   | 'Mago'
   | 'Manipulador'
@@ -423,33 +422,51 @@ export interface TournamentBracketState {
 
 export type CardSkinId =
   | 'classic'
+  | 'ocean_tide'
+  | 'terracotta_earth'
+  | 'breeze_silk'
+  | 'wild_flora'
+  | 'emerald_sanctuary'
+  | 'colosseum_gold'
   | 'gilded_royal'
+  | 'phoenix_forge'
   | 'blood_eclipse'
+  | 'abyssal_rune'
   | 'void_obsidian'
+  | 'shadow_raven'
   | 'celestial_ivory'
   | 'tournament_champion'
-  | 'abyssal_rune'
-  | 'colosseum_gold'
-  | 'emerald_sanctuary'
-  | 'phoenix_forge';
+  | 'draconic_cataclysm';
 
 export type PortraitFrameId =
   | 'classic'
-  | 'arcane_gold'
-  | 'void_rift'
-  | 'colosseum_glory'
-  | 'celestial_halo'
+  | 'wolf_fang'
+  | 'water_ripple'
+  | 'stone_bastion'
+  | 'wind_feather'
   | 'thorn_emerald'
-  | 'magma_forge';
+  | 'arcane_gold'
+  | 'magma_forge'
+  | 'colosseum_glory'
+  | 'void_rift'
+  | 'dragon_ember'
+  | 'celestial_halo'
+  | 'world_tree';
 
 export type CastStyleId =
   | 'standard'
+  | 'water_ring'
+  | 'earth_seal'
+  | 'wind_spiral'
+  | 'leaf_bloom'
   | 'runic_nova'
   | 'meteor_impact'
   | 'eclipse_pulse'
-  | 'solar_zenith'
+  | 'crimson_judgment'
   | 'abyssal_vortex'
-  | 'crimson_judgment';
+  | 'phoenix_wings'
+  | 'solar_zenith'
+  | 'astral_serpent';
 
 export interface BestHitRecord {
   damage: number;
@@ -566,6 +583,9 @@ export type BossModifierType =
   | 'disable_random_fairy'
   | 'shield_per_cast'
   | 'thorns_unshielded'
+  | 'teleport_dodge'
+  | 'perfect_copy_shield'
+  | 'dimensional_rift_hp'
   | 'unique_final_rule';
 
 export interface BossModifier {
@@ -601,6 +621,10 @@ export interface BossModifier {
   thornsUnshielded?: number;
   shatterPlayerShield?: boolean;
   enrageAttackPercent?: number;
+  teleportDodgeChance?: number;
+  stealPlayerShieldOnStart?: boolean;
+  dimensionalRiftChance?: number;
+  dimensionalRiftHpRatio?: number;
 }
 
 export interface EnemyIntent {
@@ -634,7 +658,6 @@ export interface Enemy {
   avatarIcon: string;
   avatarConfig?: AvatarConfig;
   powerLevel?: PowerLevel;
-  beingForm?: BeingForm;
   beingPower?: BeingPower;
   dimension?: BeingDimension;
 }

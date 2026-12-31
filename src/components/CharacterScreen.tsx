@@ -15,6 +15,7 @@ import { getAchievementSummary } from '../data/achievementRegistry';
 import {
   getAchievementPrestigeTier,
   getAllCatalogTitles,
+  getMageRankPrestigeTier,
   getPrestigeTierStyle,
   getTitleMetadata
 } from '../utils/tierRarity';
@@ -26,6 +27,7 @@ import { AvatarCustomizerModal } from './AvatarCustomizerModal';
 import { GRIMOIRES } from '../data/equipment';
 import { sounds } from '../audio/soundSystem';
 import { ArcaneIcon } from './ArcaneIcon';
+import { CosmeticPreviewThumbnail } from './CosmeticPreviewThumbnail';
 import { GrimoireSlot } from './InventorySlot';
 import { SuitIcon } from './SuitIcon';
 import { CARD_SKINS, getItemFullTypeLabel, isCardSkinUnlocked, RARITY_STYLES } from '../utils/equipmentStyle';
@@ -43,6 +45,7 @@ import {
   Unlock,
   Lock,
   Trophy,
+  Sparkles,
   Download,
   Upload,
   Copy
@@ -232,7 +235,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
     claimedMissionIds
   };
   const isMobileLandscape = useMobileLandscape();
-  const [rightTab, setRightTab] = useState<'grimoires' | 'titles' | 'career'>('grimoires');
+  const [rightTab, setRightTab] = useState<'grimoires' | 'equipables' | 'titles' | 'career'>('grimoires');
   const [titleTierFilter, setTitleTierFilter] = useState<'all' | 'bronze' | 'ouro' | 'platina' | 'diamante'>('all');
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
   const [isGrimoireDetailsOpen, setIsGrimoireDetailsOpen] = useState(false);
@@ -270,6 +273,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
   } | null>(null);
 
   const rankInfo = MAGE_RANKS[player.mageRank];
+  const rankTierStyle = getPrestigeTierStyle(getMageRankPrestigeTier(player.mageRank));
   const activeInspectorGrimoire = hoveredGrimoire?.item || selectedGrimoire || equipped;
   const locInspectorGrimoire = localizeGrimoire(language, activeInspectorGrimoire);
   const inspectorRarityStyle = RARITY_STYLES[activeInspectorGrimoire.rarity] || RARITY_STYLES.common;
@@ -402,7 +406,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
           </span>
           <span
             onClick={handleRankSecretTap}
-            className={`ui-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-none bg-amber-950/80 border-2 border-amber-500 text-amber-300 shadow transition-all ${
+            className={`ui-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-none border-2 ${rankTierStyle.bg} ${rankTierStyle.border} ${rankTierStyle.glow} ${rankTierStyle.text} transition-all ${
               rankShimmer ? 'ring-2 ring-cyan-300 brightness-125' : ''
             }`}
           >
@@ -473,7 +477,7 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 grimoireRarity={equipped?.rarity}
                 portraitFrame={activePortraitFrame}
               />
-              <span className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-slate-900 group-hover:bg-amber-500 text-amber-300 group-hover:text-slate-950 border-2 border-amber-400 flex items-center justify-center shadow-lg transition-colors z-20">
+              <span className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-slate-900 group-hover:bg-amber-500 text-amber-300 group-hover:text-slate-950 border-2 border-amber-400 flex items-center justify-center shadow-lg transition-colors z-40">
                 <Palette className="w-4 h-4" aria-hidden="true" />
               </span>
             </button>
@@ -568,6 +572,21 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>GRIMÓRIOS ({player.grimoireInventory?.length || GRIMOIRES.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playCardSelect();
+                  setRightTab('equipables');
+                }}
+                className={`${isMobileLandscape ? 'px-2.5 py-1' : 'px-3.5 py-1.5'} rounded-none ui-label border-2 flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  rightTab === 'equipables'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md'
+                    : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/60'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>EQUIPÁVEIS</span>
               </button>
               <button
                 type="button"
@@ -793,6 +812,231 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                 );
               })()}
             </div>
+          ) : rightTab === 'equipables' ? (
+            <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-5 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
+              {/* 1. Coleção de Skins de Carta & Baralho */}
+              {(() => {
+                const unlockedSkinsCount = CARD_SKINS.filter((s) =>
+                  isCardSkinUnlocked(
+                    s.id,
+                    clearedDungeonIds,
+                    clearedTournamentDifficulties,
+                    discoveredEasterEggs,
+                    claimedMissionIds
+                  )
+                ).length;
+                return (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="ui-label text-amber-300 uppercase">
+                        Skins de Carta &amp; Baralho
+                      </span>
+                      <span className="ui-num text-emerald-300">
+                        {unlockedSkinsCount}/{CARD_SKINS.length}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {CARD_SKINS.map((skin) => {
+                        const unlocked = isCardSkinUnlocked(
+                          skin.id,
+                          clearedDungeonIds,
+                          clearedTournamentDifficulties,
+                          discoveredEasterEggs,
+                          claimedMissionIds
+                        );
+                        const isActive = activeCardSkin === skin.id;
+                        const rStyle = RARITY_STYLES[skin.rarity] || RARITY_STYLES.common;
+                        return (
+                          <button
+                            key={skin.id}
+                            type="button"
+                            disabled={!unlocked}
+                            onClick={() => {
+                              if (!unlocked || !onSelectCardSkin) return;
+                              sounds.playEquip();
+                              onSelectCardSkin(skin.id);
+                            }}
+                            className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
+                              isActive
+                                ? `${rStyle.bg} ${rStyle.border} ${rStyle.glow} ring-2 ring-emerald-400 cursor-pointer`
+                                : unlocked
+                                  ? `bg-slate-950/85 ${rStyle.border} hover:brightness-110 cursor-pointer`
+                                  : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
+                            }`}
+                          >
+                            <CosmeticPreviewThumbnail
+                              preview={{ kind: 'cardSkin', id: skin.id }}
+                              size="md"
+                              className={`border-2 ${rStyle.border}`}
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className={`ui-subtitle truncate ${unlocked ? rStyle.text : 'text-slate-300'}`}>
+                                  {skin.name}
+                                </span>
+                                {isActive ? (
+                                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                                ) : !unlocked ? (
+                                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                ) : null}
+                              </div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className={`ui-label px-1.5 py-0.5 border ${rStyle.bg} ${rStyle.border}`}>
+                                  {translateRarity(language, skin.rarity).toUpperCase()}
+                                </span>
+                                <span className={`ui-label truncate ${isActive ? 'text-emerald-300' : unlocked ? 'text-slate-300' : 'text-amber-300'}`}>
+                                  {isActive ? 'EQUIPADA' : unlocked ? 'DISPONÍVEL' : skin.unlockLabel}
+                                </span>
+                              </div>
+                              <span className="ui-body text-slate-300 block leading-snug">{skin.description}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 2. Molduras de Retrato */}
+              {(() => {
+                const unlockedFramesCount = PORTRAIT_FRAMES.filter((f) => f.isUnlocked(unlockContext)).length;
+                return (
+                  <div className="space-y-2.5 border-t border-slate-800 pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="ui-label text-amber-300 uppercase">
+                        Molduras de Retrato
+                      </span>
+                      <span className="ui-num text-emerald-300">
+                        {unlockedFramesCount}/{PORTRAIT_FRAMES.length}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {PORTRAIT_FRAMES.map((frame) => {
+                        const unlocked = frame.isUnlocked(unlockContext);
+                        const isActive = activePortraitFrame === frame.id;
+                        const rStyle = RARITY_STYLES[frame.rarity] || RARITY_STYLES.common;
+                        return (
+                          <button
+                            key={frame.id}
+                            type="button"
+                            disabled={!unlocked}
+                            onClick={() => {
+                              if (!unlocked || !onSelectPortraitFrame) return;
+                              sounds.playEquip();
+                              onSelectPortraitFrame(frame.id);
+                            }}
+                            className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
+                              isActive
+                                ? `${rStyle.bg} ${rStyle.border} ${rStyle.glow} ring-2 ring-emerald-400 cursor-pointer`
+                                : unlocked
+                                  ? `bg-slate-950/85 ${rStyle.border} hover:brightness-110 cursor-pointer`
+                                  : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
+                            }`}
+                          >
+                            <CosmeticPreviewThumbnail
+                              preview={{ kind: 'portraitFrame', id: frame.id }}
+                              size="md"
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className={`ui-subtitle truncate ${unlocked ? rStyle.text : 'text-slate-300'}`}>
+                                  {frame.name}
+                                </span>
+                                {isActive ? (
+                                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                                ) : !unlocked ? (
+                                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                ) : null}
+                              </div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className={`ui-label px-1.5 py-0.5 border ${rStyle.bg} ${rStyle.border}`}>
+                                  {translateRarity(language, frame.rarity).toUpperCase()}
+                                </span>
+                                <span className={`ui-label truncate ${isActive ? 'text-emerald-300' : unlocked ? 'text-slate-300' : 'text-amber-300'}`}>
+                                  {isActive ? 'EQUIPADA' : unlocked ? 'DISPONÍVEL' : frame.unlockLabel}
+                                </span>
+                              </div>
+                              <span className="ui-body text-slate-300 block leading-snug">{frame.description}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* 3. Círculos de Conjuração */}
+              {(() => {
+                const unlockedCastCount = CAST_STYLES.filter((s) => s.isUnlocked(unlockContext)).length;
+                return (
+                  <div className="space-y-2.5 border-t border-slate-800 pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="ui-label text-amber-300 uppercase">
+                        Círculos de Conjuração
+                      </span>
+                      <span className="ui-num text-emerald-300">
+                        {unlockedCastCount}/{CAST_STYLES.length}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {CAST_STYLES.map((style) => {
+                        const unlocked = style.isUnlocked(unlockContext);
+                        const isActive = activeCastStyle === style.id;
+                        const rStyle = RARITY_STYLES[style.rarity] || RARITY_STYLES.common;
+                        return (
+                          <button
+                            key={style.id}
+                            type="button"
+                            disabled={!unlocked}
+                            onClick={() => {
+                              if (!unlocked || !onSelectCastStyle) return;
+                              sounds.playEquip();
+                              onSelectCastStyle(style.id);
+                            }}
+                            className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
+                              isActive
+                                ? `${rStyle.bg} ${rStyle.border} ${rStyle.glow} ring-2 ring-emerald-400 cursor-pointer`
+                                : unlocked
+                                  ? `bg-slate-950/85 ${rStyle.border} hover:brightness-110 cursor-pointer`
+                                  : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
+                            }`}
+                          >
+                            <CosmeticPreviewThumbnail
+                              preview={{ kind: 'castStyle', id: style.id }}
+                              size="md"
+                              className={`border-2 ${rStyle.border}`}
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className={`ui-subtitle truncate ${unlocked ? rStyle.text : 'text-slate-300'}`}>
+                                  {style.name}
+                                </span>
+                                {isActive ? (
+                                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                                ) : !unlocked ? (
+                                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                ) : null}
+                              </div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className={`ui-label px-1.5 py-0.5 border ${rStyle.bg} ${rStyle.border}`}>
+                                  {translateRarity(language, style.rarity).toUpperCase()}
+                                </span>
+                                <span className={`ui-label truncate ${isActive ? 'text-emerald-300' : unlocked ? 'text-slate-300' : 'text-amber-300'}`}>
+                                  {isActive ? 'EQUIPADO' : unlocked ? 'DISPONÍVEL' : style.unlockLabel}
+                                </span>
+                              </div>
+                              <span className="ui-body text-slate-300 block leading-snug">{style.description}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
           ) : rightTab === 'career' ? (
             <div className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-1 scrollbar-thin space-y-4 ${isMobileLandscape ? 'py-2' : 'py-3'}`}>
               {/* Hall da Fama — Maior Golpe da Carreira (Item 12) */}
@@ -830,165 +1074,6 @@ export const CharacterScreen: React.FC<CharacterScreenProps> = ({
                     </div>
                   );
                 })()}
-              </div>
-
-              {/* Coleção de Skins de Carta */}
-              <div className="space-y-2">
-                <span className="ui-label text-amber-300 uppercase block">
-                  Skins de Carta & Baralho
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {CARD_SKINS.map((skin) => {
-                    const unlocked = isCardSkinUnlocked(
-                      skin.id,
-                      clearedDungeonIds,
-                      clearedTournamentDifficulties,
-                      discoveredEasterEggs
-                    );
-                    const isActive = activeCardSkin === skin.id;
-                    return (
-                      <button
-                        key={skin.id}
-                        type="button"
-                        disabled={!unlocked}
-                        onClick={() => {
-                          if (!unlocked || !onSelectCardSkin) return;
-                          sounds.playEquip();
-                          onSelectCardSkin(skin.id);
-                        }}
-                        className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
-                          isActive
-                            ? 'bg-amber-950/50 border-amber-400 cursor-pointer'
-                            : unlocked
-                              ? 'bg-slate-950/80 border-slate-700 hover:border-amber-400/70 cursor-pointer'
-                              : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
-                        }`}
-                      >
-                        <div className={`w-10 h-14 shrink-0 border-2 ${skin.deckBackClass} ${skin.deckBorderClass} flex items-center justify-center`}>
-                          <span className={`text-sm ${skin.deckEmblemClass.split(' ')[0]}`}>✦</span>
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="ui-subtitle text-slate-100 truncate">{skin.name}</span>
-                            {isActive ? (
-                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                            ) : !unlocked ? (
-                              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            ) : null}
-                          </div>
-                          <span className="ui-body text-slate-300 block leading-snug">{skin.description}</span>
-                          <span className={`ui-label block ${unlocked ? 'text-emerald-300' : 'text-amber-300'}`}>
-                            {isActive ? 'EQUIPADA' : unlocked ? 'DISPONÍVEL' : skin.unlockLabel}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Molduras de Retrato */}
-              <div className="space-y-2 border-t border-slate-800 pt-3">
-                <span className="ui-label text-amber-300 uppercase block">
-                  Molduras de Retrato
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {PORTRAIT_FRAMES.map((frame) => {
-                    const unlocked = frame.isUnlocked(unlockContext);
-                    const isActive = activePortraitFrame === frame.id;
-                    return (
-                      <button
-                        key={frame.id}
-                        type="button"
-                        disabled={!unlocked}
-                        onClick={() => {
-                          if (!unlocked || !onSelectPortraitFrame) return;
-                          sounds.playEquip();
-                          onSelectPortraitFrame(frame.id);
-                        }}
-                        className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
-                          isActive
-                            ? 'bg-amber-950/50 border-amber-400 cursor-pointer'
-                            : unlocked
-                              ? 'bg-slate-950/80 border-slate-700 hover:border-amber-400/70 cursor-pointer'
-                              : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
-                        }`}
-                      >
-                        <div className={`w-10 h-10 shrink-0 rounded-lg bg-slate-900 border-2 relative ${frame.borderClass} ${frame.glowClass} ${frame.animated ? 'animate-frame-shimmer' : ''}`}>
-                          <span aria-hidden="true" className={`absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 ${frame.cornerClass}`} />
-                          <span aria-hidden="true" className={`absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 ${frame.cornerClass}`} />
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="ui-subtitle text-slate-100 truncate">{frame.name}</span>
-                            {isActive ? (
-                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                            ) : !unlocked ? (
-                              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            ) : null}
-                          </div>
-                          <span className="ui-body text-slate-300 block leading-snug">{frame.description}</span>
-                          <span className={`ui-label block ${unlocked ? 'text-emerald-300' : 'text-amber-300'}`}>
-                            {isActive ? 'EQUIPADA' : unlocked ? 'DISPONÍVEL' : frame.unlockLabel}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Estilos de Conjuração */}
-              <div className="space-y-2 border-t border-slate-800 pt-3">
-                <span className="ui-label text-amber-300 uppercase block">
-                  Estilos de Conjuração
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {CAST_STYLES.map((style) => {
-                    const unlocked = style.isUnlocked(unlockContext);
-                    const isActive = activeCastStyle === style.id;
-                    return (
-                      <button
-                        key={style.id}
-                        type="button"
-                        disabled={!unlocked}
-                        onClick={() => {
-                          if (!unlocked || !onSelectCastStyle) return;
-                          sounds.playEquip();
-                          onSelectCastStyle(style.id);
-                        }}
-                        className={`p-2.5 border-2 text-left flex items-center gap-3 transition-all ${
-                          isActive
-                            ? 'bg-amber-950/50 border-amber-400 cursor-pointer'
-                            : unlocked
-                              ? 'bg-slate-950/80 border-slate-700 hover:border-amber-400/70 cursor-pointer'
-                              : 'bg-slate-950/50 border-slate-800 opacity-60 cursor-not-allowed'
-                        }`}
-                      >
-                        <div
-                          className="w-10 h-10 shrink-0 rounded-full border-2 flex items-center justify-center bg-slate-950"
-                          style={{ borderColor: style.accentColor, boxShadow: `0 0 12px ${style.accentColor}66` }}
-                        >
-                          <span className="text-sm" style={{ color: style.accentColor }}>✦</span>
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="ui-subtitle text-slate-100 truncate">{style.name}</span>
-                            {isActive ? (
-                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                            ) : !unlocked ? (
-                              <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            ) : null}
-                          </div>
-                          <span className="ui-body text-slate-300 block leading-snug">{style.description}</span>
-                          <span className={`ui-label block ${unlocked ? 'text-emerald-300' : 'text-amber-300'}`}>
-                            {isActive ? 'EQUIPADO' : unlocked ? 'DISPONÍVEL' : style.unlockLabel}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               {/* Conquistas Integradas (Registro Unificado — Steamworks Ready) */}

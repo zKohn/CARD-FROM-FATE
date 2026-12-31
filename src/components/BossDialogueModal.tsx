@@ -4,6 +4,7 @@ import { getMonsterAvatarConfig } from '../data/avatars';
 import { AnimePortrait } from './AnimePortrait';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import { sounds } from '../audio/soundSystem';
+import { resolveEnemyVoiceProfile } from '../data/bossBanter';
 import { Crown, ArrowRight, Swords, AlertTriangle } from 'lucide-react';
 import { AvatarConfig } from '../data/avatars';
 
@@ -41,17 +42,23 @@ export const BossDialogueModal: React.FC<BossDialogueModalProps> = ({
   useEffect(() => {
     if (!dialogue || !currentLine) return;
     setVisibleChars(0);
+    const voiceProfile = resolveEnemyVoiceProfile(enemyId, enemyName);
     const interval = window.setInterval(() => {
       setVisibleChars((prev) => {
         if (prev >= currentLine.length) {
           window.clearInterval(interval);
           return prev;
         }
-        return prev + 2;
+        const next = Math.min(currentLine.length, prev + 2);
+        const ch = currentLine.charAt(next - 1);
+        if (ch && !/[\s.,!?;:…'"()-]/.test(ch)) {
+          sounds.playDialogueTypeTick(voiceProfile, ch.charCodeAt(0));
+        }
+        return next;
       });
-    }, 22);
+    }, 24);
     return () => window.clearInterval(interval);
-  }, [dialogue, currentLine]);
+  }, [dialogue, currentLine, enemyId, enemyName]);
 
   const handleAdvance = () => {
     if (!dialogue) return;

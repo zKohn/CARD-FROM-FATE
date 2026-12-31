@@ -14,7 +14,7 @@
           "description": "食人魔花與毒刺藤蔓盤踞於森林入口。",
           "monster": {
             "name": "魔法植物",
-            "title": "森林守衛（普通，F）",
+            "title": "森林守衛",
             "intentName": "毒刺穿襲",
             "roleLabel": "初始敵人"
           }
@@ -24,17 +24,17 @@
           "description": "一頭披著鐵鬃的狂暴野豬在林根之下掘洞築巢。",
           "monster": {
             "name": "野豬",
-            "title": "狂怒猛獸（狡猾，E）",
+            "title": "狂怒猛獸",
             "intentName": "粉碎衝鋒",
             "roleLabel": "強敵"
           }
         },
         {
           "name": "叛兵營地",
-          "description": "叛逃遊俠西拉斯正指揮伏擊補給商隊。",
+          "description": "叛徒西拉斯正指揮伏擊補給商隊。",
           "monster": {
             "name": "叛徒西拉斯",
-            "title": "前艾瑟加德哨兵（狡猾，E）",
+            "title": "前艾瑟加德哨兵",
             "intentName": "穿甲弩矢",
             "roleLabel": "地下城首領"
           }
@@ -55,7 +55,7 @@
           "description": "盜賊斥候埋伏於峭壁岩縫之間。",
           "monster": {
             "name": "人類",
-            "title": "隱匿斥候（普通，F）",
+            "title": "隱匿斥候",
             "intentName": "偷襲刺擊",
             "roleLabel": "初始敵人"
           }
@@ -65,7 +65,7 @@
           "description": "一名流亡煉金師正在提煉禁忌爆裂火藥。",
           "monster": {
             "name": "獸人",
-            "title": "火藥操縱者（狡猾，E）",
+            "title": "火藥操縱者",
             "intentName": "希臘火瓶",
             "roleLabel": "強敵"
           }
@@ -75,7 +75,7 @@
           "description": "走私首領鐵拳鮑里斯守在劫掠來的寶箱前。",
           "monster": {
             "name": "鐵拳鮑里斯",
-            "title": "走私首領（強壯，E）",
+            "title": "走私首領",
             "intentName": "震地鐵拳",
             "roleLabel": "地下城首領"
           }
@@ -232,7 +232,7 @@
       "theme": "深水與水棲妖魅",
       "location": "艾爾多利亞水道，人界",
       "difficultyLabel": "簡單（3 層）",
-      "description": "王都地底的淹水通道遭黑魔法污染，威脅整個供水系統。潛入深處淨化水源，擊敗盤踞古墓的海妖。",
+      "description": "王都地下淹水渠道遭到魔力污染，危及整座引水系統。深入地底淨化水源，擊敗統治地穴的人魚奈亞德。",
       "unlockDescription": "完成至少 1 次先前的遠征以取得地下墓穴鑰匙。",
       "rewardTitle": "水流淨化者",
       "floors": [
@@ -241,7 +241,7 @@
           "description": "受毒瘴侵蝕的淡水巨蛇在急流中游弋。",
           "monster": {
             "name": "巨蛇",
-            "title": "水棲爬蟲（狡猾，E）",
+            "title": "水棲爬蟲",
             "intentName": "劇毒撲咬"
           }
         },
@@ -250,16 +250,16 @@
           "description": "渾身閃爍生物電弧的電鰻巡視鐵閘。",
           "monster": {
             "name": "電鰻",
-            "title": "電擊魔物（狡猾，E）",
+            "title": "電擊魔物",
             "intentName": "高壓放電"
           }
         },
         {
           "name": "水鏡密室",
-          "description": "腐化水仙守護著水道魔力核心。",
+          "description": "水域女王奈亞德鎮守著引水渠的核心樞紐。",
           "monster": {
-            "name": "海妖",
-            "title": "地下水域女王（強壯，D）",
+            "name": "水域女王奈亞德",
+            "title": "地下水域統治者",
             "intentName": "溺亡漩渦"
           }
         }
@@ -286,7 +286,7 @@
         },
         {
           "name": "珊瑚市集",
-          "description": "海妖與見習水法師吟唱共鳴水咒。",
+          "description": "見習人魚法師在淹沒的珊瑚市集間施放水系咒術。",
           "monster": {
             "name": "海人",
             "title": "珊瑚守衛",
@@ -295,10 +295,10 @@
         },
         {
           "name": "鹹水神殿",
-          "description": "海人先鋒指揮官嚴陣以待。",
+          "description": "塔拉索爾的副官凱洛爾正指揮佔領港城外區。",
           "monster": {
-            "name": "海人",
-            "title": "深海之槍",
+            "name": "深淵之槍凱洛爾",
+            "title": "海上先鋒指揮官",
             "intentName": "集中海嘯"
           }
         }
@@ -391,10 +391,10 @@
         },
         {
           "name": "潮汐王座",
-          "description": "塔拉索爾的親衛精銳嚴陣以待。",
+          "description": "塔拉索爾親衛隊的深淵聖騎士內里翁擋住通往深淵的去路。",
           "monster": {
-            "name": "海人",
-            "title": "深淵聖騎士大師",
+            "name": "深淵聖騎士內里翁",
+            "title": "塔拉索爾親衛隊長",
             "intentName": "七海衝擊"
           }
         },
@@ -415,7 +415,7 @@
       "theme": "大地、巨岩與蠻力",
       "location": "玄武岩裂谷，人界",
       "difficultyLabel": "普通（4 層）",
-      "description": "玄武岩巨魔部族封死了通往東方城邦的山口。商隊急切求援：突破峽谷，擊倒族長戈爾薩克。",
+      "description": "玄武岩巨魔氏族封鎖了通往東方城市的峽谷。商人急求救援：殺出峽谷並擊敗族長奧薩克。",
       "unlockDescription": "完成至少 2 次遠征以抵禦震地重擊。",
       "rewardTitle": "玄武碎岩者",
       "floors": [
@@ -424,7 +424,7 @@
           "description": "巨魔哨兵在崖壁上投擲巨石。",
           "monster": {
             "name": "巨魔",
-            "title": "石之戰士（狡猾，E）",
+            "title": "石之戰士",
             "intentName": "石棒重砸"
           }
         },
@@ -433,25 +433,25 @@
           "description": "重型投石手自高崖狂轟巨石。",
           "monster": {
             "name": "巨魔",
-            "title": "部族砲手（強壯，D）",
+            "title": "部族砲手",
             "intentName": "巨石拋射"
           }
         },
         {
           "name": "戰錘鍛場",
-          "description": "破牆者格拉克揮舞巨錘領軍衝鋒。",
+          "description": "破牆者奧洛克揮舞巨錘領軍衝鋒。",
           "monster": {
-            "name": "毀滅者格拉克",
-            "title": "巨魔冠軍（強壯，D）",
+            "name": "毀滅者奧洛克",
+            "title": "巨魔冠軍",
             "intentName": "震地錘擊"
           }
         },
         {
           "name": "石化岩漿王座",
-          "description": "地殼族長戈爾薩克坐鎮玄武岩王座。",
+          "description": "地殼族長奧薩克端坐於玄武岩雕琢的王座之上。",
           "monster": {
-            "name": "族長戈爾薩克",
-            "title": "遠古巨石君王（專業，C）",
+            "name": "族長奧薩克",
+            "title": "遠古巨石君王",
             "intentName": "災變地裂"
           }
         }
@@ -463,7 +463,7 @@
       "theme": "海人、深海與海防衛隊",
       "location": "藍寶石堡壘，人界／深海",
       "difficultyLabel": "普通（4 層）",
-      "description": "海盜與敵對海人封鎖了藍寶石港。響應海軍號召，衝破海上封鎖並擊敗指揮官塔拉索爾。",
+      "description": "海岸同盟封鎖了塔拉索爾灣航道，並在藍寶石港前布下海上封鎖線。突破藍寶石堡防線，迎戰指揮官塔拉索爾。",
       "unlockDescription": "完成至少 3 次遠征以取得航海許可。",
       "rewardTitle": "藍寶石冠軍",
       "floors": [
@@ -472,7 +472,7 @@
           "description": "手持銀色三叉戟的海人士兵駐守城門。",
           "monster": {
             "name": "海人",
-            "title": "海岸衛兵（強壯，D）",
+            "title": "海岸衛兵",
             "intentName": "銀戟突刺"
           }
         },
@@ -481,7 +481,7 @@
           "description": "水系女術士引導冰冷洋流擊退入侵者。",
           "monster": {
             "name": "海人",
-            "title": "水棲法師（強壯，D）",
+            "title": "水棲法師",
             "intentName": "高壓水刃"
           }
         },
@@ -490,7 +490,7 @@
           "description": "一頭藍寶石鱗片的深海巨鯊巡視指揮前廳。",
           "monster": {
             "name": "巨鯊",
-            "title": "海洋掠食者（專業，C）",
+            "title": "海洋掠食者",
             "intentName": "深淵巨咬"
           }
         },
@@ -499,7 +499,7 @@
           "description": "指揮官塔拉索爾親自考驗每位挑戰者。",
           "monster": {
             "name": "指揮官塔拉索爾",
-            "title": "海上軍團將軍（專家，C）",
+            "title": "海上軍團將軍",
             "intentName": "原初藍寶石海嘯"
           }
         }
@@ -586,7 +586,7 @@
           "description": "活體熔爐派拉主導對法師的全面攻勢。",
           "monster": {
             "name": "活體熔爐派拉",
-            "title": "火山議員（A）",
+            "title": "火山議員",
             "intentName": "熾炎熔爐之舞"
           }
         }
@@ -643,7 +643,7 @@
           "description": "伊格尼烏斯矗立於龍裔力量的巔峰。",
           "monster": {
             "name": "點火天才伊格尼烏斯",
-            "title": "火山最高領袖（S）",
+            "title": "火山最高領袖",
             "intentName": "火山超新星天災"
           }
         }
@@ -664,7 +664,7 @@
           "description": "身披斗篷的哨兵自高枝俯視來者。",
           "monster": {
             "name": "精靈",
-            "title": "林間守望者（強壯，D）",
+            "title": "林間守望者",
             "intentName": "呼嘯風箭"
           }
         },
@@ -673,7 +673,7 @@
           "description": "精靈幻術師編織海市蜃樓迷惑入侵者。",
           "monster": {
             "name": "精靈",
-            "title": "幻象織者（專業，C）",
+            "title": "幻象織者",
             "intentName": "翡翠光子爆發"
           }
         },
@@ -682,7 +682,7 @@
           "description": "原初之樹的大德魯伊喚醒星界樹根。",
           "monster": {
             "name": "精靈",
-            "title": "古紅豆杉守衛（專業，C）",
+            "title": "古紅豆杉守衛",
             "intentName": "母樹荊棘"
           }
         },
@@ -691,7 +691,7 @@
           "description": "低語大祭司艾琳娜莉考驗你靈魂的純粹。",
           "monster": {
             "name": "大祭司艾琳娜莉",
-            "title": "永恆森林女士（專家，B）",
+            "title": "永恆森林女士",
             "intentName": "星界花瓣風暴"
           }
         }
@@ -712,7 +712,7 @@
           "description": "復仇怨靈沿沙丘大道逼近人類城邦。",
           "monster": {
             "name": "暗影怨靈",
-            "title": "裂隙斥候（專業，C）",
+            "title": "裂隙斥候",
             "intentName": "刺骨幽冥之觸"
           }
         },
@@ -721,7 +721,7 @@
           "description": "幽冥靈火炙烤著亡靈聚集的沙丘。",
           "monster": {
             "name": "靈魂怨靈",
-            "title": "乙太火焰靈體（專業，C）",
+            "title": "乙太火焰靈體",
             "intentName": "靈質烈焰"
           }
         },
@@ -730,7 +730,7 @@
           "description": "遠古戰場的受詛亡靈潛伏於白鹽荒漠。",
           "monster": {
             "name": "邪惡哥布林靈",
-            "title": "受詛劫掠靈（專家，B）",
+            "title": "受詛劫掠靈",
             "intentName": "幽冥伏擊"
           }
         },
@@ -739,7 +739,7 @@
           "description": "巨大的靈體巨像把守通往裂隙的峽谷壁壘。",
           "monster": {
             "name": "遠古巨人靈",
-            "title": "太古靈像（專家，B）",
+            "title": "太古靈像",
             "intentName": "峽谷重壓"
           }
         },
@@ -748,7 +748,7 @@
           "description": "在連通兩界的裂隙之前，阿爾班親自統率滅法之戰。",
           "monster": {
             "name": "墮天使阿爾班",
-            "title": "叛亂首領（大師，A）",
+            "title": "叛亂首領",
             "intentName": "墮翼審判"
           }
         }
@@ -769,7 +769,7 @@
           "description": "王都城門已遭斥候與第五席暗影里夫佔據。",
           "monster": {
             "name": "里夫，暗影 5",
-            "title": "暗影先鋒（大師，A）",
+            "title": "暗影先鋒",
             "intentName": "靛藍帷幕之刃"
           }
         },
@@ -778,7 +778,7 @@
           "description": "第四席暗影里弗指揮佔領公會大廳。",
           "monster": {
             "name": "里弗，暗影 4",
-            "title": "公會審判官（大師，A）",
+            "title": "公會審判官",
             "intentName": "流亡緋焰"
           }
         },
@@ -787,7 +787,7 @@
           "description": "第三席暗影羅三封鎖魔法部檔案庫。",
           "monster": {
             "name": "羅三，暗影 3",
-            "title": "暗影軍師（大師，A）",
+            "title": "暗影軍師",
             "intentName": "翡翠壁壘"
           }
         },
@@ -796,7 +796,7 @@
           "description": "第二席暗影魯二駐守法師王大廳。",
           "monster": {
             "name": "魯二，暗影 2",
-            "title": "叛亂副帥（大魔導師，A+）",
+            "title": "深淵領主",
             "intentName": "深淵狂潮"
           }
         },
@@ -805,7 +805,7 @@
           "description": "第一席暗影萊恩率軍攻佔法師王御座廳。",
           "monster": {
             "name": "萊恩，暗影 1",
-            "title": "暗影最高指揮官（大魔導師，A+）",
+            "title": "暗影最高指揮官",
             "intentName": "黃金日蝕審判"
           }
         }
@@ -826,7 +826,7 @@
           "description": "第四席暗影里弗把守燃燒的王都城門。",
           "monster": {
             "name": "里弗，暗影 4",
-            "title": "暗影先鋒（大師，A）",
+            "title": "公會審判官",
             "intentName": "流亡緋焰"
           }
         },
@@ -835,7 +835,7 @@
           "description": "第三席暗影羅三掌控公會大廳。",
           "monster": {
             "name": "羅三，暗影 3",
-            "title": "暗影軍師（大魔導師，A+）",
+            "title": "暗影軍師",
             "intentName": "翡翠壁壘"
           }
         },
@@ -844,7 +844,7 @@
           "description": "第二席暗影魯二統治魔法部。",
           "monster": {
             "name": "魯二，暗影 2",
-            "title": "深淵領主（大魔導師，A+）",
+            "title": "深淵領主",
             "intentName": "深淵狂潮"
           }
         },
@@ -853,7 +853,7 @@
           "description": "第一席暗影萊恩守衛御座廳大門。",
           "monster": {
             "name": "萊恩，暗影 1",
-            "title": "暗影首席（至高，S）",
+            "title": "暗影最高指揮官",
             "intentName": "黃金日蝕審判"
           }
         },
@@ -862,7 +862,7 @@
           "description": "末日之眼「羅」盤踞於王都御座之上。",
           "monster": {
             "name": "羅，末日之眼",
-            "title": "暗影主宰（觀測者，S）",
+            "title": "暗影主宰",
             "intentName": "精神奇點坍塌"
           }
         }
@@ -871,7 +871,7 @@
     "dungeon-laboratorio-kairo": {
       "name": "大魔導師凱羅・森森的墮落",
       "subtitle": "西方學院密室 — 困難（5 層）",
-      "theme": "煉金轉化、合成獸與禁忌奧術科學",
+      "theme": "召喚軍團・精神支配・禁忌魔法",
       "location": "西方魔法學院地下密室，人界／虛空",
       "difficultyLabel": "困難（5 層）",
       "description": "人類痛失十年來最傑出的天才法師，他已淪陷於暗影腐化。世界頂尖法師齊聚一堂——成為救世主，擊敗凱羅・森森！",
@@ -879,48 +879,48 @@
       "rewardTitle": "煉金之災",
       "floors": [
         {
-          "name": "原初合成獸培養槽",
-          "description": "碎裂玻璃槽洩出變異人造人的培養液。",
+          "name": "小型召喚陣廳",
+          "description": "受凱羅精神支配的人類法師守衛著隱密聖所入口。",
           "monster": {
             "name": "人類",
-            "title": "凱羅的變異門徒（專家，B）",
-            "intentName": "合成強酸利爪"
+            "title": "凱羅支配的門徒",
+            "intentName": "屈服印記"
           }
         },
         {
-          "name": "乙太機偶工坊",
-          "description": "以暗魔力核心驅動的金屬機偶列陣前進。",
+          "name": "野性先鋒中庭",
+          "description": "被凱羅召喚而來的獸人伏擊於地下迴廊之間。",
           "monster": {
             "name": "獸人",
-            "title": "凱羅的獵殺實驗體（專家，B）",
-            "intentName": "奧術貫穿鑽"
+            "title": "凱羅召喚的獵手",
+            "intentName": "奴役利爪突襲"
           }
         },
         {
-          "name": "三形巨獸巢窟",
-          "description": "融合雄獅、巨蛇與玄武石像鬼的巨型飛翼合成獸。",
+          "name": "深淵裂隙之門",
+          "description": "自虛空界拉出的深淵爬行者成為凱羅大軍的前線巨獸。",
           "monster": {
             "name": "深淵爬行者",
-            "title": "凱羅的虛空異形（大師，A）",
-            "intentName": "三重元素吐息"
+            "title": "被召喚的虛空掠食者",
+            "intentName": "受控虛空壓縮"
           }
         },
         {
-          "name": "實戰測試競技場",
-          "description": "阿爾巴特拉茲・森森擋住通往主室的去路。",
+          "name": "血脈防衛競技場",
+          "description": "阿爾巴特拉斯・森森擋在通往凱羅主室的道路前。",
           "monster": {
             "name": "阿爾巴特拉茲・森森",
-            "title": "凱羅之環守衛（大師，A）",
+            "title": "凱羅之環守衛",
             "intentName": "千刃虛靈之舞"
           }
         },
         {
-          "name": "生物奇點聖所",
-          "description": "凱羅・森森立於萬物轉化核心之側靜候來敵。",
+          "name": "絕對真理聖所",
+          "description": "凱羅・森森立於召喚陣中央，統率追尋真理的召喚大軍。",
           "monster": {
             "name": "凱羅・森森",
-            "title": "墮落施法者（至高，A+）",
-            "intentName": "原初物質轉化"
+            "title": "墮落施法者",
+            "intentName": "絕對真理支配"
           }
         }
       ]
@@ -931,52 +931,52 @@
       "theme": "重力、奇點與暗物質",
       "location": "深淵之眼，虛空界",
       "difficultyLabel": "專家（5 層）",
-      "description": "一道虛空奇點正威脅吞噬次元邊界。唯有最強的大魔導師奉召穿越裂隙，討伐掌控奇點的至高觀測者。",
+      "description": "一道虛空奇點正威脅吞噬次元邊界。唯有最強的大魔導師奉召穿越裂隙，討伐統御奇點的至高觀測者佐。",
       "unlockDescription": "需完成 8 次遠征並達到大魔導師階級以承受宇宙重力。",
       "rewardTitle": "虛空之災",
       "floors": [
         {
           "name": "事件視界",
-          "description": "暗物質觸手從現實裂縫中湧出。",
+          "description": "薩羅斯自現實裂隙伸出暗物質觸手。",
           "monster": {
-            "name": "深淵爬行者",
-            "title": "宇宙延伸體（大師，A）",
+            "name": "視界觸手薩羅斯",
+            "title": "宇宙延伸體",
             "intentName": "重力絞殺"
           }
         },
         {
           "name": "死星日蝕",
-          "description": "兜帽使者漂浮於反物質平台之上。",
+          "description": "兜帽虛空使者尼克索懸浮於反物質平台之上。",
           "monster": {
-            "name": "虛空收割者",
-            "title": "真空教徒（大師，A）",
+            "name": "蝕之使者尼克索",
+            "title": "真空狂信者",
             "intentName": "反物質射線"
           }
         },
         {
           "name": "深淵海溝",
-          "description": "巨型深淵爬行者以反物質觸鬚扭曲重力。",
+          "description": "巨型深淵爬行者沃拉斯以反物質觸手扭曲重力。",
           "monster": {
-            "name": "深淵爬行者",
-            "title": "深處吞噬者（大魔導師，A+）",
+            "name": "深淵吞噬者沃拉斯",
+            "title": "重力巨像",
             "intentName": "深淵視界壓碎"
           }
         },
         {
           "name": "虛無先鋒",
-          "description": "虛空軍團指揮官身披黑洞鍛造的鎧甲步步逼近。",
+          "description": "虛空軍團指揮官馬拉科身披黑洞鍛甲進軍。",
           "monster": {
-            "name": "虛空收割者",
-            "title": "外域暗影將軍（大魔導師，A+）",
+            "name": "虛無將軍馬拉科",
+            "title": "外域暗影將軍",
             "intentName": "恆星黑洞重擊"
           }
         },
         {
           "name": "至高奇點之眼",
-          "description": "主宰觀測者於無存核心升起，凝視所有時間線。",
+          "description": "至高觀測者佐立於無之核心，凝視所有時間線。",
           "monster": {
-            "name": "觀測者",
-            "title": "虛空主宰之眼（至高，S）",
+            "name": "奇點之眼佐",
+            "title": "虛空至高之眼",
             "intentName": "宇宙湮滅凝視"
           }
         }
@@ -994,37 +994,37 @@
       "floors": [
         {
           "name": "石英智天使之門",
-          "description": "由純淨水晶雕琢的哨兵以銳利光束審判來者。",
+          "description": "純淨水晶天使衛兵凱爾以審判光束鎮守神聖議會入口。",
           "monster": {
-            "name": "天使",
-            "title": "聖門守衛（大魔導師，A+）",
+            "name": "石英哨衛凱爾",
+            "title": "聖門守護者",
             "intentName": "結晶光劍"
           }
         },
         {
           "name": "純粹乙太天平",
-          "description": "宇宙天平大天使秤量挑戰者的魔法罪業。",
+          "description": "宇宙天平守護獸奧瑞翁衡量魔力平衡與挑戰者的罪業。",
           "monster": {
-            "name": "守護聖獸",
-            "title": "靈魂秤量者（大魔導師，A+）",
+            "name": "秤魂者奧瑞翁",
+            "title": "宇宙天平守護者",
             "intentName": "宇宙審判之羽"
           }
         },
         {
           "name": "熾炎王座聖殿",
-          "description": "環繞烈焰之輪的六翼智天使巡視主殿。",
+          "description": "六翼聖火天使索拉瑞爾伴隨火焰巨輪巡視主殿。",
           "monster": {
-            "name": "天使",
-            "title": "創世活焰（至高，S）",
+            "name": "創世之焰索拉瑞爾",
+            "title": "烈焰寶座守護者",
             "intentName": "太陽白焰煉獄"
           }
         },
         {
           "name": "七大審判官法庭",
-          "description": "最高審判官宣判一切異端歸於無效。",
+          "description": "神聖議會大臣基路伯降下赦令，撤銷凡界異端之力。",
           "monster": {
             "name": "大臣克魯賓",
-            "title": "靈界法典神祇（至高，S）",
+            "title": "靈界法典神祇",
             "intentName": "魔法逐出敕令"
           }
         },
@@ -1033,7 +1033,7 @@
           "description": "審判官亞瑟手執神聖議會不容動搖的天平。",
           "monster": {
             "name": "審判官亞瑟",
-            "title": "宇宙平衡神祇（至高，S）",
+            "title": "宇宙平衡神祇",
             "intentName": "原初創世之柱"
           }
         },
@@ -1042,7 +1042,7 @@
           "description": "至高熾天使親自主持人類命運的最終裁決。",
           "monster": {
             "name": "至高熾天使",
-            "title": "至高天界神祇（S+）",
+            "title": "至高天界神祇",
             "intentName": "至高天界審判創世"
           }
         }
@@ -1062,7 +1062,7 @@
           "description": "食人魔花與毒刺藤蔓盤踞於森林入口。",
           "monster": {
             "name": "魔法植物",
-            "title": "森林守衛（普通，F）",
+            "title": "森林守衛",
             "intentName": "毒刺穿襲",
             "roleLabel": "初始敵人"
           }
@@ -1072,17 +1072,17 @@
           "description": "一頭披著鐵鬃的狂暴野豬在林根之下掘洞築巢。",
           "monster": {
             "name": "野豬",
-            "title": "狂怒猛獸（狡猾，E）",
+            "title": "狂怒猛獸",
             "intentName": "粉碎衝鋒",
             "roleLabel": "強敵"
           }
         },
         {
           "name": "叛兵營地",
-          "description": "叛逃遊俠西拉斯正指揮伏擊補給商隊。",
+          "description": "叛徒西拉斯正指揮伏擊補給商隊。",
           "monster": {
             "name": "叛徒西拉斯",
-            "title": "前艾瑟加德哨兵（狡猾，E）",
+            "title": "前艾瑟加德哨兵",
             "intentName": "穿甲弩矢",
             "roleLabel": "地下城首領"
           }
@@ -1104,7 +1104,7 @@
           "description": "盜賊斥候埋伏於峭壁岩縫之間。",
           "monster": {
             "name": "人類",
-            "title": "隱匿斥候（普通，F）",
+            "title": "隱匿斥候",
             "intentName": "偷襲刺擊",
             "roleLabel": "初始敵人"
           }
@@ -1114,7 +1114,7 @@
           "description": "一名流亡煉金師正在提煉禁忌爆裂火藥。",
           "monster": {
             "name": "獸人",
-            "title": "火藥操縱者（狡猾，E）",
+            "title": "火藥操縱者",
             "intentName": "希臘火瓶",
             "roleLabel": "強敵"
           }
@@ -1124,7 +1124,7 @@
           "description": "走私首領鐵拳鮑里斯守在劫掠來的寶箱前。",
           "monster": {
             "name": "鐵拳鮑里斯",
-            "title": "走私首領（強壯，E）",
+            "title": "走私首領",
             "intentName": "震地鐵拳",
             "roleLabel": "地下城首領"
           }
@@ -1138,7 +1138,7 @@
       "theme": "深水與水棲妖魅",
       "location": "艾爾多利亞水道，人界",
       "difficultyLabel": "普通（3 層）",
-      "description": "王都地底的淹水通道遭黑魔法污染，威脅整個供水系統。潛入深處淨化水源，擊敗盤踞古墓的海妖。",
+      "description": "王都地下淹水渠道遭到魔力污染，危及整座引水系統。深入地底淨化水源，擊敗統治地穴的人魚奈亞德。",
       "unlockDescription": "完成 3 次遠征以探索深層地下墓穴。",
       "rewardTitle": "水流淨化者",
       "floors": [
@@ -1147,7 +1147,7 @@
           "description": "受毒瘴侵蝕的淡水巨蛇在急流中游弋。",
           "monster": {
             "name": "巨蛇",
-            "title": "水棲爬蟲（狡猾，E）",
+            "title": "水棲爬蟲",
             "intentName": "劇毒撲咬"
           }
         },
@@ -1156,16 +1156,16 @@
           "description": "渾身閃爍生物電弧的電鰻巡視鐵閘。",
           "monster": {
             "name": "電鰻",
-            "title": "電擊魔物（狡猾，E）",
+            "title": "電擊魔物",
             "intentName": "高壓放電"
           }
         },
         {
           "name": "水鏡密室",
-          "description": "腐化水仙守護著水道魔力核心。",
+          "description": "水域女王奈亞德鎮守著引水渠的核心樞紐。",
           "monster": {
-            "name": "海妖",
-            "title": "地下水域女王（強壯，D）",
+            "name": "水域女王奈亞德",
+            "title": "地下水域統治者",
             "intentName": "溺亡漩渦"
           }
         }
@@ -1177,7 +1177,7 @@
       "theme": "大地、巨岩與蠻力",
       "location": "玄武岩裂谷，人界",
       "difficultyLabel": "困難（4 層）",
-      "description": "玄武岩巨魔部族封死了通往東方城邦的山口。商隊急切求援：突破峽谷，擊倒族長戈爾薩克。",
+      "description": "玄武岩巨魔氏族封鎖了通往東方城市的峽谷。商人急求救援：殺出峽谷並擊敗族長奧薩克。",
       "unlockDescription": "完成 5 次遠征並達到專家階級以挑戰狂怒部族。",
       "rewardTitle": "玄武碎岩者",
       "floors": [
@@ -1186,7 +1186,7 @@
           "description": "巨魔哨兵在崖壁上投擲巨石。",
           "monster": {
             "name": "巨魔",
-            "title": "石之戰士（狡猾，E）",
+            "title": "石之戰士",
             "intentName": "石棒重砸"
           }
         },
@@ -1195,25 +1195,25 @@
           "description": "重型投石手自高崖狂轟巨石。",
           "monster": {
             "name": "巨魔",
-            "title": "部族砲手（強壯，D）",
+            "title": "部族砲手",
             "intentName": "巨石拋射"
           }
         },
         {
           "name": "戰錘鍛場",
-          "description": "破牆者格拉克揮舞巨錘領軍衝鋒。",
+          "description": "破牆者奧洛克揮舞巨錘領軍衝鋒。",
           "monster": {
-            "name": "毀滅者格拉克",
-            "title": "巨魔冠軍（強壯，D）",
+            "name": "毀滅者奧洛克",
+            "title": "巨魔冠軍",
             "intentName": "震地錘擊"
           }
         },
         {
           "name": "石化岩漿王座",
-          "description": "地殼族長戈爾薩克坐鎮玄武岩王座。",
+          "description": "地殼族長奧薩克端坐於玄武岩雕琢的王座之上。",
           "monster": {
-            "name": "族長戈爾薩克",
-            "title": "遠古巨石君王（專業，C）",
+            "name": "族長奧薩克",
+            "title": "遠古巨石君王",
             "intentName": "災變地裂"
           }
         }
@@ -1225,7 +1225,7 @@
       "theme": "海人、深海與海防衛隊",
       "location": "藍寶石堡壘，人界／深海",
       "difficultyLabel": "困難（4 層）",
-      "description": "海盜與敵對海人封鎖了藍寶石港。響應海軍號召，衝破海上封鎖並擊敗指揮官塔拉索爾。",
+      "description": "海岸同盟封鎖了塔拉索爾灣航道，並在藍寶石港前布下海上封鎖線。突破藍寶石堡防線，迎戰指揮官塔拉索爾。",
       "unlockDescription": "完成 5 次遠征並達到專家階級以衝破全面海防封鎖。",
       "rewardTitle": "藍寶石冠軍",
       "floors": [
@@ -1234,7 +1234,7 @@
           "description": "手持銀色三叉戟的海人士兵駐守城門。",
           "monster": {
             "name": "海人",
-            "title": "海岸衛兵（強壯，D）",
+            "title": "海岸衛兵",
             "intentName": "銀戟突刺"
           }
         },
@@ -1243,7 +1243,7 @@
           "description": "水系女術士引導冰冷洋流擊退入侵者。",
           "monster": {
             "name": "海人",
-            "title": "水棲法師（強壯，D）",
+            "title": "水棲法師",
             "intentName": "高壓水刃"
           }
         },
@@ -1252,7 +1252,7 @@
           "description": "一頭藍寶石鱗片的深海巨鯊巡視指揮前廳。",
           "monster": {
             "name": "巨鯊",
-            "title": "海洋掠食者（專業，C）",
+            "title": "海洋掠食者",
             "intentName": "深淵巨咬"
           }
         },
@@ -1261,7 +1261,7 @@
           "description": "指揮官塔拉索爾親自考驗每位挑戰者。",
           "monster": {
             "name": "指揮官塔拉索爾",
-            "title": "海上軍團將軍（專家，C）",
+            "title": "海上軍團將軍",
             "intentName": "原初藍寶石海嘯"
           }
         }
@@ -1282,7 +1282,7 @@
           "description": "身披斗篷的哨兵自高枝俯視來者。",
           "monster": {
             "name": "精靈",
-            "title": "林間守望者（強壯，D）",
+            "title": "林間守望者",
             "intentName": "呼嘯風箭"
           }
         },
@@ -1291,7 +1291,7 @@
           "description": "精靈幻術師編織海市蜃樓迷惑入侵者。",
           "monster": {
             "name": "精靈",
-            "title": "幻象織者（專業，C）",
+            "title": "幻象織者",
             "intentName": "翡翠光子爆發"
           }
         },
@@ -1300,7 +1300,7 @@
           "description": "原初之樹的大德魯伊喚醒星界樹根。",
           "monster": {
             "name": "精靈",
-            "title": "古紅豆杉守衛（專業，C）",
+            "title": "古紅豆杉守衛",
             "intentName": "母樹荊棘"
           }
         },
@@ -1309,7 +1309,7 @@
           "description": "低語大祭司艾琳娜莉考驗你靈魂的純粹。",
           "monster": {
             "name": "大祭司艾琳娜莉",
-            "title": "永恆森林女士（專家，B）",
+            "title": "永恆森林女士",
             "intentName": "星界花瓣風暴"
           }
         }
@@ -1330,7 +1330,7 @@
           "description": "復仇怨靈沿沙丘大道逼近人類城邦。",
           "monster": {
             "name": "暗影怨靈",
-            "title": "裂隙斥候（專業，C）",
+            "title": "裂隙斥候",
             "intentName": "刺骨幽冥之觸"
           }
         },
@@ -1339,7 +1339,7 @@
           "description": "幽冥靈火炙烤著亡靈聚集的沙丘。",
           "monster": {
             "name": "靈魂怨靈",
-            "title": "乙太火焰靈體（專業，C）",
+            "title": "乙太火焰靈體",
             "intentName": "靈質烈焰"
           }
         },
@@ -1348,7 +1348,7 @@
           "description": "遠古戰場的受詛亡靈潛伏於白鹽荒漠。",
           "monster": {
             "name": "邪惡哥布林靈",
-            "title": "受詛劫掠靈（專家，B）",
+            "title": "受詛劫掠靈",
             "intentName": "幽冥伏擊"
           }
         },
@@ -1357,7 +1357,7 @@
           "description": "巨大的靈體巨像把守通往裂隙的峽谷壁壘。",
           "monster": {
             "name": "遠古巨人靈",
-            "title": "太古靈像（專家，B）",
+            "title": "太古靈像",
             "intentName": "峽谷重壓"
           }
         },
@@ -1366,7 +1366,7 @@
           "description": "在連通兩界的裂隙之前，阿爾班親自統率滅法之戰。",
           "monster": {
             "name": "墮天使阿爾班",
-            "title": "叛亂首領（大師，A）",
+            "title": "叛亂首領",
             "intentName": "墮翼審判"
           }
         }
@@ -1375,7 +1375,7 @@
     "dungeon-laboratorio-kairo-expert": {
       "name": "大魔導師凱羅・森森的墮落",
       "subtitle": "西方學院密室 — 專家（5 層）",
-      "theme": "煉金轉化、合成獸與禁忌奧術科學",
+      "theme": "召喚軍團・精神支配・禁忌魔法",
       "location": "西方魔法學院地下密室，人界／虛空",
       "difficultyLabel": "專家（5 層）",
       "description": "人類痛失十年來最傑出的天才法師，他已淪陷於暗影腐化。世界頂尖法師齊聚一堂——成為救世主，擊敗凱羅・森森！",
@@ -1383,48 +1383,48 @@
       "rewardTitle": "煉金之災",
       "floors": [
         {
-          "name": "原初合成獸培養槽",
-          "description": "碎裂玻璃槽洩出變異人造人的培養液。",
+          "name": "小型召喚陣廳",
+          "description": "受凱羅精神支配的人類法師守衛著隱密聖所入口。",
           "monster": {
             "name": "人類",
-            "title": "凱羅的變異門徒（專家，B）",
-            "intentName": "合成強酸利爪"
+            "title": "凱羅支配的門徒",
+            "intentName": "屈服印記"
           }
         },
         {
-          "name": "乙太機偶工坊",
-          "description": "以暗魔力核心驅動的金屬機偶列陣前進。",
+          "name": "野性先鋒中庭",
+          "description": "被凱羅召喚而來的獸人伏擊於地下迴廊之間。",
           "monster": {
             "name": "獸人",
-            "title": "凱羅的獵殺實驗體（專家，B）",
-            "intentName": "奧術貫穿鑽"
+            "title": "凱羅召喚的獵手",
+            "intentName": "奴役利爪突襲"
           }
         },
         {
-          "name": "三形巨獸巢窟",
-          "description": "融合雄獅、巨蛇與玄武石像鬼的巨型飛翼合成獸。",
+          "name": "深淵裂隙之門",
+          "description": "自虛空界拉出的深淵爬行者成為凱羅大軍的前線巨獸。",
           "monster": {
             "name": "深淵爬行者",
-            "title": "凱羅的虛空異形（大師，A）",
-            "intentName": "三重元素吐息"
+            "title": "被召喚的虛空掠食者",
+            "intentName": "受控虛空壓縮"
           }
         },
         {
-          "name": "實戰測試競技場",
-          "description": "阿爾巴特拉茲・森森擋住通往主室的去路。",
+          "name": "血脈防衛競技場",
+          "description": "阿爾巴特拉斯・森森擋在通往凱羅主室的道路前。",
           "monster": {
             "name": "阿爾巴特拉茲・森森",
-            "title": "凱羅之環守衛（大師，A）",
+            "title": "凱羅之環守衛",
             "intentName": "千刃虛靈之舞"
           }
         },
         {
-          "name": "生物奇點聖所",
-          "description": "凱羅・森森立於萬物轉化核心之側靜候來敵。",
+          "name": "絕對真理聖所",
+          "description": "凱羅・森森立於召喚陣中央，統率追尋真理的召喚大軍。",
           "monster": {
             "name": "凱羅・森森",
-            "title": "墮落施法者（至高，A+）",
-            "intentName": "原初物質轉化"
+            "title": "墮落施法者",
+            "intentName": "絕對真理支配"
           }
         }
       ]
@@ -1435,52 +1435,52 @@
       "theme": "重力、奇點與暗物質",
       "location": "深淵之眼，虛空界",
       "difficultyLabel": "至高（5 層）",
-      "description": "一道虛空奇點正威脅吞噬次元邊界。唯有最強的大魔導師奉召穿越裂隙，討伐掌控奇點的至高觀測者。",
+      "description": "一道虛空奇點正威脅吞噬次元邊界。唯有最強的大魔導師奉召穿越裂隙，討伐統御奇點的至高觀測者佐。",
       "unlockDescription": "需完成 10 次遠征並達到至高法師階級以直面虛空核心。",
       "rewardTitle": "虛空之災",
       "floors": [
         {
           "name": "事件視界",
-          "description": "暗物質觸手從現實裂縫中湧出。",
+          "description": "薩羅斯自現實裂隙伸出暗物質觸手。",
           "monster": {
-            "name": "深淵爬行者",
-            "title": "宇宙延伸體（大師，A）",
+            "name": "視界觸手薩羅斯",
+            "title": "宇宙延伸體",
             "intentName": "重力絞殺"
           }
         },
         {
           "name": "死星日蝕",
-          "description": "兜帽使者漂浮於反物質平台之上。",
+          "description": "兜帽虛空使者尼克索懸浮於反物質平台之上。",
           "monster": {
-            "name": "虛空收割者",
-            "title": "真空教徒（大師，A）",
+            "name": "蝕之使者尼克索",
+            "title": "真空狂信者",
             "intentName": "反物質射線"
           }
         },
         {
           "name": "深淵海溝",
-          "description": "巨型深淵爬行者以反物質觸鬚扭曲重力。",
+          "description": "巨型深淵爬行者沃拉斯以反物質觸手扭曲重力。",
           "monster": {
-            "name": "深淵爬行者",
-            "title": "深處吞噬者（大魔導師，A+）",
+            "name": "深淵吞噬者沃拉斯",
+            "title": "重力巨像",
             "intentName": "深淵視界壓碎"
           }
         },
         {
           "name": "虛無先鋒",
-          "description": "虛空軍團指揮官身披黑洞鍛造的鎧甲步步逼近。",
+          "description": "虛空軍團指揮官馬拉科身披黑洞鍛甲進軍。",
           "monster": {
-            "name": "虛空收割者",
-            "title": "外域暗影將軍（大魔導師，A+）",
+            "name": "虛無將軍馬拉科",
+            "title": "外域暗影將軍",
             "intentName": "恆星黑洞重擊"
           }
         },
         {
           "name": "至高奇點之眼",
-          "description": "主宰觀測者於無存核心升起，凝視所有時間線。",
+          "description": "至高觀測者佐立於無之核心，凝視所有時間線。",
           "monster": {
-            "name": "觀測者",
-            "title": "虛空主宰之眼（至高，S）",
+            "name": "奇點之眼佐",
+            "title": "虛空至高之眼",
             "intentName": "宇宙湮滅凝視"
           }
         }
@@ -1498,37 +1498,37 @@
       "floors": [
         {
           "name": "石英智天使之門",
-          "description": "由純淨水晶雕琢的哨兵以銳利光束審判來者。",
+          "description": "純淨水晶天使衛兵凱爾以審判光束鎮守神聖議會入口。",
           "monster": {
-            "name": "天使",
-            "title": "聖門守衛（大魔導師，A+）",
+            "name": "石英哨衛凱爾",
+            "title": "聖門守護者",
             "intentName": "結晶光劍"
           }
         },
         {
           "name": "純粹乙太天平",
-          "description": "宇宙天平大天使秤量挑戰者的魔法罪業。",
+          "description": "宇宙天平守護獸奧瑞翁衡量魔力平衡與挑戰者的罪業。",
           "monster": {
-            "name": "守護聖獸",
-            "title": "靈魂秤量者（大魔導師，A+）",
+            "name": "秤魂者奧瑞翁",
+            "title": "宇宙天平守護者",
             "intentName": "宇宙審判之羽"
           }
         },
         {
           "name": "熾炎王座聖殿",
-          "description": "環繞烈焰之輪的六翼智天使巡視主殿。",
+          "description": "六翼聖火天使索拉瑞爾伴隨火焰巨輪巡視主殿。",
           "monster": {
-            "name": "天使",
-            "title": "創世活焰（至高，S）",
+            "name": "創世之焰索拉瑞爾",
+            "title": "烈焰寶座守護者",
             "intentName": "太陽白焰煉獄"
           }
         },
         {
           "name": "七大審判官法庭",
-          "description": "最高審判官宣判一切異端歸於無效。",
+          "description": "神聖議會大臣基路伯降下赦令，撤銷凡界異端之力。",
           "monster": {
             "name": "大臣克魯賓",
-            "title": "靈界法典神祇（至高，S）",
+            "title": "靈界法典神祇",
             "intentName": "魔法逐出敕令"
           }
         },
@@ -1537,7 +1537,7 @@
           "description": "審判官亞瑟手執神聖議會不容動搖的天平。",
           "monster": {
             "name": "審判官亞瑟",
-            "title": "宇宙平衡神祇（至高，S）",
+            "title": "宇宙平衡神祇",
             "intentName": "原初創世之柱"
           }
         },
@@ -1546,7 +1546,7 @@
           "description": "至高熾天使親自主持人類命運的最終裁決。",
           "monster": {
             "name": "至高熾天使",
-            "title": "至高天界神祇（S+）",
+            "title": "至高天界神祇",
             "intentName": "至高天界審判創世"
           }
         }
@@ -1556,37 +1556,37 @@
   "monstersById": {
     "m-espinhos-rastejador": {
       "name": "魔法植物",
-      "title": "森林守衛（普通，F）",
+      "title": "森林守衛",
       "intentName": "毒刺穿襲",
       "roleLabel": "初始敵人"
     },
     "m-espinhos-javali": {
       "name": "野豬",
-      "title": "狂怒猛獸（狡猾，E）",
+      "title": "狂怒猛獸",
       "intentName": "粉碎衝鋒",
       "roleLabel": "強敵"
     },
     "m-boss-silas-espinhos": {
       "name": "叛徒西拉斯",
-      "title": "前艾瑟加德哨兵（狡猾，E）",
+      "title": "前艾瑟加德哨兵",
       "intentName": "穿甲弩矢",
       "roleLabel": "地下城首領"
     },
     "m-ladroes-batedor": {
       "name": "人類",
-      "title": "隱匿斥候（普通，F）",
+      "title": "隱匿斥候",
       "intentName": "偷襲刺擊",
       "roleLabel": "初始敵人"
     },
     "m-ladroes-alquimista": {
       "name": "獸人",
-      "title": "火藥操縱者（狡猾，E）",
+      "title": "火藥操縱者",
       "intentName": "希臘火瓶",
       "roleLabel": "強敵"
     },
     "m-boss-boris-ladroes": {
       "name": "鐵拳鮑里斯",
-      "title": "走私首領（強壯，E）",
+      "title": "走私首領",
       "intentName": "震地鐵拳",
       "roleLabel": "地下城首領"
     },
@@ -1652,17 +1652,17 @@
     },
     "m-cripta-serpente": {
       "name": "巨蛇",
-      "title": "水棲爬蟲（狡猾，E）",
+      "title": "水棲爬蟲",
       "intentName": "劇毒撲咬"
     },
     "m-cripta-enguia": {
       "name": "電鰻",
-      "title": "電擊魔物（狡猾，E）",
+      "title": "電擊魔物",
       "intentName": "高壓放電"
     },
     "m-boss-naiade-corrompida": {
-      "name": "海妖",
-      "title": "地下水域女王（強壯，D）",
+      "name": "水域女王奈亞德",
+      "title": "地下水域統治者",
       "intentName": "溺亡漩渦"
     },
     "m-tubarao-gigante-e": {
@@ -1676,8 +1676,8 @@
       "intentName": "水壓爆破"
     },
     "m-boss-tritao-cmd-b": {
-      "name": "海人",
-      "title": "深海之槍",
+      "name": "深淵之槍凱洛爾",
+      "title": "海上先鋒指揮官",
       "intentName": "集中海嘯"
     },
     "m-tubarao-forte-d": {
@@ -1716,8 +1716,8 @@
       "intentName": "深淵哀嚎"
     },
     "m-guarda-elite-tritao-a": {
-      "name": "海人",
-      "title": "深淵聖騎士大師",
+      "name": "深淵聖騎士內里翁",
+      "title": "塔拉索爾親衛隊長",
       "intentName": "七海衝擊"
     },
     "m-boss-thalassor-aplus": {
@@ -1727,42 +1727,37 @@
     },
     "m-ogro-batedor": {
       "name": "巨魔",
-      "title": "石之戰士（狡猾，E）",
+      "title": "石之戰士",
       "intentName": "石棒重砸"
     },
     "m-ogro-arremessador": {
       "name": "巨魔",
-      "title": "部族砲手（強壯，D）",
+      "title": "部族砲手",
       "intentName": "巨石拋射"
     },
-    "m-grak-destruidor": {
-      "name": "毀滅者格拉克",
-      "title": "巨魔冠軍（強壯，D）",
-      "intentName": "震地錘擊"
-    },
     "m-boss-gorthak-patriarca": {
-      "name": "族長戈爾薩克",
-      "title": "遠古巨石君王（專業，C）",
+      "name": "族長奧薩克",
+      "title": "遠古巨石君王",
       "intentName": "災變地裂"
     },
     "m-costa-soldado-tritao": {
       "name": "海人",
-      "title": "海岸衛兵（強壯，D）",
+      "title": "海岸衛兵",
       "intentName": "銀戟突刺"
     },
     "m-costa-feiticeira-mares": {
       "name": "海人",
-      "title": "水棲法師（強壯，D）",
+      "title": "水棲法師",
       "intentName": "高壓水刃"
     },
     "m-costa-tubarao-safira": {
       "name": "巨鯊",
-      "title": "海洋掠食者（專業，C）",
+      "title": "海洋掠食者",
       "intentName": "深淵巨咬"
     },
     "m-boss-thalassor-comandante": {
       "name": "指揮官塔拉索爾",
-      "title": "海上軍團將軍（專家，C）",
+      "title": "海上軍團將軍",
       "intentName": "原初藍寶石海嘯"
     },
     "m-dragao-encostas-c": {
@@ -1797,7 +1792,7 @@
     },
     "m-boss-pyra-s": {
       "name": "活體熔爐派拉",
-      "title": "火山議員（A）",
+      "title": "火山議員",
       "intentName": "熾炎熔爐之舞"
     },
     "m-dragao-exp-b": {
@@ -1822,384 +1817,389 @@
     },
     "m-boss-igneous-splus": {
       "name": "點火天才伊格尼烏斯",
-      "title": "火山最高領袖（S）",
+      "title": "火山最高領袖",
       "intentName": "火山超新星天災"
     },
     "m-elfos-sentinela-ar": {
       "name": "精靈",
-      "title": "林間守望者（強壯，D）",
+      "title": "林間守望者",
       "intentName": "呼嘯風箭"
     },
     "m-elfos-ilusionista": {
       "name": "精靈",
-      "title": "幻象織者（專業，C）",
+      "title": "幻象織者",
       "intentName": "翡翠光子爆發"
     },
     "m-elfos-arquidruida": {
       "name": "精靈",
-      "title": "古紅豆杉守衛（專業，C）",
+      "title": "古紅豆杉守衛",
       "intentName": "母樹荊棘"
     },
     "m-boss-elenari-sacerdotisa": {
       "name": "大祭司艾琳娜莉",
-      "title": "永恆森林女士（專家，B）",
+      "title": "永恆森林女士",
       "intentName": "星界花瓣風暴"
     },
     "m-espectro-sombrio": {
       "name": "暗影怨靈",
-      "title": "裂隙斥候（專業，C）",
+      "title": "裂隙斥候",
       "intentName": "刺骨幽冥之觸"
     },
     "m-espectro-chamas-azuis": {
       "name": "靈魂怨靈",
-      "title": "乙太火焰靈體（專業，C）",
+      "title": "乙太火焰靈體",
       "intentName": "靈質烈焰"
     },
     "m-espirito-goblin-maligno": {
       "name": "邪惡哥布林靈",
-      "title": "受詛劫掠靈（專家，B）",
+      "title": "受詛劫掠靈",
       "intentName": "幽冥伏擊"
     },
     "m-espirito-gigante-anciao": {
       "name": "遠古巨人靈",
-      "title": "太古靈像（專家，B）",
+      "title": "太古靈像",
       "intentName": "峽谷重壓"
     },
     "m-boss-alban-anjo-caido": {
       "name": "墮天使阿爾班",
-      "title": "叛亂首領（大師，A）",
+      "title": "叛亂首領",
       "intentName": "墮翼審判"
     },
     "m-sombra-rive": {
       "name": "里夫，暗影 5",
-      "title": "暗影先鋒（大師，A）",
+      "title": "暗影先鋒",
       "intentName": "靛藍帷幕之刃"
     },
     "m-sombra-rifour": {
       "name": "里弗，暗影 4",
-      "title": "暗影先鋒（大師，A）",
+      "title": "公會審判官",
       "intentName": "流亡緋焰"
     },
     "m-sombra-rothree": {
       "name": "羅三，暗影 3",
-      "title": "暗影軍師（大魔導師，A+）",
+      "title": "暗影軍師",
       "intentName": "翡翠壁壘"
     },
     "m-sombra-rutwo": {
       "name": "魯二，暗影 2",
-      "title": "深淵領主（大魔導師，A+）",
+      "title": "深淵領主",
       "intentName": "深淵狂潮"
     },
     "m-sombra-ryone": {
       "name": "萊恩，暗影 1",
-      "title": "暗影首席（至高，S）",
+      "title": "暗影最高指揮官",
       "intentName": "黃金日蝕審判"
     },
     "m-boss-ro-splus": {
       "name": "羅，末日之眼",
-      "title": "暗影主宰（觀測者，S）",
+      "title": "暗影主宰",
       "intentName": "精神奇點坍塌"
     },
     "m-kairo-homunculo": {
       "name": "人類",
-      "title": "凱羅的變異門徒（專家，B）",
-      "intentName": "合成強酸利爪"
+      "title": "凱羅支配的門徒",
+      "intentName": "屈服印記"
     },
     "m-kairo-automato": {
       "name": "獸人",
-      "title": "凱羅的獵殺實驗體（專家，B）",
-      "intentName": "奧術貫穿鑽"
+      "title": "凱羅召喚的獵手",
+      "intentName": "奴役利爪突襲"
     },
     "m-kairo-quimera-trimorfa": {
       "name": "深淵爬行者",
-      "title": "凱羅的虛空異形（大師，A）",
-      "intentName": "三重元素吐息"
+      "title": "被召喚的虛空掠食者",
+      "intentName": "受控虛空壓縮"
     },
     "m-albatraz-sensen": {
       "name": "阿爾巴特拉茲・森森",
-      "title": "凱羅之環守衛（大師，A）",
+      "title": "凱羅之環守衛",
       "intentName": "千刃虛靈之舞"
     },
     "m-boss-kairo-sensen-master": {
       "name": "凱羅・森森",
-      "title": "墮落施法者（至高，A+）",
-      "intentName": "原初物質轉化"
+      "title": "墮落施法者",
+      "intentName": "絕對真理支配"
     },
     "m-vazio-tentaculo": {
-      "name": "深淵爬行者",
-      "title": "宇宙延伸體（大師，A）",
+      "name": "視界觸手薩羅斯",
+      "title": "宇宙延伸體",
       "intentName": "重力絞殺"
     },
     "m-vazio-arauto-eclipse": {
-      "name": "虛空收割者",
-      "title": "真空教徒（大師，A）",
+      "name": "蝕之使者尼克索",
+      "title": "真空狂信者",
       "intentName": "反物質射線"
     },
     "m-vazio-devorador-profundezas": {
-      "name": "深淵爬行者",
-      "title": "深處吞噬者（大魔導師，A+）",
+      "name": "深淵吞噬者沃拉斯",
+      "title": "重力巨像",
       "intentName": "深淵視界壓碎"
     },
     "m-vazio-comandante-legiao": {
-      "name": "虛空收割者",
-      "title": "外域暗影將軍（大魔導師，A+）",
+      "name": "虛無將軍馬拉科",
+      "title": "外域暗影將軍",
       "intentName": "恆星黑洞重擊"
     },
     "m-boss-observador-singularidade": {
-      "name": "觀測者",
-      "title": "虛空主宰之眼（至高，S）",
+      "name": "奇點之眼佐",
+      "title": "虛空至高之眼",
       "intentName": "宇宙湮滅凝視"
     },
     "m-celestial-sentinela-quartzo": {
-      "name": "天使",
-      "title": "聖門守衛（大魔導師，A+）",
+      "name": "石英哨衛凱爾",
+      "title": "聖門守護者",
       "intentName": "結晶光劍"
     },
     "m-celestial-arcanjo-balanca": {
-      "name": "守護聖獸",
-      "title": "靈魂秤量者（大魔導師，A+）",
+      "name": "秤魂者奧瑞翁",
+      "title": "宇宙天平守護者",
       "intentName": "宇宙審判之羽"
     },
     "m-celestial-querubim-tronos": {
-      "name": "天使",
-      "title": "創世活焰（至高，S）",
+      "name": "創世之焰索拉瑞爾",
+      "title": "烈焰寶座守護者",
       "intentName": "太陽白焰煉獄"
     },
     "m-kerubim-ministro": {
       "name": "大臣克魯賓",
-      "title": "靈界法典神祇（至高，S）",
+      "title": "靈界法典神祇",
       "intentName": "魔法逐出敕令"
     },
     "m-arthur-juiz": {
       "name": "審判官亞瑟",
-      "title": "宇宙平衡神祇（至高，S）",
+      "title": "宇宙平衡神祇",
       "intentName": "原初創世之柱"
     },
     "m-boss-serafim-supremo": {
       "name": "至高熾天使",
-      "title": "至高天界神祇（S+）",
+      "title": "至高天界神祇",
       "intentName": "至高天界審判創世"
     },
     "m-boss-serafim": {
       "name": "至高熾天使",
-      "title": "至高天界神祇（S+）",
+      "title": "至高天界神祇",
       "intentName": "至高天界審判創世"
     },
     "m-espinhos-rastejador-facil": {
       "name": "魔法植物",
-      "title": "森林守衛（普通，F）",
+      "title": "森林守衛",
       "intentName": "毒刺穿襲",
       "roleLabel": "初始敵人"
     },
     "m-espinhos-javali-facil": {
       "name": "野豬",
-      "title": "狂怒猛獸（狡猾，E）",
+      "title": "狂怒猛獸",
       "intentName": "粉碎衝鋒",
       "roleLabel": "強敵"
     },
     "m-boss-silas-espinhos-facil": {
       "name": "叛徒西拉斯",
-      "title": "前艾瑟加德哨兵（狡猾，E）",
+      "title": "前艾瑟加德哨兵",
       "intentName": "穿甲弩矢",
       "roleLabel": "地下城首領"
     },
     "m-ladroes-batedor-facil": {
       "name": "人類",
-      "title": "隱匿斥候（普通，F）",
+      "title": "隱匿斥候",
       "intentName": "偷襲刺擊",
       "roleLabel": "初始敵人"
     },
     "m-ladroes-alquimista-facil": {
       "name": "獸人",
-      "title": "火藥操縱者（狡猾，E）",
+      "title": "火藥操縱者",
       "intentName": "希臘火瓶",
       "roleLabel": "強敵"
     },
     "m-boss-boris-ladroes-facil": {
       "name": "鐵拳鮑里斯",
-      "title": "走私首領（強壯，E）",
+      "title": "走私首領",
       "intentName": "震地鐵拳",
       "roleLabel": "地下城首領"
     },
     "m-cripta-serpente-medio": {
       "name": "巨蛇",
-      "title": "水棲爬蟲（狡猾，E）",
+      "title": "水棲爬蟲",
       "intentName": "劇毒撲咬"
     },
     "m-cripta-enguia-medio": {
       "name": "電鰻",
-      "title": "電擊魔物（狡猾，E）",
+      "title": "電擊魔物",
       "intentName": "高壓放電"
     },
     "m-boss-naiade-corrompida-medio": {
-      "name": "海妖",
-      "title": "地下水域女王（強壯，D）",
+      "name": "水域女王奈亞德",
+      "title": "地下水域統治者",
       "intentName": "溺亡漩渦"
     },
     "m-ogro-batedor-dificil": {
       "name": "巨魔",
-      "title": "石之戰士（狡猾，E）",
+      "title": "石之戰士",
       "intentName": "石棒重砸"
     },
     "m-ogro-arremessador-dificil": {
       "name": "巨魔",
-      "title": "部族砲手（強壯，D）",
+      "title": "部族砲手",
       "intentName": "巨石拋射"
     },
-    "m-grak-destruidor-dificil": {
-      "name": "毀滅者格拉克",
-      "title": "巨魔冠軍（強壯，D）",
-      "intentName": "震地錘擊"
-    },
     "m-boss-gorthak-patriarca-dificil": {
-      "name": "族長戈爾薩克",
-      "title": "遠古巨石君王（專業，C）",
+      "name": "族長奧薩克",
+      "title": "遠古巨石君王",
       "intentName": "災變地裂"
     },
     "m-costa-soldado-tritao-dificil": {
       "name": "海人",
-      "title": "海岸衛兵（強壯，D）",
+      "title": "海岸衛兵",
       "intentName": "銀戟突刺"
     },
     "m-costa-feiticeira-mares-dificil": {
       "name": "海人",
-      "title": "水棲法師（強壯，D）",
+      "title": "水棲法師",
       "intentName": "高壓水刃"
     },
     "m-costa-tubarao-safira-dificil": {
       "name": "巨鯊",
-      "title": "海洋掠食者（專業，C）",
+      "title": "海洋掠食者",
       "intentName": "深淵巨咬"
     },
     "m-boss-thalassor-comandante-dificil": {
       "name": "指揮官塔拉索爾",
-      "title": "海上軍團將軍（專家，C）",
+      "title": "海上軍團將軍",
       "intentName": "原初藍寶石海嘯"
     },
     "m-elfos-sentinela-ar-dificil": {
       "name": "精靈",
-      "title": "林間守望者（強壯，D）",
+      "title": "林間守望者",
       "intentName": "呼嘯風箭"
     },
     "m-elfos-ilusionista-dificil": {
       "name": "精靈",
-      "title": "幻象織者（專業，C）",
+      "title": "幻象織者",
       "intentName": "翡翠光子爆發"
     },
     "m-elfos-arquidruida-dificil": {
       "name": "精靈",
-      "title": "古紅豆杉守衛（專業，C）",
+      "title": "古紅豆杉守衛",
       "intentName": "母樹荊棘"
     },
     "m-boss-elenari-sacerdotisa-dificil": {
       "name": "大祭司艾琳娜莉",
-      "title": "永恆森林女士（專家，B）",
+      "title": "永恆森林女士",
       "intentName": "星界花瓣風暴"
     },
     "m-espectro-sombrio-expert": {
       "name": "暗影怨靈",
-      "title": "裂隙斥候（專業，C）",
+      "title": "裂隙斥候",
       "intentName": "刺骨幽冥之觸"
     },
     "m-espectro-chamas-azuis-expert": {
       "name": "靈魂怨靈",
-      "title": "乙太火焰靈體（專業，C）",
+      "title": "乙太火焰靈體",
       "intentName": "靈質烈焰"
     },
     "m-espirito-goblin-maligno-expert": {
       "name": "邪惡哥布林靈",
-      "title": "受詛劫掠靈（專家，B）",
+      "title": "受詛劫掠靈",
       "intentName": "幽冥伏擊"
     },
     "m-espirito-gigante-anciao-expert": {
       "name": "遠古巨人靈",
-      "title": "太古靈像（專家，B）",
+      "title": "太古靈像",
       "intentName": "峽谷重壓"
     },
     "m-boss-alban-anjo-caido-expert": {
       "name": "墮天使阿爾班",
-      "title": "叛亂首領（大師，A）",
+      "title": "叛亂首領",
       "intentName": "墮翼審判"
     },
     "m-kairo-homunculo-expert": {
       "name": "人類",
-      "title": "凱羅的變異門徒（專家，B）",
-      "intentName": "合成強酸利爪"
+      "title": "凱羅支配的門徒",
+      "intentName": "屈服印記"
     },
     "m-kairo-automato-expert": {
       "name": "獸人",
-      "title": "凱羅的獵殺實驗體（專家，B）",
-      "intentName": "奧術貫穿鑽"
+      "title": "凱羅召喚的獵手",
+      "intentName": "奴役利爪突襲"
     },
     "m-kairo-quimera-trimorfa-expert": {
       "name": "深淵爬行者",
-      "title": "凱羅的虛空異形（大師，A）",
-      "intentName": "三重元素吐息"
+      "title": "被召喚的虛空掠食者",
+      "intentName": "受控虛空壓縮"
     },
     "m-albatraz-sensen-expert": {
       "name": "阿爾巴特拉茲・森森",
-      "title": "凱羅之環守衛（大師，A）",
+      "title": "凱羅之環守衛",
       "intentName": "千刃虛靈之舞"
     },
     "m-boss-kairo-sensen-master-expert": {
       "name": "凱羅・森森",
-      "title": "墮落施法者（至高，A+）",
-      "intentName": "原初物質轉化"
+      "title": "墮落施法者",
+      "intentName": "絕對真理支配"
     },
     "m-vazio-tentaculo-supremo": {
-      "name": "深淵爬行者",
-      "title": "宇宙延伸體（大師，A）",
+      "name": "視界觸手薩羅斯",
+      "title": "宇宙延伸體",
       "intentName": "重力絞殺"
     },
     "m-vazio-arauto-eclipse-supremo": {
-      "name": "虛空收割者",
-      "title": "真空教徒（大師，A）",
+      "name": "蝕之使者尼克索",
+      "title": "真空狂信者",
       "intentName": "反物質射線"
     },
     "m-vazio-devorador-profundezas-supremo": {
-      "name": "深淵爬行者",
-      "title": "深處吞噬者（大魔導師，A+）",
+      "name": "深淵吞噬者沃拉斯",
+      "title": "重力巨像",
       "intentName": "深淵視界壓碎"
     },
     "m-vazio-comandante-legiao-supremo": {
-      "name": "虛空收割者",
-      "title": "外域暗影將軍（大魔導師，A+）",
+      "name": "虛無將軍馬拉科",
+      "title": "外域暗影將軍",
       "intentName": "恆星黑洞重擊"
     },
     "m-boss-observador-singularidade-supremo": {
-      "name": "觀測者",
-      "title": "虛空主宰之眼（至高，S）",
+      "name": "奇點之眼佐",
+      "title": "虛空至高之眼",
       "intentName": "宇宙湮滅凝視"
     },
     "m-celestial-sentinela-quartzo-expert": {
-      "name": "天使",
-      "title": "聖門守衛（大魔導師，A+）",
+      "name": "石英哨衛凱爾",
+      "title": "聖門守護者",
       "intentName": "結晶光劍"
     },
     "m-celestial-arcanjo-balanca-expert": {
-      "name": "守護聖獸",
-      "title": "靈魂秤量者（大魔導師，A+）",
+      "name": "秤魂者奧瑞翁",
+      "title": "宇宙天平守護者",
       "intentName": "宇宙審判之羽"
     },
     "m-celestial-querubim-tronos-expert": {
-      "name": "天使",
-      "title": "創世活焰（至高，S）",
+      "name": "創世之焰索拉瑞爾",
+      "title": "烈焰寶座守護者",
       "intentName": "太陽白焰煉獄"
     },
     "m-kerubim-ministro-expert": {
       "name": "大臣克魯賓",
-      "title": "靈界法典神祇（至高，S）",
+      "title": "靈界法典神祇",
       "intentName": "魔法逐出敕令"
     },
     "m-arthur-juiz-expert": {
       "name": "審判官亞瑟",
-      "title": "宇宙平衡神祇（至高，S）",
+      "title": "宇宙平衡神祇",
       "intentName": "原初創世之柱"
     },
     "m-boss-serafim-supremo-expert": {
       "name": "至高熾天使",
-      "title": "至高天界神祇（S+）",
+      "title": "至高天界神祇",
       "intentName": "至高天界審判創世"
+    },
+    "m-orok-destruidor": {
+      "name": "毀滅者奧洛克",
+      "title": "巨魔冠軍",
+      "intentName": "震地錘擊"
+    },
+    "m-orok-destruidor-dificil": {
+      "name": "毀滅者奧洛克",
+      "title": "巨魔冠軍",
+      "intentName": "震地錘擊"
     }
   },
   "missions": {
@@ -2505,25 +2505,9 @@
     }
   },
   "titles": {
-    "Aniquilador Celestial": {
-      "label": "天界湮滅者",
-      "description": "在神聖議會（至高）以單手擊敗至高熾天使。"
-    },
-    "Caçador de Segredos": {
-      "label": "秘聞獵人",
-      "description": "找出所有戰場中的隱藏彩蛋。"
-    },
-    "Carrasco do Serafim": {
-      "label": "熾天使劊子手",
-      "description": "在神聖議會以單手擊敗至高熾天使。"
-    },
     "Guardião do Plano Espiritual": {
       "label": "靈界守護者",
       "description": "於圖鑑登錄靈界全部天界物種。"
-    },
-    "Herdeiro de Bia Noir": {
-      "label": "比亞・諾瓦爾繼承人",
-      "description": "裝備比亞・諾瓦爾的暗影魔導書贏得傳奇對決。"
     },
     "Lenda Suprema do Torneio": {
       "label": "錦標賽至高傳說",
@@ -2712,6 +2696,34 @@
     "Salvador da Costa de Safira": {
       "label": "藍寶石海岸救星",
       "description": "征服漲潮淹沒遺跡（簡單，3 層）。"
+    },
+    "Golpe da Aurora": {
+      "label": "黎明一擊",
+      "description": "於神聖議會（專家）以單手擊敗熾天使。"
+    },
+    "Juiz do Alfa e Ômega": {
+      "label": "始終審判者",
+      "description": "於神聖議會（至高）以單手擊敗熾天使。"
+    },
+    "Carcereiro das Sombras": {
+      "label": "暗影獄卒",
+      "description": "持比亞・諾瓦爾暗影魔導書擊敗墮落天使阿爾班。"
+    },
+    "Selo do Vazio": {
+      "label": "虛空之印",
+      "description": "持孔恩・贊卡德虛空魔導書擊敗墮落天使阿爾班。"
+    },
+    "Soberano do Eclipse": {
+      "label": "蝕之霸主",
+      "description": "持比亞・諾瓦爾暗影魔導書征服暗影陵墓。"
+    },
+    "Cataclismo Arcano": {
+      "label": "奧術天災",
+      "description": "於訓練模式外單手達成 1,000 萬傷害。"
+    },
+    "Descobridor de Segredos": {
+      "label": "秘境發掘者",
+      "description": "發掘所有場景中的隱藏彩蛋。"
     }
   },
   "tournaments": {
@@ -2802,7 +2814,7 @@
     },
     "event-quartz-mirror": {
       "title": "約翰・夸茲之鏡",
-      "subtitle": "初代法師倒影",
+      "subtitle": "超越召喚師之映影",
       "narration": "懸浮魔鏡映出一道手持閃耀鬼牌的蒙面身影。伸手觸碰需要獻上鮮血，抑或靜心冥想。",
       "choices": [
         {

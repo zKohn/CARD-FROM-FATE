@@ -517,9 +517,15 @@ export function buildTournamentEncounterFromParticipant(
   );
 
   const modifier: BossModifier | undefined = isFinal
-    ? participant.signatureModifier || rollBossModifier('boss', deckTheme, roundNumber, { isFinalFloor: true })
+    ? participant.signatureModifier ||
+      rollBossModifier('boss', deckTheme, roundNumber, {
+        isFinalFloor: true,
+        enemy: { beingPower: 'Mago', dimension: 'humana', powerLevel: info.rankBadge, name: participant.name }
+      })
     : isBossRound
-      ? rollBossModifier('boss', deckTheme, roundNumber)
+      ? rollBossModifier('boss', deckTheme, roundNumber, {
+          enemy: { beingPower: 'Mago', dimension: 'humana', powerLevel: info.rankBadge, name: participant.name }
+        })
       : undefined;
 
   const monster: DungeonMonster = {
@@ -540,7 +546,6 @@ export function buildTournamentEncounterFromParticipant(
     avatarIcon: '⚔️',
     avatarConfig: participant.avatarConfig,
     powerLevel: info.rankBadge,
-    beingForm: 'Humanoide',
     beingPower: 'Mago',
     dimension: 'humana',
     currentIntent: {

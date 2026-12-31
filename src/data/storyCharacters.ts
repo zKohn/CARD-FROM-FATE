@@ -43,7 +43,7 @@ const ANCIENT_ORDER_BY_ID: Record<string, number> = {
 const ANCIENT_CHARACTERS: StoryCharacterEntry[] = ANCIENT_MAGES.map((m) => ({
   id: m.id,
   name: m.name,
-  description: `${m.title}, ${m.element}`,
+  description: m.title,
   lore: m.story,
   obtainedAt:
     m.id === 'kairo-sensen'
@@ -85,16 +85,17 @@ const GENERIC_SPECIES_NAMES = new Set([
 
 const BOSS_GROUP_ORDER: Record<string, number> = {
   'Albatraz Sensen': 16,
-  'Bia Noir': 17,
   Silas: 30,
   Bóris: 31,
   Grak: 32,
-  'Gor’thak': 33,
-  Sereia: 40,
-  Tritão: 41,
-  Thalassor: 42,
+  Orok: 33,
+  'Or’thak': 34,
+  Náiade: 40,
+  Kaelor: 41,
+  Nerion: 42,
+  Thalassor: 43,
   Elenari: 50,
-  Anjo: 51,
+  Alban: 55,
   Volcano: 60,
   Magmus: 61,
   Pyra: 62,
@@ -105,10 +106,17 @@ const BOSS_GROUP_ORDER: Record<string, number> = {
   Rutwo: 73,
   Ryone: 74,
   Ro: 75,
-  'Rastejante Abissal': 76,
-  Kerubim: 80,
-  Arthur: 81,
-  Serafim: 82
+  Xaroth: 76,
+  Nyxor: 77,
+  Vorath: 78,
+  Malakor: 79,
+  Zo: 80,
+  Cael: 81,
+  Aureon: 82,
+  Solariel: 83,
+  Kerubim: 84,
+  Arthur: 85,
+  Serafim: 86
 };
 
 const seenBossKeys = new Set<string>(['Kairo Sensen', 'Bia Noir']);

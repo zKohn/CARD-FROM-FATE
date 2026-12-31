@@ -7,7 +7,7 @@ import { PUZZLE_MASTER_TITLE } from '../data/academyPuzzles';
 import { TOURNAMENT_DIFFICULTIES } from '../data/tournamentMages';
 import type { MissionDefinition } from '../data/missions';
 import type { AchievementDefinition } from '../data/achievementRegistry';
-import type { DungeonDefinition } from '../types';
+import type { DungeonDefinition, MageRank } from '../types';
 
 export type PrestigeTier = 'bronze' | 'ouro' | 'platina' | 'diamante';
 
@@ -99,6 +99,22 @@ export const PRESTIGE_TIER_STYLES: Record<PrestigeTier, PrestigeTierStyle> = {
 
 export function getPrestigeTierStyle(tier: PrestigeTier): PrestigeTierStyle {
   return PRESTIGE_TIER_STYLES[tier];
+}
+
+export function getMageRankPrestigeTier(rank: MageRank): PrestigeTier {
+  switch (rank) {
+    case 'SUPERIOR':
+      return 'diamante';
+    case 'GRANDE_MESTRE':
+      return 'platina';
+    case 'MESTRE':
+    case 'ESPECIALISTA':
+      return 'ouro';
+    case 'COMPLETO':
+    case 'APRENDIZ':
+    default:
+      return 'bronze';
+  }
 }
 
 /**
@@ -340,22 +356,34 @@ const SPECIAL_TITLE_MAP: Record<
     description: 'Venceu uma expedição inteira sem jogar nenhuma carta Ás.',
     sourceLabel: 'Feito Secreto'
   },
-  'Carrasco do Serafim': {
+  'Golpe da Aurora': {
     tier: 'diamante',
     emblem: 'crown',
-    description: 'Derrotou o Serafim na Assembleia Divina com uma única mão.',
+    description: 'Derrotou Serafim na Assembleia Divina (Expert) com uma única mão.',
     sourceLabel: 'Feito Secreto'
   },
-  'Aniquilador Celestial': {
+  'Juiz do Alfa e Ômega': {
     tier: 'diamante',
     emblem: 'crown',
-    description: 'Derrotou o Serafim na Assembleia Divina (Supremo) em uma única mão.',
+    description: 'Derrotou Serafim na Assembleia Divina (Supremo) em uma única mão.',
     sourceLabel: 'Feito Secreto'
   },
-  'Herdeiro de Bia Noir': {
+  'Carcereiro das Sombras': {
     tier: 'diamante',
     emblem: 'flame',
-    description: 'Triunfou empunhando o Grimório Sombrio de Bia Noir em duelo lendário.',
+    description: 'Venceu Alban, o Anjo Caído, empunhando o Grimório Sombrio de Bia Noir.',
+    sourceLabel: 'Feito Secreto'
+  },
+  'Selo do Vazio': {
+    tier: 'diamante',
+    emblem: 'eye',
+    description: 'Venceu Alban, o Anjo Caído, empunhando o Grimório Vazio de Kohn Zencard.',
+    sourceLabel: 'Feito Secreto'
+  },
+  'Soberano do Eclipse': {
+    tier: 'diamante',
+    emblem: 'flame',
+    description: 'Venceu o Sepulcro das Sombras empunhando o Grimório Sombrio de Bia Noir.',
     sourceLabel: 'Feito Secreto'
   },
   'Herdeiro de John Quartz': {
@@ -364,7 +392,13 @@ const SPECIAL_TITLE_MAP: Record<
     description: 'Venceu Elenari empunhando o Grimório Élfico de John Quartz.',
     sourceLabel: 'Feito Secreto'
   },
-  'Caçador de Segredos': {
+  'Cataclismo Arcano': {
+    tier: 'diamante',
+    emblem: 'flame',
+    description: 'Alcançou 10 milhões de dano em uma única mão fora do modo treino.',
+    sourceLabel: 'Feito Secreto'
+  },
+  'Descobridor de Segredos': {
     tier: 'diamante',
     emblem: 'eye',
     description: 'Encontrou todos os Easter Eggs escondidos nos cenários do mundo.',

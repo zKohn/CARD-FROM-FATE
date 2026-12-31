@@ -8,6 +8,7 @@ import { MAGE_RANKS } from '../data/mageRanks';
 import { DUNGEONS } from '../data/dungeons';
 import { getDungeonById } from '../utils/dungeonEngine';
 import { isTournamentUnlocked } from '../utils/gameModesEngine';
+import { getMageRankPrestigeTier, getPrestigeTierStyle } from '../utils/tierRarity';
 import { useMobileLandscape } from '../hooks/useMobileLandscape';
 import {
   Swords,
@@ -62,6 +63,9 @@ interface TitleScreenProps {
   onOpenPatchNotes?: () => void;
   onOpenSettings?: () => void;
   onOpenDailyChallenge?: () => void;
+  dailyUnlocked?: boolean;
+  ownedGrimoiresCount?: number;
+  totalGrimoiresCount?: number;
   dailyCompletedToday?: boolean;
   dailyBestScoreToday?: number;
   onDiscoverEasterEgg?: (eggId: string) => void;
@@ -95,6 +99,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenPatchNotes,
   onOpenSettings,
   onOpenDailyChallenge,
+  dailyUnlocked = false,
+  ownedGrimoiresCount = 0,
+  totalGrimoiresCount = 17,
   dailyCompletedToday = false,
   dailyBestScoreToday = 0,
   onDiscoverEasterEgg
@@ -159,6 +166,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     }
   };
   const rankInfo = MAGE_RANKS[playerRank];
+  const rankTierStyle = getPrestigeTierStyle(getMageRankPrestigeTier(playerRank));
   const activeDungeonDef = activeDungeon && activeDungeon.mode !== 'endless' && activeDungeon.mode !== 'tournament'
     ? getDungeonById(activeDungeon.dungeonId)
     : null;
@@ -177,7 +185,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div className={`w-full h-full flex flex-col justify-between ${isMobileLandscape ? 'p-2' : 'p-3 sm:p-6'} bg-transparent text-slate-100 select-none overflow-y-auto overflow-x-hidden scrollbar-thin relative z-10 animate-fade-in`}>
       {/* Top Bar: Player Summary & Quick Controls */}
-      <header className={`w-full max-w-5xl mx-auto flex items-center justify-between ${isMobileLandscape ? 'py-1.5 pb-2.5' : 'py-1.5 pb-4'} border-b border-slate-500/35 gap-2.5 shrink-0`}>
+      <header className={`w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between ${isMobileLandscape ? 'py-1.5 pb-2.5' : 'py-1.5 pb-4'} border-b border-slate-500/35 gap-x-2.5 gap-y-1.5 shrink-0`}>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -226,14 +234,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </button>
           )}
 
-          {/* Mage Rank Pill */}
+          {/* Mage Rank Pill (cor/borda de raridade Bronze/Ouro/Platina/Diamante + nome sempre visível inclusive no celular) */}
           <div
-            className={`flex items-center gap-2 bg-slate-900/90 border border-amber-500/60 ${isMobileLandscape ? 'p-2' : 'p-2 md:px-3 md:py-2'} rounded-none text-amber-300 ui-label`}
-            title={translateRankTitle(language, playerRank, rankInfo.title)}
+            className={`flex items-center gap-1.5 sm:gap-2 border-2 ${rankTierStyle.bg} ${rankTierStyle.border} ${rankTierStyle.glow} ${rankTierStyle.text} ${isMobileLandscape ? 'px-2 py-1.5' : 'px-2 py-1.5 md:px-3 md:py-2'} rounded-none ui-label`}
+            title={`${translateRankTitle(language, playerRank, rankInfo.title)} (${rankTierStyle.label})`}
             aria-label={translateRankTitle(language, playerRank, rankInfo.title)}
           >
-            <Shield className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className={`truncate max-w-[155px] ${isMobileLandscape ? 'hidden' : 'hidden md:inline'}`}>
+            <Shield
+              className="w-4 h-4 shrink-0"
+              style={{ color: rankTierStyle.emblemPrimary }}
+              aria-hidden="true"
+            />
+            <span className="whitespace-nowrap">
               {translateRankTitle(language, playerRank, rankInfo.title)}
             </span>
           </div>
@@ -382,21 +394,40 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {onOpenDailyChallenge && (
             <button
               onClick={onOpenDailyChallenge}
-              className={`bg-slate-950/48 hover:bg-slate-900/68 backdrop-blur-[2px] border border-slate-500/45 border-l-4 border-l-orange-400 hover:border-amber-300 shadow-[0_4px_14px_rgba(0,0,0,0.4)] group ${isMobileLandscape ? 'px-2.5 py-1.5' : 'p-3'} text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+              className={`bg-slate-950/48 hover:bg-slate-900/68 backdrop-blur-[2px] border border-slate-500/45 border-l-4 shadow-[0_4px_14px_rgba(0,0,0,0.4)] group ${isMobileLandscape ? 'px-2.5 py-1.5' : 'p-3'} ${
+                dailyUnlocked
+                  ? 'border-l-orange-400 hover:border-amber-300'
+                  : 'border-l-slate-600 opacity-80'
+              } text-left cursor-pointer transition-colors flex items-center justify-between gap-2`}
+              title={
+                dailyUnlocked
+                  ? undefined
+                  : language === 'en-US'
+                    ? `Collect all grimoires (${ownedGrimoiresCount}/${totalGrimoiresCount}) to unlock Daily Run`
+                    : `Colete todos os grimórios (${ownedGrimoiresCount}/${totalGrimoiresCount}) para liberar o Desafio Diário`
+              }
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Calendar className="w-5 h-5 text-orange-300 shrink-0" aria-hidden="true" />
+                {dailyUnlocked ? (
+                  <Calendar className="w-5 h-5 text-orange-300 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Lock className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
+                )}
                 <div className="min-w-0">
                   <h2 className="ui-subtitle text-slate-100 group-hover:text-amber-300 transition-colors leading-tight truncate flex items-center gap-1">
                     <span>{language === 'en-US' ? 'DAILY RUN' : 'DESAFIO DIÁRIO'}</span>
-                    {dailyCompletedToday && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                    {dailyUnlocked && dailyCompletedToday && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
                   </h2>
                   <p className="ui-body text-slate-300/90 leading-tight truncate">
-                    {dailyBestScoreToday > 0
-                      ? `${dailyBestScoreToday.toLocaleString(language === 'en-US' ? 'en-US' : 'pt-BR')} pts`
-                      : language === 'en-US'
-                        ? 'Fixed Seed, Today'
-                        : 'Seed Fixa, Hoje'}
+                    {!dailyUnlocked
+                      ? language === 'en-US'
+                        ? `All Grimoires (${ownedGrimoiresCount}/${totalGrimoiresCount})`
+                        : `Grimórios (${ownedGrimoiresCount}/${totalGrimoiresCount})`
+                      : dailyBestScoreToday > 0
+                        ? `${dailyBestScoreToday.toLocaleString(language === 'en-US' ? 'en-US' : 'pt-BR')} pts`
+                        : language === 'en-US'
+                          ? 'Fixed Seed, Today'
+                          : 'Seed Fixa, Hoje'}
                   </p>
                 </div>
               </div>
@@ -548,10 +579,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
           <span className="ui-label text-slate-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
             CARD FROM FATE © 2026 — RPG TÁTICO DE CARTAS
-          </span>
-          <span className="text-slate-400 hidden sm:inline" aria-hidden="true">,</span>
-          <span className="ui-label text-slate-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-            12+
           </span>
         </div>
 

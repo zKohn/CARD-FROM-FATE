@@ -1,4 +1,13 @@
-import { BossModifier, BossModifierType, Card, DeckTheme, PokerHandCategory } from '../types';
+import {
+  BeingDimension,
+  BeingPower,
+  BossModifier,
+  BossModifierType,
+  Card,
+  DeckTheme,
+  PokerHandCategory,
+  PowerLevel
+} from '../types';
 import { getDeckPositionalSuits } from './positionalSuits';
 import { SUIT_NAME_MAP } from './deck';
 
@@ -75,7 +84,7 @@ function getUniqueFinalBossModifier(dungeonId: string | undefined, _deckTheme: D
       id: 'unique_final_rule',
       isUniqueFinal: true,
       name: 'Núcleo de Basalto',
-      description: 'O Dano Base e o Burst Base dos feitiços caem pela metade; Gor’thak ergue +30 de Escudo após cada ataque seu.',
+      description: 'O Dano Base e o Burst Base dos feitiços caem pela metade; Or’thak ergue +30 de Escudo após cada ataque seu.',
       icon: '🪨',
       halveSpellBase: true,
       shieldOnCast: 30
@@ -167,7 +176,7 @@ function getUniqueFinalBossModifier(dungeonId: string | undefined, _deckTheme: D
     };
   }
 
-  // Cúpula Celestial (Serafim, o Supremo) e fallback final
+  // Assembleia Divina (Serafim, o Supremo) e fallback final
   return {
     id: 'unique_final_rule',
     isUniqueFinal: true,
@@ -180,6 +189,25 @@ function getUniqueFinalBossModifier(dungeonId: string | undefined, _deckTheme: D
   };
 }
 
+const HIGH_MAGE_RANKS = new Set<PowerLevel>(['B', 'A', 'A+', 'S', 'S+']);
+
+function isPowerfulMageOrDivine(enemy?: {
+  beingPower?: BeingPower;
+  dimension?: BeingDimension;
+  powerLevel?: PowerLevel;
+  name?: string;
+}): boolean {
+  if (!enemy) return false;
+  if (enemy.dimension === 'espiritual') return true;
+  if (enemy.beingPower === 'Mago' && (!enemy.powerLevel || HIGH_MAGE_RANKS.has(enemy.powerLevel))) {
+    return true;
+  }
+  const lower = (enemy.name || '').toLowerCase();
+  return /serafim|arthur|kerubim|solariel|aureon|cael|anjo|alban|kairo|albatraz|elenari|ryone|rutwo|rothree|rifour|rive|thalassor|kohn|bia|alice|quartz|will|orin|vespera|isolde/.test(
+    lower
+  );
+}
+
 /**
  * Sorteia um modificador tático para Chefes de andar (Fase 3) ou aplica a regra única do Chefe Final.
  */
@@ -187,7 +215,16 @@ export function rollBossModifier(
   floorRole: 'initial' | 'strong' | 'boss' | undefined,
   deckTheme: DeckTheme = 'elfico',
   _floorNumber: number = 1,
-  options?: { isFinalFloor?: boolean; dungeonId?: string }
+  options?: {
+    isFinalFloor?: boolean;
+    dungeonId?: string;
+    enemy?: {
+      beingPower?: BeingPower;
+      dimension?: BeingDimension;
+      powerLevel?: PowerLevel;
+      name?: string;
+    };
+  }
 ): BossModifier | undefined {
   if (floorRole !== 'boss') {
     return undefined;
@@ -197,7 +234,12 @@ export function rollBossModifier(
     return getUniqueFinalBossModifier(options.dungeonId, deckTheme);
   }
 
-  const pool: Exclude<BossModifierType, 'unique_final_rule' | 'shield_per_cast' | 'thorns_unshielded'>[] = [
+  type RollableModifierId = Exclude<
+    BossModifierType,
+    'unique_final_rule' | 'shield_per_cast' | 'thorns_unshielded'
+  >;
+
+  const pool: RollableModifierId[] = [
     'silenced_suit',
     'must_play_five',
     'half_repeat_hands',
@@ -209,8 +251,25 @@ export function rollBossModifier(
     'first_hand_face_down',
     'nobles_face_down',
     'halve_spell_base',
-    'disable_random_fairy'
+    'disable_random_fairy',
+    'perfect_copy_shield',
+    'dimensional_rift_hp'
   ];
+
+  // Prioriza Teletransporte para magos poderosos e seres divinos (peso elevado no sorteio)
+  if (isPowerfulMageOrDivine(options?.enemy)) {
+    pool.push('teleport_dodge', 'teleport_dodge', 'teleport_dodge', 'teleport_dodge', 'teleport_dodge');
+  } else if (options?.enemy?.beingPower === 'Mago' || options?.enemy?.dimension === 'vazio') {
+    pool.push('teleport_dodge');
+  }
+
+  // Seres do Vazio e de alta patente também têm afinidade extra com Falha Dimensional
+  if (
+    options?.enemy?.dimension === 'vazio' ||
+    (options?.enemy?.powerLevel && HIGH_MAGE_RANKS.has(options.enemy.powerLevel))
+  ) {
+    pool.push('dimensional_rift_hp');
+  }
 
   const picked = pool[Math.floor(Math.random() * pool.length)];
 
@@ -314,6 +373,31 @@ export function rollBossModifier(
         description: '1 Fada aleatória fica desativada a cada rodada deste combate.',
         icon: '💤',
         disableRandomFairy: true
+      };
+    case 'teleport_dodge':
+      return {
+        id: 'teleport_dodge',
+        name: 'Teletransporte',
+        description: '50% de chance de desviar completamente de um feitiço lançado.',
+        icon: '⚡',
+        teleportDodgeChance: 0.5
+      };
+    case 'perfect_copy_shield':
+      return {
+        id: 'perfect_copy_shield',
+        name: 'Cópia Perfeita',
+        description: 'Transforma todo o Escudo do jogador em Escudo próprio, tomando dele antes do primeiro ato.',
+        icon: '🪞',
+        stealPlayerShieldOnStart: true
+      };
+    case 'dimensional_rift_hp':
+      return {
+        id: 'dimensional_rift_hp',
+        name: 'Falha Dimensional',
+        description: '50% de chance de retirar 50% da vida atual do jogador ao lançar um feitiço.',
+        icon: '🌀',
+        dimensionalRiftChance: 0.5,
+        dimensionalRiftHpRatio: 0.5
       };
   }
 }
