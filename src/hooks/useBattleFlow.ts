@@ -902,18 +902,18 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
     const existingPermDmg = playerRef.current.adventureState.permanentRunDmg || 0;
     const existingPermBurst = playerRef.current.adventureState.permanentRunBurst || 0;
 
+    const preHandFairiesSnapshot = player.adventureState.fairies;
     setPlayer((prev) => ({
       ...prev,
       adventureState: {
         ...prev.adventureState,
-        fairies: updatedFairies,
         handsPlayedByCategory: nextHandsPlayed,
         handsPlayedInCurrentCombat: nextHandsInCurrentCombat,
         permanentRunDmg: (prev.adventureState.permanentRunDmg || 0) + permDmgGain
       }
     }));
 
-    // Acúmulos de fadas escaláveis e dano permanente já aparecem nos badges das fadas e na matriz de atributos (sem cards redundantes)
+    // Acúmulos de fadas escaláveis são aplicados de forma animada durante a contagem (nunca em salto único antes das cartas)
     void scalingLogs;
 
     // Calcula acréscimo base pós-ataque vindo dos Contratos Posicionais (Sombra, Vazio, Luz)
@@ -1172,15 +1172,82 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         }
       }
 
+      // Animação carta-a-carta do Pequenino Duas Estrelas (+2 Burst permanente a cada carta 2 ou Coringa pontuada)
+      if (card.order === 2 || card.isJokerCard || card.suit === 'JOKER') {
+        for (let slotIdx = 0; slotIdx < preHandFairiesSnapshot.length; slotIdx++) {
+          if (disabledFairySlot !== null && slotIdx === disabledFairySlot) continue;
+          const rawFairy = preHandFairiesSnapshot[slotIdx];
+          const isDirectPequenino = getFairyBehaviorKey(rawFairy) === 'pequenino';
+          const isMimicPequenino =
+            getFairyBehaviorKey(rawFairy) === 'mimico' &&
+            Boolean(rawFairy.copiedFairy && getFairyBehaviorKey(rawFairy.copiedFairy) === 'pequenino');
+          if (!isDirectPequenino && !isMimicPequenino) continue;
+
+          setActiveScoringFairySlot(slotIdx);
+          sounds.playComboChime(false);
+          sounds.playBurstAdd(1.45);
+          setPlayer((prev) => ({
+            ...prev,
+            adventureState: {
+              ...prev.adventureState,
+              fairies: prev.adventureState.fairies.map((f, idx) => {
+                if (idx !== slotIdx) return f;
+                if (isMimicPequenino && f.copiedFairy) {
+                  return {
+                    ...f,
+                    copiedFairy: {
+                      ...f.copiedFairy,
+                      accumulatedBurst: (f.copiedFairy.accumulatedBurst || 0) + 2
+                    }
+                  };
+                }
+                return { ...f, accumulatedBurst: (f.accumulatedBurst || 0) + 2 };
+              })
+            }
+          }));
+          setFairyPopups((prev) => ({
+            ...prev,
+            [slotIdx]: { text: '+2 BURST PERM', type: 'burst' }
+          }));
+          await waitCombat(480);
+          setActiveScoringFairySlot(null);
+          setFairyPopups({});
+          await waitCombat(120);
+        }
+      }
+
       scoringCardIdx++;
       await waitCombat(180);
     }
     setActiveScoringCardId(null);
     await waitCombat(360);
 
-    // 4. Fadas de Mão Completa e xBurst
+    // 4. Fadas de Mão Completa e xBurst (sincronizando acúmulos no momento exato em que cada fada ativa)
     for (let slotIdx = 0; slotIdx < updatedFairies.length; slotIdx++) {
       const fSteps = fairyEval.steps.filter((s) => s.fairySlotIndex === slotIdx && !s.cardId);
+      const beforeF = preHandFairiesSnapshot[slotIdx];
+      const afterF = updatedFairies[slotIdx];
+      const slotScaled =
+        Boolean(beforeF && afterF) &&
+        ((beforeF.accumulatedDamage || 0) !== (afterF.accumulatedDamage || 0) ||
+          (beforeF.accumulatedBurst || 0) !== (afterF.accumulatedBurst || 0) ||
+          (beforeF.accumulatedXBurst || 1) !== (afterF.accumulatedXBurst || 1) ||
+          (beforeF.triggerCount || 0) !== (afterF.triggerCount || 0) ||
+          (beforeF.copiedFairy?.accumulatedDamage || 0) !== (afterF.copiedFairy?.accumulatedDamage || 0) ||
+          (beforeF.copiedFairy?.accumulatedBurst || 0) !== (afterF.copiedFairy?.accumulatedBurst || 0) ||
+          (beforeF.copiedFairy?.accumulatedXBurst || 1) !== (afterF.copiedFairy?.accumulatedXBurst || 1) ||
+          (beforeF.copiedFairy?.triggerCount || 0) !== (afterF.copiedFairy?.triggerCount || 0));
+
+      if (slotScaled && afterF) {
+        setPlayer((prev) => ({
+          ...prev,
+          adventureState: {
+            ...prev.adventureState,
+            fairies: prev.adventureState.fairies.map((f, idx) => (idx === slotIdx ? afterF : f))
+          }
+        }));
+      }
+
       if (fSteps.length > 0) {
         setActiveScoringFairySlot(slotIdx);
         if (updatedFairies.length > 9) {
@@ -1195,10 +1262,24 @@ export function useBattleFlow(opts: UseBattleFlowOptions) {
         setActiveScoringFairySlot(null);
         setFairyPopups({});
         await waitCombat(140);
+      } else if (slotScaled) {
+        setActiveScoringFairySlot(slotIdx);
+        sounds.playComboChime(false);
+        await waitCombat(320);
+        setActiveScoringFairySlot(null);
+        await waitCombat(100);
       } else {
         await waitCombat(120);
       }
     }
+    // Garante sincronia final exata das fadas escaláveis ao término da Etapa 2
+    setPlayer((prev) => ({
+      ...prev,
+      adventureState: {
+        ...prev.adventureState,
+        fairies: updatedFairies
+      }
+    }));
     setActiveScoringFairySlot(null);
     await waitCombat(380);
 

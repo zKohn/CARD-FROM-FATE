@@ -193,7 +193,7 @@ const BOSQUE_ESPINHOS_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Kgh...! Um mago da sua laia não deveria bater tão forte!'
     ],
     joker_transform: [
-      'Essa máscara... um Coringa no Bosque dos Espinhos?!',
+      'Essa máscara... um Joker no Bosque dos Espinhos?!',
       'Tch! Isso não estava no meu plano — vou furar essa máscara!'
     ],
     defeat: [
@@ -231,7 +231,7 @@ const ACAMPAMENTO_LADROES_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Ei! Que máscara sinistra é essa?! Bóris não me pagou pra isso!',
-      'Tch! Um Coringa no posto de vigia?! Tô encrencado!'
+      'Tch! Um Joker no posto de vigia?! Tô encrencado!'
     ],
     defeat: [
       'Argh... eu caí, mas Bóris, Punho de Ferro, vai esmagar você!',
@@ -263,7 +263,7 @@ const ACAMPAMENTO_LADROES_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Grrr! Essa máscara brilha como fósforo puro! Fascinante!',
-      'Hehehe! Quero ver se o Coringa resiste ao Fogo Grego!'
+      'Hehehe! Quero ver se o Joker resiste ao Fogo Grego!'
     ],
     defeat: [
       'Ack... meus frascos... mas Bóris, Punho de Ferro, vai moer seus ossos!',
@@ -294,7 +294,7 @@ const ACAMPAMENTO_LADROES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Kgh...! Um mago da sua laia me fazendo recuar?!'
     ],
     joker_transform: [
-      'A máscara do Coringa nas Colinas da Fenda?! Agora a briga ficou boa!',
+      'A máscara do Joker nas Colinas da Fenda?! Agora a briga ficou boa!',
       'HRRGH! Vamos ver se essa máscara aguenta um soco de ferro!'
     ],
     defeat: [
@@ -398,7 +398,7 @@ const CAVERNA_RAIZES_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'GRRR! O cheiro dessa máscara arrepia o pelo inteiro!',
-      'Rrrgh! Um Coringa nos túneis?! Que caçada inesquecível!'
+      'Rrrgh! Um Joker nos túneis?! Que caçada inesquecível!'
     ],
     defeat: [
       'Grrr... caí na emboscada... mas Grak, o Rei do Bosque Morto, te esmagará!',
@@ -462,7 +462,7 @@ const CAVERNA_RAIZES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'OOF! Mas... isto não é possível! De novo essa força?!'
     ],
     joker_transform: [
-      'O CORINGA DE NOVO?! GRAK NÃO TEM MEDO DE MÁSCARA NENHUMA!',
+      'O JOKER DE NOVO?! GRAK NÃO TEM MEDO DE MÁSCARA NENHUMA!',
       'GRRR! Pode brilhar à vontade — meu machado corta tudo!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.goblin,
@@ -495,7 +495,7 @@ const CAVERNA_RAIZES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Urk! Que golpe monstruoso sacudiu o coração da caverna?!'
     ],
     joker_transform: [
-      'GRAAARGH! Máscara do Coringa contra a Coroa do Bosque Morto! VENHA!',
+      'GRAAARGH! Máscara do Joker contra a Coroa do Bosque Morto! VENHA!',
       'Krrr! Finalmente uma luta digna do Rei Grak!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.goblin,
@@ -600,7 +600,7 @@ const CRIPTA_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara reflete no espelho d’água... que poder proibido é esse?!',
-      'Nem o Coringa escapa do abraço gélido das profundezas!'
+      'Nem o Joker escapa do abraço gélido das profundezas!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
     defeat: [
@@ -670,7 +670,7 @@ const MARES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Um mago da superfície com tamanha força?!'
     ],
     joker_transform: [
-      'A máscara do Coringa na Costa de Safira?! Alerta máximo!',
+      'A máscara do Joker na Costa de Safira?! Alerta máximo!',
       'Tssc... mesmo com essa transformação, as águas não cedem!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
@@ -704,7 +704,7 @@ const MARES_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Ssssh... essa máscara brilha como um farol no fundo do mar!',
-      'O Coringa entre os mortos do oceano?! Impossível!'
+      'O Joker entre os mortos do oceano?! Impossível!'
     ],
     defeat: [
       'Ssssh... volto às profundezas... mas Nerion e Thalassor te afundarão!',
@@ -735,7 +735,7 @@ const MARES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Um mago da sua laia rasgando minha maré?!'
     ],
     joker_transform: [
-      'A máscara do Coringa?! Preciso avisar o General Thalassor!',
+      'A máscara do Joker?! Preciso avisar o General Thalassor!',
       'Mesmo transformado, não passará da ponta do meu tridente!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
@@ -768,7 +768,7 @@ const MARES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Que força absurda abalou o Trono da Maré?!'
     ],
     joker_transform: [
-      'O Coringa diante do Trono da Maré?! Honrarei minha lança contra você!',
+      'O Joker diante do Trono da Maré?! Honrarei minha lança contra você!',
       'Essa máscara é temível — mas minha lealdade é mais forte!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
@@ -801,7 +801,7 @@ const MARES_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Um mago da superfície igualando a pressão do abismo?!'
     ],
     joker_transform: [
-      'A lendária máscara do Coringa! Enfim um oponente digno de Thalassor!',
+      'A lendária máscara do Joker! Enfim um oponente digno de Thalassor!',
       'Veremos se o poder de John Quartz respira sob o Megatsunami!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
@@ -840,7 +840,7 @@ const RAVINA_OGROS_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'GRRR?! Cara brilhante não salva de pedregulho na cabeça!',
-      'HRRRGH! Ogro esmaga Coringa também!'
+      'HRRRGH! Ogro esmaga Joker também!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.ogre,
     defeat: [
@@ -872,7 +872,7 @@ const RAVINA_OGROS_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'UURGH! Que força monstruosa de um mago humano?!'
     ],
     joker_transform: [
-      'HRRRGH! O Coringa na Forja dos Martelos?! Agora sim quero esmagar!',
+      'HRRRGH! O Joker na Forja dos Martelos?! Agora sim quero esmagar!',
       'GRAAARGH! Vamos ver se essa máscara aguenta minha Marretada Sísmica!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.ogre,
@@ -905,8 +905,8 @@ const RAVINA_OGROS_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'BRRROK...! Um mago da sua laia partindo o coração da montanha?!'
     ],
     joker_transform: [
-      'HRRRGH! A máscara do Coringa diante do Patriarca?! Que tremor glorioso!',
-      'BOOOOM! Prove se o Coringa quebra a montanha viva!'
+      'HRRRGH! A máscara do Joker diante do Patriarca?! Que tremor glorioso!',
+      'BOOOOM! Prove se o Joker quebra a montanha viva!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.ogre,
     defeat: [
@@ -944,7 +944,7 @@ const BOSQUE_ELFICO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'A máscara de John Quartz no santuário élfico?! Inacreditável!',
-      'As árvores inteiras sussurram o nome do Coringa!'
+      'As árvores inteiras sussurram o nome do Joker!'
     ],
     defeat: [
       'Ghh... você superou nossa guarda, mas a Alta Sacerdotisa Elenari te julgará!',
@@ -1044,7 +1044,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! A arena inteira tremeu com essa jogada!'
     ],
     joker_transform: [
-      'Um Coringa no Torneio Local?! Que reviravolta absurda!',
+      'Um Joker no Torneio Local?! Que reviravolta absurda!',
       'Vamos ver se essa máscara navega contra a Maré Sem Retorno!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
@@ -1077,7 +1077,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! Que precisão assustadora!'
     ],
     joker_transform: [
-      'O Coringa no Torneio Regional?! Nenhuma ilusão esconde essa aura!',
+      'O Joker no Torneio Regional?! Nenhuma ilusão esconde essa aura!',
       'Fascinante... vamos ver se essa máscara enxerga no meu labirinto!'
     ],
     defeat: [
@@ -1109,7 +1109,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Um mago da sua laia com poder de nível lendário?!'
     ],
     joker_transform: [
-      'A máscara do Coringa... Bia Noir me contou histórias sobre isso!',
+      'A máscara do Joker... Bia Noir me contou histórias sobre isso!',
       'Mostre se o legado de John Quartz sobrevive ao Clã Noir!'
     ],
     defeat: [
@@ -1141,7 +1141,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Há anos ninguém me empurrava para trás assim!'
     ],
     joker_transform: [
-      'A ascensão do Coringa diante de um Zencard! Que cena histórica!',
+      'A ascensão do Joker diante de um Zencard! Que cena histórica!',
       'Venha — quero testar minha linhagem contra essa máscara!'
     ],
     defeat: [
@@ -1174,7 +1174,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'A máscara de John Quartz! Meu velho amigo sorriria vendo você usá-la!',
-      'Mostre-me o auge do Coringa contra o Mago do Vazio Primordial!'
+      'Mostre-me o auge do Joker contra o Mago do Vazio Primordial!'
     ],
     defeat: [
       'Heh... extraordinário. Você superou Kohn Zencard — nasceu uma nova Lenda!',
@@ -1205,7 +1205,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Gah! Um golpe digno das eras lendárias!'
     ],
     joker_transform: [
-      'John Quartz?! Não — é você carregando a máscara do Coringa!',
+      'John Quartz?! Não — é você carregando a máscara do Joker!',
       'Veremos se essa máscara sobrevive à Noite Sem Estrelas!'
     ],
     defeat: [
@@ -1237,7 +1237,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Argh! Nota máxima — mas a Reitora ainda está de pé!'
     ],
     joker_transform: [
-      'A Ascensão do Coringa?! Você dominou até o segredo de John Quartz!',
+      'A Ascensão do Joker?! Você dominou até o segredo de John Quartz!',
       'Que orgulho — venha com todo esse esplendor!'
     ],
     defeat: [
@@ -1254,7 +1254,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     weak_spell: [
       'Hahaha! Seus ataques fazem cócegas! Que mão conservadora é essa?!',
-      'Faltou ousadia! Olha aqui como o Coringa original joga!'
+      'Faltou ousadia! Olha aqui como o Joker original joga!'
     ],
     player_low_hp: [
       'As cartas já viraram a meu favor! Acabarei com o espetáculo agora!',
@@ -1270,7 +1270,7 @@ const TOURNAMENT_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'HAHAHA! Máscara contra máscara! O meu legado está vivo em você!',
-      'Coringa contra Coringa — que comece o verdadeiro show!'
+      'Joker contra Joker — que comece o verdadeiro show!'
     ],
     defeat: [
       'Hahaha... argh! Você venceu o próprio John Quartz! A máscara está em ótimas mãos!',
@@ -1339,7 +1339,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'HRRRGH! Máscara brilhante contra Gigante?! Mim esmagar igual!',
-      'BOOOOM! Nem Coringa segurar pisada que mim fazer!'
+      'BOOOOM! Nem Joker segurar pisada que mim fazer!'
     ],
     damage_taken: [
       'HRRRGH! Isso doer em Gigante!',
@@ -1475,7 +1475,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Kgh...! Que fúria adorável, mortal!'
     ],
     joker_transform: [
-      'Oh! O Coringa! Hahahaha — finalmente um caos digno do meu olhar!',
+      'Oh! O Joker! Hahahaha — finalmente um caos digno do meu olhar!',
       'Essa máscara é fascinante... vou adorar quebrá-la!'
     ],
     damage_taken: [
@@ -1514,7 +1514,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara insolente diante do fogo dracônico?! Vou derretê-la!',
-      'GROAAR! Nem o Coringa apaga o poder dos dragões!'
+      'GROAAR! Nem o Joker apaga o poder dos dragões!'
     ],
     defeat: [
       'Argh... caio em chamas, mas o Conselho Vulcano não perdoará sua invasão!',
@@ -1578,7 +1578,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara rompe meu encanto?! Que poder estranho!',
-      'Nem o Coringa resiste às marés profundas!'
+      'Nem o Joker resiste às marés profundas!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.aquatic,
     defeat: [
@@ -1610,7 +1610,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Kgh...! Mas... isto não é possível!'
     ],
     joker_transform: [
-      'Ssssh... a máscara do Coringa?! As almas tremem!',
+      'Ssssh... a máscara do Joker?! As almas tremem!',
       'Essa luz profana atravessa o véu espiritual!'
     ],
     defeat: [
@@ -1642,7 +1642,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! Que poder mortal é esse?!'
     ],
     joker_transform: [
-      'A máscara do Coringa nos salões celestiais?! Blasfêmia!',
+      'A máscara do Joker nos salões celestiais?! Blasfêmia!',
       'Purificarei essa aura proibida agora!'
     ],
     defeat: [
@@ -1675,7 +1675,7 @@ const SPECIES_GUARDIAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'HRRRGH! Máscara brilhante não intimida um guerreiro Orc!',
-      'GRAAARGH! Venha, Coringa — vamos ver quem aguenta mais!'
+      'GRAAARGH! Venha, Joker — vamos ver quem aguenta mais!'
     ],
     damage_taken: SPECIES_DAMAGE_ONOMATOPOEIAS.ogre,
     defeat: [

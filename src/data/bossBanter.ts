@@ -56,7 +56,7 @@ const ASSEMBLEIA_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara blasfema diante dos portões celestiais?! Absurdo!',
-      'O selo do Coringa?! Preciso detê-lo antes que suba!'
+      'O selo do Joker?! Preciso detê-lo antes que suba!'
     ],
     defeat: [
       'Eu sou Cael da Assembleia Divina... você jamais vencerá Aureon nem Serafim!',
@@ -125,7 +125,7 @@ const ASSEMBLEIA_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! A nave celestial inteira tremeu!'
     ],
     joker_transform: [
-      'O Coringa ousa acender outra chama diante dos Tronos?!',
+      'O Joker ousa acender outra chama diante dos Tronos?!',
       'Purificarei essa máscara maldita no meu inferno branco!'
     ],
     defeat: [
@@ -157,7 +157,7 @@ const ASSEMBLEIA_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia não deveria quebrar a Lei Absoluta!'
     ],
     joker_transform: [
-      'A heresia máxima: o Coringa de John Quartz na nossa corte!',
+      'A heresia máxima: o Joker de John Quartz na nossa corte!',
       'Essa máscara é a prova de que a humanidade deve ser apagada!'
     ],
     defeat: [
@@ -189,7 +189,7 @@ const ASSEMBLEIA_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! Nenhum mortal me feriu assim em eras!'
     ],
     joker_transform: [
-      'A ascensão do Coringa! Até os anais divinos temem essa máscara!',
+      'A ascensão do Joker! Até os anais divinos temem essa máscara!',
       'Mostre se esse poder proibido muda o destino da sua espécie!'
     ],
     defeat: [
@@ -221,7 +221,7 @@ const ASSEMBLEIA_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! A centelha mortal supera minha previsão!'
     ],
     joker_transform: [
-      'O Coringa profana a Assembleia Divina! Purificarei essa máscara!',
+      'O Joker profana a Assembleia Divina! Purificarei essa máscara!',
       'A alma de John Quartz ousa desafiar o próprio Alfa e Ômega?!'
     ],
     defeat: [
@@ -410,7 +410,7 @@ const VORTICE_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia rasgando minha singularidade?! Fascinante e irritante!'
     ],
     joker_transform: [
-      'Oh! O Coringa! Hahahaha — finalmente um caos digno do meu olhar!',
+      'Oh! O Joker! Hahahaha — finalmente um caos digno do meu olhar!',
       'Essa máscara fede a John Quartz... que prazer vou ter em quebrá-la!'
     ],
     damage_taken: [
@@ -454,7 +454,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara brilhante?! A Organização precisa saber disso!',
-      'Tssc... o Coringa aqui?! Preciso cortar sua garganta antes!'
+      'Tssc... o Joker aqui?! Preciso cortar sua garganta antes!'
     ],
     defeat: [
       'Eu sou Rive, Sombra 5... Rifour e Ryone vão fazer você pagar caro!',
@@ -485,7 +485,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia não deveria resistir à Chama do Exílio!'
     ],
     joker_transform: [
-      'A máscara do Coringa?! Vamos ver se ela aguenta minhas chamas!',
+      'A máscara do Joker?! Vamos ver se ela aguenta minhas chamas!',
       'Hmph! Mesmo transformado, você vai queimar com as guildas!'
     ],
     defeat: [
@@ -517,7 +517,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Ghh...! Que poder absurdo varreu o Ministério inteiro!'
     ],
     joker_transform: [
-      'O Coringa?! Uma variável fora de qualquer estratégia rúnica!',
+      'O Joker?! Uma variável fora de qualquer estratégia rúnica!',
       'Tssc... terei que selar essa máscara antes que chegue a Rutwo!'
     ],
     defeat: [
@@ -549,7 +549,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia não deveria ter esse nível de destruição!'
     ],
     joker_transform: [
-      'A ascensão do Coringa no Hall do Rei Mago?! Impressionante!',
+      'A ascensão do Joker no Hall do Rei Mago?! Impressionante!',
       'Veremos se essa máscara respira debaixo da minha Maré Abissal!'
     ],
     defeat: [
@@ -582,7 +582,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Uma máscara brilhando no meu sepulcro? Audacioso!',
-      'Veremos se esse Coringa sobrevive ao Juízo do Eclipse Dourado!'
+      'Veremos se esse Joker sobrevive ao Juízo do Eclipse Dourado!'
     ],
     defeat_subboss: [
       'Argh...! Eu caio, mas abri as portas do trono para Ro, o Olho do Apocalipse! Você jamais o vencerá!',
@@ -617,7 +617,7 @@ const SEPULCRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um inseto humano rasgando minha singularidade?! Vou te fazer sofrer o dobro!'
     ],
     joker_transform: [
-      'Oh, a máscara do Coringa! Hahahaha — agora sim quero ver você quebrar!',
+      'Oh, a máscara do Joker! Hahahaha — agora sim quero ver você quebrar!',
       'O legado de John Quartz diante do Apocalipse... que caos magnífico!'
     ],
     damage_taken: [
@@ -731,7 +731,7 @@ const KAIRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'HRRRGH! Máscara brilhante contra Gigante?! Mim esmagar igual!',
-      'BOOOOM! Nem Coringa segurar pisada que mim fazer!'
+      'BOOOOM! Nem Joker segurar pisada que mim fazer!'
     ],
     damage_taken: [
       'HRRRGH! Isso doer em Gigante!',
@@ -768,7 +768,7 @@ const KAIRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia não deveria igualar um Sensen!'
     ],
     joker_transform: [
-      'A máscara do Coringa?! O próprio Kairo falou dessa anomalia!',
+      'A máscara do Joker?! O próprio Kairo falou dessa anomalia!',
       'Mesmo com o poder de John Quartz, você não passa desta arena!'
     ],
     defeat: [
@@ -801,7 +801,7 @@ const KAIRO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara... a herança de John Quartz?! Fascinante!',
-      'Uma variável fora das minhas fórmulas! Mostre o limite desse Coringa!'
+      'Uma variável fora das minhas fórmulas! Mostre o limite desse Joker!'
     ],
     defeat: [
       'Não... o selo está se fechando outra vez?! Kohn... você não pode me trancar no escuro de novo!',
@@ -838,7 +838,7 @@ const PINACULO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'KRAAAH! Que brilho insolente é essa máscara?! Vou derretê-la!',
-      'GROAAAR! Nem o Coringa escapa do fogo das montanhas!'
+      'GROAAAR! Nem o Joker escapa do fogo das montanhas!'
     ],
     defeat: [
       'GRRR... caio nas encostas... mas Volcano e o Conselho Vulcano vão te incinerar!',
@@ -870,7 +870,7 @@ const PINACULO_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Uma máscara reluzente na minha montanha?! Vou fundi-la no seu rosto!',
-      'O Coringa invadindo território dracônico?! Que afronta!'
+      'O Joker invadindo território dracônico?! Que afronta!'
     ],
     defeat: [
       'Argh... eu sou Volcano do Conselho Vulcano — você jamais vencerá Magmus!',
@@ -901,7 +901,7 @@ const PINACULO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! Como um humano fere um draconiano assim?!'
     ],
     joker_transform: [
-      'A máscara do Coringa?! Vamos ver se aguenta o peso do meu magma!',
+      'A máscara do Joker?! Vamos ver se aguenta o peso do meu magma!',
       'Nenhuma transformação apaga o fogo ancestral dos dragões!'
     ],
     defeat_subboss: [
@@ -937,7 +937,7 @@ const PINACULO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia não deveria dominar tamanha pressão!'
     ],
     joker_transform: [
-      'A chama do Coringa?! Veremos qual fogo sobrevive à Fornalha Central!',
+      'A chama do Joker?! Veremos qual fogo sobrevive à Fornalha Central!',
       'Essa máscara arde com poder antigo — mas o sangue dracônico é mais quente!'
     ],
     defeat_subboss: [
@@ -973,7 +973,7 @@ const PINACULO_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Um mago da sua laia igualando o poder dos dragões antigos?!'
     ],
     joker_transform: [
-      'O Coringa nas Montanhas Dracônicas! Finalmente um guerreiro digno da minha chama!',
+      'O Joker nas Montanhas Dracônicas! Finalmente um guerreiro digno da minha chama!',
       'Mostre se essa máscara sobrevive ao calor que moldou continentes!'
     ],
     defeat: [
@@ -1010,7 +1010,7 @@ const ALBAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! Um mago tão forte já na estrada?!'
     ],
     joker_transform: [
-      'Ssssh... a máscara do Coringa?! As almas gritam de terror!',
+      'Ssssh... a máscara do Joker?! As almas gritam de terror!',
       'Essa aura não pertence aos mortais — recuem, sombras!'
     ],
     defeat: [
@@ -1043,7 +1043,7 @@ const ALBAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Essa máscara acendeu as dunas inteiras! O que é você?!',
-      'Nem o Coringa escapa das chamas vingativas de Alban!'
+      'Nem o Joker escapa das chamas vingativas de Alban!'
     ],
     defeat: [
       'Argh... eu me apago, mas Alban não perdoará nenhum mago!',
@@ -1075,7 +1075,7 @@ const ALBAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'Grrr! Máscara brilhante não assusta minha garra!',
-      'Heh! Pode vir com essa cara de Coringa — eu luto até o fim!'
+      'Heh! Pode vir com essa cara de Joker — eu luto até o fim!'
     ],
     defeat: [
       'Grrr... lutei até o fim... mas o Gigante e Alban vão acabar com você!',
@@ -1107,7 +1107,7 @@ const ALBAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
     ],
     joker_transform: [
       'HRRRGH! Máscara brilhante contra Gigante?! Mim esmagar igual!',
-      'BOOOOM! Nem Coringa segurar pisada que mim fazer!'
+      'BOOOOM! Nem Joker segurar pisada que mim fazer!'
     ],
     damage_taken: [
       'HRRRGH! Isso doer em Gigante!',
@@ -1144,7 +1144,7 @@ const ALBAN_DIALOGUES: Record<string, CharacterDialogueSet> = {
       'Mas... isto não é possível! Um golpe digno de Kohn e Bia Noir?!'
     ],
     joker_transform: [
-      'A máscara do Coringa! Lembro bem desse poder de trezentos anos atrás!',
+      'A máscara do Joker! Lembro bem desse poder de trezentos anos atrás!',
       'Agora sim ficou divertido, conjurador — mostre tudo que tem!'
     ],
     defeat: [
