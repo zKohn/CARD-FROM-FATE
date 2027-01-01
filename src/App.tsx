@@ -4799,7 +4799,7 @@ export const App: React.FC = () => {
             onUpdateCharacter={handleUpdateCharacter}
             onSelectTitle={(title) => setPlayer((prev) => ({ ...prev, activeTitle: title }))}
             onResetProgress={handleResetProgress}
-            onUnlockAll={import.meta.env.DEV ? handleUnlockAllProgress : undefined}
+            onUnlockAll={handleUnlockAllProgress}
             clearedDungeonIds={clearedDungeonIds}
             clearedTournamentDifficulties={clearedTournamentDifficulties}
             careerStats={careerStats}
